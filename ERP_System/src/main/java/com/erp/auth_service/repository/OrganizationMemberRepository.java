@@ -29,6 +29,14 @@ public interface OrganizationMemberRepository extends JpaRepository<Organization
 
     Optional<OrganizationMember> findFirstByUser_IdAndMembershipStatus(UUID userId, MembershipStatus status);
 
+    java.util.List<OrganizationMember> findByUser_Id(UUID userId);
+
+    void deleteByUser_Id(UUID userId);
+
+    @org.springframework.data.jpa.repository.Modifying
+    @Query("update OrganizationMember m set m.invitedBy = null where m.invitedBy.id = :userId")
+    void clearInvitedBy(@Param("userId") UUID userId);
+
     @Query("""
             select m from OrganizationMember m
             join fetch m.user u

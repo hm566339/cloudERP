@@ -8,9 +8,16 @@ export const getUsers = async (companyId, params = {}) => {
     page: params?.page ?? 0,
     pageSize: params?.pageSize ?? 200,
   };
-  if (params?.search) safeParams.search = params.search;
-  if (params?.status) safeParams.status = params.status;
-  if (params?.role) safeParams.role = params.role;
+  const searchTerm = params?.search || params?.name || params?.username || params?.email || params?.empId;
+  if (searchTerm && typeof searchTerm === 'string' && searchTerm.trim()) {
+    safeParams.search = searchTerm.trim();
+  }
+  if (params?.status && params.status !== 'All' && params.status !== 'all') {
+    safeParams.status = params.status;
+  }
+  if (params?.role && params.role !== 'All' && params.role !== 'all') {
+    safeParams.role = params.role;
+  }
 
   const response = await apiClient.get(`/api/sso/user/company/${companyId}`, { params: safeParams });
   return response.data?.data || response.data;
@@ -141,8 +148,12 @@ export const togglePortalAccess = async (userId, moduleId) => {
 };
 
 export const changePassword = async (id, currentPassword, newPassword) => {
+  const payload = { newPassword };
+  if (currentPassword) {
+    payload.currentPassword = currentPassword;
+  }
   const response = await apiClient.post(`/api/sso/user/${id}/change-password`, {
-    data: { currentPassword, newPassword }
+    data: payload
   });
   return response.data?.data || response.data;
 };

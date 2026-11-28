@@ -19,6 +19,8 @@ public interface UserFeatureRepository extends JpaRepository<UserFeature, UUID> 
 
     List<UserFeature> findAllByUser_Id(UUID userId);
 
+    void deleteByUser_Id(UUID userId);
+
     List<UserFeature> findAllByUser_IdAndActiveTrue(UUID userId);
 
     @Query("""

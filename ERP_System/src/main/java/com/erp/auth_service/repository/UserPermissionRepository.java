@@ -20,6 +20,8 @@ public interface UserPermissionRepository extends JpaRepository<UserPermission, 
     @EntityGraph(attributePaths = {"permission", "permission.feature"})
     List<UserPermission> findByUser_Id(UUID userId);
 
+    void deleteByUser_Id(UUID userId);
+
     @Query("SELECT up.permission.permissionCode FROM UserPermission up " +
            "WHERE up.user.id = :userId " +
            "AND up.active = true " +

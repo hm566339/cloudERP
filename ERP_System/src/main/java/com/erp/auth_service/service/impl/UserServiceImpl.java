@@ -96,6 +96,12 @@ public class UserServiceImpl implements UserService {
     @org.springframework.beans.factory.annotation.Autowired(required = false)
     private com.erp.auth_service.repository.UserRoleRepository userRoleRepository;
 
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    private com.erp.auth_service.repository.UserFeatureRepository userFeatureRepository;
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    private com.erp.auth_service.repository.UserPermissionRepository userPermissionRepository;
+
     @Autowired
     public UserServiceImpl(
             UserRepository userRepository,
@@ -834,7 +840,7 @@ public class UserServiceImpl implements UserService {
                 ? null
                 : search.trim();
 
-        String cleanRole = (role == null || role.isBlank())
+        String cleanRole = (role == null || role.isBlank() || "all".equalsIgnoreCase(role.trim()))
                 ? null
                 : role.trim();
 
@@ -984,6 +990,7 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
+    @Transactional
     public void delete(UUID userId) {
 
         User user = userRepository.findById(userId)
@@ -1061,13 +1068,71 @@ public class UserServiceImpl implements UserService {
             }
         }
 
-        List<Session> sessions = sessionRepository.findAllByUser_Id(userId);
+        // 1. Clear invitedBy on any other members invited by this user
+        if (organizationMemberRepository != null) {
+            try {
+                organizationMemberRepository.clearInvitedBy(userId);
+            } catch (Exception e) {
+                log.warn("Failed to clear invitedBy for user {}: {}", userId, e.getMessage());
+            }
 
+            // Clean up organization memberships and company accesses for this user
+            try {
+                List<OrganizationMember> members = organizationMemberRepository.findByUser_Id(userId);
+                for (OrganizationMember m : members) {
+                    if (memberCompanyAccessRepository != null) {
+                        List<MemberCompanyAccess> accesses = memberCompanyAccessRepository
+                                .findByOrganizationMember_Id(m.getId());
+                        if (accesses != null && !accesses.isEmpty()) {
+                            memberCompanyAccessRepository.deleteAll(accesses);
+                        }
+                    }
+                    organizationMemberRepository.delete(m);
+                }
+            } catch (Exception e) {
+                log.warn("Failed to clean organization memberships for user {}: {}", userId, e.getMessage());
+            }
+        }
+
+        // 2. Clean child user records
+        if (userRoleRepository != null) {
+            try {
+                userRoleRepository.deleteByUser_Id(userId);
+            } catch (Exception ignored) {
+            }
+        }
+        if (userPortalAccessRepository != null) {
+            try {
+                userPortalAccessRepository.deleteByUser_Id(userId);
+            } catch (Exception ignored) {
+            }
+        }
+        if (userFeatureRepository != null) {
+            try {
+                userFeatureRepository.deleteByUser_Id(userId);
+            } catch (Exception ignored) {
+            }
+        }
+        if (userPermissionRepository != null) {
+            try {
+                userPermissionRepository.deleteByUser_Id(userId);
+            } catch (Exception ignored) {
+            }
+        }
+        if (userTokenRepository != null) {
+            try {
+                userTokenRepository.deleteByUser_Id(userId);
+            } catch (Exception ignored) {
+            }
+        }
+
+        List<Session> sessions = sessionRepository.findAllByUser_Id(userId);
         if (!sessions.isEmpty()) {
             sessionRepository.deleteAll(sessions);
         }
 
         userRepository.delete(user);
+        log.info("User {} deleted successfully", userId);
     }
 
     @Override
@@ -1254,13 +1319,6 @@ public class UserServiceImpl implements UserService {
             throw new BadCredentialsException("User inactive");
         }
 
-        if (currentPassword == null ||
-                currentPassword.isBlank()) {
-
-            throw new BadRequestException(
-                    "Current password is required");
-        }
-
         if (newPassword == null ||
                 newPassword.isBlank()) {
 
@@ -1276,12 +1334,23 @@ public class UserServiceImpl implements UserService {
                     "New password must be different from current password");
         }
 
-        if (!passwordEncoder.matches(
-                currentPassword,
-                user.getPassword())) {
+        RequestContext.Context context = RequestContext.get();
+        boolean isElevatedOrAdmin = PlatformSecurityUtil.isElevatedAdmin();
+        boolean isSelfChange = context != null && userId.equals(context.userId());
 
-            throw new BadCredentialsException(
-                    "Current password is incorrect");
+        // Enforce currentPassword only when a user changes their own password
+        if (!isElevatedOrAdmin && isSelfChange) {
+            if (currentPassword == null || currentPassword.isBlank()) {
+                throw new BadRequestException("Current password is required");
+            }
+
+            if (!passwordEncoder.matches(
+                    currentPassword,
+                    user.getPassword())) {
+
+                throw new BadCredentialsException(
+                        "Current password is incorrect");
+            }
         }
 
         user.setPassword(
@@ -1588,7 +1657,7 @@ public class UserServiceImpl implements UserService {
                         || candidate.getOrganization().getId().equals(organization.getId()));
                 boolean isOwnerOrAdmin = isSystemAdmin
                         || (membershipCtx != null && (membershipCtx.getMemberType() == MemberType.OWNER
-                        || membershipCtx.getMemberType() == MemberType.ADMIN))
+                                || membershipCtx.getMemberType() == MemberType.ADMIN))
                         || (user.getUserRoles() != null && user.getUserRoles().stream().anyMatch(
                                 ur -> ur.getRole() != null && ("OWNER".equalsIgnoreCase(ur.getRole().getName())
                                         || "ADMIN".equalsIgnoreCase(ur.getRole().getName()))));
@@ -1691,7 +1760,8 @@ public class UserServiceImpl implements UserService {
             }
         }
 
-        // 2. If organization does not have an ACTIVE subscription, check Company-specific subscription
+        // 2. If organization does not have an ACTIVE subscription, check
+        // Company-specific subscription
         if (subscriptionCtx == null && effectiveCompany != null && companySubscriptionRepository != null) {
             java.util.Optional<CompanySubscription> compSubOpt = companySubscriptionRepository
                     .findTopByCompany_IdAndStatusInOrderByCreatedAtDesc(
@@ -1738,7 +1808,8 @@ public class UserServiceImpl implements UserService {
             }
         }
 
-        // 3. Fallback to organization subscription (trialing / expired / pending) if still null
+        // 3. Fallback to organization subscription (trialing / expired / pending) if
+        // still null
         if (subscriptionCtx == null && orgSub != null) {
             boolean isTrialing = orgSub.getStatus() == SubscriptionStatus.TRIALING
                     && (orgSub.getTrialEndsAt() == null || orgSub.getTrialEndsAt().isAfter(LocalDateTime.now()));
@@ -1808,7 +1879,8 @@ public class UserServiceImpl implements UserService {
             subscriptionCtx.setPlanName(effectivePlan.getName());
         }
 
-        if (organization != null && organization.getAccessMode() != null && organization.getAccessMode() != AccessMode.FULL) {
+        if (organization != null && organization.getAccessMode() != null
+                && organization.getAccessMode() != AccessMode.FULL) {
             effectiveAccessMode = organization.getAccessMode();
         }
 
@@ -1860,7 +1932,8 @@ public class UserServiceImpl implements UserService {
         final List<SsoMeResponse.ModuleContext> authorizedModulesAcc = new java.util.ArrayList<>();
 
         if (isSystemAdmin && moduleRepository != null) {
-            // SYSTEM_ADMIN receives global administrative access to all active ERP/CRM modules
+            // SYSTEM_ADMIN receives global administrative access to all active ERP/CRM
+            // modules
             moduleRepository.findAll().stream()
                     .filter(m -> Boolean.TRUE.equals(m.getModuleStatus()))
                     .forEach(m -> authorizedModulesAcc.add(
@@ -1904,7 +1977,8 @@ public class UserServiceImpl implements UserService {
                                         .build()));
 
                         if (ownerRole != null && ownerRole.getId() != null) {
-                            if (userRoleRepository != null && !userRoleRepository.roleExists(userId, ownerRole.getId())) {
+                            if (userRoleRepository != null
+                                    && !userRoleRepository.roleExists(userId, ownerRole.getId())) {
                                 try {
                                     userRoleRepository.save(UserRole.builder()
                                             .user(user)
@@ -2093,7 +2167,8 @@ public class UserServiceImpl implements UserService {
                                     SsoMeResponse.ModuleContext.builder()
                                             .id(m.getId())
                                             .name(m.getName())
-                                            .code(m.getName().toLowerCase(java.util.Locale.ROOT).replaceAll("[^a-z0-9]+", "_"))
+                                            .code(m.getName().toLowerCase(java.util.Locale.ROOT)
+                                                    .replaceAll("[^a-z0-9]+", "_"))
                                             .host(m.getHost())
                                             .active(true)
                                             .features(java.util.Collections.emptyList())

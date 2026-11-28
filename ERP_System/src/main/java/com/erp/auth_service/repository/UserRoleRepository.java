@@ -28,6 +28,8 @@ public interface UserRoleRepository
          */
         List<UserRole> findAllByUser_Id(UUID userId);
 
+        void deleteByUser_Id(UUID userId);
+
         @Query("""
                         SELECT ur FROM UserRole ur
                         WHERE ur.user.id = :userId

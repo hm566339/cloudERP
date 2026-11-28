@@ -26,6 +26,8 @@ public interface UserPortalAccessRepository
 
         List<UserPortalAccess> findAllByUser_Id(UUID userId);
 
+        void deleteByUser_Id(UUID userId);
+
         boolean existsByUser_IdAndCompanyModule_Id(
                         UUID userId,
                         UUID companyModuleId);

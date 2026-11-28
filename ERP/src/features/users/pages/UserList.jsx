@@ -103,6 +103,14 @@ export default function UserList() {
       // Remove sort parameter entirely since the backend doesn't support it
       delete queryParams.sort;
 
+      // Clean status and role filter values
+      if (queryParams.status === 'All' || queryParams.status === 'all') {
+        delete queryParams.status;
+      }
+      if (queryParams.role === 'All' || queryParams.role === 'all') {
+        delete queryParams.role;
+      }
+
       // Map 'size' to 'pageSize' to match the backend controller's @RequestParam int pageSize
       if (queryParams.size !== undefined) {
         queryParams.pageSize = queryParams.size;
@@ -141,34 +149,34 @@ export default function UserList() {
   }, [activeCompanyId, apiParams, skipFetch, dispatch]);
 
   const fetchDependencies = useCallback(async () => {
+    try {
+      const cRes = await getCompanies({ page: 0, pageSize: 200 });
+      const rawComps = Array.isArray(cRes) ? cRes : (cRes?.companies || cRes?.content || cRes?.data?.content || cRes?.data || []);
+      const mappedComps = (Array.isArray(rawComps) ? rawComps : []).map(c => ({ ...c, id: c.id || c.companyId, name: c.companyName || c.name || c.code || 'Unnamed Company' }));
+      setCompanies(mappedComps);
+      if (isSuperAdminGlobal && !activeCompanyId && mappedComps.length > 0) setResolvedCompanyId(mappedComps[0].id);
+    } catch (err) {
+      console.error("Failed to fetch companies", err);
+    }
+
+    if (!skipFetch) {
       try {
-        const cRes = await getCompanies({ page: 0, pageSize: 200 });
-        const rawComps = Array.isArray(cRes) ? cRes : (cRes?.companies || cRes?.content || cRes?.data?.content || cRes?.data || []);
-        const mappedComps = (Array.isArray(rawComps) ? rawComps : []).map(c => ({ ...c, id: c.id || c.companyId, name: c.companyName || c.name || c.code || 'Unnamed Company' }));
-        setCompanies(mappedComps);
-        if (isSuperAdminGlobal && !activeCompanyId && mappedComps.length > 0) setResolvedCompanyId(mappedComps[0].id);
+        const rRes = await getRoles({ companyId: activeCompanyId, page: 0, pageSize: 200 });
+        const rawRoles = Array.isArray(rRes) ? rRes : (rRes?.roles || rRes?.content || rRes?.data?.content || rRes?.data || []);
+        setAvailableRoles(Array.isArray(rawRoles) ? rawRoles : []);
       } catch (err) {
-        console.error("Failed to fetch companies", err);
+        console.error("Failed to fetch roles", err);
       }
 
-      if (!skipFetch) {
-        try {
-          const rRes = await getRoles({ companyId: activeCompanyId, page: 0, pageSize: 200 });
-          const rawRoles = Array.isArray(rRes) ? rRes : (rRes?.roles || rRes?.content || rRes?.data?.content || rRes?.data || []);
-          setAvailableRoles(Array.isArray(rawRoles) ? rawRoles : []);
-        } catch (err) {
-          console.error("Failed to fetch roles", err);
-        }
-
-        try {
-          const cmRes = await getCompanyModulesByCompany(activeCompanyId);
-          const rawMods = Array.isArray(cmRes) ? cmRes : (cmRes?.companyModuleResponse || cmRes?.content || cmRes?.data?.content || cmRes?.data || []);
-          setRawCompanyModules(Array.isArray(rawMods) ? rawMods : []);
-        } catch (err) {
-          console.error("Failed to fetch company modules", err);
-        }
+      try {
+        const cmRes = await getCompanyModulesByCompany(activeCompanyId);
+        const rawMods = Array.isArray(cmRes) ? cmRes : (cmRes?.companyModuleResponse || cmRes?.content || cmRes?.data?.content || cmRes?.data || []);
+        setRawCompanyModules(Array.isArray(rawMods) ? rawMods : []);
+      } catch (err) {
+        console.error("Failed to fetch company modules", err);
       }
-    }, [activeCompanyId, isSuperAdminGlobal, skipFetch]);
+    }
+  }, [activeCompanyId, isSuperAdminGlobal, skipFetch]);
 
   useEffect(() => {
     fetchUsers();
@@ -365,6 +373,20 @@ export default function UserList() {
   }, [dispatch, fetchUsers]);
 
   const handleResendSetupEmail = React.useCallback(async (targetUser) => {
+    if (targetUser.emailStatus === 'VERIFIED') {
+      dispatch(addAlert({
+        type: "info",
+        message: `${targetUser.name || 'User'} has already activated their account and verified their email.`
+      }));
+      return;
+    }
+    const confirmed = await confirmDialog({
+      title: "Resend Setup Email",
+      message: `Send an account setup and password creation email to ${targetUser.email || targetUser.name}?`,
+      confirmText: "Send Email",
+      confirmVariant: "primary"
+    });
+    if (!confirmed) return;
     try {
       const res = await resendSetupEmail(targetUser.id);
       dispatch(addAlert({
@@ -386,7 +408,8 @@ export default function UserList() {
   };
 
   const openDetailsModal = (user) => {
-    window.open(`${location.pathname}/${user.id}`, '_self');
+    const basePath = location.pathname.replace(/\/+$/, '');
+    navigate(`${basePath}/${user.id}`);
   };
 
   const filteredUsers = React.useMemo(() => {
@@ -711,7 +734,9 @@ export default function UserList() {
       label: 'Resend Setup Email',
       icon: Mail,
       onClick: (row) => handleResendSetupEmail(row),
-      tooltip: 'Resend Setup Email',
+      disabled: (row) => row.emailStatus === 'VERIFIED',
+      disabledHint: 'User has already activated their account and verified email',
+      tooltip: (row) => row.emailStatus === 'VERIFIED' ? 'Account already verified' : 'Resend Setup Email',
       className: 'hover:text-sky-600 hover:bg-sky-50'
     }
   ], [canEdit, canDelete, handleDelete, handleResendSetupEmail]);
@@ -959,6 +984,7 @@ export default function UserList() {
         }}
         onUpdated={fetchUsers}
         user={roleTargetUser}
+        companies={companies}
         availableRoles={availableRoles}
         assignUserRoleMutation={assignRole}
       />

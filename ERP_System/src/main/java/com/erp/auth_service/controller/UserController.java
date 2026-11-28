@@ -32,7 +32,8 @@ public class UserController {
 
         // POST /user
         @PostMapping
-        public ResponseEntity<ResponseWrapper<UserResponse>> createUser(@Valid @RequestBody RequestWrapper<CreateUserByAdmin> request,
+        public ResponseEntity<ResponseWrapper<UserResponse>> createUser(
+                        @Valid @RequestBody RequestWrapper<CreateUserByAdmin> request,
                         @RequestParam UUID companyId, @RequestParam UUID module) {
                 UserResponse response = userService.create(request.getData(), companyId, module);
                 return ResponseEntity.ok(ResponseWrapper.success(response));
@@ -56,12 +57,20 @@ public class UserController {
                         @PathVariable UUID companyId) {
                 AccountStatus accountStatus = null;
 
-                if (status != null && !status.isBlank()) {
-                        accountStatus = AccountStatus.valueOf(status.trim().toUpperCase());
+                if (status != null && !status.isBlank() && !"all".equalsIgnoreCase(status.trim())) {
+                        try {
+                                accountStatus = AccountStatus.valueOf(status.trim().toUpperCase());
+                        } catch (IllegalArgumentException ignored) {
+                                accountStatus = null;
+                        }
                 }
 
+                String cleanRole = (role != null && !role.isBlank() && !"all".equalsIgnoreCase(role.trim()))
+                                ? role.trim()
+                                : null;
+
                 return ResponseEntity.ok(
-                                ResponseWrapper.success(userService.getAllUsers(page, pageSize, search, accountStatus, role, companyId)));
+                                ResponseWrapper.success(userService.getAllUsers(page, pageSize, search, accountStatus, cleanRole, companyId)));
         }
 
         // PUT /user/:id
@@ -90,7 +99,8 @@ public class UserController {
         public ResponseEntity<ResponseWrapper<UserRoleAssignmentResponse>> assignRole(
                         @PathVariable UUID id,
                         @Valid @RequestBody RequestWrapper<AssignRoleRequest> request) {
-                return ResponseEntity.ok(ResponseWrapper.success(userAccessService.assignRole(id, request.getData().getRoleId())));
+                return ResponseEntity.ok(ResponseWrapper
+                                .success(userAccessService.assignRole(id, request.getData().getRoleId())));
         }
 
         // DELETE /user/:id/role/:roleId
@@ -107,7 +117,8 @@ public class UserController {
         public ResponseEntity<ResponseWrapper<PortalAccessGrantResponse>> grantPortalAccess(
                         @PathVariable UUID id,
                         @Valid @RequestBody RequestWrapper<GrantPortalAccessRequest> request) {
-                return ResponseEntity.ok(ResponseWrapper.success(userAccessService.grantPortalAccess(id, request.getData().getModuleId())));
+                return ResponseEntity.ok(ResponseWrapper
+                                .success(userAccessService.grantPortalAccess(id, request.getData().getModuleId())));
         }
 
         // DELETE /user/:id/portalaccess/:moduleId
@@ -127,7 +138,8 @@ public class UserController {
                 userAccessService.togglePortalAccess(userId, moduleId);
 
                 return ResponseEntity.ok(
-                                ResponseWrapper.success(Map.of("message", "Portal access status updated successfully")));
+                                ResponseWrapper.success(
+                                                Map.of("message", "Portal access status updated successfully")));
         }
 
         // POST /user/:id/change-password
@@ -195,15 +207,16 @@ public class UserController {
         }
 
         private static final java.util.regex.Pattern PASSWORD_PATTERN = java.util.regex.Pattern.compile(
-                        "^(?=.*[0-9])(?=.*[a-z])(?=.*[A-Z])(?=.*[@#$%^&+=]).*$"
-        );
+                        "^(?=.*[0-9])(?=.*[a-z])(?=.*[A-Z])(?=.*[@#$%^&+=]).*$");
 
         private void validatePassword(String password) {
                 if (password == null || password.length() < 8 || password.length() > 50) {
-                        throw new com.erp.auth_service.exception.BadRequestException("Password must be between 8 and 50 characters");
+                        throw new com.erp.auth_service.exception.BadRequestException(
+                                        "Password must be between 8 and 50 characters");
                 }
                 if (!PASSWORD_PATTERN.matcher(password).matches()) {
-                        throw new com.erp.auth_service.exception.BadRequestException("Password must contain uppercase, lowercase, number and special character (@#$%^&+=)");
+                        throw new com.erp.auth_service.exception.BadRequestException(
+                                        "Password must contain uppercase, lowercase, number and special character (@#$%^&+=)");
                 }
         }
 
