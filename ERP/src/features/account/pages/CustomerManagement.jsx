@@ -1,7 +1,7 @@
 import React, { useState, useMemo } from 'react';
 import useListQuery from '../../../hooks/useListQuery';
 import SearchInput from '../../../components/common/SearchInput';
-import { 
+import {
   Plus, Edit2, Trash2, Eye, AlertCircle, CheckCircle
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
@@ -240,12 +240,12 @@ export default function CustomerManagement() {
         (() => {
           const address = getDefaultAddress(row);
           return (
-        <div className="flex flex-col">
-          <span className="text-zinc-800 font-medium">{address?.city || '-'}</span>
-          <span className="text-zinc-500 text-xs">
-            {address?.gstStateName || address?.state || '-'} {address?.country ? `, ${address.country}` : ''}
-          </span>
-        </div>
+            <div className="flex flex-col">
+              <span className="text-zinc-800 font-medium">{address?.city || '-'}</span>
+              <span className="text-zinc-500 text-xs">
+                {address?.gstStateName || address?.state || '-'} {address?.country ? `, ${address.country}` : ''}
+              </span>
+            </div>
           );
         })()
       )
@@ -375,8 +375,8 @@ export default function CustomerManagement() {
       permission: { module: 'CUSTOMERS', action: 'UPDATE' },
       onClick: (row) => toggleStatus(row),
       tooltip: (row) => (row.isActive ? 'Deactivate' : 'Activate'),
-      className: (row) => row.isActive 
-        ? 'hover:text-amber-600 hover:bg-amber-50' 
+      className: (row) => row.isActive
+        ? 'hover:text-amber-600 hover:bg-amber-50'
         : 'hover:text-emerald-600 hover:bg-emerald-50'
     },
     {
@@ -412,172 +412,172 @@ export default function CustomerManagement() {
     ].filter(Boolean).join(', ');
 
     return (
-    <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-6">
-      <div className="space-y-1">
-        <span className="text-[8px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5]">Name</span>
-        <p className="text-sm font-semibold text-zinc-900">{customer.customerName || '-'}</p>
-      </div>
-      <div className="space-y-1">
-        <span className="text-[8px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5]">Code</span>
-        <p className="text-sm font-semibold text-zinc-900">{customer.customerCode || '-'}</p>
-      </div>
-      <div className="space-y-1">
-        <span className="text-[8px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5]">Status</span>
-        <div>
-          <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-[8px] font-bold uppercase tracking-wider ${customer.isActive ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'}`}>
-            {customer.isActive ? 'Active' : 'Inactive'}
-          </span>
-        </div>
-      </div>
-      <div className="space-y-1">
-        <span className="text-[8px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5]">Email</span>
-        <p className="text-sm font-medium text-zinc-700">{customer.email || '-'}</p>
-      </div>
-      <div className="space-y-1">
-        <span className="text-[8px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5]">Phone</span>
-        <p className="text-sm font-medium text-zinc-700">{customer.phone || '-'}</p>
-      </div>
-      <div className="space-y-1">
-        <span className="text-[8px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5]">Credit Limit</span>
-        <p className="text-sm font-medium text-zinc-700">
-          {formatAmount(customer.creditLimit)}
-        </p>
-      </div>
-      <div className="space-y-1">
-        <span className="text-[8px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5]">Outstanding</span>
-        <p className={`text-sm font-medium ${customer.outstandingBalance > 0 ? 'text-red-600' : 'text-zinc-700'}`}>
-          {formatAmount(customer.outstandingBalance)}
-        </p>
-      </div>
-      <div className="space-y-1">
-        <span className="text-[8px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5]">GSTIN</span>
-        <p className="text-sm font-medium text-zinc-700">{customer.gstin || '-'}</p>
-      </div>
-      <div className="space-y-1">
-        <span className="text-[8px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5]">PAN Number</span>
-        <p className="text-sm font-medium text-zinc-700">{customer.panNo || '-'}</p>
-      </div>
-      <div className="space-y-1">
-        <span className="text-[8px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5]">Location</span>
-        <p className="text-sm font-medium text-zinc-700">
-          {location || '-'}
-        </p>
-      </div>
-      <div className="space-y-1">
-        <span className="text-[8px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5]">Available Credit</span>
-        <p className="text-sm font-medium text-zinc-700">{formatAmount(customer.availableCredit)}</p>
-      </div>
-      <div className="space-y-1">
-        <span className="text-[8px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5]">Created At</span>
-        <p className="text-sm font-medium text-zinc-700">
-          {formatDate(customer.createdAt)}
-        </p>
-      </div>
-    </div>
-    );
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3 sm:gap-6 p-3 sm:p-4 bg-zinc-50/60 dark:bg-[#1D212C]/60 rounded-xl border border-zinc-200/60 dark:border-[#2A2F3D]/60">
+              <div className="space-y-1">
+                <span className="text-[8px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5]">Name</span>
+                <p className="text-sm font-semibold text-zinc-900 dark:text-[#E6E8EE]">{customer.customerName || '-'}</p>
+              </div>
+              <div className="space-y-1">
+                <span className="text-[8px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5]">Code</span>
+                <p className="text-sm font-semibold text-zinc-900 dark:text-[#E6E8EE]">{customer.customerCode || '-'}</p>
+              </div>
+              <div className="space-y-1">
+                <span className="text-[8px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5]">Status</span>
+                <div>
+                  <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-[8px] font-bold uppercase tracking-wider ${customer.isActive ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-400' : 'bg-rose-100 text-rose-700 dark:bg-rose-950/40 dark:text-rose-400'}`}>
+                    {customer.isActive ? 'Active' : 'Inactive'}
+                  </span>
+                </div>
+              </div>
+              <div className="space-y-1">
+                <span className="text-[8px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5]">Email</span>
+                <p className="text-sm font-medium text-zinc-700 dark:text-[#A0A6B5] truncate">{customer.email || '-'}</p>
+              </div>
+              <div className="space-y-1">
+                <span className="text-[8px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5]">Phone</span>
+                <p className="text-sm font-medium text-zinc-700 dark:text-[#A0A6B5]">{customer.phone || '-'}</p>
+              </div>
+              <div className="space-y-1">
+                <span className="text-[8px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5]">Credit Limit</span>
+                <p className="text-sm font-medium text-zinc-700 dark:text-[#A0A6B5] font-mono">
+                  {formatAmount(customer.creditLimit)}
+                </p>
+              </div>
+              <div className="space-y-1">
+                <span className="text-[8px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5]">Outstanding</span>
+                <p className={`text-sm font-medium font-mono ${customer.outstandingBalance > 0 ? 'text-red-600 dark:text-[#F0616D] font-bold' : 'text-zinc-700 dark:text-[#A0A6B5]'}`}>
+                  {formatAmount(customer.outstandingBalance)}
+                </p>
+              </div>
+              <div className="space-y-1">
+                <span className="text-[8px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5]">GSTIN</span>
+                <p className="text-sm font-medium text-zinc-700 dark:text-[#A0A6B5] font-mono">{customer.gstin || '-'}</p>
+              </div>
+              <div className="space-y-1">
+                <span className="text-[8px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5]">PAN Number</span>
+                <p className="text-sm font-medium text-zinc-700 dark:text-[#A0A6B5] font-mono">{customer.panNo || '-'}</p>
+              </div>
+              <div className="space-y-1">
+                <span className="text-[8px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5]">Location</span>
+                <p className="text-sm font-medium text-zinc-700 dark:text-[#A0A6B5]">
+                  {location || '-'}
+                </p>
+              </div>
+              <div className="space-y-1">
+                <span className="text-[8px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5]">Available Credit</span>
+                <p className="text-sm font-medium text-zinc-700 dark:text-[#A0A6B5] font-mono">{formatAmount(customer.availableCredit)}</p>
+              </div>
+              <div className="space-y-1">
+                <span className="text-[8px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5]">Created At</span>
+                <p className="text-sm font-medium text-zinc-700 dark:text-[#A0A6B5]">
+                  {formatDate(customer.createdAt)}
+                </p>
+              </div>
+            </div>
+          );
   };
 
-  return (
-    <div className="flex flex-col h-full bg-zinc-50/50 dark:bg-[#0F1117]">
-      <PageHeader
-        title="Customer Management"
-        description="Manage customer accounts, balances, and profiles"
-      >
-        <RequirePermission module="CUSTOMERS" action="CREATE">
-          <button onClick={handleCreate} className="btn-primary flex items-center gap-2">
-            <Plus size={16} />
-            <span>New Customer</span>
-          </button>
-        </RequirePermission>
-      </PageHeader>
+          return (
+          <div className="flex flex-col h-full bg-zinc-50/50 dark:bg-[#0F1117]">
+            <PageHeader
+              title="Customer Management"
+              description="Manage customer accounts, balances, and profiles"
+            >
+              <RequirePermission module="CUSTOMERS" action="CREATE">
+                <button onClick={handleCreate} className="btn-primary flex items-center gap-2">
+                  <Plus size={16} />
+                  <span>New Customer</span>
+                </button>
+              </RequirePermission>
+            </PageHeader>
 
-      {/* Main Content Area */}
-      <div className="flex-1 p-6 overflow-hidden flex flex-col">
-        <DataTable
-          permissionFeature="CUSTOMERS"
-          selectable
-          selectedRows={selectedRows}
-          onSelectionChange={setSelectedRows}
-          columns={columns}
-          data={customers}
-          rowKey="id"
-          loading={isLoading}
-          isRefreshing={isFetching}
-          
-          // Search
-          searchable
-          searchValue={filters.searchKey || ''}
-          searchPlaceholder="Name, Code, Email..."
-          onSearchChange={(val) => setFilter('searchKey', val)}
-          createOption={{
-            enabled: true,
-            label: (val) => `Create "${val}"`,
-            description: 'Add as new customer',
-            onCreate: (searchTerm) => handleCreate({ customerName: searchTerm })
-          }}
+            {/* Main Content Area */}
+              <div className="flex-1 p-2.5 sm:p-4 md:p-6 overflow-hidden flex flex-col min-h-0">
+                <DataTable
+                  permissionFeature="CUSTOMERS"
+                  selectable
+                  selectedRows={selectedRows}
+                  onSelectionChange={setSelectedRows}
+                  columns={columns}
+                  data={customers}
+                  rowKey="id"
+                  loading={isLoading}
+                  isRefreshing={isFetching}
 
-          // Basic Filters
-          filters={basicFilters}
-          filterValues={filters}
-          onFilterChange={setFilter}
+                  // Search
+                  searchable
+                  searchValue={filters.searchKey || ''}
+                  searchPlaceholder="Name, Code, Email..."
+                  onSearchChange={(val) => setFilter('searchKey', val)}
+                  createOption={{
+                    enabled: true,
+                    label: (val) => `Create "${val}"`,
+                    description: 'Add as new customer',
+                    onCreate: (searchTerm) => handleCreate({ customerName: searchTerm })
+                  }}
 
-          // Advanced Filters
-          advancedFilters={advancedFilters}
+                  // Basic Filters
+                  filters={basicFilters}
+                  filterValues={filters}
+                  onFilterChange={setFilter}
 
-          // Reset & Refresh & Export
-          onReset={handleReset}
-          onRefresh={refetch}
-          onExport={() => setIsExportModalOpen(true)}
+                  // Advanced Filters
+                  advancedFilters={advancedFilters}
 
-          // Column Visibility
-          visibleColumns={visibleColumns}
-          onVisibleColumnsChange={setVisibleColumns}
+                  // Reset & Refresh & Export
+                  onReset={handleReset}
+                  onRefresh={refetch}
+                  onExport={() => setIsExportModalOpen(true)}
 
-          // Sorting
-          sort={{ key: sortBy, direction: sortOrder }}
-          onSortChange={({ key }) => handleColumnSort(key)}
+                  // Column Visibility
+                  visibleColumns={visibleColumns}
+                  onVisibleColumnsChange={setVisibleColumns}
 
-          // Row Actions
-          rowActions={rowActions}
+                  // Sorting
+                  sort={{ key: sortBy, direction: sortOrder }}
+                  onSortChange={({ key }) => handleColumnSort(key)}
 
-          // Expandable Sub-rows
-          expandedRowId={expandedRowId}
-          onToggleExpand={(id) => setExpandedRowId(expandedRowId === id ? null : id)}
-          renderExpandedRow={renderExpandedRow}
+                  // Row Actions
+                  rowActions={rowActions}
 
-          // Pagination
-          pagination={{
-            page,
-            pageSize: apiParams.size,
-            totalPages: pageInfo?.totalPages || 1,
-            totalElements: pageInfo?.totalElements || customers.length
-          }}
-          pageIndexBase={0}
-          onPageChange={setPage}
-          onPageSizeChange={setPageSize}
-          itemName="customers"
+                  // Expandable Sub-rows
+                  expandedRowId={expandedRowId}
+                  onToggleExpand={(id) => setExpandedRowId(expandedRowId === id ? null : id)}
+                  renderExpandedRow={renderExpandedRow}
 
-          // Empty State
-          emptyMessage="No customers found"
-          emptyDescription="Try adjusting your search keywords or filter criteria to find customer accounts."
-        />
-      </div>
+                  // Pagination
+                  pagination={{
+                    page,
+                    pageSize: apiParams.size,
+                    totalPages: pageInfo?.totalPages || 1,
+                    totalElements: pageInfo?.totalElements || customers.length
+                  }}
+                  pageIndexBase={0}
+                  onPageChange={setPage}
+                  onPageSizeChange={setPageSize}
+                  itemName="customers"
 
-      <CustomerFormModal
-        isOpen={isFormOpen}
-        onClose={() => setIsFormOpen(false)}
-        initialData={selectedCustomer}
-        onSubmit={handleFormSubmit}
-      />
+                  // Empty State
+                  emptyMessage="No customers found"
+                  emptyDescription="Try adjusting your search keywords or filter criteria to find customer accounts."
+                />
+              </div>
 
-      <ExportModal
-        isOpen={isExportModalOpen}
-        onClose={() => setIsExportModalOpen(false)}
-        reportName="customermanagement-export"
-        hideDateRange={true}
-        selectedIds={selectedRows}
-        selectedCount={selectedRows.length}
-      />
-    </div>
-  );
+              <CustomerFormModal
+                isOpen={isFormOpen}
+                onClose={() => setIsFormOpen(false)}
+                initialData={selectedCustomer}
+                onSubmit={handleFormSubmit}
+              />
+
+              <ExportModal
+                isOpen={isExportModalOpen}
+                onClose={() => setIsExportModalOpen(false)}
+                reportName="customermanagement-export"
+                hideDateRange={true}
+                selectedIds={selectedRows}
+                selectedCount={selectedRows.length}
+              />
+            </div>
+            );
 }
