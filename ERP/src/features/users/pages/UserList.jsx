@@ -743,7 +743,7 @@ export default function UserList() {
 
   const renderExpandedRow = (user) => {
     return (
-      <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-6">
+      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-4 sm:gap-6">
         <div className="space-y-1">
           <span className="text-xs font-semibold uppercase tracking-wider text-zinc-500">Name</span>
           <p className="text-sm font-semibold text-zinc-900">{user.name || '-'}</p>

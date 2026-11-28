@@ -10,6 +10,7 @@ import {
   Loader2,
   Paperclip,
   Smile,
+  ArrowLeft,
 } from 'lucide-react';
 import MessageBubble from './MessageBubble';
 import Badge from '../../../components/common/Badge';
@@ -20,6 +21,7 @@ export default function ChatThread({
   messages = [],
   currentUserId,
   onSendMessage,
+  onBack,
   onOpenQuotationModal,
   onOpenGroupInfo,
   onOpenAddMembers,
@@ -70,8 +72,18 @@ export default function ChatThread({
   return (
     <div className="flex-1 flex flex-col h-full bg-zinc-50/30 dark:bg-[#12151D] min-w-0">
       {/* Thread Header */}
-      <div className="h-14 px-5 flex items-center justify-between border-b border-zinc-200 dark:border-[#2A2F3D] bg-white dark:bg-[#161922] shrink-0">
-        <div className="flex items-center gap-2.5 min-w-0">
+      <div className="h-14 px-3 sm:px-5 flex items-center justify-between border-b border-zinc-200 dark:border-[#2A2F3D] bg-white dark:bg-[#161922] shrink-0">
+        <div className="flex items-center gap-2 sm:gap-2.5 min-w-0">
+          {onBack && (
+            <button
+              type="button"
+              onClick={onBack}
+              aria-label="Back to channel list"
+              className="md:hidden p-1.5 -ml-1 text-zinc-500 hover:text-zinc-800 dark:text-zinc-400 dark:hover:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 rounded-lg transition-colors shrink-0"
+            >
+              <ArrowLeft size={18} />
+            </button>
+          )}
           <div className="w-8 h-8 rounded-lg bg-blue-50 dark:bg-blue-900/20 text-[#4C8DFF] flex items-center justify-center shrink-0">
             {channel.type === 'DIRECT' ? (
               <Lock className="w-4 h-4" />

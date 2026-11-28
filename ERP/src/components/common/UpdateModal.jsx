@@ -284,11 +284,11 @@ export default function UpdateModal({
 
   return createPortal(
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-zinc-950/60 backdrop-blur-sm p-4"
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-zinc-950/60 backdrop-blur-sm p-0 sm:p-4"
       onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}
     >
       <div
-        className="bg-white dark:bg-[#1D212C] w-full max-w-5xl max-h-[90vh] rounded-xl shadow-2xl flex flex-col overflow-hidden animate-slide-up border border-zinc-200 dark:border-[#2A2F3D]"
+        className="bg-white dark:bg-[#1D212C] w-full max-w-5xl h-[95dvh] sm:h-auto sm:max-h-[90vh] max-h-dvh rounded-t-2xl sm:rounded-xl shadow-2xl flex flex-col overflow-hidden animate-slide-up-mobile sm:animate-slide-up border-t sm:border border-zinc-200 dark:border-[#2A2F3D]"
         role="dialog"
         aria-modal="true"
         aria-labelledby="modal-title"
@@ -320,7 +320,7 @@ export default function UpdateModal({
             onSubmit={handleSubmit}
             className="flex min-h-0 flex-1 flex-col"
           >
-            <div className="min-h-0 flex-1 overflow-y-auto bg-white dark:bg-[#1D212C] px-6 py-5">
+            <div className="min-h-0 flex-1 overflow-y-auto touch-scroll bg-white dark:bg-[#1D212C] px-4 sm:px-6 py-4 sm:py-5">
               {/* Error banner */}
               {errorMsg && (
                 <div className="mb-4 p-3 bg-rose-50 dark:bg-[#F0616D]/15 border border-rose-200 dark:border-[#F0616D]/30 rounded-lg text-sm text-rose-700 dark:text-[#F0616D] animate-fade-in">
@@ -388,7 +388,7 @@ export default function UpdateModal({
             </div>
 
             {/* ── Footer ── */}
-            <div className="flex shrink-0 flex-col-reverse gap-3 border-t border-zinc-200 dark:border-[#2A2F3D] bg-zinc-50/80 dark:bg-[#161922] px-6 py-4 sm:flex-row sm:justify-end">
+            <div className="flex shrink-0 flex-col-reverse gap-3 border-t border-zinc-200 dark:border-[#2A2F3D] bg-zinc-50/80 dark:bg-[#161922] px-4 sm:px-6 py-3 sm:py-4 sm:flex-row sm:justify-end safe-pb">
               <button
                 type="button"
                 onClick={onClose}

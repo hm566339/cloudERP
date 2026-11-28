@@ -40,7 +40,7 @@ export default function ChannelSidebar({
   };
 
   return (
-    <div className="w-72 shrink-0 flex flex-col h-full bg-white dark:bg-[#161922] border-r border-zinc-200 dark:border-[#2A2F3D] select-none">
+    <div className="w-full md:w-72 shrink-0 flex flex-col h-full bg-white dark:bg-[#161922] border-r border-zinc-200 dark:border-[#2A2F3D] select-none">
       {/* Sidebar Header */}
       <div className="p-3.5 border-b border-zinc-100 dark:border-[#2A2F3D]">
         <div className="flex items-center justify-between mb-3">

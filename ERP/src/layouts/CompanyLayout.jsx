@@ -383,7 +383,7 @@ export default function CompanyLayout() {
   ), [selectedCompany, isSuperAdminGlobal, sidebarLinks, location, closeMobileSidebar, workspacePopupOpen, switchTenantPopupOpen, canSwitchTenant, effectiveUser, handleSwitchCompany, userRole, isOwnerUser]);
 
   return (
-    <div className="h-screen bg-transparent flex font-sans selection:bg-zinc-200 selection:text-zinc-900 dark:selection:bg-[#4C8DFF]/30 dark:selection:text-white overflow-hidden">
+    <div className="min-h-screen min-h-dvh h-screen h-dvh bg-transparent flex font-sans selection:bg-zinc-200 selection:text-zinc-900 dark:selection:bg-[#4C8DFF]/30 dark:selection:text-white overflow-hidden">
 
       {/* ── Desktop Sidebar ── */}
       <aside
@@ -419,7 +419,7 @@ export default function CompanyLayout() {
       )}
 
       {/* ── Main Shell ── */}
-      <div className={`flex-1 flex flex-col h-screen min-w-0 transition-[padding] duration-large ease-move ${desktopSidebarOpen ? 'lg:pl-sidebar' : 'lg:pl-0'}`}>
+      <div className={`flex-1 flex flex-col min-h-screen min-h-dvh h-screen h-dvh min-w-0 transition-[padding] duration-large ease-move ${desktopSidebarOpen ? 'lg:pl-sidebar' : 'lg:pl-0'}`}>
         <div className="flex flex-col flex-1 h-full min-h-0 min-w-0 overflow-hidden">
 
           {/* Top Header */}
@@ -561,13 +561,13 @@ export default function CompanyLayout() {
               {/* Theme Toggle */}
               <ThemeToggle />
 
-              {/* Settings Drawer Trigger */}
+              {/* Settings Drawer Trigger (Desktop/Tablet) */}
               <button
                 type="button"
                 aria-label="Settings"
                 title="Settings"
                 onClick={() => setSettingsDrawerOpen(true)}
-                className="relative w-9 h-9 flex items-center justify-center rounded-xl hover:bg-zinc-100 dark:hover:bg-[#222736] text-zinc-500 dark:text-[#A0A6B5] hover:text-zinc-700 dark:hover:text-[#E6E8EE] transition-colors group border border-transparent hover:border-zinc-200 dark:hover:border-[#2A2F3D]"
+                className="hidden sm:flex relative w-9 h-9 items-center justify-center rounded-xl hover:bg-zinc-100 dark:hover:bg-[#222736] text-zinc-500 dark:text-[#A0A6B5] hover:text-zinc-700 dark:hover:text-[#E6E8EE] transition-colors group border border-transparent hover:border-zinc-200 dark:border-[#2A2F3D]"
               >
                 <Settings size={18} className="transition-transform duration-300 group-hover:rotate-45" />
               </button>
@@ -593,7 +593,7 @@ export default function CompanyLayout() {
                 {profileOpen && (
                   <>
                     <div className="fixed inset-0 z-30" onClick={() => setProfileOpen(false)} />
-                    <div className="absolute right-0 top-[110%] w-72 bg-[var(--color-surface)] dark:bg-[#1D212C] backdrop-blur-xl border border-[var(--color-border)] dark:border-[#2A2F3D] rounded-2xl shadow-[0_10px_40px_-10px_rgba(0,0,0,0.1)] py-2 z-40 animate-slide-up origin-top-right">
+                    <div className="absolute right-0 top-[110%] w-72 max-w-[calc(100vw-1.5rem)] bg-[var(--color-surface)] dark:bg-[#1D212C] backdrop-blur-xl border border-[var(--color-border)] dark:border-[#2A2F3D] rounded-2xl shadow-[0_10px_40px_-10px_rgba(0,0,0,0.1)] py-2 z-40 animate-slide-up origin-top-right">
                       <div className="px-4 py-3.5 border-b border-zinc-100/80 dark:border-[#2A2F3D] mb-2 bg-zinc-50/50 dark:bg-[#161922] mx-2 rounded-xl space-y-1">
                         <p className="text-sm font-bold text-zinc-900 dark:text-[#E6E8EE] truncate">{effectiveUser?.name || effectiveUser?.fullName || effectiveUser?.username || 'User'}</p>
                         <p className="text-[8.8px] font-semibold text-zinc-500 dark:text-[#A0A6B5] capitalize truncate">{userRole.replace(/_/g, ' ')}</p>
@@ -672,7 +672,7 @@ export default function CompanyLayout() {
 
           <SubscriptionNoticeBanner />
 
-          <main className={`flex-1 min-h-0 min-w-0 flex flex-col bg-background dark:bg-[#0F1117] overscroll-contain ${isFullHeightPage ? 'overflow-hidden p-0' : 'overflow-x-hidden overflow-y-auto'}`} >
+          <main className={`flex-1 min-h-0 min-w-0 flex flex-col bg-background dark:bg-[#0F1117] overscroll-contain touch-scroll ${isFullHeightPage ? 'overflow-hidden p-0' : 'overflow-x-hidden overflow-y-auto'}`} >
             <div className={`w-full flex-1 flex flex-col min-w-0 ${isFullHeightPage ? 'h-full min-h-0' : 'min-h-full max-w-[2560px] 5xl:max-w-[3200px] mx-auto'}`}>
               <div className="flex-1 flex flex-col min-h-0 min-w-0">
                 <ErrorBoundary>

@@ -23,7 +23,7 @@ export default function TransactionFormItems({ config, items, errors, onAdd, onU
           </button>
         )}
       </div>
-      <div className="overflow-auto flex-1 custom-scrollbar">
+      <div className="overflow-auto flex-1 custom-scrollbar touch-scroll">
         <div className="min-w-[960px]">
           <div
             className="grid gap-1 px-2 py-1.5 bg-zinc-50 dark:bg-[#1D212C] border-b border-zinc-200 dark:border-[#2A2F3D] sticky top-0 z-10"

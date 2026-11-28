@@ -182,7 +182,7 @@ export default function ModuleTabs({ tabs = salesTabs, module, activeKey, active
   }, [effectiveTabs, currentPath, cleanCurrentPath, queryTab, activeKey, activeTab, buildPath]);
 
   return (
-    <div className="bg-[var(--color-surface-2)]/90 dark:bg-[#161922]/90 backdrop-blur-md border-b border-[var(--color-border)] dark:border-[#2A2F3D] px-6 py-2.5 overflow-x-auto hide-scrollbar shrink-0 shadow-[0_4px_20px_-10px_rgba(0,0,0,0.02)]">
+    <div className="bg-[var(--color-surface-2)]/90 dark:bg-[#161922]/90 backdrop-blur-md border-b border-[var(--color-border)] dark:border-[#2A2F3D] px-3 sm:px-6 py-2 sm:py-2.5 overflow-x-auto hide-scrollbar touch-scroll shrink-0 shadow-[0_4px_20px_-10px_rgba(0,0,0,0.02)]">
       <div className="flex items-center gap-1 min-w-max">
         {effectiveTabs.map((item) => {
           const Icon = item.icon;

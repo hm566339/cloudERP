@@ -40,7 +40,7 @@ function PageHeader({
 
   return (
     <div
-      className={`flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-5 py-3 bg-white dark:bg-[#161922] ${border ? 'border-b border-zinc-200 dark:border-[#2A2F3D]' : ''
+      className={`flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-3 sm:px-5 py-3 bg-white dark:bg-[#161922] ${border ? 'border-b border-zinc-200 dark:border-[#2A2F3D]' : ''
         } ${className}`}
     >
       {/* Left side: Title + optional icon + optional description */}
@@ -71,7 +71,7 @@ function PageHeader({
       {/* Right side: Actions & buttons */}
       {(actionList.length > 0 || children) && (
         <div
-          className={`flex items-center gap-2.5 shrink-0 flex-wrap sm:flex-nowrap ${actionsClassName}`}
+          className={`flex items-center gap-2 shrink-0 flex-wrap sm:flex-nowrap w-full sm:w-auto justify-start sm:justify-end ${actionsClassName}`}
         >
           {actionList.map((act, index) => {
             if (!act) return null;

@@ -365,7 +365,7 @@ export default function OwnerTopHeader({
                 onClick={() => setProfileDropdownOpen(false)}
                 aria-hidden="true"
               />
-              <div className="absolute right-0 top-[110%] w-72 bg-[var(--color-surface)] backdrop-blur-xl border border-[var(--color-border)] rounded-2xl shadow-[0_10px_40px_-10px_rgba(0,0,0,0.1)] dark:shadow-2xl py-2 z-40 animate-slide-up origin-top-right">
+              <div className="absolute right-0 top-[110%] w-72 max-w-[calc(100vw-1.5rem)] bg-[var(--color-surface)] backdrop-blur-xl border border-[var(--color-border)] rounded-2xl shadow-[0_10px_40px_-10px_rgba(0,0,0,0.1)] dark:shadow-2xl py-2 z-40 animate-slide-up origin-top-right">
                 {/* User Info Header */}
                 <div className="px-4 py-3.5 border-b border-[var(--color-border)] mb-2 bg-[var(--color-surface-2)] mx-2 rounded-xl space-y-1">
                   <p className="text-sm font-bold text-[var(--color-text-primary)] truncate">{ownerName}</p>

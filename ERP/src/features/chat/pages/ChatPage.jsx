@@ -371,35 +371,40 @@ export default function ChatPage() {
   };
 
   return (
-    <div className="flex-1 flex h-[calc(100vh-4rem)] overflow-hidden bg-white dark:bg-[#161922] rounded-xl border border-zinc-200 dark:border-[#2A2F3D] shadow-xs m-2 sm:m-4">
-      {/* Channels Sidebar */}
-      <ChannelSidebar
-        channels={channels}
-        activeChannelId={activeChannelId}
-        onSelectChannel={setActiveChannelId}
-        onOpenCreateModal={() => setIsCreateChannelOpen(true)}
-        isConnected={isConnected}
-        isLoading={isLoadingChannels}
-      />
+    <div className="flex-1 flex h-[calc(100vh-4rem)] h-[calc(100dvh-4rem)] overflow-hidden bg-white dark:bg-[#161922] rounded-xl border border-zinc-200 dark:border-[#2A2F3D] shadow-xs m-1 sm:m-4">
+      {/* Channels Sidebar (Full-width on mobile if no active channel, fixed 72 on desktop) */}
+      <div className={`w-full md:w-72 md:shrink-0 h-full ${activeChannelId ? 'hidden md:flex' : 'flex'}`}>
+        <ChannelSidebar
+          channels={channels}
+          activeChannelId={activeChannelId}
+          onSelectChannel={setActiveChannelId}
+          onOpenCreateModal={() => setIsCreateChannelOpen(true)}
+          isConnected={isConnected}
+          isLoading={isLoadingChannels}
+        />
+      </div>
 
-      {/* Main Chat Thread */}
-      <ChatThread
-        channel={activeChannel}
-        messages={messages}
-        currentUserId={currentUserId}
-        onSendMessage={handleSendMessage}
-        onOpenQuotationModal={() => setIsRequestQuoteOpen(true)}
-        onOpenGroupInfo={() => setIsGroupInfoOpen(true)}
-        onOpenAddMembers={() => setIsAddMembersOpen(true)}
-        onOpenManageMembers={() => setIsManageMembersOpen(true)}
-        onOpenDeleteConfirm={() => setIsDeleteConfirmOpen(true)}
-        onOpenLeaveConfirm={() => setIsLeaveConfirmOpen(true)}
-        onUpdateStatus={handleUpdateStatus}
-        isSending={isSending}
-        isUpdatingStatus={isUpdatingStatus}
-        isLoadingMessages={isLoadingMessages}
-        isConnected={isConnected}
-      />
+      {/* Main Chat Thread (Full-width on mobile when channel is active, flex-1 on desktop) */}
+      <div className={`flex-1 h-full min-w-0 ${!activeChannelId ? 'hidden md:flex' : 'flex'}`}>
+        <ChatThread
+          channel={activeChannel}
+          messages={messages}
+          currentUserId={currentUserId}
+          onSendMessage={handleSendMessage}
+          onBack={() => setActiveChannelId(null)}
+          onOpenQuotationModal={() => setIsRequestQuoteOpen(true)}
+          onOpenGroupInfo={() => setIsGroupInfoOpen(true)}
+          onOpenAddMembers={() => setIsAddMembersOpen(true)}
+          onOpenManageMembers={() => setIsManageMembersOpen(true)}
+          onOpenDeleteConfirm={() => setIsDeleteConfirmOpen(true)}
+          onOpenLeaveConfirm={() => setIsLeaveConfirmOpen(true)}
+          onUpdateStatus={handleUpdateStatus}
+          isSending={isSending}
+          isUpdatingStatus={isUpdatingStatus}
+          isLoadingMessages={isLoadingMessages}
+          isConnected={isConnected}
+        />
+      </div>
 
       {/* Create Channel Modal */}
       <CreateChannelModal

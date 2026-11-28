@@ -261,7 +261,7 @@ export default function NotificationBell({ companyId: propCompanyId }) {
 
       {/* Notifications Dropdown Panel */}
       {isOpen && (
-        <div className="absolute right-0 mt-2 w-80 sm:w-96 rounded-xl border border-zinc-200 dark:border-[#2A2F3D] bg-white dark:bg-[#161922] shadow-2xl z-50 overflow-hidden animate-in fade-in zoom-in-95 duration-150 flex flex-col max-h-[85vh]">
+        <div className="absolute right-0 mt-2 w-[calc(100vw-1.5rem)] xs:w-80 sm:w-96 max-w-[380px] rounded-xl border border-zinc-200 dark:border-[#2A2F3D] bg-white dark:bg-[#161922] shadow-2xl z-50 overflow-hidden animate-in fade-in zoom-in-95 duration-150 flex flex-col max-h-[80vh] max-h-[80dvh]">
           {/* Panel Header */}
           <div className="flex items-center justify-between px-4 py-3 border-b border-zinc-100 dark:border-[#2A2F3D] shrink-0 bg-zinc-50/50 dark:bg-zinc-900/40">
             <div className="flex items-center gap-2">
