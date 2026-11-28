@@ -66,33 +66,40 @@ export default function DataTablePagination({
   return (
     <div className="w-full px-4 py-3 sm:px-6 border-t border-[var(--color-border)] dark:border-[#2A2F3D] bg-[var(--color-surface)] dark:bg-[#161922]">
       {/* Mobile view (< sm) */}
-      <div className="flex sm:hidden items-center justify-between gap-2">
-        <p className="text-xs text-zinc-500 dark:text-[#A0A6B5] truncate">
-          <span className="font-semibold text-zinc-800 dark:text-[#E6E8EE]">{from}–{to}</span> of{' '}
-          <span className="font-semibold text-zinc-800 dark:text-[#E6E8EE]">{total.toLocaleString()}</span>
-        </p>
+      <div className="flex sm:hidden items-center justify-between gap-3">
+        {/* Record count indicator */}
+        <div className="flex flex-col min-w-0">
+          <p className="text-xs text-zinc-600 dark:text-[#E6E8EE] truncate font-medium">
+            <span className="font-bold text-zinc-900 dark:text-white">{from}–{to}</span> of{' '}
+            <span className="font-bold text-zinc-900 dark:text-white">{total.toLocaleString()}</span>
+          </p>
+          <span className="text-[10px] text-zinc-400 dark:text-[#6B7184] truncate">
+            {itemName}
+          </span>
+        </div>
 
+        {/* Navigation buttons + page indicator */}
         <div className="flex items-center gap-1.5 shrink-0">
-          <span className="text-xs text-zinc-500 mr-1">
-            {displayPage}/{totalPages}
+          <span className="text-xs font-semibold px-2 py-1 bg-zinc-100 dark:bg-[#1D212C] border border-zinc-200/80 dark:border-[#2A2F3D] text-zinc-700 dark:text-[#E6E8EE] rounded-lg">
+            {displayPage} / {totalPages}
           </span>
           <button
             type="button"
             onClick={() => canPrev && handlePageClick(displayPage - 1)}
             disabled={!canPrev}
             aria-label="Previous page"
-            className="h-8 px-2 flex items-center justify-center rounded-lg border border-zinc-200 dark:border-[#2A2F3D] text-zinc-500 dark:text-[#A0A6B5] hover:bg-zinc-50 dark:hover:bg-[#222736] disabled:opacity-40 disabled:cursor-not-allowed transition-all active:scale-95"
+            className="w-10 h-10 min-w-[40px] min-h-[40px] flex items-center justify-center rounded-lg border border-zinc-200/80 dark:border-[#2A2F3D] bg-white dark:bg-[#1D212C] text-zinc-600 dark:text-[#A0A6B5] hover:bg-zinc-50 dark:hover:bg-[#222736] disabled:opacity-40 disabled:cursor-not-allowed transition-all active:scale-95 shadow-2xs"
           >
-            <ChevronLeft size={14} />
+            <ChevronLeft size={16} />
           </button>
           <button
             type="button"
             onClick={() => canNext && handlePageClick(displayPage + 1)}
             disabled={!canNext}
             aria-label="Next page"
-            className="h-8 px-2 flex items-center justify-center rounded-lg border border-zinc-200 dark:border-[#2A2F3D] text-zinc-500 dark:text-[#A0A6B5] hover:bg-zinc-50 dark:hover:bg-[#222736] disabled:opacity-40 disabled:cursor-not-allowed transition-all active:scale-95"
+            className="w-10 h-10 min-w-[40px] min-h-[40px] flex items-center justify-center rounded-lg border border-zinc-200/80 dark:border-[#2A2F3D] bg-white dark:bg-[#1D212C] text-zinc-600 dark:text-[#A0A6B5] hover:bg-zinc-50 dark:hover:bg-[#222736] disabled:opacity-40 disabled:cursor-not-allowed transition-all active:scale-95 shadow-2xs"
           >
-            <ChevronRight size={14} />
+            <ChevronRight size={16} />
           </button>
         </div>
       </div>

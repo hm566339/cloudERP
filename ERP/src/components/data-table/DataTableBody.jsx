@@ -7,8 +7,9 @@ import DataTableActionMenu from './DataTableActionMenu';
 import { getSerialNumber } from '../../utils/serialNumberHelper';
 
 /**
- * Core table body component: renders table, thead with sortable headers,
- * and tbody with skeleton loading, empty state, or DataTableRow list.
+ * Core table body component:
+ * - Desktop & Tablet (>= 640px): Full table with sortable headers, sticky action column, horizontal scroll
+ * - Mobile (< 640px): Professional compact card-based view with 3-dot bottom sheet actions & selection
  */
 export default function DataTableBody({
   columns = [],
@@ -37,6 +38,7 @@ export default function DataTableBody({
   permissionFeature
 }) {
   const selectAllRef = React.useRef(null);
+  const mobileSelectAllRef = React.useRef(null);
 
   const getRowKey = (row, index) => {
     if (typeof rowKey === 'function') return rowKey(row, index);
@@ -63,6 +65,9 @@ export default function DataTableBody({
   React.useEffect(() => {
     if (selectAllRef.current) {
       selectAllRef.current.indeterminate = someSelected;
+    }
+    if (mobileSelectAllRef.current) {
+      mobileSelectAllRef.current.indeterminate = someSelected;
     }
   }, [someSelected]);
 
@@ -98,225 +103,351 @@ export default function DataTableBody({
     });
   };
 
+  // Identify status column (if any) to highlight in mobile card headers
+  const statusCol = React.useMemo(() => {
+    return columns.find(c => {
+      const k = (c.key || c.id || '').toLowerCase();
+      return k === 'status' || k === 'state' || k === 'paymentstatus' || k === 'activestatus';
+    });
+  }, [columns]);
+
   return (
-    <div className={`flex-1 overflow-auto min-h-0 min-w-0 custom-scrollbar ${tableClassName}`}>
-      <table className="w-full text-left text-sm whitespace-nowrap" aria-label="Data table">
-        <thead className="bg-[var(--color-table-header)] dark:bg-[#161922] border-b border-[var(--color-border)] dark:border-[#2A2F3D] text-[var(--color-text-primary)] dark:text-[#A0A6B5] font-semibold sticky top-0 z-20">
-          <tr>
-            {/* Selection Checkbox Header */}
-            {selectable && (
-              <th scope="col" className="px-4 py-3 w-10 text-center select-none">
-                <div className="flex items-center justify-center">
-                  <input
-                    ref={selectAllRef}
-                    type="checkbox"
-                    checked={allSelected}
-                    onChange={handleToggleSelectAll}
-                    onClick={(e) => e.stopPropagation()}
-                    className="w-4 h-4 rounded border-zinc-300 dark:border-[#2A2F3D] text-zinc-900 dark:text-[#4C8DFF] accent-zinc-900 dark:accent-[#4C8DFF] focus:ring-zinc-900/20 dark:focus:ring-[#4C8DFF]/20 focus:ring-offset-0 transition-colors cursor-pointer"
-                    aria-label="Select all visible rows"
-                  />
-                </div>
-              </th>
-            )}
+    <div className={`flex-1 min-h-0 min-w-0 flex flex-col ${tableClassName}`}>
+      {/* ── DESKTOP & TABLET TABLE (>= 640px, EXACT ORIGINAL PRESERVED) ── */}
+      <div className="hidden sm:block flex-1 overflow-auto min-h-0 min-w-0 custom-scrollbar touch-scroll">
+        <table className="w-full text-left text-sm whitespace-nowrap" aria-label="Data table">
+          <thead className="bg-[var(--color-table-header)] dark:bg-[#161922] border-b border-[var(--color-border)] dark:border-[#2A2F3D] text-[var(--color-text-primary)] dark:text-[#A0A6B5] font-semibold sticky top-0 z-20">
+            <tr>
+              {/* Selection Checkbox Header */}
+              {selectable && (
+                <th scope="col" className="px-4 py-3 w-10 text-center select-none">
+                  <div className="flex items-center justify-center">
+                    <input
+                      ref={selectAllRef}
+                      type="checkbox"
+                      checked={allSelected}
+                      onChange={handleToggleSelectAll}
+                      onClick={(e) => e.stopPropagation()}
+                      className="w-4 h-4 rounded border-zinc-300 dark:border-[#2A2F3D] text-zinc-900 dark:text-[#4C8DFF] accent-zinc-900 dark:accent-[#4C8DFF] focus:ring-zinc-900/20 dark:focus:ring-[#4C8DFF]/20 focus:ring-offset-0 transition-colors cursor-pointer"
+                      aria-label="Select all visible rows"
+                    />
+                  </div>
+                </th>
+              )}
 
-            {/* Index Header */}
-            {showIndex && (
-              <th scope="col" className="px-4 py-3 w-12 text-center text-xs font-semibold text-zinc-600 dark:text-[#A0A6B5] uppercase tracking-wider select-none">
-                #
-              </th>
-            )}
+              {/* Index Header */}
+              {showIndex && (
+                <th scope="col" className="px-4 py-3 w-12 text-center text-xs font-semibold text-zinc-600 dark:text-[#A0A6B5] uppercase tracking-wider select-none">
+                  #
+                </th>
+              )}
 
-            {/* Dynamic Column Headers */}
-            {columns.map((col) => {
-              const colKey = col.key || col.id;
-              const sortKey = col.sortKey || colKey;
-              const isSortable = Boolean(col.sortable && onSortChange);
+              {/* Dynamic Column Headers */}
+              {columns.map((col) => {
+                const colKey = col.key || col.id;
+                const sortKey = col.sortKey || colKey;
+                const isSortable = Boolean(col.sortable && onSortChange);
 
-              const alignClass =
-                col.align === 'right'
-                  ? 'text-right'
-                  : col.align === 'center'
-                  ? 'text-center'
-                  : 'text-left';
+                const alignClass =
+                  col.align === 'right'
+                    ? 'text-right'
+                    : col.align === 'center'
+                    ? 'text-center'
+                    : 'text-left';
 
-              if (isSortable) {
+                if (isSortable) {
+                  return (
+                    <SortableHeader
+                      key={colKey}
+                      field={sortKey}
+                      sortBy={sort?.key}
+                      sortOrder={sort?.direction}
+                      onSort={handleSort}
+                      align={col.align}
+                      width={col.width}
+                      className={`p-4 text-xs font-semibold uppercase tracking-wider text-zinc-600 dark:text-[#A0A6B5] ${col.headerClassName || ''}`}
+                      label={col.label || col.header || colKey}
+                    />
+                  );
+                }
+
                 return (
-                  <SortableHeader
+                  <th
+                    scope="col"
                     key={colKey}
-                    field={sortKey}
-                    sortBy={sort?.key}
-                    sortOrder={sort?.direction}
-                    onSort={handleSort}
-                    align={col.align}
-                    width={col.width}
-                    className={`p-4 text-xs font-semibold uppercase tracking-wider text-zinc-600 dark:text-[#A0A6B5] ${col.headerClassName || ''}`}
-                    label={col.label || col.header || colKey}
+                    style={col.width ? { width: col.width, minWidth: col.width } : undefined}
+                    className={`p-4 text-xs font-semibold uppercase tracking-wider text-zinc-600 dark:text-[#A0A6B5] select-none ${alignClass} ${col.headerClassName || ''}`}
+                  >
+                    {col.label || col.header || colKey}
+                  </th>
+                );
+              })}
+
+              {/* Actions Header */}
+              {hasRowActions && (
+                <th scope="col" className="p-4 text-right sticky right-0 bg-[var(--color-table-header)] dark:bg-[#161922] z-30 shadow-[-10px_0_15px_-3px_rgba(0,0,0,0.05)] text-xs font-semibold uppercase tracking-wider text-[var(--color-text-primary)] dark:text-[#A0A6B5] select-none">
+                  Actions
+                </th>
+              )}
+            </tr>
+          </thead>
+
+          <tbody className="divide-y divide-zinc-100 dark:divide-[#2A2F3D]/60">
+            {loading ? (
+              <DataTableLoading columnCount={totalColSpan} rowCount={skeletonRows} />
+            ) : !data || data.length === 0 ? (
+              <DataTableEmptyState
+                colSpan={totalColSpan}
+                message={emptyMessage}
+                description={emptyDescription}
+                onReset={onReset}
+              />
+            ) : (
+              data.map((row, index) => {
+                const key = typeof rowKey === 'function' ? rowKey(row, index) : row[rowKey] || index;
+                const isExpanded = expandedRowId !== undefined && expandedRowId !== null
+                  ? expandedRowId === key || expandedRowId === row.id
+                  : false;
+
+                return (
+                  <DataTableRow
+                    key={key}
+                    row={row}
+                    index={index}
+                    rowIndex={getSerialNumber({ offset: pageIndexOffset, rowIndex: index })}
+                    columns={columns}
+                    rowActions={rowActions}
+                    showIndex={showIndex}
+                    selectable={selectable}
+                    isSelected={selectedRows.includes(key)}
+                    onSelectRow={(e) => onSelectRow && onSelectRow(key, row, e)}
+                    isExpanded={isExpanded}
+                    onToggleExpand={() => onToggleExpand && onToggleExpand(key, row)}
+                    renderExpandedRow={renderExpandedRow}
+                    onRowClick={onRowClick}
+                    rowClassName={rowClassName}
+                    permissionFeature={permissionFeature}
                   />
                 );
-              }
-
-              return (
-                <th
-                  scope="col"
-                  key={colKey}
-                  style={col.width ? { width: col.width, minWidth: col.width } : undefined}
-                  className={`p-4 text-xs font-semibold uppercase tracking-wider text-zinc-600 dark:text-[#A0A6B5] select-none ${alignClass} ${col.headerClassName || ''}`}
-                >
-                  {col.label || col.header || colKey}
-                </th>
-              );
-            })}
-
-            {/* Actions Header */}
-            {hasRowActions && (
-              <th scope="col" className="p-4 text-right sticky right-0 bg-[var(--color-table-header)] dark:bg-[#161922] z-30 shadow-[-10px_0_15px_-3px_rgba(0,0,0,0.05)] text-xs font-semibold uppercase tracking-wider text-[var(--color-text-primary)] dark:text-[#A0A6B5] select-none">
-                Actions
-              </th>
+              })
             )}
-          </tr>
-        </thead>
+          </tbody>
+        </table>
+      </div>
 
-        <tbody className="divide-y divide-zinc-100 dark:divide-[#2A2F3D]/60">
-          {loading ? (
-            <DataTableLoading columnCount={totalColSpan} rowCount={skeletonRows} />
-          ) : !data || data.length === 0 ? (
-            <DataTableEmptyState
-              colSpan={totalColSpan}
-              message={emptyMessage}
-              description={emptyDescription}
-              onReset={onReset}
-            />
-          ) : (
-            data.map((row, index) => {
-              const key = typeof rowKey === 'function' ? rowKey(row, index) : row[rowKey] || index;
-              const isExpanded = expandedRowId !== undefined && expandedRowId !== null
-                ? expandedRowId === key || expandedRowId === row.id
-                : false;
+      {/* ── MOBILE CARD-BASED VIEW (< 640px screens) ── */}
+      <div className="sm:hidden flex-1 overflow-y-auto touch-scroll p-3 space-y-2.5 min-h-0 bg-[var(--color-bg-base)] dark:bg-[#0F1117]/30">
+        {/* Mobile Select All Header Strip */}
+        {selectable && data && data.length > 0 && !loading && (
+          <div className="flex items-center justify-between px-3.5 py-2.5 bg-white dark:bg-[#161922] border border-zinc-200/80 dark:border-[#2A2F3D] rounded-xl text-xs shadow-2xs">
+            <label className="flex items-center gap-2.5 font-semibold text-zinc-700 dark:text-[#E6E8EE] cursor-pointer select-none">
+              <input
+                ref={mobileSelectAllRef}
+                type="checkbox"
+                checked={allSelected}
+                onChange={handleToggleSelectAll}
+                className="w-4 h-4 rounded border-zinc-300 dark:border-[#2A2F3D] text-zinc-900 dark:text-[#4C8DFF] accent-zinc-900 dark:accent-[#4C8DFF] cursor-pointer"
+              />
+              <span>Select All Visible ({data.length})</span>
+            </label>
+            {selectedRows.length > 0 && (
+              <span className="text-[11px] font-bold text-primary dark:text-[#4C8DFF]">
+                {selectedRows.length} selected
+              </span>
+            )}
+          </div>
+        )}
 
-              return (
-                <DataTableRow
-                  key={key}
-                  row={row}
-                  index={index}
-                  rowIndex={getSerialNumber({ offset: pageIndexOffset, rowIndex: index })}
-                  columns={columns}
-                  rowActions={rowActions}
-                  showIndex={showIndex}
-                  selectable={selectable}
-                  isSelected={selectedRows.includes(key)}
-                  onSelectRow={(e) => onSelectRow && onSelectRow(key, row, e)}
-                  isExpanded={isExpanded}
-                  onToggleExpand={() => onToggleExpand && onToggleExpand(key, row)}
-                  renderExpandedRow={renderExpandedRow}
-                  onRowClick={onRowClick}
-                  rowClassName={rowClassName}
-                  permissionFeature={permissionFeature}
-                />
-              );
-            })
-          )}
-        </tbody>
-      </table>
-
-      {/* ── MOBILE CARD-BASED VIEW (< md screens) ── */}
-      <div className="md:hidden divide-y divide-[var(--color-border)] dark:divide-[#2A2F3D]/60 bg-[var(--color-surface)] dark:bg-[#161922] p-3 space-y-3">
+        {/* Mobile Loading Skeleton */}
         {loading ? (
-          Array.from({ length: Math.min(skeletonRows, 4) }).map((_, i) => (
-            <div key={i} className="p-4 rounded-xl border border-zinc-200 dark:border-[#2A2F3D] bg-white dark:bg-[#1D212C] animate-pulse space-y-3">
-              <div className="h-4 bg-zinc-200 dark:bg-zinc-800 rounded w-1/3"></div>
-              <div className="grid grid-cols-2 gap-2">
-                <div className="h-3 bg-zinc-100 dark:bg-zinc-800/60 rounded"></div>
-                <div className="h-3 bg-zinc-100 dark:bg-zinc-800/60 rounded"></div>
+          Array.from({ length: Math.min(skeletonRows, 5) }).map((_, i) => (
+            <div
+              key={i}
+              className="p-4 rounded-xl border border-zinc-200/80 dark:border-[#2A2F3D] bg-white dark:bg-[#161922] animate-pulse space-y-3 shadow-2xs"
+            >
+              <div className="flex items-center justify-between gap-2">
+                <div className="h-4 bg-zinc-200 dark:bg-zinc-800 rounded w-1/3" />
+                <div className="h-4 bg-zinc-200 dark:bg-zinc-800 rounded w-16" />
+              </div>
+              <div className="grid grid-cols-2 gap-3 pt-1">
+                <div className="space-y-1">
+                  <div className="h-2.5 bg-zinc-100 dark:bg-zinc-800/60 rounded w-1/2" />
+                  <div className="h-3.5 bg-zinc-200 dark:bg-zinc-800 rounded w-3/4" />
+                </div>
+                <div className="space-y-1">
+                  <div className="h-2.5 bg-zinc-100 dark:bg-zinc-800/60 rounded w-1/2" />
+                  <div className="h-3.5 bg-zinc-200 dark:bg-zinc-800 rounded w-3/4" />
+                </div>
               </div>
             </div>
           ))
         ) : !data || data.length === 0 ? (
-          <div className="p-6 text-center text-xs text-zinc-500 dark:text-[#A0A6B5]">
-            <p className="font-semibold text-sm mb-1">{emptyMessage}</p>
-            {emptyDescription && <p className="text-zinc-400">{emptyDescription}</p>}
+          /* Mobile Empty State */
+          <div className="py-12 px-4 rounded-xl border border-zinc-200/80 dark:border-[#2A2F3D] bg-white dark:bg-[#161922] text-center shadow-2xs">
+            <p className="font-bold text-sm text-zinc-800 dark:text-[#E6E8EE] mb-1">
+              {emptyMessage}
+            </p>
+            {emptyDescription && (
+              <p className="text-xs text-zinc-500 dark:text-[#A0A6B5] mb-4">
+                {emptyDescription}
+              </p>
+            )}
+            {onReset && (
+              <button
+                type="button"
+                onClick={onReset}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-zinc-100 hover:bg-zinc-200 dark:bg-[#1D212C] dark:hover:bg-[#222736] text-zinc-700 dark:text-[#E6E8EE] transition-colors"
+              >
+                Reset filters
+              </button>
+            )}
           </div>
         ) : (
+          /* Mobile Card List */
           data.map((row, index) => {
             const key = typeof rowKey === 'function' ? rowKey(row, index) : row[rowKey] || index;
             const isExpanded = expandedRowId !== undefined && expandedRowId !== null
               ? expandedRowId === key || expandedRowId === row.id
               : false;
+            const isSelected = selectedRows.includes(key);
 
+            // Primary column (usually Code, Number or Name)
             const primaryCol = columns[0];
             const primaryVal = primaryCol ? row[primaryCol.key || primaryCol.id] : null;
             const primaryRendered = primaryCol?.render
               ? primaryCol.render(primaryVal, row, index)
               : (primaryVal !== undefined && primaryVal !== null && primaryVal !== '' ? String(primaryVal) : '-');
 
+            // Header status badge value (if status column exists and is distinct from primary)
+            const statusVal = statusCol && statusCol !== primaryCol
+              ? row[statusCol.key || statusCol.id]
+              : null;
+            const statusRendered = statusCol?.render
+              ? statusCol.render(statusVal, row, index)
+              : (statusVal !== undefined && statusVal !== null && statusVal !== '' ? String(statusVal) : null);
+
+            // Remaining body columns to display
+            const bodyColumns = columns.filter((col, colIdx) => {
+              if (colIdx === 0) return false; // already in header
+              if (col === statusCol) return false; // shown in header badge
+              return true;
+            });
+
+            const rowTitle = typeof primaryVal === 'string' ? primaryVal : `Row #${index + 1}`;
+
             return (
               <div
                 key={key}
                 onClick={onRowClick ? (e) => onRowClick(row, index, e) : undefined}
-                className={`p-3.5 rounded-xl border border-zinc-200 dark:border-[#2A2F3D] bg-white dark:bg-[#1D212C] shadow-2xs space-y-2.5 transition-colors ${
-                  onRowClick ? 'cursor-pointer active:bg-zinc-50 dark:active:bg-[#222736]' : ''
-                } ${selectedRows.includes(key) ? 'ring-2 ring-[var(--color-primary)] dark:ring-[#4C8DFF]' : ''}`}
+                className={`p-3.5 rounded-xl border bg-white dark:bg-[#161922] shadow-2xs space-y-2.5 transition-all ${
+                  onRowClick ? 'cursor-pointer active:scale-[0.99]' : ''
+                } ${
+                  isSelected
+                    ? 'border-primary dark:border-[#4C8DFF] ring-2 ring-primary/20 dark:ring-[#4C8DFF]/20 bg-primary/[0.02] dark:bg-[#4C8DFF]/[0.03]'
+                    : 'border-zinc-200/80 dark:border-[#2A2F3D] hover:border-zinc-300 dark:hover:border-[#3A4154]'
+                }`}
               >
-                {/* Mobile Card Header */}
-                <div className="flex items-center justify-between gap-2 border-b border-zinc-100 dark:border-[#2A2F3D]/60 pb-2">
-                  <div className="flex items-center gap-2 min-w-0">
+                {/* 1. Card Top Bar: Checkbox, Index Badge, Primary ID/Title, Status & 3-Dot Menu */}
+                <div className="flex items-center justify-between gap-2 border-b border-zinc-100 dark:border-[#2A2F3D]/60 pb-2.5">
+                  <div className="flex items-center gap-2 min-w-0 flex-1">
+                    {/* Checkbox with generous touch area */}
                     {selectable && (
-                      <input
-                        type="checkbox"
-                        checked={Boolean(selectedRows.includes(key))}
-                        onChange={(e) => onSelectRow && onSelectRow(key, row, e)}
-                        onClick={(e) => e.stopPropagation()}
-                        className="w-4 h-4 rounded border-zinc-300 dark:border-[#2A2F3D] text-zinc-900 dark:text-[#4C8DFF] accent-zinc-900 dark:accent-[#4C8DFF]"
-                        aria-label={`Select row ${index + 1}`}
-                      />
+                      <div
+                        className="p-1 -m-1 flex items-center justify-center shrink-0 cursor-pointer"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          onSelectRow && onSelectRow(key, row, e);
+                        }}
+                      >
+                        <input
+                          type="checkbox"
+                          checked={Boolean(isSelected)}
+                          onChange={(e) => onSelectRow && onSelectRow(key, row, e)}
+                          className="w-4 h-4 rounded border-zinc-300 dark:border-[#2A2F3D] text-zinc-900 dark:text-[#4C8DFF] accent-zinc-900 dark:accent-[#4C8DFF] cursor-pointer"
+                          aria-label={`Select item #${index + 1}`}
+                        />
+                      </div>
                     )}
+
+                    {/* Serial Number Badge */}
                     {showIndex && (
-                      <span className="text-[10px] font-mono font-bold text-zinc-400 dark:text-[#6B7184] bg-zinc-100 dark:bg-zinc-800 px-1.5 py-0.5 rounded">
+                      <span className="text-[10px] font-mono font-bold text-zinc-500 dark:text-[#A0A6B5] bg-zinc-100 dark:bg-[#1D212C] border border-zinc-200/70 dark:border-[#2A2F3D] px-1.5 py-0.5 rounded shrink-0">
                         #{getSerialNumber({ offset: pageIndexOffset, rowIndex: index })}
                       </span>
                     )}
+
+                    {/* Primary Identifier */}
                     <div className="font-bold text-xs text-zinc-900 dark:text-[#E6E8EE] truncate">
                       {primaryRendered}
                     </div>
+
+                    {/* Status Badge in Header */}
+                    {statusRendered && (
+                      <div className="shrink-0 ml-auto mr-1">
+                        {statusRendered}
+                      </div>
+                    )}
                   </div>
 
+                  {/* 3-Dot Action Menu (Mobile Mode) */}
                   {hasRowActions && (
                     <div className="shrink-0" onClick={(e) => e.stopPropagation()}>
                       <DataTableActionMenu
                         actions={rowActions}
                         row={row}
                         index={index}
+                        isMobile={true}
+                        mode="dropdown"
+                        rowTitle={rowTitle}
                         permissionFeature={permissionFeature}
                       />
                     </div>
                   )}
                 </div>
 
-                {/* Mobile Card Data Fields */}
-                <div className="grid grid-cols-2 gap-x-3 gap-y-2 text-xs">
-                  {columns.slice(1).map((col) => {
-                    const colKey = col.key || col.id;
-                    const rawVal = row[colKey];
-                    const rendered = col.render
-                      ? col.render(rawVal, row, index)
-                      : (rawVal !== undefined && rawVal !== null && rawVal !== '' ? String(rawVal) : '-');
+                {/* 2. Card Data Fields (Clean 2-Column Grid) */}
+                {bodyColumns.length > 0 && (
+                  <div className="grid grid-cols-2 gap-x-3 gap-y-2 text-xs">
+                    {bodyColumns.map((col) => {
+                      const colKey = col.key || col.id;
+                      const rawVal = row[colKey];
+                      const rendered = col.render
+                        ? col.render(rawVal, row, index)
+                        : (rawVal !== undefined && rawVal !== null && rawVal !== '' ? String(rawVal) : '-');
 
-                    return (
-                      <div key={colKey} className="space-y-0.5 min-w-0">
-                        <span className="text-[9.5px] uppercase font-semibold text-zinc-400 dark:text-[#6B7184] block truncate">
-                          {col.label || col.header || colKey}
-                        </span>
-                        <div className="text-zinc-800 dark:text-[#E6E8EE] font-medium text-[11px] truncate">
-                          {rendered}
+                      return (
+                        <div key={colKey} className="space-y-0.5 min-w-0">
+                          <span className="text-[9.5px] uppercase font-bold text-zinc-400 dark:text-[#6B7184] tracking-wider block truncate">
+                            {col.label || col.header || colKey}
+                          </span>
+                          <div className="text-zinc-800 dark:text-[#E6E8EE] font-medium text-xs truncate">
+                            {rendered}
+                          </div>
                         </div>
-                      </div>
-                    );
-                  })}
-                </div>
+                      );
+                    })}
+                  </div>
+                )}
 
-                {/* Mobile Expanded Drawer if applicable */}
+                {/* 3. Expandable Drawer (if supported by table) */}
+                {renderExpandedRow && (
+                  <div className="pt-2 border-t border-zinc-100 dark:border-[#2A2F3D]/60 flex items-center justify-between">
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        onToggleExpand && onToggleExpand(key, row);
+                      }}
+                      className="text-xs font-semibold text-primary dark:text-[#4C8DFF] hover:underline"
+                    >
+                      {isExpanded ? 'Hide Details' : 'View Full Details'}
+                    </button>
+                  </div>
+                )}
+
+                {/* Expanded content slot */}
                 {isExpanded && renderExpandedRow && (
-                  <div className="pt-2 border-t border-zinc-100 dark:border-[#2A2F3D]/60 text-xs">
+                  <div className="pt-2 border-t border-zinc-100 dark:border-[#2A2F3D]/60 text-xs animate-fade-in">
                     {renderExpandedRow(row)}
                   </div>
                 )}

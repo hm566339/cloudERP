@@ -93,12 +93,13 @@ function PageHeader({
               ...restProps
             } = act;
 
+            const isPrimary = variant === 'primary' || variant === 'default';
             const baseStyle =
               variant === 'secondary'
-                ? 'btn-secondary text-xs h-8 px-3.5 bg-white dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] text-zinc-700 dark:text-[#E6E8EE] hover:text-zinc-900 dark:hover:text-white hover:bg-zinc-50 dark:hover:bg-[#222736]'
+                ? 'btn-secondary text-xs h-9 sm:h-8 px-3.5 bg-white dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] text-zinc-700 dark:text-[#E6E8EE] hover:text-zinc-900 dark:hover:text-white hover:bg-zinc-50 dark:hover:bg-[#222736]'
                 : variant === 'danger'
-                  ? 'btn-danger text-xs h-8 px-3.5'
-                  : 'btn-primary text-xs h-8 px-3.5';
+                  ? 'btn-danger text-xs h-9 sm:h-8 px-3.5'
+                  : 'btn-primary text-xs h-9 sm:h-8 px-3.5';
 
             return (
               <button
@@ -108,7 +109,7 @@ function PageHeader({
                 disabled={disabled || loading}
                 title={btnTitle || label}
                 aria-label={btnTitle || label}
-                className={`inline-flex items-center justify-center gap-1.5 font-medium rounded-lg transition-all duration-150 active:scale-[0.98] disabled:opacity-50 disabled:pointer-events-none ${baseStyle} ${btnCustomClass}`}
+                className={`inline-flex items-center justify-center gap-1.5 font-medium rounded-lg transition-all duration-150 active:scale-[0.98] disabled:opacity-50 disabled:pointer-events-none ${isPrimary ? 'flex-1 sm:flex-none' : ''} ${baseStyle} ${btnCustomClass}`}
                 {...restProps}
               >
                 {ActionIcon && (
