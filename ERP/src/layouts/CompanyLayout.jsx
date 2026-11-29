@@ -25,6 +25,7 @@ import { isOwnerUser as checkIsOwnerUser } from '../utils/moduleNormalization'
 import MarkLogo from '../components/common/MarkLogo'
 import AppFooter from '../components/common/AppFooter'
 import NotificationBell from '../components/common/NotificationBell'
+import { useChatNavigation } from '../features/chat/hooks/useChatNavigation'
 
 import { useRBAC } from '../utils/rbac'
 import { useRoutePath } from '../hooks/useRoutePath'
@@ -91,6 +92,7 @@ export default function CompanyLayout() {
   const [activeSetting, setActiveSetting] = useState('general')
   const workspaceRef = useRef(null)
   const headerCompanyTriggerRef = useRef(null)
+  const { isChatActive, toggleChat } = useChatNavigation(companyId)
 
   const accountCompanies = useAppSelector(selectAccountCompanies)
 
@@ -546,162 +548,166 @@ export default function CompanyLayout() {
                 </Link>
               )}
 
-              {/* Company Chat & Quotation Requests Quick Access */}
-              <Link
-                to={companyId ? `/company/${companyId}/sales-crm/chat` : '/sales-crm/chat'}
-                aria-label="Internal Chat & RFQ"
-                title="Internal Company Chat & Quotation Requests"
-                className="relative w-9 h-9 flex items-center justify-center rounded-xl hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-500 dark:text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 transition-colors group border border-transparent hover:border-zinc-200 dark:hover:border-zinc-700"
-              >
-                <MessageSquare size={18} />
-              </Link>
-
-              {/* Notifications */}
-              <NotificationBell companyId={companyId} />
-
-              {/* Theme Toggle */}
-              <ThemeToggle />
-
-              {/* Settings Drawer Trigger (Desktop/Tablet) */}
+                {/* Company Chat & Quotation Requests Quick Access / Back Toggle */}
               <button
                 type="button"
-                aria-label="Settings"
-                title="Settings"
-                onClick={() => setSettingsDrawerOpen(true)}
-                className="hidden sm:flex relative w-9 h-9 items-center justify-center rounded-xl hover:bg-zinc-100 dark:hover:bg-[#222736] text-zinc-500 dark:text-[#A0A6B5] hover:text-zinc-700 dark:hover:text-[#E6E8EE] transition-colors group border border-transparent hover:border-zinc-200 dark:border-[#2A2F3D]"
+                onClick={toggleChat}
+                aria-label={isChatActive ? "Back to previous page" : "Internal Chat & RFQ"}
+                title={isChatActive ? "Back to previous page" : "Internal Company Chat & Quotation Requests"}
+                className={`relative w-9 h-9 flex items-center justify-center rounded-xl transition-colors border ${isChatActive
+                    ? 'bg-zinc-100 dark:bg-[#222736] text-zinc-900 dark:text-[#E6E8EE] border-zinc-300 dark:border-[#2A2F3D] shadow-xs'
+                    : 'hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-500 dark:text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 border-transparent hover:border-zinc-200 dark:hover:border-zinc-700'
+                  }`}
               >
-                <Settings size={18} className="transition-transform duration-300 group-hover:rotate-45" />
+              <MessageSquare size={18} className={isChatActive ? 'scale-105' : ''} />
+            </button>
+
+            {/* Notifications */}
+            <NotificationBell companyId={companyId} />
+
+            {/* Theme Toggle */}
+            <ThemeToggle />
+
+            {/* Settings Drawer Trigger (Desktop/Tablet) */}
+            <button
+              type="button"
+              aria-label="Settings"
+              title="Settings"
+              onClick={() => setSettingsDrawerOpen(true)}
+              className="hidden sm:flex relative w-9 h-9 items-center justify-center rounded-xl hover:bg-zinc-100 dark:hover:bg-[#222736] text-zinc-500 dark:text-[#A0A6B5] hover:text-zinc-700 dark:hover:text-[#E6E8EE] transition-colors group border border-transparent hover:border-zinc-200 dark:border-[#2A2F3D]"
+            >
+              <Settings size={18} className="transition-transform duration-300 group-hover:rotate-45" />
+            </button>
+
+            {/* Profile Dropdown */}
+            <div className="relative">
+              <button
+                aria-label="User menu"
+                aria-expanded={profileOpen}
+                onClick={() => setProfileOpen(!profileOpen)}
+                className="flex items-center gap-2.5 px-2 py-1.5 hover:bg-zinc-50 dark:hover:bg-[#222736] rounded-xl transition-all duration-200 border border-transparent hover:border-zinc-200 dark:hover:border-[#2A2F3D] hover:shadow-sm group"
+              >
+                <div className="w-8 h-8 rounded-xl bg-[var(--color-primary)] text-white font-bold flex items-center justify-center text-[10.4px] shadow-sm group-hover:shadow transition-all">
+                  {effectiveUser?.name?.charAt(0)?.toUpperCase() || 'U'}
+                </div>
+                <div className="hidden md:block text-left">
+                  <p className="text-[10.4px] font-bold text-zinc-800 dark:text-[#E6E8EE] leading-none">{effectiveUser?.name}</p>
+                  <p className="text-[10px] font-medium text-zinc-400 dark:text-[#6B7184] leading-tight mt-0.5 capitalize">{userRole.replace('_', ' ')}</p>
+                </div>
+                <ChevronDown size={14} className="text-zinc-400 dark:text-[#6B7184] hidden md:block ml-1 group-hover:text-zinc-600 dark:group-hover:text-[#E6E8EE] transition-colors" />
               </button>
 
-              {/* Profile Dropdown */}
-              <div className="relative">
-                <button
-                  aria-label="User menu"
-                  aria-expanded={profileOpen}
-                  onClick={() => setProfileOpen(!profileOpen)}
-                  className="flex items-center gap-2.5 px-2 py-1.5 hover:bg-zinc-50 dark:hover:bg-[#222736] rounded-xl transition-all duration-200 border border-transparent hover:border-zinc-200 dark:hover:border-[#2A2F3D] hover:shadow-sm group"
-                >
-                  <div className="w-8 h-8 rounded-xl bg-[var(--color-primary)] text-white font-bold flex items-center justify-center text-[10.4px] shadow-sm group-hover:shadow transition-all">
-                    {effectiveUser?.name?.charAt(0)?.toUpperCase() || 'U'}
-                  </div>
-                  <div className="hidden md:block text-left">
-                    <p className="text-[10.4px] font-bold text-zinc-800 dark:text-[#E6E8EE] leading-none">{effectiveUser?.name}</p>
-                    <p className="text-[10px] font-medium text-zinc-400 dark:text-[#6B7184] leading-tight mt-0.5 capitalize">{userRole.replace('_', ' ')}</p>
-                  </div>
-                  <ChevronDown size={14} className="text-zinc-400 dark:text-[#6B7184] hidden md:block ml-1 group-hover:text-zinc-600 dark:group-hover:text-[#E6E8EE] transition-colors" />
-                </button>
+              {profileOpen && (
+                <>
+                  <div className="fixed inset-0 z-30" onClick={() => setProfileOpen(false)} />
+                  <div className="absolute right-0 top-[110%] w-72 max-w-[calc(100vw-1.5rem)] bg-[var(--color-surface)] dark:bg-[#1D212C] backdrop-blur-xl border border-[var(--color-border)] dark:border-[#2A2F3D] rounded-2xl shadow-[0_10px_40px_-10px_rgba(0,0,0,0.1)] py-2 z-40 animate-slide-up origin-top-right">
+                    <div className="px-4 py-3.5 border-b border-zinc-100/80 dark:border-[#2A2F3D] mb-2 bg-zinc-50/50 dark:bg-[#161922] mx-2 rounded-xl space-y-1">
+                      <p className="text-sm font-bold text-zinc-900 dark:text-[#E6E8EE] truncate">{effectiveUser?.name || effectiveUser?.fullName || effectiveUser?.username || 'User'}</p>
+                      <p className="text-[8.8px] font-semibold text-zinc-500 dark:text-[#A0A6B5] capitalize truncate">{userRole.replace(/_/g, ' ')}</p>
+                      <p className="text-[9.6px] font-medium text-zinc-400 dark:text-[#6B7184] truncate">{effectiveUser?.email}</p>
+                    </div>
 
-                {profileOpen && (
-                  <>
-                    <div className="fixed inset-0 z-30" onClick={() => setProfileOpen(false)} />
-                    <div className="absolute right-0 top-[110%] w-72 max-w-[calc(100vw-1.5rem)] bg-[var(--color-surface)] dark:bg-[#1D212C] backdrop-blur-xl border border-[var(--color-border)] dark:border-[#2A2F3D] rounded-2xl shadow-[0_10px_40px_-10px_rgba(0,0,0,0.1)] py-2 z-40 animate-slide-up origin-top-right">
-                      <div className="px-4 py-3.5 border-b border-zinc-100/80 dark:border-[#2A2F3D] mb-2 bg-zinc-50/50 dark:bg-[#161922] mx-2 rounded-xl space-y-1">
-                        <p className="text-sm font-bold text-zinc-900 dark:text-[#E6E8EE] truncate">{effectiveUser?.name || effectiveUser?.fullName || effectiveUser?.username || 'User'}</p>
-                        <p className="text-[8.8px] font-semibold text-zinc-500 dark:text-[#A0A6B5] capitalize truncate">{userRole.replace(/_/g, ' ')}</p>
-                        <p className="text-[9.6px] font-medium text-zinc-400 dark:text-[#6B7184] truncate">{effectiveUser?.email}</p>
+                    <div className="px-4 py-2.5 mx-2 rounded-xl bg-zinc-50/80 dark:bg-[#161922] border border-zinc-100/60 dark:border-[#2A2F3D] space-y-1.5 mb-2">
+                      <div className="flex items-center justify-between">
+                        <span className="text-[8.8px] font-semibold text-zinc-400 dark:text-[#6B7184] uppercase">Company Code</span>
+                        <span className="text-[9.6px] font-medium text-zinc-800 dark:text-[#E6E8EE] font-mono">{effectiveUser?.companyCode || '—'}</span>
                       </div>
-
-                      <div className="px-4 py-2.5 mx-2 rounded-xl bg-zinc-50/80 dark:bg-[#161922] border border-zinc-100/60 dark:border-[#2A2F3D] space-y-1.5 mb-2">
-                        <div className="flex items-center justify-between">
-                          <span className="text-[8.8px] font-semibold text-zinc-400 dark:text-[#6B7184] uppercase">Company Code</span>
-                          <span className="text-[9.6px] font-medium text-zinc-800 dark:text-[#E6E8EE] font-mono">{effectiveUser?.companyCode || '—'}</span>
-                        </div>
-                        <div className="flex items-center justify-between">
-                          <span className="text-[8.8px] font-semibold text-zinc-400 dark:text-[#6B7184] uppercase">Employee ID</span>
-                          <span className="text-[9.6px] font-medium text-zinc-800 dark:text-[#E6E8EE] font-mono">{effectiveUser?.empId || '—'}</span>
-                        </div>
-                        <div className="flex items-center justify-between">
-                          <span className="text-[8.8px] font-semibold text-zinc-400 dark:text-[#6B7184] uppercase">Status</span>
-                          <span className={`inline-flex items-center gap-1 text-[8.8px] font-semibold px-2 py-0.5 rounded-full ${effectiveUser?.accountStatus === 'ACTIVE' ? 'bg-emerald-50 dark:bg-[#34C38F]/15 text-emerald-700 dark:text-[#34C38F]' : 'bg-red-50 dark:bg-[#F0616D]/15 text-red-700 dark:text-[#F0616D]'}`}>
-                            {effectiveUser?.accountStatus === 'ACTIVE' ? 'Active' : (effectiveUser?.accountStatus || '—')}
-                          </span>
-                        </div>
-                        <div className="flex items-center justify-between">
-                          <span className="text-[8.8px] font-semibold text-zinc-400 dark:text-[#6B7184] uppercase">Email</span>
-                          <span className={`inline-flex items-center gap-1 text-[8.8px] font-semibold px-2 py-0.5 rounded-full ${effectiveUser?.emailStatus === 'VERIFIED' ? 'bg-emerald-50 dark:bg-[#34C38F]/15 text-emerald-700 dark:text-[#34C38F]' : 'bg-amber-50 dark:bg-[#F5B544]/15 text-amber-700 dark:text-[#F5B544]'}`}>
-                            {effectiveUser?.emailStatus === 'VERIFIED' ? 'Verified' : (effectiveUser?.emailStatus || '—')}
-                          </span>
-                        </div>
+                      <div className="flex items-center justify-between">
+                        <span className="text-[8.8px] font-semibold text-zinc-400 dark:text-[#6B7184] uppercase">Employee ID</span>
+                        <span className="text-[9.6px] font-medium text-zinc-800 dark:text-[#E6E8EE] font-mono">{effectiveUser?.empId || '—'}</span>
                       </div>
+                      <div className="flex items-center justify-between">
+                        <span className="text-[8.8px] font-semibold text-zinc-400 dark:text-[#6B7184] uppercase">Status</span>
+                        <span className={`inline-flex items-center gap-1 text-[8.8px] font-semibold px-2 py-0.5 rounded-full ${effectiveUser?.accountStatus === 'ACTIVE' ? 'bg-emerald-50 dark:bg-[#34C38F]/15 text-emerald-700 dark:text-[#34C38F]' : 'bg-red-50 dark:bg-[#F0616D]/15 text-red-700 dark:text-[#F0616D]'}`}>
+                          {effectiveUser?.accountStatus === 'ACTIVE' ? 'Active' : (effectiveUser?.accountStatus || '—')}
+                        </span>
+                      </div>
+                      <div className="flex items-center justify-between">
+                        <span className="text-[8.8px] font-semibold text-zinc-400 dark:text-[#6B7184] uppercase">Email</span>
+                        <span className={`inline-flex items-center gap-1 text-[8.8px] font-semibold px-2 py-0.5 rounded-full ${effectiveUser?.emailStatus === 'VERIFIED' ? 'bg-emerald-50 dark:bg-[#34C38F]/15 text-emerald-700 dark:text-[#34C38F]' : 'bg-amber-50 dark:bg-[#F5B544]/15 text-amber-700 dark:text-[#F5B544]'}`}>
+                          {effectiveUser?.emailStatus === 'VERIFIED' ? 'Verified' : (effectiveUser?.emailStatus || '—')}
+                        </span>
+                      </div>
+                    </div>
 
-                      {selectedCompany && (
-                        <Link
-                          to={buildPath('profile')}
-                          onClick={() => setProfileOpen(false)}
-                          className="flex items-center gap-3 px-4 py-2 text-[10.4px] font-semibold text-zinc-700 dark:text-[#E6E8EE] hover:bg-zinc-50 dark:hover:bg-[#222736] hover:text-primary transition-colors mx-1 rounded-lg"
-                        >
-                          <User size={15} />
-                          My Profile
-                        </Link>
-                      )}
-
-                      {selectedCompany && canSwitchTenant && (
-                        <button
-                          type="button"
-                          onClick={() => { setProfileOpen(false); setSwitchTenantPopupOpen(true); }}
-                          className="w-[calc(100%-8px)] flex items-center gap-3 px-4 py-2 text-[10.4px] font-semibold text-zinc-700 dark:text-[#E6E8EE] hover:bg-zinc-50 dark:hover:bg-[#222736] hover:text-primary transition-colors text-left mx-1 rounded-lg cursor-pointer"
-                        >
-                          <Building2 size={15} />
-                          Switch Tenant
-                        </button>
-                      )}
-
+                    {selectedCompany && (
                       <Link
-                        to="/subscription"
+                        to={buildPath('profile')}
                         onClick={() => setProfileOpen(false)}
                         className="flex items-center gap-3 px-4 py-2 text-[10.4px] font-semibold text-zinc-700 dark:text-[#E6E8EE] hover:bg-zinc-50 dark:hover:bg-[#222736] hover:text-primary transition-colors mx-1 rounded-lg"
                       >
-                        <CreditCard size={15} />
-                        Subscription & Plan
+                        <User size={15} />
+                        My Profile
                       </Link>
+                    )}
 
-                      <div className="border-t border-zinc-100 dark:border-[#2A2F3D] mt-2 pt-2 px-1">
-                        <button
-                          onClick={handleLogout}
-                          className="w-[calc(100%-8px)] flex items-center gap-3 px-3 py-2.5 text-[10.4px] font-semibold text-red-600 dark:text-[#F0616D] hover:bg-red-50 dark:hover:bg-[#F0616D]/15 hover:text-red-700 transition-colors text-left mx-1 rounded-lg"
-                        >
-                          <LogOut size={15} />
-                          Log Out
-                        </button>
-                      </div>
+                    {selectedCompany && canSwitchTenant && (
+                      <button
+                        type="button"
+                        onClick={() => { setProfileOpen(false); setSwitchTenantPopupOpen(true); }}
+                        className="w-[calc(100%-8px)] flex items-center gap-3 px-4 py-2 text-[10.4px] font-semibold text-zinc-700 dark:text-[#E6E8EE] hover:bg-zinc-50 dark:hover:bg-[#222736] hover:text-primary transition-colors text-left mx-1 rounded-lg cursor-pointer"
+                      >
+                        <Building2 size={15} />
+                        Switch Tenant
+                      </button>
+                    )}
+
+                    <Link
+                      to="/subscription"
+                      onClick={() => setProfileOpen(false)}
+                      className="flex items-center gap-3 px-4 py-2 text-[10.4px] font-semibold text-zinc-700 dark:text-[#E6E8EE] hover:bg-zinc-50 dark:hover:bg-[#222736] hover:text-primary transition-colors mx-1 rounded-lg"
+                    >
+                      <CreditCard size={15} />
+                      Subscription & Plan
+                    </Link>
+
+                    <div className="border-t border-zinc-100 dark:border-[#2A2F3D] mt-2 pt-2 px-1">
+                      <button
+                        onClick={handleLogout}
+                        className="w-[calc(100%-8px)] flex items-center gap-3 px-3 py-2.5 text-[10.4px] font-semibold text-red-600 dark:text-[#F0616D] hover:bg-red-50 dark:hover:bg-[#F0616D]/15 hover:text-red-700 transition-colors text-left mx-1 rounded-lg"
+                      >
+                        <LogOut size={15} />
+                        Log Out
+                      </button>
                     </div>
-                  </>
-                )}
-              </div>
-            </div>
-          </header>
-
-          <SubscriptionNoticeBanner />
-
-          <main className={`flex-1 min-h-0 min-w-0 flex flex-col bg-background dark:bg-[#0F1117] overscroll-contain touch-scroll ${isFullHeightPage ? 'overflow-hidden p-0' : 'overflow-x-hidden overflow-y-auto'}`} >
-            <div className={`w-full flex-1 flex flex-col min-w-0 ${isFullHeightPage ? 'h-full min-h-0' : 'min-h-full max-w-[2560px] 5xl:max-w-[3200px] mx-auto'}`}>
-              <div className={`flex-1 flex flex-col min-w-0 ${isFullHeightPage ? 'min-h-0' : ''}`}>
-                <ErrorBoundary>
-                  <Suspense fallback={<RouteLoading />}>
-                    <Outlet context={{ accessibleModuleKeys, accessLoading, companyModulesData, authContext, isOwner: isOwnerUser }} />
-                  </Suspense>
-                </ErrorBoundary>
-              </div>
-              {!isFullHeightPage && (
-                <AppFooter />
+                  </div>
+                </>
               )}
             </div>
-          </main>
         </div>
-      </div>
+      </header>
 
-      <ToastNotification />
+      <SubscriptionNoticeBanner />
 
-      {/* ── Right-Side Settings Sidebar Drawer ── */}
-      <SettingsSidebar
-        isOpen={settingsDrawerOpen}
-        onClose={() => setSettingsDrawerOpen(false)}
-        activeSetting={activeSetting}
-        onSettingSelect={(settingId) => {
-          setActiveSetting(settingId)
-        }}
-      />
+      <main className={`flex-1 min-h-0 min-w-0 flex flex-col bg-background dark:bg-[#0F1117] overscroll-contain touch-scroll ${isFullHeightPage ? 'overflow-hidden p-0' : 'overflow-x-hidden overflow-y-auto'}`} >
+        <div className={`w-full flex-1 flex flex-col min-w-0 ${isFullHeightPage ? 'h-full min-h-0' : 'min-h-full max-w-[2560px] 5xl:max-w-[3200px] mx-auto'}`}>
+          <div className={`flex-1 flex flex-col min-w-0 ${isFullHeightPage ? 'min-h-0' : ''}`}>
+            <ErrorBoundary>
+              <Suspense fallback={<RouteLoading />}>
+                <Outlet context={{ accessibleModuleKeys, accessLoading, companyModulesData, authContext, isOwner: isOwnerUser }} />
+              </Suspense>
+            </ErrorBoundary>
+          </div>
+          {!isFullHeightPage && (
+            <AppFooter />
+          )}
+        </div>
+      </main>
     </div>
+      </div >
+
+    <ToastNotification />
+
+  {/* ── Right-Side Settings Sidebar Drawer ── */ }
+  <SettingsSidebar
+    isOpen={settingsDrawerOpen}
+    onClose={() => setSettingsDrawerOpen(false)}
+    activeSetting={activeSetting}
+    onSettingSelect={(settingId) => {
+      setActiveSetting(settingId)
+    }}
+  />
+    </div >
   )
 }
 

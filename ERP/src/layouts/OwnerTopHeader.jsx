@@ -27,6 +27,7 @@ import { useLogoutApiMutation, authApi } from '../features/auth/services/authApi
 import { removeCookie, clearLegacyAuthCookies } from '../utils/cookieHelper';
 import ThemeToggle from '../components/common/ThemeToggle';
 import NotificationBell from '../components/common/NotificationBell';
+import { useChatNavigation } from '../features/chat/hooks/useChatNavigation';
 
 /**
  * Top Header component for Owner Dashboard Layout matching Company Dashboard visual system.
@@ -73,6 +74,7 @@ export default function OwnerTopHeader({
   const [companyDropdownOpen, setCompanyDropdownOpen] = useState(false);
   const [profileDropdownOpen, setProfileDropdownOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
+  const { isChatActive, toggleChat } = useChatNavigation(activeCompanyId);
 
   const [logoutApi] = useLogoutApiMutation();
 
@@ -313,143 +315,147 @@ export default function OwnerTopHeader({
           </div>
         )}
 
-        {/* Company Chat & Quotation Requests Quick Access */}
-        <Link
-          to={activeCompanyId ? `/company/${activeCompanyId}/sales-crm/chat` : '/sales-crm/chat'}
-          aria-label="Internal Chat & RFQ"
-          title="Internal Company Chat & Quotation Requests"
-          className="relative w-9 h-9 flex items-center justify-center rounded-xl hover:bg-zinc-100 dark:hover:bg-[#222736] text-zinc-500 dark:text-[#A0A6B5] hover:text-zinc-700 dark:hover:text-[#E6E8EE] transition-colors border border-transparent hover:border-zinc-200 dark:hover:border-[#2A2F3D]"
+          {/* Company Chat & Quotation Requests Quick Access / Back Toggle */}
+        <button
+          type="button"
+          onClick={toggleChat}
+          aria-label={isChatActive ? "Back to previous page" : "Internal Chat & RFQ"}
+          title={isChatActive ? "Back to previous page" : "Internal Company Chat & Quotation Requests"}
+          className={`relative w-9 h-9 flex items-center justify-center rounded-xl transition-colors border ${isChatActive
+              ? 'bg-zinc-100 dark:bg-[#222736] text-zinc-900 dark:text-[#E6E8EE] border-zinc-300 dark:border-[#2A2F3D] shadow-xs'
+              : 'hover:bg-zinc-100 dark:hover:bg-[#222736] text-zinc-500 dark:text-[#A0A6B5] hover:text-zinc-700 dark:hover:text-[#E6E8EE] border-transparent hover:border-zinc-200 dark:hover:border-[#2A2F3D]'
+            }`}
         >
-          <MessageSquare size={18} />
-        </Link>
+        <MessageSquare size={18} className={isChatActive ? 'scale-105' : ''} />
+      </button>
 
-        {/* Notifications Icon Button */}
-        <NotificationBell companyId={activeCompanyId} />
+      {/* Notifications Icon Button */}
+      <NotificationBell companyId={activeCompanyId} />
 
-        {/* Theme Toggle */}
-        <ThemeToggle />
+      {/* Theme Toggle */}
+      <ThemeToggle />
 
-        {/* Settings Icon Button */}
-        <Link
-          to="/owner/settings"
-          aria-label="Organization Settings"
-          title="Organization Settings"
-          className="relative w-9 h-9 flex items-center justify-center rounded-xl hover:bg-zinc-100 dark:hover:bg-[#222736] text-zinc-500 dark:text-[#A0A6B5] hover:text-zinc-700 dark:hover:text-[#E6E8EE] transition-colors group border border-transparent hover:border-zinc-200 dark:hover:border-[#2A2F3D]"
+      {/* Settings Icon Button */}
+      <Link
+        to="/owner/settings"
+        aria-label="Organization Settings"
+        title="Organization Settings"
+        className="relative w-9 h-9 flex items-center justify-center rounded-xl hover:bg-zinc-100 dark:hover:bg-[#222736] text-zinc-500 dark:text-[#A0A6B5] hover:text-zinc-700 dark:hover:text-[#E6E8EE] transition-colors group border border-transparent hover:border-zinc-200 dark:hover:border-[#2A2F3D]"
+      >
+        <Settings size={18} className="transition-transform duration-300 group-hover:rotate-45" />
+      </Link>
+
+      {/* Owner Profile Dropdown */}
+      <div className="relative">
+        <button
+          type="button"
+          aria-label="User menu"
+          aria-expanded={profileDropdownOpen}
+          onClick={() => setProfileDropdownOpen(!profileDropdownOpen)}
+          className="flex items-center gap-2.5 px-2 py-1.5 hover:bg-zinc-50 dark:hover:bg-[#222736] rounded-xl transition-all duration-200 border border-transparent hover:border-zinc-200 dark:hover:border-[#2A2F3D] hover:shadow-xs group"
         >
-          <Settings size={18} className="transition-transform duration-300 group-hover:rotate-45" />
-        </Link>
+          <div className="w-8 h-8 rounded-xl bg-[var(--color-primary)] text-white font-bold flex items-center justify-center text-[10.5px] shadow-xs group-hover:shadow transition-all">
+            {ownerName.charAt(0).toUpperCase()}
+          </div>
+          <div className="hidden md:block text-left">
+            <p className="text-[11px] font-bold text-[var(--color-text-primary)] leading-none truncate max-w-[120px]">{ownerName}</p>
+            <p className="text-[8.5px] font-semibold text-zinc-400 dark:text-[#6B7184] uppercase tracking-wide mt-0.5">Owner</p>
+          </div>
+          <ChevronDown size={14} className="text-zinc-400 dark:text-[#6B7184] hidden md:block ml-0.5 group-hover:text-zinc-600 dark:group-hover:text-[#E6E8EE] transition-colors" />
+        </button>
 
-        {/* Owner Profile Dropdown */}
-        <div className="relative">
-          <button
-            type="button"
-            aria-label="User menu"
-            aria-expanded={profileDropdownOpen}
-            onClick={() => setProfileDropdownOpen(!profileDropdownOpen)}
-            className="flex items-center gap-2.5 px-2 py-1.5 hover:bg-zinc-50 dark:hover:bg-[#222736] rounded-xl transition-all duration-200 border border-transparent hover:border-zinc-200 dark:hover:border-[#2A2F3D] hover:shadow-xs group"
-          >
-            <div className="w-8 h-8 rounded-xl bg-[var(--color-primary)] text-white font-bold flex items-center justify-center text-[10.5px] shadow-xs group-hover:shadow transition-all">
-              {ownerName.charAt(0).toUpperCase()}
-            </div>
-            <div className="hidden md:block text-left">
-              <p className="text-[11px] font-bold text-[var(--color-text-primary)] leading-none truncate max-w-[120px]">{ownerName}</p>
-              <p className="text-[8.5px] font-semibold text-zinc-400 dark:text-[#6B7184] uppercase tracking-wide mt-0.5">Owner</p>
-            </div>
-            <ChevronDown size={14} className="text-zinc-400 dark:text-[#6B7184] hidden md:block ml-0.5 group-hover:text-zinc-600 dark:group-hover:text-[#E6E8EE] transition-colors" />
-          </button>
-
-          {profileDropdownOpen && (
-            <>
-              <div
-                className="fixed inset-0 z-30"
-                onClick={() => setProfileDropdownOpen(false)}
-                aria-hidden="true"
-              />
-              <div className="absolute right-0 top-[110%] w-72 max-w-[calc(100vw-1.5rem)] bg-[var(--color-surface)] backdrop-blur-xl border border-[var(--color-border)] rounded-2xl shadow-[0_10px_40px_-10px_rgba(0,0,0,0.1)] dark:shadow-2xl py-2 z-40 animate-slide-up origin-top-right">
-                {/* User Info Header */}
-                <div className="px-4 py-3.5 border-b border-[var(--color-border)] mb-2 bg-[var(--color-surface-2)] mx-2 rounded-xl space-y-1">
-                  <p className="text-sm font-bold text-[var(--color-text-primary)] truncate">{ownerName}</p>
-                  <div className="flex items-center gap-1.5">
-                    <span className="text-[9px] font-bold text-emerald-700 dark:text-[#34C38F] bg-emerald-50 dark:bg-[#34C38F]/15 px-1.5 py-0.5 rounded border border-emerald-100 dark:border-[#34C38F]/30">
-                      Owner
+        {profileDropdownOpen && (
+          <>
+            <div
+              className="fixed inset-0 z-30"
+              onClick={() => setProfileDropdownOpen(false)}
+              aria-hidden="true"
+            />
+            <div className="absolute right-0 top-[110%] w-72 max-w-[calc(100vw-1.5rem)] bg-[var(--color-surface)] backdrop-blur-xl border border-[var(--color-border)] rounded-2xl shadow-[0_10px_40px_-10px_rgba(0,0,0,0.1)] dark:shadow-2xl py-2 z-40 animate-slide-up origin-top-right">
+              {/* User Info Header */}
+              <div className="px-4 py-3.5 border-b border-[var(--color-border)] mb-2 bg-[var(--color-surface-2)] mx-2 rounded-xl space-y-1">
+                <p className="text-sm font-bold text-[var(--color-text-primary)] truncate">{ownerName}</p>
+                <div className="flex items-center gap-1.5">
+                  <span className="text-[9px] font-bold text-emerald-700 dark:text-[#34C38F] bg-emerald-50 dark:bg-[#34C38F]/15 px-1.5 py-0.5 rounded border border-emerald-100 dark:border-[#34C38F]/30">
+                    Owner
+                  </span>
+                  {orgCode && (
+                    <span className="text-[9.5px] font-mono text-zinc-500 dark:text-[#A0A6B5] font-bold uppercase">
+                      {orgCode}
                     </span>
-                    {orgCode && (
-                      <span className="text-[9.5px] font-mono text-zinc-500 dark:text-[#A0A6B5] font-bold uppercase">
-                        {orgCode}
-                      </span>
-                    )}
-                  </div>
-                  <p className="text-[10px] font-medium text-zinc-400 dark:text-[#6B7184] truncate">{ownerEmail}</p>
+                  )}
                 </div>
-
-                {/* Quick Organization Summary */}
-                <div className="px-4 py-2 mx-2 rounded-xl bg-[var(--color-surface-2)] border border-[var(--color-border)] space-y-1.5 mb-2 text-[10px]">
-                  <div className="flex items-center justify-between">
-                    <span className="font-semibold text-[#485942] dark:text-[#6B7184] uppercase text-[9px]">Organization</span>
-                    <span className="font-medium text-[#2E3D28] dark:text-[#E6E8EE] truncate max-w-[120px]">{orgName}</span>
-                  </div>
-                  <div className="flex items-center justify-between">
-                    <span className="font-semibold text-[#485942] dark:text-[#6B7184] uppercase text-[9px]">Currency</span>
-                    <span className="font-mono font-medium text-[#2E3D28] dark:text-[#E6E8EE]">{organization?.currency || 'INR'}</span>
-                  </div>
-                  <div className="flex items-center justify-between">
-                    <span className="font-semibold text-[#485942] dark:text-[#6B7184] uppercase text-[9px]">Status</span>
-                    <span className="inline-flex items-center gap-1 font-semibold text-emerald-700 dark:text-[#34C38F] bg-emerald-50 dark:bg-[#34C38F]/15 px-1.5 py-0.2 rounded">
-                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 dark:bg-[#34C38F]"></span>
-                      Active
-                    </span>
-                  </div>
-                </div>
-
-                {/* Menu Links */}
-                <Link
-                  to="/profile"
-                  onClick={() => setProfileDropdownOpen(false)}
-                  className="flex items-center gap-3 px-4 py-2 text-[11px] font-semibold text-[var(--color-text-primary)] hover:bg-[var(--color-surface-2)] hover:text-[var(--color-text-primary)] transition-colors mx-1 rounded-lg"
-                >
-                  <User size={15} />
-                  Owner Profile
-                </Link>
-                <Link
-                  to="/company-select"
-                  onClick={() => setProfileDropdownOpen(false)}
-                  className="flex items-center gap-3 px-4 py-2 text-[11px] font-semibold text-[#2E3D28] dark:text-[#E6E8EE] hover:bg-[#EDEEE4] dark:hover:bg-[#222736] hover:text-[#2E3D28] dark:hover:text-[#E6E8EE] transition-colors mx-1 rounded-lg"
-                >
-                  <Building2 size={15} />
-                  Company Directory
-                </Link>
-                <Link
-                  to="/subscription"
-                  onClick={() => setProfileDropdownOpen(false)}
-                  className="flex items-center gap-3 px-4 py-2 text-[11px] font-semibold text-[#2E3D28] dark:text-[#E6E8EE] hover:bg-[#EDEEE4] dark:hover:bg-[#222736] hover:text-[#2E3D28] dark:hover:text-[#E6E8EE] transition-colors mx-1 rounded-lg"
-                >
-                  <CreditCard size={15} />
-                  Subscription & Billing
-                </Link>
-                <Link
-                  to="/owner/settings"
-                  onClick={() => setProfileDropdownOpen(false)}
-                  className="flex items-center gap-3 px-4 py-2 text-[11px] font-semibold text-[#2E3D28] dark:text-[#E6E8EE] hover:bg-[#EDEEE4] dark:hover:bg-[#222736] hover:text-[#2E3D28] dark:hover:text-[#E6E8EE] transition-colors mx-1 rounded-lg"
-                >
-                  <Settings size={15} />
-                  Organization Settings
-                </Link>
-
-                <div className="my-1 border-t border-zinc-100 dark:border-[#2A2F3D]" />
-
-                <button
-                  type="button"
-                  onClick={handleLogout}
-                  className="w-full flex items-center gap-3 px-4 py-2 text-[11px] font-semibold text-rose-600 dark:text-[#F0616D] hover:bg-rose-50 dark:hover:bg-[#F0616D]/15 transition-colors mx-1 rounded-lg text-left"
-                >
-                  <LogOut size={15} />
-                  Sign Out
-                </button>
+                <p className="text-[10px] font-medium text-zinc-400 dark:text-[#6B7184] truncate">{ownerEmail}</p>
               </div>
-            </>
-          )}
-        </div>
+
+              {/* Quick Organization Summary */}
+              <div className="px-4 py-2 mx-2 rounded-xl bg-[var(--color-surface-2)] border border-[var(--color-border)] space-y-1.5 mb-2 text-[10px]">
+                <div className="flex items-center justify-between">
+                  <span className="font-semibold text-[#485942] dark:text-[#6B7184] uppercase text-[9px]">Organization</span>
+                  <span className="font-medium text-[#2E3D28] dark:text-[#E6E8EE] truncate max-w-[120px]">{orgName}</span>
+                </div>
+                <div className="flex items-center justify-between">
+                  <span className="font-semibold text-[#485942] dark:text-[#6B7184] uppercase text-[9px]">Currency</span>
+                  <span className="font-mono font-medium text-[#2E3D28] dark:text-[#E6E8EE]">{organization?.currency || 'INR'}</span>
+                </div>
+                <div className="flex items-center justify-between">
+                  <span className="font-semibold text-[#485942] dark:text-[#6B7184] uppercase text-[9px]">Status</span>
+                  <span className="inline-flex items-center gap-1 font-semibold text-emerald-700 dark:text-[#34C38F] bg-emerald-50 dark:bg-[#34C38F]/15 px-1.5 py-0.2 rounded">
+                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 dark:bg-[#34C38F]"></span>
+                    Active
+                  </span>
+                </div>
+              </div>
+
+              {/* Menu Links */}
+              <Link
+                to="/profile"
+                onClick={() => setProfileDropdownOpen(false)}
+                className="flex items-center gap-3 px-4 py-2 text-[11px] font-semibold text-[var(--color-text-primary)] hover:bg-[var(--color-surface-2)] hover:text-[var(--color-text-primary)] transition-colors mx-1 rounded-lg"
+              >
+                <User size={15} />
+                Owner Profile
+              </Link>
+              <Link
+                to="/company-select"
+                onClick={() => setProfileDropdownOpen(false)}
+                className="flex items-center gap-3 px-4 py-2 text-[11px] font-semibold text-[#2E3D28] dark:text-[#E6E8EE] hover:bg-[#EDEEE4] dark:hover:bg-[#222736] hover:text-[#2E3D28] dark:hover:text-[#E6E8EE] transition-colors mx-1 rounded-lg"
+              >
+                <Building2 size={15} />
+                Company Directory
+              </Link>
+              <Link
+                to="/subscription"
+                onClick={() => setProfileDropdownOpen(false)}
+                className="flex items-center gap-3 px-4 py-2 text-[11px] font-semibold text-[#2E3D28] dark:text-[#E6E8EE] hover:bg-[#EDEEE4] dark:hover:bg-[#222736] hover:text-[#2E3D28] dark:hover:text-[#E6E8EE] transition-colors mx-1 rounded-lg"
+              >
+                <CreditCard size={15} />
+                Subscription & Billing
+              </Link>
+              <Link
+                to="/owner/settings"
+                onClick={() => setProfileDropdownOpen(false)}
+                className="flex items-center gap-3 px-4 py-2 text-[11px] font-semibold text-[#2E3D28] dark:text-[#E6E8EE] hover:bg-[#EDEEE4] dark:hover:bg-[#222736] hover:text-[#2E3D28] dark:hover:text-[#E6E8EE] transition-colors mx-1 rounded-lg"
+              >
+                <Settings size={15} />
+                Organization Settings
+              </Link>
+
+              <div className="my-1 border-t border-zinc-100 dark:border-[#2A2F3D]" />
+
+              <button
+                type="button"
+                onClick={handleLogout}
+                className="w-full flex items-center gap-3 px-4 py-2 text-[11px] font-semibold text-rose-600 dark:text-[#F0616D] hover:bg-rose-50 dark:hover:bg-[#F0616D]/15 transition-colors mx-1 rounded-lg text-left"
+              >
+                <LogOut size={15} />
+                Sign Out
+              </button>
+            </div>
+          </>
+        )}
       </div>
-    </header>
+    </div>
+    </header >
   );
 }

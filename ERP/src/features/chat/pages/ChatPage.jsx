@@ -13,6 +13,7 @@ import AddMembersModal from '../components/AddMembersModal';
 import ManageMembersModal from '../components/ManageMembersModal';
 import DeleteGroupConfirmModal from '../components/DeleteGroupConfirmModal';
 import LeaveGroupConfirmModal from '../components/LeaveGroupConfirmModal';
+import { useChatNavigation } from '../hooks/useChatNavigation';
 
 export default function ChatPage() {
   const params = useParams();
@@ -21,6 +22,7 @@ export default function ChatPage() {
   const authUser = useSelector((state) => state.auth?.user);
   const currentCompanyId = params.companyId || getActiveCompanyId() || authUser?.companyId;
   const currentUserId = authUser?.id || authUser?.userId;
+  const { toggleChat } = useChatNavigation(currentCompanyId);
 
   const urlChannelId = searchParams.get('channelId') || location.state?.channelId;
 
@@ -381,6 +383,7 @@ export default function ChatPage() {
           onOpenCreateModal={() => setIsCreateChannelOpen(true)}
           isConnected={isConnected}
           isLoading={isLoadingChannels}
+          onBack={toggleChat}
         />
       </div>
 
