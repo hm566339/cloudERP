@@ -35,4 +35,6 @@ public interface AutomationWorkflowService {
     Page<AutomationWorkflowVersionResponse> getWorkflowVersions(UUID id, UUID companyId, Pageable pageable);
 
     AutomationWorkflowVersionResponse getWorkflowVersion(UUID id, Integer versionNumber, UUID companyId);
+
+    AutomationWorkflowResponse rollbackToVersion(UUID id, Integer versionNumber, UUID companyId, UUID userId, String username);
 }

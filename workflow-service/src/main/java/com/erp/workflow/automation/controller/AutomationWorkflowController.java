@@ -94,7 +94,7 @@ public class AutomationWorkflowController {
         return ResponseEntity.ok(ApiResponse.success(response));
     }
 
-    @PutMapping("/{id}")
+    @PutMapping(path = {"/{id}", "/{id}/draft"})
     @Operation(summary = "Update automation workflow metadata and draft graph")
     public ResponseEntity<ApiResponse<AutomationWorkflowResponse>> updateDraft(
             @PathVariable UUID id,
@@ -105,7 +105,7 @@ public class AutomationWorkflowController {
         return ResponseEntity.ok(ApiResponse.success(response, "Draft updated successfully"));
     }
 
-    @GetMapping("/{id}/validate")
+    @RequestMapping(value = "/{id}/validate", method = {RequestMethod.GET, RequestMethod.POST})
     @Operation(summary = "Validate draft workflow graph structure and syntax")
     public ResponseEntity<ApiResponse<AutomationValidationResult>> validateWorkflow(
             @PathVariable UUID id,
@@ -180,5 +180,16 @@ public class AutomationWorkflowController {
         UUID effectiveCompanyId = resolveCompanyId(companyId);
         AutomationWorkflowVersionResponse response = workflowService.getWorkflowVersion(id, versionNumber, effectiveCompanyId);
         return ResponseEntity.ok(ApiResponse.success(response));
+    }
+
+    @PostMapping("/{id}/rollback")
+    @Operation(summary = "Rollback draft graph to a historical published version")
+    public ResponseEntity<ApiResponse<AutomationWorkflowResponse>> rollbackWorkflow(
+            @PathVariable UUID id,
+            @RequestParam Integer versionNumber,
+            @RequestParam(required = false) UUID companyId) {
+        UUID effectiveCompanyId = resolveCompanyId(companyId);
+        AutomationWorkflowResponse response = workflowService.rollbackToVersion(id, versionNumber, effectiveCompanyId, resolveUserId(), resolveUsername());
+        return ResponseEntity.ok(ApiResponse.success(response, "Workflow rolled back to version " + versionNumber));
     }
 }

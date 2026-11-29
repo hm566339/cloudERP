@@ -391,6 +391,38 @@ public class AutomationWorkflowServiceImpl implements AutomationWorkflowService 
         return toVersionResponse(version);
     }
 
+    @Override
+    @Transactional
+    public AutomationWorkflowResponse rollbackToVersion(UUID id, Integer versionNumber, UUID companyId, UUID userId, String username) {
+        if (securityService != null) {
+            securityService.checkCanWrite(companyId);
+        }
+        AutomationWorkflow workflow = findWorkflow(id, companyId);
+        AutomationWorkflowVersion version = versionRepository.findByWorkflow_IdAndVersionNumberAndCompanyId(id, versionNumber, companyId)
+                .orElseThrow(() -> new ResourceNotFoundException("Workflow version " + versionNumber + " not found for workflow ID: " + id));
+
+        workflow.setDraftGraph(version.getPublishedGraph());
+        workflow.setUpdatedBy(userId);
+        workflow.setUpdatedByUsername(username);
+        workflow.setUpdatedAt(LocalDateTime.now());
+
+        AutomationWorkflow saved = workflowRepository.save(workflow);
+
+        auditService.recordEvent(
+                companyId,
+                saved.getId(),
+                null,
+                AutomationAuditEventType.WORKFLOW_ROLLBACK,
+                userId,
+                username,
+                "Rolled back draft graph of workflow: " + saved.getName() + " to version " + versionNumber,
+                null,
+                null
+        );
+
+        return toWorkflowResponse(saved);
+    }
+
     private AutomationWorkflow findWorkflow(UUID id, UUID companyId) {
         return workflowRepository.findByIdAndCompanyIdAndIsDeletedFalse(id, companyId)
                 .orElseThrow(() -> new ResourceNotFoundException("AutomationWorkflow not found with ID: " + id));

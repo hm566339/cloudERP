@@ -92,9 +92,13 @@ export const PATHS = {
     AUDIT: '/workflows/audit',
   },
 
-  // Enterprise Visual Automation Builder
+  // Enterprise Visual Automation Studio
   AUTOMATION: {
     ROOT: '/automation',
+    WORKFLOWS: '/automation/workflows',
+    WORKFLOW_DETAIL: (id = ':workflowId') => `/automation/workflows/${id}`,
+    EXECUTIONS: '/automation/executions',
+    EXECUTION_DETAIL: (id = ':executionId') => `/automation/executions/${id}`,
     BUILDER: (id = ':id') => `/automation/${id}`,
   },
 

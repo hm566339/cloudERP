@@ -503,7 +503,7 @@ function getRawModuleNavigationBlueprint(moduleName, base, authContext) {
       return [
         {
           id: 'workflow-automation-builder',
-          label: 'Automation Builder',
+          label: 'Automation Studio',
           path: `/automation`,
           icon: Zap,
           featureCode: 'WORKFLOW_DEFINITIONS',
@@ -522,6 +522,14 @@ function getRawModuleNavigationBlueprint(moduleName, base, authContext) {
           label: 'Workflow & Approvals',
           path: `/workflows`,
           icon: ClipboardCheck,
+          featureCode: 'WORKFLOW_DEFINITIONS',
+          action: 'READ',
+        },
+        {
+          id: 'admin-automation-studio',
+          label: 'Automation Studio',
+          path: `/automation`,
+          icon: Zap,
           featureCode: 'WORKFLOW_DEFINITIONS',
           action: 'READ',
         },
@@ -582,6 +590,14 @@ function getRawModuleNavigationBlueprint(moduleName, base, authContext) {
           label: 'Workflow & Approvals',
           path: `/workflows`,
           icon: ClipboardCheck,
+          featureCode: 'WORKFLOW_DEFINITIONS',
+          action: 'READ',
+        },
+        {
+          id: 'admin-automation-studio',
+          label: 'Automation Studio',
+          path: `/automation`,
+          icon: Zap,
           featureCode: 'WORKFLOW_DEFINITIONS',
           action: 'READ',
         },
