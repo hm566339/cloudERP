@@ -289,6 +289,12 @@ const ApprovalRequestsPage = lazy(
 const DynamicWorkflowPage = lazy(
   () => import("../features/workflows/pages/DynamicWorkflowPage"),
 );
+const AutomationListPage = lazy(
+  () => import("../features/automation-builder/pages/AutomationListPage"),
+);
+const AutomationEditorPage = lazy(
+  () => import("../features/automation-builder/pages/AutomationEditorPage"),
+);
 
 // ─── Inventory Management ─────────────────────────────────────────────────────
 // All inventory routes are registered in SharedCompanyRoutes.jsx and rendered
@@ -870,6 +876,10 @@ export default function AppRoutes() {
             <Route path="/workflow" element={<Navigate to="/workflows" replace />} />
             <Route path="/workflow/approvals" element={<Navigate to="/workflows/approvals" replace />} />
 
+            {/* Visual Automation Builder Routes */}
+            <Route path="/automation" element={<ProtectedRoute module="WORKFLOW"><AutomationListPage /></ProtectedRoute>} />
+            <Route path="/automation/:id" element={<ProtectedRoute module="WORKFLOW"><AutomationEditorPage /></ProtectedRoute>} />
+
             {/* Tenant Core Pages */}
             <Route path="/modules" element={<CompanyModules />} />
             <Route path="/modules/:id" element={<ModuleDetails />} />
@@ -974,6 +984,8 @@ export default function AppRoutes() {
             <Route path="workflows/approvals" element={<ProtectedRoute module="WORKFLOW_TASKS"><ApprovalRequestsPage /></ProtectedRoute>} />
             <Route path="workflow" element={<CompanyWorkflowRedirect />} />
             <Route path="workflow/approvals" element={<CompanyWorkflowApprovalsRedirect />} />
+            <Route path="automation" element={<ProtectedRoute module="WORKFLOW"><AutomationListPage /></ProtectedRoute>} />
+            <Route path="automation/:id" element={<ProtectedRoute module="WORKFLOW"><AutomationEditorPage /></ProtectedRoute>} />
             <Route
               path="manufacturing/audit"
               element={<AuditLogsPage moduleFilter="Manufacturing" />}

@@ -1,0 +1,328 @@
+package com.erp.workflow.automation.service;
+
+import com.erp.workflow.automation.dto.request.CreateAutomationWorkflowRequest;
+import com.erp.workflow.automation.dto.request.PublishAutomationWorkflowRequest;
+import com.erp.workflow.automation.dto.request.UpdateAutomationWorkflowDraftRequest;
+import com.erp.workflow.automation.dto.response.AutomationValidationResult;
+import com.erp.workflow.automation.dto.response.AutomationWorkflowResponse;
+import com.erp.workflow.automation.entity.AutomationWorkflow;
+import com.erp.workflow.automation.entity.AutomationWorkflowVersion;
+import com.erp.workflow.automation.enums.AutomationTriggerType;
+import com.erp.workflow.automation.enums.AutomationWorkflowStatus;
+import com.erp.workflow.automation.repository.AutomationWorkflowRepository;
+import com.erp.workflow.automation.repository.AutomationWorkflowVersionRepository;
+import com.erp.workflow.automation.service.impl.AutomationWorkflowServiceImpl;
+import com.erp.workflow.exception.ResourceNotFoundException;
+import com.erp.workflow.exception.WorkflowValidationException;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+import java.lang.reflect.Proxy;
+import java.time.LocalDateTime;
+import java.util.*;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+class AutomationWorkflowServiceTest {
+
+    private AutomationWorkflowRepository workflowRepository;
+    private AutomationWorkflowVersionRepository versionRepository;
+    private AutomationAuditService auditService;
+    private ObjectMapper objectMapper;
+    private AutomationWorkflowServiceImpl workflowService;
+
+    private Map<UUID, AutomationWorkflow> workflowStore;
+    private Map<UUID, AutomationWorkflowVersion> versionStore;
+    private List<String> auditLogs;
+
+    private UUID companyId;
+    private UUID userId;
+    private String username;
+
+    @BeforeEach
+    void setUp() {
+        companyId = UUID.randomUUID();
+        userId = UUID.randomUUID();
+        username = "admin";
+        workflowStore = new HashMap<>();
+        versionStore = new HashMap<>();
+        auditLogs = new ArrayList<>();
+        objectMapper = new ObjectMapper();
+
+        workflowRepository = (AutomationWorkflowRepository) Proxy.newProxyInstance(
+                AutomationWorkflowRepository.class.getClassLoader(),
+                new Class<?>[]{AutomationWorkflowRepository.class},
+                (proxy, method, args) -> {
+                    String name = method.getName();
+                    if ("save".equals(name)) {
+                        AutomationWorkflow w = (AutomationWorkflow) args[0];
+                        if (w.getId() == null) {
+                            w.setId(UUID.randomUUID());
+                        }
+                        workflowStore.put(w.getId(), w);
+                        return w;
+                    } else if ("findByIdAndCompanyIdAndIsDeletedFalse".equals(name)) {
+                        UUID id = (UUID) args[0];
+                        UUID cId = (UUID) args[1];
+                        AutomationWorkflow w = workflowStore.get(id);
+                        if (w != null && cId.equals(w.getCompanyId()) && !Boolean.TRUE.equals(w.getIsDeleted())) {
+                            return Optional.of(w);
+                        }
+                        return Optional.empty();
+                    } else if ("existsByCompanyIdAndNameAndIsDeletedFalse".equals(name)) {
+                        UUID cId = (UUID) args[0];
+                        String wfName = (String) args[1];
+                        return workflowStore.values().stream()
+                                .anyMatch(w -> cId.equals(w.getCompanyId()) && wfName.equalsIgnoreCase(w.getName()) && !Boolean.TRUE.equals(w.getIsDeleted()));
+                    } else if ("existsByCompanyIdAndNameAndIdNotAndIsDeletedFalse".equals(name)) {
+                        UUID cId = (UUID) args[0];
+                        String wfName = (String) args[1];
+                        UUID notId = (UUID) args[2];
+                        return workflowStore.values().stream()
+                                .anyMatch(w -> cId.equals(w.getCompanyId()) && !notId.equals(w.getId()) && wfName.equalsIgnoreCase(w.getName()) && !Boolean.TRUE.equals(w.getIsDeleted()));
+                    }
+                    return null;
+                }
+        );
+
+        versionRepository = (AutomationWorkflowVersionRepository) Proxy.newProxyInstance(
+                AutomationWorkflowVersionRepository.class.getClassLoader(),
+                new Class<?>[]{AutomationWorkflowVersionRepository.class},
+                (proxy, method, args) -> {
+                    String name = method.getName();
+                    if ("save".equals(name)) {
+                        AutomationWorkflowVersion v = (AutomationWorkflowVersion) args[0];
+                        if (v.getId() == null) {
+                            v.setId(UUID.randomUUID());
+                        }
+                        versionStore.put(v.getId(), v);
+                        return v;
+                    } else if ("findByWorkflow_IdAndVersionNumberAndCompanyId".equals(name)) {
+                        UUID wfId = (UUID) args[0];
+                        Integer vNum = (Integer) args[1];
+                        UUID cId = (UUID) args[2];
+                        return versionStore.values().stream()
+                                .filter(v -> wfId.equals(v.getWorkflow().getId()) && vNum.equals(v.getVersionNumber()) && cId.equals(v.getCompanyId()))
+                                .findFirst();
+                    }
+                    return null;
+                }
+        );
+
+        auditService = (cId, wfId, exId, eventType, uId, uName, summary, details, ip) -> {
+            auditLogs.add(eventType + ": " + summary);
+        };
+
+        workflowService = new AutomationWorkflowServiceImpl(workflowRepository, versionRepository, auditService, objectMapper);
+    }
+
+    @Test
+    void testCreateWorkflow_Success() {
+        CreateAutomationWorkflowRequest request = CreateAutomationWorkflowRequest.builder()
+                .name("Order Automation")
+                .description("Auto processes sales orders")
+                .triggerType(AutomationTriggerType.ERP_EVENT)
+                .draftGraph("{\"nodes\":[{\"id\":\"t1\",\"type\":\"triggerNode\",\"data\":{\"nodeType\":\"trigger\"}}],\"edges\":[]}")
+                .build();
+
+        AutomationWorkflowResponse response = workflowService.createWorkflow(request, companyId, userId, username);
+
+        assertNotNull(response);
+        assertNotNull(response.getId());
+        assertEquals("Order Automation", response.getName());
+        assertEquals(AutomationWorkflowStatus.DRAFT, response.getStatus());
+        assertEquals(companyId, response.getCompanyId());
+        assertEquals(1, auditLogs.size());
+        assertTrue(auditLogs.get(0).contains("WORKFLOW_CREATED"));
+    }
+
+    @Test
+    void testCreateWorkflow_DuplicateName_ThrowsException() {
+        // Pre-populate with existing name
+        AutomationWorkflow existing = AutomationWorkflow.builder()
+                .id(UUID.randomUUID())
+                .companyId(companyId)
+                .name("Order Automation")
+                .build();
+        existing.setIsDeleted(false);
+        workflowStore.put(existing.getId(), existing);
+
+        CreateAutomationWorkflowRequest request = CreateAutomationWorkflowRequest.builder()
+                .name("Order Automation")
+                .build();
+
+        assertThrows(WorkflowValidationException.class, () ->
+                workflowService.createWorkflow(request, companyId, userId, username));
+    }
+
+    @Test
+    void testGetWorkflow_TenantIsolation() {
+        UUID otherCompanyId = UUID.randomUUID();
+        AutomationWorkflow workflow = AutomationWorkflow.builder()
+                .id(UUID.randomUUID())
+                .companyId(otherCompanyId) // Belongs to different company
+                .name("Secret Flow")
+                .build();
+        workflow.setIsDeleted(false);
+        workflowStore.put(workflow.getId(), workflow);
+
+        // Attempt to fetch from companyId (not otherCompanyId)
+        assertThrows(ResourceNotFoundException.class, () ->
+                workflowService.getWorkflow(workflow.getId(), companyId));
+    }
+
+    @Test
+    void testValidateWorkflow_ValidGraph() {
+        String validGraph = "{\"nodes\":[" +
+                "{\"id\":\"t1\",\"type\":\"triggerNode\",\"data\":{\"nodeType\":\"erpTrigger:sales:order\"}}," +
+                "{\"id\":\"a1\",\"type\":\"actionNode\",\"data\":{\"nodeType\":\"erpAction:inv:reserve\"}}" +
+                "],\"edges\":[" +
+                "{\"id\":\"e1\",\"source\":\"t1\",\"target\":\"a1\"}" +
+                "]}";
+
+        AutomationWorkflow workflow = AutomationWorkflow.builder()
+                .id(UUID.randomUUID())
+                .companyId(companyId)
+                .name("Valid Graph Flow")
+                .draftGraph(validGraph)
+                .build();
+        workflow.setIsDeleted(false);
+        workflowStore.put(workflow.getId(), workflow);
+
+        AutomationValidationResult result = workflowService.validateWorkflow(workflow.getId(), companyId);
+
+        assertTrue(result.isValid());
+        assertEquals(2, result.getNodeCount());
+        assertEquals(1, result.getEdgeCount());
+        assertEquals("t1", result.getTriggerNodeId());
+        assertTrue(result.getErrors().isEmpty());
+    }
+
+    @Test
+    void testValidateWorkflow_MissingTrigger_ReturnsInvalid() {
+        String noTriggerGraph = "{\"nodes\":[" +
+                "{\"id\":\"a1\",\"type\":\"actionNode\",\"data\":{\"nodeType\":\"erpAction:inv:reserve\"}}" +
+                "],\"edges\":[]}";
+
+        AutomationWorkflow workflow = AutomationWorkflow.builder()
+                .id(UUID.randomUUID())
+                .companyId(companyId)
+                .name("No Trigger")
+                .draftGraph(noTriggerGraph)
+                .build();
+        workflow.setIsDeleted(false);
+        workflowStore.put(workflow.getId(), workflow);
+
+        AutomationValidationResult result = workflowService.validateWorkflow(workflow.getId(), companyId);
+
+        assertFalse(result.isValid());
+        assertTrue(result.getErrors().stream().anyMatch(e -> e.contains("Trigger node")));
+    }
+
+    @Test
+    void testValidateWorkflow_SelfLoop_ReturnsInvalid() {
+        String selfLoopGraph = "{\"nodes\":[" +
+                "{\"id\":\"t1\",\"type\":\"triggerNode\",\"data\":{\"nodeType\":\"trigger\"}}" +
+                "],\"edges\":[" +
+                "{\"id\":\"e1\",\"source\":\"t1\",\"target\":\"t1\"}" +
+                "]}";
+
+        AutomationWorkflow workflow = AutomationWorkflow.builder()
+                .id(UUID.randomUUID())
+                .companyId(companyId)
+                .name("Loop")
+                .draftGraph(selfLoopGraph)
+                .build();
+        workflow.setIsDeleted(false);
+        workflowStore.put(workflow.getId(), workflow);
+
+        AutomationValidationResult result = workflowService.validateWorkflow(workflow.getId(), companyId);
+
+        assertFalse(result.isValid());
+        assertTrue(result.getErrors().stream().anyMatch(e -> e.contains("Self-loop")));
+    }
+
+    @Test
+    void testPublishWorkflow_Success_IncrementsVersion() {
+        String validGraph = "{\"nodes\":[{\"id\":\"t1\",\"type\":\"triggerNode\",\"data\":{\"nodeType\":\"trigger\"}}],\"edges\":[]}";
+        AutomationWorkflow workflow = AutomationWorkflow.builder()
+                .id(UUID.randomUUID())
+                .companyId(companyId)
+                .name("Publishable Flow")
+                .status(AutomationWorkflowStatus.DRAFT)
+                .draftGraph(validGraph)
+                .publishedVersion(2)
+                .build();
+        workflow.setIsDeleted(false);
+        workflowStore.put(workflow.getId(), workflow);
+
+        PublishAutomationWorkflowRequest publishReq = PublishAutomationWorkflowRequest.builder()
+                .changeSummary("V3 with updated nodes")
+                .activateImmediately(true)
+                .build();
+
+        AutomationWorkflowResponse response = workflowService.publishWorkflow(workflow.getId(), companyId, publishReq, userId, username);
+
+        assertNotNull(response);
+        assertEquals(3, response.getPublishedVersion()); // 2 + 1 = 3
+        assertEquals(AutomationWorkflowStatus.ACTIVE, response.getStatus());
+        assertEquals(1, versionStore.size());
+    }
+
+    @Test
+    void testArchiveWorkflow_Success() {
+        AutomationWorkflow workflow = AutomationWorkflow.builder()
+                .id(UUID.randomUUID())
+                .companyId(companyId)
+                .name("To Archive")
+                .status(AutomationWorkflowStatus.ACTIVE)
+                .build();
+        workflow.setIsDeleted(false);
+        workflowStore.put(workflow.getId(), workflow);
+
+        AutomationWorkflowResponse response = workflowService.archiveWorkflow(workflow.getId(), companyId, userId, username);
+
+        assertEquals(AutomationWorkflowStatus.ARCHIVED, response.getStatus());
+        assertTrue(auditLogs.stream().anyMatch(l -> l.contains("WORKFLOW_ARCHIVED")));
+    }
+
+    @Test
+    void testToggleActive_RequiresPublishedVersion() {
+        AutomationWorkflow workflow = AutomationWorkflow.builder()
+                .id(UUID.randomUUID())
+                .companyId(companyId)
+                .name("Never Published")
+                .status(AutomationWorkflowStatus.DRAFT)
+                .publishedVersion(null)
+                .build();
+        workflow.setIsDeleted(false);
+        workflowStore.put(workflow.getId(), workflow);
+
+        assertThrows(WorkflowValidationException.class, () ->
+                workflowService.toggleActive(workflow.getId(), companyId, userId, username));
+    }
+
+    @Test
+    void testDuplicateWorkflow_Success() {
+        AutomationWorkflow source = AutomationWorkflow.builder()
+                .id(UUID.randomUUID())
+                .companyId(companyId)
+                .name("Original Flow")
+                .description("Source description")
+                .status(AutomationWorkflowStatus.ACTIVE)
+                .draftGraph("{\"nodes\":[],\"edges\":[]}")
+                .publishedVersion(4)
+                .build();
+        source.setIsDeleted(false);
+        workflowStore.put(source.getId(), source);
+
+        AutomationWorkflowResponse duplicate = workflowService.duplicateWorkflow(source.getId(), companyId, "Duplicated Flow", userId, username);
+
+        assertNotNull(duplicate);
+        assertNotEquals(source.getId(), duplicate.getId());
+        assertEquals("Duplicated Flow", duplicate.getName());
+        assertEquals(AutomationWorkflowStatus.DRAFT, duplicate.getStatus()); // Reset to draft
+        assertNull(duplicate.getPublishedVersion()); // Reset version
+    }
+}

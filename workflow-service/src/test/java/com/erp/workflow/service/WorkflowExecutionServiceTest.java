@@ -81,6 +81,7 @@ class WorkflowExecutionServiceTest {
                 .companyId(companyId)
                 .workflowCode("FY_APPROVAL")
                 .documentType("FISCAL_YEAR")
+                .isActive(true)
                 .build();
 
         WorkflowStage stage = WorkflowStage.builder()

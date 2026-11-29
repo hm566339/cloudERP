@@ -1,0 +1,184 @@
+package com.erp.workflow.automation.controller;
+
+import com.erp.workflow.automation.dto.request.CreateAutomationWorkflowRequest;
+import com.erp.workflow.automation.dto.request.PublishAutomationWorkflowRequest;
+import com.erp.workflow.automation.dto.request.UpdateAutomationWorkflowDraftRequest;
+import com.erp.workflow.automation.dto.response.AutomationValidationResult;
+import com.erp.workflow.automation.dto.response.AutomationWorkflowResponse;
+import com.erp.workflow.automation.dto.response.AutomationWorkflowVersionResponse;
+import com.erp.workflow.automation.enums.AutomationWorkflowStatus;
+import com.erp.workflow.automation.service.AutomationWorkflowService;
+import com.erp.workflow.common.dto.ApiRequest;
+import com.erp.workflow.common.dto.ApiResponse;
+import com.erp.workflow.exception.UnauthorizedWorkflowActionException;
+import com.erp.workflow.security.SecurityUtils;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.UUID;
+
+@RestController
+@RequestMapping("/api/v1/workflow/automation/workflows")
+@RequiredArgsConstructor
+@Tag(name = "Automation Workflows", description = "Visual Workflow Automation Engine CRUD, Drafts, and Publishing")
+public class AutomationWorkflowController {
+
+    private final AutomationWorkflowService workflowService;
+
+    private UUID resolveCompanyId(UUID requestCompanyId) {
+        boolean isSystemAdmin = SecurityUtils.hasRole("SYSTEM_ADMIN");
+        if (isSystemAdmin && requestCompanyId != null) {
+            return requestCompanyId;
+        }
+        java.util.Optional<UUID> currentCompany = SecurityUtils.getCurrentCompanyId();
+        if (currentCompany.isPresent()) {
+            if (requestCompanyId != null && !requestCompanyId.equals(currentCompany.get())) {
+                throw new UnauthorizedWorkflowActionException("Cross-tenant access forbidden");
+            }
+            return currentCompany.get();
+        }
+        return requestCompanyId;
+    }
+
+    private UUID resolveUserId() {
+        return SecurityUtils.getCurrentUserId().orElseThrow(() -> new UnauthorizedWorkflowActionException("User identity required"));
+    }
+
+    private String resolveUsername() {
+        return SecurityUtils.getCurrentUsername() != null ? SecurityUtils.getCurrentUsername() : "system";
+    }
+
+    @PostMapping
+    @Operation(summary = "Create a new automation workflow draft")
+    public ResponseEntity<ApiResponse<AutomationWorkflowResponse>> createWorkflow(
+            @Valid @RequestBody ApiRequest<CreateAutomationWorkflowRequest> request,
+            @RequestParam(required = false) UUID companyId) {
+        CreateAutomationWorkflowRequest data = request.getData();
+        UUID effectiveCompanyId = resolveCompanyId(companyId != null ? companyId : (data != null ? data.getCompanyId() : null));
+        if (effectiveCompanyId == null) {
+            throw new UnauthorizedWorkflowActionException("Company context is required");
+        }
+        AutomationWorkflowResponse response = workflowService.createWorkflow(data, effectiveCompanyId, resolveUserId(), resolveUsername());
+        return ResponseEntity.status(HttpStatus.CREATED).body(ApiResponse.success(response, "Automation workflow created successfully"));
+    }
+
+    @GetMapping
+    @Operation(summary = "List automation workflows with pagination, status filter and search")
+    public ResponseEntity<ApiResponse<Page<AutomationWorkflowResponse>>> listWorkflows(
+            @RequestParam(required = false) AutomationWorkflowStatus status,
+            @RequestParam(required = false) String search,
+            @RequestParam(required = false) UUID companyId,
+            Pageable pageable) {
+        UUID effectiveCompanyId = resolveCompanyId(companyId);
+        if (effectiveCompanyId == null) {
+            throw new UnauthorizedWorkflowActionException("Company context is required");
+        }
+        Page<AutomationWorkflowResponse> page = workflowService.listWorkflows(effectiveCompanyId, status, search, pageable);
+        return ResponseEntity.ok(ApiResponse.success(page));
+    }
+
+    @GetMapping("/{id}")
+    @Operation(summary = "Get automation workflow details and current draft graph")
+    public ResponseEntity<ApiResponse<AutomationWorkflowResponse>> getWorkflow(
+            @PathVariable UUID id,
+            @RequestParam(required = false) UUID companyId) {
+        UUID effectiveCompanyId = resolveCompanyId(companyId);
+        AutomationWorkflowResponse response = workflowService.getWorkflow(id, effectiveCompanyId);
+        return ResponseEntity.ok(ApiResponse.success(response));
+    }
+
+    @PutMapping("/{id}")
+    @Operation(summary = "Update automation workflow metadata and draft graph")
+    public ResponseEntity<ApiResponse<AutomationWorkflowResponse>> updateDraft(
+            @PathVariable UUID id,
+            @Valid @RequestBody ApiRequest<UpdateAutomationWorkflowDraftRequest> request,
+            @RequestParam(required = false) UUID companyId) {
+        UUID effectiveCompanyId = resolveCompanyId(companyId);
+        AutomationWorkflowResponse response = workflowService.updateDraft(id, effectiveCompanyId, request.getData(), resolveUserId(), resolveUsername());
+        return ResponseEntity.ok(ApiResponse.success(response, "Draft updated successfully"));
+    }
+
+    @GetMapping("/{id}/validate")
+    @Operation(summary = "Validate draft workflow graph structure and syntax")
+    public ResponseEntity<ApiResponse<AutomationValidationResult>> validateWorkflow(
+            @PathVariable UUID id,
+            @RequestParam(required = false) UUID companyId) {
+        UUID effectiveCompanyId = resolveCompanyId(companyId);
+        AutomationValidationResult result = workflowService.validateWorkflow(id, effectiveCompanyId);
+        return ResponseEntity.ok(ApiResponse.success(result));
+    }
+
+    @PostMapping("/{id}/publish")
+    @Operation(summary = "Publish draft graph as immutable published version")
+    public ResponseEntity<ApiResponse<AutomationWorkflowResponse>> publishWorkflow(
+            @PathVariable UUID id,
+            @RequestBody(required = false) ApiRequest<PublishAutomationWorkflowRequest> request,
+            @RequestParam(required = false) UUID companyId) {
+        UUID effectiveCompanyId = resolveCompanyId(companyId);
+        PublishAutomationWorkflowRequest data = (request != null && request.getData() != null)
+                ? request.getData()
+                : new PublishAutomationWorkflowRequest();
+        AutomationWorkflowResponse response = workflowService.publishWorkflow(id, effectiveCompanyId, data, resolveUserId(), resolveUsername());
+        return ResponseEntity.ok(ApiResponse.success(response, "Workflow published successfully"));
+    }
+
+    @PostMapping("/{id}/toggle-active")
+    @Operation(summary = "Toggle workflow active status")
+    public ResponseEntity<ApiResponse<AutomationWorkflowResponse>> toggleActive(
+            @PathVariable UUID id,
+            @RequestParam(required = false) UUID companyId) {
+        UUID effectiveCompanyId = resolveCompanyId(companyId);
+        AutomationWorkflowResponse response = workflowService.toggleActive(id, effectiveCompanyId, resolveUserId(), resolveUsername());
+        return ResponseEntity.ok(ApiResponse.success(response, "Workflow status updated"));
+    }
+
+    @PostMapping("/{id}/duplicate")
+    @Operation(summary = "Duplicate an existing workflow")
+    public ResponseEntity<ApiResponse<AutomationWorkflowResponse>> duplicateWorkflow(
+            @PathVariable UUID id,
+            @RequestParam(required = false) String newName,
+            @RequestParam(required = false) UUID companyId) {
+        UUID effectiveCompanyId = resolveCompanyId(companyId);
+        AutomationWorkflowResponse response = workflowService.duplicateWorkflow(id, effectiveCompanyId, newName, resolveUserId(), resolveUsername());
+        return ResponseEntity.status(HttpStatus.CREATED).body(ApiResponse.success(response, "Workflow duplicated successfully"));
+    }
+
+    @DeleteMapping("/{id}")
+    @Operation(summary = "Archive an automation workflow")
+    public ResponseEntity<ApiResponse<AutomationWorkflowResponse>> archiveWorkflow(
+            @PathVariable UUID id,
+            @RequestParam(required = false) UUID companyId) {
+        UUID effectiveCompanyId = resolveCompanyId(companyId);
+        AutomationWorkflowResponse response = workflowService.archiveWorkflow(id, effectiveCompanyId, resolveUserId(), resolveUsername());
+        return ResponseEntity.ok(ApiResponse.success(response, "Workflow archived successfully"));
+    }
+
+    @GetMapping("/{id}/versions")
+    @Operation(summary = "List published versions of a workflow")
+    public ResponseEntity<ApiResponse<Page<AutomationWorkflowVersionResponse>>> getWorkflowVersions(
+            @PathVariable UUID id,
+            @RequestParam(required = false) UUID companyId,
+            Pageable pageable) {
+        UUID effectiveCompanyId = resolveCompanyId(companyId);
+        Page<AutomationWorkflowVersionResponse> page = workflowService.getWorkflowVersions(id, effectiveCompanyId, pageable);
+        return ResponseEntity.ok(ApiResponse.success(page));
+    }
+
+    @GetMapping("/{id}/versions/{versionNumber}")
+    @Operation(summary = "Get a specific published version of a workflow")
+    public ResponseEntity<ApiResponse<AutomationWorkflowVersionResponse>> getWorkflowVersion(
+            @PathVariable UUID id,
+            @PathVariable Integer versionNumber,
+            @RequestParam(required = false) UUID companyId) {
+        UUID effectiveCompanyId = resolveCompanyId(companyId);
+        AutomationWorkflowVersionResponse response = workflowService.getWorkflowVersion(id, versionNumber, effectiveCompanyId);
+        return ResponseEntity.ok(ApiResponse.success(response));
+    }
+}

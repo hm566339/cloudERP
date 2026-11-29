@@ -1,0 +1,496 @@
+/**
+ * @fileoverview Central Node Registry for Mark2 CloudERP Automation Builder.
+ * Defines metadata, input/output port schemas, default configurations,
+ * and form field specifications for the node inspector.
+ */
+
+import {
+  Play,
+  Webhook,
+  Clock,
+  Zap,
+  GitBranch,
+  Hourglass,
+  Layers,
+  Globe,
+  Mail,
+  UserCheck,
+  Boxes,
+  Factory,
+} from 'lucide-react';
+import { NODE_CATEGORIES, NODE_TYPES } from '../constants/nodeTypes.js';
+
+export const NODE_REGISTRY = {
+  // ─── Triggers ─────────────────────────────────────────────────────────────
+  [NODE_TYPES.TRIGGER_MANUAL]: {
+    type: NODE_TYPES.TRIGGER_MANUAL,
+    category: NODE_CATEGORIES.TRIGGER,
+    label: 'Manual Trigger',
+    description: 'Start execution manually from the UI or via test run button.',
+    icon: Play,
+    isTrigger: true,
+    ports: {
+      inputs: [],
+      outputs: [{ id: 'default', label: 'Output' }],
+    },
+    defaultConfig: {
+      description: 'Triggered manually by user',
+    },
+    schema: [
+      {
+        name: 'description',
+        label: 'Trigger Notes',
+        type: 'text',
+        placeholder: 'e.g., Manual execution for quarterly reconciliation',
+        helpText: 'Human-readable notes about when this workflow should be triggered.',
+      },
+    ],
+  },
+
+  [NODE_TYPES.TRIGGER_WEBHOOK]: {
+    type: NODE_TYPES.TRIGGER_WEBHOOK,
+    category: NODE_CATEGORIES.TRIGGER,
+    label: 'Inbound Webhook',
+    description: 'Triggers on external HTTP POST with signature verification.',
+    icon: Webhook,
+    isTrigger: true,
+    ports: {
+      inputs: [],
+      outputs: [{ id: 'default', label: 'Payload' }],
+    },
+    defaultConfig: {
+      endpointPath: 'orders-webhook',
+      httpMethod: 'POST',
+      verifySignature: true,
+      rateLimitPerMinute: 60,
+    },
+    schema: [
+      {
+        name: 'endpointPath',
+        label: 'Webhook Path Slug',
+        type: 'text',
+        required: true,
+        placeholder: 'e.g., razorpay-payment-events',
+        helpText: 'Unique URL path segment for this endpoint: /api/v1/workflow/automation/webhooks/{slug}',
+      },
+      {
+        name: 'httpMethod',
+        label: 'HTTP Method',
+        type: 'select',
+        options: [
+          { value: 'POST', label: 'POST' },
+          { value: 'PUT', label: 'PUT' },
+        ],
+        required: true,
+      },
+      {
+        name: 'verifySignature',
+        label: 'Enforce HMAC Signature',
+        type: 'boolean',
+        defaultValue: true,
+        helpText: 'Verifies X-Automation-Signature header against generated webhook secret.',
+      },
+      {
+        name: 'rateLimitPerMinute',
+        label: 'Rate Limit (req/min)',
+        type: 'number',
+        defaultValue: 60,
+        min: 1,
+        max: 600,
+      },
+    ],
+  },
+
+  [NODE_TYPES.TRIGGER_SCHEDULE]: {
+    type: NODE_TYPES.TRIGGER_SCHEDULE,
+    category: NODE_CATEGORIES.TRIGGER,
+    label: 'Schedule (Cron)',
+    description: 'Trigger periodically based on a cron expression.',
+    icon: Clock,
+    isTrigger: true,
+    ports: {
+      inputs: [],
+      outputs: [{ id: 'default', label: 'Time Payload' }],
+    },
+    defaultConfig: {
+      cronExpression: '0 0 * * *',
+      timezone: 'UTC',
+    },
+    schema: [
+      {
+        name: 'cronExpression',
+        label: 'Cron Expression',
+        type: 'text',
+        required: true,
+        placeholder: 'e.g., 0 9 * * 1-5 (Weekdays at 9am)',
+        helpText: 'Standard 5-field cron format (minute hour dom month dow).',
+      },
+      {
+        name: 'timezone',
+        label: 'Timezone',
+        type: 'select',
+        options: [
+          { value: 'UTC', label: 'UTC' },
+          { value: 'Asia/Kolkata', label: 'Asia/Kolkata (IST)' },
+          { value: 'America/New_York', label: 'America/New_York (EST)' },
+          { value: 'Europe/London', label: 'Europe/London (GMT)' },
+        ],
+        defaultValue: 'UTC',
+      },
+    ],
+  },
+
+  [NODE_TYPES.TRIGGER_EVENT]: {
+    type: NODE_TYPES.TRIGGER_EVENT,
+    category: NODE_CATEGORIES.TRIGGER,
+    label: 'ERP Domain Event',
+    description: 'Trigger when an event occurs in Sales, Inventory, or Accounts.',
+    icon: Zap,
+    isTrigger: true,
+    ports: {
+      inputs: [],
+      outputs: [{ id: 'default', label: 'Event Payload' }],
+    },
+    defaultConfig: {
+      eventType: 'SALES_ORDER_CREATED',
+      filterExpression: '',
+    },
+    schema: [
+      {
+        name: 'eventType',
+        label: 'Domain Event',
+        type: 'select',
+        required: true,
+        options: [
+          { value: 'SALES_ORDER_CREATED', label: 'Sales: Sales Order Created' },
+          { value: 'SALES_INVOICE_GENERATED', label: 'Sales: Invoice Generated' },
+          { value: 'CUSTOMER_LEAD_CREATED', label: 'CRM: New Lead Created' },
+          { value: 'INVENTORY_LOW_STOCK', label: 'Inventory: Stock Below Reorder Level' },
+          { value: 'PRODUCTION_ORDER_COMPLETED', label: 'Manufacturing: Production Completed' },
+          { value: 'PAYMENT_RECEIVED', label: 'Accounts: Payment Voucher Received' },
+        ],
+      },
+      {
+        name: 'filterExpression',
+        label: 'Optional Condition Filter',
+        type: 'expression',
+        placeholder: 'e.g., $trigger.grandTotal > 50000',
+        helpText: 'Only execute workflow if this condition evaluates to true.',
+      },
+    ],
+  },
+
+  // ─── Logic ────────────────────────────────────────────────────────────────
+  [NODE_TYPES.CONDITION_IF]: {
+    type: NODE_TYPES.CONDITION_IF,
+    category: NODE_CATEGORIES.LOGIC,
+    label: 'If / Else Branch',
+    description: 'Split execution into True and False branches based on an expression.',
+    icon: GitBranch,
+    isTrigger: false,
+    ports: {
+      inputs: [{ id: 'default', label: 'Input' }],
+      outputs: [
+        { id: 'true', label: 'True', color: 'emerald' },
+        { id: 'false', label: 'False', color: 'rose' },
+      ],
+    },
+    defaultConfig: {
+      expression: '$trigger.amount > 50000',
+    },
+    schema: [
+      {
+        name: 'expression',
+        label: 'Condition Expression',
+        type: 'expression',
+        required: true,
+        placeholder: 'e.g., $trigger.status == "APPROVED" && $trigger.amount > 10000',
+        helpText: 'Sandboxed expression. Supports ==, !=, >, <, >=, <=, &&, ||, !',
+      },
+    ],
+  },
+
+  [NODE_TYPES.FLOW_DELAY]: {
+    type: NODE_TYPES.FLOW_DELAY,
+    category: NODE_CATEGORIES.LOGIC,
+    label: 'Delay / Wait',
+    description: 'Pause execution for a specified duration.',
+    icon: Hourglass,
+    isTrigger: false,
+    ports: {
+      inputs: [{ id: 'default', label: 'Input' }],
+      outputs: [{ id: 'default', label: 'Output' }],
+    },
+    defaultConfig: {
+      duration: 5,
+      unit: 'MINUTES',
+    },
+    schema: [
+      {
+        name: 'duration',
+        label: 'Wait Duration',
+        type: 'number',
+        required: true,
+        min: 1,
+        max: 10080,
+      },
+      {
+        name: 'unit',
+        label: 'Unit',
+        type: 'select',
+        options: [
+          { value: 'SECONDS', label: 'Seconds' },
+          { value: 'MINUTES', label: 'Minutes' },
+          { value: 'HOURS', label: 'Hours' },
+          { value: 'DAYS', label: 'Days' },
+        ],
+        required: true,
+      },
+    ],
+  },
+
+  // ─── Transform ────────────────────────────────────────────────────────────
+  [NODE_TYPES.TRANSFORM_SET]: {
+    type: NODE_TYPES.TRANSFORM_SET,
+    category: NODE_CATEGORIES.TRANSFORM,
+    label: 'Set Variables',
+    description: 'Define or transform variables for downstream nodes using template tokens.',
+    icon: Layers,
+    isTrigger: false,
+    ports: {
+      inputs: [{ id: 'default', label: 'Input' }],
+      outputs: [{ id: 'default', label: 'Output' }],
+    },
+    defaultConfig: {
+      values: {
+        totalWithTax: '{{ $trigger.amount * 1.18 }}',
+        orderReference: 'REF-{{ $trigger.orderId }}',
+      },
+    },
+    schema: [
+      {
+        name: 'values',
+        label: 'Variables (Key - Value Pairs)',
+        type: 'keyvalue',
+        helpText: 'Use {{ $node["id"].field }} or {{ $trigger.field }} to interpolate context values.',
+      },
+    ],
+  },
+
+  // ─── External Connectors ──────────────────────────────────────────────────
+  [NODE_TYPES.HTTP_REQUEST]: {
+    type: NODE_TYPES.HTTP_REQUEST,
+    category: NODE_CATEGORIES.CONNECTOR,
+    label: 'HTTP Request',
+    description: 'Call external REST APIs with built-in SSRF and private-network protection.',
+    icon: Globe,
+    isTrigger: false,
+    ports: {
+      inputs: [{ id: 'default', label: 'Input' }],
+      outputs: [{ id: 'default', label: 'Response' }],
+    },
+    defaultConfig: {
+      method: 'POST',
+      url: 'https://api.example.com/v1/notify',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: '{\n  "event": "workflow_notification",\n  "orderId": "{{ $trigger.orderId }}"\n}',
+      timeoutMs: 10000,
+    },
+    schema: [
+      {
+        name: 'method',
+        label: 'HTTP Method',
+        type: 'select',
+        options: [
+          { value: 'GET', label: 'GET' },
+          { value: 'POST', label: 'POST' },
+          { value: 'PUT', label: 'PUT' },
+          { value: 'DELETE', label: 'DELETE' },
+        ],
+        required: true,
+      },
+      {
+        name: 'url',
+        label: 'Target URL',
+        type: 'text',
+        required: true,
+        placeholder: 'https://api.thirdparty.com/events',
+        helpText: 'Must be publicly routable. Private IPs (127.0.0.1, 10.x, 192.168.x) and cloud metadata are blocked.',
+      },
+      {
+        name: 'headers',
+        label: 'HTTP Headers',
+        type: 'keyvalue',
+      },
+      {
+        name: 'body',
+        label: 'Request Body (JSON)',
+        type: 'json',
+        helpText: 'Supports template interpolation tokens e.g. {{ $trigger.orderId }}',
+      },
+      {
+        name: 'timeoutMs',
+        label: 'Timeout (ms)',
+        type: 'number',
+        defaultValue: 10000,
+        min: 1000,
+        max: 30000,
+      },
+    ],
+  },
+
+  [NODE_TYPES.COMMUNICATION_EMAIL]: {
+    type: NODE_TYPES.COMMUNICATION_EMAIL,
+    category: NODE_CATEGORIES.CONNECTOR,
+    label: 'Send Email Notification',
+    description: 'Dispatch an email via Mark2 Communication Service.',
+    icon: Mail,
+    isTrigger: false,
+    ports: {
+      inputs: [{ id: 'default', label: 'Input' }],
+      outputs: [{ id: 'default', label: 'Dispatch Result' }],
+    },
+    defaultConfig: {
+      recipient: '{{ $trigger.customerEmail }}',
+      subject: 'Order Confirmation #{{ $trigger.orderId }}',
+      content: 'Hello {{ $trigger.customerName }},\n\nYour order #{{ $trigger.orderId }} has been received.',
+    },
+    schema: [
+      {
+        name: 'recipient',
+        label: 'Recipient Email',
+        type: 'text',
+        required: true,
+        placeholder: 'customer@example.com or {{ $trigger.customerEmail }}',
+      },
+      {
+        name: 'subject',
+        label: 'Email Subject',
+        type: 'text',
+        required: true,
+        placeholder: 'Subject line...',
+      },
+      {
+        name: 'content',
+        label: 'Email Body Content',
+        type: 'textarea',
+        required: true,
+        placeholder: 'Email body text with {{ tokens }}...',
+      },
+    ],
+  },
+
+  // ─── Mark2 ERP Actions ────────────────────────────────────────────────────
+  [NODE_TYPES.ERP_CRM_LEAD]: {
+    type: NODE_TYPES.ERP_CRM_LEAD,
+    category: NODE_CATEGORIES.ERP,
+    label: 'CRM: Create Lead',
+    description: 'Create a new CRM sales lead record.',
+    icon: UserCheck,
+    isTrigger: false,
+    ports: {
+      inputs: [{ id: 'default', label: 'Input' }],
+      outputs: [{ id: 'default', label: 'Lead ID' }],
+    },
+    defaultConfig: {
+      leadName: '{{ $trigger.customerName }}',
+      email: '{{ $trigger.customerEmail }}',
+      source: 'AUTOMATION',
+    },
+    schema: [
+      {
+        name: 'leadName',
+        label: 'Lead Name',
+        type: 'text',
+        required: true,
+      },
+      {
+        name: 'email',
+        label: 'Email Address',
+        type: 'text',
+        required: true,
+      },
+      {
+        name: 'source',
+        label: 'Lead Source',
+        type: 'text',
+        defaultValue: 'AUTOMATION',
+      },
+    ],
+  },
+
+  [NODE_TYPES.ERP_INVENTORY_STOCK]: {
+    type: NODE_TYPES.ERP_INVENTORY_STOCK,
+    category: NODE_CATEGORIES.ERP,
+    label: 'Inventory: Check Stock',
+    description: 'Verify available quantity for a product SKU.',
+    icon: Boxes,
+    isTrigger: false,
+    ports: {
+      inputs: [{ id: 'default', label: 'Input' }],
+      outputs: [{ id: 'default', label: 'Stock Details' }],
+    },
+    defaultConfig: {
+      productSku: '{{ $trigger.sku }}',
+      warehouseId: 'default',
+    },
+    schema: [
+      {
+        name: 'productSku',
+        label: 'Product SKU',
+        type: 'text',
+        required: true,
+      },
+      {
+        name: 'warehouseId',
+        label: 'Warehouse Code',
+        type: 'text',
+        defaultValue: 'default',
+      },
+    ],
+  },
+
+  [NODE_TYPES.ERP_MANUFACTURING_ORDER]: {
+    type: NODE_TYPES.ERP_MANUFACTURING_ORDER,
+    category: NODE_CATEGORIES.ERP,
+    label: 'Manufacturing: Production Order',
+    description: 'Create a production order from BOM.',
+    icon: Factory,
+    isTrigger: false,
+    ports: {
+      inputs: [{ id: 'default', label: 'Input' }],
+      outputs: [{ id: 'default', label: 'Order Details' }],
+    },
+    defaultConfig: {
+      bomId: '{{ $trigger.bomId }}',
+      plannedQuantity: 100,
+    },
+    schema: [
+      {
+        name: 'bomId',
+        label: 'BOM ID / Code',
+        type: 'text',
+        required: true,
+      },
+      {
+        name: 'plannedQuantity',
+        label: 'Planned Quantity',
+        type: 'number',
+        required: true,
+        min: 1,
+      },
+    ],
+  },
+};
+
+export const getNodeMetadata = (type) => {
+  return NODE_REGISTRY[type] || null;
+};
+
+export const getNodesByCategory = (category) => {
+  return Object.values(NODE_REGISTRY).filter((node) => node.category === category);
+};
+
+export const getAllCategories = () => Object.values(NODE_CATEGORIES);

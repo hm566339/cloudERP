@@ -23,6 +23,8 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.TransactionStatus;
 
 import java.util.*;
 
@@ -62,6 +64,8 @@ class PlatformWorkflowTemplateServiceTest {
     private SsoService ssoService;
     @Mock
     private WorkflowDefinitionRepository definitionRepository;
+    @Mock
+    private PlatformTransactionManager transactionManager;
 
     @InjectMocks
     private PlatformWorkflowTemplateServiceImpl service;
@@ -71,6 +75,7 @@ class PlatformWorkflowTemplateServiceTest {
 
     @BeforeEach
     void setUp() {
+        lenient().when(transactionManager.getTransaction(any())).thenReturn(mock(TransactionStatus.class));
         platformTemplateId = UUID.randomUUID();
         platformTemplate = PlatformWorkflowTemplate.builder()
                 .id(platformTemplateId)

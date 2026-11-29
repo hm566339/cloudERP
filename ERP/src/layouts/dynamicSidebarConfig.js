@@ -6,7 +6,7 @@ import {
   Tag, User, Target, Warehouse, ScanLine, Factory, PackageOpen, ClipboardList, Boxes,
   ArrowDownCircle, ArrowUpCircle, Calculator, BarChart3, Shield, Database, Box,
   Receipt, FileSpreadsheet, Landmark, Download, Scale3d, ArrowRightLeft, BoxSelect, Lock,
-  UserCog, Workflow, FolderTree, MessageSquare, Cable, CheckSquare
+  UserCog, Workflow, FolderTree, MessageSquare, Cable, CheckSquare, Zap
 } from 'lucide-react';
 
 import {
@@ -501,6 +501,14 @@ function getRawModuleNavigationBlueprint(moduleName, base, authContext) {
 
     case CANONICAL_MODULES.WORKFLOW:
       return [
+        {
+          id: 'workflow-automation-builder',
+          label: 'Automation Builder',
+          path: `/automation`,
+          icon: Zap,
+          featureCode: 'WORKFLOW_DEFINITIONS',
+          action: 'READ',
+        },
         {
           id: 'workflow-definitions',
           label: 'Workflow Definitions',

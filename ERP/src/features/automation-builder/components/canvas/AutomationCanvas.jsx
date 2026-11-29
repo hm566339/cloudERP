@@ -1,0 +1,153 @@
+import React, { useMemo, useCallback } from 'react';
+import {
+  ReactFlow,
+  Background,
+  Controls,
+  MiniMap,
+  addEdge,
+  useReactFlow,
+  MarkerType,
+} from '@xyflow/react';
+import '@xyflow/react/dist/style.css';
+
+import CustomAutomationNode from './CustomAutomationNode.jsx';
+import CustomEdge from './CustomEdge.jsx';
+import { getNodeMetadata } from '../../registry/nodeRegistry.js';
+
+export function AutomationCanvas({
+  nodes,
+  edges,
+  onNodesChange,
+  onEdgesChange,
+  setEdges,
+  setNodes,
+  onNodeSelect,
+  onPaneClick,
+}) {
+  const nodeTypes = useMemo(() => ({ automationNode: CustomAutomationNode }), []);
+  const edgeTypes = useMemo(() => ({ customEdge: CustomEdge }), []);
+
+  // Connection validation
+  const isValidConnection = useCallback(
+    (connection) => {
+      // 1. Prevent self-connection
+      if (connection.source === connection.target) return false;
+
+      // 2. Prevent connecting TO a trigger node
+      const targetNode = nodes.find((n) => n.id === connection.target);
+      if (targetNode) {
+        const meta = getNodeMetadata(targetNode.data?.nodeType);
+        if (meta?.isTrigger) return false;
+      }
+
+      // 3. Prevent duplicate identical edge
+      const duplicate = edges.some(
+        (e) =>
+          e.source === connection.source &&
+          e.target === connection.target &&
+          e.sourceHandle === connection.sourceHandle
+      );
+      if (duplicate) return false;
+
+      return true;
+    },
+    [nodes, edges]
+  );
+
+  const onConnect = useCallback(
+    (params) => {
+      const sourcePort = params.sourceHandle || 'default';
+      const newEdge = {
+        ...params,
+        id: `e-${params.source}-${params.target}-${sourcePort}`,
+        type: 'customEdge',
+        markerEnd: { type: MarkerType.ArrowClosed, width: 14, height: 14 },
+        data: { sourcePort },
+      };
+      setEdges((eds) => addEdge(newEdge, eds));
+    },
+    [setEdges]
+  );
+
+  // Drop node from catalog onto canvas
+  const onDragOver = useCallback((event) => {
+    event.preventDefault();
+    event.dataTransfer.dropEffect = 'move';
+  }, []);
+
+  const { screenToFlowPosition } = useReactFlow();
+
+  const onDrop = useCallback(
+    (event) => {
+      event.preventDefault();
+      const nodeType = event.dataTransfer.getData('application/automation-node');
+      if (!nodeType) return;
+
+      const meta = getNodeMetadata(nodeType);
+      if (!meta) return;
+
+      const position = screenToFlowPosition({
+        x: event.clientX,
+        y: event.clientY,
+      });
+
+      const newNodeId = `node_${Date.now().toString(36)}`;
+      const newNode = {
+        id: newNodeId,
+        type: 'automationNode',
+        position,
+        data: {
+          id: newNodeId,
+          nodeType: meta.type,
+          label: meta.label,
+          version: 1,
+          configuration: { ...(meta.defaultConfig || {}) },
+        },
+      };
+
+      setNodes((nds) => nds.concat(newNode));
+      if (onNodeSelect) onNodeSelect(newNode);
+    },
+    [screenToFlowPosition, setNodes, onNodeSelect]
+  );
+
+  return (
+    <div className="w-full h-full relative bg-slate-50 dark:bg-slate-950">
+      <ReactFlow
+        nodes={nodes}
+        edges={edges}
+        onNodesChange={onNodesChange}
+        onEdgesChange={onEdgesChange}
+        onConnect={onConnect}
+        isValidConnection={isValidConnection}
+        nodeTypes={nodeTypes}
+        edgeTypes={edgeTypes}
+        onNodeClick={(_, node) => onNodeSelect && onNodeSelect(node)}
+        onPaneClick={onPaneClick}
+        onDragOver={onDragOver}
+        onDrop={onDrop}
+        fitView
+        deleteKeyCode={['Backspace', 'Delete']}
+        className="automation-react-flow"
+      >
+        <Background variant="dots" gap={16} size={1} color="#94a3b8" />
+        <Controls
+          className="!bg-white dark:!bg-slate-900 !border-slate-200 dark:!border-slate-800 !shadow-lg !rounded-lg"
+        />
+        <MiniMap
+          nodeColor={(n) => {
+            const meta = getNodeMetadata(n.data?.nodeType);
+            if (meta?.isTrigger) return '#10b981';
+            if (meta?.category === 'logic') return '#f59e0b';
+            if (meta?.category === 'connector') return '#a855f7';
+            return '#6366f1';
+          }}
+          className="!bg-white dark:!bg-slate-900 !border-slate-200 dark:!border-slate-800 !shadow-lg !rounded-lg"
+          maskColor="rgba(241, 245, 249, 0.6)"
+        />
+      </ReactFlow>
+    </div>
+  );
+}
+
+export default AutomationCanvas;

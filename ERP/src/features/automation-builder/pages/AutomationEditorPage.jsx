@@ -1,0 +1,575 @@
+import React, { useState, useEffect, useCallback, useMemo } from 'react';
+import { useParams, useNavigate } from 'react-router-dom';
+import { ReactFlowProvider, useNodesState, useEdgesState } from '@xyflow/react';
+import {
+  ArrowLeft,
+  Save,
+  Upload,
+  Play,
+  History,
+  Terminal,
+  CheckCircle2,
+  AlertCircle,
+  AlertTriangle,
+  Loader2,
+  RotateCcw,
+  Sparkles,
+} from 'lucide-react';
+
+import automationApi from '../api/automationApi.js';
+import AutomationCanvas from '../components/canvas/AutomationCanvas.jsx';
+import NodeCatalogSidebar from '../components/catalog/NodeCatalogSidebar.jsx';
+import NodeInspector from '../components/inspector/NodeInspector.jsx';
+import ExecutionDebugger from '../components/debugger/ExecutionDebugger.jsx';
+import VersionHistoryModal from '../components/versions/VersionHistoryModal.jsx';
+import TestRunModal from '../components/execution/TestRunModal.jsx';
+import WorkflowStatusBadge from '../components/common/WorkflowStatusBadge.jsx';
+import { LoadingState, ErrorState } from '../components/common/EmptyState.jsx';
+import { serializeGraph, deserializeGraph, validateClientGraph } from '../utils/graphSerialization.js';
+import { getNodeMetadata } from '../registry/nodeRegistry.js';
+
+export function AutomationEditorPage() {
+  const { id: workflowId, companyId } = useParams();
+  const navigate = useNavigate();
+
+  // Workflow Record State
+  const [workflow, setWorkflow] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+
+  // Graph State (React Flow)
+  const [nodes, setNodes, onNodesChange] = useNodesState([]);
+  const [edges, setEdges, onEdgesChange] = useEdgesState([]);
+  const [settings, setSettings] = useState({});
+
+  // UI Panels State
+  const [selectedNode, setSelectedNode] = useState(null);
+  const [isCatalogOpen, setIsCatalogOpen] = useState(true);
+  const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false);
+
+  // Modal / Drawer States
+  const [isHistoryOpen, setIsHistoryOpen] = useState(false);
+  const [isTestRunOpen, setIsTestRunOpen] = useState(false);
+  const [isDebuggerOpen, setIsDebuggerOpen] = useState(false);
+  const [activeExecutionId, setActiveExecutionId] = useState(null);
+
+  // Validation & Save Indicators
+  const [saving, setSaving] = useState(false);
+  const [publishing, setPublishing] = useState(false);
+  const [validationResult, setValidationResult] = useState(null);
+  const [feedbackMessage, setFeedbackMessage] = useState(null);
+
+  // Load Workflow on Mount
+  const loadWorkflow = async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      const res = await automationApi.getWorkflowById(workflowId, { companyId });
+      const wf = res?.data || res;
+      setWorkflow(wf);
+
+      // Deserialize draft graph
+      const initialGraph = wf.draftGraph || { nodes: [], edges: [] };
+      const { nodes: flowNodes, edges: flowEdges, settings: flowSettings } = deserializeGraph(initialGraph);
+
+      // If graph is empty, inject initial trigger node based on wf.triggerType
+      if (flowNodes.length === 0) {
+        const triggerTypeMap = {
+          ERP_EVENT: 'trigger:event',
+          WEBHOOK: 'trigger:webhook',
+          SCHEDULE: 'trigger:schedule',
+          MANUAL: 'trigger:manual',
+        };
+        const defaultTriggerType = triggerTypeMap[wf.triggerType] || 'trigger:manual';
+        const meta = getNodeMetadata(defaultTriggerType);
+
+        const initialTrigger = {
+          id: 'trigger_1',
+          type: 'automationNode',
+          position: { x: 250, y: 80 },
+          data: {
+            id: 'trigger_1',
+            nodeType: defaultTriggerType,
+            label: meta?.label || 'Workflow Trigger',
+            version: 1,
+            configuration: { ...(meta?.defaultConfig || {}) },
+          },
+        };
+        setNodes([initialTrigger]);
+        setEdges([]);
+      } else {
+        setNodes(flowNodes);
+        setEdges(flowEdges);
+      }
+
+      setSettings(flowSettings);
+      setHasUnsavedChanges(false);
+    } catch (err) {
+      console.error('Failed to load workflow:', err);
+      setError(err?.response?.data?.message || err.message || 'Workflow could not be loaded.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    if (workflowId) {
+      loadWorkflow();
+    }
+  }, [workflowId, companyId]);
+
+  // Track Unsaved Changes
+  const handleNodesChange = useCallback(
+    (changes) => {
+      onNodesChange(changes);
+      setHasUnsavedChanges(true);
+      setValidationResult(null);
+    },
+    [onNodesChange]
+  );
+
+  const handleEdgesChange = useCallback(
+    (changes) => {
+      onEdgesChange(changes);
+      setHasUnsavedChanges(true);
+      setValidationResult(null);
+    },
+    [onEdgesChange]
+  );
+
+  // Browser Exit Warning if Unsaved Changes
+  useEffect(() => {
+    const handleBeforeUnload = (e) => {
+      if (hasUnsavedChanges) {
+        e.preventDefault();
+        e.returnValue = '';
+      }
+    };
+    window.addEventListener('beforeunload', handleBeforeUnload);
+    return () => window.removeEventListener('beforeunload', handleBeforeUnload);
+  }, [hasUnsavedChanges]);
+
+  // Node Selection
+  const handleNodeSelect = useCallback((node) => {
+    setSelectedNode(node);
+  }, []);
+
+  const handlePaneClick = useCallback(() => {
+    setSelectedNode(null);
+  }, []);
+
+  // Update Node Data from Inspector
+  const handleUpdateNode = useCallback(
+    (nodeId, updatedData) => {
+      setNodes((nds) =>
+        nds.map((n) => (n.id === nodeId ? { ...n, data: { ...n.data, ...updatedData } } : n))
+      );
+      setSelectedNode((prev) => (prev?.id === nodeId ? { ...prev, data: { ...prev.data, ...updatedData } } : prev));
+      setHasUnsavedChanges(true);
+      setValidationResult(null);
+    },
+    [setNodes]
+  );
+
+  // Delete Node
+  const handleDeleteNode = useCallback(
+    (nodeId) => {
+      setNodes((nds) => nds.filter((n) => n.id !== nodeId));
+      setEdges((eds) => eds.filter((e) => e.source !== nodeId && e.target !== nodeId));
+      if (selectedNode?.id === nodeId) {
+        setSelectedNode(null);
+      }
+      setHasUnsavedChanges(true);
+      setValidationResult(null);
+    },
+    [setNodes, setEdges, selectedNode]
+  );
+
+  // Add Node from Catalog Click
+  const handleAddNode = useCallback(
+    (nodeType) => {
+      const meta = getNodeMetadata(nodeType);
+      if (!meta) return;
+
+      const newNodeId = `node_${Date.now().toString(36)}`;
+      const newNode = {
+        id: newNodeId,
+        type: 'automationNode',
+        position: {
+          x: 300 + Math.random() * 80,
+          y: 200 + Math.random() * 80,
+        },
+        data: {
+          id: newNodeId,
+          nodeType: meta.type,
+          label: meta.label,
+          version: 1,
+          configuration: { ...(meta.defaultConfig || {}) },
+        },
+      };
+
+      setNodes((nds) => nds.concat(newNode));
+      setSelectedNode(newNode);
+      setHasUnsavedChanges(true);
+      setValidationResult(null);
+    },
+    [setNodes]
+  );
+
+  // Graph Validation (Client + Backend)
+  const handleValidate = async () => {
+    // 1. Client-Side Quick Check
+    const clientValidation = validateClientGraph(nodes, edges);
+    if (!clientValidation.isValid) {
+      setValidationResult(clientValidation);
+      return false;
+    }
+
+    // 2. Backend Strict Compilation Check
+    try {
+      const graphPayload = serializeGraph(nodes, edges, settings);
+      const res = await automationApi.validateWorkflow(workflowId, { draftGraph: graphPayload }, { companyId });
+      const result = res?.data || res;
+
+      setValidationResult({
+        isValid: result.isValid,
+        errors: result.errors || [],
+        warnings: clientValidation.warnings || [],
+      });
+      return result.isValid;
+    } catch (err) {
+      setValidationResult({
+        isValid: false,
+        errors: [err?.response?.data?.message || err.message || 'Validation failed.'],
+        warnings: [],
+      });
+      return false;
+    }
+  };
+
+  // Save Draft
+  const handleSaveDraft = async () => {
+    setSaving(true);
+    setFeedbackMessage(null);
+    try {
+      const graphPayload = serializeGraph(nodes, edges, settings);
+      await automationApi.saveDraft(
+        workflowId,
+        {
+          name: workflow.name,
+          description: workflow.description,
+          triggerType: workflow.triggerType,
+          draftGraph: graphPayload,
+        },
+        { companyId }
+      );
+
+      setHasUnsavedChanges(false);
+      setFeedbackMessage({ type: 'success', text: 'Draft saved successfully.' });
+      setTimeout(() => setFeedbackMessage(null), 3000);
+    } catch (err) {
+      setFeedbackMessage({
+        type: 'error',
+        text: `Save failed: ${err?.response?.data?.message || err.message}`,
+      });
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  // Publish Workflow
+  const handlePublish = async () => {
+    // 1. Enforce validation before publish
+    const isValid = await handleValidate();
+    if (!isValid) {
+      alert('Cannot publish invalid workflow. Please fix graph errors highlighted above.');
+      return;
+    }
+
+    const summary = window.prompt('Enter a change summary for this published version:', 'Production release');
+    if (summary === null) return; // User cancelled
+
+    setPublishing(true);
+    try {
+      // Save draft first to ensure latest changes are recorded
+      const graphPayload = serializeGraph(nodes, edges, settings);
+      await automationApi.saveDraft(
+        workflowId,
+        {
+          name: workflow.name,
+          description: workflow.description,
+          triggerType: workflow.triggerType,
+          draftGraph: graphPayload,
+        },
+        { companyId }
+      );
+
+      const res = await automationApi.publishWorkflow(
+        workflowId,
+        { changeSummary: summary || 'Published via Automation Builder' },
+        { companyId }
+      );
+      const versionData = res?.data || res;
+
+      setWorkflow((prev) => ({
+        ...prev,
+        status: 'ACTIVE',
+        publishedVersion: versionData.versionNumber || (prev.publishedVersion || 0) + 1,
+      }));
+
+      setHasUnsavedChanges(false);
+      setFeedbackMessage({
+        type: 'success',
+        text: `Published successfully as Version ${versionData.versionNumber}!`,
+      });
+      setTimeout(() => setFeedbackMessage(null), 4000);
+    } catch (err) {
+      alert(`Publish failed: ${err?.response?.data?.message || err.message}`);
+    } finally {
+      setPublishing(false);
+    }
+  };
+
+  if (loading) {
+    return <LoadingState message="Loading workflow canvas..." />;
+  }
+
+  if (error || !workflow) {
+    return (
+      <ErrorState
+        title="Workflow Not Found"
+        message={error || 'Unable to load workflow.'}
+        onRetry={loadWorkflow}
+      />
+    );
+  }
+
+  const backUrl = companyId ? `/company/${companyId}/automation` : '/automation';
+
+  return (
+    <ReactFlowProvider>
+      <div className="w-full h-screen flex flex-col overflow-hidden bg-slate-50 dark:bg-slate-950">
+        {/* Top Navigation & Controls Bar */}
+        <header className="h-14 px-4 bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between shrink-0 z-20 shadow-xs">
+          <div className="flex items-center gap-3">
+            <button
+              onClick={() => {
+                if (hasUnsavedChanges && !window.confirm('You have unsaved changes. Discard and return to list?')) {
+                  return;
+                }
+                navigate(backUrl);
+              }}
+              className="p-1.5 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+              title="Return to Workflows"
+            >
+              <ArrowLeft className="w-4 h-4" />
+            </button>
+
+            <div>
+              <div className="flex items-center gap-2">
+                <h2 className="text-sm font-bold text-slate-800 dark:text-slate-100">
+                  {workflow.name}
+                </h2>
+                <WorkflowStatusBadge status={workflow.status} size="xs" />
+                {workflow.publishedVersion && (
+                  <span className="text-[10px] font-semibold font-mono text-indigo-600 bg-indigo-50 dark:bg-indigo-950/60 border border-indigo-200 dark:border-indigo-800 px-1.5 py-0.5 rounded-full">
+                    v{workflow.publishedVersion}
+                  </span>
+                )}
+                {hasUnsavedChanges && (
+                  <span className="flex items-center gap-1 text-[11px] text-amber-600 dark:text-amber-400 font-medium">
+                    <span className="w-1.5 h-1.5 rounded-full bg-amber-500 animate-ping" />
+                    Unsaved
+                  </span>
+                )}
+              </div>
+            </div>
+          </div>
+
+          {/* Validation & Feedback Toast */}
+          {feedbackMessage && (
+            <div
+              className={`px-3 py-1 text-xs rounded-lg flex items-center gap-1.5 font-medium animate-in fade-in ${
+                feedbackMessage.type === 'success'
+                  ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300'
+                  : 'bg-rose-50 text-rose-700 dark:bg-rose-950 dark:text-rose-300'
+              }`}
+            >
+              {feedbackMessage.type === 'success' ? (
+                <CheckCircle2 className="w-3.5 h-3.5" />
+              ) : (
+                <AlertCircle className="w-3.5 h-3.5" />
+              )}
+              {feedbackMessage.text}
+            </div>
+          )}
+
+          {/* Action Buttons */}
+          <div className="flex items-center gap-2">
+            <button
+              onClick={handleValidate}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 rounded-lg transition-colors"
+              title="Verify Graph Connectivity and DAG Constraints"
+            >
+              <Sparkles className="w-3.5 h-3.5 text-indigo-500" /> Validate
+            </button>
+
+            <button
+              onClick={() => setIsHistoryOpen(true)}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 rounded-lg transition-colors"
+              title="View Published Version History"
+            >
+              <History className="w-3.5 h-3.5" /> Versions
+            </button>
+
+            <button
+              onClick={() => setIsDebuggerOpen(!isDebuggerOpen)}
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg transition-colors ${
+                isDebuggerOpen
+                  ? 'bg-indigo-100 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300'
+                  : 'text-slate-700 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200'
+              }`}
+              title="Toggle Execution Debugger"
+            >
+              <Terminal className="w-3.5 h-3.5" /> Debugger
+            </button>
+
+            <button
+              onClick={() => setIsTestRunOpen(true)}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-emerald-700 bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-950/60 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 rounded-lg transition-colors"
+            >
+              <Play className="w-3.5 h-3.5" /> Test Run
+            </button>
+
+            <button
+              onClick={handleSaveDraft}
+              disabled={saving}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-800 dark:text-slate-100 bg-white dark:bg-slate-850 border border-slate-300 dark:border-slate-700 hover:bg-slate-50 rounded-lg shadow-2xs transition-all disabled:opacity-50"
+            >
+              <Save className="w-3.5 h-3.5" /> {saving ? 'Saving...' : 'Save Draft'}
+            </button>
+
+            <button
+              onClick={handlePublish}
+              disabled={publishing}
+              className="inline-flex items-center gap-1.5 px-4 py-1.5 text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-700 rounded-lg shadow-xs transition-all disabled:opacity-50"
+            >
+              {publishing ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Upload className="w-3.5 h-3.5" />}
+              {publishing ? 'Publishing...' : 'Publish'}
+            </button>
+          </div>
+        </header>
+
+        {/* Validation Errors / Warnings Banner */}
+        {validationResult && (
+          <div
+            className={`px-4 py-2 text-xs flex items-center justify-between border-b ${
+              validationResult.isValid
+                ? 'bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-300 dark:border-emerald-900'
+                : 'bg-rose-50 text-rose-800 border-rose-200 dark:bg-rose-950/40 dark:text-rose-300 dark:border-rose-900'
+            }`}
+          >
+            <div className="flex items-center gap-2">
+              {validationResult.isValid ? (
+                <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+              ) : (
+                <AlertCircle className="w-4 h-4 text-rose-600 shrink-0" />
+              )}
+              <span>
+                {validationResult.isValid
+                  ? 'DAG validation passed! Workflow structure is acyclic, connected, and ready to publish.'
+                  : `Graph validation failed: ${validationResult.errors.join('; ')}`}
+              </span>
+            </div>
+            <button
+              onClick={() => setValidationResult(null)}
+              className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
+            >
+              &times;
+            </button>
+          </div>
+        )}
+
+        {/* Builder Workspace Layout */}
+        <div className="flex-1 flex overflow-hidden relative">
+          {/* Left: Searchable Node Catalog */}
+          <NodeCatalogSidebar
+            isOpen={isCatalogOpen}
+            onToggle={() => setIsCatalogOpen(!isCatalogOpen)}
+            onAddNode={handleAddNode}
+          />
+
+          {/* Center: React Flow Canvas */}
+          <div className="flex-1 h-full relative">
+            <AutomationCanvas
+              nodes={nodes}
+              edges={edges}
+              onNodesChange={handleNodesChange}
+              onEdgesChange={handleEdgesChange}
+              setNodes={setNodes}
+              setEdges={setEdges}
+              onNodeSelect={handleNodeSelect}
+              onPaneClick={handlePaneClick}
+            />
+          </div>
+
+          {/* Right: Selected Node Property Inspector */}
+          {selectedNode && (
+            <NodeInspector
+              selectedNode={selectedNode}
+              nodes={nodes}
+              edges={edges}
+              onUpdateNode={handleUpdateNode}
+              onDeleteNode={handleDeleteNode}
+              onClose={() => setSelectedNode(null)}
+            />
+          )}
+        </div>
+
+        {/* Execution Debugger Drawer */}
+        <ExecutionDebugger
+          executionId={activeExecutionId}
+          workflowId={workflowId}
+          companyId={companyId}
+          isOpen={isDebuggerOpen}
+          onClose={() => setIsDebuggerOpen(false)}
+        />
+
+        {/* Version History Modal */}
+        <VersionHistoryModal
+          workflowId={workflowId}
+          currentPublishedVersion={workflow.publishedVersion}
+          companyId={companyId}
+          isOpen={isHistoryOpen}
+          onClose={() => setIsHistoryOpen(false)}
+          onRollbackSuccess={(versionNum) => {
+            setFeedbackMessage({
+              type: 'success',
+              text: `Rolled back to Version ${versionNum}. Reloading graph...`,
+            });
+            loadWorkflow();
+          }}
+        />
+
+        {/* Test Run Execution Modal */}
+        <TestRunModal
+          workflowId={workflowId}
+          companyId={companyId}
+          isOpen={isTestRunOpen}
+          onClose={() => setIsTestRunOpen(false)}
+          onExecutionStarted={(execId) => {
+            setActiveExecutionId(execId);
+            setIsDebuggerOpen(true);
+            setFeedbackMessage({
+              type: 'success',
+              text: 'Test run dispatched! Inspecting execution in debugger below.',
+            });
+            setTimeout(() => setFeedbackMessage(null), 3000);
+          }}
+        />
+      </div>
+    </ReactFlowProvider>
+  );
+}
+
+export default AutomationEditorPage;

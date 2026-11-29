@@ -92,6 +92,12 @@ export const PATHS = {
     AUDIT: '/workflows/audit',
   },
 
+  // Enterprise Visual Automation Builder
+  AUTOMATION: {
+    ROOT: '/automation',
+    BUILDER: (id = ':id') => `/automation/${id}`,
+  },
+
   // Sales & CRM
   CRM: {
     ROOT: '/sales-crm',

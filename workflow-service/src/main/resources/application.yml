@@ -80,6 +80,9 @@ workflow:
 app:
   jwt:
     secret: ${JWT_SECRET:default-must-be-overridden-in-production}
+  automation:
+    master-key: ${APP_AUTOMATION_MASTER_KEY:${JWT_SECRET:}}
+    allow-dev-keys: ${APP_AUTOMATION_ALLOW_DEV_KEYS:false}
   cors:
     allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:3001,http://localhost:8080}
 
