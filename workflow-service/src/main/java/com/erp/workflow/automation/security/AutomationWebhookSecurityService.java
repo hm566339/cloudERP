@@ -5,8 +5,8 @@ import com.erp.workflow.automation.enums.AutomationAuditEventType;
 import com.erp.workflow.automation.repository.AutomationWebhookEndpointRepository;
 import com.erp.workflow.automation.service.AutomationAuditService;
 import com.erp.workflow.exception.ResourceNotFoundException;
-import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -43,6 +43,7 @@ public class AutomationWebhookSecurityService {
     private final AutomationCryptoService cryptoService;
     private final SecureRandom secureRandom = new SecureRandom();
 
+    @Autowired
     public AutomationWebhookSecurityService(
             AutomationWebhookEndpointRepository webhookRepository,
             AutomationAuditService auditService,

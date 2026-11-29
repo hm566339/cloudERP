@@ -1,6 +1,7 @@
 package com.erp.workflow.automation.security;
 
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
@@ -37,6 +38,7 @@ public class AutomationCryptoService {
     private final SecretKey secretKey;
     private final SecureRandom secureRandom = new SecureRandom();
 
+    @Autowired
     public AutomationCryptoService(
             @Value("${app.automation.master-key:${app.jwt.secret:}}") String masterKeySeed,
             @Value("${app.automation.allow-dev-keys:false}") boolean allowDevelopmentDefaults) {

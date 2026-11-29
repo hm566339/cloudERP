@@ -25,6 +25,7 @@ import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
@@ -34,7 +35,6 @@ import java.time.LocalDateTime;
 import java.util.*;
 
 @Service
-@RequiredArgsConstructor
 @Slf4j
 public class DurableExecutionCoordinator {
 
@@ -45,6 +45,24 @@ public class DurableExecutionCoordinator {
     private final AutomationNodeRegistry nodeRegistry;
     private final ObjectMapper objectMapper;
     private final AutomationExecutionBroadcaster broadcaster;
+
+    @Autowired
+    public DurableExecutionCoordinator(
+            AutomationExecutionRepository executionRepository,
+            AutomationStepExecutionRepository stepExecutionRepository,
+            AutomationBranchCoordinationRepository branchCoordinationRepository,
+            DagCompiler dagCompiler,
+            AutomationNodeRegistry nodeRegistry,
+            ObjectMapper objectMapper,
+            AutomationExecutionBroadcaster broadcaster) {
+        this.executionRepository = executionRepository;
+        this.stepExecutionRepository = stepExecutionRepository;
+        this.branchCoordinationRepository = branchCoordinationRepository;
+        this.dagCompiler = dagCompiler;
+        this.nodeRegistry = nodeRegistry;
+        this.objectMapper = objectMapper;
+        this.broadcaster = broadcaster;
+    }
 
     public DurableExecutionCoordinator(
             AutomationExecutionRepository executionRepository,

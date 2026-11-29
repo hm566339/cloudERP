@@ -6,8 +6,7 @@ import com.erp.workflow.automation.enums.AutomationExecutionStatus;
 import com.erp.workflow.automation.repository.AutomationExecutionRepository;
 import com.erp.workflow.exception.ResourceNotFoundException;
 import com.erp.workflow.exception.WorkflowValidationException;
-import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
@@ -19,13 +18,22 @@ import java.util.List;
 import java.util.UUID;
 
 @Service
-@RequiredArgsConstructor
 @Slf4j
 public class AutomationRecoveryService {
 
     private final AutomationExecutionRepository executionRepository;
     private final DurableExecutionCoordinator executionCoordinator;
     private final AutomationExecutionBroadcaster broadcaster;
+
+    @Autowired
+    public AutomationRecoveryService(
+            AutomationExecutionRepository executionRepository,
+            DurableExecutionCoordinator executionCoordinator,
+            AutomationExecutionBroadcaster broadcaster) {
+        this.executionRepository = executionRepository;
+        this.executionCoordinator = executionCoordinator;
+        this.broadcaster = broadcaster;
+    }
 
     public AutomationRecoveryService(
             AutomationExecutionRepository executionRepository,
