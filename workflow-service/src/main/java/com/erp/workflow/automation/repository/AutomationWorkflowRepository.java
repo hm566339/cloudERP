@@ -15,41 +15,39 @@ import java.util.UUID;
 @Repository
 public interface AutomationWorkflowRepository extends JpaRepository<AutomationWorkflow, UUID> {
 
-       Optional<AutomationWorkflow> findByIdAndCompanyIdAndIsDeletedFalse(UUID id, UUID companyId);
+    Optional<AutomationWorkflow> findByIdAndCompanyIdAndIsDeletedFalse(UUID id, UUID companyId);
 
-       Optional<AutomationWorkflow> findByCompanyIdAndNameAndIsDeletedFalse(UUID companyId, String name);
+    Optional<AutomationWorkflow> findByCompanyIdAndNameAndIsDeletedFalse(UUID companyId, String name);
 
-       boolean existsByCompanyIdAndNameAndIsDeletedFalse(UUID companyId, String name);
+    boolean existsByCompanyIdAndNameAndIsDeletedFalse(UUID companyId, String name);
 
-       boolean existsByCompanyIdAndNameAndIdNotAndIsDeletedFalse(UUID companyId, String name, UUID id);
+    boolean existsByCompanyIdAndNameAndIdNotAndIsDeletedFalse(UUID companyId, String name, UUID id);
 
-       Page<AutomationWorkflow> findByCompanyIdAndIsDeletedFalse(UUID companyId, Pageable pageable);
+    Page<AutomationWorkflow> findByCompanyIdAndIsDeletedFalse(UUID companyId, Pageable pageable);
 
-       Page<AutomationWorkflow> findByCompanyIdAndStatusAndIsDeletedFalse(UUID companyId,
-                     AutomationWorkflowStatus status, Pageable pageable);
+    Page<AutomationWorkflow> findByCompanyIdAndStatusAndIsDeletedFalse(UUID companyId, AutomationWorkflowStatus status, Pageable pageable);
 
-       @Query("SELECT w FROM AutomationWorkflow w WHERE w.companyId = :companyId AND w.isDeleted = false " +
-                     "AND (LOWER(w.name) LIKE :pattern OR LOWER(w.description) LIKE :pattern)")
-       Page<AutomationWorkflow> searchByCompanyIdAndPattern(
-                     @Param("companyId") UUID companyId,
-                     @Param("pattern") String pattern,
-                     Pageable pageable);
+    @Query("SELECT w FROM AutomationWorkflow w WHERE w.companyId = :companyId AND w.isDeleted = false " +
+           "AND (LOWER(w.name) LIKE :pattern OR LOWER(w.description) LIKE :pattern)")
+    Page<AutomationWorkflow> searchByCompanyIdAndPattern(
+            @Param("companyId") UUID companyId,
+            @Param("pattern") String pattern,
+            Pageable pageable);
 
-       @Query("SELECT w FROM AutomationWorkflow w WHERE w.companyId = :companyId AND w.status = :status AND w.isDeleted = false "
-                     +
-                     "AND (LOWER(w.name) LIKE :pattern OR LOWER(w.description) LIKE :pattern)")
-       Page<AutomationWorkflow> searchByCompanyIdAndStatusAndPattern(
-                     @Param("companyId") UUID companyId,
-                     @Param("status") AutomationWorkflowStatus status,
-                     @Param("pattern") String pattern,
-                     Pageable pageable);
+    @Query("SELECT w FROM AutomationWorkflow w WHERE w.companyId = :companyId AND w.status = :status AND w.isDeleted = false " +
+           "AND (LOWER(w.name) LIKE :pattern OR LOWER(w.description) LIKE :pattern)")
+    Page<AutomationWorkflow> searchByCompanyIdAndStatusAndPattern(
+            @Param("companyId") UUID companyId,
+            @Param("status") AutomationWorkflowStatus status,
+            @Param("pattern") String pattern,
+            Pageable pageable);
 
-       @Query("SELECT w FROM AutomationWorkflow w WHERE w.companyId = :companyId AND w.isDeleted = false " +
-                     "AND (:status IS NULL OR w.status = :status) " +
-                     "AND (:search IS NULL OR LOWER(w.name) LIKE LOWER(CAST(CONCAT('%', :search, '%') AS string)) OR LOWER(w.description) LIKE LOWER(CAST(CONCAT('%', :search, '%') AS string)))")
-       Page<AutomationWorkflow> searchWorkflows(
-                     @Param("companyId") UUID companyId,
-                     @Param("status") AutomationWorkflowStatus status,
-                     @Param("search") String search,
-                     Pageable pageable);
+    @Query("SELECT w FROM AutomationWorkflow w WHERE w.companyId = :companyId AND w.isDeleted = false " +
+           "AND (:status IS NULL OR w.status = :status) " +
+           "AND (:search IS NULL OR LOWER(w.name) LIKE LOWER(CAST(CONCAT('%', :search, '%') AS string)) OR LOWER(w.description) LIKE LOWER(CAST(CONCAT('%', :search, '%') AS string)))")
+    Page<AutomationWorkflow> searchWorkflows(
+            @Param("companyId") UUID companyId,
+            @Param("status") AutomationWorkflowStatus status,
+            @Param("search") String search,
+            Pageable pageable);
 }

@@ -45,8 +45,7 @@ class AutomationBroadcasterAndDebuggerTest {
 
         UUID wfId = UUID.randomUUID();
         String wfTopic = AutomationExecutionBroadcaster.getWorkflowTopic(companyA, wfId);
-        assertEquals("/topic/company." + companyA + ".automation.workflows."
-                + wfTopic.substring(wfTopic.lastIndexOf('.') + 1), wfTopic);
+        assertEquals("/topic/company." + companyA + ".automation.workflows." + wfTopic.substring(wfTopic.lastIndexOf('.') + 1), wfTopic);
     }
 
     @Test
@@ -59,13 +58,13 @@ class AutomationBroadcasterAndDebuggerTest {
     @Test
     @DisplayName("Should block cross-tenant WebSocket subscription attempts")
     void testBlockCrossTenantSubscription() {
-        // User belongs to Company B but attempts to subscribe to Company A's execution
-        // stream
+        // User belongs to Company B but attempts to subscribe to Company A's execution stream
         String topic = "/topic/company." + companyA + ".automation.executions." + executionId;
 
         AccessDeniedException ex = assertThrows(
                 AccessDeniedException.class,
-                () -> wsAuthInterceptor.authorizeSubscription(topic, companyB, false));
+                () -> wsAuthInterceptor.authorizeSubscription(topic, companyB, false)
+        );
         assertTrue(ex.getMessage().contains("Tenant isolation violation"));
     }
 
@@ -96,7 +95,8 @@ class AutomationBroadcasterAndDebuggerTest {
                 "http_request",
                 120L,
                 stepOutput,
-                "default");
+                "default"
+        );
 
         assertEquals(1, publishedEvents.size());
         AutomationDebuggerEvent event = (AutomationDebuggerEvent) publishedEvents.get(0);
@@ -110,33 +110,27 @@ class AutomationBroadcasterAndDebuggerTest {
     @Test
     @DisplayName("Should be autowirable by Spring ApplicationContext without NoUniqueBeanDefinitionException on Object")
     void testSpringAutowiringResolution() {
-        org.springframework.context.annotation.AnnotationConfigApplicationContext ctx = new org.springframework.context.annotation.AnnotationConfigApplicationContext();
+        org.springframework.context.annotation.AnnotationConfigApplicationContext ctx = 
+                new org.springframework.context.annotation.AnnotationConfigApplicationContext();
         ctx.registerBean("sensitiveDataMasker", SensitiveDataMasker.class);
         ctx.register(AutomationExecutionBroadcaster.class);
-        ctx.registerBean("executionService",
-                com.erp.workflow.automation.service.AutomationExecutionHistoryService.class,
-                () -> (com.erp.workflow.automation.service.AutomationExecutionHistoryService) java.lang.reflect.Proxy
-                        .newProxyInstance(
-                                com.erp.workflow.automation.service.AutomationExecutionHistoryService.class
-                                        .getClassLoader(),
-                                new Class<?>[] {
-                                        com.erp.workflow.automation.service.AutomationExecutionHistoryService.class },
-                                (proxy, method, args) -> {
-                                    if ("hashCode".equals(method.getName()))
-                                        return 42;
-                                    if ("equals".equals(method.getName()))
-                                        return proxy == args[0];
-                                    if ("toString".equals(method.getName()))
-                                        return "ExecutionHistoryServiceStub";
-                                    return null;
-                                }));
+        ctx.registerBean("executionService", com.erp.workflow.automation.service.AutomationExecutionHistoryService.class,
+                () -> (com.erp.workflow.automation.service.AutomationExecutionHistoryService) java.lang.reflect.Proxy.newProxyInstance(
+                        com.erp.workflow.automation.service.AutomationExecutionHistoryService.class.getClassLoader(),
+                        new Class<?>[]{com.erp.workflow.automation.service.AutomationExecutionHistoryService.class},
+                        (proxy, method, args) -> {
+                            if ("hashCode".equals(method.getName())) return 42;
+                            if ("equals".equals(method.getName())) return proxy == args[0];
+                            if ("toString".equals(method.getName())) return "ExecutionHistoryServiceStub";
+                            return null;
+                        }));
         ctx.register(com.erp.workflow.automation.controller.AutomationExecutionHistoryController.class);
         ctx.refresh();
 
         AutomationExecutionBroadcaster instance = ctx.getBean(AutomationExecutionBroadcaster.class);
         assertNotNull(instance);
-        com.erp.workflow.automation.controller.AutomationExecutionHistoryController controller = ctx
-                .getBean(com.erp.workflow.automation.controller.AutomationExecutionHistoryController.class);
+        com.erp.workflow.automation.controller.AutomationExecutionHistoryController controller =
+                ctx.getBean(com.erp.workflow.automation.controller.AutomationExecutionHistoryController.class);
         assertNotNull(controller);
         ctx.close();
     }
