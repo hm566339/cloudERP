@@ -295,6 +295,12 @@ const AutomationListPage = lazy(
 const AutomationEditorPage = lazy(
   () => import("../features/automation-builder/pages/AutomationEditorPage"),
 );
+const AutomationExecutionsPage = lazy(
+  () => import("../features/automation-builder/pages/AutomationExecutionsPage"),
+);
+const AutomationExecutionDetailPage = lazy(
+  () => import("../features/automation-builder/pages/AutomationExecutionDetailPage"),
+);
 
 // ─── Inventory Management ─────────────────────────────────────────────────────
 // All inventory routes are registered in SharedCompanyRoutes.jsx and rendered
@@ -878,6 +884,10 @@ export default function AppRoutes() {
 
             {/* Visual Automation Builder Routes */}
             <Route path="/automation" element={<ProtectedRoute module="WORKFLOW"><AutomationListPage /></ProtectedRoute>} />
+            <Route path="/automation/workflows" element={<ProtectedRoute module="WORKFLOW"><AutomationListPage /></ProtectedRoute>} />
+            <Route path="/automation/workflows/:workflowId" element={<ProtectedRoute module="WORKFLOW"><AutomationEditorPage /></ProtectedRoute>} />
+            <Route path="/automation/executions" element={<ProtectedRoute module="WORKFLOW"><AutomationExecutionsPage /></ProtectedRoute>} />
+            <Route path="/automation/executions/:executionId" element={<ProtectedRoute module="WORKFLOW"><AutomationExecutionDetailPage /></ProtectedRoute>} />
             <Route path="/automation/:id" element={<ProtectedRoute module="WORKFLOW"><AutomationEditorPage /></ProtectedRoute>} />
 
             {/* Tenant Core Pages */}
@@ -985,6 +995,10 @@ export default function AppRoutes() {
             <Route path="workflow" element={<CompanyWorkflowRedirect />} />
             <Route path="workflow/approvals" element={<CompanyWorkflowApprovalsRedirect />} />
             <Route path="automation" element={<ProtectedRoute module="WORKFLOW"><AutomationListPage /></ProtectedRoute>} />
+            <Route path="automation/workflows" element={<ProtectedRoute module="WORKFLOW"><AutomationListPage /></ProtectedRoute>} />
+            <Route path="automation/workflows/:workflowId" element={<ProtectedRoute module="WORKFLOW"><AutomationEditorPage /></ProtectedRoute>} />
+            <Route path="automation/executions" element={<ProtectedRoute module="WORKFLOW"><AutomationExecutionsPage /></ProtectedRoute>} />
+            <Route path="automation/executions/:executionId" element={<ProtectedRoute module="WORKFLOW"><AutomationExecutionDetailPage /></ProtectedRoute>} />
             <Route path="automation/:id" element={<ProtectedRoute module="WORKFLOW"><AutomationEditorPage /></ProtectedRoute>} />
             <Route
               path="manufacturing/audit"

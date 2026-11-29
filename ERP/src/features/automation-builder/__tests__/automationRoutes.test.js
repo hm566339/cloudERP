@@ -12,6 +12,12 @@ describe('Automation Builder Routing & Authorization Test Suite', () => {
   it('1. Verifies PATHS.AUTOMATION routes are properly defined', () => {
     assert.ok(PATHS.AUTOMATION, 'PATHS.AUTOMATION must exist');
     assert.equal(PATHS.AUTOMATION.ROOT, '/automation');
+    assert.equal(PATHS.AUTOMATION.WORKFLOWS, '/automation/workflows');
+    assert.equal(PATHS.AUTOMATION.WORKFLOW_DETAIL('wf-101'), '/automation/workflows/wf-101');
+    assert.equal(PATHS.AUTOMATION.WORKFLOW_DETAIL(), '/automation/workflows/:workflowId');
+    assert.equal(PATHS.AUTOMATION.EXECUTIONS, '/automation/executions');
+    assert.equal(PATHS.AUTOMATION.EXECUTION_DETAIL('exec-202'), '/automation/executions/exec-202');
+    assert.equal(PATHS.AUTOMATION.EXECUTION_DETAIL(), '/automation/executions/:executionId');
     assert.equal(PATHS.AUTOMATION.BUILDER('wf-101'), '/automation/wf-101');
     assert.equal(PATHS.AUTOMATION.BUILDER(), '/automation/:id');
   });

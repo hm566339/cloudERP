@@ -90,7 +90,7 @@ export function AutomationListPage() {
 
       // Navigate to builder
       const targetId = newWf.id;
-      const editorUrl = companyId ? `/company/${companyId}/automation/${targetId}` : `/automation/${targetId}`;
+      const editorUrl = companyId ? `/company/${companyId}/automation/workflows/${targetId}` : `/automation/workflows/${targetId}`;
       navigate(editorUrl);
     } catch (err) {
       setCreateError(err?.response?.data?.message || err.message || 'Failed to create workflow.');
@@ -131,21 +131,37 @@ export function AutomationListPage() {
       {/* Top Banner & Actions */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
+          <div className="flex items-center gap-2 mb-1">
+            <span className="text-xs font-semibold px-2 py-0.5 rounded bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border border-indigo-500/20">
+              Automation Studio
+            </span>
+          </div>
           <h1 className="text-xl font-bold text-slate-900 dark:text-slate-100 flex items-center gap-2.5">
             <span className="p-2 bg-indigo-600 text-white rounded-xl shadow-xs">⚡</span>
-            Automation Builder
+            Automation Studio
           </h1>
           <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
             Build, publish, and inspect automated workflows across Mark2 CloudERP modules and external APIs.
           </p>
         </div>
 
-        <button
-          onClick={() => setIsCreateOpen(true)}
-          className="inline-flex items-center gap-2 px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold rounded-xl shadow-xs transition-all self-start md:self-auto"
-        >
-          <Plus className="w-4 h-4" /> New Workflow
-        </button>
+        <div className="flex items-center gap-2 self-start md:self-auto">
+          <button
+            onClick={() => {
+              const target = companyId ? `/company/${companyId}/automation/executions` : '/automation/executions';
+              navigate(target);
+            }}
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-semibold rounded-xl shadow-xs transition-all"
+          >
+            <Clock className="w-4 h-4 text-indigo-500" /> Execution Logs
+          </button>
+          <button
+            onClick={() => setIsCreateOpen(true)}
+            className="inline-flex items-center gap-2 px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold rounded-xl shadow-xs transition-all"
+          >
+            <Plus className="w-4 h-4" /> New Workflow
+          </button>
+        </div>
       </div>
 
       {/* Filter and Search Bar */}
@@ -189,7 +205,7 @@ export function AutomationListPage() {
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           {workflows.map((wf) => {
-            const editorPath = companyId ? `/company/${companyId}/automation/${wf.id}` : `/automation/${wf.id}`;
+            const editorPath = companyId ? `/company/${companyId}/automation/workflows/${wf.id}` : `/automation/workflows/${wf.id}`;
             return (
               <div
                 key={wf.id}

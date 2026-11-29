@@ -19,12 +19,27 @@ import java.util.Map;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.when;
 
 class HttpRequestAndErpNodeHandlersTest {
 
-    private SsrfSafeHttpClient httpClient;
+    private static class StubSsrfSafeHttpClient extends SsrfSafeHttpClient {
+        private SsrfHttpResponse stubResponse;
+
+        public StubSsrfSafeHttpClient() {
+            super(null);
+        }
+
+        public void setResponse(SsrfHttpResponse response) {
+            this.stubResponse = response;
+        }
+
+        @Override
+        public SsrfHttpResponse execute(SsrfHttpRequest request) throws IOException {
+            return stubResponse;
+        }
+    }
+
+    private StubSsrfSafeHttpClient httpClient;
     private RestrictedExpressionEvaluator expressionEvaluator;
     private ObjectMapper objectMapper;
 
@@ -40,7 +55,7 @@ class HttpRequestAndErpNodeHandlersTest {
         companyId = UUID.randomUUID();
         executionId = UUID.randomUUID();
 
-        httpClient = Mockito.mock(SsrfSafeHttpClient.class);
+        httpClient = new StubSsrfSafeHttpClient();
         expressionEvaluator = new RestrictedExpressionEvaluator();
         objectMapper = new ObjectMapper();
 
@@ -53,8 +68,7 @@ class HttpRequestAndErpNodeHandlersTest {
                 new SetTransformHandler(expressionEvaluator),
                 new DelayNodeHandler(),
                 httpHandler,
-                erpHandler
-        ));
+                erpHandler));
     }
 
     @Test
@@ -67,7 +81,7 @@ class HttpRequestAndErpNodeHandlersTest {
                 .headers(Map.of("Content-Type", List.of("application/json")))
                 .build();
 
-        when(httpClient.execute(any())).thenReturn(mockResp);
+        httpClient.setResponse(mockResp);
 
         Map<String, Object> fullCtx = new HashMap<>();
         fullCtx.put("$trigger", Map.of("orderId", "ORD-12345", "amount", 1500));

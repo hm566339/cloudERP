@@ -50,7 +50,8 @@ public class AutomationWorkflowServiceImpl implements AutomationWorkflowService 
 
     @Override
     @Transactional
-    public AutomationWorkflowResponse createWorkflow(CreateAutomationWorkflowRequest request, UUID companyId, UUID userId, String username) {
+    public AutomationWorkflowResponse createWorkflow(CreateAutomationWorkflowRequest request, UUID companyId,
+            UUID userId, String username) {
         if (securityService != null) {
             securityService.checkCanWrite(companyId);
             securityService.validateGraphQuotas(request.getDraftGraph());
@@ -60,17 +61,20 @@ public class AutomationWorkflowServiceImpl implements AutomationWorkflowService 
             throw new WorkflowValidationException("Workflow name is required");
         }
         if (workflowRepository.existsByCompanyIdAndNameAndIsDeletedFalse(companyId, request.getName().trim())) {
-            throw new WorkflowValidationException("A workflow with name '" + request.getName().trim() + "' already exists in this company.");
+            throw new WorkflowValidationException(
+                    "A workflow with name '" + request.getName().trim() + "' already exists in this company.");
         }
 
-        String initialGraph = StringUtils.hasText(request.getDraftGraph()) ? request.getDraftGraph() : "{\"nodes\":[],\"edges\":[]}";
+        String initialGraph = StringUtils.hasText(request.getDraftGraph()) ? request.getDraftGraph()
+                : "{\"nodes\":[],\"edges\":[]}";
 
         AutomationWorkflow entity = AutomationWorkflow.builder()
                 .companyId(companyId)
                 .name(request.getName().trim())
                 .description(request.getDescription())
                 .status(AutomationWorkflowStatus.DRAFT)
-                .triggerType(request.getTriggerType() != null ? request.getTriggerType() : com.erp.workflow.automation.enums.AutomationTriggerType.MANUAL)
+                .triggerType(request.getTriggerType() != null ? request.getTriggerType()
+                        : com.erp.workflow.automation.enums.AutomationTriggerType.MANUAL)
                 .triggerConfig(request.getTriggerConfig())
                 .draftGraph(initialGraph)
                 .publishedVersion(null)
@@ -96,8 +100,7 @@ public class AutomationWorkflowServiceImpl implements AutomationWorkflowService 
                 username,
                 "Created automation workflow: " + saved.getName(),
                 null,
-                null
-        );
+                null);
 
         return toWorkflowResponse(saved);
     }
@@ -114,18 +117,37 @@ public class AutomationWorkflowServiceImpl implements AutomationWorkflowService 
 
     @Override
     @Transactional(readOnly = true)
-    public Page<AutomationWorkflowResponse> listWorkflows(UUID companyId, AutomationWorkflowStatus status, String search, Pageable pageable) {
+    public Page<AutomationWorkflowResponse> listWorkflows(UUID companyId, AutomationWorkflowStatus status,
+            String search, Pageable pageable) {
         if (securityService != null) {
             securityService.checkCanRead(companyId);
         }
-        String cleanSearch = StringUtils.hasText(search) ? search.trim() : null;
-        return workflowRepository.searchWorkflows(companyId, status, cleanSearch, pageable)
-                .map(this::toWorkflowResponse);
+
+        Page<AutomationWorkflow> page;
+        boolean hasSearch = StringUtils.hasText(search);
+
+        if (hasSearch) {
+            String pattern = "%" + search.trim().toLowerCase() + "%";
+            if (status != null) {
+                page = workflowRepository.searchByCompanyIdAndStatusAndPattern(companyId, status, pattern, pageable);
+            } else {
+                page = workflowRepository.searchByCompanyIdAndPattern(companyId, pattern, pageable);
+            }
+        } else {
+            if (status != null) {
+                page = workflowRepository.findByCompanyIdAndStatusAndIsDeletedFalse(companyId, status, pageable);
+            } else {
+                page = workflowRepository.findByCompanyIdAndIsDeletedFalse(companyId, pageable);
+            }
+        }
+
+        return page.map(this::toWorkflowResponse);
     }
 
     @Override
     @Transactional
-    public AutomationWorkflowResponse updateDraft(UUID id, UUID companyId, UpdateAutomationWorkflowDraftRequest request, UUID userId, String username) {
+    public AutomationWorkflowResponse updateDraft(UUID id, UUID companyId, UpdateAutomationWorkflowDraftRequest request,
+            UUID userId, String username) {
         if (securityService != null) {
             securityService.checkCanWrite(companyId);
             if (request.getDraftGraph() != null) {
@@ -140,8 +162,10 @@ public class AutomationWorkflowServiceImpl implements AutomationWorkflowService 
         }
 
         if (StringUtils.hasText(request.getName()) && !request.getName().trim().equalsIgnoreCase(workflow.getName())) {
-            if (workflowRepository.existsByCompanyIdAndNameAndIdNotAndIsDeletedFalse(companyId, request.getName().trim(), id)) {
-                throw new WorkflowValidationException("Another workflow with name '" + request.getName().trim() + "' already exists.");
+            if (workflowRepository.existsByCompanyIdAndNameAndIdNotAndIsDeletedFalse(companyId,
+                    request.getName().trim(), id)) {
+                throw new WorkflowValidationException(
+                        "Another workflow with name '" + request.getName().trim() + "' already exists.");
             }
             workflow.setName(request.getName().trim());
         }
@@ -175,8 +199,7 @@ public class AutomationWorkflowServiceImpl implements AutomationWorkflowService 
                 username,
                 "Updated draft graph for workflow: " + saved.getName(),
                 null,
-                null
-        );
+                null);
 
         return toWorkflowResponse(saved);
     }
@@ -190,7 +213,8 @@ public class AutomationWorkflowServiceImpl implements AutomationWorkflowService 
 
     @Override
     @Transactional
-    public AutomationWorkflowResponse publishWorkflow(UUID id, UUID companyId, PublishAutomationWorkflowRequest request, UUID userId, String username) {
+    public AutomationWorkflowResponse publishWorkflow(UUID id, UUID companyId, PublishAutomationWorkflowRequest request,
+            UUID userId, String username) {
         if (securityService != null) {
             securityService.checkCanPublish(companyId);
         }
@@ -207,7 +231,8 @@ public class AutomationWorkflowServiceImpl implements AutomationWorkflowService 
 
         AutomationValidationResult validation = validateGraphStructure(workflow.getDraftGraph());
         if (!validation.isValid()) {
-            throw new WorkflowValidationException("Workflow validation failed: " + String.join("; ", validation.getErrors()));
+            throw new WorkflowValidationException(
+                    "Workflow validation failed: " + String.join("; ", validation.getErrors()));
         }
 
         int nextVersionNumber = (workflow.getPublishedVersion() != null ? workflow.getPublishedVersion() : 0) + 1;
@@ -246,8 +271,7 @@ public class AutomationWorkflowServiceImpl implements AutomationWorkflowService 
                 username,
                 "Published version " + nextVersionNumber + " of workflow: " + saved.getName(),
                 null,
-                null
-        );
+                null);
 
         return toWorkflowResponse(saved);
     }
@@ -278,8 +302,7 @@ public class AutomationWorkflowServiceImpl implements AutomationWorkflowService 
                 username,
                 "Archived workflow: " + saved.getName(),
                 null,
-                null
-        );
+                null);
 
         return toWorkflowResponse(saved);
     }
@@ -319,15 +342,15 @@ public class AutomationWorkflowServiceImpl implements AutomationWorkflowService 
                 username,
                 "Changed workflow status to " + saved.getStatus(),
                 null,
-                null
-        );
+                null);
 
         return toWorkflowResponse(saved);
     }
 
     @Override
     @Transactional
-    public AutomationWorkflowResponse duplicateWorkflow(UUID id, UUID companyId, String newName, UUID userId, String username) {
+    public AutomationWorkflowResponse duplicateWorkflow(UUID id, UUID companyId, String newName, UUID userId,
+            String username) {
         AutomationWorkflow source = findWorkflow(id, companyId);
 
         String targetName = StringUtils.hasText(newName)
@@ -369,8 +392,7 @@ public class AutomationWorkflowServiceImpl implements AutomationWorkflowService 
                 username,
                 "Duplicated workflow from ID " + id + " to new workflow: " + saved.getName(),
                 null,
-                null
-        );
+                null);
 
         return toWorkflowResponse(saved);
     }
@@ -386,20 +408,25 @@ public class AutomationWorkflowServiceImpl implements AutomationWorkflowService 
     @Override
     @Transactional(readOnly = true)
     public AutomationWorkflowVersionResponse getWorkflowVersion(UUID id, Integer versionNumber, UUID companyId) {
-        AutomationWorkflowVersion version = versionRepository.findByWorkflow_IdAndVersionNumberAndCompanyId(id, versionNumber, companyId)
-                .orElseThrow(() -> new ResourceNotFoundException("Workflow version " + versionNumber + " not found for workflow ID: " + id));
+        AutomationWorkflowVersion version = versionRepository
+                .findByWorkflow_IdAndVersionNumberAndCompanyId(id, versionNumber, companyId)
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Workflow version " + versionNumber + " not found for workflow ID: " + id));
         return toVersionResponse(version);
     }
 
     @Override
     @Transactional
-    public AutomationWorkflowResponse rollbackToVersion(UUID id, Integer versionNumber, UUID companyId, UUID userId, String username) {
+    public AutomationWorkflowResponse rollbackToVersion(UUID id, Integer versionNumber, UUID companyId, UUID userId,
+            String username) {
         if (securityService != null) {
             securityService.checkCanWrite(companyId);
         }
         AutomationWorkflow workflow = findWorkflow(id, companyId);
-        AutomationWorkflowVersion version = versionRepository.findByWorkflow_IdAndVersionNumberAndCompanyId(id, versionNumber, companyId)
-                .orElseThrow(() -> new ResourceNotFoundException("Workflow version " + versionNumber + " not found for workflow ID: " + id));
+        AutomationWorkflowVersion version = versionRepository
+                .findByWorkflow_IdAndVersionNumberAndCompanyId(id, versionNumber, companyId)
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Workflow version " + versionNumber + " not found for workflow ID: " + id));
 
         workflow.setDraftGraph(version.getPublishedGraph());
         workflow.setUpdatedBy(userId);
@@ -417,8 +444,7 @@ public class AutomationWorkflowServiceImpl implements AutomationWorkflowService 
                 username,
                 "Rolled back draft graph of workflow: " + saved.getName() + " to version " + versionNumber,
                 null,
-                null
-        );
+                null);
 
         return toWorkflowResponse(saved);
     }
@@ -500,7 +526,8 @@ public class AutomationWorkflowServiceImpl implements AutomationWorkflowService 
                         errors.add("Edge target '" + target + "' does not exist in graph nodes.");
                     }
                     if (StringUtils.hasText(source) && source.equals(target)) {
-                        errors.add("Self-loop edge detected on node '" + source + "'. Recursive loops are not permitted.");
+                        errors.add(
+                                "Self-loop edge detected on node '" + source + "'. Recursive loops are not permitted.");
                     }
                 }
             }
@@ -509,7 +536,8 @@ public class AutomationWorkflowServiceImpl implements AutomationWorkflowService 
                 return AutomationValidationResult.failure(errors);
             }
 
-            AutomationValidationResult result = AutomationValidationResult.success(nodeIds.size(), edgeCount, triggerNodeId);
+            AutomationValidationResult result = AutomationValidationResult.success(nodeIds.size(), edgeCount,
+                    triggerNodeId);
             result.setWarnings(warnings);
             return result;
 
