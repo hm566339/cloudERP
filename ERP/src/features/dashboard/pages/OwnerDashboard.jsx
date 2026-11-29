@@ -355,7 +355,7 @@ function OwnerDashboardContent() {
   return (
     <div className="flex-1 flex flex-col min-w-0 bg-transparent">
       {/* ── Main Content Container: Full available viewport width without artificial narrow bounds ── */}
-      <div className="w-full max-w-[1920px] mx-auto px-4 sm:px-6 lg:px-8 2xl:px-10 py-6 space-y-6 flex-1 min-w-0">
+      <div className="w-full max-w-[1920px] mx-auto px-4 sm:px-6 lg:px-8 2xl:px-10 pt-4 sm:pt-6 pb-12 sm:pb-16 space-y-6 flex-1 min-w-0">
 
         {/* ── 1. Compact Page Header ── */}
         <section className="bg-[#F7F7F0] dark:bg-[#161922] p-5 sm:p-6 rounded-2xl border border-[#D5D8CA] dark:border-[#2A2F3D] shadow-2xs flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
@@ -697,7 +697,94 @@ function OwnerDashboardContent() {
             </div>
           </div>
 
-          <div className="overflow-x-auto">
+          {/* Mobile Card List (below sm) */}
+          <div className="sm:hidden divide-y divide-[#D5D8CA] dark:divide-[#2A2F3D]">
+            {effectiveCompanies.length === 0 ? (
+              <div className="py-8 text-center text-xs text-zinc-400 dark:text-[#6B7184]">
+                No companies found. Create a company to get started.
+              </div>
+            ) : (
+              effectiveCompanies.map((comp) => {
+                const isCurrent =
+                  comp.id === activeCompanyId || comp.code === activeCompanyCode;
+                return (
+                  <div key={comp.id || comp.code} className="p-4 space-y-3">
+                    {/* Top Row: Icon, Name/LegalName, Status */}
+                    <div className="flex items-start justify-between gap-2.5">
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <div className="w-8 h-8 rounded-lg bg-[#EDEEE4] dark:bg-[#1D212C] flex items-center justify-center text-[#2E3D28] dark:text-[#A0A6B5] border border-[#D5D8CA] dark:border-transparent shrink-0">
+                          <Building2 size={15} />
+                        </div>
+                        <div className="min-w-0">
+                          <Link
+                            to={`/company/${comp.id}/dashboard`}
+                            onClick={() => handleSelectCompany(comp)}
+                            className="font-bold text-sm text-[#2E3D28] dark:text-[#E6E8EE] hover:text-[#3C4E34] dark:hover:text-[#4C8DFF] transition-colors truncate block"
+                          >
+                            {comp.name || comp.legalName}
+                          </Link>
+                          {comp.legalName && comp.legalName !== comp.name && (
+                            <div className="text-[10px] text-[#485942] dark:text-[#6B7184] truncate">{comp.legalName}</div>
+                          )}
+                        </div>
+                      </div>
+
+                      {/* Status & Current Active Badges */}
+                      <div className="flex flex-col items-end gap-1 shrink-0">
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 border border-emerald-100 dark:border-emerald-900/60">
+                          <span className="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                          <span>Active</span>
+                        </span>
+                        {isCurrent && (
+                          <span className="inline-flex items-center gap-1 text-[9.5px] font-bold text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/40 px-1.5 py-0.2 rounded border border-emerald-200/60 dark:border-emerald-900/60">
+                            <Check size={10} />
+                            <span>Current</span>
+                          </span>
+                        )}
+                      </div>
+                    </div>
+
+                    {/* Meta Row: Code, Currency */}
+                    <div className="flex items-center gap-4 text-xs text-[#485942] dark:text-[#A0A6B5] bg-[#EDEEE4]/50 dark:bg-[#1D212C]/60 p-2.5 rounded-xl border border-[#D5D8CA]/60 dark:border-[#2A2F3D]/60">
+                      <div className="flex items-center gap-1.5">
+                        <span className="text-[10px] font-bold uppercase tracking-wider text-[#7A8A6E] dark:text-[#6B7184]">Code:</span>
+                        <span className="font-mono font-bold text-[#2E3D28] dark:text-[#E6E8EE] text-[11px] bg-[#EDEEE4] dark:bg-[#1D212C] px-1.5 py-0.5 rounded border border-[#D5D8CA] dark:border-transparent">
+                          {comp.code || '—'}
+                        </span>
+                      </div>
+                      <div className="flex items-center gap-1.5">
+                        <span className="text-[10px] font-bold uppercase tracking-wider text-[#7A8A6E] dark:text-[#6B7184]">Currency:</span>
+                        <span className="font-mono font-medium text-[#2E3D28] dark:text-[#E6E8EE]">
+                          {comp.currency || orgCurrency}
+                        </span>
+                      </div>
+                    </div>
+
+                    {/* Action Buttons */}
+                    <div className="flex items-center gap-2 pt-0.5">
+                      <Link
+                        to={`/company/${comp.id}/dashboard`}
+                        onClick={() => handleSelectCompany(comp)}
+                        className="flex-1 h-8 inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#2E3D28] hover:bg-[#3C4E34] active:bg-[#243320] text-white dark:bg-[#4C8DFF] dark:hover:bg-[#6AA1FF] text-xs font-semibold transition-colors shadow-2xs"
+                      >
+                        <span>Open Workspace</span>
+                        <ArrowRight size={12} />
+                      </Link>
+                      <Link
+                        to={`/company/${comp.id}/settings`}
+                        className="h-8 px-3 inline-flex items-center justify-center gap-1 rounded-xl border border-[#D5D8CA] dark:border-[#2A2F3D] bg-white dark:bg-[#1D212C] text-[#2E3D28] dark:text-[#E6E8EE] text-xs font-semibold hover:bg-[#EDEEE4] dark:hover:bg-[#222736] transition-colors"
+                      >
+                        <span>Manage</span>
+                      </Link>
+                    </div>
+                  </div>
+                );
+              })
+            )}
+          </div>
+
+          {/* Desktop Table View (sm and up) */}
+          <div className="hidden sm:block overflow-x-auto">
             <table className="w-full text-left text-xs min-w-[640px]">
               <thead className="bg-[var(--color-table-header)] border-b border-[var(--color-border)] text-[var(--color-text-primary)] font-bold uppercase tracking-wider text-[10px]">
                 <tr>

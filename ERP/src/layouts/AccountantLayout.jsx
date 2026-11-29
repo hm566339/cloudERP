@@ -47,7 +47,8 @@ export default function AccountantLayout() {
     location.pathname.includes('/roles') ||
     location.pathname.includes('/portal-access') ||
     location.pathname.includes('/workflows') ||
-    location.pathname.includes('/workflow');
+    location.pathname.includes('/workflow') ||
+    location.pathname.includes('/chat');
 
   const reduxUser = useAppSelector((s) => s.auth?.user ?? null)
   const selectedCompany = useAppSelector((s) => s.company.selectedCompany)
@@ -526,7 +527,7 @@ export default function AccountantLayout() {
 
       <main className={`flex-1 min-h-0 min-w-0 flex flex-col bg-zinc-50/30 dark:bg-[#0F1117] overscroll-contain ${isFullHeightPage ? 'overflow-hidden p-0' : 'overflow-x-hidden overflow-y-auto'}`}>
         <div className={`w-full flex-1 flex flex-col min-w-0 ${isFullHeightPage ? 'h-full min-h-0' : 'min-h-full max-w-[2560px] 5xl:max-w-[3200px] mx-auto'}`}>
-          <div className="flex-1 flex flex-col min-h-0 min-w-0">
+          <div className={`flex-1 flex flex-col min-w-0 ${isFullHeightPage ? 'min-h-0' : ''}`}>
             <ErrorBoundary>
               <Suspense fallback={<RouteLoading />}>
                 <Outlet context={{ accessibleModuleKeys: ['account', 'inventory', 'crm', 'purchases', 'workflow'], accessLoading: false, authContext, isOwner: false }} />
