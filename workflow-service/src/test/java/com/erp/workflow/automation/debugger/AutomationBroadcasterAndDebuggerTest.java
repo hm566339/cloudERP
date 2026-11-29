@@ -106,4 +106,24 @@ class AutomationBroadcasterAndDebuggerTest {
         assertEquals("********", event.getPayload().get("password"));
         assertEquals("********", event.getPayload().get("apiKey"));
     }
+
+    @Test
+    @DisplayName("Should be autowirable by Spring ApplicationContext without NoUniqueBeanDefinitionException on Object")
+    void testSpringAutowiringResolution() {
+        org.springframework.context.annotation.AnnotationConfigApplicationContext ctx = 
+                new org.springframework.context.annotation.AnnotationConfigApplicationContext();
+        ctx.registerBean("sensitiveDataMasker", SensitiveDataMasker.class);
+        ctx.register(AutomationExecutionBroadcaster.class);
+        ctx.registerBean("executionService", com.erp.workflow.automation.service.AutomationExecutionHistoryService.class,
+                () -> org.mockito.Mockito.mock(com.erp.workflow.automation.service.AutomationExecutionHistoryService.class));
+        ctx.register(com.erp.workflow.automation.controller.AutomationExecutionHistoryController.class);
+        ctx.refresh();
+
+        AutomationExecutionBroadcaster instance = ctx.getBean(AutomationExecutionBroadcaster.class);
+        assertNotNull(instance);
+        com.erp.workflow.automation.controller.AutomationExecutionHistoryController controller =
+                ctx.getBean(com.erp.workflow.automation.controller.AutomationExecutionHistoryController.class);
+        assertNotNull(controller);
+        ctx.close();
+    }
 }

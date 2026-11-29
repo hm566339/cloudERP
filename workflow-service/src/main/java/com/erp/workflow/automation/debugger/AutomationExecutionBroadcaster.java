@@ -3,6 +3,7 @@ package com.erp.workflow.automation.debugger;
 import com.erp.workflow.automation.security.SensitiveDataMasker;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.ApplicationContext;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Component;
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
@@ -38,10 +39,36 @@ public class AutomationExecutionBroadcaster {
     public AutomationExecutionBroadcaster(
             SensitiveDataMasker sensitiveDataMasker,
             ApplicationEventPublisher eventPublisher,
-            @Autowired(required = false) Object simpMessagingTemplate) {
+            ApplicationContext applicationContext) {
+        this.sensitiveDataMasker = sensitiveDataMasker;
+        this.eventPublisher = eventPublisher;
+        this.simpMessagingTemplate = resolveMessagingTemplate(applicationContext);
+    }
+
+    public AutomationExecutionBroadcaster(
+            SensitiveDataMasker sensitiveDataMasker,
+            ApplicationEventPublisher eventPublisher,
+            Object simpMessagingTemplate) {
         this.sensitiveDataMasker = sensitiveDataMasker;
         this.eventPublisher = eventPublisher;
         this.simpMessagingTemplate = simpMessagingTemplate;
+    }
+
+    private static Object resolveMessagingTemplate(ApplicationContext context) {
+        if (context == null) {
+            return null;
+        }
+        try {
+            if (context.containsBean("simpMessagingTemplate")) {
+                return context.getBean("simpMessagingTemplate");
+            }
+            if (context.containsBean("brokerMessagingTemplate")) {
+                return context.getBean("brokerMessagingTemplate");
+            }
+        } catch (Exception ex) {
+            log.debug("SimpMessagingTemplate bean could not be resolved from ApplicationContext: {}", ex.getMessage());
+        }
+        return null;
     }
 
     /**
