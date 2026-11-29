@@ -86,6 +86,7 @@ const APInvoiceDetails = lazy(() => import('../features/purchase/pages/APInvoice
 const ManufacturingDashboard = lazy(() => import('../features/manufacturing/pages/ManufacturingDashboard'));
 const ProductionPage = lazy(() => import('../features/manufacturing/pages/ProductionPage'));
 const BatchesPage = lazy(() => import('../features/manufacturing/pages/BatchesPage'));
+const BomPage = lazy(() => import('../features/manufacturing/pages/BomPage'));
 
 // ─── Audit & Workflows ──────────────────────────────────────────────────
 const AuditLogsPage = lazy(() => import('../features/audit/pages/AuditLogsPage'));
@@ -229,7 +230,12 @@ export default function SharedCompanyRoutes({ prefix = "" }) {
       <Route path={`${prefix}manufacturing`} element={<CompanyRedirect to="manufacturing/dashboard" />} />
       <Route path={`${prefix}manufacturing/dashboard`} element={<ProtectedRoute module="MANUFACTURING"><ManufacturingDashboard /></ProtectedRoute>} />
       <Route path={`${prefix}manufacturing/production`} element={<ProtectedRoute module="MANUFACTURING"><ProductionPage /></ProtectedRoute>} />
+      <Route path={`${prefix}manufacturing/boms`} element={<ProtectedRoute module="MANUFACTURING"><BomPage /></ProtectedRoute>} />
+      <Route path={`${prefix}manufacturing/consumption`} element={<ProtectedRoute module="MANUFACTURING"><ProductionPage /></ProtectedRoute>} />
       <Route path={`${prefix}manufacturing/batches`} element={<ProtectedRoute module="MANUFACTURING"><BatchesPage /></ProtectedRoute>} />
+      <Route path={`${prefix}manufacturing/work-centers`} element={<ProtectedRoute module="MANUFACTURING"><ProductionPage /></ProtectedRoute>} />
+      <Route path={`${prefix}manufacturing/job-cards`} element={<ProtectedRoute module="MANUFACTURING"><ProductionPage /></ProtectedRoute>} />
+      <Route path={`${prefix}manufacturing/wip`} element={<ProtectedRoute module="MANUFACTURING"><ProductionPage /></ProtectedRoute>} />
 
       {/* Administration */}
       <Route path={`${prefix}workflows`} element={<ProtectedRoute module="WORKFLOW"><WorkflowManagementPage /></ProtectedRoute>} />

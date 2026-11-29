@@ -45,7 +45,6 @@ export function useChatNavigation(companyId) {
         // Return to the page open before chat
         const returnUrl =
           location.state?.returnUrl || sessionStorage.getItem(CHAT_RETURN_STORAGE_KEY);
-        sessionStorage.removeItem(CHAT_RETURN_STORAGE_KEY);
 
         if (returnUrl && !returnUrl.includes('/chat')) {
           navigate(returnUrl);

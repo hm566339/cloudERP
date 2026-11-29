@@ -36,7 +36,19 @@ public class ProductionOrderController {
     @GetMapping("/company/{companyId}")
     public ResponseEntity<List<ProductionOrder>> getAllByCompany(@PathVariable UUID companyId) {
         UUID resolvedCompanyId = TenantUtils.resolveCompanyId(companyId);
-        return ResponseEntity.ok(productionOrderService.getAll());
+        return ResponseEntity.ok(productionOrderService.getAllByCompanyId(resolvedCompanyId));
+    }
+
+    @GetMapping("/{id}/materials")
+    public ResponseEntity<List<com.erp.manufacturing.productionorder.entity.ProductionOrderMaterial>> getMaterials(@PathVariable UUID id) {
+        UUID companyId = TenantUtils.getCurrentCompanyId();
+        return ResponseEntity.ok(productionOrderService.getMaterials(id, companyId));
+    }
+
+    @GetMapping("/{id}/outputs")
+    public ResponseEntity<List<com.erp.manufacturing.productionorder.entity.ProductionOrderOutput>> getOutputs(@PathVariable UUID id) {
+        UUID companyId = TenantUtils.getCurrentCompanyId();
+        return ResponseEntity.ok(productionOrderService.getOutputs(id, companyId));
     }
 
     @PostMapping

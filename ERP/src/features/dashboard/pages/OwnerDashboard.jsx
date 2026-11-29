@@ -353,9 +353,9 @@ function OwnerDashboardContent() {
   }, [availableModuleLaunchers.length]);
 
   return (
-    <div className="flex-1 flex flex-col min-w-0 bg-transparent">
+    <div className="w-full flex-1 flex flex-col min-w-0 bg-transparent">
       {/* ── Main Content Container: Full available viewport width without artificial narrow bounds ── */}
-      <div className="w-full max-w-[1920px] mx-auto px-4 sm:px-6 lg:px-8 2xl:px-10 pt-4 sm:pt-6 pb-12 sm:pb-16 space-y-6 flex-1 min-w-0">
+      <div className="w-full max-w-[1920px] mx-auto px-4 sm:px-6 lg:px-8 2xl:px-10 pt-4 sm:pt-6 pb-12 sm:pb-16 space-y-6 min-w-0">
 
         {/* ── 1. Compact Page Header ── */}
         <section className="bg-[#F7F7F0] dark:bg-[#161922] p-5 sm:p-6 rounded-2xl border border-[#D5D8CA] dark:border-[#2A2F3D] shadow-2xs flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
@@ -541,12 +541,11 @@ function OwnerDashboardContent() {
                 <ArrowRight size={11} />
               </span>
             </div>
-          </Link >
-
-        </section >
+          </Link>
+        </section>
 
         {/* ── 3. Organization Overview Section (Balanced responsive grid without text overlap) ── */}
-        < section className="bg-[#F7F7F0] dark:bg-[#161922] rounded-2xl border border-[#D5D8CA] dark:border-[#2A2F3D] shadow-2xs overflow-hidden" >
+        <section className="bg-[#F7F7F0] dark:bg-[#161922] rounded-2xl border border-[#D5D8CA] dark:border-[#2A2F3D] shadow-2xs overflow-hidden">
           <div className="px-5 py-4 border-b border-[#D5D8CA] dark:border-[#2A2F3D] flex items-center justify-between">
             <div>
               <h2 className="text-sm font-bold text-[#2E3D28] dark:text-[#E6E8EE] tracking-tight">Organization Overview</h2>
@@ -588,10 +587,10 @@ function OwnerDashboardContent() {
               <p className="text-xs font-bold text-[#2E3D28] dark:text-[#E6E8EE]">{effectiveCompanies.length} {effectiveCompanies.length === 1 ? 'Workspace' : 'Workspaces'}</p>
             </div>
           </div>
-        </section >
+        </section>
 
         {/* ── 4. Business Modules (Balanced responsive grid with aligned buttons and wrapping descriptions) ── */}
-        < section className="space-y-3.5" >
+        <section className="space-y-3.5">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1">
             <div>
               <h2 className="text-base font-display font-bold text-[#2E3D28] dark:text-[#E6E8EE] tracking-tight">
@@ -672,10 +671,10 @@ function OwnerDashboardContent() {
               );
             })}
           </div>
-        </section >
+        </section>
 
         {/* ── 5. Company Management Section ("Your Companies") ── */}
-        < section className="bg-[#F7F7F0] dark:bg-[#161922] rounded-2xl border border-[#D5D8CA] dark:border-[#2A2F3D] shadow-2xs overflow-hidden" >
+        <section className="bg-[#F7F7F0] dark:bg-[#161922] rounded-2xl border border-[#D5D8CA] dark:border-[#2A2F3D] shadow-2xs overflow-hidden">
           <div className="p-5 border-b border-[#D5D8CA] dark:border-[#2A2F3D] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
               <h2 className="text-base font-display font-bold text-[#2E3D28] dark:text-[#E6E8EE] tracking-tight">
@@ -697,8 +696,8 @@ function OwnerDashboardContent() {
             </div>
           </div>
 
-          {/* Mobile Card List (below sm) */}
-          <div className="sm:hidden divide-y divide-[#D5D8CA] dark:divide-[#2A2F3D]">
+          {/* Mobile Card List (below md: 768px) */}
+          <div className="md:hidden divide-y divide-[#D5D8CA] dark:divide-[#2A2F3D]">
             {effectiveCompanies.length === 0 ? (
               <div className="py-8 text-center text-xs text-zinc-400 dark:text-[#6B7184]">
                 No companies found. Create a company to get started.
@@ -783,9 +782,9 @@ function OwnerDashboardContent() {
             )}
           </div>
 
-          {/* Desktop Table View (sm and up) */}
-          <div className="hidden sm:block overflow-x-auto">
-            <table className="w-full text-left text-xs min-w-[640px]">
+          {/* Desktop Table View (md and up: 768px+) */}
+          <div className="hidden md:block overflow-x-auto touch-scroll">
+            <table className="w-full text-left text-xs min-w-full">
               <thead className="bg-[var(--color-table-header)] border-b border-[var(--color-border)] text-[var(--color-text-primary)] font-bold uppercase tracking-wider text-[10px]">
                 <tr>
                   <th className="py-3 px-5">Company</th>
@@ -892,10 +891,10 @@ function OwnerDashboardContent() {
               </tbody>
             </table>
           </div>
-        </section >
+        </section>
 
         {/* ── 6. Subscription Section (Compact enterprise license card) ── */}
-        < section className="bg-[#F7F7F0] dark:bg-[#161922] rounded-2xl border border-[#D5D8CA] dark:border-[#2A2F3D] p-5 sm:p-6 shadow-2xs flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4" >
+        <section className="bg-[#F7F7F0] dark:bg-[#161922] rounded-2xl border border-[#D5D8CA] dark:border-[#2A2F3D] p-5 sm:p-6 shadow-2xs flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div className="flex items-start sm:items-center gap-3.5">
             <div className="w-11 h-11 rounded-xl bg-sky-50 dark:bg-sky-950/40 text-sky-600 dark:text-sky-400 flex items-center justify-center shrink-0">
               <CreditCard size={20} />
@@ -928,10 +927,10 @@ function OwnerDashboardContent() {
               <ArrowRight size={13} />
             </Link>
           </div>
-        </section >
+        </section>
 
-        </div>
-    </div >
+      </div>
+    </div>
   );
 }
 

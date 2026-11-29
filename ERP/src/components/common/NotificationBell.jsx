@@ -198,6 +198,11 @@ export default function NotificationBell({ companyId: propCompanyId }) {
         ? `/company/${activeCompanyId}/sales-crm/chat?channelId=${channelId}`
         : `/sales-crm/chat?channelId=${channelId}`;
 
+      const currentPath = window.location.pathname + window.location.search;
+      if (currentPath && !currentPath.includes('/chat')) {
+        sessionStorage.setItem('mark2:last-non-chat-url', currentPath);
+      }
+
       // Dispatch event for currently open ChatPage instance
       window.dispatchEvent(
         new CustomEvent('mark2:open-chat-channel', {
@@ -205,7 +210,7 @@ export default function NotificationBell({ companyId: propCompanyId }) {
         })
       );
 
-      navigate(chatPath, { state: { channelId } });
+      navigate(chatPath, { state: { channelId, returnUrl: currentPath } });
     }
   };
 
@@ -362,10 +367,14 @@ export default function NotificationBell({ companyId: propCompanyId }) {
               type="button"
               onClick={() => {
                 setIsOpen(false);
+                const currentPath = window.location.pathname + window.location.search;
+                if (currentPath && !currentPath.includes('/chat')) {
+                  sessionStorage.setItem('mark2:last-non-chat-url', currentPath);
+                }
                 const chatPath = activeCompanyId
                   ? `/company/${activeCompanyId}/sales-crm/chat`
                   : '/sales-crm/chat';
-                navigate(chatPath);
+                navigate(chatPath, { state: { returnUrl: currentPath } });
               }}
               className="text-[11px] font-medium text-[#4C8DFF] hover:underline inline-flex items-center gap-1"
             >

@@ -588,6 +588,18 @@ function getRawModuleNavigationBlueprint(moduleName, base, authContext) {
         { id: 'pur-receipts', label: 'Goods Receipts', path: `/goods-receipts`, icon: ClipboardCheck, featureCode: 'GOODS_RECEIPTS', action: 'READ' },
       ];
 
+    case CANONICAL_MODULES.MANUFACTURING:
+      return [
+        { id: 'mfg-dash', label: 'Dashboard', path: `${base}/manufacturing`, icon: LayoutDashboard, featureCode: 'DASHBOARD', action: 'READ' },
+        { id: 'mfg-prod-orders', label: 'Production Orders', path: `${base}/manufacturing/production`, icon: ClipboardList, featureCode: 'PRODUCTION_ORDERS', action: 'READ' },
+        { id: 'mfg-boms', label: 'Bill of Materials', path: `${base}/manufacturing/boms`, icon: FileText, featureCode: 'BILL_OF_MATERIALS', action: 'READ' },
+        { id: 'mfg-consumption', label: 'Material Consumption', path: `${base}/manufacturing/consumption`, icon: Layers, featureCode: 'MATERIAL_CONSUMPTION', action: 'READ' },
+        { id: 'mfg-batches', label: 'Batches & Quality', path: `${base}/manufacturing/batches`, icon: Boxes, featureCode: 'BATCHES', action: 'READ' },
+        { id: 'mfg-work-centers', label: 'Work Centers', path: `${base}/manufacturing/work-centers`, icon: Factory, featureCode: 'WORK_CENTERS', action: 'READ' },
+        { id: 'mfg-job-cards', label: 'Job Cards', path: `${base}/manufacturing/job-cards`, icon: CheckSquare, featureCode: 'JOB_CARDS', action: 'READ' },
+        { id: 'mfg-wip', label: 'WIP Tracking', path: `${base}/manufacturing/wip`, icon: Activity, featureCode: 'WIP_TRACKING', action: 'READ' },
+      ];
+
     default: {
       const dynamicFeatures = (authContext?.features || []).filter((f) => {
         const mod = typeof f === 'object' ? normalizeModuleName(f.moduleName) : '';
@@ -657,7 +669,7 @@ function filterNavigationNode(item, authContext, moduleName, canAccessCustom) {
   // Root module dashboards (e.g. admin-dashboard, acc-dash, inv-dashboard, crm-dashboard)
   // If DASHBOARD permission is defined in user permissions, enforce DASHBOARD:READ.
   // Otherwise, if module itself is entitled, allow access to its primary dashboard.
-  if (item.id === 'admin-dashboard' || item.id === 'acc-dash' || item.id === 'inv-dashboard' || item.id === 'crm-dashboard') {
+  if (item.id === 'admin-dashboard' || item.id === 'acc-dash' || item.id === 'inv-dashboard' || item.id === 'crm-dashboard' || item.id === 'mfg-dash') {
     const hasExplicitDashPerm = checkHasPermission(authContext, 'DASHBOARD', 'READ') ||
       checkHasPermission(authContext, `${moduleName}_DASHBOARD`, 'READ') ||
       checkHasPermission(authContext, moduleName, 'READ') ||
@@ -904,7 +916,7 @@ export function buildDynamicSidebar({
     // If the only surviving child is the generic root dashboard and user has no explicit DASHBOARD permission,
     // the parent module must not appear because all its children/features are inaccessible (Rule 4).
     const isOnlyRootDashboard = deduplicatedChildren.length === 1 &&
-      (deduplicatedChildren[0].id === 'admin-dashboard' || deduplicatedChildren[0].id === 'acc-dash' || deduplicatedChildren[0].id === 'inv-dashboard' || deduplicatedChildren[0].id === 'crm-dashboard');
+      (deduplicatedChildren[0].id === 'admin-dashboard' || deduplicatedChildren[0].id === 'acc-dash' || deduplicatedChildren[0].id === 'inv-dashboard' || deduplicatedChildren[0].id === 'crm-dashboard' || deduplicatedChildren[0].id === 'mfg-dash');
     if (isOnlyRootDashboard) {
       const hasExplicitDash = checkHasPermission(normalizedContext, 'DASHBOARD', 'READ') ||
         checkHasPermission(normalizedContext, `${moduleName}_DASHBOARD`, 'READ') ||

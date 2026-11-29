@@ -14,7 +14,7 @@ export default function AppFooter({ className = '', id = 'app-footer' }) {
     <footer
       id={id}
       data-testid="app-footer"
-      className={`w-full py-4 text-center text-xs font-medium text-zinc-400 dark:text-zinc-500 border-t border-zinc-200/60 dark:border-zinc-800/60 mt-auto bg-transparent ${className}`}
+      className={`w-full py-4 text-center text-xs font-medium text-zinc-400 dark:text-zinc-500 border-t border-zinc-200/60 dark:border-zinc-800/60 mt-auto shrink-0 bg-transparent ${className}`}
     >
       &copy; 2026 Mark2
     </footer>

@@ -117,9 +117,15 @@ export default function OwnerLayout({ children }) {
     return getEntitledModules(authContext);
   }, [authContext]);
 
+  const isFullHeightPage =
+    location.pathname.includes('/workflows') ||
+    location.pathname.includes('/workflow') ||
+    location.pathname.includes('/chat');
+
   return (
     <OwnerLayoutContext.Provider value={true}>
       <DashboardLayout
+        hideFooter={isFullHeightPage}
         isCollapsed={isCollapsed}
         sidebar={
           <OwnerSidebar

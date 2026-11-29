@@ -96,6 +96,28 @@ public class ProductionOrderServiceImpl implements ProductionOrderService {
     }
 
     @Override
+    public List<ProductionOrder> getAllByCompanyId(UUID companyId) {
+        if (companyId != null) {
+            return repository.findByCompanyId(companyId);
+        }
+        return getAll();
+    }
+
+    @Override
+    public List<ProductionOrderMaterial> getMaterials(UUID orderId, UUID companyId) {
+        if (materialRepository == null) return java.util.Collections.emptyList();
+        UUID resolvedCompanyId = TenantUtils.resolveCompanyId(companyId);
+        return materialRepository.findAllByProductionOrderIdAndCompanyId(orderId, resolvedCompanyId);
+    }
+
+    @Override
+    public List<ProductionOrderOutput> getOutputs(UUID orderId, UUID companyId) {
+        if (outputRepository == null) return java.util.Collections.emptyList();
+        UUID resolvedCompanyId = TenantUtils.resolveCompanyId(companyId);
+        return outputRepository.findAllByProductionOrder_IdAndCompanyId(orderId, resolvedCompanyId);
+    }
+
+    @Override
     @Transactional
     public ProductionOrder createOrder(ProductionOrderCreateRequest request) {
         UUID companyId = TenantUtils.resolveCompanyId(request.getCompanyId());

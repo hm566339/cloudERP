@@ -1,6 +1,6 @@
 import { TableRowSkeleton, TableSkeleton, ListSkeleton } from '../../../components/common/SkeletonLoader';
 import React, { useState } from 'react'
-import { Search, Plus, Play, Square, Pause, Filter, Send, CheckCircle2 } from 'lucide-react'
+import { Search, Plus, Play, Square, Pause, Filter, Send, CheckCircle2, Layers, CheckCircle } from 'lucide-react'
 import { useParams } from 'react-router-dom'
 import { 
   useGetProductionSchedulesQuery, 
@@ -10,6 +10,8 @@ import {
   useUpdateProductionScheduleStatusMutation 
 } from '../../../api/inventory'
 import ProductionOrderFormModal from '../components/ProductionOrderFormModal'
+import ProductionCompletionModal from '../components/ProductionCompletionModal'
+import MaterialManagementModal from '../components/MaterialManagementModal'
 import DataDetailsModal from '../../../components/common/DataDetailsModal'
 import WorkflowActionButtons from '../../workflows/components/WorkflowActionButtons'
 import ApiFilterBar from '../../../components/common/ApiFilterBar'
@@ -36,6 +38,8 @@ export default function ProductionPage() {
   const [updateProductionScheduleStatus] = useUpdateProductionScheduleStatusMutation()
   const [isFormOpen, setIsFormOpen] = useState(false)
   const [viewingOrder, setViewingOrder] = useState(null)
+  const [completingOrder, setCompletingOrder] = useState(null)
+  const [materialOrder, setMaterialOrder] = useState(null)
 
   const handleCreateOrder = async (payload) => {
     try {
@@ -210,9 +214,22 @@ export default function ProductionPage() {
                             </button>
                           )}
                           {(o.status === 'RELEASED' || o.status === 'IN_PROGRESS' || o.status === 'In Progress') && (
-                            <button onClick={() => handleUpdateStatus(o.id, 'COMPLETED')} className="hover:text-zinc-900 dark:hover:text-zinc-100 p-1" title="Complete Order">
-                              <Square size={15} />
-                            </button>
+                            <>
+                              <button 
+                                onClick={() => setMaterialOrder(o)} 
+                                className="btn-secondary text-xs py-1 px-2 text-blue-600 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-950/40 flex items-center gap-1" 
+                                title="Manage Materials & Reservations"
+                              >
+                                <Layers size={12} /> Materials
+                              </button>
+                              <button 
+                                onClick={() => setCompletingOrder(o)} 
+                                className="btn-secondary text-xs py-1 px-2 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 flex items-center gap-1 font-semibold" 
+                                title="Record Production Completion"
+                              >
+                                <CheckCircle size={12} /> Complete
+                              </button>
+                            </>
                           )}
                           <button onClick={() => setViewingOrder(o)} className="text-xs text-primary dark:text-blue-400 hover:underline font-medium ml-1">
                             View
@@ -242,6 +259,20 @@ export default function ProductionPage() {
         isOpen={isFormOpen} 
         onClose={() => setIsFormOpen(false)} 
         onSubmit={handleCreateOrder} 
+      />
+
+      <ProductionCompletionModal
+        isOpen={!!completingOrder}
+        order={completingOrder}
+        onClose={() => setCompletingOrder(null)}
+        onSuccess={() => refetch()}
+      />
+
+      <MaterialManagementModal
+        isOpen={!!materialOrder}
+        order={materialOrder}
+        onClose={() => setMaterialOrder(null)}
+        onMaterialConsumed={() => refetch()}
       />
 
       <DataDetailsModal 

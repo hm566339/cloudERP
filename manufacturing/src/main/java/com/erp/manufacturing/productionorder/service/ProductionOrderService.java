@@ -9,6 +9,9 @@ public interface ProductionOrderService {
     Optional<ProductionOrder> getById(UUID id);
     Optional<ProductionOrder> getByIdAndCompanyId(UUID id, UUID companyId);
     List<ProductionOrder> getAll();
+    List<ProductionOrder> getAllByCompanyId(UUID companyId);
+    List<com.erp.manufacturing.productionorder.entity.ProductionOrderMaterial> getMaterials(UUID orderId, UUID companyId);
+    List<com.erp.manufacturing.productionorder.entity.ProductionOrderOutput> getOutputs(UUID orderId, UUID companyId);
     void delete(UUID id);
 
     ProductionOrder createOrder(com.erp.manufacturing.productionorder.dto.request.ProductionOrderCreateRequest request);

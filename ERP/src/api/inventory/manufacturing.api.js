@@ -129,11 +129,16 @@ export const manufacturingApiSlice = baseApi.injectEndpoints({
             method: 'POST',
           }
         }
-        // Fallback for generic updates if supported
+        if (norm === 'REJECTED') {
+          return {
+            url: `/api/manufacturing/production-orders/${id}/reject`,
+            method: 'POST',
+            data: rest?.reason ? { reason: rest.reason } : {},
+          }
+        }
         return {
-          url: `/api/manufacturing/production-orders/${id}`,
+          url: `/api/manufacturing/production-orders/${id}/release`,
           method: 'POST',
-          data: { status, ...rest },
         }
       },
       invalidatesTags: ['Manufacturing'],
@@ -221,7 +226,102 @@ export const manufacturingApiSlice = baseApi.injectEndpoints({
         method: 'POST',
         data,
       }),
+      invalidatesTags: ['Manufacturing', 'Inventory'],
+    }),
+
+    completeProductionOrder: builder.mutation({
+      query: ({ productionOrderId, ...data }) => ({
+        url: `/api/manufacturing/production-orders/${productionOrderId}/complete`,
+        method: 'POST',
+        data,
+      }),
+      invalidatesTags: ['Manufacturing', 'Inventory'],
+    }),
+
+    getProductionOrderMaterials: builder.query({
+      query: (productionOrderId) => ({
+        url: `/api/manufacturing/production-orders/${productionOrderId}/materials`,
+      }),
+      transformResponse: (res) => {
+        if (!res) return []
+        if (Array.isArray(res)) return res
+        if (Array.isArray(res.data)) return res.data
+        return []
+      },
+      providesTags: ['Manufacturing'],
+    }),
+
+    getProductionOrderOutputs: builder.query({
+      query: (productionOrderId) => ({
+        url: `/api/manufacturing/production-orders/${productionOrderId}/outputs`,
+      }),
+      transformResponse: (res) => {
+        if (!res) return []
+        if (Array.isArray(res)) return res
+        if (Array.isArray(res.data)) return res.data
+        return []
+      },
+      providesTags: ['Manufacturing'],
+    }),
+
+    updateBom: builder.mutation({
+      query: ({ id, ...data }) => ({
+        url: `/api/manufacturing/boms/${id}`,
+        method: 'PUT',
+        data,
+      }),
       invalidatesTags: ['Manufacturing'],
+    }),
+
+    deleteBom: builder.mutation({
+      query: (id) => ({
+        url: `/api/manufacturing/boms/${id}`,
+        method: 'DELETE',
+      }),
+      invalidatesTags: ['Manufacturing'],
+    }),
+
+    getBomItems: builder.query({
+      query: (bomId) => ({
+        url: `/api/manufacturing/boms/${bomId}/items`,
+      }),
+      transformResponse: (res) => {
+        if (!res) return []
+        if (Array.isArray(res)) return res
+        if (Array.isArray(res.data)) return res.data
+        return []
+      },
+      providesTags: ['Manufacturing'],
+    }),
+
+    addBomItem: builder.mutation({
+      query: ({ bomId, ...data }) => ({
+        url: `/api/manufacturing/boms/${bomId}/items`,
+        method: 'POST',
+        data,
+      }),
+      invalidatesTags: ['Manufacturing'],
+    }),
+
+    deleteBomItem: builder.mutation({
+      query: ({ bomId, itemId }) => ({
+        url: `/api/manufacturing/boms/${bomId}/items/${itemId}`,
+        method: 'DELETE',
+      }),
+      invalidatesTags: ['Manufacturing'],
+    }),
+
+    getBomRevisions: builder.query({
+      query: (bomId) => ({
+        url: `/api/manufacturing/boms/${bomId}/revisions`,
+      }),
+      transformResponse: (res) => {
+        if (!res) return []
+        if (Array.isArray(res)) return res
+        if (Array.isArray(res.data)) return res.data
+        return []
+      },
+      providesTags: ['Manufacturing'],
     }),
   }),
 })
@@ -240,9 +340,18 @@ export const {
   useGetBomsQuery,
   useGetBomByIdQuery,
   useCreateBomMutation,
+  useUpdateBomMutation,
+  useDeleteBomMutation,
   useSubmitBomMutation,
+  useGetBomItemsQuery,
+  useAddBomItemMutation,
+  useDeleteBomItemMutation,
+  useGetBomRevisionsQuery,
   useGetBatchesQuery,
   useGetMaterialAvailabilityQuery,
   useReserveMaterialsMutation,
   useConsumeMaterialMutation,
+  useCompleteProductionOrderMutation,
+  useGetProductionOrderMaterialsQuery,
+  useGetProductionOrderOutputsQuery,
 } = manufacturingApiSlice

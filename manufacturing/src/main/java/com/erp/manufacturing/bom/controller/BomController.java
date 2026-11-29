@@ -64,4 +64,27 @@ public class BomController {
         service.delete(id);
         return ResponseEntity.noContent().build();
     }
+
+    @GetMapping("/{id}/revisions")
+    public ResponseEntity<List<com.erp.manufacturing.bom.dto.response.BomRevisionResponse>> getRevisions(@PathVariable UUID id) {
+        return ResponseEntity.ok(service.getRevisions(id));
+    }
+
+    @GetMapping("/{id}/items")
+    public ResponseEntity<List<com.erp.manufacturing.bom.dto.response.BomItemResponse>> getItems(@PathVariable UUID id) {
+        return ResponseEntity.ok(service.getItems(id));
+    }
+
+    @PostMapping("/{id}/items")
+    public ResponseEntity<com.erp.manufacturing.bom.dto.response.BomItemResponse> addItem(
+            @PathVariable UUID id,
+            @Valid @RequestBody com.erp.manufacturing.bom.dto.request.BomItemCreateRequest request) {
+        return ResponseEntity.ok(service.addItem(id, request));
+    }
+
+    @DeleteMapping("/{id}/items/{itemId}")
+    public ResponseEntity<Void> deleteItem(@PathVariable UUID id, @PathVariable UUID itemId) {
+        service.deleteItem(id, itemId);
+        return ResponseEntity.noContent().build();
+    }
 }
