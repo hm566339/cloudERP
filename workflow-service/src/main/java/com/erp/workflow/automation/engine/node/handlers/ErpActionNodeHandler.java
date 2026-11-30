@@ -11,6 +11,7 @@ import com.erp.workflow.service.WorkflowExecutionService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Component;
 
 import java.math.BigDecimal;
@@ -32,6 +33,7 @@ public class ErpActionNodeHandler implements NodeExecutionHandler {
     private final RestrictedExpressionEvaluator expressionEvaluator;
 
     @Autowired(required = false)
+    @Lazy
     private WorkflowExecutionService workflowExecutionService;
 
     public void setWorkflowExecutionService(WorkflowExecutionService workflowExecutionService) {

@@ -17,6 +17,7 @@ import com.erp.workflow.service.WorkflowSlaService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Lazy;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -47,6 +48,7 @@ public class WorkflowExecutionServiceImpl implements WorkflowExecutionService {
     private final WorkflowFormSchemaService formSchemaService;
 
     @Autowired(required = false)
+    @Lazy
     private com.erp.workflow.automation.service.AutomationWorkflowService automationWorkflowService;
 
     public void setAutomationWorkflowService(com.erp.workflow.automation.service.AutomationWorkflowService automationWorkflowService) {
