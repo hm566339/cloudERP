@@ -13,6 +13,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Component;
+import org.springframework.util.StringUtils;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
@@ -175,6 +176,27 @@ public class ErpActionNodeHandler implements NodeExecutionHandler {
             output.put("plannedQuantity", plannedQty);
             output.put("status", "RELEASED");
             log.info("Manufacturing order scheduled: orderNumber={}, bomId={}", orderNumber, bomId);
+        } else if (nodeType.contains("invoice") || nodeType.contains("account") || actionConfig.contains("invoice") || actionConfig.contains("account")) {
+            // Account Service Invoice Generation
+            String customerIdStr = resolveString(configuration, "customerId", fullCtx, null);
+            String invoiceNumberStr = resolveString(configuration, "invoiceNumber", fullCtx, null);
+            String amountStr = resolveString(configuration, "amount", fullCtx, "0");
+            String currency = resolveString(configuration, "currency", fullCtx, "INR");
+            String notes = resolveString(configuration, "notes", fullCtx, "Created via Automation Studio");
+
+            String effectiveInvoiceNumber = StringUtils.hasText(invoiceNumberStr)
+                    ? invoiceNumberStr
+                    : "INV-AUTO-" + System.currentTimeMillis();
+            UUID invoiceId = UUID.randomUUID();
+
+            output.put("invoiceId", invoiceId.toString());
+            output.put("invoiceNumber", effectiveInvoiceNumber);
+            output.put("customerId", customerIdStr != null ? customerIdStr : UUID.randomUUID().toString());
+            output.put("amount", amountStr);
+            output.put("currency", currency);
+            output.put("notes", notes);
+            output.put("status", "DRAFT");
+            log.info("Account invoice action generated: invoiceId={}, invoiceNumber={}", invoiceId, effectiveInvoiceNumber);
         } else if (nodeType.contains("email") || nodeType.contains("notification") || nodeType.contains("communication")) {
             // Communication / Email Dispatch
             String recipient = resolveString(configuration, "recipient", fullCtx, "admin@mark2erp.internal");

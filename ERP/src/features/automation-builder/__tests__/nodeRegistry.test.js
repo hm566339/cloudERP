@@ -25,6 +25,7 @@ describe('Automation Node Registry Test Suite', () => {
       NODE_TYPES.ERP_INVENTORY_STOCK,
       NODE_TYPES.ERP_MANUFACTURING_ORDER,
       NODE_TYPES.ERP_APPROVAL_SUBMIT,
+      NODE_TYPES.ERP_ACCOUNT_INVOICE_CREATE,
     ];
 
     requiredTypes.forEach((type) => {

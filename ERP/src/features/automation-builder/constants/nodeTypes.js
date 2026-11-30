@@ -67,6 +67,7 @@ export const NODE_TYPES = Object.freeze({
   ERP_INVENTORY_STOCK: 'erp:inventory:stock',
   ERP_MANUFACTURING_ORDER: 'erp:manufacturing:order',
   ERP_APPROVAL_SUBMIT: 'erp:approval:submit',
+  ERP_ACCOUNT_INVOICE_CREATE: 'erp:account:invoice:create',
 });
 
 export const WORKFLOW_STATUSES = Object.freeze({

@@ -55,6 +55,13 @@ public class AutomationNodeRegistry {
         if (key.contains("http") || key.contains("connector")) {
             return Optional.ofNullable(handlers.get("connector:http"));
         }
+        // If nodeType contains "account" or "invoice" -> return account invoice handler
+        if (key.contains("account") || key.contains("invoice")) {
+            NodeExecutionHandler invoiceHandler = handlers.get("erp:account:invoice:create");
+            if (invoiceHandler != null) {
+                return Optional.of(invoiceHandler);
+            }
+        }
         // If nodeType contains "erp", "crm", "inventory", "manufacturing", "communication", "email" -> return erp handler
         if (key.contains("erp") || key.contains("crm") || key.contains("inventory")
                 || key.contains("manufacturing") || key.contains("communication")

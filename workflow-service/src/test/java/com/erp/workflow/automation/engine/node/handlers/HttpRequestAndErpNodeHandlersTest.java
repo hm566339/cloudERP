@@ -45,6 +45,7 @@ class HttpRequestAndErpNodeHandlersTest {
 
     private HttpRequestNodeHandler httpHandler;
     private ErpActionNodeHandler erpHandler;
+    private AccountInvoiceActionNodeHandler invoiceHandler;
     private AutomationNodeRegistry nodeRegistry;
 
     private UUID companyId;
@@ -61,6 +62,7 @@ class HttpRequestAndErpNodeHandlersTest {
 
         httpHandler = new HttpRequestNodeHandler(httpClient, expressionEvaluator, objectMapper);
         erpHandler = new ErpActionNodeHandler(expressionEvaluator);
+        invoiceHandler = new AccountInvoiceActionNodeHandler(expressionEvaluator, objectMapper);
 
         nodeRegistry = new AutomationNodeRegistry(List.of(
                 new TriggerNodeHandler(),
@@ -68,7 +70,8 @@ class HttpRequestAndErpNodeHandlersTest {
                 new SetTransformHandler(expressionEvaluator),
                 new DelayNodeHandler(),
                 httpHandler,
-                erpHandler));
+                erpHandler,
+                invoiceHandler));
     }
 
     @Test
@@ -216,5 +219,101 @@ class HttpRequestAndErpNodeHandlersTest {
         assertEquals("SO-2026-9999", output.getOutputData().get("documentNumber"));
         assertNotNull(output.getOutputData().get("transactionId"));
         assertNotNull(output.getOutputData().get("status"));
+    }
+
+    @Test
+    @DisplayName("Should execute AccountInvoiceActionNodeHandler with expression interpolation and return draft invoice output")
+    void testAccountInvoiceActionNodeExecution() {
+        UUID customerId = UUID.randomUUID();
+        UUID orderId = UUID.randomUUID();
+
+        Map<String, Object> fullCtx = new HashMap<>();
+        fullCtx.put("$trigger", Map.of(
+                "customerId", customerId.toString(),
+                "orderId", orderId.toString(),
+                "orderNumber", "SO-2026-4401",
+                "amount", "75000.00"
+        ));
+
+        NodeExecutionContext ctx = NodeExecutionContext.builder()
+                .companyId(companyId)
+                .executionId(executionId)
+                .nodeId("node_account_invoice")
+                .nodeType("erp:account:invoice:create")
+                .fullContext(fullCtx)
+                .build();
+
+        Map<String, Object> config = new HashMap<>();
+        config.put("customerId", "{{ $trigger.customerId }}");
+        config.put("invoiceNumber", "INV-{{ $trigger.orderNumber }}");
+        config.put("amount", "{{ $trigger.amount }}");
+        config.put("currency", "INR");
+        config.put("dueDateDays", 45);
+        config.put("sourceSalesOrderId", "{{ $trigger.orderId }}");
+        config.put("sourceSalesOrderNumber", "{{ $trigger.orderNumber }}");
+        config.put("notes", "Auto-generated invoice for order {{ $trigger.orderNumber }}");
+
+        NodeExecutionOutput output = invoiceHandler.execute(ctx, config, Map.of());
+
+        assertNotNull(output);
+        assertEquals(AutomationStepStatus.COMPLETED, output.getStatus());
+        Map<String, Object> data = output.getOutputData();
+        assertNotNull(data);
+        assertEquals("INV-SO-2026-4401", data.get("invoiceNumber"));
+        assertEquals("DRAFT", data.get("status"));
+        assertEquals(customerId.toString(), data.get("customerId"));
+        assertEquals("INR", data.get("currency"));
+        assertEquals(companyId.toString(), data.get("companyId"));
+        assertNotNull(data.get("invoiceId"));
+        assertNotNull(data.get("invoiceDate"));
+        assertNotNull(data.get("dueDate"));
+    }
+
+    @Test
+    @DisplayName("Should resolve AccountInvoiceActionNodeHandler via AutomationNodeRegistry direct and fuzzy lookup")
+    void testAccountInvoiceNodeRegistryLookup() {
+        assertTrue(nodeRegistry.getHandler("erp:account:invoice:create").isPresent());
+        assertEquals("erp:account:invoice:create", nodeRegistry.getHandler("erp:account:invoice:create").get().getNodeType());
+
+        // Fuzzy matches
+        assertTrue(nodeRegistry.getHandler("erp:account").isPresent());
+        assertTrue(nodeRegistry.getHandler("account:invoice").isPresent());
+    }
+
+    @Test
+    @DisplayName("Should execute ErpActionNodeHandler fallback with invoice action configuration")
+    void testErpActionNodeGenericInvoiceRouting() {
+        UUID customerId = UUID.randomUUID();
+
+        Map<String, Object> fullCtx = new HashMap<>();
+        fullCtx.put("$trigger", Map.of(
+                "customerId", customerId.toString(),
+                "orderNumber", "SO-2026-5502",
+                "amount", "45000.00"
+        ));
+
+        NodeExecutionContext ctx = NodeExecutionContext.builder()
+                .companyId(companyId)
+                .executionId(executionId)
+                .nodeId("node_erp_invoice")
+                .nodeType("erp:account:invoice:create")
+                .fullContext(fullCtx)
+                .build();
+
+        Map<String, Object> config = new HashMap<>();
+        config.put("customerId", "{{ $trigger.customerId }}");
+        config.put("invoiceNumber", "INV-{{ $trigger.orderNumber }}");
+        config.put("amount", "{{ $trigger.amount }}");
+        config.put("currency", "INR");
+
+        NodeExecutionOutput output = erpHandler.execute(ctx, config, Map.of());
+
+        assertNotNull(output);
+        assertEquals(AutomationStepStatus.COMPLETED, output.getStatus());
+        Map<String, Object> data = output.getOutputData();
+        assertEquals("INV-SO-2026-5502", data.get("invoiceNumber"));
+        assertEquals("DRAFT", data.get("status"));
+        assertEquals("INR", data.get("currency"));
+        assertNotNull(data.get("invoiceId"));
     }
 }

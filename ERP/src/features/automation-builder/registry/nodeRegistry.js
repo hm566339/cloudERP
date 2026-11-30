@@ -18,6 +18,7 @@ import {
   Boxes,
   Factory,
   ShieldCheck,
+  Receipt,
 } from 'lucide-react';
 import { NODE_CATEGORIES, NODE_TYPES } from '../constants/nodeTypes.js';
 
@@ -549,6 +550,87 @@ export const NODE_REGISTRY = {
         label: 'Submission Comment',
         type: 'textarea',
         placeholder: 'Remarks for managerial approvers...',
+      },
+    ],
+  },
+
+  [NODE_TYPES.ERP_ACCOUNT_INVOICE_CREATE]: {
+    type: NODE_TYPES.ERP_ACCOUNT_INVOICE_CREATE,
+    category: NODE_CATEGORIES.ERP,
+    label: 'Account: Create Sales Invoice',
+    description: 'Create a draft sales invoice in the Account service for billing and financial ledger records.',
+    icon: Receipt,
+    isTrigger: false,
+    ports: {
+      inputs: [{ id: 'default', label: 'Input' }],
+      outputs: [{ id: 'default', label: 'Invoice Record' }],
+    },
+    defaultConfig: {
+      customerId: '{{ $trigger.customerId }}',
+      invoiceNumber: 'INV-AUTO-{{ $trigger.orderNumber }}',
+      amount: '{{ $trigger.amount }}',
+      currency: 'INR',
+      dueDateDays: 30,
+      sourceSalesOrderId: '{{ $trigger.orderId }}',
+      sourceSalesOrderNumber: '{{ $trigger.orderNumber }}',
+      notes: 'Generated via Automation Studio workflow pipeline',
+    },
+    schema: [
+      {
+        name: 'customerId',
+        label: 'Customer ID',
+        type: 'text',
+        required: true,
+        placeholder: 'UUID or {{ $trigger.customerId }}',
+      },
+      {
+        name: 'invoiceNumber',
+        label: 'Invoice Number (Optional)',
+        type: 'text',
+        placeholder: 'e.g., INV-2026-001 or {{ $trigger.invoiceNumber }}',
+      },
+      {
+        name: 'amount',
+        label: 'Total Amount',
+        type: 'text',
+        placeholder: 'e.g., 25000.00 or {{ $trigger.amount }}',
+      },
+      {
+        name: 'currency',
+        label: 'Currency',
+        type: 'select',
+        options: [
+          { value: 'INR', label: 'INR (₹)' },
+          { value: 'USD', label: 'USD ($)' },
+          { value: 'EUR', label: 'EUR (€)' },
+          { value: 'GBP', label: 'GBP (£)' },
+        ],
+        required: true,
+      },
+      {
+        name: 'dueDateDays',
+        label: 'Payment Due in (Days)',
+        type: 'number',
+        min: 0,
+        max: 365,
+      },
+      {
+        name: 'sourceSalesOrderId',
+        label: 'Source Sales Order ID',
+        type: 'text',
+        placeholder: '{{ $trigger.orderId }}',
+      },
+      {
+        name: 'sourceSalesOrderNumber',
+        label: 'Source Sales Order Number',
+        type: 'text',
+        placeholder: '{{ $trigger.orderNumber }}',
+      },
+      {
+        name: 'notes',
+        label: 'Invoice Notes',
+        type: 'textarea',
+        placeholder: 'Remarks or notes for accounting...',
       },
     ],
   },
