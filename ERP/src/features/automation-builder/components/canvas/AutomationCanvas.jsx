@@ -77,8 +77,27 @@ export function AutomationCanvas({
         data: { sourcePort },
       };
       setEdges((eds) => addEdge(newEdge, eds));
+
+      // Auto-Straighten: If connecting sequentially from a default bottom port,
+      // and target node is roughly aligned (within 80px), snap target to source X for a clean vertical line.
+      if (sourcePort === 'default') {
+        const sourceNode = nodes.find((n) => n.id === params.source);
+        const targetNode = nodes.find((n) => n.id === params.target);
+        if (sourceNode && targetNode) {
+          const diffX = Math.abs(sourceNode.position.x - targetNode.position.x);
+          if (diffX > 0 && diffX <= 80) {
+            setNodes((nds) =>
+              nds.map((n) =>
+                n.id === targetNode.id
+                  ? { ...n, position: { ...n.position, x: sourceNode.position.x } }
+                  : n
+              )
+            );
+          }
+        }
+      }
     },
-    [setEdges]
+    [setEdges, nodes, setNodes]
   );
 
   // Drop node from catalog onto canvas
@@ -150,9 +169,10 @@ export function AutomationCanvas({
         onDrop={onDrop}
         fitView
         deleteKeyCode={['Backspace', 'Delete']}
-        className="automation-react-flow"
+        className="automation-react-flow [&_.react-flow__pane]:!bg-transparent [&_.react-flow]:!bg-transparent"
+        style={{ width: '100%', height: '100%', backgroundColor: 'transparent' }}
       >
-        <Background variant="dots" gap={20} size={1} color="#94a3b8" />
+        <Background variant="dots" gap={20} size={1.2} color="#94a3b8" />
         <Controls
           className="!bg-white dark:!bg-slate-900 !border-slate-200 dark:!border-slate-800 !shadow-lg !rounded-lg"
         />

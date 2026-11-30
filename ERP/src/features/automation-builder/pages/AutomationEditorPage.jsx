@@ -90,7 +90,7 @@ export function AutomationEditorPage() {
         const initialTrigger = {
           id: 'trigger_1',
           type: 'automationNode',
-          position: { x: 250, y: 80 },
+          position: { x: 360, y: 80 },
           data: {
             id: 'trigger_1',
             nodeType: defaultTriggerType,
@@ -189,21 +189,51 @@ export function AutomationEditorPage() {
     [setNodes, setEdges, selectedNode]
   );
 
-  // Add Node from Catalog Click
+  // Add Node from Catalog Click (Intelligent Flowchart Insertion & Alignment)
   const handleAddNode = useCallback(
     (nodeType) => {
       const meta = getNodeMetadata(nodeType);
       if (!meta) return;
 
       const newNodeId = `node_${Date.now().toString(36)}`;
-      const rawX = 300 + Math.random() * 80;
-      const rawY = 200 + Math.random() * 80;
+      let newX = 360;
+      let newY = 80;
+      let parentNodeToConnect = null;
+
+      if (nodes.length > 0) {
+        if (selectedNode) {
+          parentNodeToConnect = selectedNode;
+        } else {
+          // Find lowest node in current flowchart
+          parentNodeToConnect = nodes.reduce((lowest, curr) =>
+            (curr.position?.y ?? 0) > (lowest.position?.y ?? 0) ? curr : lowest, nodes[0]
+          );
+        }
+
+        if (parentNodeToConnect) {
+          const isParentCondition = parentNodeToConnect.data?.nodeType === 'condition:if';
+          if (isParentCondition) {
+            const existingBranches = edges.filter((e) => e.source === parentNodeToConnect.id);
+            const hasTrue = existingBranches.some((e) => e.sourceHandle === 'true' || e.data?.sourcePort === 'true');
+            if (!hasTrue) {
+              newX = parentNodeToConnect.position.x + 380;
+            } else {
+              newX = parentNodeToConnect.position.x - 380;
+            }
+          } else {
+            // Sequential step: align directly along parent's X (0 jog)
+            newX = parentNodeToConnect.position.x;
+          }
+          newY = parentNodeToConnect.position.y + 140;
+        }
+      }
+
       const newNode = {
         id: newNodeId,
         type: 'automationNode',
         position: {
-          x: Math.round(rawX / 20) * 20,
-          y: Math.round(rawY / 20) * 20,
+          x: Math.round(newX / 20) * 20,
+          y: Math.round(newY / 20) * 20,
         },
         data: {
           id: newNodeId,
@@ -216,10 +246,31 @@ export function AutomationEditorPage() {
 
       setNodes((nds) => nds.concat(newNode));
       setSelectedNode(newNode);
+
+      // Auto-connect from parent if not a trigger
+      if (parentNodeToConnect && !meta.isTrigger) {
+        const isParentCondition = parentNodeToConnect.data?.nodeType === 'condition:if';
+        let sourcePort = 'default';
+        if (isParentCondition) {
+          const existingBranches = edges.filter((e) => e.source === parentNodeToConnect.id);
+          const hasTrue = existingBranches.some((e) => e.sourceHandle === 'true' || e.data?.sourcePort === 'true');
+          sourcePort = hasTrue ? 'false' : 'true';
+        }
+        const autoEdge = {
+          id: `e-${parentNodeToConnect.id}-${newNodeId}-${sourcePort}`,
+          source: parentNodeToConnect.id,
+          target: newNodeId,
+          sourceHandle: sourcePort,
+          type: 'customEdge',
+          data: { sourcePort },
+        };
+        setEdges((eds) => eds.concat(autoEdge));
+      }
+
       setHasUnsavedChanges(true);
       setValidationResult(null);
     },
-    [setNodes]
+    [nodes, edges, selectedNode, setNodes, setEdges]
   );
 
   // Flowchart Auto-Layout (Orthogonal Tree / DAG)

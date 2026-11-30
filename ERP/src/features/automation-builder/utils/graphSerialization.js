@@ -104,6 +104,7 @@ export function deserializeGraph(graphData) {
       sourceHandle: e.sourcePort || 'default',
       targetHandle: e.targetPort || 'default',
       type: 'customEdge',
+      markerEnd: { type: 'arrowclosed', width: 16, height: 16 },
       data: {
         sourcePort: e.sourcePort || 'default',
       },
