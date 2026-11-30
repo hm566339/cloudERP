@@ -1,6 +1,5 @@
 import React, { memo } from 'react';
-import { BaseEdge, EdgeLabelRenderer, getBezierPath } from '@xyflow/react';
-import { X } from 'lucide-react';
+import { BaseEdge, EdgeLabelRenderer, getSmoothStepPath, MarkerType } from '@xyflow/react';
 
 function CustomEdge({
   id,
@@ -15,27 +14,39 @@ function CustomEdge({
   style = {},
   selected,
 }) {
-  const [edgePath, labelX, labelY] = getBezierPath({
+  const [edgePath, labelX, labelY] = getSmoothStepPath({
     sourceX,
     sourceY,
     sourcePosition,
     targetX,
     targetY,
     targetPosition,
+    borderRadius: 8,
   });
 
   const sourcePort = data?.sourcePort || 'default';
   const isTrue = sourcePort === 'true';
   const isFalse = sourcePort === 'false';
 
-  const strokeColor = isTrue ? '#10b981' : isFalse ? '#f43f5e' : selected ? '#6366f1' : '#94a3b8';
+  const strokeColor = isTrue ? '#10b981' : isFalse ? '#ef4444' : selected ? '#6366f1' : '#94a3b8';
+
+  // Ensure directional closed arrowhead at the target end of every edge
+  const finalMarkerEnd =
+    typeof markerEnd === 'object' && markerEnd !== null
+      ? { ...markerEnd, color: markerEnd.color || strokeColor }
+      : {
+          type: MarkerType.ArrowClosed,
+          width: 16,
+          height: 16,
+          color: strokeColor,
+        };
 
   return (
     <>
       <BaseEdge
         id={id}
         path={edgePath}
-        markerEnd={markerEnd}
+        markerEnd={finalMarkerEnd}
         style={{
           ...style,
           stroke: strokeColor,
@@ -53,7 +64,7 @@ function CustomEdge({
             className="nodrag nopan"
           >
             <span
-              className={`px-1.5 py-0.5 text-[9px] font-bold rounded shadow-sm uppercase border ${
+              className={`px-1.5 py-0.5 text-[9px] font-bold rounded shadow-xs uppercase border ${
                 isTrue
                   ? 'bg-emerald-50 text-emerald-700 border-emerald-300 dark:bg-emerald-950/80 dark:text-emerald-300 dark:border-emerald-800'
                   : 'bg-rose-50 text-rose-700 border-rose-300 dark:bg-rose-950/80 dark:text-rose-300 dark:border-rose-800'

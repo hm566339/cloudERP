@@ -14,6 +14,7 @@ import {
   Loader2,
   RotateCcw,
   Sparkles,
+  LayoutGrid,
 } from 'lucide-react';
 
 import automationApi from '../api/automationApi.js';
@@ -26,6 +27,7 @@ import TestRunModal from '../components/execution/TestRunModal.jsx';
 import WorkflowStatusBadge from '../components/common/WorkflowStatusBadge.jsx';
 import { LoadingState, ErrorState } from '../components/common/EmptyState.jsx';
 import { serializeGraph, deserializeGraph, validateClientGraph } from '../utils/graphSerialization.js';
+import { getLayoutedElements } from '../utils/layoutHelper.js';
 import { getNodeMetadata } from '../registry/nodeRegistry.js';
 
 export function AutomationEditorPage() {
@@ -194,12 +196,14 @@ export function AutomationEditorPage() {
       if (!meta) return;
 
       const newNodeId = `node_${Date.now().toString(36)}`;
+      const rawX = 300 + Math.random() * 80;
+      const rawY = 200 + Math.random() * 80;
       const newNode = {
         id: newNodeId,
         type: 'automationNode',
         position: {
-          x: 300 + Math.random() * 80,
-          y: 200 + Math.random() * 80,
+          x: Math.round(rawX / 20) * 20,
+          y: Math.round(rawY / 20) * 20,
         },
         data: {
           id: newNodeId,
@@ -217,6 +221,15 @@ export function AutomationEditorPage() {
     },
     [setNodes]
   );
+
+  // Flowchart Auto-Layout (Orthogonal Tree / DAG)
+  const handleAutoLayout = useCallback(() => {
+    if (!nodes || nodes.length === 0) return;
+    const { nodes: layoutedNodes, edges: layoutedEdges } = getLayoutedElements(nodes, edges);
+    setNodes(layoutedNodes);
+    setEdges(layoutedEdges);
+    setHasUnsavedChanges(true);
+  }, [nodes, edges, setNodes, setEdges]);
 
   // Graph Validation (Client + Backend)
   const handleValidate = async () => {
@@ -408,6 +421,14 @@ export function AutomationEditorPage() {
 
           {/* Action Buttons */}
           <div className="flex items-center gap-2">
+            <button
+              onClick={handleAutoLayout}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 rounded-lg transition-colors"
+              title="Auto-organize flowchart layout (orthogonal tree structure)"
+            >
+              <LayoutGrid className="w-3.5 h-3.5 text-indigo-500" /> Auto-Layout
+            </button>
+
             <button
               onClick={handleValidate}
               className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 rounded-lg transition-colors"

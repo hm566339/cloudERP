@@ -27,6 +27,18 @@ export function AutomationCanvas({
   const nodeTypes = useMemo(() => ({ automationNode: CustomAutomationNode }), []);
   const edgeTypes = useMemo(() => ({ customEdge: CustomEdge }), []);
 
+  const defaultEdgeOptions = useMemo(
+    () => ({
+      type: 'customEdge',
+      markerEnd: {
+        type: MarkerType.ArrowClosed,
+        width: 16,
+        height: 16,
+      },
+    }),
+    []
+  );
+
   // Connection validation
   const isValidConnection = useCallback(
     (connection) => {
@@ -61,7 +73,7 @@ export function AutomationCanvas({
         ...params,
         id: `e-${params.source}-${params.target}-${sourcePort}`,
         type: 'customEdge',
-        markerEnd: { type: MarkerType.ArrowClosed, width: 14, height: 14 },
+        markerEnd: { type: MarkerType.ArrowClosed, width: 16, height: 16 },
         data: { sourcePort },
       };
       setEdges((eds) => addEdge(newEdge, eds));
@@ -86,10 +98,16 @@ export function AutomationCanvas({
       const meta = getNodeMetadata(nodeType);
       if (!meta) return;
 
-      const position = screenToFlowPosition({
+      const rawPosition = screenToFlowPosition({
         x: event.clientX,
         y: event.clientY,
       });
+
+      // Snap drop position to 20px grid
+      const position = {
+        x: Math.round(rawPosition.x / 20) * 20,
+        y: Math.round(rawPosition.y / 20) * 20,
+      };
 
       const newNodeId = `node_${Date.now().toString(36)}`;
       const newNode = {
@@ -122,6 +140,10 @@ export function AutomationCanvas({
         isValidConnection={isValidConnection}
         nodeTypes={nodeTypes}
         edgeTypes={edgeTypes}
+        defaultEdgeOptions={defaultEdgeOptions}
+        connectionLineType="smoothstep"
+        snapToGrid={true}
+        snapGrid={[20, 20]}
         onNodeClick={(_, node) => onNodeSelect && onNodeSelect(node)}
         onPaneClick={onPaneClick}
         onDragOver={onDragOver}
@@ -130,7 +152,7 @@ export function AutomationCanvas({
         deleteKeyCode={['Backspace', 'Delete']}
         className="automation-react-flow"
       >
-        <Background variant="dots" gap={16} size={1} color="#94a3b8" />
+        <Background variant="dots" gap={20} size={1} color="#94a3b8" />
         <Controls
           className="!bg-white dark:!bg-slate-900 !border-slate-200 dark:!border-slate-800 !shadow-lg !rounded-lg"
         />
