@@ -14,6 +14,9 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.UUID;
 
 @Service
@@ -222,5 +225,26 @@ public class WorkflowClientImpl implements WorkflowClient {
                     "Failed to cancel workflow: " + (response != null ? response.getMessage() : "error"));
         }
         return response.getData();
+    }
+
+    @Override
+    public void publishDomainEvent(UUID companyId, String eventName, String documentType, UUID documentId, String documentNumber, Map<String, Object> payload) {
+        if (companyId == null || eventName == null) {
+            return;
+        }
+        try {
+            Map<String, Object> requestData = new HashMap<>();
+            requestData.put("eventName", eventName);
+            requestData.put("documentType", documentType);
+            requestData.put("documentId", documentId != null ? documentId.toString() : null);
+            requestData.put("documentNumber", documentNumber);
+            requestData.put("sourceService", "account-main");
+            requestData.put("payload", payload != null ? payload : Collections.emptyMap());
+
+            log.info("Publishing Accounting domain event '{}' to workflow-service: [doc: {}]", eventName, documentNumber);
+            feignClient.publishDomainEvent(companyId, new ApiRequest<>(requestData));
+        } catch (Exception e) {
+            log.warn("Could not publish Accounting domain event to workflow-service (non-blocking): {}", e.getMessage());
+        }
     }
 }

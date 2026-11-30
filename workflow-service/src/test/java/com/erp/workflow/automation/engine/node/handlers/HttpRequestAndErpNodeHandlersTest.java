@@ -174,9 +174,47 @@ class HttpRequestAndErpNodeHandlersTest {
         assertTrue(nodeRegistry.isSupported("erp:crm:lead"));
         assertTrue(nodeRegistry.isSupported("erp:inventory:stock"));
         assertTrue(nodeRegistry.isSupported("erp:manufacturing:order"));
+        assertTrue(nodeRegistry.isSupported("erp:approval:submit"));
         assertTrue(nodeRegistry.isSupported("communication:email"));
 
         assertTrue(nodeRegistry.getHandler("connector:http").isPresent());
         assertTrue(nodeRegistry.getHandler("erp:crm:lead").isPresent());
+        assertTrue(nodeRegistry.getHandler("erp:approval:submit").isPresent());
+    }
+
+    @Test
+    @DisplayName("Should execute ErpActionNodeHandler for erp:approval:submit with parameter interpolation")
+    void testApprovalSubmissionExecution() {
+        Map<String, Object> fullCtx = new HashMap<>();
+        fullCtx.put("$trigger", Map.of(
+                "documentId", "11111111-2222-3333-4444-555555555555",
+                "documentNumber", "SO-2026-9999",
+                "amount", "25000.50"
+        ));
+
+        NodeExecutionContext ctx = NodeExecutionContext.builder()
+                .companyId(companyId)
+                .executionId(executionId)
+                .nodeId("node_approval")
+                .nodeType("erp:approval:submit")
+                .fullContext(fullCtx)
+                .build();
+
+        Map<String, Object> config = new HashMap<>();
+        config.put("moduleName", "SALES");
+        config.put("documentType", "SALES_ORDER");
+        config.put("documentId", "{{ $trigger.documentId }}");
+        config.put("documentNumber", "{{ $trigger.documentNumber }}");
+        config.put("amount", "{{ $trigger.amount }}");
+        config.put("comments", "Approval submitted for SO-2026-9999");
+
+        NodeExecutionOutput output = erpHandler.execute(ctx, config, Map.of());
+
+        assertNotNull(output);
+        assertEquals(AutomationStepStatus.COMPLETED, output.getStatus());
+        assertEquals("SALES_ORDER", output.getOutputData().get("documentType"));
+        assertEquals("SO-2026-9999", output.getOutputData().get("documentNumber"));
+        assertNotNull(output.getOutputData().get("transactionId"));
+        assertNotNull(output.getOutputData().get("status"));
     }
 }

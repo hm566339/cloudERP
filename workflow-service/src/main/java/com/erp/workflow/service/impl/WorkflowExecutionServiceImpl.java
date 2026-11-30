@@ -16,6 +16,7 @@ import com.erp.workflow.service.WorkflowNotificationService;
 import com.erp.workflow.service.WorkflowSlaService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -44,6 +45,13 @@ public class WorkflowExecutionServiceImpl implements WorkflowExecutionService {
     private final WorkflowSlaService slaService;
     private final WorkflowDefinitionService definitionService;
     private final WorkflowFormSchemaService formSchemaService;
+
+    @Autowired(required = false)
+    private com.erp.workflow.automation.service.AutomationWorkflowService automationWorkflowService;
+
+    public void setAutomationWorkflowService(com.erp.workflow.automation.service.AutomationWorkflowService automationWorkflowService) {
+        this.automationWorkflowService = automationWorkflowService;
+    }
 
     @Override
     @Transactional
@@ -264,6 +272,7 @@ public class WorkflowExecutionServiceImpl implements WorkflowExecutionService {
             // Notify downstream business service via callback webhook
             callbackService.triggerCallback(transaction, "APPROVED", reason, request.getInitiatedBy(),
                     request.getInitiatedByName());
+            publishPostApprovalAutomationEvent(transaction, "workflow.document.approved", "APPROVED", reason, request.getInitiatedBy(), request.getInitiatedByName());
             log.info("Workflow transaction {} auto-approved without tasks: {}", transaction.getId(), reason);
         } else {
             // Assign tasks for first stage
@@ -549,6 +558,7 @@ public class WorkflowExecutionServiceImpl implements WorkflowExecutionService {
 
             // Outbound callback to business service (Account, Inventory, CRM, etc.)
             callbackService.triggerCallback(txn, "WORKFLOW_APPROVED", "Workflow fully approved", userId, userName);
+            publishPostApprovalAutomationEvent(txn, "workflow.document.approved", "APPROVED", "Workflow fully approved", userId, userName);
 
             // Notify initiator
             notificationService.sendNotification(
@@ -644,6 +654,7 @@ public class WorkflowExecutionServiceImpl implements WorkflowExecutionService {
             }
 
             callbackService.triggerCallback(txn, "WORKFLOW_REJECTED", request.getComments(), userId, userName);
+            publishPostApprovalAutomationEvent(txn, "workflow.document.rejected", "REJECTED", request.getComments(), userId, userName);
 
             notificationService.sendNotification(
                     txn.getCompanyId(),
@@ -1211,5 +1222,42 @@ public class WorkflowExecutionServiceImpl implements WorkflowExecutionService {
     public static boolean isModuleCompatible(String requestedModule, String definitionModule, String documentType) {
         return com.erp.workflow.registry.DocumentTypeRegistry.isCompatible(requestedModule, definitionModule,
                 documentType);
+    }
+
+    private void publishPostApprovalAutomationEvent(WorkflowTransaction txn, String eventName, String status, String reason, UUID userId, String userName) {
+        if (automationWorkflowService == null || txn == null || txn.getCompanyId() == null) {
+            return;
+        }
+        try {
+            Map<String, Object> payload = new HashMap<>();
+            payload.put("transactionId", txn.getId() != null ? txn.getId().toString() : null);
+            payload.put("companyId", txn.getCompanyId().toString());
+            payload.put("documentType", txn.getDocumentType());
+            payload.put("documentId", txn.getDocumentId() != null ? txn.getDocumentId().toString() : null);
+            payload.put("documentNumber", txn.getDocumentNumber());
+            payload.put("moduleName", txn.getModuleName());
+            payload.put("status", status);
+            payload.put("reason", reason);
+            payload.put("resolvedByUserId", userId != null ? userId.toString() : null);
+            payload.put("resolvedByUsername", userName);
+            payload.put("timestamp", LocalDateTime.now().toString());
+
+            com.erp.workflow.automation.dto.request.PublishDomainEventRequest eventReq =
+                    com.erp.workflow.automation.dto.request.PublishDomainEventRequest.builder()
+                            .eventName(eventName)
+                            .documentType(txn.getDocumentType())
+                            .documentId(txn.getDocumentId() != null ? txn.getDocumentId().toString() : null)
+                            .documentNumber(txn.getDocumentNumber())
+                            .sourceService("workflow-service")
+                            .payload(payload)
+                            .build();
+
+            log.info("Bridging post-approval event '{}' into Automation Studio for document {}:{}",
+                    eventName, txn.getDocumentType(), txn.getDocumentNumber());
+
+            automationWorkflowService.triggerWorkflowsByEvent(txn.getCompanyId(), eventReq, userId, userName != null ? userName : "system");
+        } catch (Exception ex) {
+            log.warn("Failed to bridge domain event '{}' to Automation Studio (non-blocking): {}", eventName, ex.getMessage());
+        }
     }
 }

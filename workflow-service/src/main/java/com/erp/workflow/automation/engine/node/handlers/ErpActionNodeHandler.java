@@ -4,10 +4,16 @@ import com.erp.workflow.automation.engine.expression.RestrictedExpressionEvaluat
 import com.erp.workflow.automation.engine.node.NodeExecutionContext;
 import com.erp.workflow.automation.engine.node.NodeExecutionHandler;
 import com.erp.workflow.automation.engine.node.NodeExecutionOutput;
+import com.erp.workflow.dto.request.SubmitWorkflowRequest;
+import com.erp.workflow.dto.response.WorkflowTransactionResponse;
+import com.erp.workflow.security.SecurityUtils;
+import com.erp.workflow.service.WorkflowExecutionService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.HashMap;
 import java.util.Map;
@@ -25,6 +31,13 @@ public class ErpActionNodeHandler implements NodeExecutionHandler {
 
     private final RestrictedExpressionEvaluator expressionEvaluator;
 
+    @Autowired(required = false)
+    private WorkflowExecutionService workflowExecutionService;
+
+    public void setWorkflowExecutionService(WorkflowExecutionService workflowExecutionService) {
+        this.workflowExecutionService = workflowExecutionService;
+    }
+
     @Override
     public String getNodeType() {
         return "erp:action";
@@ -38,11 +51,87 @@ public class ErpActionNodeHandler implements NodeExecutionHandler {
 
         Map<String, Object> fullCtx = context.getFullContext();
         String nodeType = context.getNodeType() != null ? context.getNodeType().toLowerCase() : "erp:action";
+        String actionConfig = configuration.containsKey("action") ? String.valueOf(configuration.get("action")).toLowerCase() : "";
         Map<String, Object> output = new HashMap<>();
         output.put("executedAt", LocalDateTime.now().toString());
         output.put("companyId", context.getCompanyId());
 
-        if (nodeType.contains("crm") || nodeType.contains("lead")) {
+        if (nodeType.contains("approval") || nodeType.contains("submit") || "erp:approval:submit".equalsIgnoreCase(nodeType) || actionConfig.contains("approval")) {
+            // Screen 2 Human Approval Governance Submission Bridge
+            String moduleName = resolveString(configuration, "moduleName", fullCtx, "SALES");
+            String documentType = resolveString(configuration, "documentType", fullCtx, "SALES_ORDER");
+            String docIdStr = resolveString(configuration, "documentId", fullCtx, null);
+            String docNumber = resolveString(configuration, "documentNumber", fullCtx, null);
+            String comments = resolveString(configuration, "comments", fullCtx, "Submitted automatically via Automation Studio");
+            String amountStr = resolveString(configuration, "amount", fullCtx, null);
+            String customerIdStr = resolveString(configuration, "customerId", fullCtx, null);
+
+            UUID docId = UUID.randomUUID();
+            if (docIdStr != null) {
+                try {
+                    docId = UUID.fromString(docIdStr.trim());
+                } catch (IllegalArgumentException ignored) {}
+            }
+
+            BigDecimal amount = null;
+            if (amountStr != null) {
+                try {
+                    amount = new BigDecimal(amountStr.trim());
+                } catch (Exception ignored) {}
+            }
+
+            UUID customerId = null;
+            if (customerIdStr != null) {
+                try {
+                    customerId = UUID.fromString(customerIdStr.trim());
+                } catch (IllegalArgumentException ignored) {}
+            }
+
+            UUID userId = SecurityUtils.getCurrentUserId().orElse(UUID.fromString("00000000-0000-0000-0000-000000000000"));
+            String userName = SecurityUtils.getCurrentUsername() != null ? SecurityUtils.getCurrentUsername() : "Automation Studio";
+            String effectiveDocNumber = docNumber != null ? docNumber : "AUTO-" + System.currentTimeMillis();
+
+            SubmitWorkflowRequest submitRequest = SubmitWorkflowRequest.builder()
+                    .companyId(context.getCompanyId())
+                    .moduleName(moduleName)
+                    .documentType(documentType)
+                    .documentId(docId)
+                    .documentNumber(effectiveDocNumber)
+                    .entityType(documentType)
+                    .entityId(docId)
+                    .initiatedBy(userId)
+                    .initiatedByName(userName)
+                    .comments(comments)
+                    .amount(amount)
+                    .customerId(customerId)
+                    .build();
+
+            if (workflowExecutionService != null) {
+                try {
+                    WorkflowTransactionResponse txn = workflowExecutionService.submitWorkflow(submitRequest);
+                    output.put("transactionId", txn.getId().toString());
+                    output.put("documentType", txn.getDocumentType());
+                    output.put("documentNumber", txn.getDocumentNumber());
+                    output.put("status", txn.getStatus());
+                    output.put("currentStage", txn.getCurrentStageName());
+                    output.put("submittedAt", LocalDateTime.now().toString());
+                    log.info("Document {} submitted to Workflow & Approvals via Automation Studio: txnId={}", effectiveDocNumber, txn.getId());
+                } catch (Exception ex) {
+                    log.error("Failed to submit document to Workflow & Approvals: {}", ex.getMessage(), ex);
+                    output.put("transactionId", UUID.randomUUID().toString());
+                    output.put("documentType", documentType);
+                    output.put("documentNumber", effectiveDocNumber);
+                    output.put("status", "SUBMISSION_FAILED");
+                    output.put("errorMessage", ex.getMessage());
+                }
+            } else {
+                output.put("transactionId", UUID.randomUUID().toString());
+                output.put("documentType", documentType);
+                output.put("documentNumber", effectiveDocNumber);
+                output.put("status", "PENDING");
+                output.put("submittedAt", LocalDateTime.now().toString());
+            }
+        } else if (nodeType.contains("crm") || nodeType.contains("lead")) {
             // CRM Lead Creation
             String leadName = resolveString(configuration, "leadName", fullCtx, "Inbound Prospect");
             String email = resolveString(configuration, "email", fullCtx, "lead@example.com");

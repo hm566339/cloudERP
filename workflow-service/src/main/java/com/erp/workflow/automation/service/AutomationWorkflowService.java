@@ -2,7 +2,9 @@ package com.erp.workflow.automation.service;
 
 import com.erp.workflow.automation.dto.request.CreateAutomationWorkflowRequest;
 import com.erp.workflow.automation.dto.request.PublishAutomationWorkflowRequest;
+import com.erp.workflow.automation.dto.request.PublishDomainEventRequest;
 import com.erp.workflow.automation.dto.request.UpdateAutomationWorkflowDraftRequest;
+import com.erp.workflow.automation.dto.response.AutomationExecutionResponse;
 import com.erp.workflow.automation.dto.response.AutomationValidationResult;
 import com.erp.workflow.automation.dto.response.AutomationWorkflowResponse;
 import com.erp.workflow.automation.dto.response.AutomationWorkflowVersionResponse;
@@ -10,6 +12,7 @@ import com.erp.workflow.automation.enums.AutomationWorkflowStatus;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 
+import java.util.List;
 import java.util.UUID;
 
 public interface AutomationWorkflowService {
@@ -37,4 +40,6 @@ public interface AutomationWorkflowService {
     AutomationWorkflowVersionResponse getWorkflowVersion(UUID id, Integer versionNumber, UUID companyId);
 
     AutomationWorkflowResponse rollbackToVersion(UUID id, Integer versionNumber, UUID companyId, UUID userId, String username);
+
+    List<AutomationExecutionResponse> triggerWorkflowsByEvent(UUID companyId, PublishDomainEventRequest request, UUID userId, String username);
 }

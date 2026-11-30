@@ -407,6 +407,16 @@ public class StockAdjustmentServiceImpl implements StockAdjustmentService {
         adjustment.setApprovedAt(LocalDateTime.now());
         adjustment.setApprovedBy(CurrentUserContext.getUserId());
         StockAdjustment saved = repository.save(adjustment);
+
+        if (workflowClient != null) {
+            java.util.Map<String, Object> payload = new java.util.HashMap<>();
+            payload.put("adjustmentId", saved.getId() != null ? saved.getId().toString() : null);
+            payload.put("adjustmentNo", saved.getAdjustmentNo());
+            payload.put("status", "APPROVED");
+            payload.put("warehouseId", saved.getWarehouseId() != null ? saved.getWarehouseId().toString() : null);
+            workflowClient.publishDomainEvent(company, "stock_adjustment.approved", "STOCK_ADJUSTMENT", saved.getId(), saved.getAdjustmentNo(), payload);
+        }
+
         return mapper.toResponse(saved);
     }
 
@@ -433,6 +443,16 @@ public class StockAdjustmentServiceImpl implements StockAdjustmentService {
             adjustment.setRemarks((adjustment.getRemarks() != null ? adjustment.getRemarks() + " | " : "") + "Rejected: " + reason);
         }
         StockAdjustment saved = repository.save(adjustment);
+
+        if (workflowClient != null) {
+            java.util.Map<String, Object> payload = new java.util.HashMap<>();
+            payload.put("adjustmentId", saved.getId() != null ? saved.getId().toString() : null);
+            payload.put("adjustmentNo", saved.getAdjustmentNo());
+            payload.put("status", "REJECTED");
+            payload.put("reason", reason);
+            workflowClient.publishDomainEvent(company, "stock_adjustment.rejected", "STOCK_ADJUSTMENT", saved.getId(), saved.getAdjustmentNo(), payload);
+        }
+
         return mapper.toResponse(saved);
     }
 

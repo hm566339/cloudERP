@@ -13,6 +13,8 @@ public interface CrmWorkflowClient {
                                    UUID initiatedBy, String initiatedByName,
                                    Map<String, Object> variables);
 
+    void publishDomainEvent(UUID companyId, String eventName, String documentType, String documentId, String documentNumber, Map<String, Object> payload);
+
     @Getter
     @Setter
     @Builder

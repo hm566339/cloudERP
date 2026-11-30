@@ -17,6 +17,7 @@ import {
   UserCheck,
   Boxes,
   Factory,
+  ShieldCheck,
 } from 'lucide-react';
 import { NODE_CATEGORIES, NODE_TYPES } from '../constants/nodeTypes.js';
 
@@ -480,6 +481,74 @@ export const NODE_REGISTRY = {
         type: 'number',
         required: true,
         min: 1,
+      },
+    ],
+  },
+
+  [NODE_TYPES.ERP_APPROVAL_SUBMIT]: {
+    type: NODE_TYPES.ERP_APPROVAL_SUBMIT,
+    category: NODE_CATEGORIES.ERP,
+    label: 'Governance: Submit for Approval',
+    description: 'Submit an ERP document (Invoice, Order, Quotation, Adjustment) to Screen 2 approval workflow.',
+    icon: ShieldCheck,
+    isTrigger: false,
+    ports: {
+      inputs: [{ id: 'default', label: 'Input' }],
+      outputs: [{ id: 'default', label: 'Approval Txn' }],
+    },
+    defaultConfig: {
+      moduleName: 'SALES',
+      documentType: 'SALES_ORDER',
+      documentId: '{{ $trigger.documentId }}',
+      documentNumber: '{{ $trigger.documentNumber }}',
+      comments: 'Submitted automatically via Automation Studio pipeline',
+      amount: '{{ $trigger.amount }}',
+    },
+    schema: [
+      {
+        name: 'moduleName',
+        label: 'ERP Module',
+        type: 'select',
+        options: [
+          { value: 'SALES', label: 'Sales / Orders' },
+          { value: 'ACCOUNT', label: 'Account / Invoices' },
+          { value: 'INVENTORY', label: 'Inventory' },
+          { value: 'CRM', label: 'CRM / Quotations' },
+          { value: 'MANUFACTURING', label: 'Manufacturing' },
+        ],
+        required: true,
+      },
+      {
+        name: 'documentType',
+        label: 'Document Type',
+        type: 'text',
+        required: true,
+        placeholder: 'e.g., SALES_ORDER, SALES_INVOICE, QUOTATION, STOCK_ADJUSTMENT',
+      },
+      {
+        name: 'documentId',
+        label: 'Document UUID',
+        type: 'text',
+        required: true,
+        placeholder: '{{ $trigger.documentId }}',
+      },
+      {
+        name: 'documentNumber',
+        label: 'Document Number',
+        type: 'text',
+        placeholder: '{{ $trigger.documentNumber }}',
+      },
+      {
+        name: 'amount',
+        label: 'Document Monetary Amount',
+        type: 'text',
+        placeholder: '{{ $trigger.amount }}',
+      },
+      {
+        name: 'comments',
+        label: 'Submission Comment',
+        type: 'textarea',
+        placeholder: 'Remarks for managerial approvers...',
       },
     ],
   },

@@ -132,4 +132,33 @@ public class WorkflowClientImpl implements WorkflowClient {
             throw new BusinessValidationException("Failed to cancel workflow: " + e.getMessage());
         }
     }
+
+    @Override
+    public void publishDomainEvent(UUID companyId, String eventName, String documentType, UUID documentId, String documentNumber, java.util.Map<String, Object> payload) {
+        if (companyId == null || eventName == null) {
+            return;
+        }
+        try {
+            java.util.Map<String, Object> requestData = new java.util.HashMap<>();
+            requestData.put("eventName", eventName);
+            requestData.put("documentType", documentType);
+            requestData.put("documentId", documentId != null ? documentId.toString() : null);
+            requestData.put("documentNumber", documentNumber);
+            requestData.put("sourceService", "inventory");
+            requestData.put("payload", payload != null ? payload : java.util.Collections.emptyMap());
+
+            java.util.Map<String, Object> body = java.util.Map.of("data", requestData);
+
+            log.info("Publishing Inventory domain event '{}' to workflow-service: {} [doc: {}]", eventName, workflowServiceUrl, documentNumber);
+            restClient.post()
+                    .uri("/api/v1/workflow/automation/events/publish")
+                    .header("X-Company-Id", companyId.toString())
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .body(body)
+                    .retrieve()
+                    .toBodilessEntity();
+        } catch (Exception e) {
+            log.warn("Could not publish Inventory domain event to workflow-service (non-blocking): {}", e.getMessage());
+        }
+    }
 }

@@ -12,4 +12,6 @@ public interface WorkflowClient {
     WorkflowTransactionDto getWorkflowByDocument(UUID companyId, String documentType, UUID documentId);
 
     WorkflowTransactionDto cancelWorkflow(UUID transactionId, String reason);
+
+    void publishDomainEvent(UUID companyId, String eventName, String documentType, UUID documentId, String documentNumber, java.util.Map<String, Object> payload);
 }

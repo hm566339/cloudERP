@@ -48,7 +48,9 @@ public class SecurityConfig {
                                 "/api-docs/**",
                                 "/v3/api-docs/**",
                                 "/swagger-resources/**",
-                                "/webjars/**"
+                                "/webjars/**",
+                                "/api/v1/workflow/automation/events/**",
+                                "/api/v1/workflow/automation/workflows/events/**"
                         ).permitAll()
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
                         .requestMatchers("/api/v1/workflow/**").access(ssoAuthorizationManager)

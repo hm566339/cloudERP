@@ -368,6 +368,24 @@ public class CrmQuotationServiceImpl implements CrmQuotationService {
         quotationRepository.save(quotation);
         outboxService.publishEvent(quotation.getCompanyId(), "QUOTATION", quotation.getId(),
                 "QUOTATION_WORKFLOW_RESOLVED", "{\"action\":\"" + callback.getAction() + "\"}");
+
+        // Publish event to Automation Studio
+        if (workflowClient != null) {
+            Map<String, Object> eventPayload = new HashMap<>();
+            eventPayload.put("quotationId", quotation.getId() != null ? quotation.getId().toString() : null);
+            eventPayload.put("quotationNumber", quotation.getQuotationNumber());
+            eventPayload.put("status", quotation.getStatus() != null ? quotation.getStatus().name() : null);
+            eventPayload.put("totalAmount", quotation.getTotalAmount());
+            eventPayload.put("accountId", quotation.getAccountId() != null ? quotation.getAccountId().toString() : null);
+            eventPayload.put("contactId", quotation.getContactId() != null ? quotation.getContactId().toString() : null);
+            eventPayload.put("action", callback.getAction());
+
+            String eventName = "APPROVED".equalsIgnoreCase(quotation.getStatus() != null ? quotation.getStatus().name() : "")
+                    ? "quotation.approved" : "quotation.rejected";
+
+            workflowClient.publishDomainEvent(quotation.getCompanyId(), eventName, "QUOTATION",
+                    quotation.getId() != null ? quotation.getId().toString() : null, quotation.getQuotationNumber(), eventPayload);
+        }
     }
 
     @Override

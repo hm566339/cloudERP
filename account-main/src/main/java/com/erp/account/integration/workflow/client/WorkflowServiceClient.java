@@ -70,4 +70,9 @@ public interface WorkflowServiceClient {
             @RequestParam(value = "status", required = false) String status,
             @RequestParam(value = "page", defaultValue = "0") int page,
             @RequestParam(value = "size", defaultValue = "20") int size);
+
+    @PostMapping("/api/v1/workflow/automation/events/publish")
+    ApiResponse<Object> publishDomainEvent(
+            @RequestHeader(value = "X-Company-Id", required = false) UUID companyId,
+            @RequestBody ApiRequest<java.util.Map<String, Object>> request);
 }

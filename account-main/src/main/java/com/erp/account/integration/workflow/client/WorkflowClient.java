@@ -28,4 +28,6 @@ public interface WorkflowClient {
     WorkflowTaskDto delegateTask(UUID taskId, UUID targetUserId, String comments);
 
     WorkflowTransactionDto cancelWorkflow(UUID transactionId, String reason);
+
+    void publishDomainEvent(UUID companyId, String eventName, String documentType, UUID documentId, String documentNumber, Map<String, Object> payload);
 }

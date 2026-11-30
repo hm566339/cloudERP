@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import {
   Plus,
   Search,
@@ -23,6 +23,7 @@ import { WORKFLOW_STATUSES } from '../constants/nodeTypes.js';
 export function AutomationListPage() {
   const navigate = useNavigate();
   const { companyId } = useParams();
+  const [searchParams] = useSearchParams();
 
   const [workflows, setWorkflows] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -38,6 +39,16 @@ export function AutomationListPage() {
   const [createTriggerType, setCreateTriggerType] = useState('ERP_EVENT');
   const [creating, setCreating] = useState(false);
   const [createError, setCreateError] = useState(null);
+
+  useEffect(() => {
+    if (searchParams.get('new') === 'true') {
+      const docType = searchParams.get('documentType') || 'Document';
+      setCreateName(`Post-Approval: ${docType} Automation`);
+      setCreateDesc(`Event automation pipeline triggered when a ${docType} is approved in Workflow & Approvals.`);
+      setCreateTriggerType('ERP_EVENT');
+      setIsCreateOpen(true);
+    }
+  }, [searchParams]);
 
   const fetchWorkflows = async () => {
     setLoading(true);

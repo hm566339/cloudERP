@@ -2,18 +2,25 @@ package com.erp.workflow.automation.service.impl;
 
 import com.erp.workflow.automation.dto.request.CreateAutomationWorkflowRequest;
 import com.erp.workflow.automation.dto.request.PublishAutomationWorkflowRequest;
+import com.erp.workflow.automation.dto.request.PublishDomainEventRequest;
+import com.erp.workflow.automation.dto.request.TriggerAutomationExecutionRequest;
 import com.erp.workflow.automation.dto.request.UpdateAutomationWorkflowDraftRequest;
+import com.erp.workflow.automation.dto.response.AutomationExecutionResponse;
 import com.erp.workflow.automation.dto.response.AutomationValidationResult;
 import com.erp.workflow.automation.dto.response.AutomationWorkflowResponse;
 import com.erp.workflow.automation.dto.response.AutomationWorkflowVersionResponse;
+import com.erp.workflow.automation.engine.runtime.DurableExecutionCoordinator;
 import com.erp.workflow.automation.entity.AutomationWorkflow;
 import com.erp.workflow.automation.entity.AutomationWorkflowVersion;
 import com.erp.workflow.automation.enums.AutomationAuditEventType;
+import com.erp.workflow.automation.enums.AutomationTriggerSource;
+import com.erp.workflow.automation.enums.AutomationTriggerType;
 import com.erp.workflow.automation.enums.AutomationWorkflowStatus;
 import com.erp.workflow.automation.repository.AutomationWorkflowRepository;
 import com.erp.workflow.automation.repository.AutomationWorkflowVersionRepository;
 import com.erp.workflow.automation.security.AutomationSecurityService;
 import com.erp.workflow.automation.service.AutomationAuditService;
+import com.erp.workflow.automation.service.AutomationExecutionHistoryService;
 import com.erp.workflow.automation.service.AutomationWorkflowService;
 import com.erp.workflow.exception.ResourceNotFoundException;
 import com.erp.workflow.exception.WorkflowValidationException;
@@ -44,8 +51,22 @@ public class AutomationWorkflowServiceImpl implements AutomationWorkflowService 
     @Autowired(required = false)
     private AutomationSecurityService securityService;
 
+    @Autowired(required = false)
+    private AutomationExecutionHistoryService executionHistoryService;
+
+    @Autowired(required = false)
+    private DurableExecutionCoordinator executionCoordinator;
+
     public void setSecurityService(AutomationSecurityService securityService) {
         this.securityService = securityService;
+    }
+
+    public void setExecutionHistoryService(AutomationExecutionHistoryService executionHistoryService) {
+        this.executionHistoryService = executionHistoryService;
+    }
+
+    public void setExecutionCoordinator(DurableExecutionCoordinator executionCoordinator) {
+        this.executionCoordinator = executionCoordinator;
     }
 
     @Override
@@ -571,5 +592,178 @@ public class AutomationWorkflowServiceImpl implements AutomationWorkflowService 
                 .publishedByUsername(v.getPublishedByUsername())
                 .publishedAt(v.getPublishedAt())
                 .build();
+    }
+
+    @Override
+    @Transactional
+    public List<AutomationExecutionResponse> triggerWorkflowsByEvent(UUID companyId, PublishDomainEventRequest request, UUID userId, String username) {
+        if (companyId == null) {
+            throw new WorkflowValidationException("companyId is required to publish domain events");
+        }
+        if (request == null || !StringUtils.hasText(request.getEventName())) {
+            throw new WorkflowValidationException("eventName is required");
+        }
+
+        String eventName = request.getEventName().trim();
+        String docType = request.getDocumentType() != null ? request.getDocumentType().trim() : null;
+
+        log.info("Evaluating domain event for company {}: eventName={}, docType={}, docId={}",
+                companyId, eventName, docType, request.getDocumentId());
+
+        // Find all active workflows for this company
+        List<AutomationWorkflow> activeWorkflows = workflowRepository.findByCompanyIdAndStatusAndIsDeletedFalse(
+                companyId, AutomationWorkflowStatus.ACTIVE);
+
+        List<AutomationWorkflow> matchingWorkflows = new ArrayList<>();
+        for (AutomationWorkflow workflow : activeWorkflows) {
+            if (matchesEventTrigger(workflow, eventName, docType)) {
+                matchingWorkflows.add(workflow);
+            }
+        }
+
+        log.info("Found {} matching active automation workflows for event '{}' in company {}",
+                matchingWorkflows.size(), eventName, companyId);
+
+        List<AutomationExecutionResponse> executions = new ArrayList<>();
+        if (executionHistoryService == null) {
+            log.warn("AutomationExecutionHistoryService not available to execute event workflows");
+            return executions;
+        }
+
+        // Prepare trigger payload
+        Map<String, Object> payloadMap = new HashMap<>();
+        if (request.getPayload() != null) {
+            payloadMap.putAll(request.getPayload());
+        }
+        payloadMap.put("eventName", eventName);
+        if (docType != null) payloadMap.put("documentType", docType);
+        if (request.getDocumentId() != null) payloadMap.put("documentId", request.getDocumentId());
+        if (request.getDocumentNumber() != null) payloadMap.put("documentNumber", request.getDocumentNumber());
+        if (request.getSourceService() != null) payloadMap.put("sourceService", request.getSourceService());
+        payloadMap.put("publishedAt", LocalDateTime.now().toString());
+
+        String payloadJson;
+        try {
+            payloadJson = objectMapper.writeValueAsString(payloadMap);
+        } catch (Exception e) {
+            payloadJson = "{\"eventName\":\"" + eventName + "\"}";
+        }
+
+        for (AutomationWorkflow workflow : matchingWorkflows) {
+            try {
+                TriggerAutomationExecutionRequest triggerReq = TriggerAutomationExecutionRequest.builder()
+                        .triggerSource(AutomationTriggerSource.ERP_EVENT)
+                        .triggerPayload(payloadJson)
+                        .idempotencyKey(UUID.randomUUID().toString())
+                        .build();
+
+                AutomationExecutionResponse execResponse = executionHistoryService.triggerExecution(
+                        workflow.getId(), companyId, triggerReq, userId, username);
+
+                // Start durable execution run if coordinator is present
+                if (executionCoordinator != null && execResponse != null && execResponse.getId() != null) {
+                    try {
+                        executionCoordinator.executeRun(execResponse.getId(), companyId);
+                        // Reload execution with updated status and duration
+                        execResponse = executionHistoryService.getExecution(execResponse.getId(), companyId);
+                    } catch (Exception execEx) {
+                        log.error("Execution failed for workflow {} run {}: {}", workflow.getId(), execResponse.getId(), execEx.getMessage(), execEx);
+                    }
+                }
+
+                if (execResponse != null) {
+                    executions.add(execResponse);
+                }
+            } catch (Exception ex) {
+                log.error("Failed to trigger execution for workflow {}: {}", workflow.getId(), ex.getMessage(), ex);
+            }
+        }
+
+        return executions;
+    }
+
+    private boolean matchesEventTrigger(AutomationWorkflow workflow, String eventName, String docType) {
+        // Must be an event trigger type
+        if (workflow.getTriggerType() != null && workflow.getTriggerType() != AutomationTriggerType.ERP_EVENT) {
+            // Check if graph root is trigger:event
+            if (!isGraphEventTrigger(workflow)) {
+                return false;
+            }
+        }
+
+        // Check triggerConfig
+        if (StringUtils.hasText(workflow.getTriggerConfig())) {
+            try {
+                JsonNode config = objectMapper.readTree(workflow.getTriggerConfig());
+                String configuredEvent = config.hasNonNull("eventName") ? config.get("eventName").asText() : null;
+                String configuredDocType = config.hasNonNull("documentType") ? config.get("documentType").asText() : null;
+
+                if (StringUtils.hasText(configuredEvent)) {
+                    if ("*".equals(configuredEvent) || configuredEvent.equalsIgnoreCase(eventName)) {
+                        return true;
+                    }
+                    if (configuredDocType != null && docType != null && configuredDocType.equalsIgnoreCase(docType)) {
+                        return true;
+                    }
+                    return false;
+                }
+                if (StringUtils.hasText(configuredDocType)) {
+                    return configuredDocType.equalsIgnoreCase(docType);
+                }
+            } catch (Exception ignored) {}
+        }
+
+        // Inspect graph root trigger node configuration
+        if (StringUtils.hasText(workflow.getDraftGraph())) {
+            try {
+                JsonNode root = objectMapper.readTree(workflow.getDraftGraph());
+                JsonNode nodes = root.get("nodes");
+                if (nodes != null && nodes.isArray()) {
+                    for (JsonNode n : nodes) {
+                        JsonNode data = n.get("data");
+                        String nodeType = data != null && data.hasNonNull("nodeType") ? data.get("nodeType").asText() : "";
+                        if ("trigger:event".equalsIgnoreCase(nodeType)) {
+                            JsonNode cfg = data.get("configuration");
+                            if (cfg != null) {
+                                String cfgEvent = cfg.hasNonNull("eventName") ? cfg.get("eventName").asText() : null;
+                                String cfgDoc = cfg.hasNonNull("documentType") ? cfg.get("documentType").asText() : null;
+                                if (!StringUtils.hasText(cfgEvent) && !StringUtils.hasText(cfgDoc)) {
+                                    return true; // Unspecified configuration listens to all domain events
+                                }
+                                if (StringUtils.hasText(cfgEvent) && ("*".equals(cfgEvent) || cfgEvent.equalsIgnoreCase(eventName))) {
+                                    return true;
+                                }
+                                if (StringUtils.hasText(cfgDoc) && cfgDoc.equalsIgnoreCase(docType)) {
+                                    return true;
+                                }
+                                return false;
+                            }
+                            return true;
+                        }
+                    }
+                }
+            } catch (Exception ignored) {}
+        }
+
+        // Default to match if triggerType is ERP_EVENT and no restrictive configuration
+        return workflow.getTriggerType() == AutomationTriggerType.ERP_EVENT;
+    }
+
+    private boolean isGraphEventTrigger(AutomationWorkflow workflow) {
+        if (!StringUtils.hasText(workflow.getDraftGraph())) return false;
+        try {
+            JsonNode root = objectMapper.readTree(workflow.getDraftGraph());
+            JsonNode nodes = root.get("nodes");
+            if (nodes != null && nodes.isArray()) {
+                for (JsonNode n : nodes) {
+                    JsonNode data = n.get("data");
+                    String nodeType = data != null && data.hasNonNull("nodeType") ? data.get("nodeType").asText() : "";
+                    if ("trigger:event".equalsIgnoreCase(nodeType)) {
+                        return true;
+                    }
+                }
+            }
+        } catch (Exception ignored) {}
+        return false;
     }
 }

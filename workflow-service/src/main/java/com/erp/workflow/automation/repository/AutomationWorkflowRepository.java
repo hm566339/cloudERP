@@ -1,6 +1,7 @@
 package com.erp.workflow.automation.repository;
 
 import com.erp.workflow.automation.entity.AutomationWorkflow;
+import com.erp.workflow.automation.enums.AutomationTriggerType;
 import com.erp.workflow.automation.enums.AutomationWorkflowStatus;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -9,6 +10,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -26,6 +28,10 @@ public interface AutomationWorkflowRepository extends JpaRepository<AutomationWo
     Page<AutomationWorkflow> findByCompanyIdAndIsDeletedFalse(UUID companyId, Pageable pageable);
 
     Page<AutomationWorkflow> findByCompanyIdAndStatusAndIsDeletedFalse(UUID companyId, AutomationWorkflowStatus status, Pageable pageable);
+
+    List<AutomationWorkflow> findByCompanyIdAndStatusAndIsDeletedFalse(UUID companyId, AutomationWorkflowStatus status);
+
+    List<AutomationWorkflow> findByCompanyIdAndTriggerTypeAndStatusAndIsDeletedFalse(UUID companyId, AutomationTriggerType triggerType, AutomationWorkflowStatus status);
 
     @Query("SELECT w FROM AutomationWorkflow w WHERE w.companyId = :companyId AND w.isDeleted = false " +
            "AND (LOWER(w.name) LIKE :pattern OR LOWER(w.description) LIKE :pattern)")

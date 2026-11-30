@@ -1,6 +1,7 @@
 package com.erp.account.modules.workflow.document.adapter;
 
 import com.erp.account.enums.InvoiceStatus;
+import com.erp.account.integration.workflow.client.WorkflowClient;
 import com.erp.account.modules.salesinvoice.entity.SalesInvoice;
 import com.erp.account.modules.salesinvoice.repository.SalesInvoiceRepository;
 import com.erp.account.modules.salesinvoice.service.SalesInvoiceService;
@@ -9,8 +10,11 @@ import com.erp.account.modules.workflow.document.WorkflowDocumentAdapter;
 import com.erp.account.security.CurrentUserContext;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -20,6 +24,9 @@ public class SalesInvoiceWorkflowAdapter implements WorkflowDocumentAdapter {
     private static final String DOCUMENT_TYPE = "SALES_INVOICE";
     private final SalesInvoiceRepository repository;
     private final SalesInvoiceService service;
+
+    @Autowired(required = false)
+    private WorkflowClient workflowClient;
 
     @Override
     public String getDocumentType() { return DOCUMENT_TYPE; }
@@ -55,6 +62,16 @@ public class SalesInvoiceWorkflowAdapter implements WorkflowDocumentAdapter {
             invoice.setApprovedAt(LocalDateTime.now());
             repository.save(invoice);
             service.postInvoice(invoice.getId());
+
+            if (workflowClient != null) {
+                Map<String, Object> payload = new HashMap<>();
+                payload.put("invoiceId", invoice.getId() != null ? invoice.getId().toString() : null);
+                payload.put("invoiceNumber", invoice.getInvoiceNumber());
+                payload.put("totalAmount", invoice.getTotalAmount());
+                payload.put("status", "APPROVED");
+                payload.put("customerId", invoice.getCustomerId() != null ? invoice.getCustomerId().toString() : null);
+                workflowClient.publishDomainEvent(invoice.getCompanyId(), "sales_invoice.approved", DOCUMENT_TYPE, invoice.getId(), invoice.getInvoiceNumber(), payload);
+            }
         }
         @Transactional
         public void onWorkflowRejected() {
@@ -63,6 +80,14 @@ public class SalesInvoiceWorkflowAdapter implements WorkflowDocumentAdapter {
             }
             invoice.setStatus(InvoiceStatus.REJECTED);
             repository.save(invoice);
+
+            if (workflowClient != null) {
+                Map<String, Object> payload = new HashMap<>();
+                payload.put("invoiceId", invoice.getId() != null ? invoice.getId().toString() : null);
+                payload.put("invoiceNumber", invoice.getInvoiceNumber());
+                payload.put("status", "REJECTED");
+                workflowClient.publishDomainEvent(invoice.getCompanyId(), "sales_invoice.rejected", DOCUMENT_TYPE, invoice.getId(), invoice.getInvoiceNumber(), payload);
+            }
         }
         @Transactional
         public void onWorkflowCancelled() {

@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   Activity, ArrowDown, ArrowUp, Bell, Building2, ChevronDown, Clock3, Copy,
   GitBranch, HelpCircle, Mail, Plus, Save, Search, ShieldCheck, Trash2, User,
-  Users, RefreshCw
+  Users, RefreshCw, Zap
 } from 'lucide-react';
 import apiClient from '../../../api/common/client';
 import { useNavigate, useParams } from 'react-router-dom';
@@ -758,6 +758,21 @@ export default function WorkflowManagementPage() {
               <span>Sync Org Default</span>
             </button>
           )}
+          <button
+            type="button"
+            className="h-8 px-3 text-xs inline-flex items-center gap-1.5 rounded-lg border border-purple-200 dark:border-purple-800 bg-purple-50/80 dark:bg-purple-950/40 text-purple-700 dark:text-purple-300 hover:bg-purple-100 dark:hover:bg-purple-900/60 font-medium transition-all shadow-sm"
+            title="Configure event-driven post-approval automations in Automation Studio"
+            onClick={() => {
+              const docType = moduleToDocumentType(module);
+              const targetUrl = companyId
+                ? `/company/${companyId}/automation/workflows?new=true&documentType=${encodeURIComponent(docType)}&module=${encodeURIComponent(module)}`
+                : `/automation/workflows?new=true&documentType=${encodeURIComponent(docType)}&module=${encodeURIComponent(module)}`;
+              navigate(targetUrl);
+            }}
+          >
+            <Zap size={13} className="text-purple-600 dark:text-purple-400" />
+            <span>Configure Post-Approval Automation</span>
+          </button>
           {canCreate && (
             <button
               type="button"

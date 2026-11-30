@@ -2,7 +2,9 @@ package com.erp.workflow.automation.service;
 
 import com.erp.workflow.automation.dto.request.CreateAutomationWorkflowRequest;
 import com.erp.workflow.automation.dto.request.PublishAutomationWorkflowRequest;
+import com.erp.workflow.automation.dto.request.PublishDomainEventRequest;
 import com.erp.workflow.automation.dto.request.UpdateAutomationWorkflowDraftRequest;
+import com.erp.workflow.automation.dto.response.AutomationExecutionResponse;
 import com.erp.workflow.automation.dto.response.AutomationValidationResult;
 import com.erp.workflow.automation.dto.response.AutomationWorkflowResponse;
 import com.erp.workflow.automation.entity.AutomationWorkflow;
@@ -11,6 +13,7 @@ import com.erp.workflow.automation.enums.AutomationTriggerType;
 import com.erp.workflow.automation.enums.AutomationWorkflowStatus;
 import com.erp.workflow.automation.repository.AutomationWorkflowRepository;
 import com.erp.workflow.automation.repository.AutomationWorkflowVersionRepository;
+import com.erp.workflow.automation.service.AutomationExecutionHistoryService;
 import com.erp.workflow.automation.service.impl.AutomationWorkflowServiceImpl;
 import com.erp.workflow.exception.ResourceNotFoundException;
 import com.erp.workflow.exception.WorkflowValidationException;
@@ -81,6 +84,12 @@ class AutomationWorkflowServiceTest {
                         UUID notId = (UUID) args[2];
                         return workflowStore.values().stream()
                                 .anyMatch(w -> cId.equals(w.getCompanyId()) && !notId.equals(w.getId()) && wfName.equalsIgnoreCase(w.getName()) && !Boolean.TRUE.equals(w.getIsDeleted()));
+                    } else if ("findByCompanyIdAndStatusAndIsDeletedFalse".equals(name)) {
+                        UUID cId = (UUID) args[0];
+                        AutomationWorkflowStatus st = (AutomationWorkflowStatus) args[1];
+                        return workflowStore.values().stream()
+                                .filter(w -> cId.equals(w.getCompanyId()) && w.getStatus() == st && !Boolean.TRUE.equals(w.getIsDeleted()))
+                                .toList();
                     }
                     return null;
                 }
@@ -324,5 +333,59 @@ class AutomationWorkflowServiceTest {
         assertEquals("Duplicated Flow", duplicate.getName());
         assertEquals(AutomationWorkflowStatus.DRAFT, duplicate.getStatus()); // Reset to draft
         assertNull(duplicate.getPublishedVersion()); // Reset version
+    }
+
+    @Test
+    void testTriggerWorkflowsByEvent_Success() {
+        // Setup an active workflow with ERP_EVENT trigger listening for sales.order.approved
+        AutomationWorkflow workflow = AutomationWorkflow.builder()
+                .id(UUID.randomUUID())
+                .companyId(companyId)
+                .name("Post-Approval SO Pipeline")
+                .status(AutomationWorkflowStatus.ACTIVE)
+                .triggerType(AutomationTriggerType.ERP_EVENT)
+                .triggerConfig("{\"eventName\":\"sales.order.approved\",\"documentType\":\"SALES_ORDER\"}")
+                .draftGraph("{\"nodes\":[{\"id\":\"t1\",\"data\":{\"nodeType\":\"trigger:event\",\"configuration\":{\"eventName\":\"sales.order.approved\"}}}],\"edges\":[]}")
+                .publishedVersion(1)
+                .build();
+        workflow.setIsDeleted(false);
+        workflowStore.put(workflow.getId(), workflow);
+
+        // Setup a mock AutomationExecutionHistoryService
+        AutomationExecutionHistoryService mockExecutionService = (AutomationExecutionHistoryService) Proxy.newProxyInstance(
+                AutomationExecutionHistoryService.class.getClassLoader(),
+                new Class<?>[]{AutomationExecutionHistoryService.class},
+                (proxy, method, args) -> {
+                    if ("triggerExecution".equals(method.getName())) {
+                        UUID wfId = (UUID) args[0];
+                        UUID cId = (UUID) args[1];
+                        return AutomationExecutionResponse.builder()
+                                .id(UUID.randomUUID())
+                                .workflowId(wfId)
+                                .companyId(cId)
+                                .versionNumber(1)
+                                .status(com.erp.workflow.automation.enums.AutomationExecutionStatus.QUEUED)
+                                .startedAt(LocalDateTime.now())
+                                .build();
+                    }
+                    return null;
+                }
+        );
+        workflowService.setExecutionHistoryService(mockExecutionService);
+
+        PublishDomainEventRequest request = PublishDomainEventRequest.builder()
+                .eventName("sales.order.approved")
+                .documentType("SALES_ORDER")
+                .documentId("12345678-1234-1234-1234-123456789012")
+                .documentNumber("SO-2026-001")
+                .sourceService("account-main")
+                .payload(Map.of("amount", 50000, "customer", "Acme Global"))
+                .build();
+
+        List<AutomationExecutionResponse> executions = workflowService.triggerWorkflowsByEvent(companyId, request, userId, username);
+
+        assertNotNull(executions);
+        assertEquals(1, executions.size());
+        assertEquals(workflow.getId(), executions.get(0).getWorkflowId());
     }
 }

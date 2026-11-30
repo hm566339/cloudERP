@@ -2,7 +2,9 @@ package com.erp.workflow.automation.controller;
 
 import com.erp.workflow.automation.dto.request.CreateAutomationWorkflowRequest;
 import com.erp.workflow.automation.dto.request.PublishAutomationWorkflowRequest;
+import com.erp.workflow.automation.dto.request.PublishDomainEventRequest;
 import com.erp.workflow.automation.dto.request.UpdateAutomationWorkflowDraftRequest;
+import com.erp.workflow.automation.dto.response.AutomationExecutionResponse;
 import com.erp.workflow.automation.dto.response.AutomationValidationResult;
 import com.erp.workflow.automation.dto.response.AutomationWorkflowResponse;
 import com.erp.workflow.automation.dto.response.AutomationWorkflowVersionResponse;
@@ -22,10 +24,11 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
 import java.util.UUID;
 
 @RestController
-@RequestMapping("/api/v1/workflow/automation/workflows")
+@RequestMapping({"/api/v1/workflow/automation/workflows", "/api/v1/workflow/automation"})
 @RequiredArgsConstructor
 @Tag(name = "Automation Workflows", description = "Visual Workflow Automation Engine CRUD, Drafts, and Publishing")
 public class AutomationWorkflowController {
@@ -48,11 +51,34 @@ public class AutomationWorkflowController {
     }
 
     private UUID resolveUserId() {
+        return resolveUserId(true);
+    }
+
+    private UUID resolveUserId(boolean required) {
+        if (!required) {
+            return SecurityUtils.getCurrentUserId().orElse(UUID.fromString("00000000-0000-0000-0000-000000000000"));
+        }
         return SecurityUtils.getCurrentUserId().orElseThrow(() -> new UnauthorizedWorkflowActionException("User identity required"));
     }
 
     private String resolveUsername() {
         return SecurityUtils.getCurrentUsername() != null ? SecurityUtils.getCurrentUsername() : "system";
+    }
+
+    @PostMapping("/events/publish")
+    @Operation(summary = "Publish a domain event to trigger matching active automation workflows")
+    public ResponseEntity<ApiResponse<List<AutomationExecutionResponse>>> publishDomainEvent(
+            @Valid @RequestBody ApiRequest<PublishDomainEventRequest> request,
+            @RequestHeader(value = "X-Company-Id", required = false) UUID headerCompanyId,
+            @RequestParam(required = false) UUID companyId) {
+        UUID effectiveCompanyId = resolveCompanyId(companyId != null ? companyId : headerCompanyId);
+        if (effectiveCompanyId == null) {
+            throw new UnauthorizedWorkflowActionException("Company context is required");
+        }
+        PublishDomainEventRequest data = request.getData();
+        List<AutomationExecutionResponse> executions = workflowService.triggerWorkflowsByEvent(
+                effectiveCompanyId, data, resolveUserId(false), resolveUsername());
+        return ResponseEntity.ok(ApiResponse.success(executions, "Processed domain event; triggered " + executions.size() + " workflow execution(s)"));
     }
 
     @PostMapping
