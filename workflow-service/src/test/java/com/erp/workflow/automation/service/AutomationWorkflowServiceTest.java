@@ -388,4 +388,58 @@ class AutomationWorkflowServiceTest {
         assertEquals(1, executions.size());
         assertEquals(workflow.getId(), executions.get(0).getWorkflowId());
     }
+
+    @Test
+    void testTriggerWorkflowsByEvent_MatchesEventTypeWithNormalization() {
+        // Setup an active workflow with trigger:event node having eventType='SALES_ORDER_CREATED'
+        AutomationWorkflow workflow = AutomationWorkflow.builder()
+                .id(UUID.randomUUID())
+                .companyId(companyId)
+                .name("ERP Sales Order Automation")
+                .status(AutomationWorkflowStatus.ACTIVE)
+                .triggerType(AutomationTriggerType.ERP_EVENT)
+                .triggerConfig("{\"eventType\":\"SALES_ORDER_CREATED\"}")
+                .draftGraph("{\"nodes\":[{\"id\":\"trigger_1\",\"data\":{\"nodeType\":\"trigger:event\",\"configuration\":{\"eventType\":\"SALES_ORDER_CREATED\"}}}],\"edges\":[]}")
+                .publishedVersion(1)
+                .build();
+        workflow.setIsDeleted(false);
+        workflowStore.put(workflow.getId(), workflow);
+
+        AutomationExecutionHistoryService mockExecutionService = (AutomationExecutionHistoryService) Proxy.newProxyInstance(
+                AutomationExecutionHistoryService.class.getClassLoader(),
+                new Class<?>[]{AutomationExecutionHistoryService.class},
+                (proxy, method, args) -> {
+                    if ("triggerExecution".equals(method.getName())) {
+                        UUID wfId = (UUID) args[0];
+                        UUID cId = (UUID) args[1];
+                        return AutomationExecutionResponse.builder()
+                                .id(UUID.randomUUID())
+                                .workflowId(wfId)
+                                .companyId(cId)
+                                .versionNumber(1)
+                                .status(com.erp.workflow.automation.enums.AutomationExecutionStatus.QUEUED)
+                                .startedAt(LocalDateTime.now())
+                                .build();
+                    }
+                    return null;
+                }
+        );
+        workflowService.setExecutionHistoryService(mockExecutionService);
+
+        // Event emitted with dot-separated notation sales.order.created
+        PublishDomainEventRequest request = PublishDomainEventRequest.builder()
+                .eventName("sales.order.created")
+                .documentType("SALES_ORDER")
+                .documentId("3fa85f64-5717-4562-b3fc-2c963f66afa6")
+                .documentNumber("SO-2026-0881")
+                .sourceService("sales-crm")
+                .payload(Map.of("customerId", UUID.randomUUID().toString(), "amount", 118000.00))
+                .build();
+
+        List<AutomationExecutionResponse> executions = workflowService.triggerWorkflowsByEvent(companyId, request, userId, username);
+
+        assertNotNull(executions);
+        assertEquals(1, executions.size());
+        assertEquals(workflow.getId(), executions.get(0).getWorkflowId());
+    }
 }

@@ -695,11 +695,12 @@ public class AutomationWorkflowServiceImpl implements AutomationWorkflowService 
         if (StringUtils.hasText(workflow.getTriggerConfig())) {
             try {
                 JsonNode config = objectMapper.readTree(workflow.getTriggerConfig());
-                String configuredEvent = config.hasNonNull("eventName") ? config.get("eventName").asText() : null;
+                String configuredEvent = config.hasNonNull("eventName") ? config.get("eventName").asText() :
+                        (config.hasNonNull("eventType") ? config.get("eventType").asText() : null);
                 String configuredDocType = config.hasNonNull("documentType") ? config.get("documentType").asText() : null;
 
                 if (StringUtils.hasText(configuredEvent)) {
-                    if ("*".equals(configuredEvent) || configuredEvent.equalsIgnoreCase(eventName)) {
+                    if (isEventNameMatching(configuredEvent, eventName)) {
                         return true;
                     }
                     if (configuredDocType != null && docType != null && configuredDocType.equalsIgnoreCase(docType)) {
@@ -725,12 +726,13 @@ public class AutomationWorkflowServiceImpl implements AutomationWorkflowService 
                         if ("trigger:event".equalsIgnoreCase(nodeType)) {
                             JsonNode cfg = data.get("configuration");
                             if (cfg != null) {
-                                String cfgEvent = cfg.hasNonNull("eventName") ? cfg.get("eventName").asText() : null;
+                                String cfgEvent = cfg.hasNonNull("eventName") ? cfg.get("eventName").asText() :
+                                        (cfg.hasNonNull("eventType") ? cfg.get("eventType").asText() : null);
                                 String cfgDoc = cfg.hasNonNull("documentType") ? cfg.get("documentType").asText() : null;
                                 if (!StringUtils.hasText(cfgEvent) && !StringUtils.hasText(cfgDoc)) {
                                     return true; // Unspecified configuration listens to all domain events
                                 }
-                                if (StringUtils.hasText(cfgEvent) && ("*".equals(cfgEvent) || cfgEvent.equalsIgnoreCase(eventName))) {
+                                if (StringUtils.hasText(cfgEvent) && isEventNameMatching(cfgEvent, eventName)) {
                                     return true;
                                 }
                                 if (StringUtils.hasText(cfgDoc) && cfgDoc.equalsIgnoreCase(docType)) {
@@ -765,5 +767,20 @@ public class AutomationWorkflowServiceImpl implements AutomationWorkflowService 
             }
         } catch (Exception ignored) {}
         return false;
+    }
+
+    private boolean isEventNameMatching(String pattern, String eventName) {
+        if (!StringUtils.hasText(pattern) || "*".equals(pattern)) {
+            return true;
+        }
+        if (!StringUtils.hasText(eventName)) {
+            return false;
+        }
+        if (pattern.equalsIgnoreCase(eventName)) {
+            return true;
+        }
+        String pNorm = pattern.replace('.', '_').replace('-', '_');
+        String eNorm = eventName.replace('.', '_').replace('-', '_');
+        return pNorm.equalsIgnoreCase(eNorm);
     }
 }
