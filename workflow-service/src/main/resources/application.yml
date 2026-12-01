@@ -9,6 +9,11 @@ spring:
   application:
     name: ${SPRING_APPLICATION_NAME:workflow-service}
 
+  jackson:
+    deserialization:
+      fail-on-null-for-primitives: false
+      fail-on-unknown-properties: false
+
   datasource:
     url: ${DB_URL:jdbc:postgresql://localhost:5432/workflow_db}
     username: ${DB_USERNAME:postgres}

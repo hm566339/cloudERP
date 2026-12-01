@@ -41,6 +41,14 @@ export const normalizeTriggerExecutionPayload = ({
   };
 };
 
+export const normalizePublishWorkflowPayload = ({
+  changeSummary = 'Published via Automation Builder',
+  activateImmediately = true,
+} = {}) => ({
+  changeSummary: changeSummary || 'Published via Automation Builder',
+  activateImmediately: activateImmediately == null ? true : Boolean(activateImmediately),
+});
+
 export const normalizeValidationResult = (response, clientWarnings = []) => {
   const result = response?.data || response || {};
   const isValid = Boolean(result.isValid ?? result.valid);
@@ -127,11 +135,11 @@ export const automationApi = {
   /**
    * Publish a draft as an immutable version.
    */
-  publishWorkflow: async (id, { changeSummary = 'Published via Automation Builder' } = {}, { companyId } = {}) => {
+  publishWorkflow: async (id, payload = {}, { companyId } = {}) => {
     const params = companyId ? { companyId } : {};
     const res = await apiClient.post(
       `${BASE_PATH}/workflows/${id}/publish`,
-      { data: { changeSummary } },
+      { data: normalizePublishWorkflowPayload(payload) },
       { params }
     );
     return res.data;

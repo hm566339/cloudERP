@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import automationApi, {
   normalizeWorkflowRequestPayload,
   normalizeTriggerExecutionPayload,
+  normalizePublishWorkflowPayload,
   normalizeValidationResult,
 } from '../api/automationApi.js';
 
@@ -77,5 +78,23 @@ describe('Automation API Client Contract Test Suite', () => {
     const normalizedFail = normalizeValidationResult(backendFailRes);
     assert.equal(normalizedFail.isValid, false);
     assert.deepEqual(normalizedFail.errors, ['Cycle detected between node_1 and node_2']);
+  });
+
+  it('6. Normalizes publishWorkflow payload with explicit non-null boolean activateImmediately', () => {
+    const defaultPayload = normalizePublishWorkflowPayload({ changeSummary: 'Production release' });
+    assert.equal(defaultPayload.changeSummary, 'Production release');
+    assert.equal(defaultPayload.activateImmediately, true);
+
+    const nullActivatePayload = normalizePublishWorkflowPayload({
+      changeSummary: 'Production release',
+      activateImmediately: null,
+    });
+    assert.equal(nullActivatePayload.activateImmediately, true);
+
+    const explicitFalsePayload = normalizePublishWorkflowPayload({
+      changeSummary: 'Stage release',
+      activateImmediately: false,
+    });
+    assert.equal(explicitFalsePayload.activateImmediately, false);
   });
 });
