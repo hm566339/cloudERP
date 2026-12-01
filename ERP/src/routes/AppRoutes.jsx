@@ -1074,6 +1074,7 @@ export default function AppRoutes() {
             <Route path="organizations" element={<OrganizationList />} />
             <Route path="organizations/provision" element={<ProvisionOrganization />} />
             <Route path="workflow-templates" element={<PlatformWorkflowTemplatesPage />} />
+            <Route path="workflow-templates/:templateId" element={<AutomationEditorPage templateMode={true} />} />
             <Route path="organizations/:organizationId" element={<OrganizationDetails />} />
             {/* Companies nested under organization (org-scoped view) */}
             <Route path="organizations/:organizationId/companies" element={<CompanyList />} />

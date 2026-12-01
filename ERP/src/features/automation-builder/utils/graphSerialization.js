@@ -79,6 +79,11 @@ export function deserializeGraph(graphData) {
   const settings = parsed?.settings || {};
 
   const nodes = rawNodes.map((n) => {
+    const resolvedNodeType = n.data?.nodeType || n.nodeType || n.type;
+    const resolvedLabel = n.data?.label || n.label || n.id;
+    const resolvedVersion = n.data?.version || n.version || 1;
+    const resolvedConfig = n.data?.configuration || n.configuration || {};
+
     return {
       id: n.id,
       type: 'automationNode', // Uniform React Flow custom node type
@@ -88,25 +93,28 @@ export function deserializeGraph(graphData) {
       },
       data: {
         id: n.id,
-        nodeType: n.type,
-        label: n.label || n.id,
-        version: n.version || 1,
-        configuration: n.configuration || {},
+        nodeType: resolvedNodeType,
+        label: resolvedLabel,
+        version: resolvedVersion,
+        configuration: resolvedConfig,
       },
     };
   });
 
   const edges = rawEdges.map((e) => {
+    const sourcePort = e.sourcePort || e.sourceHandle || 'default';
+    const targetPort = e.targetPort || e.targetHandle || 'default';
+
     return {
-      id: e.id || `e-${e.source}-${e.target}-${e.sourcePort || 'default'}`,
+      id: e.id || `e-${e.source}-${e.target}-${sourcePort}`,
       source: e.source,
       target: e.target,
-      sourceHandle: e.sourcePort || 'default',
-      targetHandle: e.targetPort || 'default',
+      sourceHandle: sourcePort,
+      targetHandle: targetPort,
       type: 'customEdge',
       markerEnd: { type: 'arrowclosed', width: 16, height: 16 },
       data: {
-        sourcePort: e.sourcePort || 'default',
+        sourcePort,
       },
     };
   });

@@ -15,6 +15,10 @@ import {
   RotateCcw,
   Sparkles,
   LayoutGrid,
+  Shield,
+  SlidersHorizontal,
+  RefreshCw,
+  X,
 } from 'lucide-react';
 
 import automationApi, { normalizeValidationResult } from '../api/automationApi.js';
@@ -42,10 +46,13 @@ import {
 import { getLayoutedElements } from '../utils/layoutHelper.js';
 import { getNodeMetadata } from '../registry/nodeRegistry.js';
 
-export function AutomationEditorPage() {
+export function AutomationEditorPage({ templateMode = false }) {
   const params = useParams();
-  const workflowId = params.workflowId || params.id;
-  const companyId = params.companyId;
+  const workflowId = templateMode
+    ? params.templateId || params.workflowId || params.id
+    : params.workflowId || params.id;
+  const companyId = templateMode ? undefined : params.companyId;
+  const draftScopeId = templateMode ? 'system_template' : params.companyId;
   const navigate = useNavigate();
   const dispatch = useAppDispatch();
 
@@ -71,6 +78,14 @@ export function AutomationEditorPage() {
   const [isTestRunOpen, setIsTestRunOpen] = useState(false);
   const [isDebuggerOpen, setIsDebuggerOpen] = useState(false);
   const [activeExecutionId, setActiveExecutionId] = useState(null);
+  const [isTemplateMetaOpen, setIsTemplateMetaOpen] = useState(false);
+  const [templateMetaForm, setTemplateMetaForm] = useState({
+    name: '',
+    templateKey: '',
+    description: '',
+    isActive: true,
+  });
+  const [syncingCompanies, setSyncingCompanies] = useState(false);
 
   // Validation & Save Indicators
   const [saving, setSaving] = useState(false);
@@ -93,13 +108,13 @@ export function AutomationEditorPage() {
     const { triggerType, triggerConfig } = extractTriggerMetadata(nodes, workflow.triggerType);
     latestSnapshotRef.current = {
       workflowId,
-      companyId,
+      companyId: draftScopeId,
       graph: serializeGraph(nodes, edges, settings),
       triggerType,
       triggerConfig,
       serverUpdatedAt: workflow.updatedAt || null,
     };
-  }, [workflowId, companyId, workflow, nodes, edges, settings]);
+  }, [workflowId, draftScopeId, workflow, nodes, edges, settings]);
 
   const markDirty = useCallback(() => {
     hasUnsavedChangesRef.current = true;
@@ -146,16 +161,26 @@ export function AutomationEditorPage() {
     setLoading(true);
     setError(null);
     try {
-      const res = await automationApi.getWorkflowById(workflowId, { companyId });
+      const res = templateMode
+        ? await automationApi.getAdminTemplateById(workflowId)
+        : await automationApi.getWorkflowById(workflowId, { companyId });
       const wf = res?.data || res;
       setWorkflow(wf);
+      if (templateMode && wf) {
+        setTemplateMetaForm({
+          name: wf.name || '',
+          templateKey: wf.templateKey || '',
+          description: wf.description || '',
+          isActive: wf.status === 'ACTIVE',
+        });
+      }
       loadedWorkflowIdRef.current = workflowId;
 
       // Deserialize server draft graph
       const initialGraph = wf.draftGraph || { nodes: [], edges: [] };
       const { nodes: flowNodes, edges: flowEdges, settings: flowSettings } = deserializeGraph(initialGraph);
 
-      const localBackup = readLocalDraftBackup(workflowId, companyId);
+      const localBackup = readLocalDraftBackup(workflowId, draftScopeId);
       const canRestoreLocal = shouldOfferDraftRestore({
         serverGraph: wf.draftGraph,
         localBackup,
@@ -208,7 +233,7 @@ export function AutomationEditorPage() {
     if (workflowId) {
       loadWorkflow();
     }
-  }, [workflowId, companyId]);
+  }, [workflowId, companyId, templateMode]);
 
   // Debounced per-workflow localStorage backup while unsaved edits exist
   useEffect(() => {
@@ -448,9 +473,13 @@ export function AutomationEditorPage() {
   const handleValidate = async () => {
     // 1. Client-Side Quick Check
     const clientValidation = validateClientGraph(nodes, edges);
-    if (!clientValidation.isValid) {
-      setValidationResult(clientValidation);
-      return false;
+    if (!clientValidation.isValid || templateMode) {
+      setValidationResult({
+        ...clientValidation,
+        nodeCount: nodes.length,
+        edgeCount: edges.length,
+      });
+      return clientValidation.isValid;
     }
 
     // 2. Backend Strict Compilation Check
@@ -472,8 +501,107 @@ export function AutomationEditorPage() {
     }
   };
 
+  // Save SystemAdmin Default Template
+  const handleSaveTemplate = async (metaOverride = null) => {
+    const clientValidation = validateClientGraph(nodes, edges);
+    if (!clientValidation.isValid) {
+      setValidationResult(clientValidation);
+      const errText = 'Cannot save invalid default flow. Please fix graph errors highlighted below.';
+      setFeedbackMessage({ type: 'error', text: errText });
+      dispatch(addAlert({ type: 'error', message: errText }));
+      return false;
+    }
+
+    setSaving(true);
+    setFeedbackMessage(null);
+    try {
+      const graphPayload = JSON.stringify(serializeGraph(nodes, edges, settings));
+      const { triggerType, triggerConfig } = extractTriggerMetadata(nodes, workflow.triggerType);
+      const effectiveName = (metaOverride?.name ?? workflow.name ?? '').trim();
+      const effectiveKey = (metaOverride?.templateKey ?? workflow.templateKey ?? '').trim();
+      const effectiveDesc = metaOverride?.description ?? workflow.description ?? '';
+      const effectiveActive =
+        metaOverride?.isActive !== undefined ? metaOverride.isActive : workflow.status === 'ACTIVE';
+
+      const res = await automationApi.updateAdminTemplate(workflowId, {
+        name: effectiveName || workflow.name,
+        templateKey: effectiveKey || undefined,
+        description: effectiveDesc,
+        triggerType,
+        triggerConfig,
+        draftGraph: graphPayload,
+        isActive: effectiveActive,
+      });
+      const updated = res?.data || res;
+
+      setWorkflow((prev) => ({
+        ...prev,
+        ...(updated || {}),
+        name: updated?.name || effectiveName || prev.name,
+        templateKey: updated?.templateKey || effectiveKey || prev.templateKey,
+        description: updated?.description ?? effectiveDesc,
+        status: updated?.status || (effectiveActive ? 'ACTIVE' : 'INACTIVE'),
+        triggerType: updated?.triggerType || triggerType,
+        triggerConfig: updated?.triggerConfig || triggerConfig,
+        publishedVersion: updated?.publishedVersion || (prev.publishedVersion || 1) + 1,
+      }));
+      clearLocalDraftBackup(workflowId, draftScopeId);
+      setPendingDraftRecovery(null);
+      hasUnsavedChangesRef.current = false;
+      setHasUnsavedChanges(false);
+      setFeedbackMessage({ type: 'success', text: 'Default workflow template saved.' });
+      dispatch(addAlert({ type: 'success', message: `Saved default template "${effectiveName || workflow.name}".` }));
+      setTimeout(() => setFeedbackMessage(null), 3000);
+      return true;
+    } catch (err) {
+      const msg = err?.response?.data?.message || err.message || 'Failed to save template.';
+      setFeedbackMessage({ type: 'error', text: `Save failed: ${msg}` });
+      dispatch(addAlert({ type: 'error', message: `Save failed: ${msg}` }));
+      return false;
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleSaveTemplateMeta = async (e) => {
+    e.preventDefault();
+    if (!templateMetaForm.name.trim()) {
+      dispatch(addAlert({ type: 'error', message: 'Template name is required.' }));
+      return;
+    }
+    const ok = await handleSaveTemplate(templateMetaForm);
+    if (ok) {
+      setIsTemplateMetaOpen(false);
+    }
+  };
+
+  const handleSyncAllCompaniesFromEditor = async () => {
+    if (hasUnsavedChanges) {
+      const saved = await handleSaveTemplate();
+      if (!saved) return;
+    }
+    setSyncingCompanies(true);
+    try {
+      const res = await automationApi.syncAllAdminTemplates();
+      const summary = res?.data || res;
+      const msg = `Synced to ${summary?.companiesTargeted ?? 0} company/companies (provisioned ${summary?.workflowsProvisioned ?? 0}).`;
+      setFeedbackMessage({ type: 'success', text: msg });
+      dispatch(addAlert({ type: 'success', message: msg }));
+      setTimeout(() => setFeedbackMessage(null), 4000);
+    } catch (err) {
+      const msg = err?.response?.data?.message || err?.message || 'Sync to companies failed.';
+      setFeedbackMessage({ type: 'error', text: msg });
+      dispatch(addAlert({ type: 'error', message: msg }));
+    } finally {
+      setSyncingCompanies(false);
+    }
+  };
+
   // Save Draft
   const handleSaveDraft = async () => {
+    if (templateMode) {
+      return handleSaveTemplate();
+    }
     setSaving(true);
     setFeedbackMessage(null);
     try {
@@ -496,7 +624,7 @@ export function AutomationEditorPage() {
         triggerType,
         triggerConfig,
       }));
-      clearLocalDraftBackup(workflowId, companyId);
+      clearLocalDraftBackup(workflowId, draftScopeId);
       setPendingDraftRecovery(null);
       hasUnsavedChangesRef.current = false;
       setHasUnsavedChanges(false);
@@ -610,7 +738,11 @@ export function AutomationEditorPage() {
     );
   }
 
-  const backUrl = companyId ? `/company/${companyId}/automation` : '/automation';
+  const backUrl = templateMode
+    ? '/super-admin/workflow-templates'
+    : companyId
+      ? `/company/${companyId}/automation`
+      : '/automation';
 
   return (
     <ReactFlowProvider>
@@ -631,12 +763,12 @@ export function AutomationEditorPage() {
                   });
                   if (!confirmed) return;
                 }
-                clearLocalDraftBackup(workflowId, companyId);
+                clearLocalDraftBackup(workflowId, draftScopeId);
                 hasUnsavedChangesRef.current = false;
                 navigate(backUrl);
               }}
               className="p-1.5 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
-              title="Return to Workflows"
+              title={templateMode ? 'Return to Workflow Templates' : 'Return to Workflows'}
             >
               <ArrowLeft className="w-4 h-4" />
             </button>
@@ -646,6 +778,12 @@ export function AutomationEditorPage() {
                 <h2 className="text-sm font-bold text-slate-800 dark:text-slate-100">
                   {workflow.name}
                 </h2>
+                {templateMode && (
+                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300 border border-indigo-200/70 dark:border-indigo-800/50">
+                    <Shield className="w-2.5 h-2.5" />
+                    System Default Template
+                  </span>
+                )}
                 <WorkflowStatusBadge status={workflow.status} size="xs" />
                 {workflow.publishedVersion && (
                   <span className="text-[10px] font-semibold font-mono text-indigo-600 bg-indigo-50 dark:bg-indigo-950/60 border border-indigo-200 dark:border-indigo-800 px-1.5 py-0.5 rounded-full">
@@ -697,48 +835,92 @@ export function AutomationEditorPage() {
               <Sparkles className="w-3.5 h-3.5 text-indigo-500" /> Validate
             </button>
 
-            <button
-              onClick={() => setIsHistoryOpen(true)}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 rounded-lg transition-colors"
-              title="View Published Version History"
-            >
-              <History className="w-3.5 h-3.5" /> Versions
-            </button>
+            {templateMode ? (
+              <>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setTemplateMetaForm({
+                      name: workflow.name || '',
+                      templateKey: workflow.templateKey || '',
+                      description: workflow.description || '',
+                      isActive: workflow.status === 'ACTIVE',
+                    });
+                    setIsTemplateMetaOpen(true);
+                  }}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 rounded-lg transition-colors"
+                  title="Edit template name, key, description and auto-provision status"
+                >
+                  <SlidersHorizontal className="w-3.5 h-3.5" /> Template Info
+                </button>
 
-            <button
-              onClick={() => setIsDebuggerOpen(!isDebuggerOpen)}
-              className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg transition-colors ${isDebuggerOpen
-                  ? 'bg-indigo-100 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300'
-                  : 'text-slate-700 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200'
-                }`}
-              title="Toggle Execution Debugger"
-            >
-              <Terminal className="w-3.5 h-3.5" /> Debugger
-            </button>
+                <button
+                  type="button"
+                  onClick={handleSyncAllCompaniesFromEditor}
+                  disabled={syncingCompanies || saving}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-indigo-700 dark:text-indigo-300 bg-indigo-50 dark:bg-indigo-950/50 border border-indigo-200 dark:border-indigo-800/60 hover:bg-indigo-100 dark:hover:bg-indigo-900/50 rounded-lg transition-colors disabled:opacity-50"
+                  title="Provision missing active default templates to existing companies"
+                >
+                  <RefreshCw className={`w-3.5 h-3.5 ${syncingCompanies ? 'animate-spin' : ''}`} />
+                  {syncingCompanies ? 'Syncing...' : 'Sync Companies'}
+                </button>
 
-            <button
-              onClick={() => setIsTestRunOpen(true)}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-emerald-700 bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-950/60 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 rounded-lg transition-colors"
-            >
-              <Play className="w-3.5 h-3.5" /> Test Run
-            </button>
+                <button
+                  type="button"
+                  onClick={() => handleSaveTemplate()}
+                  disabled={saving}
+                  className="inline-flex items-center gap-1.5 px-4 py-1.5 text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-700 rounded-lg shadow-xs transition-all disabled:opacity-50"
+                >
+                  {saving ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Save className="w-3.5 h-3.5" />}
+                  {saving ? 'Saving...' : 'Save Template'}
+                </button>
+              </>
+            ) : (
+              <>
+                <button
+                  onClick={() => setIsHistoryOpen(true)}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 rounded-lg transition-colors"
+                  title="View Published Version History"
+                >
+                  <History className="w-3.5 h-3.5" /> Versions
+                </button>
 
-            <button
-              onClick={handleSaveDraft}
-              disabled={saving}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-800 dark:text-slate-100 bg-white dark:bg-slate-850 border border-slate-300 dark:border-slate-700 hover:bg-slate-50 rounded-lg shadow-2xs transition-all disabled:opacity-50"
-            >
-              <Save className="w-3.5 h-3.5" /> {saving ? 'Saving...' : 'Save Draft'}
-            </button>
+                <button
+                  onClick={() => setIsDebuggerOpen(!isDebuggerOpen)}
+                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg transition-colors ${isDebuggerOpen
+                      ? 'bg-indigo-100 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300'
+                      : 'text-slate-700 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200'
+                    }`}
+                  title="Toggle Execution Debugger"
+                >
+                  <Terminal className="w-3.5 h-3.5" /> Debugger
+                </button>
 
-            <button
-              onClick={handleOpenPublishModal}
-              disabled={publishing}
-              className="inline-flex items-center gap-1.5 px-4 py-1.5 text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-700 rounded-lg shadow-xs transition-all disabled:opacity-50"
-            >
-              {publishing ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Upload className="w-3.5 h-3.5" />}
-              {publishing ? 'Publishing...' : 'Publish'}
-            </button>
+                <button
+                  onClick={() => setIsTestRunOpen(true)}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-emerald-700 bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-950/60 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 rounded-lg transition-colors"
+                >
+                  <Play className="w-3.5 h-3.5" /> Test Run
+                </button>
+
+                <button
+                  onClick={handleSaveDraft}
+                  disabled={saving}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-800 dark:text-slate-100 bg-white dark:bg-slate-850 border border-slate-300 dark:border-slate-700 hover:bg-slate-50 rounded-lg shadow-2xs transition-all disabled:opacity-50"
+                >
+                  <Save className="w-3.5 h-3.5" /> {saving ? 'Saving...' : 'Save Draft'}
+                </button>
+
+                <button
+                  onClick={handleOpenPublishModal}
+                  disabled={publishing}
+                  className="inline-flex items-center gap-1.5 px-4 py-1.5 text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-700 rounded-lg shadow-xs transition-all disabled:opacity-50"
+                >
+                  {publishing ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Upload className="w-3.5 h-3.5" />}
+                  {publishing ? 'Publishing...' : 'Publish'}
+                </button>
+              </>
+            )}
           </div>
         </header>
 
@@ -749,7 +931,7 @@ export function AutomationEditorPage() {
               <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0" />
               <span>
                 {pendingDraftRecovery.autoRestored
-                  ? `Restored unsaved local draft from ${new Date(pendingDraftRecovery.savedAt).toLocaleString()}. Click "Save Draft" to persist on server.`
+                  ? `Restored unsaved local draft from ${new Date(pendingDraftRecovery.savedAt).toLocaleString()}. Click "${templateMode ? 'Save Template' : 'Save Draft'}" to persist on server.`
                   : `Found an unsaved local draft from ${new Date(pendingDraftRecovery.savedAt).toLocaleString()} that differs from the saved server version.`}
               </span>
             </div>
@@ -771,7 +953,7 @@ export function AutomationEditorPage() {
               )}
               <button
                 onClick={() => {
-                  clearLocalDraftBackup(workflowId, companyId);
+                  clearLocalDraftBackup(workflowId, draftScopeId);
                   setPendingDraftRecovery(null);
                   if (pendingDraftRecovery.autoRestored) {
                     hasUnsavedChangesRef.current = false;
@@ -859,68 +1041,155 @@ export function AutomationEditorPage() {
           )}
         </div>
 
-        {/* Execution Debugger Drawer */}
-        <ExecutionDebugger
-          executionId={activeExecutionId}
-          workflowId={workflowId}
-          companyId={companyId}
-          isOpen={isDebuggerOpen}
-          onClose={() => setIsDebuggerOpen(false)}
-        />
+        {!templateMode && (
+          <>
+            {/* Execution Debugger Drawer */}
+            <ExecutionDebugger
+              executionId={activeExecutionId}
+              workflowId={workflowId}
+              companyId={companyId}
+              isOpen={isDebuggerOpen}
+              onClose={() => setIsDebuggerOpen(false)}
+            />
 
-        {/* Version History Modal */}
-        <VersionHistoryModal
-          workflowId={workflowId}
-          currentPublishedVersion={workflow.publishedVersion}
-          companyId={companyId}
-          isOpen={isHistoryOpen}
-          onClose={() => setIsHistoryOpen(false)}
-          onRollbackSuccess={(versionNum) => {
-            clearLocalDraftBackup(workflowId, companyId);
-            hasUnsavedChangesRef.current = false;
-            setHasUnsavedChanges(false);
-            setFeedbackMessage({
-              type: 'success',
-              text: `Rolled back to Version ${versionNum}. Reloading graph...`,
-            });
-            loadWorkflow({ force: true });
-          }}
-        />
+            {/* Version History Modal */}
+            <VersionHistoryModal
+              workflowId={workflowId}
+              currentPublishedVersion={workflow.publishedVersion}
+              companyId={companyId}
+              isOpen={isHistoryOpen}
+              onClose={() => setIsHistoryOpen(false)}
+              onRollbackSuccess={(versionNum) => {
+                clearLocalDraftBackup(workflowId, draftScopeId);
+                hasUnsavedChangesRef.current = false;
+                setHasUnsavedChanges(false);
+                setFeedbackMessage({
+                  type: 'success',
+                  text: `Rolled back to Version ${versionNum}. Reloading graph...`,
+                });
+                loadWorkflow({ force: true });
+              }}
+            />
 
-        {/* Publish Workflow Modal */}
-        <PublishWorkflowModal
-          isOpen={isPublishModalOpen}
-          onClose={() => {
-            if (!publishing) {
-              setPublishModalError(null);
-              setIsPublishModalOpen(false);
-            }
-          }}
-          onConfirm={handleConfirmPublish}
-          publishing={publishing}
-          workflowName={workflow.name}
-          currentVersion={workflow.publishedVersion}
-          nodeCount={nodes.length}
-          edgeCount={edges.length}
-          error={publishModalError}
-        />
+            {/* Publish Workflow Modal */}
+            <PublishWorkflowModal
+              isOpen={isPublishModalOpen}
+              onClose={() => {
+                if (!publishing) {
+                  setPublishModalError(null);
+                  setIsPublishModalOpen(false);
+                }
+              }}
+              onConfirm={handleConfirmPublish}
+              publishing={publishing}
+              workflowName={workflow.name}
+              currentVersion={workflow.publishedVersion}
+              nodeCount={nodes.length}
+              edgeCount={edges.length}
+              error={publishModalError}
+            />
 
-        {/* Test Run Execution Modal */}
-        <TestRunModal
-          workflowId={workflowId}
-          companyId={companyId}
-          isOpen={isTestRunOpen}
-          onClose={() => setIsTestRunOpen(false)}
-          onExecutionStarted={(execId) => {
-            setActiveExecutionId(execId);
-            setIsDebuggerOpen(true);
-            setFeedbackMessage({
-              type: 'success',
-              text: 'Test run dispatched! Inspecting execution in debugger below.',
-            });
-            setTimeout(() => setFeedbackMessage(null), 3000);
-          }}
-        />
+            {/* Test Run Execution Modal */}
+            <TestRunModal
+              workflowId={workflowId}
+              companyId={companyId}
+              isOpen={isTestRunOpen}
+              onClose={() => setIsTestRunOpen(false)}
+              onExecutionStarted={(execId) => {
+                setActiveExecutionId(execId);
+                setIsDebuggerOpen(true);
+                setFeedbackMessage({
+                  type: 'success',
+                  text: 'Test run dispatched! Inspecting execution in debugger below.',
+                });
+                setTimeout(() => setFeedbackMessage(null), 3000);
+              }}
+            />
+          </>
+        )}
+
+        {/* SystemAdmin Default Template Metadata Modal */}
+        {templateMode && isTemplateMetaOpen && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs">
+            <div className="w-full max-w-lg bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-2xl shadow-xl overflow-hidden">
+              <div className="px-5 py-4 border-b border-zinc-100 dark:border-[#2A2F3D] flex items-center justify-between">
+                <h3 className="text-sm font-bold text-zinc-900 dark:text-[#E6E8EE]">
+                  Default Workflow Template Settings
+                </h3>
+                <button
+                  type="button"
+                  onClick={() => setIsTemplateMetaOpen(false)}
+                  className="p-1 text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+              <form onSubmit={handleSaveTemplateMeta} className="p-5 space-y-3.5 text-xs">
+                <div>
+                  <label className="block font-semibold text-zinc-700 dark:text-zinc-300 mb-1">
+                    Workflow Name <span className="text-rose-500">*</span>
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={templateMetaForm.name}
+                    onChange={(e) => setTemplateMetaForm((f) => ({ ...f, name: e.target.value }))}
+                    className="w-full px-3 py-2 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 text-zinc-900 dark:text-white"
+                  />
+                </div>
+                <div>
+                  <label className="block font-semibold text-zinc-700 dark:text-zinc-300 mb-1">
+                    Template Key (Unique)
+                  </label>
+                  <input
+                    type="text"
+                    value={templateMetaForm.templateKey}
+                    onChange={(e) =>
+                      setTemplateMetaForm((f) => ({ ...f, templateKey: e.target.value.toUpperCase() }))
+                    }
+                    className="w-full px-3 py-2 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 font-mono text-zinc-900 dark:text-white"
+                  />
+                </div>
+                <div>
+                  <label className="block font-semibold text-zinc-700 dark:text-zinc-300 mb-1">
+                    Description
+                  </label>
+                  <textarea
+                    rows={3}
+                    value={templateMetaForm.description}
+                    onChange={(e) => setTemplateMetaForm((f) => ({ ...f, description: e.target.value }))}
+                    className="w-full px-3 py-2 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 text-zinc-900 dark:text-white"
+                  />
+                </div>
+                <label className="inline-flex items-center gap-2 cursor-pointer font-semibold text-zinc-700 dark:text-zinc-300">
+                  <input
+                    type="checkbox"
+                    checked={templateMetaForm.isActive}
+                    onChange={(e) => setTemplateMetaForm((f) => ({ ...f, isActive: e.target.checked }))}
+                    className="rounded border-zinc-300 text-indigo-600 focus:ring-indigo-500"
+                  />
+                  Active (Auto-provision to new companies)
+                </label>
+                <div className="pt-2 flex justify-end gap-2 border-t border-zinc-100 dark:border-[#2A2F3D]">
+                  <button
+                    type="button"
+                    onClick={() => setIsTemplateMetaOpen(false)}
+                    className="px-4 py-2 rounded-xl border border-zinc-200 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-zinc-800"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={saving}
+                    className="btn-primary px-4 py-2 text-xs disabled:opacity-50"
+                  >
+                    {saving ? 'Saving...' : 'Save & Apply'}
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+        )}
       </div>
     </ReactFlowProvider>
   );

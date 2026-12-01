@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
+import { useNavigate } from 'react-router-dom';
 import {
   Plus,
   RefreshCw,
@@ -13,11 +14,45 @@ import {
   X,
   CheckCircle2,
   AlertTriangle,
+  Code2,
+  ArrowRight,
 } from 'lucide-react';
 import automationApi from '../../automation-builder/api/automationApi.js';
+import { getNodeMetadata } from '../../automation-builder/registry/nodeRegistry.js';
+import { serializeGraph, extractTriggerMetadata } from '../../automation-builder/utils/graphSerialization.js';
 import { useAppDispatch } from '../../../app/hooks.js';
 import { addAlert } from '../../notifications/notificationSlice.js';
 import { confirmDialog } from '../../../utils/confirmDialog.jsx';
+
+const TRIGGER_NODE_MAP = {
+  ERP_EVENT: 'trigger:event',
+  WEBHOOK: 'trigger:webhook',
+  SCHEDULE: 'trigger:schedule',
+  MANUAL: 'trigger:manual',
+};
+
+const buildStarterTemplateGraph = (triggerTypeValue) => {
+  const nodeType = TRIGGER_NODE_MAP[triggerTypeValue] || 'trigger:event';
+  const meta = getNodeMetadata(nodeType);
+  const starterNode = {
+    id: 'trigger_1',
+    type: 'automationNode',
+    position: { x: 360, y: 80 },
+    data: {
+      id: 'trigger_1',
+      nodeType: meta?.type || nodeType,
+      label: meta?.label || 'Workflow Trigger',
+      version: 1,
+      configuration: { ...(meta?.defaultConfig || {}) },
+    },
+  };
+  const { triggerType, triggerConfig } = extractTriggerMetadata([starterNode], triggerTypeValue);
+  return {
+    triggerType,
+    triggerConfig: triggerConfig || '{"eventName":"QUOTATION_CREATED"}',
+    draftGraph: JSON.stringify(serializeGraph([starterNode], [], {}), null, 2),
+  };
+};
 
 const STARTER_GRAPH = JSON.stringify(
   {
@@ -63,8 +98,6 @@ const STARTER_GRAPH = JSON.stringify(
   2
 );
 
-const TRIGGER_TYPES = ['ERP_EVENT', 'WEBHOOK', 'SCHEDULE', 'MANUAL'];
-
 const getTriggerIcon = (type) => {
   switch (type) {
     case 'WEBHOOK':
@@ -102,6 +135,7 @@ const formatJsonPretty = (raw, fallback) => {
 
 export default function DefaultAutomationTemplatesPanel() {
   const dispatch = useAppDispatch();
+  const navigate = useNavigate();
 
   const [templates, setTemplates] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -120,6 +154,11 @@ export default function DefaultAutomationTemplatesPanel() {
   const [triggerConfig, setTriggerConfig] = useState('{"eventName":"QUOTATION_CREATED"}');
   const [draftGraph, setDraftGraph] = useState(STARTER_GRAPH);
   const [isActive, setIsActive] = useState(true);
+
+  const openBuilder = (templateId) => {
+    if (!templateId) return;
+    navigate(`/super-admin/workflow-templates/${templateId}`);
+  };
 
   const fetchTemplates = useCallback(async () => {
     setLoading(true);
@@ -157,7 +196,8 @@ export default function DefaultAutomationTemplatesPanel() {
     setIsModalOpen(true);
   };
 
-  const openEditModal = (tpl) => {
+  const openJsonModal = (tpl, e) => {
+    e?.stopPropagation?.();
     setEditingTemplate(tpl);
     setName(tpl.name || '');
     setTemplateKey(tpl.templateKey || '');
@@ -177,42 +217,60 @@ export default function DefaultAutomationTemplatesPanel() {
       return;
     }
 
-    try {
-      if (triggerConfig.trim()) JSON.parse(triggerConfig);
-    } catch {
-      setFormError('Trigger Config must be valid JSON.');
-      return;
-    }
+    if (editingTemplate?.id) {
+      try {
+        if (triggerConfig.trim()) JSON.parse(triggerConfig);
+      } catch {
+        setFormError('Trigger Config must be valid JSON.');
+        return;
+      }
 
-    try {
-      JSON.parse(draftGraph);
-    } catch {
-      setFormError('Draft Graph must be valid JSON.');
-      return;
+      try {
+        JSON.parse(draftGraph);
+      } catch {
+        setFormError('Draft Graph must be valid JSON.');
+        return;
+      }
     }
 
     setSaving(true);
     setFormError(null);
     try {
-      const payload = {
-        name: name.trim(),
-        templateKey: templateKey.trim() || undefined,
-        description: description.trim(),
-        triggerType,
-        triggerConfig: triggerConfig.trim(),
-        draftGraph: draftGraph.trim(),
-        isActive,
-      };
-
       if (editingTemplate?.id) {
+        const payload = {
+          name: name.trim(),
+          templateKey: templateKey.trim() || undefined,
+          description: description.trim(),
+          triggerType,
+          triggerConfig: triggerConfig.trim(),
+          draftGraph: draftGraph.trim(),
+          isActive,
+        };
         await automationApi.updateAdminTemplate(editingTemplate.id, payload);
         dispatch(addAlert({ type: 'success', message: `Updated default template "${payload.name}".` }));
+        setIsModalOpen(false);
+        fetchTemplates();
       } else {
-        await automationApi.createAdminTemplate(payload);
-        dispatch(addAlert({ type: 'success', message: `Created default template "${payload.name}".` }));
+        const starter = buildStarterTemplateGraph(triggerType);
+        const payload = {
+          name: name.trim(),
+          templateKey: templateKey.trim() || undefined,
+          description: description.trim(),
+          triggerType: starter.triggerType,
+          triggerConfig: starter.triggerConfig,
+          draftGraph: starter.draftGraph,
+          isActive,
+        };
+        const res = await automationApi.createAdminTemplate(payload);
+        const created = res?.data || res;
+        dispatch(addAlert({ type: 'success', message: `Created default template "${payload.name}". Opening visual builder...` }));
+        setIsModalOpen(false);
+        if (created?.id) {
+          openBuilder(created.id);
+        } else {
+          fetchTemplates();
+        }
       }
-      setIsModalOpen(false);
-      fetchTemplates();
     } catch (err) {
       setFormError(err?.response?.data?.message || err?.message || 'Failed to save template.');
     } finally {
@@ -384,7 +442,8 @@ export default function DefaultAutomationTemplatesPanel() {
             return (
               <div
                 key={tpl.id}
-                className="p-5 bg-white dark:bg-[#161922] border border-zinc-200/80 dark:border-[#2A2F3D] rounded-2xl shadow-xs flex flex-col justify-between gap-4"
+                onClick={() => openBuilder(tpl.id)}
+                className="group p-5 bg-white dark:bg-[#161922] border border-zinc-200/80 dark:border-[#2A2F3D] hover:border-indigo-400 dark:hover:border-indigo-500 rounded-2xl shadow-xs hover:shadow-md transition-all cursor-pointer flex flex-col justify-between gap-4"
               >
                 <div className="space-y-2.5">
                   <div className="flex items-start justify-between gap-2">
@@ -393,7 +452,7 @@ export default function DefaultAutomationTemplatesPanel() {
                         {getTriggerIcon(tpl.triggerType)}
                       </div>
                       <div className="min-w-0">
-                        <h3 className="text-sm font-bold text-zinc-900 dark:text-[#E6E8EE] truncate">
+                        <h3 className="text-sm font-bold text-zinc-900 dark:text-[#E6E8EE] group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors truncate">
                           {tpl.name}
                         </h3>
                         <span className="inline-block mt-0.5 font-mono text-[10px] px-1.5 py-0.5 rounded bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 border border-indigo-200/60 dark:border-indigo-800/40">
@@ -404,7 +463,10 @@ export default function DefaultAutomationTemplatesPanel() {
 
                     <button
                       type="button"
-                      onClick={() => handleToggleActive(tpl)}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleToggleActive(tpl);
+                      }}
                       className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold border transition-colors shrink-0 ${
                         active
                           ? 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/50 dark:text-emerald-300 dark:border-emerald-800/50'
@@ -441,15 +503,31 @@ export default function DefaultAutomationTemplatesPanel() {
                   <div className="flex items-center gap-1.5">
                     <button
                       type="button"
-                      onClick={() => openEditModal(tpl)}
-                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-zinc-200 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-zinc-800"
+                      onClick={(e) => openJsonModal(tpl, e)}
+                      className="inline-flex items-center gap-1 px-2 py-1 rounded-lg border border-zinc-200 dark:border-zinc-700 text-zinc-500 dark:text-zinc-400 hover:bg-zinc-50 dark:hover:bg-zinc-800"
+                      title="Inspect or edit raw JSON"
                     >
-                      <Edit2 className="w-3 h-3" />
-                      Edit
+                      <Code2 className="w-3 h-3" />
+                      JSON
                     </button>
                     <button
                       type="button"
-                      onClick={() => handleDelete(tpl)}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        openBuilder(tpl.id);
+                      }}
+                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-indigo-200 dark:border-indigo-800/60 bg-indigo-50/70 dark:bg-indigo-950/40 text-indigo-700 dark:text-indigo-300 hover:bg-indigo-100 dark:hover:bg-indigo-900/50 font-medium"
+                    >
+                      <Edit2 className="w-3 h-3" />
+                      Edit Flow
+                      <ArrowRight className="w-3 h-3" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleDelete(tpl);
+                      }}
                       className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-rose-200 dark:border-rose-900/50 text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/30"
                     >
                       <Trash2 className="w-3 h-3" />
@@ -463,14 +541,21 @@ export default function DefaultAutomationTemplatesPanel() {
         </div>
       )}
 
-      {/* Create / Edit Modal */}
+      {/* Create (Metadata -> Visual Canvas) / Edit Raw JSON Modal */}
       {isModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs">
-          <div className="w-full max-w-2xl bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-2xl shadow-xl overflow-hidden flex flex-col max-h-[90vh]">
+          <div className={`w-full ${editingTemplate ? 'max-w-2xl' : 'max-w-lg'} bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-2xl shadow-xl overflow-hidden flex flex-col max-h-[90vh]`}>
             <div className="px-5 py-4 border-b border-zinc-100 dark:border-[#2A2F3D] flex items-center justify-between">
-              <h3 className="text-sm font-bold text-zinc-900 dark:text-[#E6E8EE]">
-                {editingTemplate ? 'Edit Default Workflow Template' : 'New Default Workflow Template'}
-              </h3>
+              <div>
+                <h3 className="text-sm font-bold text-zinc-900 dark:text-[#E6E8EE]">
+                  {editingTemplate ? 'Edit Default Workflow Template (JSON)' : 'New Default Workflow Template'}
+                </h3>
+                {!editingTemplate && (
+                  <p className="text-[11px] text-zinc-500 dark:text-[#A0A6B5] mt-0.5">
+                    Set the workflow details and pick a trigger — then design the flow visually on the canvas.
+                  </p>
+                )}
+              </div>
               <button
                 type="button"
                 onClick={() => setIsModalOpen(false)}
@@ -510,7 +595,7 @@ export default function DefaultAutomationTemplatesPanel() {
                     type="text"
                     value={templateKey}
                     onChange={(e) => setTemplateKey(e.target.value.toUpperCase())}
-                    placeholder="QUOTATION_APPROVAL_AND_PI_FLOW"
+                    placeholder="AUTO_GENERATED_FROM_NAME"
                     className="w-full px-3 py-2 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 font-mono text-zinc-900 dark:text-white"
                   />
                 </div>
@@ -519,18 +604,17 @@ export default function DefaultAutomationTemplatesPanel() {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="block font-semibold text-zinc-700 dark:text-zinc-300 mb-1">
-                    Trigger Type
+                    Entry Trigger Type
                   </label>
                   <select
                     value={triggerType}
                     onChange={(e) => setTriggerType(e.target.value)}
                     className="w-full px-3 py-2 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 text-zinc-900 dark:text-white"
                   >
-                    {TRIGGER_TYPES.map((t) => (
-                      <option key={t} value={t}>
-                        {t}
-                      </option>
-                    ))}
+                    <option value="ERP_EVENT">ERP Domain Event (ERP_EVENT)</option>
+                    <option value="WEBHOOK">Inbound Webhook (WEBHOOK)</option>
+                    <option value="SCHEDULE">Periodic Schedule (SCHEDULE)</option>
+                    <option value="MANUAL">Manual Trigger (MANUAL)</option>
                   </select>
                 </div>
 
@@ -560,30 +644,34 @@ export default function DefaultAutomationTemplatesPanel() {
                 />
               </div>
 
-              <div>
-                <label className="block font-semibold text-zinc-700 dark:text-zinc-300 mb-1">
-                  Trigger Config (JSON)
-                </label>
-                <textarea
-                  rows={2}
-                  value={triggerConfig}
-                  onChange={(e) => setTriggerConfig(e.target.value)}
-                  className="w-full px-3 py-2 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 font-mono text-[11px] text-zinc-900 dark:text-white"
-                />
-              </div>
+              {editingTemplate && (
+                <>
+                  <div>
+                    <label className="block font-semibold text-zinc-700 dark:text-zinc-300 mb-1">
+                      Trigger Config (JSON)
+                    </label>
+                    <textarea
+                      rows={2}
+                      value={triggerConfig}
+                      onChange={(e) => setTriggerConfig(e.target.value)}
+                      className="w-full px-3 py-2 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 font-mono text-[11px] text-zinc-900 dark:text-white"
+                    />
+                  </div>
 
-              <div>
-                <label className="block font-semibold text-zinc-700 dark:text-zinc-300 mb-1">
-                  Workflow Graph Definition (Nodes &amp; Edges JSON)
-                </label>
-                <textarea
-                  rows={9}
-                  required
-                  value={draftGraph}
-                  onChange={(e) => setDraftGraph(e.target.value)}
-                  className="w-full px-3 py-2 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 font-mono text-[11px] text-zinc-900 dark:text-white"
-                />
-              </div>
+                  <div>
+                    <label className="block font-semibold text-zinc-700 dark:text-zinc-300 mb-1">
+                      Workflow Graph Definition (Nodes &amp; Edges JSON)
+                    </label>
+                    <textarea
+                      rows={9}
+                      required
+                      value={draftGraph}
+                      onChange={(e) => setDraftGraph(e.target.value)}
+                      className="w-full px-3 py-2 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 font-mono text-[11px] text-zinc-900 dark:text-white"
+                    />
+                  </div>
+                </>
+              )}
 
               <div className="pt-2 flex justify-end gap-2 border-t border-zinc-100 dark:border-[#2A2F3D]">
                 <button
@@ -598,7 +686,11 @@ export default function DefaultAutomationTemplatesPanel() {
                   disabled={saving}
                   className="btn-primary px-4 py-2 text-xs disabled:opacity-50"
                 >
-                  {saving ? 'Saving...' : editingTemplate ? 'Save Changes' : 'Create Template'}
+                  {saving
+                    ? 'Saving...'
+                    : editingTemplate
+                      ? 'Save JSON Changes'
+                      : 'Create & Open Canvas'}
                 </button>
               </div>
             </form>

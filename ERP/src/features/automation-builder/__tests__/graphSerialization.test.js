@@ -191,4 +191,49 @@ describe('Graph Serialization & Client DAG Validation Test Suite', () => {
       filterExpression: '$trigger.amount > 50000',
     });
   });
+
+  it('9. Deserializes ReactFlow-style seeded system default templates (data.nodeType & sourceHandle)', () => {
+    const seededGraph = {
+      nodes: [
+        {
+          id: 'trigger_quote_created',
+          type: 'automationNode',
+          position: { x: 360, y: 40 },
+          data: {
+            nodeType: 'trigger:event',
+            label: 'ERP Domain Event',
+            configuration: { eventType: 'QUOTATION_CREATED' },
+          },
+        },
+        {
+          id: 'if_quote_threshold',
+          type: 'automationNode',
+          position: { x: 360, y: 200 },
+          data: {
+            nodeType: 'condition:if',
+            label: 'If / Else Branch',
+            configuration: { expression: '$trigger.amount > 50000' },
+          },
+        },
+      ],
+      edges: [
+        {
+          id: 'e1',
+          source: 'trigger_quote_created',
+          target: 'if_quote_threshold',
+          sourceHandle: 'true',
+          targetHandle: 'default',
+        },
+      ],
+    };
+
+    const { nodes, edges } = deserializeGraph(seededGraph);
+
+    assert.equal(nodes[0].data.nodeType, 'trigger:event');
+    assert.equal(nodes[0].data.label, 'ERP Domain Event');
+    assert.equal(nodes[0].data.configuration.eventType, 'QUOTATION_CREATED');
+    assert.equal(nodes[1].data.nodeType, 'condition:if');
+    assert.equal(edges[0].sourceHandle, 'true');
+    assert.equal(edges[0].data.sourcePort, 'true');
+  });
 });
