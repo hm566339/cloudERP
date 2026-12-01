@@ -75,4 +75,9 @@ public interface WorkflowServiceClient {
     ApiResponse<Object> publishDomainEvent(
             @RequestHeader(value = "X-Company-Id", required = false) UUID companyId,
             @RequestBody ApiRequest<java.util.Map<String, Object>> request);
+
+    @PostMapping("/api/v1/workflow/automation/workflows/provision-defaults")
+    ApiResponse<Integer> provisionDefaultAutomationWorkflows(
+            @RequestHeader(value = "X-Company-Id", required = false) UUID headerCompanyId,
+            @RequestParam(value = "companyId", required = false) UUID companyId);
 }

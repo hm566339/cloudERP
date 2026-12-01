@@ -353,8 +353,19 @@ public class ChatServiceImpl implements ChatService {
         channel.setUpdatedAt(LocalDateTime.now());
         channelRepository.save(channel);
 
+        if (event.getSenderId() != null) {
+            ensureChannelMember(channel, companyId, event.getSenderId());
+        }
+        if (event.getNotifyUserIds() != null) {
+            for (UUID notifyId : event.getNotifyUserIds()) {
+                ensureChannelMember(channel, companyId, notifyId);
+            }
+        }
+
         ChatMessageResponse response = mapToMessageResponse(saved);
         broadcastToChannel(companyId, channel.getId(), response);
+
+        pushExternalQuotationNotifications(channel, saved, event, rawEventType);
 
         log.info("Handled external quotation event | type={} | companyId={} | channelId={} | messageId={}",
                 event.getEventType(), companyId, channel.getId(), saved.getId());
@@ -847,6 +858,122 @@ public class ChatServiceImpl implements ChatService {
             notificationService.createAndSendNotification(notifReq);
         } catch (Exception ex) {
             log.warn("Failed to push group added notification to user {}: {}", recipientUserId, ex.getMessage());
+        }
+    }
+
+    private void ensureChannelMember(ChatChannel channel, UUID companyId, UUID userId) {
+        if (channel == null || companyId == null || userId == null) {
+            return;
+        }
+        try {
+            if (!memberRepository.existsByCompanyIdAndChannelIdAndUserId(companyId, channel.getId(), userId)) {
+                ChatChannelMember member = ChatChannelMember.builder()
+                        .channel(channel)
+                        .companyId(companyId)
+                        .userId(userId)
+                        .role(ChatMemberRole.MEMBER)
+                        .build();
+                memberRepository.save(member);
+            }
+        } catch (Exception ex) {
+            log.debug("Skipped adding member {} to channel {}: {}", userId, channel.getId(), ex.getMessage());
+        }
+    }
+
+    private void pushExternalQuotationNotifications(ChatChannel channel, ChatMessage message, QuotationEventDto event,
+            String rawEventType) {
+        if (notificationService == null || channel == null || message == null
+                || Boolean.FALSE.equals(event.getSendBellNotification())) {
+            return;
+        }
+
+        try {
+            Set<UUID> recipientIds = new LinkedHashSet<>();
+            if (event.getNotifyUserIds() != null) {
+                event.getNotifyUserIds().stream().filter(Objects::nonNull).forEach(recipientIds::add);
+            }
+            if (event.getSenderId() != null) {
+                recipientIds.add(event.getSenderId());
+            }
+            if (event.getMetadata() != null) {
+                for (String key : List.of("salesManagerId", "approverUserId", "assignedUserId", "createdById", "createdByUserId")) {
+                    addUuidCandidate(recipientIds, event.getMetadata().get(key));
+                }
+            }
+
+            if (!Boolean.FALSE.equals(event.getNotifyChannelMembers())) {
+                List<ChatChannelMember> members = memberRepository.findByCompanyIdAndChannelId(channel.getCompanyId(), channel.getId());
+                if (members != null) {
+                    members.stream().map(ChatChannelMember::getUserId).filter(Objects::nonNull).forEach(recipientIds::add);
+                }
+                if (recipientIds.size() <= 1) {
+                    List<UUID> companyUsers = memberRepository.findDistinctUserIdsByCompanyId(channel.getCompanyId());
+                    if (companyUsers != null) {
+                        companyUsers.stream().filter(Objects::nonNull).forEach(recipientIds::add);
+                    }
+                }
+            }
+
+            if (recipientIds.isEmpty()) {
+                return;
+            }
+
+            UserNotificationType notifType = (rawEventType.startsWith("WORKFLOW") || rawEventType.contains("APPROVAL"))
+                    ? UserNotificationType.WORKFLOW
+                    : UserNotificationType.QUOTATION;
+
+            String title = event.getNotificationTitle();
+            if (!StringUtils.hasText(title)) {
+                if ("QUOTATION_READY".equals(rawEventType) || "QUOTATION_COMPLETED".equals(rawEventType)) {
+                    title = "Quotation Ready";
+                } else if (rawEventType.contains("SUBMIT")) {
+                    title = "Quotation Submitted for Approval";
+                } else if (rawEventType.contains("CREATED")) {
+                    title = "New Quotation Created";
+                } else {
+                    title = "Quotation Update in #" + channel.getName();
+                }
+            }
+
+            String author = StringUtils.hasText(message.getSenderName()) ? message.getSenderName() : "ERP System";
+            String notifBody = event.getNotificationMessage();
+            if (!StringUtils.hasText(notifBody)) {
+                String contentPreview = message.getContent();
+                if (contentPreview != null && contentPreview.length() > 220) {
+                    contentPreview = contentPreview.substring(0, 217) + "...";
+                }
+                notifBody = author + ": " + (StringUtils.hasText(contentPreview) ? contentPreview : title);
+            }
+
+            for (UUID recipientId : recipientIds) {
+                try {
+                    CreateNotificationRequest notifReq = CreateNotificationRequest.builder()
+                            .tenantId(channel.getCompanyId())
+                            .recipientUserId(recipientId)
+                            .type(notifType)
+                            .title(title)
+                            .message(notifBody)
+                            .referenceId(channel.getId())
+                            .referenceType(notifType == UserNotificationType.WORKFLOW ? "WORKFLOW_CHAT" : "QUOTATION_CHAT")
+                            .build();
+                    notificationService.createAndSendNotification(notifReq);
+                } catch (Exception perUserEx) {
+                    log.warn("Failed to push quotation bell notification to user {}: {}", recipientId, perUserEx.getMessage());
+                }
+            }
+        } catch (Exception ex) {
+            log.warn("Failed to push external quotation notifications for channel {}: {}", channel.getId(), ex.getMessage());
+        }
+    }
+
+    private void addUuidCandidate(Set<UUID> target, Object candidate) {
+        if (candidate instanceof UUID uuid) {
+            target.add(uuid);
+        } else if (candidate instanceof String s && StringUtils.hasText(s)) {
+            try {
+                target.add(UUID.fromString(s.trim()));
+            } catch (IllegalArgumentException ignored) {
+            }
         }
     }
 }

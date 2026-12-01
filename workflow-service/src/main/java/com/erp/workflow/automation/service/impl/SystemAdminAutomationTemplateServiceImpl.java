@@ -1,0 +1,673 @@
+package com.erp.workflow.automation.service.impl;
+
+import com.erp.workflow.automation.dto.request.SystemAdminTemplateRequest;
+import com.erp.workflow.automation.dto.response.AutomationWorkflowResponse;
+import com.erp.workflow.automation.dto.response.SystemTemplateSyncResultResponse;
+import com.erp.workflow.automation.entity.AutomationWorkflow;
+import com.erp.workflow.automation.entity.AutomationWorkflowVersion;
+import com.erp.workflow.automation.enums.AutomationTriggerType;
+import com.erp.workflow.automation.enums.AutomationWorkflowStatus;
+import com.erp.workflow.automation.repository.AutomationWorkflowRepository;
+import com.erp.workflow.automation.repository.AutomationWorkflowVersionRepository;
+import com.erp.workflow.automation.service.SystemAdminAutomationTemplateService;
+import com.erp.workflow.dto.sso.CompanyRoleMappingDto;
+import com.erp.workflow.entity.WorkflowDefinition;
+import com.erp.workflow.exception.ResourceNotFoundException;
+import com.erp.workflow.exception.WorkflowValidationException;
+import com.erp.workflow.repository.WorkflowDefinitionRepository;
+import com.erp.workflow.security.sso.SsoService;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.context.event.ApplicationReadyEvent;
+import org.springframework.context.event.EventListener;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.StringUtils;
+
+import java.time.LocalDateTime;
+import java.util.*;
+import java.util.concurrent.atomic.AtomicBoolean;
+
+@Service
+@Slf4j
+public class SystemAdminAutomationTemplateServiceImpl implements SystemAdminAutomationTemplateService {
+
+    public static final String KEY_QUOTATION_APPROVAL_FLOW = "QUOTATION_APPROVAL_AND_PI_FLOW";
+    public static final String KEY_QUOTATION_APPROVED_AUTO_PI = "QUOTATION_APPROVED_AUTO_PI";
+
+    private final AutomationWorkflowRepository workflowRepository;
+    private final AutomationWorkflowVersionRepository versionRepository;
+    private final ObjectMapper objectMapper;
+    private final AtomicBoolean builtInSeeded = new AtomicBoolean(false);
+
+    @Autowired(required = false)
+    private SsoService ssoService;
+
+    @Autowired(required = false)
+    private WorkflowDefinitionRepository workflowDefinitionRepository;
+
+    @Autowired
+    public SystemAdminAutomationTemplateServiceImpl(
+            AutomationWorkflowRepository workflowRepository,
+            AutomationWorkflowVersionRepository versionRepository,
+            ObjectMapper objectMapper) {
+        this.workflowRepository = workflowRepository;
+        this.versionRepository = versionRepository;
+        this.objectMapper = objectMapper != null ? objectMapper : new ObjectMapper();
+    }
+
+    public void setSsoService(SsoService ssoService) {
+        this.ssoService = ssoService;
+    }
+
+    public void setWorkflowDefinitionRepository(WorkflowDefinitionRepository workflowDefinitionRepository) {
+        this.workflowDefinitionRepository = workflowDefinitionRepository;
+    }
+
+    @EventListener(ApplicationReadyEvent.class)
+    public void onApplicationReady() {
+        try {
+            seedBuiltInTemplatesIfMissing();
+        } catch (Exception ex) {
+            log.warn("Built-in SystemAdmin automation template seed deferred/skipped: {}", ex.getMessage());
+        }
+    }
+
+    @Override
+    @Transactional
+    public void seedBuiltInTemplatesIfMissing() {
+        seedBuiltInTemplate(
+                KEY_QUOTATION_APPROVAL_FLOW,
+                "ERP Quotation Approval & PI Flow",
+                "Evaluates newly created quotations, routes high-value or high-discount quotes to Sales Manager approval, and dispatches Company Chat & Bell Notifications.",
+                AutomationTriggerType.ERP_EVENT,
+                "{\"eventName\":\"QUOTATION_CREATED\",\"eventType\":\"QUOTATION_CREATED\",\"filterExpression\":\"\"}",
+                buildQuotationApprovalAndPiFlowGraph()
+        );
+        seedBuiltInTemplate(
+                KEY_QUOTATION_APPROVED_AUTO_PI,
+                "ERP Quotation Approved -> Auto Transfer to PI",
+                "Listens for Quotation Manager Approval events and notifies the Sales & Accounts team that the quotation is unlocked for Proforma Invoice (PI) transfer.",
+                AutomationTriggerType.ERP_EVENT,
+                "{\"eventName\":\"QUOTATION_APPROVED\",\"eventType\":\"QUOTATION_APPROVED\",\"filterExpression\":\"\"}",
+                buildQuotationApprovedAutoPiGraph()
+        );
+        builtInSeeded.set(true);
+    }
+
+    @Override
+    @Transactional
+    public List<AutomationWorkflowResponse> listSystemTemplates() {
+        ensureBuiltInSeededOnce();
+        List<AutomationWorkflow> list = workflowRepository.findByIsSystemTemplateTrueAndIsDeletedFalseOrderByCreatedAtAsc();
+        return list == null ? Collections.emptyList() : list.stream().map(this::toResponse).toList();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public AutomationWorkflowResponse getSystemTemplate(UUID id) {
+        return toResponse(findSystemTemplate(id));
+    }
+
+    @Override
+    @Transactional
+    public AutomationWorkflowResponse createSystemTemplate(SystemAdminTemplateRequest request, UUID userId, String username) {
+        if (request == null || !StringUtils.hasText(request.getName())) {
+            throw new WorkflowValidationException("Template name is required");
+        }
+        String trimmedName = request.getName().trim();
+        String key = normalizeTemplateKey(StringUtils.hasText(request.getTemplateKey()) ? request.getTemplateKey() : trimmedName);
+
+        if (workflowRepository.existsByTemplateKeyAndIsSystemTemplateTrueAndIsDeletedFalse(key)) {
+            throw new WorkflowValidationException("A system workflow template with key '" + key + "' already exists.");
+        }
+
+        String graph = StringUtils.hasText(request.getDraftGraph()) ? request.getDraftGraph() : "{\"nodes\":[],\"edges\":[]}";
+        validateJson(graph, "draftGraph");
+        if (StringUtils.hasText(request.getTriggerConfig())) {
+            validateJson(request.getTriggerConfig(), "triggerConfig");
+        }
+
+        boolean active = request.getIsActive() == null || Boolean.TRUE.equals(request.getIsActive());
+        AutomationTriggerType triggerType = request.getTriggerType() != null
+                ? request.getTriggerType()
+                : AutomationTriggerType.ERP_EVENT;
+
+        LocalDateTime now = LocalDateTime.now();
+        AutomationWorkflow template = AutomationWorkflow.builder()
+                .companyId(null)
+                .name(trimmedName)
+                .description(request.getDescription())
+                .status(active ? AutomationWorkflowStatus.ACTIVE : AutomationWorkflowStatus.INACTIVE)
+                .triggerType(triggerType)
+                .triggerConfig(StringUtils.hasText(request.getTriggerConfig())
+                        ? request.getTriggerConfig()
+                        : "{\"eventName\":\"QUOTATION_CREATED\"}")
+                .draftGraph(graph)
+                .publishedVersion(1)
+                .isSystemTemplate(true)
+                .templateKey(key)
+                .sourceTemplateId(null)
+                .version(0L)
+                .build();
+        template.setCreatedBy(userId);
+        template.setCreatedByUsername(username);
+        template.setUpdatedBy(userId);
+        template.setUpdatedByUsername(username);
+        template.setCreatedAt(now);
+        template.setUpdatedAt(now);
+        template.setIsDeleted(false);
+
+        return toResponse(workflowRepository.save(template));
+    }
+
+    @Override
+    @Transactional
+    public AutomationWorkflowResponse updateSystemTemplate(UUID id, SystemAdminTemplateRequest request, UUID userId, String username) {
+        AutomationWorkflow template = findSystemTemplate(id);
+        if (request == null) {
+            return toResponse(template);
+        }
+
+        if (StringUtils.hasText(request.getName())) {
+            template.setName(request.getName().trim());
+        }
+        if (StringUtils.hasText(request.getTemplateKey())) {
+            String key = normalizeTemplateKey(request.getTemplateKey());
+            if (workflowRepository.existsByTemplateKeyAndIsSystemTemplateTrueAndIdNotAndIsDeletedFalse(key, id)) {
+                throw new WorkflowValidationException("Another system template already uses templateKey '" + key + "'.");
+            }
+            template.setTemplateKey(key);
+        }
+        if (request.getDescription() != null) {
+            template.setDescription(request.getDescription());
+        }
+        if (request.getTriggerType() != null) {
+            template.setTriggerType(request.getTriggerType());
+        }
+        if (request.getTriggerConfig() != null) {
+            if (StringUtils.hasText(request.getTriggerConfig())) {
+                validateJson(request.getTriggerConfig(), "triggerConfig");
+            }
+            template.setTriggerConfig(request.getTriggerConfig());
+        }
+        if (request.getDraftGraph() != null) {
+            validateJson(request.getDraftGraph(), "draftGraph");
+            template.setDraftGraph(request.getDraftGraph());
+        }
+        if (request.getIsActive() != null) {
+            template.setStatus(Boolean.TRUE.equals(request.getIsActive())
+                    ? AutomationWorkflowStatus.ACTIVE
+                    : AutomationWorkflowStatus.INACTIVE);
+        }
+
+        int currentPub = template.getPublishedVersion() != null ? template.getPublishedVersion() : 0;
+        template.setPublishedVersion(currentPub + 1);
+        template.setUpdatedBy(userId);
+        template.setUpdatedByUsername(username);
+        template.setUpdatedAt(LocalDateTime.now());
+
+        return toResponse(workflowRepository.save(template));
+    }
+
+    @Override
+    @Transactional
+    public AutomationWorkflowResponse toggleSystemTemplateActive(UUID id, UUID userId, String username) {
+        AutomationWorkflow template = findSystemTemplate(id);
+        AutomationWorkflowStatus next = template.getStatus() == AutomationWorkflowStatus.ACTIVE
+                ? AutomationWorkflowStatus.INACTIVE
+                : AutomationWorkflowStatus.ACTIVE;
+        template.setStatus(next);
+        template.setUpdatedBy(userId);
+        template.setUpdatedByUsername(username);
+        template.setUpdatedAt(LocalDateTime.now());
+        return toResponse(workflowRepository.save(template));
+    }
+
+    @Override
+    @Transactional
+    public void deleteSystemTemplate(UUID id, UUID userId, String username) {
+        AutomationWorkflow template = findSystemTemplate(id);
+        template.setStatus(AutomationWorkflowStatus.ARCHIVED);
+        template.setIsDeleted(true);
+        template.setDeletedBy(userId);
+        template.setDeletedByUsername(username);
+        template.setDeletedAt(LocalDateTime.now());
+        template.setUpdatedAt(LocalDateTime.now());
+        workflowRepository.save(template);
+    }
+
+    @Override
+    @Transactional
+    public int provisionDefaultWorkflowsForCompany(UUID companyId) {
+        if (companyId == null) {
+            return 0;
+        }
+        ensureBuiltInSeededOnce();
+
+        List<AutomationWorkflow> activeTemplates = workflowRepository
+                .findByIsSystemTemplateTrueAndStatusAndIsDeletedFalseOrderByCreatedAtAsc(AutomationWorkflowStatus.ACTIVE);
+        if (activeTemplates == null || activeTemplates.isEmpty()) {
+            return 0;
+        }
+
+        int provisioned = 0;
+        for (AutomationWorkflow template : activeTemplates) {
+            if (cloneTemplateToCompanyIfMissing(template, companyId)) {
+                provisioned++;
+            }
+        }
+        if (provisioned > 0) {
+            log.info("Provisioned {} default automation workflow(s) for companyId={}", provisioned, companyId);
+        }
+        return provisioned;
+    }
+
+    @Override
+    @Transactional
+    public SystemTemplateSyncResultResponse syncAllCompanies() {
+        ensureBuiltInSeededOnce();
+        List<AutomationWorkflow> activeTemplates = workflowRepository
+                .findByIsSystemTemplateTrueAndStatusAndIsDeletedFalseOrderByCreatedAtAsc(AutomationWorkflowStatus.ACTIVE);
+
+        Set<UUID> companyIds = discoverAllActiveCompanyIds();
+        int templateCount = activeTemplates != null ? activeTemplates.size() : 0;
+        int totalProvisioned = 0;
+        int totalSkipped = 0;
+        int failedCompanies = 0;
+        List<String> details = new ArrayList<>();
+
+        for (UUID compId : companyIds) {
+            try {
+                int createdForCompany = 0;
+                if (activeTemplates != null) {
+                    for (AutomationWorkflow template : activeTemplates) {
+                        if (cloneTemplateToCompanyIfMissing(template, compId)) {
+                            createdForCompany++;
+                            totalProvisioned++;
+                        } else {
+                            totalSkipped++;
+                        }
+                    }
+                }
+                details.add("company=" + compId + ": provisioned=" + createdForCompany);
+            } catch (Exception ex) {
+                failedCompanies++;
+                details.add("company=" + compId + ": failed (" + ex.getMessage() + ")");
+                log.warn("Failed syncing default workflows for company {}: {}", compId, ex.getMessage());
+            }
+        }
+
+        return SystemTemplateSyncResultResponse.builder()
+                .templatesEvaluated(templateCount)
+                .companiesTargeted(companyIds.size())
+                .workflowsProvisioned(totalProvisioned)
+                .skippedExisting(totalSkipped)
+                .failedCompanies(failedCompanies)
+                .syncedAt(LocalDateTime.now())
+                .details(details)
+                .build();
+    }
+
+    private boolean cloneTemplateToCompanyIfMissing(AutomationWorkflow template, UUID companyId) {
+        if (template == null || companyId == null) {
+            return false;
+        }
+        String key = StringUtils.hasText(template.getTemplateKey())
+                ? template.getTemplateKey().trim()
+                : "TPL_" + template.getId();
+
+        if (workflowRepository.existsByCompanyIdAndTemplateKeyAndIsSystemTemplateFalseAndIsDeletedFalse(companyId, key)) {
+            return false;
+        }
+        if (template.getId() != null && workflowRepository.existsByCompanyIdAndSourceTemplateIdAndIsDeletedFalse(companyId, template.getId())) {
+            return false;
+        }
+
+        String candidateName = resolveUniqueCloneName(companyId, template.getName(), key);
+        LocalDateTime now = LocalDateTime.now();
+        String graph = StringUtils.hasText(template.getDraftGraph()) ? template.getDraftGraph() : "{\"nodes\":[],\"edges\":[]}";
+
+        AutomationWorkflow cloned = AutomationWorkflow.builder()
+                .companyId(companyId)
+                .name(candidateName)
+                .description(template.getDescription())
+                .status(AutomationWorkflowStatus.ACTIVE)
+                .triggerType(template.getTriggerType() != null ? template.getTriggerType() : AutomationTriggerType.ERP_EVENT)
+                .triggerConfig(template.getTriggerConfig())
+                .draftGraph(graph)
+                .publishedVersion(1)
+                .isSystemTemplate(false)
+                .templateKey(key)
+                .sourceTemplateId(template.getId())
+                .version(0L)
+                .build();
+        cloned.setCreatedByUsername("system-template-provisioner");
+        cloned.setUpdatedByUsername("system-template-provisioner");
+        cloned.setCreatedAt(now);
+        cloned.setUpdatedAt(now);
+        cloned.setIsDeleted(false);
+
+        AutomationWorkflow savedClone = workflowRepository.save(cloned);
+
+        if (versionRepository != null) {
+            AutomationWorkflowVersion initialVersion = AutomationWorkflowVersion.builder()
+                    .companyId(companyId)
+                    .workflow(savedClone)
+                    .versionNumber(1)
+                    .publishedGraph(graph)
+                    .triggerType(savedClone.getTriggerType())
+                    .triggerConfig(savedClone.getTriggerConfig())
+                    .changeSummary("Auto-provisioned from System Default template: " + key)
+                    .publishedByUsername("system-template-provisioner")
+                    .publishedAt(now)
+                    .build();
+            versionRepository.save(initialVersion);
+        }
+
+        return true;
+    }
+
+    private String resolveUniqueCloneName(UUID companyId, String baseName, String key) {
+        String cleanBase = StringUtils.hasText(baseName) ? baseName.trim() : "System Workflow " + key;
+        if (!workflowRepository.existsByCompanyIdAndNameAndIsDeletedFalse(companyId, cleanBase)) {
+            return cleanBase;
+        }
+        String withSuffix = cleanBase + " (System Default)";
+        if (!workflowRepository.existsByCompanyIdAndNameAndIsDeletedFalse(companyId, withSuffix)) {
+            return withSuffix;
+        }
+        return cleanBase + " (" + key + ")";
+    }
+
+    private Set<UUID> discoverAllActiveCompanyIds() {
+        Set<UUID> companyIds = new LinkedHashSet<>();
+
+        if (ssoService != null) {
+            try {
+                List<UUID> orgIds = ssoService.getActiveOrganizationIds();
+                if (orgIds != null) {
+                    for (UUID orgId : orgIds) {
+                        if (orgId == null) continue;
+                        try {
+                            List<CompanyRoleMappingDto> companies = ssoService.getCompanyRoleMappings(orgId);
+                            if (companies != null) {
+                                companies.stream()
+                                        .map(CompanyRoleMappingDto::getCompanyId)
+                                        .filter(Objects::nonNull)
+                                        .forEach(companyIds::add);
+                            }
+                        } catch (Exception orgEx) {
+                            log.warn("Failed fetching companies for organization {}: {}", orgId, orgEx.getMessage());
+                        }
+                    }
+                }
+            } catch (Exception ex) {
+                log.warn("Could not discover companies via SSO service: {}", ex.getMessage());
+            }
+        }
+
+        try {
+            List<UUID> known = workflowRepository.findDistinctCompanyIds();
+            if (known != null) {
+                known.stream().filter(Objects::nonNull).forEach(companyIds::add);
+            }
+        } catch (Exception ignored) {
+        }
+
+        if (workflowDefinitionRepository != null) {
+            try {
+                List<WorkflowDefinition> defs = workflowDefinitionRepository.findAll();
+                if (defs != null) {
+                    defs.stream()
+                            .map(WorkflowDefinition::getCompanyId)
+                            .filter(Objects::nonNull)
+                            .forEach(companyIds::add);
+                }
+            } catch (Exception ignored) {
+            }
+        }
+
+        return companyIds;
+    }
+
+    private void ensureBuiltInSeededOnce() {
+        if (builtInSeeded.get()) {
+            return;
+        }
+        seedBuiltInTemplatesIfMissing();
+    }
+
+    private void seedBuiltInTemplate(String key,
+                                     String name,
+                                     String description,
+                                     AutomationTriggerType triggerType,
+                                     String triggerConfig,
+                                     String draftGraph) {
+        if (workflowRepository.existsByTemplateKeyAndIsSystemTemplateTrueAndIsDeletedFalse(key)) {
+            return;
+        }
+        LocalDateTime now = LocalDateTime.now();
+        AutomationWorkflow template = AutomationWorkflow.builder()
+                .companyId(null)
+                .name(name)
+                .description(description)
+                .status(AutomationWorkflowStatus.ACTIVE)
+                .triggerType(triggerType)
+                .triggerConfig(triggerConfig)
+                .draftGraph(draftGraph)
+                .publishedVersion(1)
+                .isSystemTemplate(true)
+                .templateKey(key)
+                .sourceTemplateId(null)
+                .version(0L)
+                .build();
+        template.setCreatedByUsername("system-seed");
+        template.setUpdatedByUsername("system-seed");
+        template.setCreatedAt(now);
+        template.setUpdatedAt(now);
+        template.setIsDeleted(false);
+        workflowRepository.save(template);
+        log.info("Seeded built-in SystemAdmin default workflow template: key={}, name={}", key, name);
+    }
+
+    private AutomationWorkflow findSystemTemplate(UUID id) {
+        return workflowRepository.findByIdAndIsSystemTemplateTrueAndIsDeletedFalse(id)
+                .orElseThrow(() -> new ResourceNotFoundException("SystemAdmin Automation Template", "id", id));
+    }
+
+    private String normalizeTemplateKey(String raw) {
+        String cleaned = raw.trim().toUpperCase(Locale.ROOT)
+                .replaceAll("[^A-Z0-9]+", "_")
+                .replaceAll("^_+|_+$", "");
+        if (!StringUtils.hasText(cleaned)) {
+            throw new WorkflowValidationException("templateKey must contain alphanumeric characters");
+        }
+        return cleaned.length() > 128 ? cleaned.substring(0, 128) : cleaned;
+    }
+
+    private void validateJson(String json, String field) {
+        try {
+            objectMapper.readTree(json);
+        } catch (Exception ex) {
+            throw new WorkflowValidationException("Invalid JSON in " + field + ": " + ex.getMessage());
+        }
+    }
+
+    private AutomationWorkflowResponse toResponse(AutomationWorkflow w) {
+        return AutomationWorkflowResponse.builder()
+                .id(w.getId())
+                .companyId(w.getCompanyId())
+                .name(w.getName())
+                .description(w.getDescription())
+                .status(w.getStatus())
+                .triggerType(w.getTriggerType())
+                .triggerConfig(w.getTriggerConfig())
+                .draftGraph(w.getDraftGraph())
+                .publishedVersion(w.getPublishedVersion())
+                .version(w.getVersion())
+                .isSystemTemplate(w.isSystemTemplate())
+                .templateKey(w.getTemplateKey())
+                .sourceTemplateId(w.getSourceTemplateId())
+                .systemDefault(!w.isSystemTemplate() && w.getSourceTemplateId() != null)
+                .createdAt(w.getCreatedAt())
+                .updatedAt(w.getUpdatedAt())
+                .createdBy(w.getCreatedBy())
+                .createdByUsername(w.getCreatedByUsername())
+                .updatedBy(w.getUpdatedBy())
+                .updatedByUsername(w.getUpdatedByUsername())
+                .build();
+    }
+
+    private String buildQuotationApprovalAndPiFlowGraph() {
+        return """
+                {
+                  "nodes": [
+                    {
+                      "id": "trigger_quote_created",
+                      "type": "automationNode",
+                      "position": { "x": 360, "y": 40 },
+                      "data": {
+                        "nodeType": "trigger:event",
+                        "label": "ERP Domain Event",
+                        "configuration": {
+                          "eventType": "QUOTATION_CREATED",
+                          "filterExpression": ""
+                        }
+                      }
+                    },
+                    {
+                      "id": "set_quote_vars",
+                      "type": "automationNode",
+                      "position": { "x": 360, "y": 200 },
+                      "data": {
+                        "nodeType": "transform:set",
+                        "label": "Set Variables",
+                        "configuration": {
+                          "variables": {
+                            "quotationId": "{{ $trigger.documentId }}",
+                            "quotationNumber": "{{ $trigger.documentNumber }}",
+                            "amount": "{{ $trigger.amount }}",
+                            "discountPct": "{{ $trigger.discountPct }}",
+                            "createdByName": "{{ $trigger.createdByName }}",
+                            "customerName": "{{ $trigger.customerName }}"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "id": "if_quote_threshold",
+                      "type": "automationNode",
+                      "position": { "x": 360, "y": 360 },
+                      "data": {
+                        "nodeType": "condition:if",
+                        "label": "If / Else Branch",
+                        "configuration": {
+                          "expression": "$trigger.amount > 50000 || $trigger.discountPct > 10"
+                        }
+                      }
+                    },
+                    {
+                      "id": "submit_quote_approval",
+                      "type": "automationNode",
+                      "position": { "x": 580, "y": 540 },
+                      "data": {
+                        "nodeType": "erp:approval:submit",
+                        "label": "Governance: Submit for Approval",
+                        "configuration": {
+                          "moduleName": "SALES",
+                          "documentType": "QUOTATION",
+                          "approverRole": "SALES_MANAGER",
+                          "documentId": "{{ $trigger.documentId }}",
+                          "documentNumber": "{{ $trigger.documentNumber }}",
+                          "amount": "{{ $trigger.amount }}",
+                          "comments": "Auto-submitted for Sales Manager approval (Created by {{ $trigger.createdByName }})"
+                        }
+                      }
+                    },
+                    {
+                      "id": "notify_quote_auto",
+                      "type": "automationNode",
+                      "position": { "x": 140, "y": 540 },
+                      "data": {
+                        "nodeType": "connector:email",
+                        "label": "Send Email Notification",
+                        "configuration": {
+                          "channelName": "Quotations & Sales",
+                          "recipient": "{{ $trigger.customerEmail }}",
+                          "subject": "Quotation {{ $trigger.documentNumber }} Created",
+                          "content": "Quotation {{ $trigger.documentNumber }} created by {{ $trigger.createdByName }} (Amount: {{ $trigger.amount }}) passed standard rule check."
+                        }
+                      }
+                    }
+                  ],
+                  "edges": [
+                    { "id": "e1", "source": "trigger_quote_created", "target": "set_quote_vars", "sourceHandle": "default", "targetHandle": "default" },
+                    { "id": "e2", "source": "set_quote_vars", "target": "if_quote_threshold", "sourceHandle": "default", "targetHandle": "default" },
+                    { "id": "e3", "source": "if_quote_threshold", "target": "submit_quote_approval", "sourceHandle": "true", "targetHandle": "default" },
+                    { "id": "e4", "source": "if_quote_threshold", "target": "notify_quote_auto", "sourceHandle": "false", "targetHandle": "default" }
+                  ]
+                }
+                """;
+    }
+
+    private String buildQuotationApprovedAutoPiGraph() {
+        return """
+                {
+                  "nodes": [
+                    {
+                      "id": "trigger_quote_approved",
+                      "type": "automationNode",
+                      "position": { "x": 360, "y": 40 },
+                      "data": {
+                        "nodeType": "trigger:event",
+                        "label": "ERP Domain Event",
+                        "configuration": {
+                          "eventType": "QUOTATION_APPROVED",
+                          "filterExpression": ""
+                        }
+                      }
+                    },
+                    {
+                      "id": "set_approved_vars",
+                      "type": "automationNode",
+                      "position": { "x": 360, "y": 200 },
+                      "data": {
+                        "nodeType": "transform:set",
+                        "label": "Set Variables",
+                        "configuration": {
+                          "variables": {
+                            "quotationId": "{{ $trigger.documentId }}",
+                            "quotationNumber": "{{ $trigger.documentNumber }}",
+                            "amount": "{{ $trigger.amount }}",
+                            "customerId": "{{ $trigger.customerId }}",
+                            "createdByName": "{{ $trigger.createdByName }}"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "id": "notify_pi_transfer_ready",
+                      "type": "automationNode",
+                      "position": { "x": 360, "y": 380 },
+                      "data": {
+                        "nodeType": "connector:email",
+                        "label": "Send Email Notification",
+                        "configuration": {
+                          "channelName": "Quotations & Sales",
+                          "recipient": "{{ $trigger.customerEmail }}",
+                          "subject": "Quotation {{ $trigger.documentNumber }} Approved for PI Transfer",
+                          "content": "Quotation {{ $trigger.documentNumber }} (created by {{ $trigger.createdByName }}) is approved and ready for Proforma Invoice (PI) transfer."
+                        }
+                      }
+                    }
+                  ],
+                  "edges": [
+                    { "id": "e1", "source": "trigger_quote_approved", "target": "set_approved_vars", "sourceHandle": "default", "targetHandle": "default" },
+                    { "id": "e2", "source": "set_approved_vars", "target": "notify_pi_transfer_ready", "sourceHandle": "default", "targetHandle": "default" }
+                  ]
+                }
+                """;
+    }
+}

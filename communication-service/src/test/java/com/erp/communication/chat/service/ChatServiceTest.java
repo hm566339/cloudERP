@@ -463,4 +463,51 @@ class ChatServiceTest {
         verify(memberRepository, times(1)).save(colleague);
         assertEquals(ChatMemberRole.ADMIN, colleague.getRole());
     }
+
+    @Test
+    @DisplayName("handleExternalQuotationEvent should save message with creator name and push bell notifications")
+    void testHandleExternalQuotationEventPushesChatAndBellNotifications() {
+        com.erp.communication.notification.service.NotificationService mockNotificationService =
+                mock(com.erp.communication.notification.service.NotificationService.class);
+        ChatServiceImpl serviceWithNotif = new ChatServiceImpl(
+                channelRepository, memberRepository, messageRepository, messagingTemplate, mockNotificationService, objectMapper);
+
+        ChatChannel quoteChannel = ChatChannel.builder()
+                .id(channelId)
+                .companyId(companyId)
+                .name("Quotations & Sales")
+                .type(ChatChannelType.GROUP)
+                .build();
+        UUID quoteId = UUID.randomUUID();
+        UUID salesManagerId = UUID.randomUUID();
+
+        when(channelRepository.findByCompanyIdAndNameAndType(companyId, "Quotations & Sales", ChatChannelType.GROUP))
+                .thenReturn(Optional.of(quoteChannel));
+        when(channelRepository.save(any(ChatChannel.class))).thenAnswer(i -> i.getArgument(0));
+        when(messageRepository.save(any(ChatMessage.class))).thenAnswer(i -> {
+            ChatMessage m = i.getArgument(0);
+            if (m.getId() == null) m.setId(UUID.randomUUID());
+            return m;
+        });
+        when(memberRepository.findByCompanyIdAndChannelId(companyId, channelId)).thenReturn(List.of());
+
+        QuotationEventDto event = QuotationEventDto.builder()
+                .companyId(companyId)
+                .eventType("QUOTATION_CREATED")
+                .referenceId(quoteId)
+                .senderId(userId)
+                .senderName("Rohit Sharma")
+                .content("Quotation QT-2026-0099 created by Rohit Sharma")
+                .notifyUserIds(List.of(salesManagerId))
+                .metadata(Map.of("quotationNumber", "QT-2026-0099"))
+                .build();
+
+        ChatMessageResponse response = serviceWithNotif.handleExternalQuotationEvent(event);
+
+        assertNotNull(response);
+        assertEquals("Rohit Sharma", response.getSenderName());
+        assertEquals(userId, response.getSenderId());
+        verify(messagingTemplate, times(1)).convertAndSend(eq("/topic/company." + companyId + ".channel." + channelId), any(Object.class));
+        verify(mockNotificationService, times(2)).createAndSendNotification(any());
+    }
 }

@@ -10,6 +10,7 @@ import com.erp.workflow.dto.response.OrgWorkflowProvisionResultDto;
 import com.erp.workflow.dto.response.OrgWorkflowTemplateResponse;
 import com.erp.workflow.exception.WorkflowValidationException;
 import com.erp.workflow.exception.UnauthorizedWorkflowActionException;
+import com.erp.workflow.automation.service.SystemAdminAutomationTemplateService;
 import com.erp.workflow.security.SecurityUtils;
 import com.erp.workflow.service.OrganizationWorkflowTemplateService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -17,6 +18,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
@@ -34,6 +36,9 @@ import java.util.UUID;
 public class OrganizationWorkflowTemplateController {
 
     private final OrganizationWorkflowTemplateService templateService;
+
+    @Autowired(required = false)
+    private SystemAdminAutomationTemplateService systemAdminAutomationTemplateService;
 
     @PostMapping
     @Operation(summary = "Create an organization-level default workflow template")
@@ -121,6 +126,14 @@ public class OrganizationWorkflowTemplateController {
         data.setOrganizationId(effectiveOrgId);
 
         OrgWorkflowProvisionResultDto result = templateService.provisionToCompany(data);
+        if (systemAdminAutomationTemplateService != null && data.getCompanyId() != null) {
+            try {
+                systemAdminAutomationTemplateService.provisionDefaultWorkflowsForCompany(data.getCompanyId());
+            } catch (Exception ex) {
+                log.warn("Non-blocking failure provisioning default automation workflows for company {}: {}",
+                        data.getCompanyId(), ex.getMessage());
+            }
+        }
         return ResponseEntity.ok(ApiResponse.success(result, "Company workflow provisioned"));
     }
 

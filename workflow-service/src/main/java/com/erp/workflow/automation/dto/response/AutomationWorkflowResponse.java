@@ -24,6 +24,10 @@ public class AutomationWorkflowResponse {
     private String draftGraph;
     private Integer publishedVersion;
     private Long version;
+    private boolean isSystemTemplate;
+    private String templateKey;
+    private UUID sourceTemplateId;
+    private boolean systemDefault;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
     private UUID createdBy;

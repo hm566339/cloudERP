@@ -30,4 +30,7 @@ public interface WorkflowClient {
     WorkflowTransactionDto cancelWorkflow(UUID transactionId, String reason);
 
     void publishDomainEvent(UUID companyId, String eventName, String documentType, UUID documentId, String documentNumber, Map<String, Object> payload);
+
+    default void provisionDefaultAutomationWorkflows(UUID companyId) {
+    }
 }

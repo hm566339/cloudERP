@@ -92,6 +92,12 @@ app:
     allow-dev-keys: ${APP_AUTOMATION_ALLOW_DEV_KEYS:false}
   cors:
     allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:3001,http://localhost:8080}
+  service-auth:
+    internal-token: ${COMM_SERVICE_TOKEN:mark2-internal-comm-secret-token}
+
+services:
+  communication:
+    url: ${COMMUNICATION_SERVICE_URL:http://localhost:8084}
 
 auth:
   service:

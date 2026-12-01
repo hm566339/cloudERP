@@ -1,6 +1,6 @@
 import React, { useState, useMemo, useEffect, useCallback } from 'react';
-import { GitFork, Plus, Edit2, Trash2, Play, History, CheckCircle2 } from 'lucide-react';
-import { useLocation } from 'react-router-dom';
+import { GitFork, Plus, Edit2, Trash2, Play, History, CheckCircle2, Zap } from 'lucide-react';
+import { useLocation, useSearchParams } from 'react-router-dom';
 import { useAppDispatch } from '../../../app/hooks';
 import { addAlert } from '../../notifications/notificationSlice';
 import useUrlFilters from '../../../hooks/useUrlFilters';
@@ -11,6 +11,7 @@ import DataTable, { DataTableStatusBadge } from '../../../components/data-table'
 import PlatformWorkflowTemplateFormModal from '../components/PlatformWorkflowTemplateFormModal';
 import PlatformWorkflowRolloutModal from '../components/PlatformWorkflowRolloutModal';
 import PlatformWorkflowRolloutLogsModal from '../components/PlatformWorkflowRolloutLogsModal';
+import DefaultAutomationTemplatesPanel from '../components/DefaultAutomationTemplatesPanel';
 import { platformWorkflowTemplatesApi } from '../../../api/account/workflowDefinitions';
 
 const DEFAULT_COLUMNS = [
@@ -54,6 +55,8 @@ export default function PlatformWorkflowTemplatesPage() {
 
   const dispatch = useAppDispatch();
   const location = useLocation();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const activeTab = searchParams.get('tab') === 'approval-templates' ? 'approval-templates' : 'default-workflows';
   const { isSuperAdmin } = useRBAC();
 
   // Super admin check matching ModuleRoutesList convention
@@ -393,15 +396,47 @@ export default function PlatformWorkflowTemplatesPage() {
     <div className="flex flex-col h-full bg-zinc-50/50 dark:bg-[#0F1117] dark:bg-transparent">
       <PageHeader
         title="Workflow Templates"
-        description="Manage platform-level global default workflow templates and organization rollouts."
+        description="Manage SystemAdmin global Default Workflows (Automation Studio) and Approval Workflow Templates."
       >
-        <button onClick={handleCreate} className="btn-primary flex items-center gap-2">
-          <Plus size={16} />
-          <span>Create Template</span>
-        </button>
+        {activeTab === 'approval-templates' && (
+          <button onClick={handleCreate} className="btn-primary flex items-center gap-2">
+            <Plus size={16} />
+            <span>Create Template</span>
+          </button>
+        )}
       </PageHeader>
 
-      <div className="flex-1 p-6 overflow-hidden flex flex-col">
+      <div className="px-6 pt-3 border-b border-zinc-200/80 dark:border-[#2A2F3D] bg-white/70 dark:bg-[#161922]/70 flex items-center gap-2">
+        <button
+          type="button"
+          onClick={() => setSearchParams({ tab: 'default-workflows' })}
+          className={`inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold border-b-2 transition-colors ${
+            activeTab === 'default-workflows'
+              ? 'border-indigo-600 text-indigo-600 dark:text-indigo-400'
+              : 'border-transparent text-zinc-500 hover:text-zinc-800 dark:text-[#A0A6B5]'
+          }`}
+        >
+          <Zap size={14} />
+          Default Workflows
+        </button>
+        <button
+          type="button"
+          onClick={() => setSearchParams({ tab: 'approval-templates' })}
+          className={`inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold border-b-2 transition-colors ${
+            activeTab === 'approval-templates'
+              ? 'border-indigo-600 text-indigo-600 dark:text-indigo-400'
+              : 'border-transparent text-zinc-500 hover:text-zinc-800 dark:text-[#A0A6B5]'
+          }`}
+        >
+          <GitFork size={14} />
+          Approval Workflow Templates
+        </button>
+      </div>
+
+      <div className="flex-1 p-6 overflow-y-auto flex flex-col">
+        {activeTab === 'default-workflows' ? (
+          <DefaultAutomationTemplatesPanel />
+        ) : (
         <DataTable
           columns={columns}
           data={paginatedTemplates}
@@ -465,6 +500,7 @@ export default function PlatformWorkflowTemplatesPage() {
           emptyMessage="No platform workflow templates found"
           emptyDescription="Create a platform default workflow template to begin automated rollout to organizations."
         />
+        )}
       </div>
 
       {/* Form Modal (Create / Edit) */}

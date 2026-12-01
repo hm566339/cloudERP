@@ -56,4 +56,23 @@ public interface AutomationWorkflowRepository extends JpaRepository<AutomationWo
             @Param("status") AutomationWorkflowStatus status,
             @Param("search") String search,
             Pageable pageable);
+
+    List<AutomationWorkflow> findByIsSystemTemplateTrueAndIsDeletedFalseOrderByCreatedAtAsc();
+
+    List<AutomationWorkflow> findByIsSystemTemplateTrueAndStatusAndIsDeletedFalseOrderByCreatedAtAsc(AutomationWorkflowStatus status);
+
+    Optional<AutomationWorkflow> findByIdAndIsSystemTemplateTrueAndIsDeletedFalse(UUID id);
+
+    Optional<AutomationWorkflow> findByTemplateKeyAndIsSystemTemplateTrueAndIsDeletedFalse(String templateKey);
+
+    boolean existsByTemplateKeyAndIsSystemTemplateTrueAndIsDeletedFalse(String templateKey);
+
+    boolean existsByTemplateKeyAndIsSystemTemplateTrueAndIdNotAndIsDeletedFalse(String templateKey, UUID id);
+
+    boolean existsByCompanyIdAndTemplateKeyAndIsSystemTemplateFalseAndIsDeletedFalse(UUID companyId, String templateKey);
+
+    boolean existsByCompanyIdAndSourceTemplateIdAndIsDeletedFalse(UUID companyId, UUID sourceTemplateId);
+
+    @Query("SELECT DISTINCT w.companyId FROM AutomationWorkflow w WHERE w.companyId IS NOT NULL AND w.isDeleted = false")
+    List<UUID> findDistinctCompanyIds();
 }

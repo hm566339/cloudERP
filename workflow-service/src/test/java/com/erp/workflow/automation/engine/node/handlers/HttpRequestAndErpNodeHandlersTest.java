@@ -6,6 +6,10 @@ import com.erp.workflow.automation.engine.node.NodeExecutionContext;
 import com.erp.workflow.automation.engine.node.NodeExecutionOutput;
 import com.erp.workflow.automation.enums.AutomationStepStatus;
 import com.erp.workflow.automation.security.SsrfSafeHttpClient;
+import com.erp.workflow.dto.request.SubmitWorkflowRequest;
+import com.erp.workflow.dto.response.WorkflowTransactionResponse;
+import com.erp.workflow.integration.communication.CommunicationServiceClient;
+import com.erp.workflow.service.WorkflowExecutionService;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -424,5 +428,94 @@ class HttpRequestAndErpNodeHandlersTest {
         assertEquals("companyId=" + companyId, capturedUri.get().getQuery());
         assertEquals("Bearer svc-jwt-token", capturedHeaders.get().getFirst("Authorization"));
         assertEquals(companyId.toString(), capturedHeaders.get().getFirst("X-Company-Id"));
+    }
+
+    @Test
+    @DisplayName("Should propagate quotation creator name into approval submission and company chat notification")
+    void testErpApprovalSubmitDispatchesChatWithCreatorName() {
+        UUID creatorId = UUID.randomUUID();
+        UUID quoteId = UUID.randomUUID();
+        UUID txnId = UUID.randomUUID();
+
+        AtomicReference<SubmitWorkflowRequest> capturedSubmit = new AtomicReference<>();
+        AtomicReference<MockClientHttpRequest> capturedReq = new AtomicReference<>();
+
+        WorkflowExecutionService stubWorkflowService = (WorkflowExecutionService) java.lang.reflect.Proxy.newProxyInstance(
+                WorkflowExecutionService.class.getClassLoader(),
+                new Class<?>[]{WorkflowExecutionService.class},
+                (proxy, method, args) -> {
+                    if ("submitWorkflow".equals(method.getName())) {
+                        capturedSubmit.set((SubmitWorkflowRequest) args[0]);
+                        return WorkflowTransactionResponse.builder()
+                                .id(txnId)
+                                .companyId(companyId)
+                                .documentType("QUOTATION")
+                                .documentId(quoteId)
+                                .documentNumber("QT-2026-501")
+                                .status("PENDING")
+                                .currentStageName("Sales Manager Approval")
+                                .initiatedBy(creatorId)
+                                .initiatedByName("Ananya Verma")
+                                .build();
+                    }
+                    return null;
+                }
+        );
+
+        ClientHttpRequestFactory mockFactory = (uri, httpMethod) -> {
+            MockClientHttpRequest req = new MockClientHttpRequest(httpMethod, uri);
+            MockClientHttpResponse resp = new MockClientHttpResponse("{}".getBytes(StandardCharsets.UTF_8), HttpStatus.CREATED);
+            resp.getHeaders().setContentType(MediaType.APPLICATION_JSON);
+            req.setResponse(resp);
+            capturedReq.set(req);
+            return req;
+        };
+
+        CommunicationServiceClient commClient = new CommunicationServiceClient(RestClient.builder().requestFactory(mockFactory).build());
+        commClient.setCommunicationServiceUrl("http://comm-service:8084");
+        commClient.setServiceToken("test-token");
+
+        ErpActionNodeHandler approvalHandler = new ErpActionNodeHandler(expressionEvaluator);
+        approvalHandler.setWorkflowExecutionService(stubWorkflowService);
+        approvalHandler.setCommunicationServiceClient(commClient);
+
+        Map<String, Object> fullCtx = new HashMap<>();
+        fullCtx.put("$trigger", Map.of(
+                "documentId", quoteId.toString(),
+                "documentNumber", "QT-2026-501",
+                "amount", "95000",
+                "customerName", "Acme Corp",
+                "createdByUserId", creatorId.toString(),
+                "createdByName", "Ananya Verma"
+        ));
+
+        NodeExecutionContext ctx = NodeExecutionContext.builder()
+                .companyId(companyId)
+                .executionId(executionId)
+                .nodeId("node_approve")
+                .nodeType("erp:approval:submit")
+                .fullContext(fullCtx)
+                .build();
+
+        Map<String, Object> config = new HashMap<>();
+        config.put("moduleName", "SALES");
+        config.put("documentType", "QUOTATION");
+        config.put("documentId", "{{ $trigger.documentId }}");
+        config.put("documentNumber", "{{ $trigger.documentNumber }}");
+        config.put("amount", "{{ $trigger.amount }}");
+        config.put("approverRole", "SALES_MANAGER");
+
+        NodeExecutionOutput output = approvalHandler.execute(ctx, config, Map.of());
+
+        assertEquals(AutomationStepStatus.COMPLETED, output.getStatus());
+        assertNotNull(capturedSubmit.get());
+        assertEquals(creatorId, capturedSubmit.get().getInitiatedBy());
+        assertEquals("Ananya Verma", capturedSubmit.get().getInitiatedByName());
+        assertEquals("Ananya Verma", output.getOutputData().get("createdByName"));
+        assertEquals(Boolean.TRUE, output.getOutputData().get("chatNotified"));
+        assertNotNull(capturedReq.get());
+        String chatBody = capturedReq.get().getBodyAsString();
+        assertTrue(chatBody.contains("Ananya Verma"));
+        assertTrue(chatBody.contains("QUOTATION_SUBMITTED"));
     }
 }

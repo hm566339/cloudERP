@@ -165,6 +165,7 @@ export const NODE_REGISTRY = {
         required: true,
         options: [
           { value: 'QUOTATION_CREATED', label: 'Sales: Quotation Created' },
+          { value: 'QUOTATION_SUBMITTED', label: 'Sales: Quotation Submitted for Approval' },
           { value: 'QUOTATION_SENT', label: 'Sales: Quotation Sent' },
           { value: 'QUOTATION_APPROVED', label: 'Sales: Quotation Manager Approved' },
           { value: 'QUOTATION_REJECTED', label: 'Sales: Quotation Rejected' },
@@ -368,11 +369,19 @@ export const NODE_REGISTRY = {
       outputs: [{ id: 'default', label: 'Dispatch Result' }],
     },
     defaultConfig: {
+      channelName: 'Quotations & Sales',
       recipient: '{{ $trigger.customerEmail }}',
-      subject: 'Order Confirmation #{{ $trigger.orderId }}',
-      content: 'Hello {{ $trigger.customerName }},\n\nYour order #{{ $trigger.orderId }} has been received.',
+      subject: 'Quotation {{ $trigger.documentNumber }} update (by {{ $trigger.createdByName }})',
+      content: 'Quotation {{ $trigger.documentNumber }} created by {{ $trigger.createdByName }} for {{ $trigger.customerName }} (Amount: {{ $trigger.amount }}).',
     },
     schema: [
+      {
+        name: 'channelName',
+        label: 'Company Chat Channel',
+        type: 'text',
+        placeholder: 'Quotations & Sales',
+        helpText: 'Channel name in Mark2 Company Chat to post message and trigger bell notifications.',
+      },
       {
         name: 'recipient',
         label: 'Recipient Email',

@@ -1,0 +1,610 @@
+import React, { useState, useEffect, useCallback } from 'react';
+import {
+  Plus,
+  RefreshCw,
+  Edit2,
+  Trash2,
+  Power,
+  Shield,
+  Zap,
+  Clock,
+  Webhook,
+  Play,
+  X,
+  CheckCircle2,
+  AlertTriangle,
+} from 'lucide-react';
+import automationApi from '../../automation-builder/api/automationApi.js';
+import { useAppDispatch } from '../../../app/hooks.js';
+import { addAlert } from '../../notifications/notificationSlice.js';
+import { confirmDialog } from '../../../utils/confirmDialog.jsx';
+
+const STARTER_GRAPH = JSON.stringify(
+  {
+    nodes: [
+      {
+        id: 'trigger_1',
+        type: 'automationNode',
+        position: { x: 320, y: 40 },
+        data: {
+          nodeType: 'trigger:event',
+          label: 'ERP Domain Event',
+          configuration: { eventType: 'QUOTATION_CREATED', filterExpression: '' },
+        },
+      },
+      {
+        id: 'notify_1',
+        type: 'automationNode',
+        position: { x: 320, y: 220 },
+        data: {
+          nodeType: 'connector:email',
+          label: 'Send Email Notification',
+          configuration: {
+            channelName: 'Quotations & Sales',
+            recipient: '{{ $trigger.customerEmail }}',
+            subject: 'Quotation {{ $trigger.documentNumber }} Update',
+            content:
+              'Quotation {{ $trigger.documentNumber }} created by {{ $trigger.createdByName }}.',
+          },
+        },
+      },
+    ],
+    edges: [
+      {
+        id: 'e1',
+        source: 'trigger_1',
+        target: 'notify_1',
+        sourceHandle: 'default',
+        targetHandle: 'default',
+      },
+    ],
+  },
+  null,
+  2
+);
+
+const TRIGGER_TYPES = ['ERP_EVENT', 'WEBHOOK', 'SCHEDULE', 'MANUAL'];
+
+const getTriggerIcon = (type) => {
+  switch (type) {
+    case 'WEBHOOK':
+      return <Webhook className="w-3.5 h-3.5 text-purple-500" />;
+    case 'SCHEDULE':
+      return <Clock className="w-3.5 h-3.5 text-sky-500" />;
+    case 'MANUAL':
+      return <Play className="w-3.5 h-3.5 text-zinc-500" />;
+    case 'ERP_EVENT':
+    default:
+      return <Zap className="w-3.5 h-3.5 text-amber-500" />;
+  }
+};
+
+const safeParseGraphSummary = (draftGraph) => {
+  try {
+    const parsed = typeof draftGraph === 'string' ? JSON.parse(draftGraph) : draftGraph;
+    const nodes = Array.isArray(parsed?.nodes) ? parsed.nodes.length : 0;
+    const edges = Array.isArray(parsed?.edges) ? parsed.edges.length : 0;
+    return { nodes, edges };
+  } catch {
+    return { nodes: 0, edges: 0 };
+  }
+};
+
+const formatJsonPretty = (raw, fallback) => {
+  if (!raw) return fallback;
+  try {
+    const parsed = typeof raw === 'string' ? JSON.parse(raw) : raw;
+    return JSON.stringify(parsed, null, 2);
+  } catch {
+    return typeof raw === 'string' ? raw : fallback;
+  }
+};
+
+export default function DefaultAutomationTemplatesPanel() {
+  const dispatch = useAppDispatch();
+
+  const [templates, setTemplates] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [syncing, setSyncing] = useState(false);
+  const [syncSummary, setSyncSummary] = useState(null);
+
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [editingTemplate, setEditingTemplate] = useState(null);
+  const [saving, setSaving] = useState(false);
+  const [formError, setFormError] = useState(null);
+
+  const [name, setName] = useState('');
+  const [templateKey, setTemplateKey] = useState('');
+  const [description, setDescription] = useState('');
+  const [triggerType, setTriggerType] = useState('ERP_EVENT');
+  const [triggerConfig, setTriggerConfig] = useState('{"eventName":"QUOTATION_CREATED"}');
+  const [draftGraph, setDraftGraph] = useState(STARTER_GRAPH);
+  const [isActive, setIsActive] = useState(true);
+
+  const fetchTemplates = useCallback(async () => {
+    setLoading(true);
+    try {
+      const res = await automationApi.getAdminTemplates();
+      const list = res?.data || res || [];
+      setTemplates(Array.isArray(list) ? list : []);
+    } catch (err) {
+      dispatch(
+        addAlert({
+          type: 'error',
+          message:
+            err?.response?.data?.message || err?.message || 'Failed to load default workflow templates.',
+        })
+      );
+    } finally {
+      setLoading(false);
+    }
+  }, [dispatch]);
+
+  useEffect(() => {
+    fetchTemplates();
+  }, [fetchTemplates]);
+
+  const openCreateModal = () => {
+    setEditingTemplate(null);
+    setName('');
+    setTemplateKey('');
+    setDescription('');
+    setTriggerType('ERP_EVENT');
+    setTriggerConfig('{\n  "eventName": "QUOTATION_CREATED"\n}');
+    setDraftGraph(STARTER_GRAPH);
+    setIsActive(true);
+    setFormError(null);
+    setIsModalOpen(true);
+  };
+
+  const openEditModal = (tpl) => {
+    setEditingTemplate(tpl);
+    setName(tpl.name || '');
+    setTemplateKey(tpl.templateKey || '');
+    setDescription(tpl.description || '');
+    setTriggerType(tpl.triggerType || 'ERP_EVENT');
+    setTriggerConfig(formatJsonPretty(tpl.triggerConfig, '{"eventName":"QUOTATION_CREATED"}'));
+    setDraftGraph(formatJsonPretty(tpl.draftGraph, STARTER_GRAPH));
+    setIsActive(tpl.status === 'ACTIVE');
+    setFormError(null);
+    setIsModalOpen(true);
+  };
+
+  const handleSave = async (e) => {
+    e.preventDefault();
+    if (!name.trim()) {
+      setFormError('Template name is required.');
+      return;
+    }
+
+    try {
+      if (triggerConfig.trim()) JSON.parse(triggerConfig);
+    } catch {
+      setFormError('Trigger Config must be valid JSON.');
+      return;
+    }
+
+    try {
+      JSON.parse(draftGraph);
+    } catch {
+      setFormError('Draft Graph must be valid JSON.');
+      return;
+    }
+
+    setSaving(true);
+    setFormError(null);
+    try {
+      const payload = {
+        name: name.trim(),
+        templateKey: templateKey.trim() || undefined,
+        description: description.trim(),
+        triggerType,
+        triggerConfig: triggerConfig.trim(),
+        draftGraph: draftGraph.trim(),
+        isActive,
+      };
+
+      if (editingTemplate?.id) {
+        await automationApi.updateAdminTemplate(editingTemplate.id, payload);
+        dispatch(addAlert({ type: 'success', message: `Updated default template "${payload.name}".` }));
+      } else {
+        await automationApi.createAdminTemplate(payload);
+        dispatch(addAlert({ type: 'success', message: `Created default template "${payload.name}".` }));
+      }
+      setIsModalOpen(false);
+      fetchTemplates();
+    } catch (err) {
+      setFormError(err?.response?.data?.message || err?.message || 'Failed to save template.');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleToggleActive = async (tpl) => {
+    try {
+      const res = await automationApi.toggleAdminTemplateActive(tpl.id);
+      const updated = res?.data || res;
+      if (updated?.id) {
+        setTemplates((prev) => prev.map((item) => (item.id === tpl.id ? updated : item)));
+        dispatch(
+          addAlert({
+            type: 'success',
+            message: `Template "${tpl.name}" is now ${updated.status}.`,
+          })
+        );
+      }
+    } catch (err) {
+      dispatch(
+        addAlert({
+          type: 'error',
+          message: err?.response?.data?.message || err?.message || 'Failed to toggle template status.',
+        })
+      );
+    }
+  };
+
+  const handleDelete = async (tpl) => {
+    const confirmed = await confirmDialog({
+      title: 'Delete Global Default Workflow?',
+      message: `Delete "${tpl.name}" (${tpl.templateKey || ''})?`,
+      details: 'Existing cloned workflows in companies will not be deleted, only new provisioning stops.',
+      confirmLabel: 'Delete Template',
+      cancelLabel: 'Cancel',
+      isDestructive: true,
+    });
+    if (!confirmed) return;
+
+    try {
+      await automationApi.deleteAdminTemplate(tpl.id);
+      setTemplates((prev) => prev.filter((item) => item.id !== tpl.id));
+      dispatch(addAlert({ type: 'success', message: `Deleted template "${tpl.name}".` }));
+    } catch (err) {
+      dispatch(
+        addAlert({
+          type: 'error',
+          message: err?.response?.data?.message || err?.message || 'Failed to delete template.',
+        })
+      );
+    }
+  };
+
+  const handleSyncAll = async () => {
+    setSyncing(true);
+    try {
+      const res = await automationApi.syncAllAdminTemplates();
+      const summary = res?.data || res;
+      setSyncSummary(summary);
+      dispatch(
+        addAlert({
+          type: 'success',
+          message: `Sync complete: provisioned ${summary?.workflowsProvisioned ?? 0} workflow(s) across ${summary?.companiesTargeted ?? 0} company/companies.`,
+        })
+      );
+    } catch (err) {
+      dispatch(
+        addAlert({
+          type: 'error',
+          message: err?.response?.data?.message || err?.message || 'Sync to all companies failed.',
+        })
+      );
+    } finally {
+      setSyncing(false);
+    }
+  };
+
+  return (
+    <div className="space-y-4">
+      {/* Toolbar */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white dark:bg-[#161922] border border-zinc-200/80 dark:border-[#2A2F3D] rounded-2xl p-4">
+        <div className="flex items-start gap-3">
+          <div className="p-2 rounded-xl bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 border border-indigo-200/60 dark:border-indigo-800/40 shrink-0">
+            <Shield className="w-5 h-5" />
+          </div>
+          <div>
+            <h2 className="text-sm font-bold text-zinc-900 dark:text-[#E6E8EE]">
+              SystemAdmin Global Default Workflows
+            </h2>
+            <p className="text-xs text-zinc-500 dark:text-[#A0A6B5] mt-0.5">
+              Active templates here are automatically cloned in ACTIVE state whenever a new organization or company is created.
+            </p>
+          </div>
+        </div>
+
+        <div className="flex items-center gap-2 shrink-0">
+          <button
+            type="button"
+            disabled={syncing}
+            onClick={handleSyncAll}
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold border border-indigo-200 dark:border-indigo-800/60 bg-indigo-50/70 dark:bg-indigo-950/40 text-indigo-700 dark:text-indigo-300 hover:bg-indigo-100 dark:hover:bg-indigo-900/50 transition-colors disabled:opacity-50"
+          >
+            <RefreshCw className={`w-3.5 h-3.5 ${syncing ? 'animate-spin' : ''}`} />
+            <span>{syncing ? 'Syncing Companies...' : 'Sync to All Companies'}</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={openCreateModal}
+            className="btn-primary inline-flex items-center gap-1.5 text-xs"
+          >
+            <Plus size={15} />
+            <span>New Default Workflow</span>
+          </button>
+        </div>
+      </div>
+
+      {/* Sync Result Banner */}
+      {syncSummary && (
+        <div className="flex items-center justify-between gap-3 px-4 py-3 rounded-xl bg-emerald-50/80 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800/50 text-xs text-emerald-800 dark:text-emerald-200">
+          <div className="flex items-center gap-2">
+            <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
+            <span>
+              Evaluated <strong>{syncSummary.templatesEvaluated}</strong> active template(s) across{' '}
+              <strong>{syncSummary.companiesTargeted}</strong> company/companies — Provisioned:{' '}
+              <strong>{syncSummary.workflowsProvisioned}</strong>, Skipped (already present):{' '}
+              <strong>{syncSummary.skippedExisting}</strong>
+              {syncSummary.failedCompanies > 0 && (
+                <span className="text-rose-600 dark:text-rose-400">
+                  {' '}
+                  , Failed: <strong>{syncSummary.failedCompanies}</strong>
+                </span>
+              )}
+              .
+            </span>
+          </div>
+          <button
+            type="button"
+            onClick={() => setSyncSummary(null)}
+            className="text-emerald-600 dark:text-emerald-400 hover:underline"
+          >
+            Dismiss
+          </button>
+        </div>
+      )}
+
+      {/* Templates Grid */}
+      {loading ? (
+        <div className="p-8 text-center text-xs text-zinc-500 dark:text-[#A0A6B5] bg-white dark:bg-[#161922] rounded-2xl border border-zinc-200/80 dark:border-[#2A2F3D]">
+          Loading SystemAdmin default workflow templates...
+        </div>
+      ) : templates.length === 0 ? (
+        <div className="p-10 text-center bg-white dark:bg-[#161922] rounded-2xl border border-zinc-200/80 dark:border-[#2A2F3D]">
+          <AlertTriangle className="w-8 h-8 text-amber-500 mx-auto mb-2" />
+          <p className="text-sm font-semibold text-zinc-800 dark:text-[#E6E8EE]">
+            No global default automation templates configured yet
+          </p>
+          <p className="text-xs text-zinc-500 dark:text-[#A0A6B5] mt-1">
+            Create a global template to automatically provision it into every company&apos;s Automation Studio.
+          </p>
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          {templates.map((tpl) => {
+            const summary = safeParseGraphSummary(tpl.draftGraph);
+            const active = tpl.status === 'ACTIVE';
+            return (
+              <div
+                key={tpl.id}
+                className="p-5 bg-white dark:bg-[#161922] border border-zinc-200/80 dark:border-[#2A2F3D] rounded-2xl shadow-xs flex flex-col justify-between gap-4"
+              >
+                <div className="space-y-2.5">
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="flex items-center gap-2 min-w-0">
+                      <div className="p-1.5 rounded-lg bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 shrink-0">
+                        {getTriggerIcon(tpl.triggerType)}
+                      </div>
+                      <div className="min-w-0">
+                        <h3 className="text-sm font-bold text-zinc-900 dark:text-[#E6E8EE] truncate">
+                          {tpl.name}
+                        </h3>
+                        <span className="inline-block mt-0.5 font-mono text-[10px] px-1.5 py-0.5 rounded bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 border border-indigo-200/60 dark:border-indigo-800/40">
+                          {tpl.templateKey || 'SYSTEM_TEMPLATE'}
+                        </span>
+                      </div>
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() => handleToggleActive(tpl)}
+                      className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold border transition-colors shrink-0 ${
+                        active
+                          ? 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/50 dark:text-emerald-300 dark:border-emerald-800/50'
+                          : 'bg-zinc-100 text-zinc-600 border-zinc-200 dark:bg-zinc-800 dark:text-zinc-400 dark:border-zinc-700'
+                      }`}
+                      title="Click to toggle Active / Inactive"
+                    >
+                      <Power className="w-3 h-3" />
+                      {tpl.status}
+                    </button>
+                  </div>
+
+                  <p className="text-xs text-zinc-500 dark:text-[#A0A6B5] line-clamp-2 min-h-[32px]">
+                    {tpl.description || 'No description provided.'}
+                  </p>
+
+                  <div className="flex flex-wrap items-center gap-2 text-[11px] text-zinc-500 dark:text-zinc-400">
+                    <span className="font-mono px-1.5 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300">
+                      {tpl.triggerType}
+                    </span>
+                    <span>•</span>
+                    <span>
+                      {summary.nodes} nodes, {summary.edges} edges
+                    </span>
+                    <span>•</span>
+                    <span>v{tpl.publishedVersion || 1}</span>
+                  </div>
+                </div>
+
+                <div className="pt-3 border-t border-zinc-100 dark:border-[#2A2F3D] flex items-center justify-between text-xs">
+                  <span className="text-[11px] text-zinc-400">
+                    System Scope (All Orgs &amp; Companies)
+                  </span>
+                  <div className="flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => openEditModal(tpl)}
+                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-zinc-200 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-zinc-800"
+                    >
+                      <Edit2 className="w-3 h-3" />
+                      Edit
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleDelete(tpl)}
+                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-rose-200 dark:border-rose-900/50 text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/30"
+                    >
+                      <Trash2 className="w-3 h-3" />
+                      Delete
+                    </button>
+                  </div>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
+
+      {/* Create / Edit Modal */}
+      {isModalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs">
+          <div className="w-full max-w-2xl bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-2xl shadow-xl overflow-hidden flex flex-col max-h-[90vh]">
+            <div className="px-5 py-4 border-b border-zinc-100 dark:border-[#2A2F3D] flex items-center justify-between">
+              <h3 className="text-sm font-bold text-zinc-900 dark:text-[#E6E8EE]">
+                {editingTemplate ? 'Edit Default Workflow Template' : 'New Default Workflow Template'}
+              </h3>
+              <button
+                type="button"
+                onClick={() => setIsModalOpen(false)}
+                className="p-1 text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <form onSubmit={handleSave} className="p-5 space-y-3.5 overflow-y-auto text-xs">
+              {formError && (
+                <div className="p-2.5 rounded-lg bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800 text-rose-700 dark:text-rose-300">
+                  {formError}
+                </div>
+              )}
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="block font-semibold text-zinc-700 dark:text-zinc-300 mb-1">
+                    Workflow Name <span className="text-rose-500">*</span>
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    placeholder="ERP Quotation Approval & PI Flow"
+                    className="w-full px-3 py-2 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 text-zinc-900 dark:text-white"
+                  />
+                </div>
+
+                <div>
+                  <label className="block font-semibold text-zinc-700 dark:text-zinc-300 mb-1">
+                    Template Key (Unique)
+                  </label>
+                  <input
+                    type="text"
+                    value={templateKey}
+                    onChange={(e) => setTemplateKey(e.target.value.toUpperCase())}
+                    placeholder="QUOTATION_APPROVAL_AND_PI_FLOW"
+                    className="w-full px-3 py-2 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 font-mono text-zinc-900 dark:text-white"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="block font-semibold text-zinc-700 dark:text-zinc-300 mb-1">
+                    Trigger Type
+                  </label>
+                  <select
+                    value={triggerType}
+                    onChange={(e) => setTriggerType(e.target.value)}
+                    className="w-full px-3 py-2 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 text-zinc-900 dark:text-white"
+                  >
+                    {TRIGGER_TYPES.map((t) => (
+                      <option key={t} value={t}>
+                        {t}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div className="flex items-end pb-1.5">
+                  <label className="inline-flex items-center gap-2 cursor-pointer font-semibold text-zinc-700 dark:text-zinc-300">
+                    <input
+                      type="checkbox"
+                      checked={isActive}
+                      onChange={(e) => setIsActive(e.target.checked)}
+                      className="rounded border-zinc-300 text-indigo-600 focus:ring-indigo-500"
+                    />
+                    Active (Auto-provision to new companies)
+                  </label>
+                </div>
+              </div>
+
+              <div>
+                <label className="block font-semibold text-zinc-700 dark:text-zinc-300 mb-1">
+                  Description
+                </label>
+                <textarea
+                  rows={2}
+                  value={description}
+                  onChange={(e) => setDescription(e.target.value)}
+                  placeholder="Describe what this global workflow automates..."
+                  className="w-full px-3 py-2 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 text-zinc-900 dark:text-white"
+                />
+              </div>
+
+              <div>
+                <label className="block font-semibold text-zinc-700 dark:text-zinc-300 mb-1">
+                  Trigger Config (JSON)
+                </label>
+                <textarea
+                  rows={2}
+                  value={triggerConfig}
+                  onChange={(e) => setTriggerConfig(e.target.value)}
+                  className="w-full px-3 py-2 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 font-mono text-[11px] text-zinc-900 dark:text-white"
+                />
+              </div>
+
+              <div>
+                <label className="block font-semibold text-zinc-700 dark:text-zinc-300 mb-1">
+                  Workflow Graph Definition (Nodes &amp; Edges JSON)
+                </label>
+                <textarea
+                  rows={9}
+                  required
+                  value={draftGraph}
+                  onChange={(e) => setDraftGraph(e.target.value)}
+                  className="w-full px-3 py-2 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 font-mono text-[11px] text-zinc-900 dark:text-white"
+                />
+              </div>
+
+              <div className="pt-2 flex justify-end gap-2 border-t border-zinc-100 dark:border-[#2A2F3D]">
+                <button
+                  type="button"
+                  onClick={() => setIsModalOpen(false)}
+                  className="px-4 py-2 rounded-xl border border-zinc-200 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-zinc-800"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={saving}
+                  className="btn-primary px-4 py-2 text-xs disabled:opacity-50"
+                >
+                  {saving ? 'Saving...' : editingTemplate ? 'Save Changes' : 'Create Template'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

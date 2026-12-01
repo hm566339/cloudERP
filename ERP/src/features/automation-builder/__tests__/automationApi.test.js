@@ -97,4 +97,15 @@ describe('Automation API Client Contract Test Suite', () => {
     });
     assert.equal(explicitFalsePayload.activateImmediately, false);
   });
+
+  it('7. Exposes SystemAdmin global default workflow template and toggle endpoints', () => {
+    assert.equal(typeof automationApi.toggleWorkflowActive, 'function');
+    assert.equal(typeof automationApi.getAdminTemplates, 'function');
+    assert.equal(typeof automationApi.getAdminTemplateById, 'function');
+    assert.equal(typeof automationApi.createAdminTemplate, 'function');
+    assert.equal(typeof automationApi.updateAdminTemplate, 'function');
+    assert.equal(typeof automationApi.toggleAdminTemplateActive, 'function');
+    assert.equal(typeof automationApi.deleteAdminTemplate, 'function');
+    assert.equal(typeof automationApi.syncAllAdminTemplates, 'function');
+  });
 });

@@ -7,6 +7,7 @@
 import apiClient from '../../../api/common/client.js';
 
 const BASE_PATH = '/api/v1/workflow/automation';
+const ADMIN_TEMPLATES_PATH = '/api/v1/workflow/admin/templates';
 
 const toJsonString = (value) => {
   if (value === undefined || value === null) return value;
@@ -216,6 +217,56 @@ export const automationApi = {
     if (companyId) params.companyId = companyId;
 
     const res = await apiClient.get(`${BASE_PATH}/executions`, { params });
+    return res.data;
+  },
+
+  /**
+   * Toggle active/inactive state of a company automation workflow.
+   */
+  toggleWorkflowActive: async (id, { companyId } = {}) => {
+    const params = companyId ? { companyId } : {};
+    const res = await apiClient.post(`${BASE_PATH}/workflows/${id}/toggle-active`, null, { params });
+    return res.data;
+  },
+
+  // ─── SystemAdmin Global Default Workflow Templates ─────────────────────────
+
+  getAdminTemplates: async () => {
+    const res = await apiClient.get(ADMIN_TEMPLATES_PATH);
+    return res.data;
+  },
+
+  getAdminTemplateById: async (id) => {
+    const res = await apiClient.get(`${ADMIN_TEMPLATES_PATH}/${id}`);
+    return res.data;
+  },
+
+  createAdminTemplate: async (payload) => {
+    const res = await apiClient.post(ADMIN_TEMPLATES_PATH, {
+      data: normalizeWorkflowRequestPayload(payload),
+    });
+    return res.data;
+  },
+
+  updateAdminTemplate: async (id, payload) => {
+    const res = await apiClient.put(`${ADMIN_TEMPLATES_PATH}/${id}`, {
+      data: normalizeWorkflowRequestPayload(payload),
+    });
+    return res.data;
+  },
+
+  toggleAdminTemplateActive: async (id) => {
+    const res = await apiClient.post(`${ADMIN_TEMPLATES_PATH}/${id}/toggle-active`);
+    return res.data;
+  },
+
+  deleteAdminTemplate: async (id) => {
+    const res = await apiClient.delete(`${ADMIN_TEMPLATES_PATH}/${id}`);
+    return res.data;
+  },
+
+  syncAllAdminTemplates: async () => {
+    const res = await apiClient.post(`${ADMIN_TEMPLATES_PATH}/sync-all`);
     return res.data;
   },
 };

@@ -10,6 +10,7 @@ import com.erp.workflow.automation.dto.response.AutomationWorkflowResponse;
 import com.erp.workflow.automation.dto.response.AutomationWorkflowVersionResponse;
 import com.erp.workflow.automation.enums.AutomationWorkflowStatus;
 import com.erp.workflow.automation.service.AutomationWorkflowService;
+import com.erp.workflow.automation.service.SystemAdminAutomationTemplateService;
 import com.erp.workflow.common.dto.ApiRequest;
 import com.erp.workflow.common.dto.ApiResponse;
 import com.erp.workflow.exception.UnauthorizedWorkflowActionException;
@@ -18,6 +19,7 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
@@ -34,6 +36,25 @@ import java.util.UUID;
 public class AutomationWorkflowController {
 
     private final AutomationWorkflowService workflowService;
+
+    @Autowired(required = false)
+    private SystemAdminAutomationTemplateService systemAdminTemplateService;
+
+    @PostMapping("/provision-defaults")
+    @Operation(summary = "Idempotently provision missing active SystemAdmin default workflows for a company")
+    public ResponseEntity<ApiResponse<Integer>> provisionCompanyDefaults(
+            @RequestHeader(value = "X-Company-Id", required = false) UUID headerCompanyId,
+            @RequestParam(required = false) UUID companyId) {
+        UUID effectiveCompanyId = resolveCompanyId(companyId != null ? companyId : headerCompanyId);
+        if (effectiveCompanyId == null) {
+            throw new UnauthorizedWorkflowActionException("Company context is required");
+        }
+        int provisioned = systemAdminTemplateService != null
+                ? systemAdminTemplateService.provisionDefaultWorkflowsForCompany(effectiveCompanyId)
+                : 0;
+        return ResponseEntity.ok(ApiResponse.success(provisioned,
+                "Provisioned " + provisioned + " default workflow(s) for company"));
+    }
 
     private UUID resolveCompanyId(UUID requestCompanyId) {
         boolean isSystemAdmin = SecurityUtils.hasRole("SYSTEM_ADMIN");

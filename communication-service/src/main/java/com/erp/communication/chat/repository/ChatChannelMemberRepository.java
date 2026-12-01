@@ -2,6 +2,8 @@ package com.erp.communication.chat.repository;
 
 import com.erp.communication.chat.entity.ChatChannelMember;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
@@ -24,6 +26,9 @@ public interface ChatChannelMemberRepository extends JpaRepository<ChatChannelMe
     List<ChatChannelMember> findByCompanyIdAndChannelId(UUID companyId, UUID channelId);
 
     List<ChatChannelMember> findByCompanyIdAndUserId(UUID companyId, UUID userId);
+
+    @Query("SELECT DISTINCT m.userId FROM ChatChannelMember m WHERE m.companyId = :companyId AND m.userId IS NOT NULL")
+    List<UUID> findDistinctUserIdsByCompanyId(@Param("companyId") UUID companyId);
 
     long countByChannelId(UUID channelId);
 

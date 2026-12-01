@@ -288,4 +288,56 @@ class QuotationWorkflowTest {
                     quotationService.sendQuotation(otherCompanyId, quotationId));
         }
     }
+
+    @Test
+    void testSubmitForApproval_PublishesCreatorContextAndDomainEvent() {
+        UUID creatorId = UUID.randomUUID();
+        com.erp.account.security.CurrentUserContext.setUserId(creatorId);
+        com.erp.account.security.CurrentUserContext.setUsername("rohit.sales");
+        com.erp.account.security.CurrentUserContext.setUserFullName("Rohit Sales");
+        try (MockedStatic<TenantUtils> tenantUtils = Mockito.mockStatic(TenantUtils.class)) {
+            tenantUtils.when(() -> TenantUtils.resolveCompanyId(companyId)).thenReturn(companyId);
+            tenantUtils.when(TenantUtils::getCurrentUserId).thenReturn(creatorId);
+
+            when(quotationRepository.findByIdAndCompanyIdAndIsDeletedFalse(quotationId, companyId))
+                    .thenReturn(Optional.of(quotation));
+            when(workflowClient.getWorkflowByDocument(companyId, "QUOTATION", quotationId))
+                    .thenReturn(null);
+            when(quotationRepository.save(any())).thenReturn(quotation);
+
+            quotationService.submitForApproval(companyId, quotationId, "Ready for review");
+
+            @SuppressWarnings("unchecked")
+            org.mockito.ArgumentCaptor<java.util.Map<String, Object>> metaCaptor =
+                    org.mockito.ArgumentCaptor.forClass(java.util.Map.class);
+            Mockito.verify(workflowClient).submitWorkflow(
+                    org.mockito.ArgumentMatchers.eq(companyId),
+                    org.mockito.ArgumentMatchers.eq("QUOTATION"),
+                    org.mockito.ArgumentMatchers.eq(quotationId),
+                    org.mockito.ArgumentMatchers.eq("QT-2026-001"),
+                    org.mockito.ArgumentMatchers.eq("Ready for review"),
+                    any(),
+                    any(),
+                    metaCaptor.capture());
+
+            assertEquals("Rohit Sales", metaCaptor.getValue().get("createdByName"));
+            assertEquals(creatorId.toString(), metaCaptor.getValue().get("createdByUserId"));
+
+            @SuppressWarnings("unchecked")
+            org.mockito.ArgumentCaptor<java.util.Map<String, Object>> eventPayloadCaptor =
+                    org.mockito.ArgumentCaptor.forClass(java.util.Map.class);
+            Mockito.verify(workflowClient).publishDomainEvent(
+                    org.mockito.ArgumentMatchers.eq(companyId),
+                    org.mockito.ArgumentMatchers.eq("quotation.submitted"),
+                    org.mockito.ArgumentMatchers.eq("QUOTATION"),
+                    org.mockito.ArgumentMatchers.eq(quotationId),
+                    org.mockito.ArgumentMatchers.eq("QT-2026-001"),
+                    eventPayloadCaptor.capture());
+
+            assertEquals("Rohit Sales", eventPayloadCaptor.getValue().get("createdByName"));
+            assertEquals(creatorId.toString(), eventPayloadCaptor.getValue().get("createdByUserId"));
+        } finally {
+            com.erp.account.security.CurrentUserContext.clear();
+        }
+    }
 }

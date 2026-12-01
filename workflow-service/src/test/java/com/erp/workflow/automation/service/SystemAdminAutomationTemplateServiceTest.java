@@ -1,0 +1,260 @@
+package com.erp.workflow.automation.service;
+
+import com.erp.workflow.automation.dto.request.SystemAdminTemplateRequest;
+import com.erp.workflow.automation.dto.response.AutomationWorkflowResponse;
+import com.erp.workflow.automation.dto.response.SystemTemplateSyncResultResponse;
+import com.erp.workflow.automation.entity.AutomationWorkflow;
+import com.erp.workflow.automation.entity.AutomationWorkflowVersion;
+import com.erp.workflow.automation.enums.AutomationTriggerType;
+import com.erp.workflow.automation.enums.AutomationWorkflowStatus;
+import com.erp.workflow.automation.repository.AutomationWorkflowRepository;
+import com.erp.workflow.automation.repository.AutomationWorkflowVersionRepository;
+import com.erp.workflow.automation.service.impl.SystemAdminAutomationTemplateServiceImpl;
+import com.erp.workflow.dto.sso.CompanyRoleMappingDto;
+import com.erp.workflow.exception.WorkflowValidationException;
+import com.erp.workflow.security.sso.SsoService;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+import java.lang.reflect.Proxy;
+import java.util.*;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+class SystemAdminAutomationTemplateServiceTest {
+
+    private Map<UUID, AutomationWorkflow> workflowStore;
+    private Map<UUID, AutomationWorkflowVersion> versionStore;
+    private AutomationWorkflowRepository workflowRepository;
+    private AutomationWorkflowVersionRepository versionRepository;
+    private SystemAdminAutomationTemplateServiceImpl templateService;
+    private List<UUID> ssoCompanyIds;
+
+    @BeforeEach
+    void setUp() {
+        workflowStore = new LinkedHashMap<>();
+        versionStore = new LinkedHashMap<>();
+        ssoCompanyIds = new ArrayList<>();
+
+        workflowRepository = (AutomationWorkflowRepository) Proxy.newProxyInstance(
+                AutomationWorkflowRepository.class.getClassLoader(),
+                new Class<?>[]{AutomationWorkflowRepository.class},
+                (proxy, method, args) -> {
+                    String m = method.getName();
+                    if ("save".equals(m)) {
+                        AutomationWorkflow w = (AutomationWorkflow) args[0];
+                        if (w.getId() == null) w.setId(UUID.randomUUID());
+                        workflowStore.put(w.getId(), w);
+                        return w;
+                    }
+                    if ("findByIsSystemTemplateTrueAndIsDeletedFalseOrderByCreatedAtAsc".equals(m)) {
+                        return workflowStore.values().stream()
+                                .filter(w -> w.isSystemTemplate() && !Boolean.TRUE.equals(w.getIsDeleted()))
+                                .toList();
+                    }
+                    if ("findByIsSystemTemplateTrueAndStatusAndIsDeletedFalseOrderByCreatedAtAsc".equals(m)) {
+                        AutomationWorkflowStatus status = (AutomationWorkflowStatus) args[0];
+                        return workflowStore.values().stream()
+                                .filter(w -> w.isSystemTemplate() && w.getStatus() == status && !Boolean.TRUE.equals(w.getIsDeleted()))
+                                .toList();
+                    }
+                    if ("findByIdAndIsSystemTemplateTrueAndIsDeletedFalse".equals(m)) {
+                        UUID id = (UUID) args[0];
+                        AutomationWorkflow w = workflowStore.get(id);
+                        return (w != null && w.isSystemTemplate() && !Boolean.TRUE.equals(w.getIsDeleted()))
+                                ? Optional.of(w) : Optional.empty();
+                    }
+                    if ("existsByTemplateKeyAndIsSystemTemplateTrueAndIsDeletedFalse".equals(m)) {
+                        String key = (String) args[0];
+                        return workflowStore.values().stream()
+                                .anyMatch(w -> w.isSystemTemplate() && key.equals(w.getTemplateKey()) && !Boolean.TRUE.equals(w.getIsDeleted()));
+                    }
+                    if ("existsByTemplateKeyAndIsSystemTemplateTrueAndIdNotAndIsDeletedFalse".equals(m)) {
+                        String key = (String) args[0];
+                        UUID id = (UUID) args[1];
+                        return workflowStore.values().stream()
+                                .anyMatch(w -> w.isSystemTemplate() && !id.equals(w.getId()) && key.equals(w.getTemplateKey()) && !Boolean.TRUE.equals(w.getIsDeleted()));
+                    }
+                    if ("existsByCompanyIdAndTemplateKeyAndIsSystemTemplateFalseAndIsDeletedFalse".equals(m)) {
+                        UUID cId = (UUID) args[0];
+                        String key = (String) args[1];
+                        return workflowStore.values().stream()
+                                .anyMatch(w -> !w.isSystemTemplate() && cId.equals(w.getCompanyId()) && key.equals(w.getTemplateKey()) && !Boolean.TRUE.equals(w.getIsDeleted()));
+                    }
+                    if ("existsByCompanyIdAndSourceTemplateIdAndIsDeletedFalse".equals(m)) {
+                        UUID cId = (UUID) args[0];
+                        UUID srcId = (UUID) args[1];
+                        return workflowStore.values().stream()
+                                .anyMatch(w -> cId.equals(w.getCompanyId()) && srcId.equals(w.getSourceTemplateId()) && !Boolean.TRUE.equals(w.getIsDeleted()));
+                    }
+                    if ("existsByCompanyIdAndNameAndIsDeletedFalse".equals(m)) {
+                        UUID cId = (UUID) args[0];
+                        String name = (String) args[1];
+                        return workflowStore.values().stream()
+                                .anyMatch(w -> cId.equals(w.getCompanyId()) && name.equalsIgnoreCase(w.getName()) && !Boolean.TRUE.equals(w.getIsDeleted()));
+                    }
+                    if ("findDistinctCompanyIds".equals(m)) {
+                        return workflowStore.values().stream()
+                                .map(AutomationWorkflow::getCompanyId)
+                                .filter(Objects::nonNull)
+                                .distinct()
+                                .toList();
+                    }
+                    return null;
+                }
+        );
+
+        versionRepository = (AutomationWorkflowVersionRepository) Proxy.newProxyInstance(
+                AutomationWorkflowVersionRepository.class.getClassLoader(),
+                new Class<?>[]{AutomationWorkflowVersionRepository.class},
+                (proxy, method, args) -> {
+                    if ("save".equals(method.getName())) {
+                        AutomationWorkflowVersion v = (AutomationWorkflowVersion) args[0];
+                        if (v.getId() == null) v.setId(UUID.randomUUID());
+                        versionStore.put(v.getId(), v);
+                        return v;
+                    }
+                    return null;
+                }
+        );
+
+        SsoService ssoService = (SsoService) Proxy.newProxyInstance(
+                SsoService.class.getClassLoader(),
+                new Class<?>[]{SsoService.class},
+                (proxy, method, args) -> {
+                    if ("getActiveOrganizationIds".equals(method.getName())) {
+                        return ssoCompanyIds.isEmpty() ? List.of() : List.of(UUID.randomUUID());
+                    }
+                    if ("getCompanyRoleMappings".equals(method.getName())) {
+                        return ssoCompanyIds.stream()
+                                .map(cId -> CompanyRoleMappingDto.builder().companyId(cId).companyCode("COMP").build())
+                                .toList();
+                    }
+                    return null;
+                }
+        );
+
+        templateService = new SystemAdminAutomationTemplateServiceImpl(workflowRepository, versionRepository, new ObjectMapper());
+        templateService.setSsoService(ssoService);
+    }
+
+    @Test
+    void testSeedsBuiltInDefaultTemplatesIdempotently() {
+        List<AutomationWorkflowResponse> first = templateService.listSystemTemplates();
+        assertEquals(2, first.size());
+        assertTrue(first.stream().anyMatch(t -> SystemAdminAutomationTemplateServiceImpl.KEY_QUOTATION_APPROVAL_FLOW.equals(t.getTemplateKey())));
+        assertTrue(first.stream().anyMatch(t -> SystemAdminAutomationTemplateServiceImpl.KEY_QUOTATION_APPROVED_AUTO_PI.equals(t.getTemplateKey())));
+        assertTrue(first.stream().allMatch(t -> t.isSystemTemplate() && t.getCompanyId() == null));
+
+        templateService.seedBuiltInTemplatesIfMissing();
+        assertEquals(2, templateService.listSystemTemplates().size());
+    }
+
+    @Test
+    void testProvisionDefaultWorkflowsForNewCompany_ClonesActiveTemplatesAndPreventsDuplicates() {
+        UUID newCompanyId = UUID.randomUUID();
+        int firstCount = templateService.provisionDefaultWorkflowsForCompany(newCompanyId);
+        assertEquals(2, firstCount);
+
+        List<AutomationWorkflow> companyClones = workflowStore.values().stream()
+                .filter(w -> newCompanyId.equals(w.getCompanyId()))
+                .toList();
+        assertEquals(2, companyClones.size());
+        assertTrue(companyClones.stream().allMatch(w ->
+                !w.isSystemTemplate()
+                        && w.getSourceTemplateId() != null
+                        && w.getStatus() == AutomationWorkflowStatus.ACTIVE
+                        && Integer.valueOf(1).equals(w.getPublishedVersion())));
+        assertEquals(2, versionStore.size());
+
+        // Second run must be completely idempotent (0 new clones)
+        int secondCount = templateService.provisionDefaultWorkflowsForCompany(newCompanyId);
+        assertEquals(0, secondCount);
+    }
+
+    @Test
+    void testSyncAllCompanies_IdempotentAcrossMultipleCompanies() {
+        UUID comp1 = UUID.randomUUID();
+        UUID comp2 = UUID.randomUUID();
+        ssoCompanyIds.addAll(List.of(comp1, comp2));
+
+        // Pre-seed a manual workflow on comp1 with the exact same name as one default template
+        AutomationWorkflow existingManual = AutomationWorkflow.builder()
+                .id(UUID.randomUUID())
+                .companyId(comp1)
+                .name("ERP Quotation Approval & PI Flow")
+                .status(AutomationWorkflowStatus.DRAFT)
+                .triggerType(AutomationTriggerType.ERP_EVENT)
+                .draftGraph("{\"nodes\":[],\"edges\":[]}")
+                .isSystemTemplate(false)
+                .build();
+        existingManual.setIsDeleted(false);
+        workflowStore.put(existingManual.getId(), existingManual);
+
+        SystemTemplateSyncResultResponse firstSync = templateService.syncAllCompanies();
+        assertEquals(2, firstSync.getTemplatesEvaluated());
+        assertEquals(2, firstSync.getCompaniesTargeted());
+        assertEquals(4, firstSync.getWorkflowsProvisioned());
+        assertEquals(0, firstSync.getFailedCompanies());
+
+        // Verify safe name disambiguation avoided collision on comp1
+        assertTrue(workflowStore.values().stream().anyMatch(w ->
+                comp1.equals(w.getCompanyId())
+                        && "ERP Quotation Approval & PI Flow (System Default)".equals(w.getName())
+                        && SystemAdminAutomationTemplateServiceImpl.KEY_QUOTATION_APPROVAL_FLOW.equals(w.getTemplateKey())));
+
+        // Second sync skips all 4 existing cloned workflows
+        SystemTemplateSyncResultResponse secondSync = templateService.syncAllCompanies();
+        assertEquals(2, secondSync.getCompaniesTargeted());
+        assertEquals(0, secondSync.getWorkflowsProvisioned());
+        assertEquals(4, secondSync.getSkippedExisting());
+    }
+
+    @Test
+    void testCreateUpdateToggleDeleteSystemTemplateAndKeyUniqueness() {
+        UUID adminId = UUID.randomUUID();
+        AutomationWorkflowResponse created = templateService.createSystemTemplate(
+                SystemAdminTemplateRequest.builder()
+                        .name("Custom Sales Alert")
+                        .templateKey("CUSTOM_SALES_ALERT")
+                        .description("Global sales notification template")
+                        .triggerType(AutomationTriggerType.ERP_EVENT)
+                        .draftGraph("{\"nodes\":[{\"id\":\"t1\",\"data\":{\"nodeType\":\"trigger:event\"}}],\"edges\":[]}")
+                        .isActive(true)
+                        .build(),
+                adminId,
+                "super_admin"
+        );
+        assertTrue(created.isSystemTemplate());
+        assertEquals("CUSTOM_SALES_ALERT", created.getTemplateKey());
+        assertEquals(AutomationWorkflowStatus.ACTIVE, created.getStatus());
+
+        assertThrows(WorkflowValidationException.class, () -> templateService.createSystemTemplate(
+                SystemAdminTemplateRequest.builder()
+                        .name("Duplicate Key")
+                        .templateKey("custom_sales_alert")
+                        .build(),
+                adminId,
+                "super_admin"
+        ));
+
+        AutomationWorkflowResponse toggled = templateService.toggleSystemTemplateActive(created.getId(), adminId, "super_admin");
+        assertEquals(AutomationWorkflowStatus.INACTIVE, toggled.getStatus());
+
+        AutomationWorkflowResponse updated = templateService.updateSystemTemplate(
+                created.getId(),
+                SystemAdminTemplateRequest.builder()
+                        .description("Updated description")
+                        .isActive(true)
+                        .build(),
+                adminId,
+                "super_admin"
+        );
+        assertEquals("Updated description", updated.getDescription());
+        assertEquals(AutomationWorkflowStatus.ACTIVE, updated.getStatus());
+
+        templateService.deleteSystemTemplate(created.getId(), adminId, "super_admin");
+        assertFalse(workflowRepository.findByIdAndIsSystemTemplateTrueAndIsDeletedFalse(created.getId()).isPresent());
+    }
+}

@@ -59,6 +59,9 @@ public class CompanyInitializationServiceImpl implements CompanyInitializationSe
     private final VoucherSequenceRepository voucherSequenceRepository;
     private final CompanyRepository companyRepository;
 
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    private com.erp.account.integration.workflow.client.WorkflowClient workflowClient;
+
     @Override
     @Transactional
     public CompanyInitializationResult initializeCompany(Company company) {
@@ -100,6 +103,10 @@ public class CompanyInitializationServiceImpl implements CompanyInitializationSe
 
             managedCompany.setInitializationCompleted(true);
             managedCompany.setInitializationInProgress(false);
+
+            if (workflowClient != null) {
+                workflowClient.provisionDefaultAutomationWorkflows(managedCompany.getId());
+            }
 
             log.info("Completed company initialization for companyId: {}", managedCompany.getId());
             return result;

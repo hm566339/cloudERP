@@ -86,6 +86,18 @@ public class WorkflowClientImpl implements WorkflowClient {
         UUID effectiveCompanyId = companyId != null ? companyId : TenantUtils.getCurrentCompanyId();
         UUID userId = CurrentUserContext.getUserId();
         String username = CurrentUserContext.getUsername();
+        String fullName = CurrentUserContext.getUserFullName();
+        String effectiveName = (fullName != null && !fullName.isBlank()) ? fullName : username;
+
+        Map<String, Object> enrichedMetadata = metadata != null ? new HashMap<>(metadata) : new HashMap<>();
+        if (userId != null) {
+            enrichedMetadata.putIfAbsent("createdById", userId.toString());
+            enrichedMetadata.putIfAbsent("createdByUserId", userId.toString());
+        }
+        if (effectiveName != null && !effectiveName.isBlank()) {
+            enrichedMetadata.putIfAbsent("createdByName", effectiveName);
+            enrichedMetadata.putIfAbsent("initiatedByName", effectiveName);
+        }
 
         WorkflowSubmitRequestDto payload = WorkflowSubmitRequestDto.builder()
                 .companyId(effectiveCompanyId)
@@ -97,11 +109,11 @@ public class WorkflowClientImpl implements WorkflowClient {
                 .documentNumber(documentNumber)
                 .callbackUrl(callbackBaseUrl + "/api/v1/account/workflow/callback")
                 .initiatedBy(userId)
-                .initiatedByName(username)
+                .initiatedByName(effectiveName)
                 .comments(comments)
                 .amount(amount)
                 .customerId(customerId)
-                .metadata(metadata)
+                .metadata(enrichedMetadata)
                 .build();
 
         ApiResponse<WorkflowTransactionDto> response = feignClient.submitWorkflow(new ApiRequest<>(payload));
@@ -245,6 +257,19 @@ public class WorkflowClientImpl implements WorkflowClient {
             feignClient.publishDomainEvent(companyId, new ApiRequest<>(requestData));
         } catch (Exception e) {
             log.warn("Could not publish Accounting domain event to workflow-service (non-blocking): {}", e.getMessage());
+        }
+    }
+
+    @Override
+    public void provisionDefaultAutomationWorkflows(UUID companyId) {
+        if (companyId == null) {
+            return;
+        }
+        try {
+            feignClient.provisionDefaultAutomationWorkflows(companyId, companyId);
+        } catch (Exception e) {
+            log.debug("Non-blocking failure triggering default automation workflows for company {}: {}",
+                    companyId, e.getMessage());
         }
     }
 }

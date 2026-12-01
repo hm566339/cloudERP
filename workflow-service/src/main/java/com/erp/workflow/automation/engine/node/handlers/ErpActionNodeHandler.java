@@ -5,7 +5,9 @@ import com.erp.workflow.automation.engine.node.NodeExecutionContext;
 import com.erp.workflow.automation.engine.node.NodeExecutionHandler;
 import com.erp.workflow.automation.engine.node.NodeExecutionOutput;
 import com.erp.workflow.dto.request.SubmitWorkflowRequest;
+import com.erp.workflow.dto.response.WorkflowTaskResponse;
 import com.erp.workflow.dto.response.WorkflowTransactionResponse;
+import com.erp.workflow.integration.communication.CommunicationServiceClient;
 import com.erp.workflow.security.SecurityUtils;
 import com.erp.workflow.service.WorkflowExecutionService;
 import lombok.RequiredArgsConstructor;
@@ -17,9 +19,7 @@ import org.springframework.util.StringUtils;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
-import java.util.HashMap;
-import java.util.Map;
-import java.util.UUID;
+import java.util.*;
 
 /**
  * Enterprise ERP Action Node Handler.
@@ -37,8 +37,16 @@ public class ErpActionNodeHandler implements NodeExecutionHandler {
     @Lazy
     private WorkflowExecutionService workflowExecutionService;
 
+    @Autowired(required = false)
+    @Lazy
+    private CommunicationServiceClient communicationServiceClient;
+
     public void setWorkflowExecutionService(WorkflowExecutionService workflowExecutionService) {
         this.workflowExecutionService = workflowExecutionService;
+    }
+
+    public void setCommunicationServiceClient(CommunicationServiceClient communicationServiceClient) {
+        this.communicationServiceClient = communicationServiceClient;
     }
 
     @Override
@@ -93,13 +101,32 @@ public class ErpActionNodeHandler implements NodeExecutionHandler {
                 } catch (IllegalArgumentException ignored) {}
             }
 
-            UUID userId = SecurityUtils.getCurrentUserId().orElse(UUID.fromString("00000000-0000-0000-0000-000000000000"));
-            String userName = SecurityUtils.getCurrentUsername() != null ? SecurityUtils.getCurrentUsername() : "Automation Studio";
+            UUID creatorId = resolveCreatorId(configuration, fullCtx);
+            UUID userId = creatorId != null ? creatorId : UUID.fromString("00000000-0000-0000-0000-000000000000");
+            String userName = resolveCreatorName(configuration, fullCtx);
             String effectiveDocNumber = docNumber != null ? docNumber : "AUTO-" + System.currentTimeMillis();
+            String customerName = resolveString(configuration, "customerName", fullCtx,
+                    extractContextString(fullCtx, "customerName", "clientName"));
+            String salesManagerIdStr = resolveString(configuration, "salesManagerId", fullCtx,
+                    extractContextString(fullCtx, "salesManagerId"));
+            String channelName = resolveString(configuration, "channelName", fullCtx, "Quotations & Sales");
 
             Map<String, Object> metadata = new HashMap<>();
             metadata.put("source", "AUTOMATION_STUDIO");
             metadata.put("approverRole", approverRole);
+            metadata.put("createdByName", userName);
+            metadata.put("initiatedByName", userName);
+            if (creatorId != null) {
+                metadata.put("createdById", creatorId.toString());
+                metadata.put("createdByUserId", creatorId.toString());
+            }
+            if (StringUtils.hasText(customerName)) {
+                metadata.put("customerName", customerName);
+                metadata.put("clientName", customerName);
+            }
+            if (StringUtils.hasText(salesManagerIdStr)) {
+                metadata.put("salesManagerId", salesManagerIdStr);
+            }
             if (ruleName != null && !ruleName.isBlank()) {
                 metadata.put("ruleName", ruleName);
             }
@@ -124,6 +151,9 @@ public class ErpActionNodeHandler implements NodeExecutionHandler {
                     .build();
 
             output.put("approverRole", approverRole);
+            output.put("createdByUserId", creatorId != null ? creatorId.toString() : null);
+            output.put("createdByName", userName);
+            output.put("initiatedByName", userName);
 
             if (workflowExecutionService != null) {
                 try {
@@ -135,6 +165,22 @@ public class ErpActionNodeHandler implements NodeExecutionHandler {
                     output.put("currentStage", txn.getCurrentStageName());
                     output.put("submittedAt", LocalDateTime.now().toString());
                     log.info("Document {} submitted to Workflow & Approvals via Automation Studio: txnId={}", effectiveDocNumber, txn.getId());
+
+                    boolean chatNotified = dispatchApprovalSubmissionChat(
+                            context.getCompanyId(),
+                            channelName,
+                            creatorId,
+                            userName,
+                            documentType,
+                            docId,
+                            effectiveDocNumber,
+                            approverRole,
+                            amount,
+                            customerName,
+                            salesManagerIdStr,
+                            txn
+                    );
+                    output.put("chatNotified", chatNotified);
                 } catch (Exception ex) {
                     log.error("Failed to submit document to Workflow & Approvals: {}", ex.getMessage(), ex);
                     output.put("transactionId", UUID.randomUUID().toString());
@@ -214,17 +260,77 @@ public class ErpActionNodeHandler implements NodeExecutionHandler {
             output.put("status", "DRAFT");
             log.info("Account invoice action generated: invoiceId={}, invoiceNumber={}", invoiceId, effectiveInvoiceNumber);
         } else if (nodeType.contains("email") || nodeType.contains("notification") || nodeType.contains("communication")) {
-            // Communication / Email Dispatch
+            // Communication / Chat / Bell Notification Dispatch
+            UUID creatorId = resolveCreatorId(configuration, fullCtx);
+            String creatorName = resolveCreatorName(configuration, fullCtx);
             String recipient = resolveString(configuration, "recipient", fullCtx, "admin@mark2erp.internal");
+            String recipientUserIdStr = resolveString(configuration, "recipientUserId", fullCtx,
+                    extractContextString(fullCtx, "salesManagerId", "approverUserId", "createdByUserId"));
+            String channelName = resolveString(configuration, "channelName", fullCtx, "Quotations & Sales");
             String subject = resolveString(configuration, "subject", fullCtx, "Automated Notification");
             String content = resolveString(configuration, "content", fullCtx, "Notification body");
+            String docIdStr = resolveString(configuration, "documentId", fullCtx,
+                    extractContextString(fullCtx, "documentId", "quotationId"));
+            String docNumber = resolveString(configuration, "documentNumber", fullCtx,
+                    extractContextString(fullCtx, "documentNumber", "quotationNumber"));
+
+            UUID refId = parseUuidOrNull(docIdStr);
+            List<UUID> notifyIds = new ArrayList<>();
+            if (creatorId != null) notifyIds.add(creatorId);
+            UUID explicitRecipientId = parseUuidOrNull(recipientUserIdStr);
+            if (explicitRecipientId != null && !notifyIds.contains(explicitRecipientId)) {
+                notifyIds.add(explicitRecipientId);
+            }
+
+            boolean chatDispatched = false;
+            if (communicationServiceClient != null) {
+                Map<String, Object> chatMeta = new HashMap<>();
+                chatMeta.put("source", "AUTOMATION_STUDIO");
+                chatMeta.put("createdByName", creatorName);
+                if (creatorId != null) chatMeta.put("createdByUserId", creatorId.toString());
+                if (StringUtils.hasText(docNumber)) {
+                    chatMeta.put("quotationNumber", docNumber);
+                    chatMeta.put("documentNumber", docNumber);
+                }
+                chatMeta.put("subject", subject);
+                String amountVal = extractContextString(fullCtx, "totalAmount", "amount", "estimatedAmount");
+                if (StringUtils.hasText(amountVal)) {
+                    chatMeta.put("amount", amountVal);
+                    chatMeta.put("totalAmount", amountVal);
+                }
+                String clientName = extractContextString(fullCtx, "customerName", "clientName");
+                if (StringUtils.hasText(clientName)) {
+                    chatMeta.put("clientName", clientName);
+                }
+
+                chatDispatched = communicationServiceClient.postChatEvent(
+                        context.getCompanyId(),
+                        channelName,
+                        creatorId,
+                        creatorName,
+                        "QUOTATION_REQUEST",
+                        refId,
+                        content,
+                        notifyIds,
+                        Boolean.TRUE,
+                        Boolean.TRUE,
+                        subject,
+                        content,
+                        chatMeta
+                );
+            }
 
             output.put("messageId", "MSG-" + UUID.randomUUID());
             output.put("recipient", recipient);
+            output.put("channelName", channelName);
             output.put("subject", subject);
             output.put("content", content);
+            output.put("createdByName", creatorName);
+            output.put("createdByUserId", creatorId != null ? creatorId.toString() : null);
+            output.put("chatDispatched", chatDispatched);
             output.put("dispatched", true);
-            log.info("Communication dispatched via automation: recipient={}, subject={}", recipient, subject);
+            log.info("Communication dispatched via automation: recipient={}, channel={}, subject={}, sender={}, chatDispatched={}",
+                    recipient, channelName, subject, creatorName, chatDispatched);
         } else {
             // Generic ERP Action Execution
             for (Map.Entry<String, Object> entry : configuration.entrySet()) {
@@ -245,5 +351,155 @@ public class ErpActionNodeHandler implements NodeExecutionHandler {
         Object val = config.get(key);
         if (val == null) return defaultVal;
         return expressionEvaluator.interpolateTemplate(String.valueOf(val), ctx);
+    }
+
+    private boolean dispatchApprovalSubmissionChat(UUID companyId,
+                                                   String channelName,
+                                                   UUID creatorId,
+                                                   String creatorName,
+                                                   String documentType,
+                                                   UUID documentId,
+                                                   String documentNumber,
+                                                   String approverRole,
+                                                   BigDecimal amount,
+                                                   String customerName,
+                                                   String salesManagerIdStr,
+                                                   WorkflowTransactionResponse txn) {
+        if (communicationServiceClient == null || companyId == null || txn == null) {
+            return false;
+        }
+        try {
+            List<UUID> notifyIds = new ArrayList<>();
+            if (creatorId != null) {
+                notifyIds.add(creatorId);
+            }
+            UUID managerUuid = parseUuidOrNull(salesManagerIdStr);
+            if (managerUuid != null && !notifyIds.contains(managerUuid)) {
+                notifyIds.add(managerUuid);
+            }
+            if (txn.getTasks() != null) {
+                for (WorkflowTaskResponse task : txn.getTasks()) {
+                    if (task != null && task.getAssignedUserId() != null && !notifyIds.contains(task.getAssignedUserId())) {
+                        notifyIds.add(task.getAssignedUserId());
+                    }
+                }
+            }
+
+            Map<String, Object> chatMeta = new HashMap<>();
+            chatMeta.put("source", "AUTOMATION_STUDIO");
+            chatMeta.put("workflowTransactionId", txn.getId() != null ? txn.getId().toString() : null);
+            chatMeta.put("documentType", documentType);
+            chatMeta.put("documentNumber", documentNumber);
+            chatMeta.put("quotationNumber", documentNumber);
+            chatMeta.put("status", txn.getStatus());
+            chatMeta.put("currentStage", txn.getCurrentStageName());
+            chatMeta.put("approverRole", approverRole);
+            chatMeta.put("createdByName", creatorName);
+            if (creatorId != null) {
+                chatMeta.put("createdByUserId", creatorId.toString());
+            }
+            if (amount != null) {
+                chatMeta.put("amount", amount);
+                chatMeta.put("totalAmount", amount);
+                chatMeta.put("estimatedAmount", amount);
+            }
+            if (StringUtils.hasText(customerName)) {
+                chatMeta.put("clientName", customerName);
+            }
+            if (managerUuid != null) {
+                chatMeta.put("salesManagerId", managerUuid.toString());
+            }
+
+            String eventType = "QUOTATION".equalsIgnoreCase(documentType) ? "QUOTATION_SUBMITTED" : "WORKFLOW_SUBMITTED";
+            String title = documentType + " Approval Submitted: " + documentNumber;
+            String content = documentType + " " + documentNumber + " created by " + creatorName
+                    + " was submitted for " + approverRole + " approval (Status: " + txn.getStatus()
+                    + (StringUtils.hasText(txn.getCurrentStageName()) ? ", Stage: " + txn.getCurrentStageName() : "") + ").";
+
+            return communicationServiceClient.postChatEvent(
+                    companyId,
+                    channelName,
+                    creatorId,
+                    creatorName,
+                    eventType,
+                    documentId,
+                    content,
+                    notifyIds,
+                    Boolean.TRUE,
+                    Boolean.TRUE,
+                    title,
+                    content,
+                    chatMeta
+            );
+        } catch (Exception ex) {
+            log.warn("Non-blocking failure dispatching approval submission chat/bell for {}: {}", documentNumber, ex.getMessage());
+            return false;
+        }
+    }
+
+    private UUID resolveCreatorId(Map<String, Object> config, Map<String, Object> fullCtx) {
+        String configured = resolveString(config, "createdByUserId", fullCtx, null);
+        if (!StringUtils.hasText(configured)) {
+            configured = resolveString(config, "initiatedBy", fullCtx, null);
+        }
+        UUID parsed = parseUuidOrNull(configured);
+        if (parsed != null) {
+            return parsed;
+        }
+        String fromCtx = extractContextString(fullCtx, "createdByUserId", "createdById", "initiatedBy", "createdBy");
+        parsed = parseUuidOrNull(fromCtx);
+        if (parsed != null) {
+            return parsed;
+        }
+        return SecurityUtils.getCurrentUserId().orElse(null);
+    }
+
+    private String resolveCreatorName(Map<String, Object> config, Map<String, Object> fullCtx) {
+        String configured = resolveString(config, "createdByName", fullCtx, null);
+        if (StringUtils.hasText(configured) && !configured.contains("{{")) {
+            return configured.trim();
+        }
+        String fromCtx = extractContextString(fullCtx, "createdByName", "initiatedByName", "createdByUsername", "username");
+        if (StringUtils.hasText(fromCtx)) {
+            return fromCtx.trim();
+        }
+        String secUser = SecurityUtils.getCurrentUsername();
+        if (StringUtils.hasText(secUser) && !"system".equalsIgnoreCase(secUser.trim())) {
+            return secUser.trim();
+        }
+        return "Automation Studio";
+    }
+
+    private String extractContextString(Map<String, Object> fullCtx, String... keys) {
+        if (fullCtx == null || keys == null) {
+            return null;
+        }
+        for (String key : keys) {
+            Object direct = fullCtx.get(key);
+            if (direct != null && StringUtils.hasText(String.valueOf(direct))) {
+                return String.valueOf(direct).trim();
+            }
+        }
+        Object triggerObj = fullCtx.get("$trigger");
+        if (triggerObj instanceof Map<?, ?> triggerMap) {
+            for (String key : keys) {
+                Object val = triggerMap.get(key);
+                if (val != null && StringUtils.hasText(String.valueOf(val))) {
+                    return String.valueOf(val).trim();
+                }
+            }
+        }
+        return null;
+    }
+
+    private UUID parseUuidOrNull(String raw) {
+        if (!StringUtils.hasText(raw)) {
+            return null;
+        }
+        try {
+            return UUID.fromString(raw.trim());
+        } catch (IllegalArgumentException ex) {
+            return null;
+        }
     }
 }

@@ -8,6 +8,7 @@ import {
   MessageSquare,
   UserPlus,
   Zap,
+  FileText,
   Loader2,
   ExternalLink,
 } from 'lucide-react';
@@ -30,6 +31,7 @@ export default function NotificationBell({ companyId: propCompanyId }) {
   const [isMarkingAll, setIsMarkingAll] = useState(false);
 
   const panelRef = useRef(null);
+  const seenNotificationIdsRef = useRef(new Set());
 
   // Close dropdown on outside click
   useEffect(() => {
@@ -91,6 +93,9 @@ export default function NotificationBell({ companyId: propCompanyId }) {
         const list = Array.isArray(data)
           ? data
           : data?.content || data?.data || [];
+        list.forEach((item) => {
+          if (item?.id) seenNotificationIdsRef.current.add(item.id);
+        });
         setNotifications(list);
       })
       .catch((err) => {
@@ -109,22 +114,43 @@ export default function NotificationBell({ companyId: propCompanyId }) {
     }
   };
 
-  // Real-time STOMP notification handler
+  // Real-time STOMP notification handler (deduplicated across topic & queue subscriptions)
   const handleLiveNotification = useCallback(
     (newNotif) => {
       if (!newNotif) return;
 
+      if (newNotif.id) {
+        if (seenNotificationIdsRef.current.has(newNotif.id)) {
+          return;
+        }
+        seenNotificationIdsRef.current.add(newNotif.id);
+        if (seenNotificationIdsRef.current.size > 250) {
+          const firstKey = seenNotificationIdsRef.current.values().next().value;
+          seenNotificationIdsRef.current.delete(firstKey);
+        }
+      }
+
       // Check if user is currently looking at this active channel in the chat page
       const searchParams = new URLSearchParams(window.location.search);
       const activeChannelInUrl = searchParams.get('channelId');
+      const isChatRef =
+        !newNotif.referenceType ||
+        ['CHAT', 'GROUP', 'DIRECT', 'CHANNEL', 'QUOTATION_CHAT', 'WORKFLOW_CHAT'].includes(
+          newNotif.referenceType
+        );
       const isViewingThisChannel =
-        newNotif.referenceId && activeChannelInUrl === String(newNotif.referenceId);
+        isChatRef && newNotif.referenceId && activeChannelInUrl === String(newNotif.referenceId);
 
       if (!isViewingThisChannel) {
         setUnreadCount((prev) => prev + 1);
       }
 
-      setNotifications((prev) => [newNotif, ...prev]);
+      setNotifications((prev) => {
+        if (newNotif.id && prev.some((item) => item.id === newNotif.id)) {
+          return prev;
+        }
+        return [newNotif, ...prev];
+      });
     },
     []
   );
@@ -191,7 +217,15 @@ export default function NotificationBell({ companyId: propCompanyId }) {
     // 2. Close dropdown
     setIsOpen(false);
 
-    // 3. Deep link if chat or group reference
+    // 3. Deep link to Workflow Approvals or Company Chat channel
+    if (notif.referenceType === 'WORKFLOW_TXN' || notif.referenceType === 'QUOTATION_WORKFLOW') {
+      const approvalsPath = activeCompanyId
+        ? `/company/${activeCompanyId}/workflows/approvals`
+        : '/workflows/approvals';
+      navigate(approvalsPath);
+      return;
+    }
+
     if (notif.referenceId) {
       const channelId = notif.referenceId;
       const chatPath = activeCompanyId
@@ -229,6 +263,8 @@ export default function NotificationBell({ companyId: propCompanyId }) {
         return <MessageSquare className="w-3.5 h-3.5 text-[#4C8DFF]" />;
       case 'GROUP_ADDED':
         return <UserPlus className="w-3.5 h-3.5 text-emerald-500" />;
+      case 'QUOTATION':
+        return <FileText className="w-3.5 h-3.5 text-emerald-600" />;
       case 'WORKFLOW':
         return <Zap className="w-3.5 h-3.5 text-purple-500" />;
       case 'SYSTEM':

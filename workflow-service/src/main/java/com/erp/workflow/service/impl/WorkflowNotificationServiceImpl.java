@@ -7,10 +7,12 @@ import com.erp.workflow.entity.WorkflowTransaction;
 import com.erp.workflow.enums.WorkflowChannel;
 import com.erp.workflow.enums.WorkflowNotificationType;
 import com.erp.workflow.exception.ResourceNotFoundException;
+import com.erp.workflow.integration.communication.CommunicationServiceClient;
 import com.erp.workflow.repository.WorkflowNotificationRepository;
 import com.erp.workflow.service.WorkflowNotificationService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.scheduling.annotation.Async;
@@ -26,6 +28,9 @@ import java.util.UUID;
 public class WorkflowNotificationServiceImpl implements WorkflowNotificationService {
 
     private final WorkflowNotificationRepository notificationRepository;
+
+    @Autowired(required = false)
+    private CommunicationServiceClient communicationServiceClient;
 
     @Override
     @Async
@@ -59,6 +64,25 @@ public class WorkflowNotificationServiceImpl implements WorkflowNotificationServ
 
             notificationRepository.save(notif);
             log.info("Saved workflow notification for user: {} with channel {} and status {}", recipientUserId, effectiveChannel, deliveryStatus);
+
+            if (effectiveChannel == WorkflowChannel.IN_APP && communicationServiceClient != null) {
+                String notifType = (transaction != null && "QUOTATION".equalsIgnoreCase(transaction.getDocumentType()))
+                        ? "QUOTATION"
+                        : "WORKFLOW";
+                UUID refId = transaction != null ? transaction.getId() : null;
+                String refType = (transaction != null && "QUOTATION".equalsIgnoreCase(transaction.getDocumentType()))
+                        ? "QUOTATION_WORKFLOW"
+                        : "WORKFLOW_TXN";
+                communicationServiceClient.sendBellNotification(
+                        companyId,
+                        recipientUserId,
+                        notifType,
+                        title,
+                        message,
+                        refId,
+                        refType
+                );
+            }
         } catch (Exception ex) {
             log.error("Failed to persist notification", ex);
         }

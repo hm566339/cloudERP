@@ -121,9 +121,18 @@ public class QuotationServiceImpl implements QuotationService {
         calculateQuotationTotals(quotation);
 
         Quotation saved = quotationRepository.save(quotation);
-        log.info("Quotation created successfully: {} with ID: {}", saved.getQuotationNumber(), saved.getId());
+        Quotation effectiveSaved = saved != null ? saved : quotation;
+        log.info("Quotation created successfully: {} with ID: {}", effectiveSaved.getQuotationNumber(),
+                effectiveSaved.getId());
 
-        publishQuotationDomainEvent(resolvedCompanyId, "quotation.created", saved);
+        publishQuotationDomainEvent(resolvedCompanyId, "quotation.created", effectiveSaved);
+        notifyQuotationChat(
+                resolvedCompanyId,
+                effectiveSaved,
+                "QUOTATION_CREATED",
+                "Quotation " + effectiveSaved.getQuotationNumber() + " created by " + resolveActorName(null),
+                "New Quotation: " + effectiveSaved.getQuotationNumber(),
+                collectRecipientIds(resolveActorId(effectiveSaved.getCreatedBy()), effectiveSaved.getSalesManagerId()));
 
         return quotationMapper.toResponse(saved);
     }
@@ -270,7 +279,8 @@ public class QuotationServiceImpl implements QuotationService {
                 break;
             case PENDING_APPROVAL:
                 if (newStatus == QuotationStatus.APPROVED || newStatus == QuotationStatus.REJECTED
-                        || newStatus == QuotationStatus.CHANGES_REQUESTED || newStatus == QuotationStatus.CUSTOMER_ACCEPTED
+                        || newStatus == QuotationStatus.CHANGES_REQUESTED
+                        || newStatus == QuotationStatus.CUSTOMER_ACCEPTED
                         || newStatus == QuotationStatus.ACCEPTED || newStatus == QuotationStatus.CANCELLED) {
                     validTransition = true;
                 }
@@ -320,7 +330,8 @@ public class QuotationServiceImpl implements QuotationService {
         quotation.setUpdatedBy(TenantUtils.getCurrentUserId());
         Quotation saved = quotationRepository.save(quotation);
 
-        if (chatEventClient != null && (newStatus == QuotationStatus.APPROVED || newStatus == QuotationStatus.CUSTOMER_ACCEPTED)) {
+        if (chatEventClient != null
+                && (newStatus == QuotationStatus.APPROVED || newStatus == QuotationStatus.CUSTOMER_ACCEPTED)) {
             try {
                 Map<String, Object> metadata = new HashMap<>();
                 metadata.put("quotationNumber", quotation.getQuotationNumber());
@@ -330,11 +341,11 @@ public class QuotationServiceImpl implements QuotationService {
                         resolvedCompanyId,
                         quotation.getId(),
                         quotation.getQuotationNumber(),
-                        "Accounts Team",
-                        metadata
-                );
+                        resolveActorName("Accounts Team"),
+                        metadata);
             } catch (Exception ex) {
-                log.warn("Non-blocking failure notifying chat channel of quotation status change {}: {}", quotation.getQuotationNumber(), ex.getMessage());
+                log.warn("Non-blocking failure notifying chat channel of quotation status change {}: {}",
+                        quotation.getQuotationNumber(), ex.getMessage());
             }
         }
 
@@ -348,12 +359,16 @@ public class QuotationServiceImpl implements QuotationService {
     }
 
     private void publishQuotationDomainEvent(UUID companyId, String eventName, Quotation quotation) {
-        if (quotation == null) return;
+        if (quotation == null)
+            return;
+        UUID creatorId = resolveActorId(quotation.getCreatedBy());
+        String creatorName = resolveActorName("ERP User");
         Map<String, Object> extra = new HashMap<>();
         extra.put("quotationId", quotation.getId() != null ? quotation.getId().toString() : null);
         extra.put("quotationNumber", quotation.getQuotationNumber());
         extra.put("subtotal", quotation.getSubtotal());
-        extra.put("discountAmount", quotation.getDiscountAmount() != null ? quotation.getDiscountAmount() : BigDecimal.ZERO);
+        extra.put("discountAmount",
+                quotation.getDiscountAmount() != null ? quotation.getDiscountAmount() : BigDecimal.ZERO);
         BigDecimal discountPct = BigDecimal.ZERO;
         if (quotation.getSubtotal() != null && quotation.getSubtotal().compareTo(BigDecimal.ZERO) > 0
                 && quotation.getDiscountAmount() != null) {
@@ -362,7 +377,15 @@ public class QuotationServiceImpl implements QuotationService {
                     .divide(quotation.getSubtotal(), 2, RoundingMode.HALF_UP);
         }
         extra.put("discountPct", discountPct);
-        extra.put("salesManagerId", quotation.getSalesManagerId() != null ? quotation.getSalesManagerId().toString() : null);
+        extra.put("salesManagerId",
+                quotation.getSalesManagerId() != null ? quotation.getSalesManagerId().toString() : null);
+        extra.put("createdBy", creatorId != null ? creatorId.toString() : null);
+        extra.put("createdById", creatorId != null ? creatorId.toString() : null);
+        extra.put("createdByUserId", creatorId != null ? creatorId.toString() : null);
+        extra.put("createdByName", creatorName);
+        extra.put("initiatedBy", creatorId != null ? creatorId.toString() : null);
+        extra.put("initiatedByName", creatorName);
+        extra.put("estimatedAmount", quotation.getTotalAmount());
         extra.put("approvedBy", quotation.getApprovedBy() != null ? quotation.getApprovedBy().toString() : null);
         extra.put("approvedAt", quotation.getApprovedAt() != null ? quotation.getApprovedAt().toString() : null);
         boolean managerApproved = quotation.getApprovedBy() != null
@@ -384,8 +407,81 @@ public class QuotationServiceImpl implements QuotationService {
                 quotation.getQuotationCurrency(),
                 quotation.getQuotationDate(),
                 quotation.getStatus() != null ? quotation.getStatus().name() : null,
-                extra
-        );
+                extra);
+    }
+
+    private void notifyQuotationChat(UUID companyId, Quotation quotation, String eventType, String content,
+            String notificationTitle, List<UUID> notifyUserIds) {
+        if (chatEventClient == null || companyId == null || quotation == null || quotation.getId() == null) {
+            return;
+        }
+        try {
+            UUID actorId = resolveActorId(quotation.getCreatedBy());
+            String actorName = resolveActorName("ERP User");
+            Map<String, Object> metadata = new HashMap<>();
+            metadata.put("quotationNumber", quotation.getQuotationNumber());
+            metadata.put("totalAmount", quotation.getTotalAmount());
+            metadata.put("estimatedAmount", quotation.getTotalAmount());
+            metadata.put("amount", quotation.getTotalAmount());
+            metadata.put("status", quotation.getStatus() != null ? quotation.getStatus().name() : "DRAFT");
+            metadata.put("createdByName", actorName);
+            if (actorId != null) {
+                metadata.put("createdById", actorId.toString());
+                metadata.put("createdByUserId", actorId.toString());
+            }
+            if (quotation.getSalesManagerId() != null) {
+                metadata.put("salesManagerId", quotation.getSalesManagerId().toString());
+            }
+            if (quotation.getCustomer() != null) {
+                metadata.put("clientName", quotation.getCustomer().getCustomerName());
+                metadata.put("clientEmail", quotation.getCustomer().getEmail());
+                metadata.put("clientPhone", quotation.getCustomer().getPhone());
+            }
+            chatEventClient.sendQuotationChatEvent(
+                    companyId,
+                    eventType,
+                    quotation.getId(),
+                    quotation.getQuotationNumber(),
+                    actorId,
+                    actorName,
+                    content,
+                    notifyUserIds,
+                    notificationTitle,
+                    metadata);
+        } catch (Exception ex) {
+            log.warn("Non-blocking failure notifying chat channel for quotation {}: {}", quotation.getQuotationNumber(),
+                    ex.getMessage());
+        }
+    }
+
+    private UUID resolveActorId(UUID fallback) {
+        UUID ctxId = com.erp.account.security.CurrentUserContext.getUserId();
+        if (ctxId != null)
+            return ctxId;
+        UUID tenantUserId = TenantUtils.getCurrentUserId();
+        return tenantUserId != null ? tenantUserId : fallback;
+    }
+
+    private String resolveActorName(String fallback) {
+        String fullName = com.erp.account.security.CurrentUserContext.getUserFullName();
+        if (fullName != null && !fullName.isBlank())
+            return fullName.trim();
+        String username = com.erp.account.security.CurrentUserContext.getUsername();
+        if (username != null && !username.isBlank())
+            return username.trim();
+        return fallback != null ? fallback : "ERP User";
+    }
+
+    private List<UUID> collectRecipientIds(UUID... ids) {
+        List<UUID> result = new ArrayList<>();
+        if (ids != null) {
+            for (UUID id : ids) {
+                if (id != null && !result.contains(id)) {
+                    result.add(id);
+                }
+            }
+        }
+        return result;
     }
 
     @Override
@@ -397,15 +493,18 @@ public class QuotationServiceImpl implements QuotationService {
 
         SalesPipelineGuard.assertCanApproveQuotation(quotation.getSalesManagerId());
 
-        if (quotation.getStatus() != QuotationStatus.DRAFT && quotation.getStatus() != QuotationStatus.PENDING_APPROVAL) {
+        if (quotation.getStatus() != QuotationStatus.DRAFT
+                && quotation.getStatus() != QuotationStatus.PENDING_APPROVAL) {
             throw new BadRequestException("Only DRAFT or PENDING_APPROVAL quotations can be approved");
         }
 
         // Prevent bypassing active pending workflow
         try {
             WorkflowTransactionDto activeTx = workflowClient.getWorkflowByDocument(resolvedCompanyId, "QUOTATION", id);
-            if (activeTx != null && ("PENDING".equalsIgnoreCase(activeTx.getStatus()) || "IN_PROGRESS".equalsIgnoreCase(activeTx.getStatus()))) {
-                throw new BadRequestException("Quotation cannot be approved directly while workflow approval is pending. Please approve via the workflow.");
+            if (activeTx != null && ("PENDING".equalsIgnoreCase(activeTx.getStatus())
+                    || "IN_PROGRESS".equalsIgnoreCase(activeTx.getStatus()))) {
+                throw new BadRequestException(
+                        "Quotation cannot be approved directly while workflow approval is pending. Please approve via the workflow.");
             }
         } catch (BadRequestException e) {
             throw e;
@@ -433,11 +532,11 @@ public class QuotationServiceImpl implements QuotationService {
                         resolvedCompanyId,
                         quotation.getId(),
                         quotation.getQuotationNumber(),
-                        "Accounts Team",
-                        metadata
-                );
+                        resolveActorName("Accounts Team"),
+                        metadata);
             } catch (Exception ex) {
-                log.warn("Non-blocking failure notifying chat channel of quotation approval {}: {}", quotation.getQuotationNumber(), ex.getMessage());
+                log.warn("Non-blocking failure notifying chat channel of quotation approval {}: {}",
+                        quotation.getQuotationNumber(), ex.getMessage());
             }
         }
 
@@ -451,15 +550,21 @@ public class QuotationServiceImpl implements QuotationService {
         Quotation quotation = quotationRepository.findByIdAndCompanyIdAndIsDeletedFalse(id, resolvedCompanyId)
                 .orElseThrow(() -> new QuotationNotFoundException(id));
 
-        if (quotation.getStatus() != QuotationStatus.DRAFT && quotation.getStatus() != QuotationStatus.CHANGES_REQUESTED) {
-            throw new BadRequestException("Only DRAFT or CHANGES_REQUESTED quotations can be submitted for approval. Current status: " + quotation.getStatus());
+        if (quotation.getStatus() != QuotationStatus.DRAFT
+                && quotation.getStatus() != QuotationStatus.CHANGES_REQUESTED) {
+            throw new BadRequestException(
+                    "Only DRAFT or CHANGES_REQUESTED quotations can be submitted for approval. Current status: "
+                            + quotation.getStatus());
         }
 
         // Prevent duplicate workflow submission
         try {
-            WorkflowTransactionDto existingTx = workflowClient.getWorkflowByDocument(resolvedCompanyId, "QUOTATION", quotation.getId());
-            if (existingTx != null && ("PENDING".equalsIgnoreCase(existingTx.getStatus()) || "IN_PROGRESS".equalsIgnoreCase(existingTx.getStatus()))) {
-                throw new BadRequestException("Quotation is already submitted for approval with transaction: " + existingTx.getId());
+            WorkflowTransactionDto existingTx = workflowClient.getWorkflowByDocument(resolvedCompanyId, "QUOTATION",
+                    quotation.getId());
+            if (existingTx != null && ("PENDING".equalsIgnoreCase(existingTx.getStatus())
+                    || "IN_PROGRESS".equalsIgnoreCase(existingTx.getStatus()))) {
+                throw new BadRequestException(
+                        "Quotation is already submitted for approval with transaction: " + existingTx.getId());
             }
         } catch (BadRequestException e) {
             throw e;
@@ -468,6 +573,23 @@ public class QuotationServiceImpl implements QuotationService {
         }
 
         UUID custId = quotation.getCustomer() != null ? quotation.getCustomer().getId() : null;
+        UUID actorId = resolveActorId(quotation.getCreatedBy());
+        String actorName = resolveActorName("ERP User");
+        Map<String, Object> submitMeta = new HashMap<>();
+        submitMeta.put("amount", quotation.getTotalAmount() != null ? quotation.getTotalAmount() : BigDecimal.ZERO);
+        submitMeta.put("createdByName", actorName);
+        submitMeta.put("initiatedByName", actorName);
+        if (actorId != null) {
+            submitMeta.put("createdById", actorId.toString());
+            submitMeta.put("createdByUserId", actorId.toString());
+        }
+        if (quotation.getSalesManagerId() != null) {
+            submitMeta.put("salesManagerId", quotation.getSalesManagerId().toString());
+        }
+        if (quotation.getCustomer() != null) {
+            submitMeta.put("customerName", quotation.getCustomer().getCustomerName());
+        }
+
         WorkflowTransactionDto tx = workflowClient.submitWorkflow(
                 resolvedCompanyId,
                 "QUOTATION",
@@ -476,17 +598,29 @@ public class QuotationServiceImpl implements QuotationService {
                 comments != null ? comments : "Submitted quotation for approval",
                 quotation.getTotalAmount(),
                 custId,
-                Map.of("amount", quotation.getTotalAmount() != null ? quotation.getTotalAmount() : BigDecimal.ZERO)
-        );
+                submitMeta);
 
         if (tx != null && "APPROVED".equalsIgnoreCase(tx.getStatus())) {
             quotation.setStatus(QuotationStatus.APPROVED);
-            log.info("Quotation {} auto-approved by workflow engine, status updated to APPROVED", quotation.getQuotationNumber());
+            log.info("Quotation {} auto-approved by workflow engine, status updated to APPROVED",
+                    quotation.getQuotationNumber());
         } else {
             quotation.setStatus(QuotationStatus.PENDING_APPROVAL);
-            log.info("Quotation {} submitted for approval to workflow-service, status updated to PENDING_APPROVAL", quotation.getQuotationNumber());
+            log.info("Quotation {} submitted for approval to workflow-service, status updated to PENDING_APPROVAL",
+                    quotation.getQuotationNumber());
         }
         Quotation saved = quotationRepository.save(quotation);
+        Quotation effectiveSaved = saved != null ? saved : quotation;
+
+        publishQuotationDomainEvent(resolvedCompanyId, "quotation.submitted", effectiveSaved);
+        notifyQuotationChat(
+                resolvedCompanyId,
+                effectiveSaved,
+                "QUOTATION_SUBMITTED",
+                "Quotation " + effectiveSaved.getQuotationNumber() + " submitted for approval by " + actorName,
+                "Quotation Submitted for Approval: " + effectiveSaved.getQuotationNumber(),
+                collectRecipientIds(actorId, effectiveSaved.getSalesManagerId()));
+
         return quotationMapper.toResponse(saved);
     }
 
@@ -496,7 +630,8 @@ public class QuotationServiceImpl implements QuotationService {
         UUID resolvedCompanyId = TenantUtils.resolveCompanyId(companyId);
         try {
             WorkflowTransactionDto activeTx = workflowClient.getWorkflowByDocument(resolvedCompanyId, "QUOTATION", id);
-            if (activeTx != null && ("PENDING".equalsIgnoreCase(activeTx.getStatus()) || "IN_PROGRESS".equalsIgnoreCase(activeTx.getStatus()))) {
+            if (activeTx != null && ("PENDING".equalsIgnoreCase(activeTx.getStatus())
+                    || "IN_PROGRESS".equalsIgnoreCase(activeTx.getStatus()))) {
                 throw new BadRequestException("Quotation cannot be sent while workflow approval is pending.");
             }
         } catch (BadRequestException e) {
@@ -517,11 +652,11 @@ public class QuotationServiceImpl implements QuotationService {
                         resolvedCompanyId,
                         id,
                         response.getQuotationNumber(),
-                        "Accounts Team",
-                        metadata
-                );
+                        resolveActorName("Accounts Team"),
+                        metadata);
             } catch (Exception ex) {
-                log.warn("Non-blocking failure notifying chat channel of quotation sent {}: {}", response.getQuotationNumber(), ex.getMessage());
+                log.warn("Non-blocking failure notifying chat channel of quotation sent {}: {}",
+                        response.getQuotationNumber(), ex.getMessage());
             }
         }
 

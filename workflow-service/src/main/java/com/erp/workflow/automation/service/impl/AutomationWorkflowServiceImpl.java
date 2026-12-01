@@ -23,6 +23,7 @@ import com.erp.workflow.automation.security.AutomationSecurityService;
 import com.erp.workflow.automation.service.AutomationAuditService;
 import com.erp.workflow.automation.service.AutomationExecutionHistoryService;
 import com.erp.workflow.automation.service.AutomationWorkflowService;
+import com.erp.workflow.automation.service.SystemAdminAutomationTemplateService;
 import com.erp.workflow.exception.ResourceNotFoundException;
 import com.erp.workflow.exception.WorkflowValidationException;
 import com.fasterxml.jackson.databind.JsonNode;
@@ -30,6 +31,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Lazy;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -60,6 +62,14 @@ public class AutomationWorkflowServiceImpl implements AutomationWorkflowService 
 
     @Autowired(required = false)
     private RestrictedExpressionEvaluator expressionEvaluator;
+
+    @Autowired(required = false)
+    @Lazy
+    private SystemAdminAutomationTemplateService systemAdminTemplateService;
+
+    public void setSystemAdminTemplateService(SystemAdminAutomationTemplateService systemAdminTemplateService) {
+        this.systemAdminTemplateService = systemAdminTemplateService;
+    }
 
     public void setExpressionEvaluator(RestrictedExpressionEvaluator expressionEvaluator) {
         this.expressionEvaluator = expressionEvaluator;
@@ -149,11 +159,12 @@ public class AutomationWorkflowServiceImpl implements AutomationWorkflowService 
     }
 
     @Override
-    @Transactional(readOnly = true)
+    @Transactional
     public Page<AutomationWorkflowResponse> listWorkflows(UUID companyId, AutomationWorkflowStatus status, String search, Pageable pageable) {
         if (securityService != null) {
             securityService.checkCanRead(companyId);
         }
+        ensureCompanyDefaultsProvisionedQuietly(companyId);
 
         Page<AutomationWorkflow> page;
         boolean hasSearch = StringUtils.hasText(search);
@@ -174,6 +185,18 @@ public class AutomationWorkflowServiceImpl implements AutomationWorkflowService 
         }
 
         return page.map(this::toWorkflowResponse);
+    }
+
+    private void ensureCompanyDefaultsProvisionedQuietly(UUID companyId) {
+        if (systemAdminTemplateService == null || companyId == null) {
+            return;
+        }
+        try {
+            systemAdminTemplateService.provisionDefaultWorkflowsForCompany(companyId);
+        } catch (Exception ex) {
+            log.warn("Non-blocking failure auto-provisioning default workflows for company {}: {}",
+                    companyId, ex.getMessage());
+        }
     }
 
     @Override
@@ -585,6 +608,10 @@ public class AutomationWorkflowServiceImpl implements AutomationWorkflowService 
                 .draftGraph(w.getDraftGraph())
                 .publishedVersion(w.getPublishedVersion())
                 .version(w.getVersion())
+                .isSystemTemplate(w.isSystemTemplate())
+                .templateKey(w.getTemplateKey())
+                .sourceTemplateId(w.getSourceTemplateId())
+                .systemDefault(!w.isSystemTemplate() && w.getSourceTemplateId() != null)
                 .createdAt(w.getCreatedAt())
                 .updatedAt(w.getUpdatedAt())
                 .createdBy(w.getCreatedBy())
@@ -626,6 +653,7 @@ public class AutomationWorkflowServiceImpl implements AutomationWorkflowService 
         log.info("Evaluating domain event for company {}: eventName={}, docType={}, docId={}",
                 companyId, eventName, docType, request.getDocumentId());
 
+        ensureCompanyDefaultsProvisionedQuietly(companyId);
         // Find all active workflows for this company
         List<AutomationWorkflow> activeWorkflows = workflowRepository.findByCompanyIdAndStatusAndIsDeletedFalse(
                 companyId, AutomationWorkflowStatus.ACTIVE);
@@ -640,6 +668,15 @@ public class AutomationWorkflowServiceImpl implements AutomationWorkflowService 
         if (request.getDocumentId() != null) payloadMap.put("documentId", request.getDocumentId());
         if (request.getDocumentNumber() != null) payloadMap.put("documentNumber", request.getDocumentNumber());
         if (request.getSourceService() != null) payloadMap.put("sourceService", request.getSourceService());
+        if (userId != null) {
+            payloadMap.putIfAbsent("createdById", userId.toString());
+            payloadMap.putIfAbsent("createdByUserId", userId.toString());
+            payloadMap.putIfAbsent("initiatedBy", userId.toString());
+        }
+        if (StringUtils.hasText(username) && !"system".equalsIgnoreCase(username.trim())) {
+            payloadMap.putIfAbsent("createdByName", username.trim());
+            payloadMap.putIfAbsent("initiatedByName", username.trim());
+        }
         payloadMap.put("publishedAt", LocalDateTime.now().toString());
 
         List<AutomationWorkflow> matchingWorkflows = new ArrayList<>();

@@ -14,6 +14,7 @@ import {
   Layers,
   ArrowRight,
   Shield,
+  Power,
 } from 'lucide-react';
 import automationApi from '../api/automationApi.js';
 import WorkflowStatusBadge from '../components/common/WorkflowStatusBadge.jsx';
@@ -136,6 +137,24 @@ export function AutomationListPage() {
     }
   };
 
+  const handleToggleActive = async (wf, e) => {
+    e.stopPropagation();
+    try {
+      const res = await automationApi.toggleWorkflowActive(wf.id, { companyId });
+      const updated = res?.data || res;
+      if (updated?.id) {
+        setWorkflows((prev) => prev.map((item) => (item.id === wf.id ? { ...item, ...updated } : item)));
+        dispatch(addAlert({
+          type: 'success',
+          message: `Workflow "${wf.name}" is now ${updated.status}.`,
+        }));
+      }
+    } catch (err) {
+      const errMsg = err?.response?.data?.message || err.message || 'Failed to update workflow status';
+      dispatch(addAlert({ type: 'error', message: errMsg }));
+    }
+  };
+
   const getTriggerIcon = (type) => {
     switch (type) {
       case 'WEBHOOK':
@@ -246,7 +265,18 @@ export function AutomationListPage() {
                         {wf.name}
                       </h3>
                     </div>
-                    <WorkflowStatusBadge status={wf.status} size="xs" />
+                    <div className="flex items-center gap-1.5 shrink-0">
+                      {(wf.systemDefault || wf.sourceTemplateId || wf.templateKey) && (
+                        <span
+                          className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300 border border-indigo-200/70 dark:border-indigo-800/50"
+                          title="Cloned from SystemAdmin Default Workflow Template — you can customize or toggle it for your company without changing the global master."
+                        >
+                          <Shield className="w-2.5 h-2.5" />
+                          System Default
+                        </span>
+                      )}
+                      <WorkflowStatusBadge status={wf.status} size="xs" />
+                    </div>
                   </div>
 
                   <p className="text-xs text-slate-500 dark:text-slate-400 line-clamp-2 min-h-[32px]">
@@ -267,6 +297,16 @@ export function AutomationListPage() {
                 <div className="pt-4 mt-4 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between text-xs text-slate-400">
                   <span>Updated {new Date(wf.updatedAt || wf.createdAt).toLocaleDateString()}</span>
                   <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                    {wf.publishedVersion != null && wf.status !== WORKFLOW_STATUSES.ARCHIVED && (
+                      <button
+                        type="button"
+                        onClick={(e) => handleToggleActive(wf, e)}
+                        className="p-1.5 hover:text-indigo-600 rounded-lg hover:bg-indigo-50 dark:hover:bg-indigo-950/40 transition-colors"
+                        title={wf.status === WORKFLOW_STATUSES.ACTIVE ? 'Pause Workflow' : 'Activate Workflow'}
+                      >
+                        <Power className="w-3.5 h-3.5" />
+                      </button>
+                    )}
                     <button
                       onClick={(e) => handleDelete(wf.id, wf.name, e)}
                       className="p-1.5 hover:text-rose-600 rounded-lg hover:bg-rose-50 dark:hover:bg-rose-950/40 transition-colors"

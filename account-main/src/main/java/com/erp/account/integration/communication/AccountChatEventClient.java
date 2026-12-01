@@ -1,5 +1,6 @@
 package com.erp.account.integration.communication;
 
+import com.erp.account.security.CurrentUserContext;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -9,8 +10,10 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Component;
+import org.springframework.util.StringUtils;
 import org.springframework.web.client.RestClient;
 
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
@@ -54,24 +57,65 @@ public class AccountChatEventClient {
      */
     public void sendQuotationReadyEvent(UUID companyId, UUID quotationId, String quotationNumber,
                                         String senderName, Map<String, Object> metadata) {
+        String effectiveSender = StringUtils.hasText(senderName) ? senderName : "Accounts Team";
+        String effectiveContent = "Quotation " + (quotationNumber != null ? quotationNumber : quotationId) + " is approved and ready.";
+        sendQuotationChatEvent(
+                companyId,
+                "QUOTATION_READY",
+                quotationId,
+                quotationNumber,
+                CurrentUserContext.getUserId(),
+                effectiveSender,
+                effectiveContent,
+                null,
+                "Quotation Ready: " + (quotationNumber != null ? quotationNumber : quotationId),
+                metadata
+        );
+    }
+
+    /**
+     * Publishes a quotation lifecycle or workflow chat event (e.g. QUOTATION_CREATED, QUOTATION_SUBMITTED, QUOTATION_READY)
+     * to communication-service, which also fans out Bell Notifications.
+     * Guaranteed non-blocking/fail-safe: catches all exceptions so the account transaction never fails.
+     */
+    public void sendQuotationChatEvent(UUID companyId,
+                                       String eventType,
+                                       UUID quotationId,
+                                       String quotationNumber,
+                                       UUID senderId,
+                                       String senderName,
+                                       String content,
+                                       List<UUID> notifyUserIds,
+                                       String notificationTitle,
+                                       Map<String, Object> metadata) {
         if (companyId == null || quotationId == null) {
             log.warn("Skipping Accounts chat event: companyId or quotationId is null");
             return;
         }
 
         try {
+            String effectiveEventType = StringUtils.hasText(eventType) ? eventType : "QUOTATION_REQUEST";
+            String effectiveSender = StringUtils.hasText(senderName) ? senderName : "Accounts Team";
+            String effectiveContent = StringUtils.hasText(content)
+                    ? content
+                    : "Quotation " + (quotationNumber != null ? quotationNumber : quotationId) + " event: " + effectiveEventType;
+
             ChatEventPayload payload = ChatEventPayload.builder()
                     .companyId(companyId)
-                    .eventType("QUOTATION_READY")
+                    .eventType(effectiveEventType)
                     .channelName("Quotations & Sales")
                     .referenceId(quotationId)
-                    .senderName(senderName != null ? senderName : "Accounts Team")
-                    .content("Quotation " + (quotationNumber != null ? quotationNumber : quotationId.toString()) + " is approved and ready.")
+                    .senderId(senderId)
+                    .senderName(effectiveSender)
+                    .content(effectiveContent)
+                    .notifyUserIds(notifyUserIds)
+                    .notificationTitle(notificationTitle)
                     .metadata(metadata)
                     .build();
 
             String targetUrl = communicationServiceUrl + "/api/communication/v1/chat/events";
-            log.info("Sending quotation ready event to chat service: {} | quote={}", targetUrl, quotationNumber);
+            log.info("Sending quotation event '{}' to chat service: {} | quote={} | sender={}",
+                    effectiveEventType, targetUrl, quotationNumber, effectiveSender);
 
             restClient.post()
                     .uri(targetUrl)
@@ -82,9 +126,9 @@ public class AccountChatEventClient {
                     .retrieve()
                     .toBodilessEntity();
 
-            log.info("Successfully published quotation ready chat event for {}", quotationNumber);
+            log.info("Successfully published quotation chat event '{}' for {}", effectiveEventType, quotationNumber);
         } catch (Exception ex) {
-            log.warn("Failed to publish quotation ready chat event to communication-service (non-blocking fallback): {}", ex.getMessage());
+            log.warn("Failed to publish quotation chat event to communication-service (non-blocking fallback): {}", ex.getMessage());
         }
     }
 
@@ -100,6 +144,8 @@ public class AccountChatEventClient {
         private UUID senderId;
         private String senderName;
         private String content;
+        private List<UUID> notifyUserIds;
+        private String notificationTitle;
         private Map<String, Object> metadata;
     }
 }

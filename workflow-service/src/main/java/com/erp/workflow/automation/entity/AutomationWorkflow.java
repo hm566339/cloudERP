@@ -25,7 +25,7 @@ public class AutomationWorkflow extends BaseEntity {
     @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;
 
-    @Column(name = "company_id", nullable = false)
+    @Column(name = "company_id")
     private UUID companyId;
 
     @Column(name = "name", nullable = false, length = 255)
@@ -55,6 +55,16 @@ public class AutomationWorkflow extends BaseEntity {
 
     @Column(name = "published_version")
     private Integer publishedVersion;
+
+    @Column(name = "is_system_template", nullable = false)
+    @Builder.Default
+    private boolean isSystemTemplate = false;
+
+    @Column(name = "template_key", length = 128)
+    private String templateKey;
+
+    @Column(name = "source_template_id")
+    private UUID sourceTemplateId;
 
     @Version
     @Column(name = "version", nullable = false)
