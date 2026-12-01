@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import {
   X,
   Trash2,
@@ -10,6 +10,13 @@ import {
 } from 'lucide-react';
 import { getNodeMetadata } from '../../registry/nodeRegistry.js';
 import ExpressionEditor from './ExpressionEditor.jsx';
+import {
+  objectToKeyValueRows,
+  keyValueRowsToObject,
+  updateKeyValueRow,
+  removeKeyValueRow,
+  addKeyValueRow,
+} from '../../utils/keyValueRows.js';
 
 export function NodeInspector({
   selectedNode,
@@ -242,7 +249,16 @@ function FormFieldRenderer({ field, value, onChange, nodes, edges, currentNodeId
       );
 
     case 'keyvalue':
-      return <KeyValueEditor label={label} value={currentValue} onChange={onChange} helpText={helpText} />;
+      return (
+        <KeyValueEditor
+          nodeId={currentNodeId}
+          fieldName={name}
+          label={label}
+          value={currentValue}
+          onChange={onChange}
+          helpText={helpText}
+        />
+      );
 
     case 'json':
       return (
@@ -271,31 +287,47 @@ function FormFieldRenderer({ field, value, onChange, nodes, edges, currentNodeId
 }
 
 /**
- * Key-Value editor component for headers, query params, and variables
+ * Key-Value editor component for headers, query params, and variables.
+ * Maintains stable row IDs internally so clearing/editing a key does not unmount or remove the row.
  */
-function KeyValueEditor({ label, value = {}, onChange, helpText }) {
-  const pairs = Object.entries(value || {});
+function KeyValueEditor({ nodeId, fieldName, label, value = {}, onChange, helpText }) {
+  const [rows, setRows] = useState(() => objectToKeyValueRows(value));
+  const lastEmittedJsonRef = useRef(JSON.stringify(value || {}));
+  const contextKeyRef = useRef(`${nodeId || ''}:${fieldName || ''}`);
 
-  const updateKey = (oldKey, newKey, val) => {
-    const copy = { ...value };
-    delete copy[oldKey];
-    copy[newKey] = val;
-    onChange(copy);
+  useEffect(() => {
+    const nextContextKey = `${nodeId || ''}:${fieldName || ''}`;
+    const incomingJson = JSON.stringify(value || {});
+
+    if (contextKeyRef.current !== nextContextKey || incomingJson !== lastEmittedJsonRef.current) {
+      contextKeyRef.current = nextContextKey;
+      lastEmittedJsonRef.current = incomingJson;
+      setRows(objectToKeyValueRows(value));
+    }
+  }, [nodeId, fieldName, value]);
+
+  const commitRows = (nextRows) => {
+    setRows(nextRows);
+    const nextObject = keyValueRowsToObject(nextRows);
+    lastEmittedJsonRef.current = JSON.stringify(nextObject);
+    onChange(nextObject);
   };
 
-  const updateVal = (key, val) => {
-    onChange({ ...value, [key]: val });
+  const updateKey = (rowId, newKey) => {
+    commitRows(updateKeyValueRow(rows, rowId, { key: newKey }));
   };
 
-  const removeRow = (key) => {
-    const copy = { ...value };
-    delete copy[key];
-    onChange(copy);
+  const updateVal = (rowId, val) => {
+    commitRows(updateKeyValueRow(rows, rowId, { value: val }));
+  };
+
+  const removeRow = (rowId) => {
+    commitRows(removeKeyValueRow(rows, rowId));
   };
 
   const addRow = () => {
     const newKey = `var_${Date.now().toString(36)}`;
-    onChange({ ...value, [newKey]: '' });
+    commitRows(addKeyValueRow(rows, newKey));
   };
 
   return (
@@ -312,25 +344,31 @@ function KeyValueEditor({ label, value = {}, onChange, helpText }) {
       </div>
 
       <div className="space-y-1.5">
-        {pairs.map(([k, v]) => (
-          <div key={k} className="flex items-center gap-1.5">
+        {rows.map((row) => (
+          <div key={row.rowId} className="flex items-center gap-1.5">
             <input
               type="text"
-              value={k}
-              placeholder="Key"
-              onChange={(e) => updateKey(k, e.target.value, v)}
-              className="w-1/2 px-2 py-1 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded font-mono text-slate-800 dark:text-slate-200"
+              value={row.key}
+              placeholder="Key (e.g. taxAmount)"
+              onChange={(e) => updateKey(row.rowId, e.target.value)}
+              className={`w-1/2 px-2 py-1 text-xs bg-slate-50 dark:bg-slate-800 border rounded font-mono text-slate-800 dark:text-slate-200 ${
+                row.key.trim() === ''
+                  ? 'border-amber-400 dark:border-amber-600 focus:outline-none focus:ring-1 focus:ring-amber-500'
+                  : 'border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-1 focus:ring-indigo-500'
+              }`}
             />
             <input
               type="text"
-              value={v}
+              value={row.value}
               placeholder="Value / {{ token }}"
-              onChange={(e) => updateVal(k, e.target.value)}
-              className="w-1/2 px-2 py-1 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded font-mono text-slate-800 dark:text-slate-200"
+              onChange={(e) => updateVal(row.rowId, e.target.value)}
+              className="w-1/2 px-2 py-1 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded font-mono text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-1 focus:ring-indigo-500"
             />
             <button
               type="button"
-              onClick={() => removeRow(k)}
+              onClick={() => removeRow(row.rowId)}
+              title="Remove variable"
+              aria-label="Remove variable"
               className="p-1 text-slate-400 hover:text-rose-500 rounded"
             >
               <X className="w-3.5 h-3.5" />
