@@ -18,12 +18,26 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.MockedStatic;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import com.erp.account.modules.company.entity.Company;
+import com.erp.account.modules.company.repository.CompanyRepository;
+import com.erp.account.modules.customer.entity.Customer;
+import com.erp.account.modules.quotation.entity.Quotation;
+import com.erp.account.modules.quotation.entity.QuotationItem;
+import com.erp.account.modules.quotation.entity.QuotationStatus;
+import com.erp.account.modules.quotation.repository.QuotationRepository;
+import com.erp.account.modules.salesinvoice.repository.SalesInvoiceRepository;
+import com.erp.account.modules.vouchersequence.service.VoucherSequenceService;
+
 import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -42,6 +56,18 @@ class SalesOrderWorkflowTest {
 
     @Mock
     private WorkflowClient workflowClient;
+
+    @Mock
+    private QuotationRepository quotationRepository;
+
+    @Mock
+    private SalesInvoiceRepository salesInvoiceRepository;
+
+    @Mock
+    private CompanyRepository companyRepository;
+
+    @Mock
+    private VoucherSequenceService voucherSequenceService;
 
     @InjectMocks
     private SalesOrderServiceImpl salesOrderService;
@@ -304,5 +330,95 @@ class SalesOrderWorkflowTest {
         assertTrue(ex.getMessage().contains("cannot be confirmed directly while workflow approval is pending"));
         assertEquals(SalesOrderStatus.DRAFT, salesOrder.getStatus());
         verify(salesOrderRepository, never()).save(any());
+    }
+
+    @Test
+    void testCreateDirectFromQuotation_PublishesSalesOrderCreatedDomainEvent() {
+        UUID quotationId = UUID.randomUUID();
+        UUID customerId = UUID.randomUUID();
+
+        Customer customer = Customer.builder()
+                .id(customerId)
+                .customerName("TechNova Client")
+                .build();
+
+        Company company = Company.builder()
+                .id(companyId)
+                .companyName("TechNova Solutions")
+                .build();
+
+        Quotation quotation = Quotation.builder()
+                .id(quotationId)
+                .companyId(companyId)
+                .quotationNumber("QUO-2026-001")
+                .status(QuotationStatus.ACCEPTED)
+                .customerId(customerId)
+                .customer(customer)
+                .quotationCurrency("INR")
+                .exchangeRate(BigDecimal.ONE)
+                .subtotal(new BigDecimal("50000.00"))
+                .taxAmount(new BigDecimal("9000.00"))
+                .totalAmount(new BigDecimal("59000.00"))
+                .build();
+
+        QuotationItem qItem = QuotationItem.builder()
+                .id(UUID.randomUUID())
+                .companyId(companyId)
+                .itemId(UUID.randomUUID())
+                .itemName("Product 1")
+                .description("Product 1 description")
+                .quantity(new BigDecimal("10"))
+                .unitPrice(new BigDecimal("5000.00"))
+                .discountAmount(BigDecimal.ZERO)
+                .taxAmount(new BigDecimal("9000.00"))
+                .build();
+        quotation.addQuotationItem(qItem);
+
+        when(quotationRepository.findByIdAndCompanyIdAndIsDeletedFalse(quotationId, companyId))
+                .thenReturn(Optional.of(quotation));
+        when(salesInvoiceRepository.countFullyPaidInvoicesByCustomer(companyId, customerId))
+                .thenReturn(1L);
+        when(salesOrderRepository.existsBySourceQuotationIdAndCompanyIdAndIsDeletedFalse(quotationId, companyId))
+                .thenReturn(false);
+        when(companyRepository.findById(companyId))
+                .thenReturn(Optional.of(company));
+        when(voucherSequenceService.generateNextSalesOrderNumber(eq(companyId), any(LocalDate.class)))
+                .thenReturn("SO-2026-0099");
+
+        when(salesOrderRepository.save(any(SalesOrder.class))).thenAnswer(invocation -> {
+            SalesOrder so = invocation.getArgument(0);
+            so.setId(UUID.randomUUID());
+            return so;
+        });
+
+        SalesOrderResponse mockResponse = new SalesOrderResponse();
+        mockResponse.setSoNumber("SO-2026-0099");
+        when(salesOrderMapper.toResponse(any(SalesOrder.class))).thenReturn(mockResponse);
+
+        SalesOrderResponse result = salesOrderService.createDirectFromQuotation(companyId, quotationId);
+
+        assertNotNull(result);
+        assertEquals("SO-2026-0099", result.getSoNumber());
+
+        @SuppressWarnings("unchecked")
+        ArgumentCaptor<Map<String, Object>> payloadCaptor = ArgumentCaptor.forClass(Map.class);
+
+        verify(workflowClient, times(1)).publishDomainEvent(
+                eq(companyId),
+                eq("sales.order.created"),
+                eq("SALES_ORDER"),
+                any(UUID.class),
+                eq("SO-2026-0099"),
+                payloadCaptor.capture()
+        );
+
+        Map<String, Object> payload = payloadCaptor.getValue();
+        assertNotNull(payload);
+        assertEquals("SO-2026-0099", payload.get("orderNumber"));
+        assertEquals(customerId.toString(), payload.get("customerId"));
+        assertEquals("TechNova Client", payload.get("customerName"));
+        assertEquals("INR", payload.get("currency"));
+        assertEquals(new BigDecimal("59000"), payload.get("totalAmount"));
+        assertEquals("DRAFT", payload.get("status"));
     }
 }

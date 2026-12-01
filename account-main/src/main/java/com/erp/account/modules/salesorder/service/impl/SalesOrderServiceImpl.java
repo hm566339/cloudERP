@@ -288,6 +288,8 @@ public class SalesOrderServiceImpl implements SalesOrderService {
             log.warn("Failed to update PI conversion status for PI {}: {}", pi.getId(), e.getMessage());
         }
 
+        publishSalesOrderCreatedDomainEvent(resolvedCompanyId, saved);
+
         return salesOrderMapper.toResponse(saved);
     }
 
@@ -444,7 +446,32 @@ public class SalesOrderServiceImpl implements SalesOrderService {
             log.warn("Failed to mark quotation as CONVERTED for quotation {}: {}", quotation.getId(), e.getMessage());
         }
 
+        publishSalesOrderCreatedDomainEvent(resolvedCompanyId, saved);
+
         return salesOrderMapper.toResponse(saved);
+    }
+
+    private void publishSalesOrderCreatedDomainEvent(UUID companyId, SalesOrder so) {
+        if (so == null || companyId == null) {
+            return;
+        }
+        try {
+            Map<String, Object> payload = new HashMap<>();
+            payload.put("orderId", so.getId() != null ? so.getId().toString() : null);
+            payload.put("orderNumber", so.getSoNumber());
+            payload.put("customerId", so.getCustomerId() != null ? so.getCustomerId().toString() : null);
+            payload.put("customerName", so.getCustomer() != null ? so.getCustomer().getCustomerName() : null);
+            payload.put("amount", so.getTotalAmount());
+            payload.put("totalAmount", so.getTotalAmount());
+            payload.put("currency", so.getCurrency() != null ? so.getCurrency() : "INR");
+            payload.put("soDate", so.getSoDate() != null ? so.getSoDate().toString() : null);
+            payload.put("status", so.getStatus() != null ? so.getStatus().name() : null);
+
+            log.info("Publishing 'sales.order.created' event for SO: {} to Automation Studio", so.getSoNumber());
+            workflowClient.publishDomainEvent(companyId, "sales.order.created", "SALES_ORDER", so.getId(), so.getSoNumber(), payload);
+        } catch (Exception e) {
+            log.warn("Failed to publish sales.order.created domain event for SO {}: {}", so.getSoNumber(), e.getMessage());
+        }
     }
 
     @Override
