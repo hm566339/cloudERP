@@ -23,6 +23,7 @@ export function AutomationCanvas({
   setNodes,
   onNodeSelect,
   onPaneClick,
+  onGraphMutate,
 }) {
   const nodeTypes = useMemo(() => ({ automationNode: CustomAutomationNode }), []);
   const edgeTypes = useMemo(() => ({ customEdge: CustomEdge }), []);
@@ -77,6 +78,7 @@ export function AutomationCanvas({
         data: { sourcePort },
       };
       setEdges((eds) => addEdge(newEdge, eds));
+      if (onGraphMutate) onGraphMutate();
 
       // Auto-Straighten: If connecting sequentially from a default bottom port,
       // and target node is roughly aligned (within 80px), snap target to source X for a clean vertical line.
@@ -97,7 +99,7 @@ export function AutomationCanvas({
         }
       }
     },
-    [setEdges, nodes, setNodes]
+    [setEdges, nodes, setNodes, onGraphMutate]
   );
 
   // Drop node from catalog onto canvas
@@ -143,9 +145,10 @@ export function AutomationCanvas({
       };
 
       setNodes((nds) => nds.concat(newNode));
+      if (onGraphMutate) onGraphMutate();
       if (onNodeSelect) onNodeSelect(newNode);
     },
-    [screenToFlowPosition, setNodes, onNodeSelect]
+    [screenToFlowPosition, setNodes, onNodeSelect, onGraphMutate]
   );
 
   return (
