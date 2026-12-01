@@ -41,6 +41,25 @@ export const normalizeTriggerExecutionPayload = ({
   };
 };
 
+export const normalizeValidationResult = (response, clientWarnings = []) => {
+  const result = response?.data || response || {};
+  const isValid = Boolean(result.isValid ?? result.valid);
+  const errors = Array.isArray(result.errors)
+    ? result.errors.filter(Boolean)
+    : result.message && !isValid
+    ? [result.message]
+    : [];
+  const backendWarnings = Array.isArray(result.warnings) ? result.warnings.filter(Boolean) : [];
+  return {
+    isValid,
+    errors,
+    warnings: [...backendWarnings, ...(Array.isArray(clientWarnings) ? clientWarnings : [])],
+    nodeCount: result.nodeCount ?? null,
+    edgeCount: result.edgeCount ?? null,
+    triggerNodeId: result.triggerNodeId ?? null,
+  };
+};
+
 export const automationApi = {
   // ─── Workflows CRUD ───────────────────────────────────────────────────────
   

@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import automationApi, {
   normalizeWorkflowRequestPayload,
   normalizeTriggerExecutionPayload,
+  normalizeValidationResult,
 } from '../api/automationApi.js';
 
 describe('Automation API Client Contract Test Suite', () => {
@@ -49,5 +50,32 @@ describe('Automation API Client Contract Test Suite', () => {
     assert.equal(normalized.triggerSource, 'MANUAL_TEST');
     assert.equal(typeof normalized.triggerPayload, 'string');
     assert.deepEqual(JSON.parse(normalized.triggerPayload), { orderId: 'ORD-1001', amount: 75000 });
+  });
+
+  it('5. Normalizes backend /validate response supporting both valid and isValid flags', () => {
+    const backendValidRes = {
+      success: true,
+      data: {
+        valid: true,
+        errors: [],
+        warnings: [],
+        nodeCount: 5,
+        edgeCount: 4,
+        triggerNodeId: 'trigger_1',
+      },
+    };
+    const normalizedOk = normalizeValidationResult(backendValidRes, ['Orphan warning']);
+    assert.equal(normalizedOk.isValid, true);
+    assert.equal(normalizedOk.nodeCount, 5);
+    assert.equal(normalizedOk.edgeCount, 4);
+    assert.deepEqual(normalizedOk.warnings, ['Orphan warning']);
+
+    const backendFailRes = {
+      valid: false,
+      errors: ['Cycle detected between node_1 and node_2'],
+    };
+    const normalizedFail = normalizeValidationResult(backendFailRes);
+    assert.equal(normalizedFail.isValid, false);
+    assert.deepEqual(normalizedFail.errors, ['Cycle detected between node_1 and node_2']);
   });
 });

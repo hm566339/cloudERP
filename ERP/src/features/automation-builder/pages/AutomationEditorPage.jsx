@@ -17,7 +17,7 @@ import {
   LayoutGrid,
 } from 'lucide-react';
 
-import automationApi from '../api/automationApi.js';
+import automationApi, { normalizeValidationResult } from '../api/automationApi.js';
 import AutomationCanvas from '../components/canvas/AutomationCanvas.jsx';
 import NodeCatalogSidebar from '../components/catalog/NodeCatalogSidebar.jsx';
 import NodeInspector from '../components/inspector/NodeInspector.jsx';
@@ -428,18 +428,15 @@ export function AutomationEditorPage() {
     try {
       const graphPayload = JSON.stringify(serializeGraph(nodes, edges, settings));
       const res = await automationApi.validateWorkflow(workflowId, { draftGraph: graphPayload }, { companyId });
-      const result = res?.data || res;
+      const normalized = normalizeValidationResult(res, clientValidation.warnings);
 
-      setValidationResult({
-        isValid: result.isValid,
-        errors: result.errors || [],
-        warnings: clientValidation.warnings || [],
-      });
-      return result.isValid;
+      setValidationResult(normalized);
+      return normalized.isValid;
     } catch (err) {
+      const errorMsg = err?.response?.data?.message || err?.data?.message || err.message || 'Validation failed.';
       setValidationResult({
         isValid: false,
-        errors: [err?.response?.data?.message || err.message || 'Validation failed.'],
+        errors: [errorMsg],
         warnings: [],
       });
       return false;
@@ -546,7 +543,14 @@ export function AutomationEditorPage() {
       });
       setTimeout(() => setFeedbackMessage(null), 4000);
     } catch (err) {
-      alert(`Publish failed: ${err?.response?.data?.message || err.message}`);
+      const publishErrMsg = err?.response?.data?.message || err?.data?.message || err.message || 'Unknown publish error.';
+      setValidationResult({
+        isValid: false,
+        errors: [publishErrMsg],
+        warnings: [],
+      });
+      setFeedbackMessage({ type: 'error', text: `Publish failed: ${publishErrMsg}` });
+      alert(`Publish failed: ${publishErrMsg}`);
     } finally {
       setPublishing(false);
     }
@@ -613,11 +617,10 @@ export function AutomationEditorPage() {
           {/* Validation & Feedback Toast */}
           {feedbackMessage && (
             <div
-              className={`px-3 py-1 text-xs rounded-lg flex items-center gap-1.5 font-medium animate-in fade-in ${
-                feedbackMessage.type === 'success'
+              className={`px-3 py-1 text-xs rounded-lg flex items-center gap-1.5 font-medium animate-in fade-in ${feedbackMessage.type === 'success'
                   ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300'
                   : 'bg-rose-50 text-rose-700 dark:bg-rose-950 dark:text-rose-300'
-              }`}
+                }`}
             >
               {feedbackMessage.type === 'success' ? (
                 <CheckCircle2 className="w-3.5 h-3.5" />
@@ -656,11 +659,10 @@ export function AutomationEditorPage() {
 
             <button
               onClick={() => setIsDebuggerOpen(!isDebuggerOpen)}
-              className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg transition-colors ${
-                isDebuggerOpen
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg transition-colors ${isDebuggerOpen
                   ? 'bg-indigo-100 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300'
                   : 'text-slate-700 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200'
-              }`}
+                }`}
               title="Toggle Execution Debugger"
             >
               <Terminal className="w-3.5 h-3.5" /> Debugger
@@ -740,11 +742,10 @@ export function AutomationEditorPage() {
         {/* Validation Errors / Warnings Banner */}
         {validationResult && (
           <div
-            className={`px-4 py-2 text-xs flex items-center justify-between border-b ${
-              validationResult.isValid
+            className={`px-4 py-2 text-xs flex items-center justify-between border-b ${validationResult.isValid
                 ? 'bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-300 dark:border-emerald-900'
                 : 'bg-rose-50 text-rose-800 border-rose-200 dark:bg-rose-950/40 dark:text-rose-300 dark:border-rose-900'
-            }`}
+              }`}
           >
             <div className="flex items-center gap-2">
               {validationResult.isValid ? (
@@ -754,8 +755,14 @@ export function AutomationEditorPage() {
               )}
               <span>
                 {validationResult.isValid
-                  ? 'DAG validation passed! Workflow structure is acyclic, connected, and ready to publish.'
-                  : `Graph validation failed: ${validationResult.errors.join('; ')}`}
+                ? `DAG validation passed! Workflow structure is acyclic, connected, and ready to publish${
+                  validationResult.nodeCount != null ? ` (${validationResult.nodeCount} nodes, ${validationResult.edgeCount ?? 0} edges)` : ''
+                }.`
+                : `Graph validation failed: ${
+                  validationResult.errors?.length > 0
+                    ? validationResult.errors.join('; ')
+                    : 'Validation check returned valid=false without error details.'
+                }`}
               </span>
             </div>
             <button
