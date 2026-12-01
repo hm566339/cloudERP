@@ -119,4 +119,16 @@ class RestrictedExpressionEvaluatorTest {
         String interpolated = evaluator.interpolateTemplate(template, context);
         assertEquals("Hello  World", interpolated);
     }
+
+    @Test
+    @DisplayName("Should evaluate safe arithmetic (+, -, *, /) and operator precedence in templates and conditions")
+    void testSafeArithmeticEvaluation() {
+        assertEquals("88500.59", evaluator.interpolateTemplate("{{ $trigger.amount * 1.18 }}", context));
+        assertEquals("80240", evaluator.interpolateTemplate("{{ $node['calc'].subtotal + $node['calc'].taxAmount }}", context));
+        assertEquals("20", evaluator.interpolateTemplate("{{ 10 + 5 * 2 }}", context));
+        assertEquals("30", evaluator.interpolateTemplate("{{ (10 + 5) * 2 }}", context));
+        assertEquals("250", evaluator.interpolateTemplate("{{ ($node['query'].items[1].qty * 5) / 2 }}", context));
+        assertTrue(evaluator.evaluateCondition("$trigger.amount * 1.18 > 85000", context));
+        assertNull(evaluator.evaluateExpression("$trigger.amount / 0", context));
+    }
 }

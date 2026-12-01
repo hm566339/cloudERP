@@ -10,13 +10,24 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.mockito.Mockito;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpMethod;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.http.client.ClientHttpRequest;
+import org.springframework.http.client.ClientHttpRequestFactory;
+import org.springframework.mock.http.client.MockClientHttpRequest;
+import org.springframework.mock.http.client.MockClientHttpResponse;
+import org.springframework.web.client.RestClient;
 
 import java.io.IOException;
+import java.net.URI;
+import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.atomic.AtomicReference;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -192,8 +203,7 @@ class HttpRequestAndErpNodeHandlersTest {
         fullCtx.put("$trigger", Map.of(
                 "documentId", "11111111-2222-3333-4444-555555555555",
                 "documentNumber", "SO-2026-9999",
-                "amount", "25000.50"
-        ));
+                "amount", "25000.50"));
 
         NodeExecutionContext ctx = NodeExecutionContext.builder()
                 .companyId(companyId)
@@ -232,8 +242,7 @@ class HttpRequestAndErpNodeHandlersTest {
                 "customerId", customerId.toString(),
                 "orderId", orderId.toString(),
                 "orderNumber", "SO-2026-4401",
-                "amount", "75000.00"
-        ));
+                "amount", "75000.00"));
 
         NodeExecutionContext ctx = NodeExecutionContext.builder()
                 .companyId(companyId)
@@ -273,7 +282,8 @@ class HttpRequestAndErpNodeHandlersTest {
     @DisplayName("Should resolve AccountInvoiceActionNodeHandler via AutomationNodeRegistry direct and fuzzy lookup")
     void testAccountInvoiceNodeRegistryLookup() {
         assertTrue(nodeRegistry.getHandler("erp:account:invoice:create").isPresent());
-        assertEquals("erp:account:invoice:create", nodeRegistry.getHandler("erp:account:invoice:create").get().getNodeType());
+        assertEquals("erp:account:invoice:create",
+                nodeRegistry.getHandler("erp:account:invoice:create").get().getNodeType());
 
         // Fuzzy matches
         assertTrue(nodeRegistry.getHandler("erp:account").isPresent());
@@ -289,8 +299,7 @@ class HttpRequestAndErpNodeHandlersTest {
         fullCtx.put("$trigger", Map.of(
                 "customerId", customerId.toString(),
                 "orderNumber", "SO-2026-5502",
-                "amount", "45000.00"
-        ));
+                "amount", "45000.00"));
 
         NodeExecutionContext ctx = NodeExecutionContext.builder()
                 .companyId(companyId)
@@ -315,5 +324,105 @@ class HttpRequestAndErpNodeHandlersTest {
         assertEquals("DRAFT", data.get("status"));
         assertEquals("INR", data.get("currency"));
         assertNotNull(data.get("invoiceId"));
+    }
+
+    @Test
+    @DisplayName("Should route connector:email to ErpActionNodeHandler instead of HttpRequestNodeHandler and dispatch email output")
+    void testConnectorEmailRoutingAndExecution() {
+        var resolvedHandler = nodeRegistry.getHandler("connector:email");
+        assertTrue(resolvedHandler.isPresent());
+        assertEquals("erp:action", resolvedHandler.get().getNodeType());
+
+        Map<String, Object> fullCtx = new HashMap<>();
+        fullCtx.put("$trigger", Map.of(
+                "orderId", "SO-2026-777",
+                "customerName", "TechNova Client",
+                "customerEmail", "billing@technova.in"));
+
+        NodeExecutionContext ctx = NodeExecutionContext.builder()
+                .companyId(companyId)
+                .executionId(executionId)
+                .nodeId("node_email")
+                .nodeType("connector:email")
+                .fullContext(fullCtx)
+                .build();
+
+        Map<String, Object> config = new HashMap<>();
+        config.put("recipient", "{{ $trigger.customerEmail }}");
+        config.put("subject", "Order Confirmation #{{ $trigger.orderId }}");
+        config.put("content", "Hello {{ $trigger.customerName }}, order {{ $trigger.orderId }} received.");
+
+        NodeExecutionOutput output = resolvedHandler.get().execute(ctx, config, Map.of());
+
+        assertEquals(AutomationStepStatus.COMPLETED, output.getStatus());
+        assertEquals("billing@technova.in", output.getOutputData().get("recipient"));
+        assertEquals("Order Confirmation #SO-2026-777", output.getOutputData().get("subject"));
+        assertEquals("Hello TechNova Client, order SO-2026-777 received.", output.getOutputData().get("content"));
+        assertEquals(true, output.getOutputData().get("dispatched"));
+    }
+
+    @Test
+    @DisplayName("Should call sales-orders/{id}/generate-invoice with Authorization header and X-Company-Id when sourceSalesOrderId is present")
+    void testAccountInvoiceFromSalesOrderRemoteInvocation() {
+        UUID orderId = UUID.randomUUID();
+        UUID customerId = UUID.randomUUID();
+        UUID realInvoiceId = UUID.randomUUID();
+        AtomicReference<URI> capturedUri = new AtomicReference<>();
+        AtomicReference<HttpMethod> capturedMethod = new AtomicReference<>();
+        AtomicReference<HttpHeaders> capturedHeaders = new AtomicReference<>();
+
+        ClientHttpRequestFactory mockFactory = (uri, httpMethod) -> {
+            MockClientHttpRequest req = new MockClientHttpRequest(httpMethod, uri);
+            capturedUri.set(uri);
+            capturedMethod.set(httpMethod);
+            byte[] respBytes = ("{\"success\":true,\"data\":{\"id\":\"" + realInvoiceId +
+                    "\",\"invoiceNumber\":\"INV-2026-0042\",\"status\":\"DRAFT\",\"totalAmount\":75000.00}}")
+                    .getBytes(StandardCharsets.UTF_8);
+            MockClientHttpResponse resp = new MockClientHttpResponse(respBytes, HttpStatus.CREATED);
+            resp.getHeaders().setContentType(MediaType.APPLICATION_JSON);
+            req.setResponse(resp);
+            capturedHeaders.set(req.getHeaders());
+            return req;
+        };
+
+        AccountInvoiceActionNodeHandler remoteHandler = new AccountInvoiceActionNodeHandler(expressionEvaluator,
+                objectMapper);
+        remoteHandler.setAccountServiceBaseUrl("http://account-service:8081");
+        remoteHandler.setAccountServiceAuthToken("svc-jwt-token");
+        remoteHandler.setRestClient(RestClient.builder().requestFactory(mockFactory).build());
+
+        Map<String, Object> fullCtx = new HashMap<>();
+        fullCtx.put("$trigger", Map.of(
+                "orderId", orderId.toString(),
+                "orderNumber", "SO-2026-0042",
+                "customerId", customerId.toString(),
+                "amount", "75000.00"));
+
+        NodeExecutionContext ctx = NodeExecutionContext.builder()
+                .companyId(companyId)
+                .executionId(executionId)
+                .nodeId("node_invoice")
+                .nodeType("erp:account:invoice:create")
+                .fullContext(fullCtx)
+                .build();
+
+        Map<String, Object> config = new HashMap<>();
+        config.put("customerId", "{{ $trigger.customerId }}");
+        config.put("sourceSalesOrderId", "{{ $trigger.orderId }}");
+        config.put("sourceSalesOrderNumber", "{{ $trigger.orderNumber }}");
+        config.put("amount", "{{ $trigger.amount }}");
+        config.put("currency", "INR");
+
+        NodeExecutionOutput output = remoteHandler.execute(ctx, config, Map.of());
+
+        assertEquals(AutomationStepStatus.COMPLETED, output.getStatus());
+        assertEquals(true, output.getOutputData().get("createdRemotely"));
+        assertEquals(realInvoiceId.toString(), output.getOutputData().get("invoiceId"));
+        assertEquals("INV-2026-0042", output.getOutputData().get("invoiceNumber"));
+        assertEquals(HttpMethod.POST, capturedMethod.get());
+        assertEquals("/api/account/v1/sales-orders/" + orderId + "/generate-invoice", capturedUri.get().getPath());
+        assertEquals("companyId=" + companyId, capturedUri.get().getQuery());
+        assertEquals("Bearer svc-jwt-token", capturedHeaders.get().getFirst("Authorization"));
+        assertEquals(companyId.toString(), capturedHeaders.get().getFirst("X-Company-Id"));
     }
 }

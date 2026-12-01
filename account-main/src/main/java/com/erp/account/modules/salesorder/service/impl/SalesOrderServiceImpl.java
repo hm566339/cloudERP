@@ -67,6 +67,7 @@ import com.erp.account.modules.gst.repository.GstStateCodeRepository;
 import com.erp.account.modules.salesorder.dto.response.profile.SalesOrderAddressDto;
 import com.erp.account.modules.salesorder.dto.response.profile.SalesOrderCustomerDto;
 import com.erp.account.modules.salesorder.dto.response.profile.SalesOrderItemDto;
+import com.erp.account.integration.workflow.client.SalesDomainEventHelper;
 import com.erp.account.integration.workflow.client.WorkflowClient;
 import com.erp.account.integration.workflow.dto.WorkflowTransactionDto;
 import java.util.ArrayList;
@@ -452,26 +453,32 @@ public class SalesOrderServiceImpl implements SalesOrderService {
     }
 
     private void publishSalesOrderCreatedDomainEvent(UUID companyId, SalesOrder so) {
-        if (so == null || companyId == null) {
+        publishSalesOrderDomainEvent(companyId, "sales.order.created", so);
+    }
+
+    private void publishSalesOrderDomainEvent(UUID companyId, String eventName, SalesOrder so) {
+        if (so == null) {
             return;
         }
-        try {
-            Map<String, Object> payload = new HashMap<>();
-            payload.put("orderId", so.getId() != null ? so.getId().toString() : null);
-            payload.put("orderNumber", so.getSoNumber());
-            payload.put("customerId", so.getCustomerId() != null ? so.getCustomerId().toString() : null);
-            payload.put("customerName", so.getCustomer() != null ? so.getCustomer().getCustomerName() : null);
-            payload.put("amount", so.getTotalAmount());
-            payload.put("totalAmount", so.getTotalAmount());
-            payload.put("currency", so.getCurrency() != null ? so.getCurrency() : "INR");
-            payload.put("soDate", so.getSoDate() != null ? so.getSoDate().toString() : null);
-            payload.put("status", so.getStatus() != null ? so.getStatus().name() : null);
-
-            log.info("Publishing 'sales.order.created' event for SO: {} to Automation Studio", so.getSoNumber());
-            workflowClient.publishDomainEvent(companyId, "sales.order.created", "SALES_ORDER", so.getId(), so.getSoNumber(), payload);
-        } catch (Exception e) {
-            log.warn("Failed to publish sales.order.created domain event for SO {}: {}", so.getSoNumber(), e.getMessage());
-        }
+        Map<String, Object> extra = new HashMap<>();
+        extra.put("orderId", so.getId() != null ? so.getId().toString() : null);
+        extra.put("orderNumber", so.getSoNumber());
+        extra.put("soDate", so.getSoDate() != null ? so.getSoDate().toString() : null);
+        SalesDomainEventHelper.publishDocumentEvent(
+                workflowClient,
+                companyId,
+                eventName,
+                "SALES_ORDER",
+                so.getId(),
+                so.getSoNumber(),
+                so.getCustomer(),
+                so.getCustomerId(),
+                so.getTotalAmount(),
+                so.getCurrency(),
+                so.getSoDate(),
+                so.getStatus() != null ? so.getStatus().name() : null,
+                extra
+        );
     }
 
     @Override
@@ -919,7 +926,15 @@ public class SalesOrderServiceImpl implements SalesOrderService {
 
         so.setStatus(newStatus);
         so.setUpdatedBy(TenantUtils.getCurrentUserId());
-        return salesOrderMapper.toResponse(salesOrderRepository.save(so));
+        SalesOrder saved = salesOrderRepository.save(so);
+        if (newStatus == SalesOrderStatus.CONFIRMED) {
+            publishSalesOrderDomainEvent(resolvedCompanyId, "sales.order.confirmed", saved);
+        } else if (newStatus == SalesOrderStatus.APPROVED) {
+            publishSalesOrderDomainEvent(resolvedCompanyId, "sales.order.approved", saved);
+        } else if (newStatus == SalesOrderStatus.CANCELLED) {
+            publishSalesOrderDomainEvent(resolvedCompanyId, "sales.order.cancelled", saved);
+        }
+        return salesOrderMapper.toResponse(saved);
     }
 
     @Override
@@ -1016,6 +1031,7 @@ public class SalesOrderServiceImpl implements SalesOrderService {
         so.setUpdatedBy(TenantUtils.getCurrentUserId());
         SalesOrder saved = salesOrderRepository.save(so);
         log.info("Sales Order {} marked APPROVED", so.getSoNumber());
+        publishSalesOrderDomainEvent(resolvedCompanyId, "sales.order.approved", saved);
         return salesOrderMapper.toResponse(saved);
     }
 

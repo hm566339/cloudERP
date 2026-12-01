@@ -78,4 +78,21 @@ describe('Automation Node Registry Test Suite', () => {
     const erpActions = getNodesByCategory(NODE_CATEGORIES.ERP);
     assert.ok(erpActions.length >= 3);
   });
+
+  it('5. Verifies ERP Domain Event trigger exposes full Sales lifecycle event options', () => {
+    const eventTrigger = getNodeMetadata(NODE_TYPES.TRIGGER_EVENT);
+    const eventField = eventTrigger.schema.find((f) => f.name === 'eventType');
+    const values = eventField.options.map((o) => o.value);
+
+    [
+      'QUOTATION_ACCEPTED',
+      'PROFORMA_INVOICE_CONFIRMED',
+      'SALES_ORDER_CREATED',
+      'DELIVERY_CHALLAN_CONFIRMED',
+      'SALES_INVOICE_GENERATED',
+      'PAYMENT_RECEIVED',
+    ].forEach((expected) => {
+      assert.ok(values.includes(expected), `TRIGGER_EVENT options must include ${expected}`);
+    });
+  });
 });

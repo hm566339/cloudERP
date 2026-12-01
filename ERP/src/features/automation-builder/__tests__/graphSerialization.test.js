@@ -5,6 +5,7 @@ import {
   serializeGraph,
   deserializeGraph,
   validateClientGraph,
+  extractTriggerMetadata,
 } from '../utils/graphSerialization.js';
 
 describe('Graph Serialization & Client DAG Validation Test Suite', () => {
@@ -165,5 +166,29 @@ describe('Graph Serialization & Client DAG Validation Test Suite', () => {
 
     assert.equal(result.isValid, true, 'Warnings do not block validity');
     assert.ok(result.warnings.some((w) => w.includes('Disconnected Step') && w.includes('unreachable')));
+  });
+
+  it('8. Extracts backend triggerType and triggerConfig from canvas trigger:event node', () => {
+    const nodes = [
+      {
+        id: 'trigger_1',
+        data: {
+          nodeType: 'trigger:event',
+          configuration: {
+            eventType: 'SALES_ORDER_CREATED',
+            filterExpression: '$trigger.amount > 50000',
+          },
+        },
+      },
+      { id: 'set_1', data: { nodeType: 'transform:set', configuration: {} } },
+    ];
+
+    const meta = extractTriggerMetadata(nodes, 'MANUAL');
+
+    assert.equal(meta.triggerType, 'ERP_EVENT');
+    assert.deepEqual(JSON.parse(meta.triggerConfig), {
+      eventType: 'SALES_ORDER_CREATED',
+      filterExpression: '$trigger.amount > 50000',
+    });
   });
 });

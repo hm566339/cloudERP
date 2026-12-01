@@ -33,6 +33,7 @@ import com.erp.account.modules.quotation.entity.QuotationItem;
 import com.erp.account.modules.quotation.entity.QuotationStatus;
 import com.erp.account.modules.quotation.repository.QuotationRepository;
 import com.erp.account.modules.vouchersequence.service.VoucherSequenceService;
+import com.erp.account.integration.workflow.client.SalesDomainEventHelper;
 import com.erp.account.util.TenantUtils;
 import com.erp.account.util.CustomerAddressUtils;
 import lombok.RequiredArgsConstructor;
@@ -45,6 +46,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -197,6 +199,8 @@ public class ProformaInvoiceServiceImpl implements ProformaInvoiceService {
                 log.warn("Failed to mark source quotation as CONVERTED: {}", e.getMessage());
             }
 
+            publishProformaInvoiceDomainEvent(resolvedCompanyId, "proforma_invoice.created", saved);
+
             return toResponseWithQuotation(saved, resolvedCompanyId);
         } catch (org.springframework.dao.DataIntegrityViolationException e) {
             String msg = e.getMessage() != null ? e.getMessage().toLowerCase() : "";
@@ -344,6 +348,8 @@ public class ProformaInvoiceServiceImpl implements ProformaInvoiceService {
             log.info("[PI-CREATE] STEP 15 - AUTO RECEIPT CREATED for PI id={}", saved.getId());
         }
 
+        publishProformaInvoiceDomainEvent(resolvedCompanyId, "proforma_invoice.created", saved);
+
         return toResponseWithQuotation(saved, resolvedCompanyId);
     }
 
@@ -371,7 +377,36 @@ public class ProformaInvoiceServiceImpl implements ProformaInvoiceService {
 
         pi.setStatus(newStatus);
         pi.setUpdatedBy(TenantUtils.getCurrentUserId());
-        return toResponseWithQuotation(proformaInvoiceRepository.save(pi), resolvedCompanyId);
+        ProformaInvoice saved = proformaInvoiceRepository.save(pi);
+        if (newStatus == ProformaInvoiceStatus.CONFIRMED) {
+            publishProformaInvoiceDomainEvent(resolvedCompanyId, "proforma_invoice.confirmed", saved);
+        }
+        return toResponseWithQuotation(saved, resolvedCompanyId);
+    }
+
+    private void publishProformaInvoiceDomainEvent(UUID companyId, String eventName, ProformaInvoice pi) {
+        if (pi == null) return;
+        Map<String, Object> extra = new HashMap<>();
+        extra.put("piId", pi.getId() != null ? pi.getId().toString() : null);
+        extra.put("piNumber", pi.getPiNumber());
+        if (pi.getSourceQuotationId() != null) {
+            extra.put("sourceQuotationId", pi.getSourceQuotationId().toString());
+        }
+        SalesDomainEventHelper.publishDocumentEvent(
+                workflowClient,
+                companyId,
+                eventName,
+                "PROFORMA_INVOICE",
+                pi.getId(),
+                pi.getPiNumber(),
+                pi.getCustomer(),
+                pi.getCustomerId(),
+                pi.getTotalAmount(),
+                pi.getCurrency(),
+                pi.getPiDate(),
+                pi.getStatus() != null ? pi.getStatus().name() : null,
+                extra
+        );
     }
 
     @Override

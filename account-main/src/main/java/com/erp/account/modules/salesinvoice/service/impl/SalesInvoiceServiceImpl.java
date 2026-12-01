@@ -59,6 +59,7 @@ import java.util.*;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 import com.erp.account.common.exception.BadRequestException;
+import com.erp.account.integration.workflow.client.SalesDomainEventHelper;
 import com.erp.account.integration.workflow.client.WorkflowClient;
 import com.erp.account.integration.workflow.dto.WorkflowTransactionDto;
 import com.erp.account.modules.company.entity.Company;
@@ -213,6 +214,8 @@ public class SalesInvoiceServiceImpl implements SalesInvoiceService {
             }
             log.info("Sales invoice created successfully: {} with ID: {}",
                     saved.getInvoiceNumber(), saved.getId());
+
+            publishSalesInvoiceDomainEvent(resolvedCompanyId, "sales.invoice.generated", saved);
 
             return enrichAndReturnResponse(salesInvoiceMapper.entityToResponse(saved), saved);
         } catch (Exception e) {
@@ -1123,6 +1126,42 @@ public class SalesInvoiceServiceImpl implements SalesInvoiceService {
 
         salesInvoiceRepository.save(invoice);
         log.info("Sales invoice posted successfully to GL: {} with journal entry: {}", invoiceId, glJournalEntryId);
+        publishSalesInvoiceDomainEvent(invoice.getCompanyId(), "sales.invoice.posted", invoice);
+    }
+
+    private void publishSalesInvoiceDomainEvent(UUID companyId, String eventName, SalesInvoice invoice) {
+        if (invoice == null) return;
+        Map<String, Object> extra = new HashMap<>();
+        extra.put("invoiceId", invoice.getId() != null ? invoice.getId().toString() : null);
+        extra.put("invoiceNumber", invoice.getInvoiceNumber());
+        extra.put("dueDate", invoice.getDueDate() != null ? invoice.getDueDate().toString() : null);
+        if (invoice.getSourceSalesOrderId() != null) {
+            extra.put("sourceSalesOrderId", invoice.getSourceSalesOrderId().toString());
+        }
+        if (invoice.getSourceSalesOrderNumber() != null) {
+            extra.put("sourceSalesOrderNumber", invoice.getSourceSalesOrderNumber());
+        }
+        if (invoice.getSourceDeliveryChallanId() != null) {
+            extra.put("sourceDeliveryChallanId", invoice.getSourceDeliveryChallanId().toString());
+        }
+        if (invoice.getSourceDeliveryChallanNumber() != null) {
+            extra.put("sourceDeliveryChallanNumber", invoice.getSourceDeliveryChallanNumber());
+        }
+        SalesDomainEventHelper.publishDocumentEvent(
+                workflowClient,
+                companyId,
+                eventName,
+                "SALES_INVOICE",
+                invoice.getId(),
+                invoice.getInvoiceNumber(),
+                invoice.getCustomer(),
+                invoice.getCustomerId(),
+                invoice.getTotalAmount(),
+                invoice.getInvoiceCurrency(),
+                invoice.getInvoiceDate(),
+                invoice.getStatus() != null ? invoice.getStatus().name() : null,
+                extra
+        );
     }
 
     @Override

@@ -26,7 +26,7 @@ import VersionHistoryModal from '../components/versions/VersionHistoryModal.jsx'
 import TestRunModal from '../components/execution/TestRunModal.jsx';
 import WorkflowStatusBadge from '../components/common/WorkflowStatusBadge.jsx';
 import { LoadingState, ErrorState } from '../components/common/EmptyState.jsx';
-import { serializeGraph, deserializeGraph, validateClientGraph } from '../utils/graphSerialization.js';
+import { serializeGraph, deserializeGraph, validateClientGraph, extractTriggerMetadata } from '../utils/graphSerialization.js';
 import { getLayoutedElements } from '../utils/layoutHelper.js';
 import { getNodeMetadata } from '../registry/nodeRegistry.js';
 
@@ -319,17 +319,24 @@ export function AutomationEditorPage() {
     setFeedbackMessage(null);
     try {
       const graphPayload = serializeGraph(nodes, edges, settings);
+      const { triggerType, triggerConfig } = extractTriggerMetadata(nodes, workflow.triggerType);
       await automationApi.saveDraft(
         workflowId,
         {
           name: workflow.name,
           description: workflow.description,
-          triggerType: workflow.triggerType,
+          triggerType,
+          triggerConfig,
           draftGraph: graphPayload,
         },
         { companyId }
       );
 
+      setWorkflow((prev) => ({
+        ...prev,
+        triggerType,
+        triggerConfig,
+      }));
       setHasUnsavedChanges(false);
       setFeedbackMessage({ type: 'success', text: 'Draft saved successfully.' });
       setTimeout(() => setFeedbackMessage(null), 3000);
@@ -359,12 +366,14 @@ export function AutomationEditorPage() {
     try {
       // Save draft first to ensure latest changes are recorded
       const graphPayload = serializeGraph(nodes, edges, settings);
+      const { triggerType, triggerConfig } = extractTriggerMetadata(nodes, workflow.triggerType);
       await automationApi.saveDraft(
         workflowId,
         {
           name: workflow.name,
           description: workflow.description,
-          triggerType: workflow.triggerType,
+          triggerType,
+          triggerConfig,
           draftGraph: graphPayload,
         },
         { companyId }
@@ -380,6 +389,8 @@ export function AutomationEditorPage() {
       setWorkflow((prev) => ({
         ...prev,
         status: 'ACTIVE',
+        triggerType,
+        triggerConfig,
         publishedVersion: versionData.versionNumber || (prev.publishedVersion || 0) + 1,
       }));
 

@@ -5,6 +5,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.util.StringUtils;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.util.*;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -68,8 +69,8 @@ public class RestrictedExpressionEvaluator {
             return evaluateCondition(trimmed, context);
         }
 
-        // 2. Direct Value / Path Resolution
-        return resolvePathValue(trimmed, context);
+        // 2. Direct Value, Path, or Safe Arithmetic Resolution
+        return resolveValueOrArithmetic(trimmed, context);
     }
 
     /**
@@ -106,14 +107,14 @@ public class RestrictedExpressionEvaluator {
             String leftExpr = expr.substring(0, opIdx).trim();
             String rightExpr = expr.substring(opIdx + op.length()).trim();
 
-            Object leftVal = resolvePathValue(leftExpr, context);
-            Object rightVal = resolvePathValue(rightExpr, context);
+            Object leftVal = resolveValueOrArithmetic(leftExpr, context);
+            Object rightVal = resolveValueOrArithmetic(rightExpr, context);
 
             return compareValues(leftVal, op, rightVal);
         }
 
         // Truthy / Falsy evaluation
-        Object val = resolvePathValue(expr, context);
+        Object val = resolveValueOrArithmetic(expr, context);
         if (val instanceof Boolean b) {
             return b;
         }
@@ -315,5 +316,186 @@ public class RestrictedExpressionEvaluator {
         }
 
         return current;
+    }
+
+    private Object resolveValueOrArithmetic(String token, Map<String, Object> context) {
+        if (!StringUtils.hasText(token)) {
+            return null;
+        }
+        String trimmed = token.trim();
+
+        // Preserve quoted literals, booleans, null, plain numbers, and single path lookups directly
+        if ((trimmed.startsWith("'") && trimmed.endsWith("'") && trimmed.length() >= 2)
+                || (trimmed.startsWith("\"") && trimmed.endsWith("\"") && trimmed.length() >= 2)
+                || "true".equalsIgnoreCase(trimmed)
+                || "false".equalsIgnoreCase(trimmed)
+                || "null".equalsIgnoreCase(trimmed)
+                || tryParseNumber(trimmed) != null
+                || NODE_PATH_PATTERN.matcher(trimmed).matches()
+                || TRIGGER_PATH_PATTERN.matcher(trimmed).matches()) {
+            return resolvePathValue(trimmed, context);
+        }
+
+        if (containsArithmeticOperatorOutsideQuotes(trimmed)) {
+            return evaluateArithmetic(trimmed, context);
+        }
+
+        return resolvePathValue(trimmed, context);
+    }
+
+    private boolean containsArithmeticOperatorOutsideQuotes(String expr) {
+        boolean inSingle = false;
+        boolean inDouble = false;
+        for (int i = 0; i < expr.length(); i++) {
+            char c = expr.charAt(i);
+            if (c == '\'' && !inDouble) {
+                inSingle = !inSingle;
+            } else if (c == '"' && !inSingle) {
+                inDouble = !inDouble;
+            } else if (!inSingle && !inDouble && (c == '+' || c == '-' || c == '*' || c == '/')) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private BigDecimal evaluateArithmetic(String expr, Map<String, Object> context) {
+        try {
+            ArithmeticParser parser = new ArithmeticParser(expr, context);
+            BigDecimal result = parser.parseExpression();
+            parser.skipWhitespace();
+            if (result == null || parser.pos < expr.length()) {
+                return null;
+            }
+            BigDecimal normalized = result.stripTrailingZeros();
+            if (normalized.scale() < 0) {
+                normalized = normalized.setScale(0);
+            }
+            return normalized;
+        } catch (Exception ex) {
+            log.debug("Failed to evaluate arithmetic expression '{}': {}", expr, ex.getMessage());
+            return null;
+        }
+    }
+
+    private final class ArithmeticParser {
+        private final String input;
+        private final Map<String, Object> context;
+        private int pos = 0;
+
+        private ArithmeticParser(String input, Map<String, Object> context) {
+            this.input = input;
+            this.context = context;
+        }
+
+        void skipWhitespace() {
+            while (pos < input.length() && Character.isWhitespace(input.charAt(pos))) {
+                pos++;
+            }
+        }
+
+        BigDecimal parseExpression() {
+            BigDecimal left = parseTerm();
+            if (left == null) return null;
+            while (true) {
+                skipWhitespace();
+                if (pos >= input.length()) break;
+                char op = input.charAt(pos);
+                if (op != '+' && op != '-') break;
+                pos++;
+                BigDecimal right = parseTerm();
+                if (right == null) return null;
+                left = (op == '+') ? left.add(right) : left.subtract(right);
+            }
+            return left;
+        }
+
+        BigDecimal parseTerm() {
+            BigDecimal left = parseFactor();
+            if (left == null) return null;
+            while (true) {
+                skipWhitespace();
+                if (pos >= input.length()) break;
+                char op = input.charAt(pos);
+                if (op != '*' && op != '/') break;
+                pos++;
+                BigDecimal right = parseFactor();
+                if (right == null) return null;
+                if (op == '*') {
+                    left = left.multiply(right);
+                } else {
+                    if (right.compareTo(BigDecimal.ZERO) == 0) {
+                        log.warn("Division by zero in automation expression '{}'", input);
+                        return null;
+                    }
+                    left = left.divide(right, 4, RoundingMode.HALF_UP);
+                }
+            }
+            return left;
+        }
+
+        BigDecimal parseFactor() {
+            skipWhitespace();
+            if (pos >= input.length()) return null;
+
+            char c = input.charAt(pos);
+            if (c == '+') {
+                pos++;
+                return parseFactor();
+            }
+            if (c == '-') {
+                pos++;
+                BigDecimal val = parseFactor();
+                return val != null ? val.negate() : null;
+            }
+            if (c == '(') {
+                pos++;
+                BigDecimal val = parseExpression();
+                skipWhitespace();
+                if (val == null || pos >= input.length() || input.charAt(pos) != ')') {
+                    return null;
+                }
+                pos++;
+                return val;
+            }
+            if (Character.isDigit(c) || c == '.') {
+                int start = pos;
+                while (pos < input.length() && (Character.isDigit(input.charAt(pos)) || input.charAt(pos) == '.')) {
+                    pos++;
+                }
+                return tryParseNumber(input.substring(start, pos));
+            }
+            if (c == '$') {
+                int start = pos;
+                boolean inBracket = false;
+                boolean inSingle = false;
+                boolean inDouble = false;
+                pos++;
+                while (pos < input.length()) {
+                    char ch = input.charAt(pos);
+                    if (inBracket) {
+                        if (ch == '\'' && !inDouble) inSingle = !inSingle;
+                        else if (ch == '"' && !inSingle) inDouble = !inDouble;
+                        else if (ch == ']' && !inSingle && !inDouble) inBracket = false;
+                        pos++;
+                    } else if (ch == '[') {
+                        inBracket = true;
+                        pos++;
+                    } else if (Character.isLetterOrDigit(ch) || ch == '_' || ch == '.') {
+                        pos++;
+                    } else {
+                        break;
+                    }
+                }
+                String pathToken = input.substring(start, pos);
+                if (!TRIGGER_PATH_PATTERN.matcher(pathToken).matches() && !NODE_PATH_PATTERN.matcher(pathToken).matches()) {
+                    return null;
+                }
+                Object resolved = resolvePathValue(pathToken, context);
+                return resolved != null ? tryParseNumber(resolved) : null;
+            }
+
+            return null;
+        }
     }
 }

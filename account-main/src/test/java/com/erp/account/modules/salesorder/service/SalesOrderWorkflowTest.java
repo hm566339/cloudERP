@@ -340,6 +340,7 @@ class SalesOrderWorkflowTest {
         Customer customer = Customer.builder()
                 .id(customerId)
                 .customerName("TechNova Client")
+                .email("orders@technova.in")
                 .build();
 
         Company company = Company.builder()
@@ -370,6 +371,7 @@ class SalesOrderWorkflowTest {
                 .quantity(new BigDecimal("10"))
                 .unitPrice(new BigDecimal("5000.00"))
                 .discountAmount(BigDecimal.ZERO)
+                .igstRate(new BigDecimal("18"))
                 .taxAmount(new BigDecimal("9000.00"))
                 .build();
         quotation.addQuotationItem(qItem);
@@ -417,8 +419,31 @@ class SalesOrderWorkflowTest {
         assertEquals("SO-2026-0099", payload.get("orderNumber"));
         assertEquals(customerId.toString(), payload.get("customerId"));
         assertEquals("TechNova Client", payload.get("customerName"));
+        assertEquals("orders@technova.in", payload.get("customerEmail"));
         assertEquals("INR", payload.get("currency"));
         assertEquals(new BigDecimal("59000"), payload.get("totalAmount"));
         assertEquals("DRAFT", payload.get("status"));
+    }
+
+    @Test
+    void testSalesOrderStatusTransitions_PublishDomainEvents() {
+        when(salesOrderRepository.findByIdAndCompanyIdAndIsDeletedFalse(soId, companyId))
+                .thenReturn(Optional.of(salesOrder));
+        when(workflowClient.getWorkflowByDocument(companyId, "SALES_ORDER", soId))
+                .thenReturn(null);
+        when(salesOrderRepository.save(any(SalesOrder.class))).thenAnswer(inv -> inv.getArgument(0));
+        when(salesOrderMapper.toResponse(any(SalesOrder.class))).thenReturn(new SalesOrderResponse());
+
+        salesOrderService.approveSO(companyId, soId);
+        verify(workflowClient).publishDomainEvent(
+                eq(companyId), eq("sales.order.approved"), eq("SALES_ORDER"), eq(soId), eq("SO-2026-001"), anyMap());
+
+        salesOrderService.confirmSO(companyId, soId);
+        verify(workflowClient).publishDomainEvent(
+                eq(companyId), eq("sales.order.confirmed"), eq("SALES_ORDER"), eq(soId), eq("SO-2026-001"), anyMap());
+
+        salesOrderService.cancelSO(companyId, soId);
+        verify(workflowClient).publishDomainEvent(
+                eq(companyId), eq("sales.order.cancelled"), eq("SALES_ORDER"), eq(soId), eq("SO-2026-001"), anyMap());
     }
 }

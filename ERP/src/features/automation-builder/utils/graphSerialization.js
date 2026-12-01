@@ -234,3 +234,36 @@ export function validateClientGraph(nodes = [], edges = []) {
     warnings,
   };
 }
+
+const TRIGGER_NODE_TO_BACKEND_TYPE = {
+  'trigger:event': 'ERP_EVENT',
+  'trigger:webhook': 'WEBHOOK',
+  'trigger:schedule': 'SCHEDULE',
+  'trigger:manual': 'MANUAL',
+};
+
+/**
+ * Extracts backend triggerType and serialized triggerConfig JSON from the canvas trigger node.
+ */
+export function extractTriggerMetadata(nodes = [], fallbackTriggerType = 'MANUAL') {
+  const triggerNode = nodes.find((n) => {
+    const type = String(n?.data?.nodeType || n?.type || '').toLowerCase();
+    return type.startsWith('trigger');
+  });
+
+  if (!triggerNode) {
+    return {
+      triggerType: fallbackTriggerType || 'MANUAL',
+      triggerConfig: null,
+    };
+  }
+
+  const nodeType = String(triggerNode.data?.nodeType || triggerNode.type || '').toLowerCase();
+  const triggerType = TRIGGER_NODE_TO_BACKEND_TYPE[nodeType] || fallbackTriggerType || 'MANUAL';
+  const config = triggerNode.data?.configuration || {};
+
+  return {
+    triggerType,
+    triggerConfig: JSON.stringify(config),
+  };
+}

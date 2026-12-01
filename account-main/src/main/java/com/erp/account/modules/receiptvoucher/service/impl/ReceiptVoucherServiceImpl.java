@@ -31,6 +31,7 @@ import com.erp.account.modules.receiptvoucher.service.ReceiptWorkflowValidator;
 import com.erp.account.modules.receiptvoucher.specification.ReceiptVoucherSpecification;
 import com.erp.account.util.TenantUtils;
 import com.erp.account.common.exception.BadRequestException;
+import com.erp.account.integration.workflow.client.SalesDomainEventHelper;
 import com.erp.account.integration.workflow.client.WorkflowClient;
 import com.erp.account.integration.workflow.dto.WorkflowTransactionDto;
 import com.erp.account.util.CustomerAddressUtils;
@@ -46,7 +47,9 @@ import org.springframework.transaction.annotation.Transactional;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 @Slf4j
@@ -336,6 +339,27 @@ public class ReceiptVoucherServiceImpl implements ReceiptVoucherService {
         validationService.validatePostingRules(voucher);
         postingService.post(voucher);
         receiptVoucherRepository.save(voucher);
+
+        Map<String, Object> extra = new HashMap<>();
+        extra.put("receiptId", voucher.getId() != null ? voucher.getId().toString() : null);
+        extra.put("receiptNo", voucher.getReceiptNo());
+        extra.put("paymentMode", voucher.getPaymentMode() != null ? voucher.getPaymentMode().name() : null);
+        extra.put("referenceNo", voucher.getReferenceNo());
+        SalesDomainEventHelper.publishDocumentEvent(
+                workflowClient,
+                companyId,
+                "payment.received",
+                "RECEIPT_VOUCHER",
+                voucher.getId(),
+                voucher.getReceiptNo(),
+                voucher.getCustomer(),
+                voucher.getCustomer() != null ? voucher.getCustomer().getId() : null,
+                voucher.getReceiptAmount(),
+                "INR",
+                voucher.getReceiptDate(),
+                voucher.getReceiptStatus() != null ? voucher.getReceiptStatus().name() : null,
+                extra
+        );
     }
 
     @Override

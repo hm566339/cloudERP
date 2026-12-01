@@ -9,6 +9,7 @@ import com.erp.workflow.automation.dto.response.AutomationExecutionResponse;
 import com.erp.workflow.automation.dto.response.AutomationValidationResult;
 import com.erp.workflow.automation.dto.response.AutomationWorkflowResponse;
 import com.erp.workflow.automation.dto.response.AutomationWorkflowVersionResponse;
+import com.erp.workflow.automation.engine.expression.RestrictedExpressionEvaluator;
 import com.erp.workflow.automation.engine.runtime.DurableExecutionCoordinator;
 import com.erp.workflow.automation.entity.AutomationWorkflow;
 import com.erp.workflow.automation.entity.AutomationWorkflowVersion;
@@ -56,6 +57,20 @@ public class AutomationWorkflowServiceImpl implements AutomationWorkflowService 
 
     @Autowired(required = false)
     private DurableExecutionCoordinator executionCoordinator;
+
+    @Autowired(required = false)
+    private RestrictedExpressionEvaluator expressionEvaluator;
+
+    public void setExpressionEvaluator(RestrictedExpressionEvaluator expressionEvaluator) {
+        this.expressionEvaluator = expressionEvaluator;
+    }
+
+    private RestrictedExpressionEvaluator getExpressionEvaluator() {
+        if (expressionEvaluator == null) {
+            expressionEvaluator = new RestrictedExpressionEvaluator();
+        }
+        return expressionEvaluator;
+    }
 
     public void setSecurityService(AutomationSecurityService securityService) {
         this.securityService = securityService;
@@ -196,6 +211,7 @@ public class AutomationWorkflowServiceImpl implements AutomationWorkflowService 
         if (request.getDraftGraph() != null) {
             validateJsonSyntax(request.getDraftGraph(), "draftGraph");
             workflow.setDraftGraph(request.getDraftGraph());
+            syncTriggerMetadataFromGraph(workflow, request.getDraftGraph(), request.getTriggerType() == null, request.getTriggerConfig() == null);
         }
 
         workflow.setUpdatedBy(userId);
@@ -614,9 +630,21 @@ public class AutomationWorkflowServiceImpl implements AutomationWorkflowService 
         List<AutomationWorkflow> activeWorkflows = workflowRepository.findByCompanyIdAndStatusAndIsDeletedFalse(
                 companyId, AutomationWorkflowStatus.ACTIVE);
 
+        // Prepare trigger payload once so filterExpression and execution share identical context
+        Map<String, Object> payloadMap = new HashMap<>();
+        if (request.getPayload() != null) {
+            payloadMap.putAll(request.getPayload());
+        }
+        payloadMap.put("eventName", eventName);
+        if (docType != null) payloadMap.put("documentType", docType);
+        if (request.getDocumentId() != null) payloadMap.put("documentId", request.getDocumentId());
+        if (request.getDocumentNumber() != null) payloadMap.put("documentNumber", request.getDocumentNumber());
+        if (request.getSourceService() != null) payloadMap.put("sourceService", request.getSourceService());
+        payloadMap.put("publishedAt", LocalDateTime.now().toString());
+
         List<AutomationWorkflow> matchingWorkflows = new ArrayList<>();
         for (AutomationWorkflow workflow : activeWorkflows) {
-            if (matchesEventTrigger(workflow, eventName, docType)) {
+            if (matchesEventTrigger(workflow, eventName, docType, payloadMap)) {
                 matchingWorkflows.add(workflow);
             }
         }
@@ -629,18 +657,6 @@ public class AutomationWorkflowServiceImpl implements AutomationWorkflowService 
             log.warn("AutomationExecutionHistoryService not available to execute event workflows");
             return executions;
         }
-
-        // Prepare trigger payload
-        Map<String, Object> payloadMap = new HashMap<>();
-        if (request.getPayload() != null) {
-            payloadMap.putAll(request.getPayload());
-        }
-        payloadMap.put("eventName", eventName);
-        if (docType != null) payloadMap.put("documentType", docType);
-        if (request.getDocumentId() != null) payloadMap.put("documentId", request.getDocumentId());
-        if (request.getDocumentNumber() != null) payloadMap.put("documentNumber", request.getDocumentNumber());
-        if (request.getSourceService() != null) payloadMap.put("sourceService", request.getSourceService());
-        payloadMap.put("publishedAt", LocalDateTime.now().toString());
 
         String payloadJson;
         try {
@@ -682,91 +698,194 @@ public class AutomationWorkflowServiceImpl implements AutomationWorkflowService 
         return executions;
     }
 
-    private boolean matchesEventTrigger(AutomationWorkflow workflow, String eventName, String docType) {
+    private boolean matchesEventTrigger(AutomationWorkflow workflow, String eventName, String docType, Map<String, Object> payloadMap) {
+        String graphJson = resolveActiveGraphJson(workflow);
+        JsonNode graphTriggerConfig = extractEventTriggerConfigFromGraph(graphJson);
+        boolean graphIsEventTrigger = graphTriggerConfig != null || isGraphEventTrigger(graphJson);
+
         // Must be an event trigger type
         if (workflow.getTriggerType() != null && workflow.getTriggerType() != AutomationTriggerType.ERP_EVENT) {
-            // Check if graph root is trigger:event
-            if (!isGraphEventTrigger(workflow)) {
+            if (!graphIsEventTrigger) {
                 return false;
             }
         }
 
-        // Check triggerConfig
-        if (StringUtils.hasText(workflow.getTriggerConfig())) {
-            try {
-                JsonNode config = objectMapper.readTree(workflow.getTriggerConfig());
-                String configuredEvent = config.hasNonNull("eventName") ? config.get("eventName").asText() :
-                        (config.hasNonNull("eventType") ? config.get("eventType").asText() : null);
-                String configuredDocType = config.hasNonNull("documentType") ? config.get("documentType").asText() : null;
+        JsonNode storedTriggerConfig = parseJsonQuietly(workflow.getTriggerConfig());
+        JsonNode effectiveConfig = hasEventCriteria(storedTriggerConfig) ? storedTriggerConfig
+                : (graphTriggerConfig != null ? graphTriggerConfig : storedTriggerConfig);
 
-                if (StringUtils.hasText(configuredEvent)) {
-                    if (isEventNameMatching(configuredEvent, eventName)) {
-                        return true;
-                    }
-                    if (configuredDocType != null && docType != null && configuredDocType.equalsIgnoreCase(docType)) {
-                        return true;
-                    }
-                    return false;
-                }
-                if (StringUtils.hasText(configuredDocType)) {
-                    return configuredDocType.equalsIgnoreCase(docType);
-                }
-            } catch (Exception ignored) {}
+        // Evaluate optional trigger filterExpression from either config source
+        String filterExpression = resolveFilterExpression(storedTriggerConfig, graphTriggerConfig);
+        if (StringUtils.hasText(filterExpression)) {
+            Map<String, Object> evalCtx = new HashMap<>();
+            evalCtx.put("$trigger", payloadMap != null ? payloadMap : Collections.emptyMap());
+            evalCtx.put("trigger", payloadMap != null ? payloadMap : Collections.emptyMap());
+            boolean filterMatched = getExpressionEvaluator().evaluateCondition(filterExpression, evalCtx);
+            if (!filterMatched) {
+                log.debug("Workflow {} skipped because trigger filterExpression '{}' evaluated to false",
+                        workflow.getId(), filterExpression);
+                return false;
+            }
         }
 
-        // Inspect graph root trigger node configuration
-        if (StringUtils.hasText(workflow.getDraftGraph())) {
-            try {
-                JsonNode root = objectMapper.readTree(workflow.getDraftGraph());
-                JsonNode nodes = root.get("nodes");
-                if (nodes != null && nodes.isArray()) {
-                    for (JsonNode n : nodes) {
-                        JsonNode data = n.get("data");
-                        String nodeType = data != null && data.hasNonNull("nodeType") ? data.get("nodeType").asText() : "";
-                        if ("trigger:event".equalsIgnoreCase(nodeType)) {
-                            JsonNode cfg = data.get("configuration");
-                            if (cfg != null) {
-                                String cfgEvent = cfg.hasNonNull("eventName") ? cfg.get("eventName").asText() :
-                                        (cfg.hasNonNull("eventType") ? cfg.get("eventType").asText() : null);
-                                String cfgDoc = cfg.hasNonNull("documentType") ? cfg.get("documentType").asText() : null;
-                                if (!StringUtils.hasText(cfgEvent) && !StringUtils.hasText(cfgDoc)) {
-                                    return true; // Unspecified configuration listens to all domain events
-                                }
-                                if (StringUtils.hasText(cfgEvent) && isEventNameMatching(cfgEvent, eventName)) {
-                                    return true;
-                                }
-                                if (StringUtils.hasText(cfgDoc) && cfgDoc.equalsIgnoreCase(docType)) {
-                                    return true;
-                                }
-                                return false;
-                            }
-                            return true;
-                        }
-                    }
-                }
-            } catch (Exception ignored) {}
+        if (effectiveConfig != null && effectiveConfig.isObject()) {
+            String configuredEvent = effectiveConfig.hasNonNull("eventName") ? effectiveConfig.get("eventName").asText() :
+                    (effectiveConfig.hasNonNull("eventType") ? effectiveConfig.get("eventType").asText() : null);
+            String configuredDocType = effectiveConfig.hasNonNull("documentType") ? effectiveConfig.get("documentType").asText() : null;
+
+            if (!StringUtils.hasText(configuredEvent) && !StringUtils.hasText(configuredDocType)) {
+                return graphIsEventTrigger || workflow.getTriggerType() == AutomationTriggerType.ERP_EVENT;
+            }
+            if (StringUtils.hasText(configuredEvent) && isEventNameMatching(configuredEvent, eventName)) {
+                return true;
+            }
+            if (StringUtils.hasText(configuredDocType) && docType != null && configuredDocType.equalsIgnoreCase(docType)) {
+                return true;
+            }
+            return false;
         }
 
         // Default to match if triggerType is ERP_EVENT and no restrictive configuration
-        return workflow.getTriggerType() == AutomationTriggerType.ERP_EVENT;
+        return graphIsEventTrigger || workflow.getTriggerType() == AutomationTriggerType.ERP_EVENT;
     }
 
-    private boolean isGraphEventTrigger(AutomationWorkflow workflow) {
-        if (!StringUtils.hasText(workflow.getDraftGraph())) return false;
+    private String resolveActiveGraphJson(AutomationWorkflow workflow) {
+        if (workflow.getPublishedVersion() != null && versionRepository != null && workflow.getId() != null) {
+            try {
+                Optional<AutomationWorkflowVersion> versionOpt = versionRepository
+                        .findByWorkflow_IdAndVersionNumberAndCompanyId(
+                                workflow.getId(), workflow.getPublishedVersion(), workflow.getCompanyId());
+                if (versionOpt.isPresent() && StringUtils.hasText(versionOpt.get().getPublishedGraph())) {
+                    return versionOpt.get().getPublishedGraph();
+                }
+            } catch (Exception ignored) {}
+        }
+        return workflow.getDraftGraph();
+    }
+
+    private void syncTriggerMetadataFromGraph(AutomationWorkflow workflow, String graphJson,
+                                              boolean syncTriggerType, boolean syncTriggerConfig) {
+        if (!StringUtils.hasText(graphJson)) {
+            return;
+        }
         try {
-            JsonNode root = objectMapper.readTree(workflow.getDraftGraph());
+            JsonNode root = objectMapper.readTree(graphJson);
+            JsonNode nodes = root.get("nodes");
+            if (nodes == null || !nodes.isArray()) {
+                return;
+            }
+            for (JsonNode n : nodes) {
+                String nodeType = resolveNodeType(n);
+                if (nodeType.toLowerCase().startsWith("trigger")) {
+                    if (syncTriggerType) {
+                        AutomationTriggerType derived = mapNodeTypeToTriggerType(nodeType);
+                        if (derived != null) {
+                            workflow.setTriggerType(derived);
+                        }
+                    }
+                    if (syncTriggerConfig) {
+                        JsonNode cfg = resolveNodeConfig(n);
+                        if (cfg != null && cfg.isObject()) {
+                            workflow.setTriggerConfig(objectMapper.writeValueAsString(cfg));
+                        }
+                    }
+                    break;
+                }
+            }
+        } catch (Exception ignored) {}
+    }
+
+    private AutomationTriggerType mapNodeTypeToTriggerType(String nodeType) {
+        String lower = nodeType.toLowerCase();
+        if (lower.contains("event")) return AutomationTriggerType.ERP_EVENT;
+        if (lower.contains("webhook")) return AutomationTriggerType.WEBHOOK;
+        if (lower.contains("schedule")) return AutomationTriggerType.SCHEDULE;
+        if (lower.contains("manual")) return AutomationTriggerType.MANUAL;
+        return null;
+    }
+
+    private boolean isGraphEventTrigger(String graphJson) {
+        return extractEventTriggerConfigFromGraph(graphJson) != null || hasTriggerEventNode(graphJson);
+    }
+
+    private boolean hasTriggerEventNode(String graphJson) {
+        if (!StringUtils.hasText(graphJson)) return false;
+        try {
+            JsonNode root = objectMapper.readTree(graphJson);
             JsonNode nodes = root.get("nodes");
             if (nodes != null && nodes.isArray()) {
                 for (JsonNode n : nodes) {
-                    JsonNode data = n.get("data");
-                    String nodeType = data != null && data.hasNonNull("nodeType") ? data.get("nodeType").asText() : "";
-                    if ("trigger:event".equalsIgnoreCase(nodeType)) {
+                    if ("trigger:event".equalsIgnoreCase(resolveNodeType(n))) {
                         return true;
                     }
                 }
             }
         } catch (Exception ignored) {}
         return false;
+    }
+
+    private JsonNode extractEventTriggerConfigFromGraph(String graphJson) {
+        if (!StringUtils.hasText(graphJson)) return null;
+        try {
+            JsonNode root = objectMapper.readTree(graphJson);
+            JsonNode nodes = root.get("nodes");
+            if (nodes != null && nodes.isArray()) {
+                for (JsonNode n : nodes) {
+                    if ("trigger:event".equalsIgnoreCase(resolveNodeType(n))) {
+                        return resolveNodeConfig(n);
+                    }
+                }
+            }
+        } catch (Exception ignored) {}
+        return null;
+    }
+
+    private String resolveNodeType(JsonNode n) {
+        if (n == null) return "";
+        String directType = n.path("type").asText("");
+        String dataNodeType = n.path("data").path("nodeType").asText("");
+        if (StringUtils.hasText(dataNodeType)) {
+            return dataNodeType;
+        }
+        String cfgNodeType = n.path("configuration").path("nodeType").asText("");
+        if (StringUtils.hasText(cfgNodeType)) {
+            return cfgNodeType;
+        }
+        return directType;
+    }
+
+    private JsonNode resolveNodeConfig(JsonNode n) {
+        if (n == null) return null;
+        JsonNode cfg = n.get("configuration");
+        if (cfg != null && cfg.isObject()) {
+            return cfg;
+        }
+        JsonNode dataCfg = n.path("data").get("configuration");
+        return (dataCfg != null && dataCfg.isObject()) ? dataCfg : null;
+    }
+
+    private JsonNode parseJsonQuietly(String json) {
+        if (!StringUtils.hasText(json)) return null;
+        try {
+            return objectMapper.readTree(json);
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    private boolean hasEventCriteria(JsonNode config) {
+        if (config == null || !config.isObject()) return false;
+        return config.hasNonNull("eventName") || config.hasNonNull("eventType") || config.hasNonNull("documentType");
+    }
+
+    private String resolveFilterExpression(JsonNode primary, JsonNode secondary) {
+        if (primary != null && primary.hasNonNull("filterExpression") && StringUtils.hasText(primary.get("filterExpression").asText())) {
+            return primary.get("filterExpression").asText();
+        }
+        if (secondary != null && secondary.hasNonNull("filterExpression") && StringUtils.hasText(secondary.get("filterExpression").asText())) {
+            return secondary.get("filterExpression").asText();
+        }
+        return null;
     }
 
     private boolean isEventNameMatching(String pattern, String eventName) {

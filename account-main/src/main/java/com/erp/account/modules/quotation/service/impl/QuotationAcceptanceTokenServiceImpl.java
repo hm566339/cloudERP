@@ -2,6 +2,8 @@ package com.erp.account.modules.quotation.service.impl;
 
 import com.erp.account.common.exception.BadRequestException;
 import com.erp.account.common.exception.ResourceNotFoundException;
+import com.erp.account.integration.workflow.client.SalesDomainEventHelper;
+import com.erp.account.integration.workflow.client.WorkflowClient;
 import com.erp.account.modules.company.entity.Company;
 import com.erp.account.modules.customer.entity.Customer;
 import com.erp.account.modules.quotation.dto.response.QuotationAcceptResponse;
@@ -46,6 +48,9 @@ public class QuotationAcceptanceTokenServiceImpl implements QuotationAcceptanceT
     private final com.erp.account.modules.salesorder.repository.SalesOrderRepository salesOrderRepository;
     @org.springframework.context.annotation.Lazy
     private final com.erp.account.integration.workflow.client.WorkflowServiceClient workflowServiceClient;
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    private WorkflowClient workflowClient;
 
     @Value("${quotation.acceptance.token.expiry-days:7}")
     private int expiryDays;
@@ -172,6 +177,25 @@ public class QuotationAcceptanceTokenServiceImpl implements QuotationAcceptanceT
 
         tokenCache.remove(quotation.getId());
         log.info("Quotation {} accepted via token {}", quotation.getId(), token.getId());
+
+        Map<String, Object> extra = new HashMap<>();
+        extra.put("quotationId", quotation.getId() != null ? quotation.getId().toString() : null);
+        extra.put("quotationNumber", quotation.getQuotationNumber());
+        SalesDomainEventHelper.publishDocumentEvent(
+                workflowClient,
+                quotation.getCompanyId(),
+                "quotation.accepted",
+                "QUOTATION",
+                quotation.getId(),
+                quotation.getQuotationNumber(),
+                quotation.getCustomer(),
+                quotation.getCustomerId(),
+                quotation.getTotalAmount(),
+                quotation.getQuotationCurrency(),
+                quotation.getQuotationDate(),
+                QuotationStatus.ACCEPTED.name(),
+                extra
+        );
 
         triggerAutoCreateOrderIfEligible(quotation);
 

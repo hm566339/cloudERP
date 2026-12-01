@@ -1,5 +1,7 @@
 package com.erp.account.modules.workflow.document.adapter;
 
+import com.erp.account.integration.workflow.client.SalesDomainEventHelper;
+import com.erp.account.integration.workflow.client.WorkflowClient;
 import com.erp.account.modules.quotation.entity.Quotation;
 import com.erp.account.modules.quotation.repository.QuotationRepository;
 import com.erp.account.modules.quotation.service.QuotationService;
@@ -8,10 +10,12 @@ import com.erp.account.modules.workflow.document.WorkflowDocument;
 import com.erp.account.modules.workflow.document.WorkflowDocumentAdapter;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
 
@@ -24,6 +28,9 @@ public class QuotationWorkflowAdapter implements WorkflowDocumentAdapter {
     private final QuotationRepository repository;
     private final QuotationService service;
     private final SalesOrderService salesOrderService;
+
+    @Autowired(required = false)
+    private WorkflowClient workflowClient;
 
     @Override
     public String getDocumentType() {
@@ -96,6 +103,25 @@ public class QuotationWorkflowAdapter implements WorkflowDocumentAdapter {
                 quotation.setStatus(com.erp.account.modules.quotation.entity.QuotationStatus.CUSTOMER_ACCEPTED);
                 repository.save(quotation);
                 log.info("Quotation {} marked CUSTOMER_ACCEPTED via workflow", quotation.getQuotationNumber());
+
+                Map<String, Object> extra = new HashMap<>();
+                extra.put("quotationId", quotation.getId() != null ? quotation.getId().toString() : null);
+                extra.put("quotationNumber", quotation.getQuotationNumber());
+                SalesDomainEventHelper.publishDocumentEvent(
+                        workflowClient,
+                        quotation.getCompanyId(),
+                        "quotation.accepted",
+                        DOCUMENT_TYPE,
+                        quotation.getId(),
+                        quotation.getQuotationNumber(),
+                        quotation.getCustomer(),
+                        quotation.getCustomerId(),
+                        quotation.getTotalAmount(),
+                        quotation.getQuotationCurrency(),
+                        quotation.getQuotationDate(),
+                        "CUSTOMER_ACCEPTED",
+                        extra
+                );
 
                 if (autoCreateOrder) {
                     try {

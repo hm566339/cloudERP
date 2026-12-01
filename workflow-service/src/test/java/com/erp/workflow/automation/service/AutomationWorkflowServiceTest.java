@@ -442,4 +442,79 @@ class AutomationWorkflowServiceTest {
         assertEquals(1, executions.size());
         assertEquals(workflow.getId(), executions.get(0).getWorkflowId());
     }
+
+    @Test
+    void testTriggerWorkflowsByEvent_SerializedFlatGraphFormat_AndFilterExpression() {
+        // Matches frontend graphSerialization.js output: node uses top-level "type" & "configuration"
+        String flatGraph = "{\"schemaVersion\":\"1.0\",\"nodes\":[" +
+                "{\"id\":\"trigger_1\",\"type\":\"trigger:event\",\"label\":\"ERP Domain Event\"," +
+                "\"configuration\":{\"eventType\":\"SALES_ORDER_CREATED\",\"filterExpression\":\"$trigger.amount > 50000\"}}" +
+                "],\"edges\":[]}";
+
+        AutomationWorkflow workflow = AutomationWorkflow.builder()
+                .id(UUID.randomUUID())
+                .companyId(companyId)
+                .name("Flat Graph Sales Order Automation")
+                .status(AutomationWorkflowStatus.ACTIVE)
+                .triggerType(AutomationTriggerType.MANUAL) // Even if initially created as MANUAL, updateDraft syncs it
+                .draftGraph("{\"nodes\":[],\"edges\":[]}")
+                .publishedVersion(1)
+                .build();
+        workflow.setIsDeleted(false);
+        workflowStore.put(workflow.getId(), workflow);
+
+        UpdateAutomationWorkflowDraftRequest draftUpdate = UpdateAutomationWorkflowDraftRequest.builder()
+                .draftGraph(flatGraph)
+                .build();
+        AutomationWorkflowResponse updated = workflowService.updateDraft(workflow.getId(), companyId, draftUpdate, userId, username);
+        assertEquals(AutomationTriggerType.ERP_EVENT, updated.getTriggerType());
+        assertNotNull(updated.getTriggerConfig());
+        assertTrue(updated.getTriggerConfig().contains("SALES_ORDER_CREATED"));
+
+        AutomationExecutionHistoryService mockExecutionService = (AutomationExecutionHistoryService) Proxy.newProxyInstance(
+                AutomationExecutionHistoryService.class.getClassLoader(),
+                new Class<?>[]{AutomationExecutionHistoryService.class},
+                (proxy, method, args) -> {
+                    if ("triggerExecution".equals(method.getName())) {
+                        return AutomationExecutionResponse.builder()
+                                .id(UUID.randomUUID())
+                                .workflowId((UUID) args[0])
+                                .companyId((UUID) args[1])
+                                .versionNumber(1)
+                                .status(com.erp.workflow.automation.enums.AutomationExecutionStatus.QUEUED)
+                                .startedAt(LocalDateTime.now())
+                                .build();
+                    }
+                    return null;
+                }
+        );
+        workflowService.setExecutionHistoryService(mockExecutionService);
+
+        // 1. Wrong event name should NOT match
+        PublishDomainEventRequest wrongEvent = PublishDomainEventRequest.builder()
+                .eventName("sales.invoice.generated")
+                .documentType("SALES_INVOICE")
+                .payload(Map.of("amount", 75000))
+                .build();
+        assertTrue(workflowService.triggerWorkflowsByEvent(companyId, wrongEvent, userId, username).isEmpty());
+
+        // 2. Matching event below filter threshold (25000 <= 50000) should NOT trigger
+        PublishDomainEventRequest belowThreshold = PublishDomainEventRequest.builder()
+                .eventName("sales.order.created")
+                .documentType("SALES_ORDER")
+                .payload(Map.of("amount", 25000))
+                .build();
+        assertTrue(workflowService.triggerWorkflowsByEvent(companyId, belowThreshold, userId, username).isEmpty());
+
+        // 3. Matching event above filter threshold (75000 > 50000) SHOULD trigger
+        PublishDomainEventRequest aboveThreshold = PublishDomainEventRequest.builder()
+                .eventName("sales.order.created")
+                .documentType("SALES_ORDER")
+                .documentId(UUID.randomUUID().toString())
+                .documentNumber("SO-2026-0999")
+                .payload(Map.of("amount", 75000))
+                .build();
+        List<AutomationExecutionResponse> triggered = workflowService.triggerWorkflowsByEvent(companyId, aboveThreshold, userId, username);
+        assertEquals(1, triggered.size());
+    }
 }

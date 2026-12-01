@@ -38,6 +38,7 @@ import com.erp.account.modules.salesorder.entity.SalesOrderStatus;
 import com.erp.account.modules.salesorder.repository.SalesOrderRepository;
 import com.erp.account.modules.vouchersequence.service.VoucherSequenceService;
 import com.erp.account.modules.integration.inventory.service.InventoryIntegrationService;
+import com.erp.account.integration.workflow.client.SalesDomainEventHelper;
 import com.erp.account.integration.workflow.dto.WorkflowTransactionDto;
 import com.erp.account.util.TenantUtils;
 import lombok.RequiredArgsConstructor;
@@ -289,6 +290,8 @@ public class DeliveryChallanServiceImpl implements DeliveryChallanService {
         recalculateTotals(dc);
         dc = deliveryChallanRepository.save(dc);
 
+        publishDeliveryChallanDomainEvent(resolvedCompanyId, "delivery_challan.created", dc);
+
         return deliveryChallanMapper.toResponse(dc);
     }
 
@@ -532,6 +535,8 @@ public class DeliveryChallanServiceImpl implements DeliveryChallanService {
 
         recalculateTotals(dc);
         dc = deliveryChallanRepository.save(dc);
+
+        publishDeliveryChallanDomainEvent(resolvedCompanyId, "delivery_challan.created", dc);
 
         DeliveryChallanResponse response = deliveryChallanMapper.toResponse(dc);
         response.setInvoiceId(invoice.getId());
@@ -837,8 +842,38 @@ public class DeliveryChallanServiceImpl implements DeliveryChallanService {
         dc.setStatus(DeliveryChallanStatus.CONFIRMED);
         deliveryChallanRepository.save(dc);
 
+        publishDeliveryChallanDomainEvent(resolvedCompanyId, "delivery_challan.confirmed", dc);
+
         log.info("DELIVERY CHALLAN CONFIRMED - DC Number: {}, Status: CONFIRMED", dc.getDcNumber());
         log.info("DELIVERY CONFIRM COMPLETE - DC Number: {}", dc.getDcNumber());
+    }
+
+    private void publishDeliveryChallanDomainEvent(UUID companyId, String eventName, DeliveryChallan dc) {
+        if (dc == null) return;
+        Map<String, Object> extra = new HashMap<>();
+        extra.put("challanId", dc.getId() != null ? dc.getId().toString() : null);
+        extra.put("dcNumber", dc.getDcNumber());
+        if (dc.getSourceSalesOrderId() != null) {
+            extra.put("sourceSalesOrderId", dc.getSourceSalesOrderId().toString());
+        }
+        if (dc.getSourceSalesOrderNumber() != null) {
+            extra.put("sourceSalesOrderNumber", dc.getSourceSalesOrderNumber());
+        }
+        SalesDomainEventHelper.publishDocumentEvent(
+                workflowClient,
+                companyId,
+                eventName,
+                "DELIVERY_CHALLAN",
+                dc.getId(),
+                dc.getDcNumber(),
+                dc.getCustomer(),
+                dc.getCustomerId(),
+                dc.getTotalAmount(),
+                "INR",
+                dc.getDcDate(),
+                dc.getStatus() != null ? dc.getStatus().name() : null,
+                extra
+        );
     }
 
     @Override

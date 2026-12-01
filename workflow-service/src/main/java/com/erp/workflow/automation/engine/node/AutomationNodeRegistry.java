@@ -51,6 +51,14 @@ public class AutomationNodeRegistry {
         if (key.contains("delay")) {
             return Optional.ofNullable(handlers.get("delay"));
         }
+        // Check email/communication/notification BEFORE generic "connector" so connector:email does not route to HTTP
+        if (key.contains("email") || key.contains("communication") || key.contains("notification")) {
+            NodeExecutionHandler emailHandler = handlers.get("connector:email");
+            if (emailHandler != null) {
+                return Optional.of(emailHandler);
+            }
+            return Optional.ofNullable(handlers.get("erp:action"));
+        }
         // If nodeType contains "http" or "connector" -> return http handler
         if (key.contains("http") || key.contains("connector")) {
             return Optional.ofNullable(handlers.get("connector:http"));
@@ -62,10 +70,9 @@ public class AutomationNodeRegistry {
                 return Optional.of(invoiceHandler);
             }
         }
-        // If nodeType contains "erp", "crm", "inventory", "manufacturing", "communication", "email" -> return erp handler
+        // If nodeType contains "erp", "crm", "inventory", "manufacturing" -> return erp handler
         if (key.contains("erp") || key.contains("crm") || key.contains("inventory")
-                || key.contains("manufacturing") || key.contains("communication")
-                || key.contains("email") || key.contains("notification")) {
+                || key.contains("manufacturing")) {
             return Optional.ofNullable(handlers.get("erp:action"));
         }
 

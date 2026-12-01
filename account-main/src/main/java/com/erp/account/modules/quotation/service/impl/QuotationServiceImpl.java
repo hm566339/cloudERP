@@ -53,6 +53,7 @@ import com.erp.account.modules.settings.repository.PaymentTermRepository;
 import com.erp.account.modules.settings.repository.TermsConditionRepository;
 import com.erp.account.email.service.QuotationEmailService;
 import com.erp.account.modules.quotation.service.QuotationPdfService;
+import com.erp.account.integration.workflow.client.SalesDomainEventHelper;
 import com.erp.account.integration.workflow.client.WorkflowClient;
 import com.erp.account.integration.workflow.dto.WorkflowTransactionDto;
 
@@ -120,6 +121,8 @@ public class QuotationServiceImpl implements QuotationService {
 
         Quotation saved = quotationRepository.save(quotation);
         log.info("Quotation created successfully: {} with ID: {}", saved.getQuotationNumber(), saved.getId());
+
+        publishQuotationDomainEvent(resolvedCompanyId, "quotation.created", saved);
 
         return quotationMapper.toResponse(saved);
     }
@@ -330,7 +333,35 @@ public class QuotationServiceImpl implements QuotationService {
             }
         }
 
+        if (newStatus == QuotationStatus.SENT) {
+            publishQuotationDomainEvent(resolvedCompanyId, "quotation.sent", saved);
+        } else if (newStatus == QuotationStatus.ACCEPTED || newStatus == QuotationStatus.CUSTOMER_ACCEPTED) {
+            publishQuotationDomainEvent(resolvedCompanyId, "quotation.accepted", saved);
+        }
+
         return quotationMapper.toResponse(saved);
+    }
+
+    private void publishQuotationDomainEvent(UUID companyId, String eventName, Quotation quotation) {
+        if (quotation == null) return;
+        Map<String, Object> extra = new HashMap<>();
+        extra.put("quotationId", quotation.getId() != null ? quotation.getId().toString() : null);
+        extra.put("quotationNumber", quotation.getQuotationNumber());
+        SalesDomainEventHelper.publishDocumentEvent(
+                workflowClient,
+                companyId,
+                eventName,
+                "QUOTATION",
+                quotation.getId(),
+                quotation.getQuotationNumber(),
+                quotation.getCustomer(),
+                quotation.getCustomerId(),
+                quotation.getTotalAmount(),
+                quotation.getQuotationCurrency(),
+                quotation.getQuotationDate(),
+                quotation.getStatus() != null ? quotation.getStatus().name() : null,
+                extra
+        );
     }
 
     @Override

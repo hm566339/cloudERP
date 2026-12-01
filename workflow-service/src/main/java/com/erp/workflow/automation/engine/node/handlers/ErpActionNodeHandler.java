@@ -206,6 +206,7 @@ public class ErpActionNodeHandler implements NodeExecutionHandler {
             output.put("messageId", "MSG-" + UUID.randomUUID());
             output.put("recipient", recipient);
             output.put("subject", subject);
+            output.put("content", content);
             output.put("dispatched", true);
             log.info("Communication dispatched via automation: recipient={}, subject={}", recipient, subject);
         } else {
