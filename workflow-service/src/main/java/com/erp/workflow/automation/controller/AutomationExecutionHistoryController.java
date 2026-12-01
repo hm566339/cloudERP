@@ -4,6 +4,7 @@ import com.erp.workflow.automation.debugger.AutomationExecutionBroadcaster;
 import com.erp.workflow.automation.dto.request.TriggerAutomationExecutionRequest;
 import com.erp.workflow.automation.dto.response.AutomationExecutionResponse;
 import com.erp.workflow.automation.dto.response.AutomationStepExecutionResponse;
+import com.erp.workflow.automation.engine.runtime.DurableExecutionCoordinator;
 import com.erp.workflow.automation.enums.AutomationExecutionStatus;
 import com.erp.workflow.automation.service.AutomationExecutionHistoryService;
 import com.erp.workflow.common.dto.ApiRequest;
@@ -13,6 +14,8 @@ import com.erp.workflow.security.SecurityUtils;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
@@ -28,11 +31,19 @@ import java.util.UUID;
 @RestController
 @RequestMapping("/api/v1/workflow/automation/executions")
 @RequiredArgsConstructor
+@Slf4j
 @Tag(name = "Automation Executions", description = "Track, inspect, and trigger workflow execution runs")
 public class AutomationExecutionHistoryController {
 
     private final AutomationExecutionHistoryService executionService;
     private final AutomationExecutionBroadcaster broadcaster;
+
+    @Autowired(required = false)
+    private DurableExecutionCoordinator executionCoordinator;
+
+    public void setExecutionCoordinator(DurableExecutionCoordinator executionCoordinator) {
+        this.executionCoordinator = executionCoordinator;
+    }
 
     private UUID resolveCompanyId(UUID requestCompanyId) {
         boolean isSystemAdmin = SecurityUtils.hasRole("SYSTEM_ADMIN");
@@ -71,6 +82,19 @@ public class AutomationExecutionHistoryController {
                 ? request.getData()
                 : new TriggerAutomationExecutionRequest();
         AutomationExecutionResponse response = executionService.triggerExecution(workflowId, effectiveCompanyId, data, resolveUserId(), resolveUsername());
+
+        if (executionCoordinator != null
+                && response != null
+                && response.getId() != null
+                && response.getStatus() == AutomationExecutionStatus.QUEUED) {
+            try {
+                executionCoordinator.executeRun(response.getId(), effectiveCompanyId);
+                response = executionService.getExecution(response.getId(), effectiveCompanyId);
+            } catch (Exception ex) {
+                log.error("Failed to execute triggered workflow run {}: {}", response.getId(), ex.getMessage(), ex);
+            }
+        }
+
         return ResponseEntity.status(HttpStatus.ACCEPTED).body(ApiResponse.success(response, "Execution triggered successfully"));
     }
 

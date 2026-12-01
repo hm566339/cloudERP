@@ -54,6 +54,17 @@ export function ExecutionDebugger({
     }
   }, [isOpen, executionId]);
 
+  useEffect(() => {
+    if (!isOpen || !executionId) return undefined;
+    const isPending = execution?.status === 'QUEUED' || execution?.status === 'RUNNING';
+    if (!isPending) return undefined;
+
+    const timer = setInterval(() => {
+      loadExecutionData();
+    }, 2000);
+    return () => clearInterval(timer);
+  }, [isOpen, executionId, execution?.status]);
+
   if (!isOpen) return null;
 
   const copyPayload = (payload) => {
