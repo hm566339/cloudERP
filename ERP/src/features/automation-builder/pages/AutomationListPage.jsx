@@ -19,9 +19,13 @@ import automationApi from '../api/automationApi.js';
 import WorkflowStatusBadge from '../components/common/WorkflowStatusBadge.jsx';
 import { LoadingState, ErrorState, EmptyWorkflowsState } from '../components/common/EmptyState.jsx';
 import { WORKFLOW_STATUSES } from '../constants/nodeTypes.js';
+import { useAppDispatch } from '../../../app/hooks.js';
+import { addAlert } from '../../notifications/notificationSlice.js';
+import { confirmDialog } from '../../../utils/confirmDialog.jsx';
 
 export function AutomationListPage() {
   const navigate = useNavigate();
+  const dispatch = useAppDispatch();
   const { companyId } = useParams();
   const [searchParams] = useSearchParams();
 
@@ -112,14 +116,23 @@ export function AutomationListPage() {
 
   const handleDelete = async (id, name, e) => {
     e.stopPropagation();
-    if (!window.confirm(`Are you sure you want to delete workflow "${name}"?`)) {
-      return;
-    }
+    const confirmed = await confirmDialog({
+      title: 'Delete Automation Workflow?',
+      message: `Are you sure you want to delete "${name}"?`,
+      details: 'All draft and version history metadata for this workflow will be removed.',
+      confirmLabel: 'Yes, Delete',
+      cancelLabel: 'Cancel',
+      isDestructive: true,
+    });
+    if (!confirmed) return;
+
     try {
       await automationApi.deleteWorkflow(id, { companyId });
       setWorkflows((prev) => prev.filter((w) => w.id !== id));
+      dispatch(addAlert({ type: 'success', message: `Workflow "${name}" deleted successfully.` }));
     } catch (err) {
-      alert(`Delete failed: ${err?.response?.data?.message || err.message}`);
+      const errMsg = err?.response?.data?.message || err.message || 'Unknown error';
+      dispatch(addAlert({ type: 'error', message: `Delete failed: ${errMsg}` }));
     }
   };
 

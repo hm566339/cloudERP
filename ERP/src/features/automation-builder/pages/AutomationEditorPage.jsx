@@ -23,9 +23,13 @@ import NodeCatalogSidebar from '../components/catalog/NodeCatalogSidebar.jsx';
 import NodeInspector from '../components/inspector/NodeInspector.jsx';
 import ExecutionDebugger from '../components/debugger/ExecutionDebugger.jsx';
 import VersionHistoryModal from '../components/versions/VersionHistoryModal.jsx';
+import PublishWorkflowModal from '../components/versions/PublishWorkflowModal.jsx';
 import TestRunModal from '../components/execution/TestRunModal.jsx';
 import WorkflowStatusBadge from '../components/common/WorkflowStatusBadge.jsx';
 import { LoadingState, ErrorState } from '../components/common/EmptyState.jsx';
+import { useAppDispatch } from '../../../app/hooks.js';
+import { addAlert } from '../../notifications/notificationSlice.js';
+import { confirmDialog } from '../../../utils/confirmDialog.jsx';
 import { serializeGraph, deserializeGraph, validateClientGraph, extractTriggerMetadata } from '../utils/graphSerialization.js';
 import {
   saveLocalDraftBackup,
@@ -43,6 +47,7 @@ export function AutomationEditorPage() {
   const workflowId = params.workflowId || params.id;
   const companyId = params.companyId;
   const navigate = useNavigate();
+  const dispatch = useAppDispatch();
 
   // Workflow Record State
   const [workflow, setWorkflow] = useState(null);
@@ -61,6 +66,8 @@ export function AutomationEditorPage() {
 
   // Modal / Drawer States
   const [isHistoryOpen, setIsHistoryOpen] = useState(false);
+  const [isPublishModalOpen, setIsPublishModalOpen] = useState(false);
+  const [publishModalError, setPublishModalError] = useState(null);
   const [isTestRunOpen, setIsTestRunOpen] = useState(false);
   const [isDebuggerOpen, setIsDebuggerOpen] = useState(false);
   const [activeExecutionId, setActiveExecutionId] = useState(null);
@@ -263,6 +270,7 @@ export function AutomationEditorPage() {
 
     const handleDocumentLinkClick = (e) => {
       if (!hasUnsavedChangesRef.current) return;
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
       const anchor = e.target?.closest?.('a[href]');
       if (!anchor) return;
       const href = anchor.getAttribute('href');
@@ -271,14 +279,35 @@ export function AutomationEditorPage() {
       const currentFullPath = `${window.location.pathname}${window.location.search}`;
       if (href === currentFullPath) return;
 
+      e.preventDefault();
+      e.stopPropagation();
+
       if (latestSnapshotRef.current) {
         saveLocalDraftBackup(latestSnapshotRef.current);
       }
 
-      if (!window.confirm('You have unsaved workflow changes. Leave this page without saving to server?')) {
-        e.preventDefault();
-        e.stopPropagation();
-      }
+      confirmDialog({
+        title: 'Unsaved Workflow Changes',
+        message: 'You have unsaved workflow changes. Leave this page without saving to the server?',
+        details: 'A local backup has been kept in your browser so you can restore it later.',
+        confirmLabel: 'Leave Page',
+        cancelLabel: 'Stay Here',
+        isDestructive: false,
+      }).then((confirmed) => {
+        if (!confirmed) return;
+        hasUnsavedChangesRef.current = false;
+        setHasUnsavedChanges(false);
+        if (href.startsWith('http://') || href.startsWith('https://')) {
+          window.location.assign(href);
+          return;
+        }
+        const routeTarget = href.startsWith('/erp/')
+          ? href.slice(4)
+          : href === '/erp'
+            ? '/'
+            : href;
+        navigate(routeTarget);
+      });
     };
 
     window.addEventListener('beforeunload', handleBeforeUnload);
@@ -483,19 +512,24 @@ export function AutomationEditorPage() {
     }
   };
 
-  // Publish Workflow
-  const handlePublish = async () => {
+  // Open Mark2-themed Publish Modal after client graph pre-check
+  const handleOpenPublishModal = () => {
     const clientValidation = validateClientGraph(nodes, edges);
     if (!clientValidation.isValid) {
       setValidationResult(clientValidation);
-      alert('Cannot publish invalid workflow. Please fix graph errors highlighted above.');
+      const errText = 'Cannot publish invalid workflow. Please fix graph errors highlighted below.';
+      setFeedbackMessage({ type: 'error', text: errText });
+      dispatch(addAlert({ type: 'error', message: errText }));
       return;
     }
+    setPublishModalError(null);
+    setIsPublishModalOpen(true);
+  };
 
-    const summary = window.prompt('Enter a change summary for this published version:', 'Production release');
-    if (summary === null) return; // User cancelled
-
+  // Publish Workflow after user confirms summary in modal
+  const handleConfirmPublish = async (summary) => {
     setPublishing(true);
+    setPublishModalError(null);
     try {
       // Save draft first so backend validation and published snapshot use the latest canvas graph
       const graphPayload = JSON.stringify(serializeGraph(nodes, edges, settings));
@@ -514,7 +548,9 @@ export function AutomationEditorPage() {
 
       const isValid = await handleValidate();
       if (!isValid) {
-        alert('Cannot publish invalid workflow. Please fix graph errors highlighted above.');
+        const validationMsg = 'Cannot publish invalid workflow. Please fix graph errors highlighted below.';
+        setPublishModalError(validationMsg);
+        dispatch(addAlert({ type: 'error', message: validationMsg }));
         return;
       }
 
@@ -537,10 +573,13 @@ export function AutomationEditorPage() {
       setPendingDraftRecovery(null);
       hasUnsavedChangesRef.current = false;
       setHasUnsavedChanges(false);
+      setIsPublishModalOpen(false);
+      const successMsg = `Published successfully as Version ${versionData.versionNumber}!`;
       setFeedbackMessage({
         type: 'success',
-        text: `Published successfully as Version ${versionData.versionNumber}!`,
+        text: successMsg,
       });
+      dispatch(addAlert({ type: 'success', message: successMsg }));
       setTimeout(() => setFeedbackMessage(null), 4000);
     } catch (err) {
       const publishErrMsg = err?.response?.data?.message || err?.data?.message || err.message || 'Unknown publish error.';
@@ -549,8 +588,9 @@ export function AutomationEditorPage() {
         errors: [publishErrMsg],
         warnings: [],
       });
+      setPublishModalError(`Publish failed: ${publishErrMsg}`);
       setFeedbackMessage({ type: 'error', text: `Publish failed: ${publishErrMsg}` });
-      alert(`Publish failed: ${publishErrMsg}`);
+      dispatch(addAlert({ type: 'error', message: `Publish failed: ${publishErrMsg}` }));
     } finally {
       setPublishing(false);
     }
@@ -579,9 +619,17 @@ export function AutomationEditorPage() {
         <header className="h-14 px-4 bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between shrink-0 z-20 shadow-xs">
           <div className="flex items-center gap-3">
             <button
-              onClick={() => {
-                if (hasUnsavedChanges && !window.confirm('You have unsaved changes. Discard and return to list?')) {
-                  return;
+              onClick={async () => {
+                if (hasUnsavedChanges) {
+                  const confirmed = await confirmDialog({
+                    title: 'Discard Unsaved Changes?',
+                    message: 'You have unsaved changes. Discard them and return to the workflows list?',
+                    details: 'Any local draft backup for this workflow will be cleared.',
+                    confirmLabel: 'Discard & Leave',
+                    cancelLabel: 'Stay Here',
+                    isDestructive: true,
+                  });
+                  if (!confirmed) return;
                 }
                 clearLocalDraftBackup(workflowId, companyId);
                 hasUnsavedChangesRef.current = false;
@@ -684,7 +732,7 @@ export function AutomationEditorPage() {
             </button>
 
             <button
-              onClick={handlePublish}
+              onClick={handleOpenPublishModal}
               disabled={publishing}
               className="inline-flex items-center gap-1.5 px-4 py-1.5 text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-700 rounded-lg shadow-xs transition-all disabled:opacity-50"
             >
@@ -837,6 +885,24 @@ export function AutomationEditorPage() {
             });
             loadWorkflow({ force: true });
           }}
+        />
+
+        {/* Publish Workflow Modal */}
+        <PublishWorkflowModal
+          isOpen={isPublishModalOpen}
+          onClose={() => {
+            if (!publishing) {
+              setPublishModalError(null);
+              setIsPublishModalOpen(false);
+            }
+          }}
+          onConfirm={handleConfirmPublish}
+          publishing={publishing}
+          workflowName={workflow.name}
+          currentVersion={workflow.publishedVersion}
+          nodeCount={nodes.length}
+          edgeCount={edges.length}
+          error={publishModalError}
         />
 
         {/* Test Run Execution Modal */}

@@ -1,6 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { X, History, RotateCcw, Check, Clock, User, AlertCircle } from 'lucide-react';
 import automationApi from '../../api/automationApi.js';
+import { confirmDialog } from '../../../../utils/confirmDialog.jsx';
+import { useAppDispatch } from '../../../../app/hooks.js';
+import { addAlert } from '../../../notifications/notificationSlice.js';
 
 export function VersionHistoryModal({
   workflowId,
@@ -10,6 +13,7 @@ export function VersionHistoryModal({
   onClose,
   onRollbackSuccess,
 }) {
+  const dispatch = useAppDispatch();
   const [versions, setVersions] = useState([]);
   const [loading, setLoading] = useState(false);
   const [rollingBack, setRollingBack] = useState(null);
@@ -39,16 +43,32 @@ export function VersionHistoryModal({
   if (!isOpen) return null;
 
   const handleRollback = async (versionNumber) => {
-    if (!window.confirm(`Are you sure you want to rollback to Version ${versionNumber}? Your current draft will be replaced with this version snapshot.`)) {
-      return;
-    }
+    const confirmed = await confirmDialog({
+      title: `Rollback to Version ${versionNumber}?`,
+      message: `Are you sure you want to rollback to Version ${versionNumber}?`,
+      details: 'Your current draft will be replaced with this version snapshot.',
+      confirmLabel: 'Yes, Rollback',
+      cancelLabel: 'Cancel',
+      isDestructive: true,
+    });
+    if (!confirmed) return;
+
     setRollingBack(versionNumber);
+    setError(null);
     try {
       await automationApi.rollbackToVersion(workflowId, versionNumber, { companyId });
+      dispatch(
+        addAlert({
+          type: 'success',
+          message: `Rolled back draft to Version ${versionNumber}.`,
+        })
+      );
       if (onRollbackSuccess) onRollbackSuccess(versionNumber);
       onClose();
     } catch (err) {
-      alert(`Rollback failed: ${err?.response?.data?.message || err.message}`);
+      const errMsg = err?.response?.data?.message || err.message || 'Unknown rollback error';
+      setError(`Rollback failed: ${errMsg}`);
+      dispatch(addAlert({ type: 'error', message: `Rollback failed: ${errMsg}` }));
     } finally {
       setRollingBack(null);
     }
