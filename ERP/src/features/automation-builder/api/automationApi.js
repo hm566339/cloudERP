@@ -8,6 +8,39 @@ import apiClient from '../../../api/common/client.js';
 
 const BASE_PATH = '/api/v1/workflow/automation';
 
+const toJsonString = (value) => {
+  if (value === undefined || value === null) return value;
+  return typeof value === 'string' ? value : JSON.stringify(value);
+};
+
+export const normalizeWorkflowRequestPayload = (payload = {}) => {
+  if (!payload || typeof payload !== 'object') return payload;
+  const normalized = { ...payload };
+  if ('draftGraph' in normalized) {
+    normalized.draftGraph = toJsonString(normalized.draftGraph);
+  }
+  if ('triggerConfig' in normalized) {
+    normalized.triggerConfig = toJsonString(normalized.triggerConfig);
+  }
+  return normalized;
+};
+
+export const normalizeTriggerExecutionPayload = ({
+  triggerSource = 'MANUAL_TEST',
+  triggerPayload,
+  payload = {},
+  workflowVersionId,
+  idempotencyKey,
+} = {}) => {
+  const effectivePayload = triggerPayload !== undefined ? triggerPayload : payload;
+  return {
+    ...(workflowVersionId ? { workflowVersionId } : {}),
+    triggerSource,
+    triggerPayload: toJsonString(effectivePayload ?? {}),
+    ...(idempotencyKey ? { idempotencyKey } : {}),
+  };
+};
+
 export const automationApi = {
   // ─── Workflows CRUD ───────────────────────────────────────────────────────
   
@@ -38,7 +71,11 @@ export const automationApi = {
    */
   createWorkflow: async (payload, { companyId } = {}) => {
     const params = companyId ? { companyId } : {};
-    const res = await apiClient.post(`${BASE_PATH}/workflows`, { data: payload }, { params });
+    const res = await apiClient.post(
+      `${BASE_PATH}/workflows`,
+      { data: normalizeWorkflowRequestPayload(payload) },
+      { params }
+    );
     return res.data;
   },
 
@@ -47,7 +84,11 @@ export const automationApi = {
    */
   saveDraft: async (id, payload, { companyId } = {}) => {
     const params = companyId ? { companyId } : {};
-    const res = await apiClient.put(`${BASE_PATH}/workflows/${id}/draft`, { data: payload }, { params });
+    const res = await apiClient.put(
+      `${BASE_PATH}/workflows/${id}/draft`,
+      { data: normalizeWorkflowRequestPayload(payload) },
+      { params }
+    );
     return res.data;
   },
 
@@ -56,7 +97,11 @@ export const automationApi = {
    */
   validateWorkflow: async (id, payload, { companyId } = {}) => {
     const params = companyId ? { companyId } : {};
-    const res = await apiClient.post(`${BASE_PATH}/workflows/${id}/validate`, { data: payload }, { params });
+    const res = await apiClient.post(
+      `${BASE_PATH}/workflows/${id}/validate`,
+      { data: normalizeWorkflowRequestPayload(payload) },
+      { params }
+    );
     return res.data;
   },
 
@@ -106,11 +151,11 @@ export const automationApi = {
   /**
    * Trigger an execution / test run for a workflow.
    */
-  triggerExecution: async (workflowId, { triggerSource = 'MANUAL_TEST', payload = {} } = {}, { companyId } = {}) => {
+  triggerExecution: async (workflowId, request = {}, { companyId } = {}) => {
     const params = companyId ? { companyId } : {};
     const res = await apiClient.post(
       `${BASE_PATH}/executions/trigger/${workflowId}`,
-      { data: { triggerSource, payload } },
+      { data: normalizeTriggerExecutionPayload(request) },
       { params }
     );
     return res.data;

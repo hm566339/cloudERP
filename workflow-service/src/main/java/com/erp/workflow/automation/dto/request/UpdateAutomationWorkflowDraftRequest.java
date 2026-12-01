@@ -1,6 +1,7 @@
 package com.erp.workflow.automation.dto.request;
 
 import com.erp.workflow.automation.enums.AutomationTriggerType;
+import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import jakarta.validation.constraints.Size;
 import lombok.*;
 
@@ -18,7 +19,9 @@ public class UpdateAutomationWorkflowDraftRequest {
 
     private AutomationTriggerType triggerType;
 
+    @JsonDeserialize(using = RawJsonStringDeserializer.class)
     private String triggerConfig;
 
+    @JsonDeserialize(using = RawJsonStringDeserializer.class)
     private String draftGraph;
 }

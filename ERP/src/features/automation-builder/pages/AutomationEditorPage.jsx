@@ -293,7 +293,7 @@ export function AutomationEditorPage() {
 
     // 2. Backend Strict Compilation Check
     try {
-      const graphPayload = serializeGraph(nodes, edges, settings);
+      const graphPayload = JSON.stringify(serializeGraph(nodes, edges, settings));
       const res = await automationApi.validateWorkflow(workflowId, { draftGraph: graphPayload }, { companyId });
       const result = res?.data || res;
 
@@ -318,7 +318,7 @@ export function AutomationEditorPage() {
     setSaving(true);
     setFeedbackMessage(null);
     try {
-      const graphPayload = serializeGraph(nodes, edges, settings);
+      const graphPayload = JSON.stringify(serializeGraph(nodes, edges, settings));
       const { triggerType, triggerConfig } = extractTriggerMetadata(nodes, workflow.triggerType);
       await automationApi.saveDraft(
         workflowId,
@@ -352,9 +352,9 @@ export function AutomationEditorPage() {
 
   // Publish Workflow
   const handlePublish = async () => {
-    // 1. Enforce validation before publish
-    const isValid = await handleValidate();
-    if (!isValid) {
+    const clientValidation = validateClientGraph(nodes, edges);
+    if (!clientValidation.isValid) {
+      setValidationResult(clientValidation);
       alert('Cannot publish invalid workflow. Please fix graph errors highlighted above.');
       return;
     }
@@ -364,8 +364,8 @@ export function AutomationEditorPage() {
 
     setPublishing(true);
     try {
-      // Save draft first to ensure latest changes are recorded
-      const graphPayload = serializeGraph(nodes, edges, settings);
+      // Save draft first so backend validation and published snapshot use the latest canvas graph
+      const graphPayload = JSON.stringify(serializeGraph(nodes, edges, settings));
       const { triggerType, triggerConfig } = extractTriggerMetadata(nodes, workflow.triggerType);
       await automationApi.saveDraft(
         workflowId,
@@ -378,6 +378,12 @@ export function AutomationEditorPage() {
         },
         { companyId }
       );
+
+      const isValid = await handleValidate();
+      if (!isValid) {
+        alert('Cannot publish invalid workflow. Please fix graph errors highlighted above.');
+        return;
+      }
 
       const res = await automationApi.publishWorkflow(
         workflowId,

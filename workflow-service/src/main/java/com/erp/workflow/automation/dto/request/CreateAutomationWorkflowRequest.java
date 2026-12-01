@@ -1,6 +1,7 @@
 package com.erp.workflow.automation.dto.request;
 
 import com.erp.workflow.automation.enums.AutomationTriggerType;
+import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 import lombok.*;
@@ -25,8 +26,10 @@ public class CreateAutomationWorkflowRequest {
     @Builder.Default
     private AutomationTriggerType triggerType = AutomationTriggerType.MANUAL;
 
+    @JsonDeserialize(using = RawJsonStringDeserializer.class)
     private String triggerConfig;
 
     @Builder.Default
+    @JsonDeserialize(using = RawJsonStringDeserializer.class)
     private String draftGraph = "{\"nodes\":[],\"edges\":[]}";
 }
