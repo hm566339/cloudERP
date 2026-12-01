@@ -1,5 +1,5 @@
 import React, { memo } from 'react';
-import { Handle, Position } from '@xyflow/react';
+import { Handle, Position, useReactFlow } from '@xyflow/react';
 import { getNodeMetadata } from '../../registry/nodeRegistry.js';
 import { CATEGORY_METADATA } from '../../constants/nodeTypes.js';
 import {
@@ -7,7 +7,7 @@ import {
   getFlowchartShapeForNode,
   getFlowchartShapeLabel,
 } from '../../utils/flowchartShapes.js';
-import { AlertCircle, CheckCircle2, Clock, XCircle, Diamond } from 'lucide-react';
+import { AlertCircle, CheckCircle2, Clock, XCircle, Diamond, Trash2 } from 'lucide-react';
 
 const SHAPE_SVG_STROKE = {
   [FLOWCHART_SHAPES.DECISION]: {
@@ -147,6 +147,7 @@ function getSummaryChipText(nodeType, configuration, meta) {
 }
 
 function CustomAutomationNode({ id, data, selected }) {
+  const { deleteElements } = useReactFlow();
   const { nodeType, label, configuration, executionStatus } = data;
   const meta = getNodeMetadata(nodeType);
 
@@ -157,6 +158,25 @@ function CustomAutomationNode({ id, data, selected }) {
   const shape = getFlowchartShapeForNode(nodeType, isTrigger);
   const shapeLabel = getFlowchartShapeLabel(shape);
   const ports = meta?.ports || { inputs: [], outputs: [{ id: 'default', label: 'Out' }] };
+
+  const handleRemoveNode = (e) => {
+    e.stopPropagation();
+    deleteElements({ nodes: [{ id }] });
+  };
+
+  const renderRemoveButton = (positionClass = 'top-2 right-2') => (
+    <button
+      type="button"
+      onClick={handleRemoveNode}
+      title="Remove node"
+      aria-label={`Remove ${label || meta?.label || id}`}
+      className={`nodrag nopan absolute ${positionClass} z-30 w-6 h-6 rounded-full flex items-center justify-center bg-white/95 dark:bg-slate-800/95 border border-slate-200 dark:border-slate-700 text-slate-400 hover:text-rose-600 hover:border-rose-300 hover:bg-rose-50 dark:hover:bg-rose-950/70 shadow-xs transition-all ${
+        selected ? 'opacity-100' : 'opacity-70 group-hover:opacity-100'
+      }`}
+    >
+      <Trash2 className="w-3 h-3" />
+    </button>
+  );
 
   // Status icon during test runs
   const renderStatusBadge = () => {
@@ -201,14 +221,15 @@ function CustomAutomationNode({ id, data, selected }) {
     return (
       <div
         data-flowchart-shape={shape}
-        className={`relative w-[280px] bg-white dark:bg-slate-900 border-2 rounded-full shadow-sm transition-all duration-150 ${
+        className={`group relative w-[280px] bg-white dark:bg-slate-900 border-2 rounded-full shadow-sm transition-all duration-150 ${
           selected
             ? 'border-emerald-500 ring-2 ring-emerald-500/30 shadow-emerald-500/10'
             : 'border-emerald-400 dark:border-emerald-700 hover:border-emerald-500 hover:shadow-md'
         }`}
       >
+        {renderRemoveButton('top-2.5 right-4')}
         <div className="px-6 py-3">
-          <div className="flex items-center justify-between gap-2 mb-1.5">
+          <div className="flex items-center justify-between gap-2 mb-1.5 pr-6">
             <span className="inline-flex items-center gap-1 px-2 py-0.5 text-[9px] font-extrabold uppercase tracking-wider rounded-full bg-emerald-100 text-emerald-800 dark:bg-emerald-950/80 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-800">
               <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" /> {shapeLabel}
             </span>
@@ -244,11 +265,12 @@ function CustomAutomationNode({ id, data, selected }) {
     return (
       <div
         data-flowchart-shape={shape}
-        className={`relative w-[280px] h-[148px] transition-all duration-150 ${
+        className={`group relative w-[280px] h-[148px] transition-all duration-150 ${
           selected ? 'drop-shadow-md' : 'hover:drop-shadow-md'
         }`}
       >
         <FlowchartShapeBackdrop shape={shape} selected={selected} />
+        {renderRemoveButton('top-1.5 right-12')}
 
         {/* Incoming Flowchart Target Handle (Top Diamond Tip) */}
         <Handle
@@ -335,15 +357,24 @@ function CustomAutomationNode({ id, data, selected }) {
       ? '!bg-purple-500'
       : '!bg-indigo-500';
 
+  const removeBtnPosition =
+    shape === FLOWCHART_SHAPES.DELAY
+      ? 'top-2 right-9'
+      : shape === FLOWCHART_SHAPES.CONNECTOR
+      ? 'top-2 right-6'
+      : shape === FLOWCHART_SHAPES.DATA
+      ? 'top-2 right-4'
+      : 'top-2 right-2.5';
+
   return (
     <div
       data-flowchart-shape={shape}
       className={
         isSvgShape
-          ? `relative w-[280px] min-h-[118px] transition-all duration-150 ${
+          ? `group relative w-[280px] min-h-[118px] transition-all duration-150 ${
               selected ? 'drop-shadow-md' : 'hover:drop-shadow-md'
             }`
-          : `relative w-[280px] bg-white dark:bg-slate-900 border-2 rounded-md shadow-sm transition-all duration-150 ${
+          : `group relative w-[280px] bg-white dark:bg-slate-900 border-2 rounded-md shadow-sm transition-all duration-150 ${
               selected
                 ? 'border-indigo-500 ring-2 ring-indigo-500/30 shadow-indigo-500/10'
                 : 'border-slate-300 dark:border-slate-700 hover:border-indigo-400 hover:shadow-md'
@@ -351,6 +382,7 @@ function CustomAutomationNode({ id, data, selected }) {
       }
     >
       {isSvgShape && <FlowchartShapeBackdrop shape={shape} selected={selected} />}
+      {renderRemoveButton(removeBtnPosition)}
 
       {/* Incoming Flowchart Target Handle (Top) */}
       <Handle
@@ -361,7 +393,7 @@ function CustomAutomationNode({ id, data, selected }) {
       />
 
       <div className={`relative z-10 ${contentPaddingClass}`}>
-        <div className="flex items-center justify-between gap-2 mb-2">
+        <div className="flex items-center justify-between gap-2 mb-2 pr-6">
           <span className={`inline-flex items-center gap-1 px-2 py-0.5 text-[9px] font-extrabold uppercase tracking-wider rounded-md border ${categoryMeta.badgeClass}`}>
             {shapeLabel} · {meta?.category || 'action'}
           </span>

@@ -229,11 +229,14 @@ export function AutomationEditorPage() {
   const handleNodesChange = useCallback(
     (changes) => {
       onNodesChange(changes);
+      if (selectedNode && changes.some((c) => c.type === 'remove' && c.id === selectedNode.id)) {
+        setSelectedNode(null);
+      }
       if (isMeaningfulGraphChange(changes)) {
         markDirty();
       }
     },
-    [onNodesChange, markDirty]
+    [onNodesChange, markDirty, selectedNode]
   );
 
   const handleEdgesChange = useCallback(

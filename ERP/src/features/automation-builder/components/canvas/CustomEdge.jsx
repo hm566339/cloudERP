@@ -1,5 +1,6 @@
 import React, { memo } from 'react';
-import { BaseEdge, EdgeLabelRenderer, getSmoothStepPath, Position } from '@xyflow/react';
+import { BaseEdge, EdgeLabelRenderer, getSmoothStepPath, Position, useReactFlow } from '@xyflow/react';
+import { X } from 'lucide-react';
 
 function CustomEdge({
   id,
@@ -24,12 +25,18 @@ function CustomEdge({
     borderRadius: 8,
   });
 
+  const { deleteElements } = useReactFlow();
   const sourcePort = data?.sourcePort || 'default';
   const isTrue = sourcePort === 'true';
   const isFalse = sourcePort === 'false';
 
-  // Crisp flowchart line colors: prominent dark slate for default, emerald for true, rose for false
-  const strokeColor = isTrue ? '#10b981' : isFalse ? '#ef4444' : selected ? '#6366f1' : '#475569';
+  // Crisp flowchart line colors: visible on both light and dark canvases
+  const strokeColor = isTrue ? '#10b981' : isFalse ? '#ef4444' : selected ? '#6366f1' : '#94a3b8';
+
+  const handleRemoveEdge = (e) => {
+    e.stopPropagation();
+    deleteElements({ edges: [{ id }] });
+  };
 
   // Explicit SVG Flowchart Arrowhead polygon points based on entry direction
   const getArrowPoints = () => {
@@ -74,17 +81,17 @@ function CustomEdge({
         className="pointer-events-none transition-colors duration-150"
       />
 
-      {/* Branch Label Badge for If/Else (True/False) */}
-      {(isTrue || isFalse) && (
-        <EdgeLabelRenderer>
-          <div
-            style={{
-              position: 'absolute',
-              transform: `translate(-50%, -50%) translate(${labelX}px,${labelY}px)`,
-              pointerEvents: 'all',
-            }}
-            className="nodrag nopan"
-          >
+      {/* Edge Midpoint Controls: Branch Badge + Quick Remove Edge Button */}
+      <EdgeLabelRenderer>
+        <div
+          style={{
+            position: 'absolute',
+            transform: `translate(-50%, -50%) translate(${labelX}px,${labelY}px)`,
+            pointerEvents: 'all',
+          }}
+          className="nodrag nopan group flex items-center gap-1"
+        >
+          {(isTrue || isFalse) && (
             <span
               className={`px-2 py-0.5 text-[9px] font-extrabold rounded-full shadow-xs uppercase border tracking-wider ${
                 isTrue
@@ -94,9 +101,20 @@ function CustomEdge({
             >
               {isTrue ? 'True' : 'False'}
             </span>
-          </div>
-        </EdgeLabelRenderer>
-      )}
+          )}
+          <button
+            type="button"
+            onClick={handleRemoveEdge}
+            title="Remove connection"
+            aria-label="Remove connection"
+            className={`w-4 h-4 rounded-full flex items-center justify-center bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 text-slate-500 hover:text-rose-600 hover:border-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950 shadow-xs transition-all ${
+              selected ? 'opacity-100' : 'opacity-65 hover:opacity-100'
+            }`}
+          >
+            <X className="w-2.5 h-2.5" />
+          </button>
+        </div>
+      </EdgeLabelRenderer>
     </>
   );
 }
