@@ -1,8 +1,8 @@
 import React, { useState, useMemo } from 'react';
 import useListQuery from '../../../hooks/useListQuery';
 import SearchInput from '../../../components/common/SearchInput';
-import { 
-  Plus, Eye, RefreshCw, Trash2, Edit2, Download, FileText, 
+import {
+  Plus, Eye, RefreshCw, Trash2, Edit2, Download, FileText,
   Send, Check, BookOpen, Undo, XCircle, X, Truck
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
@@ -24,6 +24,7 @@ import DataTable from '../../../components/data-table/DataTable';
 import DataTableStatusBadge from '../../../components/data-table/DataTableStatusBadge';
 import AuditLogHover from '../../../components/common/AuditLogHover';
 import DeliveryChallanFromSoModal from '../../sales/components/DeliveryChallanFromSoModal';
+import { useRBAC } from '../../../utils/rbac';
 
 const formatStatusLabel = (status) => String(status || '')
   .toLowerCase()
@@ -45,15 +46,15 @@ const ReceiptOverview = ({ receipt }) => {
       <div className="grid grid-cols-2 md:grid-cols-6 gap-4">
         <div>
           <p className="text-[8px] font-bold text-zinc-500 dark:text-[#A0A6B5] uppercase mb-0.5">Receipt Amount</p>
-          <p className="font-bold text-zinc-900 dark:text-[#E6E8EE] text-sm">{receipt.currency || 'INR'} {receipt.receiptAmount?.toLocaleString(undefined, {minimumFractionDigits: 2})}</p>
+          <p className="font-bold text-zinc-900 dark:text-[#E6E8EE] text-sm">{receipt.currency || 'INR'} {receipt.receiptAmount?.toLocaleString(undefined, { minimumFractionDigits: 2 })}</p>
         </div>
         <div>
           <p className="text-[8px] font-bold text-zinc-500 dark:text-[#A0A6B5] uppercase mb-0.5">Allocated Amount</p>
-          <p className="font-bold text-blue-600 dark:text-[#4C8DFF] text-sm">{receipt.currency || 'INR'} {receipt.totalAllocatedAmount?.toLocaleString(undefined, {minimumFractionDigits: 2})}</p>
+          <p className="font-bold text-blue-600 dark:text-[#4C8DFF] text-sm">{receipt.currency || 'INR'} {receipt.totalAllocatedAmount?.toLocaleString(undefined, { minimumFractionDigits: 2 })}</p>
         </div>
         <div>
           <p className="text-[8px] font-bold text-zinc-500 dark:text-[#A0A6B5] uppercase mb-0.5">Remaining Amount</p>
-          <p className="font-bold text-emerald-600 dark:text-emerald-400 text-sm">{receipt.currency || 'INR'} {receipt.remainingBalance?.toLocaleString(undefined, {minimumFractionDigits: 2})}</p>
+          <p className="font-bold text-emerald-600 dark:text-emerald-400 text-sm">{receipt.currency || 'INR'} {receipt.remainingBalance?.toLocaleString(undefined, { minimumFractionDigits: 2 })}</p>
         </div>
         <div>
           <p className="text-[8px] font-bold text-zinc-500 dark:text-[#A0A6B5] uppercase mb-0.5">Applied Invoices</p>
@@ -68,33 +69,33 @@ const ReceiptOverview = ({ receipt }) => {
           <div><DataTableStatusBadge status={receipt.glPostingStatus || 'DRAFT'} label={formatStatusLabel(receipt.glPostingStatus || 'DRAFT')} showIcon={false} /></div>
         </div>
       </div>
-      
+
       {receipt.allocations && receipt.allocations.length > 0 && (
         <div className="mt-4 border border-zinc-200 dark:border-[#2A2F3D] rounded-lg overflow-hidden">
-           <table className="w-full text-left text-xs whitespace-nowrap">
-             <thead className="bg-zinc-50 dark:bg-[#1D212C] border-b border-zinc-200 dark:border-[#2A2F3D] text-zinc-500 dark:text-[#A0A6B5] font-medium uppercase tracking-wider text-[8px]">
-               <tr>
-                 <th className="px-4 py-2">Invoice No</th>
-                 <th className="px-4 py-2">Invoice Date</th>
-                 <th className="px-4 py-2 text-right">Invoice Amount</th>
-                 <th className="px-4 py-2 text-right">Allocated Amount</th>
-                 <th className="px-4 py-2 text-right">Outstanding Before</th>
-                 <th className="px-4 py-2 text-right">Outstanding After</th>
-               </tr>
-             </thead>
-             <tbody className="divide-y divide-zinc-100 dark:divide-[#2A2F3D]">
-               {receipt.allocations.map((alloc, idx) => (
-                 <tr key={idx} className="hover:bg-zinc-50/50 dark:hover:bg-[#222736]">
-                   <td className="px-4 py-2 font-medium text-zinc-900 dark:text-[#E6E8EE]">{alloc.invoiceNumber || '-'}</td>
-                   <td className="px-4 py-2 text-zinc-600 dark:text-[#A0A6B5]">{alloc.invoiceDate ? new Date(alloc.invoiceDate).toLocaleDateString() : '-'}</td>
-                   <td className="px-4 py-2 text-right font-medium">{receipt.currency || 'INR'} {alloc.invoiceAmount?.toLocaleString(undefined, {minimumFractionDigits: 2}) || '0.00'}</td>
-                   <td className="px-4 py-2 text-right text-blue-600 dark:text-[#4C8DFF] font-medium">{receipt.currency || 'INR'} {alloc.allocatedAmount?.toLocaleString(undefined, {minimumFractionDigits: 2}) || '0.00'}</td>
-                   <td className="px-4 py-2 text-right text-zinc-600 dark:text-[#A0A6B5]">{receipt.currency || 'INR'} {alloc.outstandingBefore?.toLocaleString(undefined, {minimumFractionDigits: 2}) || '0.00'}</td>
-                   <td className="px-4 py-2 text-right text-emerald-600 dark:text-emerald-400 font-medium">{receipt.currency || 'INR'} {alloc.outstandingAfter?.toLocaleString(undefined, {minimumFractionDigits: 2}) || '0.00'}</td>
-                 </tr>
-               ))}
-             </tbody>
-           </table>
+          <table className="w-full text-left text-xs whitespace-nowrap">
+            <thead className="bg-zinc-50 dark:bg-[#1D212C] border-b border-zinc-200 dark:border-[#2A2F3D] text-zinc-500 dark:text-[#A0A6B5] font-medium uppercase tracking-wider text-[8px]">
+              <tr>
+                <th className="px-4 py-2">Invoice No</th>
+                <th className="px-4 py-2">Invoice Date</th>
+                <th className="px-4 py-2 text-right">Invoice Amount</th>
+                <th className="px-4 py-2 text-right">Allocated Amount</th>
+                <th className="px-4 py-2 text-right">Outstanding Before</th>
+                <th className="px-4 py-2 text-right">Outstanding After</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-zinc-100 dark:divide-[#2A2F3D]">
+              {receipt.allocations.map((alloc, idx) => (
+                <tr key={idx} className="hover:bg-zinc-50/50 dark:hover:bg-[#222736]">
+                  <td className="px-4 py-2 font-medium text-zinc-900 dark:text-[#E6E8EE]">{alloc.invoiceNumber || '-'}</td>
+                  <td className="px-4 py-2 text-zinc-600 dark:text-[#A0A6B5]">{alloc.invoiceDate ? new Date(alloc.invoiceDate).toLocaleDateString() : '-'}</td>
+                  <td className="px-4 py-2 text-right font-medium">{receipt.currency || 'INR'} {alloc.invoiceAmount?.toLocaleString(undefined, { minimumFractionDigits: 2 }) || '0.00'}</td>
+                  <td className="px-4 py-2 text-right text-blue-600 dark:text-[#4C8DFF] font-medium">{receipt.currency || 'INR'} {alloc.allocatedAmount?.toLocaleString(undefined, { minimumFractionDigits: 2 }) || '0.00'}</td>
+                  <td className="px-4 py-2 text-right text-zinc-600 dark:text-[#A0A6B5]">{receipt.currency || 'INR'} {alloc.outstandingBefore?.toLocaleString(undefined, { minimumFractionDigits: 2 }) || '0.00'}</td>
+                  <td className="px-4 py-2 text-right text-emerald-600 dark:text-emerald-400 font-medium">{receipt.currency || 'INR'} {alloc.outstandingAfter?.toLocaleString(undefined, { minimumFractionDigits: 2 }) || '0.00'}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </div>
       )}
     </div>
@@ -110,6 +111,7 @@ export default function ReceiptVouchers() {
   const navigate = useNavigate();
   const { buildPath } = useRoutePath();
   const authState = useAppSelector((state) => state.auth);
+  const { canCreate, canEdit, canDelete } = useRBAC();
 
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [selectedReceipt, setSelectedReceipt] = useState(null);
@@ -180,12 +182,12 @@ export default function ReceiptVouchers() {
   const deleteMutation = useApiMutation(receiptVouchersApi.deleteReceipt);
 
   // Workflow mutations for list-level actions
-  const submitMutation  = useApiMutation((id) => receiptVouchersApi.submitReceipt(id));
+  const submitMutation = useApiMutation((id) => receiptVouchersApi.submitReceipt(id));
   const approveMutation = useApiMutation((id) => receiptVouchersApi.approveReceipt(id));
-  const rejectMutation  = useApiMutation((id) => receiptVouchersApi.rejectReceipt(id));
-  const postMutation    = useApiMutation((id) => receiptVouchersApi.postReceipt(id));
+  const rejectMutation = useApiMutation((id) => receiptVouchersApi.rejectReceipt(id));
+  const postMutation = useApiMutation((id) => receiptVouchersApi.postReceipt(id));
   const reverseMutation = useApiMutation((id) => receiptVouchersApi.reverseReceipt(id));
-  const cancelMutation  = useApiMutation((id) => receiptVouchersApi.cancelReceipt(id));
+  const cancelMutation = useApiMutation((id) => receiptVouchersApi.cancelReceipt(id));
 
   const workflowMutations = {
     submitMutation,
@@ -464,21 +466,22 @@ export default function ReceiptVouchers() {
         icon: Eye,
         onClick: () => navigate(buildPath(`/accounts/transactions/receipts/${receipt.id}`))
       },
-      {
-        key: 'generate-delivery-challan',
-        label: 'Generate Delivery Challan',
-        tooltip: 'Generate Delivery Challan from Receipt',
-        'aria-label': 'Generate Delivery Challan',
-        icon: Truck,
-        onClick: () => setSelectedReceiptForDc(receipt),
-      },
+        ...((receipt.receiptStatus === 'APPROVED' || receipt.receiptStatus === 'POSTED') && canCreate('DELIVERY_CHALLANS') ? [{
+          key: 'generate-delivery-challan',
+          label: 'Generate Delivery Challan',
+          tooltip: 'Generate Delivery Challan from Approved/Posted Receipt',
+          'aria-label': 'Generate Delivery Challan',
+          icon: Truck,
+          onClick: () => setSelectedReceiptForDc(receipt),
+      }] : []),
       {
         key: 'audit',
         component: ({ row }) => <AuditLogHover audit={row.audit} />
-      }
+  }
     ];
 
-    if (receipt.receiptStatus === 'DRAFT') {
+  if (receipt.receiptStatus === 'DRAFT') {
+    if (canEdit('RECEIPTS')) {
       actions.push({
         key: 'edit',
         label: 'Edit Voucher',
@@ -487,6 +490,8 @@ export default function ReceiptVouchers() {
         icon: Edit2,
         onClick: () => handleEdit(receipt)
       });
+    }
+    if (canDelete('RECEIPTS')) {
       actions.push({
         key: 'delete',
         label: 'Delete Voucher',
@@ -498,135 +503,136 @@ export default function ReceiptVouchers() {
         onClick: () => handleDelete(receipt.id)
       });
     }
+  }
 
-    const workflowExtra = buildWorkflowExtraActions(receipt);
-    actions.push(...workflowExtra);
+  const workflowExtra = buildWorkflowExtraActions(receipt);
+  actions.push(...workflowExtra);
 
-    return actions;
-  };
+  return actions;
+};
 
-  return (
-    <div className="flex flex-col h-full bg-zinc-50/50 dark:bg-[#0F1117] animate-in fade-in">
-      <PageHeader
-        title="Receipt Vouchers"
-        description="Manage incoming payments and allocations"
-        icon={FileText}
-        actions={[
-          {
+return (
+  <div className="flex flex-col h-full bg-zinc-50/50 dark:bg-[#0F1117] animate-in fade-in">
+    <PageHeader
+      title="Receipt Vouchers"
+      description="Manage incoming payments and allocations"
+      icon={FileText}
+      actions={[
+          ...(canCreate('RECEIPTS') ? [{
             key: 'create',
             label: 'New Receipt',
             icon: Plus,
             variant: 'primary',
             onClick: handleCreate,
             disabled: false
-          }
+          }] : [])
         ]}
       />
 
-      {/* ── Transaction Navigation (ModuleTabs) ── */}
-      <ModuleTabs tabs={salesTabs} />
+    {/* ── Transaction Navigation (ModuleTabs) ── */}
+    <ModuleTabs tabs={salesTabs} />
 
-      {/* Main Container with Generic DataTable */}
-      <div className="flex-1 p-6 overflow-hidden flex flex-col">
-        <DataTable
-          columns={columns}
-          data={receipts}
-          loading={isLoading}
-          isRefreshing={isFetching}
-          rowKey="id"
+    {/* Main Container with Generic DataTable */}
+    <div className="flex-1 p-6 overflow-hidden flex flex-col">
+      <DataTable
+        columns={columns}
+        data={receipts}
+        loading={isLoading}
+        isRefreshing={isFetching}
+        rowKey="id"
 
-          // Selection
-          selectable={true}
-          selectedRows={selectedReceipts}
-          onSelectionChange={setSelectedReceipts}
+        // Selection
+        selectable={true}
+        selectedRows={selectedReceipts}
+        onSelectionChange={setSelectedReceipts}
 
-          // Expandable drawer
-          renderExpandedRow={(receipt) => <ReceiptOverview receipt={receipt} />}
+        // Expandable drawer
+        renderExpandedRow={(receipt) => <ReceiptOverview receipt={receipt} />}
 
-          // Filters
-          searchable={true}
-          searchValue={search || ''}
-          onSearchChange={(val) => {
-            setSearch(val);
-            setPage(0);
-          }}
-          searchPlaceholder="Search Receipts..."
-          filters={basicFilters}
-          advancedFilters={advancedFilters}
-          isAdvancedOpen={showAdvancedFilters}
-          onToggleAdvanced={() => setShowAdvancedFilters(prev => !prev)}
-          filterValues={filters}
-          onFilterChange={(key, val) => {
-            setFilter(key, val);
-            setPage(0);
-          }}
-          onReset={handleClearFilters}
-          onRefresh={refetch}
-          onExport={() => setIsExportModalOpen(true)}
+        // Filters
+        searchable={true}
+        searchValue={search || ''}
+        onSearchChange={(val) => {
+          setSearch(val);
+          setPage(0);
+        }}
+        searchPlaceholder="Search Receipts..."
+        filters={basicFilters}
+        advancedFilters={advancedFilters}
+        isAdvancedOpen={showAdvancedFilters}
+        onToggleAdvanced={() => setShowAdvancedFilters(prev => !prev)}
+        filterValues={filters}
+        onFilterChange={(key, val) => {
+          setFilter(key, val);
+          setPage(0);
+        }}
+        onReset={handleClearFilters}
+        onRefresh={refetch}
+        onExport={() => setIsExportModalOpen(true)}
 
-          // Sorting
-          sort={{ key: sortBy, direction: sortOrder }}
-          onSortChange={({ key }) => handleColumnSort(key)}
+        // Sorting
+        sort={{ key: sortBy, direction: sortOrder }}
+        onSortChange={({ key }) => handleColumnSort(key)}
 
-          // Row Actions
-          getRowActions={getRowActions}
+        // Row Actions
+        getRowActions={getRowActions}
 
-          // Pagination
-          pagination={{
-            page,
-            pageSize: pageSize || 10,
-            totalElements: pageInfo?.totalElements || receipts.length || 0,
-            totalPages: pageInfo?.totalPages || 1
-          }}
-          pageIndexBase={0}
-          onPageChange={setPage}
-          onPageSizeChange={setPageSize}
-          pageSizeOptions={[10, 20, 50, 100]}
-          itemName="receipts"
+        // Pagination
+        pagination={{
+          page,
+          pageSize: pageSize || 10,
+          totalElements: pageInfo?.totalElements || receipts.length || 0,
+          totalPages: pageInfo?.totalPages || 1
+        }}
+        pageIndexBase={0}
+        onPageChange={setPage}
+        onPageSizeChange={setPageSize}
+        pageSizeOptions={[10, 20, 50, 100]}
+        itemName="receipts"
 
-          // Empty state
-          emptyMessage="No receipt vouchers found matching the criteria."
-          emptyDescription="Try adjusting your filters or record a new receipt."
-          emptyAction={{
-            label: 'New Receipt',
-            icon: Plus,
-            onClick: handleCreate
-          }}
-        />
-      </div>
-
-      <ReceiptVoucherFormModal
-        isOpen={isFormOpen}
-        onClose={() => setIsFormOpen(false)}
-        initialData={selectedReceipt}
-        onSuccess={() => refetch()}
-      />
-
-      <CustomerFormModal
-        isOpen={isCustomerFormOpen}
-        onClose={() => { setIsCustomerFormOpen(false); setPrefillCustomerName(''); }}
-        initialData={prefillCustomerName ? { customerName: prefillCustomerName } : null}
-        onSubmit={handleCreateCustomerFromSearch}
-      />
-    
-      <ExportModal
-        isOpen={isExportModalOpen}
-        onClose={() => setIsExportModalOpen(false)}
-        reportName="receipt-vouchers"
-        defaultFilters={queryFilters}
-        selectedIds={selectedReceipts}
-        selectedCount={selectedReceipts.length}
-      />
-
-      <DeliveryChallanFromSoModal
-        isOpen={!!selectedReceiptForDc}
-        onClose={() => setSelectedReceiptForDc(null)}
-        receipt={selectedReceiptForDc}
-        onSuccess={() => {
-          setSelectedReceiptForDc(null);
-          refetch();
+        // Empty state
+        emptyMessage="No receipt vouchers found matching the criteria."
+        emptyDescription="Try adjusting your filters or record a new receipt."
+        emptyAction={{
+          label: 'New Receipt',
+          icon: Plus,
+          onClick: handleCreate
         }}
       />
     </div>
-  );
+
+    <ReceiptVoucherFormModal
+      isOpen={isFormOpen}
+      onClose={() => setIsFormOpen(false)}
+      initialData={selectedReceipt}
+      onSuccess={() => refetch()}
+    />
+
+    <CustomerFormModal
+      isOpen={isCustomerFormOpen}
+      onClose={() => { setIsCustomerFormOpen(false); setPrefillCustomerName(''); }}
+      initialData={prefillCustomerName ? { customerName: prefillCustomerName } : null}
+      onSubmit={handleCreateCustomerFromSearch}
+    />
+
+    <ExportModal
+      isOpen={isExportModalOpen}
+      onClose={() => setIsExportModalOpen(false)}
+      reportName="receipt-vouchers"
+      defaultFilters={queryFilters}
+      selectedIds={selectedReceipts}
+      selectedCount={selectedReceipts.length}
+    />
+
+    <DeliveryChallanFromSoModal
+      isOpen={!!selectedReceiptForDc}
+      onClose={() => setSelectedReceiptForDc(null)}
+      receipt={selectedReceiptForDc}
+      onSuccess={() => {
+        setSelectedReceiptForDc(null);
+        refetch();
+      }}
+    />
+  </div>
+);
 }

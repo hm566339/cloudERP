@@ -92,12 +92,37 @@ public class QuotationWorkflowAdapter implements WorkflowDocumentAdapter {
             boolean customerAcceptance = metadata != null && Boolean.TRUE.equals(metadata.get("customerAcceptance"));
             boolean autoCreateOrder = metadata != null && Boolean.TRUE.equals(metadata.get("autoCreateOrder"));
 
+            if (quotation.getApprovedBy() == null && metadata != null && metadata.get("resolvedByUserId") != null) {
+                try {
+                    quotation.setApprovedBy(UUID.fromString(String.valueOf(metadata.get("resolvedByUserId"))));
+                } catch (IllegalArgumentException ignored) {
+                }
+            }
             quotation.setApprovedAt(java.time.LocalDateTime.now());
             if (customerAcceptance) {
                 // Internal approval only; quotation moves to APPROVED waiting for customer acceptance
                 quotation.setStatus(com.erp.account.modules.quotation.entity.QuotationStatus.APPROVED);
                 repository.save(quotation);
                 log.info("Quotation {} approved internally via workflow, awaiting customer acceptance", quotation.getQuotationNumber());
+                SalesDomainEventHelper.publishDocumentEvent(
+                        workflowClient,
+                        quotation.getCompanyId(),
+                        "quotation.approved",
+                        DOCUMENT_TYPE,
+                        quotation.getId(),
+                        quotation.getQuotationNumber(),
+                        quotation.getCustomer(),
+                        quotation.getCustomerId(),
+                        quotation.getTotalAmount(),
+                        quotation.getQuotationCurrency(),
+                        quotation.getQuotationDate(),
+                        "APPROVED",
+                        Map.of(
+                                "quotationId", quotation.getId() != null ? quotation.getId().toString() : "",
+                                "quotationNumber", quotation.getQuotationNumber(),
+                                "managerApproved", true
+                        )
+                );
             } else {
                 // Customer acceptance NOT required; quotation is directly CUSTOMER_ACCEPTED
                 quotation.setStatus(com.erp.account.modules.quotation.entity.QuotationStatus.CUSTOMER_ACCEPTED);

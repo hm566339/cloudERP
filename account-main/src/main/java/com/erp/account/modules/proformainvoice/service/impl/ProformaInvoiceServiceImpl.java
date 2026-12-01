@@ -84,15 +84,16 @@ public class ProformaInvoiceServiceImpl implements ProformaInvoiceService {
         UUID resolvedCompanyId = TenantUtils.resolveCompanyId(companyId);
         log.info("[PI-CREATE] STEP 2 - COMPANY RESOLVED: resolvedCompanyId={}", resolvedCompanyId);
 
+        com.erp.account.modules.workflow.guard.SalesPipelineGuard.assertCanTransferQuotationToPi();
+
         Quotation quotation = quotationRepository.findByIdAndCompanyIdAndIsDeletedFalse(quotationId, resolvedCompanyId)
                 .orElseThrow(() -> new BadRequestException("Quotation not found"));
         log.info("[PI-CREATE] STEP 3 - QUOTATION LOADED: quotationNumber={}, status={}, customerId={}",
                 quotation.getQuotationNumber(), quotation.getStatus(), quotation.getCustomerId());
 
-        if (quotation.getStatus() != QuotationStatus.ACCEPTED && quotation.getStatus() != QuotationStatus.CUSTOMER_ACCEPTED) {
-            throw new BadRequestException("Only ACCEPTED or CUSTOMER_ACCEPTED quotations can be converted into a Proforma Invoice");
-        }
-        log.info("[PI-CREATE] STEP 4 - QUOTATION STATUS VERIFIED: {}", quotation.getStatus());
+        com.erp.account.modules.workflow.guard.SalesPipelineGuard.assertQuotationReadyForTransfer(
+                quotation, workflowClient, resolvedCompanyId, "Proforma Invoice");
+        log.info("[PI-CREATE] STEP 4 - QUOTATION STATUS & APPROVAL VERIFIED: {}", quotation.getStatus());
 
         java.util.List<ProformaInvoice> existingPIs = proformaInvoiceRepository
                 .findBySourceQuotationIdAndCompanyId(quotationId, resolvedCompanyId);
@@ -171,9 +172,10 @@ public class ProformaInvoiceServiceImpl implements ProformaInvoiceService {
                 ReceiptVoucherRequest rvRequest = new ReceiptVoucherRequest();
                 rvRequest.setCustomerId(saved.getCustomerId());
                 rvRequest.setBankAccountId(request.getBankAccountId());
-                LocalDate receiptDate = (saved.getPiDate() != null && !saved.getPiDate().isAfter(java.time.LocalDate.now()))
-                        ? saved.getPiDate()
-                        : java.time.LocalDate.now();
+                LocalDate receiptDate = (saved.getPiDate() != null
+                        && !saved.getPiDate().isAfter(java.time.LocalDate.now()))
+                                ? saved.getPiDate()
+                                : java.time.LocalDate.now();
                 rvRequest.setReceiptDate(receiptDate);
                 rvRequest.setReceiptAmount(saved.getAdvanceAmount());
                 rvRequest.setPaymentMode(request.getPaymentMode());
@@ -385,7 +387,8 @@ public class ProformaInvoiceServiceImpl implements ProformaInvoiceService {
     }
 
     private void publishProformaInvoiceDomainEvent(UUID companyId, String eventName, ProformaInvoice pi) {
-        if (pi == null) return;
+        if (pi == null)
+            return;
         Map<String, Object> extra = new HashMap<>();
         extra.put("piId", pi.getId() != null ? pi.getId().toString() : null);
         extra.put("piNumber", pi.getPiNumber());
@@ -405,8 +408,7 @@ public class ProformaInvoiceServiceImpl implements ProformaInvoiceService {
                 pi.getCurrency(),
                 pi.getPiDate(),
                 pi.getStatus() != null ? pi.getStatus().name() : null,
-                extra
-        );
+                extra);
     }
 
     @Override
@@ -422,14 +424,20 @@ public class ProformaInvoiceServiceImpl implements ProformaInvoiceService {
         ProformaInvoice pi = proformaInvoiceRepository.findByIdAndCompanyIdAndIsDeletedFalse(id, resolvedCompanyId)
                 .orElseThrow(() -> new BadRequestException("Proforma Invoice not found"));
 
-        if (pi.getStatus() != ProformaInvoiceStatus.DRAFT && pi.getStatus() != ProformaInvoiceStatus.CHANGES_REQUESTED) {
-            throw new BadRequestException("Only DRAFT or CHANGES_REQUESTED proforma invoices can be submitted for approval. Current status: " + pi.getStatus());
+        if (pi.getStatus() != ProformaInvoiceStatus.DRAFT
+                && pi.getStatus() != ProformaInvoiceStatus.CHANGES_REQUESTED) {
+            throw new BadRequestException(
+                    "Only DRAFT or CHANGES_REQUESTED proforma invoices can be submitted for approval. Current status: "
+                            + pi.getStatus());
         }
 
         try {
-            com.erp.account.integration.workflow.dto.WorkflowTransactionDto existingTx = workflowClient.getWorkflowByDocument(resolvedCompanyId, "PROFORMA_INVOICE", pi.getId());
-            if (existingTx != null && ("PENDING".equalsIgnoreCase(existingTx.getStatus()) || "IN_PROGRESS".equalsIgnoreCase(existingTx.getStatus()))) {
-                throw new BadRequestException("Proforma Invoice is already submitted for approval with transaction: " + existingTx.getId());
+            com.erp.account.integration.workflow.dto.WorkflowTransactionDto existingTx = workflowClient
+                    .getWorkflowByDocument(resolvedCompanyId, "PROFORMA_INVOICE", pi.getId());
+            if (existingTx != null && ("PENDING".equalsIgnoreCase(existingTx.getStatus())
+                    || "IN_PROGRESS".equalsIgnoreCase(existingTx.getStatus()))) {
+                throw new BadRequestException(
+                        "Proforma Invoice is already submitted for approval with transaction: " + existingTx.getId());
             }
         } catch (BadRequestException e) {
             throw e;
@@ -446,15 +454,17 @@ public class ProformaInvoiceServiceImpl implements ProformaInvoiceService {
                 comments != null ? comments : "Submitted proforma invoice for approval",
                 pi.getTotalAmount(),
                 custId,
-                Map.of("amount", pi.getTotalAmount() != null ? pi.getTotalAmount() : BigDecimal.ZERO)
-        );
+                Map.of("amount", pi.getTotalAmount() != null ? pi.getTotalAmount() : BigDecimal.ZERO));
 
         if (tx != null && "APPROVED".equalsIgnoreCase(tx.getStatus())) {
             pi.setStatus(ProformaInvoiceStatus.APPROVED);
-            log.info("Proforma Invoice {} auto-approved by workflow engine, status updated to APPROVED", pi.getPiNumber());
+            log.info("Proforma Invoice {} auto-approved by workflow engine, status updated to APPROVED",
+                    pi.getPiNumber());
         } else {
             pi.setStatus(ProformaInvoiceStatus.PENDING_APPROVAL);
-            log.info("Proforma Invoice {} submitted for approval to workflow-service, status updated to PENDING_APPROVAL", pi.getPiNumber());
+            log.info(
+                    "Proforma Invoice {} submitted for approval to workflow-service, status updated to PENDING_APPROVAL",
+                    pi.getPiNumber());
         }
         pi.setUpdatedBy(TenantUtils.getCurrentUserId());
         ProformaInvoice saved = proformaInvoiceRepository.save(pi);
@@ -506,15 +516,15 @@ public class ProformaInvoiceServiceImpl implements ProformaInvoiceService {
                     cb.isFalse(root.get("isDeleted"))));
 
             if (filter != null) {
-                                if (filter.getSearch() != null && !filter.getSearch().trim().isEmpty()) {
+                if (filter.getSearch() != null && !filter.getSearch().trim().isEmpty()) {
                     String searchPattern = "%" + filter.getSearch().trim().toLowerCase() + "%";
-                    jakarta.persistence.criteria.Join<ProformaInvoice, com.erp.account.modules.customer.entity.Customer> customerJoin = root.join("customer", jakarta.persistence.criteria.JoinType.LEFT);
+                    jakarta.persistence.criteria.Join<ProformaInvoice, com.erp.account.modules.customer.entity.Customer> customerJoin = root
+                            .join("customer", jakarta.persistence.criteria.JoinType.LEFT);
                     predicates.add(cb.or(
-                        cb.like(cb.lower(root.get("piNumber")), searchPattern),
-                        cb.like(cb.lower(customerJoin.get("name")), searchPattern)
-                    ));
+                            cb.like(cb.lower(root.get("piNumber")), searchPattern),
+                            cb.like(cb.lower(customerJoin.get("name")), searchPattern)));
                 }
-                
+
                 if (filter.getPiNumber() != null && !filter.getPiNumber().trim().isEmpty()) {
                     predicates.add(cb.like(cb.lower(root.get("piNumber")),
                             "%" + filter.getPiNumber().trim().toLowerCase() + "%"));
@@ -754,13 +764,15 @@ public class ProformaInvoiceServiceImpl implements ProformaInvoiceService {
         List<ReceiptAllocation> allocations = receiptAllocationRepository.findByProformaInvoiceId(pi.getId());
         if (allocations != null) {
             for (ReceiptAllocation alloc : allocations) {
-                if (Boolean.TRUE.equals(alloc.getIsDeleted())) continue;
+                if (Boolean.TRUE.equals(alloc.getIsDeleted()))
+                    continue;
                 com.erp.account.modules.receiptvoucher.entity.ReceiptVoucher rv = alloc.getReceiptVoucher();
                 if (rv != null && !Boolean.TRUE.equals(rv.getIsDeleted())
                         && rv.getReceiptStatus() != ReceiptVoucherStatus.CANCELLED
                         && rv.getReceiptStatus() != ReceiptVoucherStatus.REVERSED
                         && rv.getReceiptStatus() != ReceiptVoucherStatus.REJECTED) {
-                    BigDecimal allocAmt = alloc.getAllocatedAmount() != null ? alloc.getAllocatedAmount() : BigDecimal.ZERO;
+                    BigDecimal allocAmt = alloc.getAllocatedAmount() != null ? alloc.getAllocatedAmount()
+                            : BigDecimal.ZERO;
                     received = received.add(allocAmt);
                     if (rv.getId() != null) {
                         seenReceiptIds.add(rv.getId());
@@ -777,7 +789,8 @@ public class ProformaInvoiceServiceImpl implements ProformaInvoiceService {
             }
         }
 
-        // 2. Also check any legacy unallocated receipts linked by referenceNo ("ADV-" + piNumber)
+        // 2. Also check any legacy unallocated receipts linked by referenceNo ("ADV-" +
+        // piNumber)
         if (pi.getPiNumber() != null) {
             String refNo = "ADV-" + pi.getPiNumber();
             List<com.erp.account.modules.receiptvoucher.entity.ReceiptVoucher> advanceReceipts = receiptVoucherRepository

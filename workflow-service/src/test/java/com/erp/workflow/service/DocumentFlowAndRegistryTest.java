@@ -166,7 +166,12 @@ class DocumentFlowAndRegistryTest {
         assertFalse(transitions.isEmpty());
         for (DocumentFlowTransitionDto t : transitions) {
             assertEquals("QUOTATION", t.getSourceDocType());
+            assertEquals("QUOTATION", t.getSourceDocumentType());
             assertNotNull(t.getTargetDocType());
+            assertNotNull(t.getTargetDocumentType());
+            assertNotNull(t.getLabel());
+            assertTrue(t.isRequiresApproval(), "Quotation transitions must require approval");
+            assertNotNull(t.getRequiredPermission(), "Transition must carry requiredPermission for RBAC gating");
         }
     }
 

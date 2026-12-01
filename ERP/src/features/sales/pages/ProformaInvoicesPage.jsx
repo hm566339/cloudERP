@@ -19,6 +19,10 @@ import ModuleTabs, { salesTabs } from '../../../components/module-tabs';
 import DataTable from '../../../components/data-table';
 import DataTableStatusBadge from '../../../components/data-table/DataTableStatusBadge';
 import AuditLogHover from '../../../components/common/AuditLogHover';
+import {
+  evaluatePiToSalesOrderEligibility,
+  evaluateReceiptCreationEligibility,
+} from '../utils/salesPipelineGuards';
 
 const fmt = (n) => (n || 0).toLocaleString('en-IN', { minimumFractionDigits: 2 });
 
@@ -311,7 +315,8 @@ export default function ProformaInvoicesPage() {
   const companyId = useParams().companyId || JSON.parse(localStorage.getItem("selected_company"))?.id || JSON.parse(localStorage.getItem("auth_user"))?.companyCode;
   const navigate = useNavigate();
   const dispatch = useAppDispatch();
-  const { canEdit, canDelete, canApprove } = useRBAC();
+  const rbac = useRBAC();
+  const { canCreate, canEdit, canDelete, canApprove } = rbac;
   const { filterBarProps, paginationProps, sortBy, setSortBy, sortOrder, setSortOrder, filters, page, pageSize, handleColumnSort, debouncedSearch, apiParams } = useApiFilters(FILTER_CONFIGS.proformaInvoices || {}, { defaultPageSize: 20, defaultSortBy: 'createdAt,desc' });
 
   const { data: customersResponse } = useGetCustomersQuery(
@@ -640,48 +645,65 @@ export default function ProformaInvoicesPage() {
           className: 'text-red-600 hover:text-red-700'
         }
       ] : []),
-      ...((rowStatus === 'CONFIRMED' || rowStatus === 'APPROVED') ? [
-        {
-          key: 'convert-so',
-          label: 'Create Sales Order',
-          tooltip: 'Convert Proforma Invoice to Sales Order',
-          'aria-label': 'Convert Proforma Invoice to Sales Order',
-          icon: <ShoppingCart size={14} />,
-          onClick: () => setSoPiForModal(pi),
-          className: 'text-zinc-900 hover:text-zinc-700'
-        }
-      ] : []),
-      ...((rowStatus === 'CONFIRMED' || rowStatus === 'APPROVED') && pi.advanceRequired ? [
+      ...((rowStatus === 'CONFIRMED' || rowStatus === 'APPROVED' || rowStatus === 'PARTIALLY_PAID' || rowStatus === 'PAID') ? (() => {
+            const soElig = evaluatePiToSalesOrderEligibility(pi, rbac);
+            const receiptElig = evaluateReceiptCreationEligibility(pi, 'PROFORMA_INVOICE', rbac);
+            return [
+              {
+                key: 'convert-so',
+                label: 'Create Sales Order',
+                tooltip: soElig.allowed ? 'Convert Proforma Invoice to Sales Order' : soElig.reason,
+                'aria-label': 'Convert Proforma Invoice to Sales Order',
+                icon: <ShoppingCart size={14} />,
+                disabled: !soElig.allowed,
+                onClick: () => {
+                  if (!soElig.allowed) {
+                    dispatch(addAlert({ type: 'warning', message: soElig.reason }));
+                    return;
+                  }
+                  setSoPiForModal(pi);
+                },
+                className: soElig.allowed ? 'text-zinc-900 hover:text-zinc-700' : 'text-zinc-400 cursor-not-allowed'
+              },
+          ...(pi.advanceRequired ? [
         {
           key: 'advance-payment',
           label: 'Record Advance Payment',
-          tooltip: 'Record Advance Payment',
+          tooltip: receiptElig.allowed ? 'Record Advance Payment' : receiptElig.reason,
           'aria-label': 'Record Advance Payment',
           icon: <Banknote size={14} />,
+          disabled: !receiptElig.allowed,
           onClick: () => {
+            if (!receiptElig.allowed) {
+              dispatch(addAlert({ type: 'warning', message: receiptElig.reason }));
+              return;
+            }
             setPiForAdvancePayment(pi);
             setIsAdvancePaymentModalOpen(true);
           },
-          className: 'text-emerald-600 hover:text-emerald-700'
+          className: receiptElig.allowed ? 'text-emerald-600 hover:text-emerald-700' : 'text-zinc-400 cursor-not-allowed'
         }
       ] : [])
     ];
-  };
+  })(): [])
+    ];
+};
 
-  const DEFAULT_COLUMNS = ['invoiceNumber', 'quotationNumber', 'customerName', 'invoiceDate', 'totalAmount', 'status', 'actions'];
-  const [visibleColumns, setVisibleColumns] = useState(() => {
-    try {
-      const saved = localStorage.getItem('proforma_visible_columns');
-      return saved ? JSON.parse(saved) : DEFAULT_COLUMNS;
-    } catch {
-      return DEFAULT_COLUMNS;
-    }
-  });
+const DEFAULT_COLUMNS = ['invoiceNumber', 'quotationNumber', 'customerName', 'invoiceDate', 'totalAmount', 'status', 'actions'];
+const [visibleColumns, setVisibleColumns] = useState(() => {
+  try {
+    const saved = localStorage.getItem('proforma_visible_columns');
+    return saved ? JSON.parse(saved) : DEFAULT_COLUMNS;
+  } catch {
+    return DEFAULT_COLUMNS;
+  }
+});
 
-  return (
-    <div className="flex flex-col h-full bg-zinc-50/50 dark:bg-[#0F1117] animate-in fade-in">
-      {/* ── Page Header ── */}
-      <PageHeader title="Proforma Invoices (PI)" description="Manage proforma invoices" icon={Clock}>
+return (
+  <div className="flex flex-col h-full bg-zinc-50/50 dark:bg-[#0F1117] animate-in fade-in">
+    {/* ── Page Header ── */}
+    <PageHeader title="Proforma Invoices (PI)" description="Manage proforma invoices" icon={Clock}>
+      {canCreate('PROFORMA_INVOICES') && (
         <button
           onClick={() => setIsCreateDirectPiModalOpen(true)}
           className="btn-primary flex items-center gap-2"
@@ -689,138 +711,139 @@ export default function ProformaInvoicesPage() {
           <Plus size={16} />
           <span>Create Direct PI</span>
         </button>
-      </PageHeader>
-
-      {/* ── Module Tabs ── */}
-      <ModuleTabs tabs={salesTabs} />
-
-      {/* Main Content Area */}
-      <div className="flex-1 p-6 overflow-hidden flex flex-col">
-        <DataTable
-          selectable
-          rowKey="id"
-          selectedRows={selectedInvoices}
-          onSelectionChange={setSelectedInvoices}
-          columns={columns}
-          data={invoices}
-          loading={isLoading}
-          isRefreshing={isFetching}
-
-          // Search
-          searchable
-          searchValue={filterBarProps.searchTerm || ''}
-          searchPlaceholder="Search Proforma Invoices..."
-          onSearchChange={(val) => filterBarProps.onSearchChange(val)}
-
-          // Filters
-          filters={basicFilters}
-          filterValues={filterValues}
-          onFilterChange={(key, val) => filterBarProps.onFilterChange(key, val)}
-
-          // Advanced Filters
-          advancedFilters={advancedFilters}
-          isAdvancedOpen={showAdvancedFilters}
-          onToggleAdvanced={() => setShowAdvancedFilters(prev => !prev)}
-
-          // Reset, Refresh, Export
-          onReset={() => {
-            filterBarProps.onClearAll();
-            setSelectedInvoices([]);
-            setShowAdvancedFilters(false);
-          }}
-          onRefresh={refetch}
-          onExport={() => setIsExportModalOpen(true)}
-
-          // Column Visibility
-          visibleColumns={visibleColumns}
-          onVisibleColumnsChange={(cols) => {
-            setVisibleColumns(cols);
-            localStorage.setItem('proforma_visible_columns', JSON.stringify(cols));
-          }}
-
-          // Sorting
-          sort={{ key: sortBy, direction: sortOrder }}
-          onSortChange={({ key }) => handleColumnSort(key)}
-
-          // Row Actions
-          rowActions={getRowActions}
-
-          // Expandable Sub-rows
-          expandedRowId={expandedRowId}
-          onToggleExpand={toggleRow}
-          renderExpandedRow={(pi) => (
-            <ProformaInvoiceOverview
-              pi={{ ...pi, ...(detailPi || {}) }}
-              isLoading={isLoadingDetails}
-              isError={isErrorDetails}
-              onRetry={refetchDetails}
-            />
-          )}
-
-          // Pagination
-          pagination={{
-            page: paginationProps.page,
-            pageSize: paginationProps.pageSize,
-            totalPages,
-            totalElements
-          }}
-          pageIndexBase={0}
-          onPageChange={paginationProps.onPageChange}
-          onPageSizeChange={paginationProps.onPageSizeChange}
-          itemName="proforma invoices"
-
-          // Empty State
-          emptyMessage="No proforma invoices found"
-          emptyDescription="Try adjusting your filters or search keywords."
-        />
-      </div>
-
-      {isExportModalOpen && (
-        <ExportModal
-          isOpen={isExportModalOpen}
-          onClose={() => setIsExportModalOpen(false)}
-          reportName="proforma-invoices"
-          selectedIds={selectedInvoices}
-          selectedCount={selectedInvoices.length}
-        />
       )}
+    </PageHeader>
 
-      {soPiForModal && (
-        <SalesOrderFromPiModal
-          isOpen={true}
-          onClose={() => setSoPiForModal(null)}
-          companyId={companyId}
-          proformaInvoice={soPiFull || soPiForModal}
-          onSuccess={() => {
-            setSoPiForModal(null);
-            refetch();
-          }}
-        />
-      )}
+    {/* ── Module Tabs ── */}
+    <ModuleTabs tabs={salesTabs} />
 
-      {isCreateDirectPiModalOpen && (
-        <ProformaInvoiceFormModal
-          isOpen={isCreateDirectPiModalOpen}
-          onClose={() => setIsCreateDirectPiModalOpen(false)}
-          companyId={companyId}
-          mode="direct"
-          onSuccess={() => {
-            setIsCreateDirectPiModalOpen(false);
-            refetch();
-          }}
-        />
-      )}
+    {/* Main Content Area */}
+    <div className="flex-1 p-6 overflow-hidden flex flex-col">
+      <DataTable
+        selectable
+        rowKey="id"
+        selectedRows={selectedInvoices}
+        onSelectionChange={setSelectedInvoices}
+        columns={columns}
+        data={invoices}
+        loading={isLoading}
+        isRefreshing={isFetching}
 
-      <AdvancePaymentModal
-        isOpen={isAdvancePaymentModalOpen}
-        onClose={() => {
-          setIsAdvancePaymentModalOpen(false);
-          setPiForAdvancePayment(null);
+        // Search
+        searchable
+        searchValue={filterBarProps.searchTerm || ''}
+        searchPlaceholder="Search Proforma Invoices..."
+        onSearchChange={(val) => filterBarProps.onSearchChange(val)}
+
+        // Filters
+        filters={basicFilters}
+        filterValues={filterValues}
+        onFilterChange={(key, val) => filterBarProps.onFilterChange(key, val)}
+
+        // Advanced Filters
+        advancedFilters={advancedFilters}
+        isAdvancedOpen={showAdvancedFilters}
+        onToggleAdvanced={() => setShowAdvancedFilters(prev => !prev)}
+
+        // Reset, Refresh, Export
+        onReset={() => {
+          filterBarProps.onClearAll();
+          setSelectedInvoices([]);
+          setShowAdvancedFilters(false);
         }}
-        pi={piForAdvancePayment}
-        companyId={companyId}
-        onSuccess={() => refetch()}
+        onRefresh={refetch}
+        onExport={() => setIsExportModalOpen(true)}
+
+        // Column Visibility
+        visibleColumns={visibleColumns}
+        onVisibleColumnsChange={(cols) => {
+          setVisibleColumns(cols);
+          localStorage.setItem('proforma_visible_columns', JSON.stringify(cols));
+        }}
+
+        // Sorting
+        sort={{ key: sortBy, direction: sortOrder }}
+        onSortChange={({ key }) => handleColumnSort(key)}
+
+        // Row Actions
+        rowActions={getRowActions}
+
+        // Expandable Sub-rows
+        expandedRowId={expandedRowId}
+        onToggleExpand={toggleRow}
+        renderExpandedRow={(pi) => (
+          <ProformaInvoiceOverview
+            pi={{ ...pi, ...(detailPi || {}) }}
+            isLoading={isLoadingDetails}
+            isError={isErrorDetails}
+            onRetry={refetchDetails}
+          />
+        )}
+
+        // Pagination
+        pagination={{
+          page: paginationProps.page,
+          pageSize: paginationProps.pageSize,
+          totalPages,
+          totalElements
+        }}
+        pageIndexBase={0}
+        onPageChange={paginationProps.onPageChange}
+        onPageSizeChange={paginationProps.onPageSizeChange}
+        itemName="proforma invoices"
+
+        // Empty State
+        emptyMessage="No proforma invoices found"
+        emptyDescription="Try adjusting your filters or search keywords."
       />
     </div>
-  );
+
+    {isExportModalOpen && (
+      <ExportModal
+        isOpen={isExportModalOpen}
+        onClose={() => setIsExportModalOpen(false)}
+        reportName="proforma-invoices"
+        selectedIds={selectedInvoices}
+        selectedCount={selectedInvoices.length}
+      />
+    )}
+
+    {soPiForModal && (
+      <SalesOrderFromPiModal
+        isOpen={true}
+        onClose={() => setSoPiForModal(null)}
+        companyId={companyId}
+        proformaInvoice={soPiFull || soPiForModal}
+        onSuccess={() => {
+          setSoPiForModal(null);
+          refetch();
+        }}
+      />
+    )}
+
+    {isCreateDirectPiModalOpen && (
+      <ProformaInvoiceFormModal
+        isOpen={isCreateDirectPiModalOpen}
+        onClose={() => setIsCreateDirectPiModalOpen(false)}
+        companyId={companyId}
+        mode="direct"
+        onSuccess={() => {
+          setIsCreateDirectPiModalOpen(false);
+          refetch();
+        }}
+      />
+    )}
+
+    <AdvancePaymentModal
+      isOpen={isAdvancePaymentModalOpen}
+      onClose={() => {
+        setIsAdvancePaymentModalOpen(false);
+        setPiForAdvancePayment(null);
+      }}
+      pi={piForAdvancePayment}
+      companyId={companyId}
+      onSuccess={() => refetch()}
+    />
+  </div>
+);
 }

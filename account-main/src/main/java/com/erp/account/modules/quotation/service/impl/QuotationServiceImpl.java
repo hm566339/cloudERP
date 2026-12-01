@@ -56,6 +56,7 @@ import com.erp.account.modules.quotation.service.QuotationPdfService;
 import com.erp.account.integration.workflow.client.SalesDomainEventHelper;
 import com.erp.account.integration.workflow.client.WorkflowClient;
 import com.erp.account.integration.workflow.dto.WorkflowTransactionDto;
+import com.erp.account.modules.workflow.guard.SalesPipelineGuard;
 
 @Slf4j
 @Service
@@ -311,6 +312,10 @@ public class QuotationServiceImpl implements QuotationService {
             throw new BadRequestException("Invalid status transition from " + current + " to " + newStatus);
         }
 
+        if (newStatus == QuotationStatus.SENT) {
+            SalesPipelineGuard.assertQuotationReadyToSend(quotation, workflowClient, resolvedCompanyId);
+        }
+
         quotation.setStatus(newStatus);
         quotation.setUpdatedBy(TenantUtils.getCurrentUserId());
         Quotation saved = quotationRepository.save(quotation);
@@ -347,6 +352,25 @@ public class QuotationServiceImpl implements QuotationService {
         Map<String, Object> extra = new HashMap<>();
         extra.put("quotationId", quotation.getId() != null ? quotation.getId().toString() : null);
         extra.put("quotationNumber", quotation.getQuotationNumber());
+        extra.put("subtotal", quotation.getSubtotal());
+        extra.put("discountAmount", quotation.getDiscountAmount() != null ? quotation.getDiscountAmount() : BigDecimal.ZERO);
+        BigDecimal discountPct = BigDecimal.ZERO;
+        if (quotation.getSubtotal() != null && quotation.getSubtotal().compareTo(BigDecimal.ZERO) > 0
+                && quotation.getDiscountAmount() != null) {
+            discountPct = quotation.getDiscountAmount()
+                    .multiply(BigDecimal.valueOf(100))
+                    .divide(quotation.getSubtotal(), 2, RoundingMode.HALF_UP);
+        }
+        extra.put("discountPct", discountPct);
+        extra.put("salesManagerId", quotation.getSalesManagerId() != null ? quotation.getSalesManagerId().toString() : null);
+        extra.put("approvedBy", quotation.getApprovedBy() != null ? quotation.getApprovedBy().toString() : null);
+        extra.put("approvedAt", quotation.getApprovedAt() != null ? quotation.getApprovedAt().toString() : null);
+        boolean managerApproved = quotation.getApprovedBy() != null
+                || quotation.getStatus() == QuotationStatus.APPROVED
+                || quotation.getStatus() == QuotationStatus.ACCEPTED
+                || quotation.getStatus() == QuotationStatus.CUSTOMER_ACCEPTED
+                || quotation.getStatus() == QuotationStatus.CONVERTED;
+        extra.put("managerApproved", managerApproved);
         SalesDomainEventHelper.publishDocumentEvent(
                 workflowClient,
                 companyId,
@@ -371,6 +395,8 @@ public class QuotationServiceImpl implements QuotationService {
         Quotation quotation = quotationRepository.findByIdAndCompanyIdAndIsDeletedFalse(id, resolvedCompanyId)
                 .orElseThrow(() -> new QuotationNotFoundException(id));
 
+        SalesPipelineGuard.assertCanApproveQuotation(quotation.getSalesManagerId());
+
         if (quotation.getStatus() != QuotationStatus.DRAFT && quotation.getStatus() != QuotationStatus.PENDING_APPROVAL) {
             throw new BadRequestException("Only DRAFT or PENDING_APPROVAL quotations can be approved");
         }
@@ -393,6 +419,8 @@ public class QuotationServiceImpl implements QuotationService {
         quotation.setUpdatedBy(TenantUtils.getCurrentUserId());
 
         Quotation saved = quotationRepository.save(quotation);
+
+        publishQuotationDomainEvent(resolvedCompanyId, "quotation.approved", saved);
 
         if (chatEventClient != null) {
             try {
@@ -955,6 +983,12 @@ public class QuotationServiceImpl implements QuotationService {
 
         QtApprovalWorkflowDto approval = QtApprovalWorkflowDto.builder()
                 .approvalStatus(qt.getStatus() != null ? qt.getStatus().name() : null)
+                .salesManagerId(qt.getSalesManagerId())
+                .managerApproved(qt.getApprovedBy() != null
+                        || qt.getStatus() == QuotationStatus.APPROVED
+                        || qt.getStatus() == QuotationStatus.ACCEPTED
+                        || qt.getStatus() == QuotationStatus.CUSTOMER_ACCEPTED
+                        || qt.getStatus() == QuotationStatus.CONVERTED)
                 .approvedBy(qt.getApprovedBy())
                 .approvedAt(qt.getApprovedAt())
                 .build();

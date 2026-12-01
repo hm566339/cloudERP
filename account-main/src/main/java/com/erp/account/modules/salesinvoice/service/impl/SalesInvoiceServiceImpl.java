@@ -41,7 +41,7 @@ import com.erp.account.modules.salesinvoice.service.SalesInvoiceService;
 import com.erp.account.util.InvoiceValidationUtil;
 import com.erp.account.util.TenantUtils;
 
-import lombok.AllArgsConstructor;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -69,7 +69,7 @@ import com.erp.account.common.service.GstCalculationService;
 @Slf4j
 @Service
 @Transactional
-@AllArgsConstructor
+@RequiredArgsConstructor
 public class SalesInvoiceServiceImpl implements SalesInvoiceService {
 
     private final SalesInvoiceRepository salesInvoiceRepository;
@@ -92,6 +92,18 @@ public class SalesInvoiceServiceImpl implements SalesInvoiceService {
     private final com.erp.account.modules.settings.repository.TermsConditionRepository termsConditionRepository;
     private final WorkflowClient workflowClient;
 
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    private com.erp.account.modules.salesorder.repository.SalesOrderRepository salesOrderRepository;
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    private com.erp.account.modules.deliverychallan.repository.DeliveryChallanRepository deliveryChallanRepository;
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    private com.erp.account.modules.proformainvoice.repository.ProformaInvoiceRepository proformaInvoiceRepository;
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    private com.erp.account.modules.quotation.repository.QuotationRepository quotationRepository;
+
     @Override
     public SalesInvoiceResponse createInvoice(RequestWrapper<SalesInvoiceRequest> requestWrapper, UUID companyId) {
         SalesInvoiceRequest request = requestWrapper.unwrap();
@@ -103,6 +115,25 @@ public class SalesInvoiceServiceImpl implements SalesInvoiceService {
 
         log.info("Creating sales invoice: {} for company: {}", request.getInvoiceNumber(), companyId);
         UUID resolvedCompanyId = TenantUtils.resolveCompanyIdForQuery(companyId);
+
+        if (request.getSourceDeliveryChallanId() != null && deliveryChallanRepository != null) {
+            com.erp.account.modules.deliverychallan.entity.DeliveryChallan dc = deliveryChallanRepository
+                    .findByIdAndCompanyIdAndIsDeletedFalse(request.getSourceDeliveryChallanId(), resolvedCompanyId)
+                    .orElseThrow(() -> new BadRequestException(
+                            "Cannot create Sales Invoice: linked Delivery Challan not found: "
+                                    + request.getSourceDeliveryChallanId()));
+            com.erp.account.modules.workflow.guard.SalesPipelineGuard.assertDeliveryChallanReadyForInvoice(
+                    dc, salesOrderRepository, proformaInvoiceRepository, quotationRepository, workflowClient,
+                    resolvedCompanyId);
+        } else if (request.getSourceSalesOrderId() != null && salesOrderRepository != null) {
+            com.erp.account.modules.salesorder.entity.SalesOrder so = salesOrderRepository
+                    .findByIdAndCompanyIdAndIsDeletedFalse(request.getSourceSalesOrderId(), resolvedCompanyId)
+                    .orElseThrow(() -> new BadRequestException(
+                            "Cannot create Sales Invoice: linked Sales Order not found: "
+                                    + request.getSourceSalesOrderId()));
+            com.erp.account.modules.workflow.guard.SalesPipelineGuard.assertSalesOrderReadyForInvoice(
+                    so, proformaInvoiceRepository, quotationRepository, workflowClient, resolvedCompanyId);
+        }
 
         try {
             // Validate request
@@ -955,17 +986,22 @@ public class SalesInvoiceServiceImpl implements SalesInvoiceService {
     @Override
     public SalesInvoiceResponse submitForApproval(UUID companyId, UUID invoiceId, String comments) {
         SalesInvoice invoice = getValidatedInvoice(invoiceId);
-        UUID resolvedCompanyId = companyId != null ? TenantUtils.resolveCompanyIdForQuery(companyId) : invoice.getCompanyId();
+        UUID resolvedCompanyId = companyId != null ? TenantUtils.resolveCompanyIdForQuery(companyId)
+                : invoice.getCompanyId();
 
         if (invoice.getStatus() != InvoiceStatus.DRAFT) {
-            throw new BadRequestException("Only DRAFT invoices can be submitted for approval. Current status: " + invoice.getStatus());
+            throw new BadRequestException(
+                    "Only DRAFT invoices can be submitted for approval. Current status: " + invoice.getStatus());
         }
 
         // Prevent duplicate workflow submission
         try {
-            WorkflowTransactionDto existingTx = workflowClient.getWorkflowByDocument(resolvedCompanyId, "SALES_INVOICE", invoice.getId());
-            if (existingTx != null && ("PENDING".equalsIgnoreCase(existingTx.getStatus()) || "IN_PROGRESS".equalsIgnoreCase(existingTx.getStatus()))) {
-                throw new BadRequestException("Sales Invoice is already submitted for approval with transaction: " + existingTx.getId());
+            WorkflowTransactionDto existingTx = workflowClient.getWorkflowByDocument(resolvedCompanyId, "SALES_INVOICE",
+                    invoice.getId());
+            if (existingTx != null && ("PENDING".equalsIgnoreCase(existingTx.getStatus())
+                    || "IN_PROGRESS".equalsIgnoreCase(existingTx.getStatus()))) {
+                throw new BadRequestException(
+                        "Sales Invoice is already submitted for approval with transaction: " + existingTx.getId());
             }
         } catch (BadRequestException e) {
             throw e;
@@ -982,14 +1018,17 @@ public class SalesInvoiceServiceImpl implements SalesInvoiceService {
                     comments != null ? comments : "Submitted sales invoice for approval",
                     invoice.getTotalAmount(),
                     invoice.getCustomer() != null ? invoice.getCustomer().getId() : null,
-                    java.util.Map.of("amount", invoice.getTotalAmount() != null ? invoice.getTotalAmount() : java.math.BigDecimal.ZERO)
-            );
+                    java.util.Map.of("amount",
+                            invoice.getTotalAmount() != null ? invoice.getTotalAmount() : java.math.BigDecimal.ZERO));
             if (tx != null && "APPROVED".equalsIgnoreCase(tx.getStatus())) {
                 invoice.setStatus(InvoiceStatus.APPROVED);
-                log.info("Sales Invoice {} auto-approved by workflow engine, status updated to APPROVED", invoice.getInvoiceNumber());
+                log.info("Sales Invoice {} auto-approved by workflow engine, status updated to APPROVED",
+                        invoice.getInvoiceNumber());
             } else {
                 invoice.setStatus(InvoiceStatus.PENDING_APPROVAL);
-                log.info("Sales Invoice {} submitted for approval to workflow-service, status updated to PENDING_APPROVAL", invoice.getInvoiceNumber());
+                log.info(
+                        "Sales Invoice {} submitted for approval to workflow-service, status updated to PENDING_APPROVAL",
+                        invoice.getInvoiceNumber());
             }
         } catch (BadRequestException e) {
             throw e;
@@ -1011,7 +1050,8 @@ public class SalesInvoiceServiceImpl implements SalesInvoiceService {
         SalesInvoice invoice = transactionTemplate.execute(status -> {
             SalesInvoice inv = getValidatedInvoice(invoiceId);
 
-            if (!inv.getStatus().equals(InvoiceStatus.DRAFT) && !inv.getStatus().equals(InvoiceStatus.PENDING_APPROVAL)) {
+            if (!inv.getStatus().equals(InvoiceStatus.DRAFT)
+                    && !inv.getStatus().equals(InvoiceStatus.PENDING_APPROVAL)) {
                 throw new InvalidOperationException("Invoice must be in DRAFT or PENDING_APPROVAL status to approve");
             }
 
@@ -1026,9 +1066,12 @@ public class SalesInvoiceServiceImpl implements SalesInvoiceService {
 
         // Prevent direct approval if active workflow is pending
         try {
-            WorkflowTransactionDto activeTx = workflowClient.getWorkflowByDocument(invoice.getCompanyId(), "SALES_INVOICE", invoiceId);
-            if (activeTx != null && ("PENDING".equalsIgnoreCase(activeTx.getStatus()) || "IN_PROGRESS".equalsIgnoreCase(activeTx.getStatus()))) {
-                throw new BadRequestException("Sales Invoice cannot be approved directly while workflow approval is pending. Please approve via the workflow.");
+            WorkflowTransactionDto activeTx = workflowClient.getWorkflowByDocument(invoice.getCompanyId(),
+                    "SALES_INVOICE", invoiceId);
+            if (activeTx != null && ("PENDING".equalsIgnoreCase(activeTx.getStatus())
+                    || "IN_PROGRESS".equalsIgnoreCase(activeTx.getStatus()))) {
+                throw new BadRequestException(
+                        "Sales Invoice cannot be approved directly while workflow approval is pending. Please approve via the workflow.");
             }
         } catch (BadRequestException e) {
             throw e;
@@ -1070,9 +1113,12 @@ public class SalesInvoiceServiceImpl implements SalesInvoiceService {
 
         // Prevent direct rejection if active workflow is pending
         try {
-            WorkflowTransactionDto activeTx = workflowClient.getWorkflowByDocument(invoice.getCompanyId(), "SALES_INVOICE", invoiceId);
-            if (activeTx != null && ("PENDING".equalsIgnoreCase(activeTx.getStatus()) || "IN_PROGRESS".equalsIgnoreCase(activeTx.getStatus()))) {
-                throw new BadRequestException("Sales Invoice cannot be rejected directly while workflow approval is pending. Please reject via the workflow.");
+            WorkflowTransactionDto activeTx = workflowClient.getWorkflowByDocument(invoice.getCompanyId(),
+                    "SALES_INVOICE", invoiceId);
+            if (activeTx != null && ("PENDING".equalsIgnoreCase(activeTx.getStatus())
+                    || "IN_PROGRESS".equalsIgnoreCase(activeTx.getStatus()))) {
+                throw new BadRequestException(
+                        "Sales Invoice cannot be rejected directly while workflow approval is pending. Please reject via the workflow.");
             }
         } catch (BadRequestException e) {
             throw e;
@@ -1101,9 +1147,12 @@ public class SalesInvoiceServiceImpl implements SalesInvoiceService {
 
         // Prevent direct posting if active workflow is pending
         try {
-            WorkflowTransactionDto activeTx = workflowClient.getWorkflowByDocument(invoice.getCompanyId(), "SALES_INVOICE", invoiceId);
-            if (activeTx != null && ("PENDING".equalsIgnoreCase(activeTx.getStatus()) || "IN_PROGRESS".equalsIgnoreCase(activeTx.getStatus()))) {
-                throw new BadRequestException("Sales Invoice cannot be posted directly while workflow approval is pending. Please approve via the workflow.");
+            WorkflowTransactionDto activeTx = workflowClient.getWorkflowByDocument(invoice.getCompanyId(),
+                    "SALES_INVOICE", invoiceId);
+            if (activeTx != null && ("PENDING".equalsIgnoreCase(activeTx.getStatus())
+                    || "IN_PROGRESS".equalsIgnoreCase(activeTx.getStatus()))) {
+                throw new BadRequestException(
+                        "Sales Invoice cannot be posted directly while workflow approval is pending. Please approve via the workflow.");
             }
         } catch (BadRequestException e) {
             throw e;
@@ -1130,7 +1179,8 @@ public class SalesInvoiceServiceImpl implements SalesInvoiceService {
     }
 
     private void publishSalesInvoiceDomainEvent(UUID companyId, String eventName, SalesInvoice invoice) {
-        if (invoice == null) return;
+        if (invoice == null)
+            return;
         Map<String, Object> extra = new HashMap<>();
         extra.put("invoiceId", invoice.getId() != null ? invoice.getId().toString() : null);
         extra.put("invoiceNumber", invoice.getInvoiceNumber());
@@ -1160,8 +1210,7 @@ public class SalesInvoiceServiceImpl implements SalesInvoiceService {
                 invoice.getInvoiceCurrency(),
                 invoice.getInvoiceDate(),
                 invoice.getStatus() != null ? invoice.getStatus().name() : null,
-                extra
-        );
+                extra);
     }
 
     @Override
@@ -1185,9 +1234,12 @@ public class SalesInvoiceServiceImpl implements SalesInvoiceService {
 
         // Prevent direct cancellation if active workflow is pending
         try {
-            WorkflowTransactionDto activeTx = workflowClient.getWorkflowByDocument(invoice.getCompanyId(), "SALES_INVOICE", invoiceId);
-            if (activeTx != null && ("PENDING".equalsIgnoreCase(activeTx.getStatus()) || "IN_PROGRESS".equalsIgnoreCase(activeTx.getStatus()))) {
-                throw new BadRequestException("Sales Invoice cannot be cancelled directly while workflow approval is pending. Please cancel via the workflow.");
+            WorkflowTransactionDto activeTx = workflowClient.getWorkflowByDocument(invoice.getCompanyId(),
+                    "SALES_INVOICE", invoiceId);
+            if (activeTx != null && ("PENDING".equalsIgnoreCase(activeTx.getStatus())
+                    || "IN_PROGRESS".equalsIgnoreCase(activeTx.getStatus()))) {
+                throw new BadRequestException(
+                        "Sales Invoice cannot be cancelled directly while workflow approval is pending. Please cancel via the workflow.");
             }
         } catch (BadRequestException e) {
             throw e;

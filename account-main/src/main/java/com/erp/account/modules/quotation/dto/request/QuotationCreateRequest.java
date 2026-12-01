@@ -111,4 +111,7 @@ public class QuotationCreateRequest implements Serializable {
     @Size(max = 1000, message = "Notes must not exceed 1000 characters")
     @Schema(description = "Internal or external notes")
     private String notes;
+
+    @Schema(description = "Assigned Sales Manager ID required for quotation approval")
+    private UUID salesManagerId;
 }

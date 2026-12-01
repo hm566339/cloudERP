@@ -1,15 +1,19 @@
 import React, { useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useGetSalesOrderV2ByIdQuery } from '../../../api/sales-crm';
-import { 
-  ArrowLeft, Truck, FileText, Edit, MapPin, Landmark, 
-  History, Package, User, Calendar, CircleDollarSign, 
+import {
+  ArrowLeft, Truck, FileText, Edit, MapPin, Landmark,
+  History, Package, User, Calendar, CircleDollarSign,
   FileCheck, Hash, HelpCircle, AlertTriangle
 } from 'lucide-react';
 import DeliveryChallanFromSoModal from '../components/DeliveryChallanFromSoModal';
 import AuditLogHover from '../../../components/common/AuditLogHover';
 import StatusBadge from '../../../components/common/StatusBadge';
 import WorkflowActionButtons from '../../workflows/components/WorkflowActionButtons';
+import { useAppDispatch } from '../../../app/hooks';
+import { addAlert } from '../../notifications/notificationSlice';
+import { useRBAC } from '../../../utils/rbac';
+import { evaluateSalesOrderToInvoiceEligibility } from '../utils/salesPipelineGuards';
 
 // ─── Helpers ────────────────────────────────────────────────────────────────
 const fmt = (n) => (n ?? 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -64,6 +68,9 @@ function AddressCard({ label, snapshot }) {
 export default function SalesOrderDetails() {
   const { id } = useParams();
   const navigate = useNavigate();
+  const dispatch = useAppDispatch();
+  const rbac = useRBAC();
+  const { canCreate } = rbac;
   const companyId =
     (() => { try { return JSON.parse(localStorage.getItem('selected_company'))?.id; } catch { return null; } })() ||
     (() => { try { return JSON.parse(localStorage.getItem('auth_user'))?.companyCode; } catch { return null; } })();
@@ -93,8 +100,8 @@ export default function SalesOrderDetails() {
     const status = error?.status;
     const msg =
       status === 404 ? 'Sales Order not found.' :
-      status === 403 ? "You don't have permission to view this Sales Order." :
-      'Unable to load Sales Order. Please try again.';
+        status === 403 ? "You don't have permission to view this Sales Order." :
+          'Unable to load Sales Order. Please try again.';
 
     return (
       <div className="max-w-xl mx-auto mt-16 p-8 bg-white dark:bg-[#1D212C] rounded-xl border border-red-100 dark:border-red-900/30 shadow-sm text-center">
@@ -125,6 +132,15 @@ export default function SalesOrderDetails() {
   const sourceType = source?.type;
   const sourcePi = source?.proformaInvoice;
   const sourceQt = source?.quotation;
+  const invoiceEligibility = evaluateSalesOrderToInvoiceEligibility(order, rbac);
+
+  const handleGenerateInvoice = () => {
+    if (!invoiceEligibility.allowed) {
+      dispatch(addAlert({ type: 'warning', message: invoiceEligibility.reason }));
+      return;
+    }
+    navigate(`/accounts/sales/invoices/create-from-order/${order.id}`);
+  };
 
   return (
     <div className="max-w-6xl mx-auto pb-12">
@@ -145,24 +161,31 @@ export default function SalesOrderDetails() {
         </div>
 
         <div className="flex items-center gap-2 flex-wrap">
-          {order.status === 'CONFIRMED' && (
-            <>
-              <button
-                onClick={() => setDcOpen(true)}
-                className="px-4 py-2 text-sm font-semibold text-white bg-zinc-900 dark:bg-[#4C8DFF] rounded-lg hover:bg-zinc-800 dark:hover:bg-[#6AA1FF] transition-all flex items-center gap-2 shadow-sm"
-              >
-                <Truck size={15} /> Delivery Challan
-              </button>
-              <button className="px-4 py-2 text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-700 transition-all flex items-center gap-2 shadow-sm">
-                <FileText size={15} /> Generate Invoice
-              </button>
-            </>
-          )}
-          
+            {(order.status === 'CONFIRMED' || order.status === 'APPROVED' || order.status === 'COMPLETED') && (
+              <>
+                {canCreate('DELIVERY_CHALLANS') && (
+                  <button
+                    onClick={() => setDcOpen(true)}
+                    className="px-4 py-2 text-sm font-semibold text-white bg-zinc-900 dark:bg-[#4C8DFF] rounded-lg hover:bg-zinc-800 dark:hover:bg-[#6AA1FF] transition-all flex items-center gap-2 shadow-sm"
+                  >
+                    <Truck size={15} /> Delivery Challan
+                  </button>
+                )}
+                <button
+                  onClick={handleGenerateInvoice}
+                  disabled={!invoiceEligibility.allowed}
+                  title={invoiceEligibility.allowed ? 'Generate Sales Invoice from Order' : invoiceEligibility.reason}
+                  className="px-4 py-2 text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-lg transition-all flex items-center gap-2 shadow-sm disabled:opacity-50 disabled:cursor-not-allowed"
+                >
+                  <FileText size={15} /> Generate Invoice
+                </button>
+              </>
+            )}
+
           <div className="flex items-center gap-1.5 ml-2 border-l border-zinc-200 dark:border-[#2A2F3D] pl-3">
-            <AuditLogHover 
-              audit={order.audit} 
-              className="!w-9 !h-9 bg-white dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] shadow-sm hover:bg-zinc-50 dark:hover:bg-[#222736]" 
+            <AuditLogHover
+              audit={order.audit}
+              className="!w-9 !h-9 bg-white dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] shadow-sm hover:bg-zinc-50 dark:hover:bg-[#222736]"
             />
             <button className="w-9 h-9 flex items-center justify-center text-zinc-500 dark:text-[#6B7184] hover:text-zinc-700 dark:hover:text-[#E6E8EE] bg-white dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] rounded-lg hover:bg-zinc-50 dark:hover:bg-[#222736] transition-all shadow-sm">
               <Edit size={16} />
@@ -182,6 +205,8 @@ export default function SalesOrderDetails() {
           onConvert={(t) => {
             if (t.targetDocumentType === 'DELIVERY_CHALLAN') {
               setDcOpen(true);
+            } else if (t.targetDocumentType === 'SALES_INVOICE') {
+              handleGenerateInvoice();
             }
           }}
         />

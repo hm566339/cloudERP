@@ -166,6 +166,8 @@ export const NODE_REGISTRY = {
         options: [
           { value: 'QUOTATION_CREATED', label: 'Sales: Quotation Created' },
           { value: 'QUOTATION_SENT', label: 'Sales: Quotation Sent' },
+          { value: 'QUOTATION_APPROVED', label: 'Sales: Quotation Manager Approved' },
+          { value: 'QUOTATION_REJECTED', label: 'Sales: Quotation Rejected' },
           { value: 'QUOTATION_ACCEPTED', label: 'Sales: Quotation Accepted' },
           { value: 'PROFORMA_INVOICE_CREATED', label: 'Sales: Proforma Invoice Created' },
           { value: 'PROFORMA_INVOICE_CONFIRMED', label: 'Sales: Proforma Invoice Confirmed' },
@@ -510,9 +512,10 @@ export const NODE_REGISTRY = {
     },
     defaultConfig: {
       moduleName: 'SALES',
-      documentType: 'SALES_ORDER',
+      documentType: 'QUOTATION',
       documentId: '{{ $trigger.documentId }}',
       documentNumber: '{{ $trigger.documentNumber }}',
+      approverRole: 'SALES_MANAGER',
       comments: 'Submitted automatically via Automation Studio pipeline',
       amount: '{{ $trigger.amount }}',
     },
@@ -533,9 +536,28 @@ export const NODE_REGISTRY = {
       {
         name: 'documentType',
         label: 'Document Type',
-        type: 'text',
+        type: 'select',
+        options: [
+          { value: 'QUOTATION', label: 'Quotation' },
+          { value: 'PROFORMA_INVOICE', label: 'Proforma Invoice (PI)' },
+          { value: 'SALES_ORDER', label: 'Sales Order' },
+          { value: 'DELIVERY_CHALLAN', label: 'Delivery Challan' },
+          { value: 'SALES_INVOICE', label: 'Sales Invoice' },
+          { value: 'RECEIPT_VOUCHER', label: 'Receipt Voucher' },
+          { value: 'STOCK_ADJUSTMENT', label: 'Stock Adjustment' },
+        ],
         required: true,
-        placeholder: 'e.g., SALES_ORDER, SALES_INVOICE, QUOTATION, STOCK_ADJUSTMENT',
+      },
+      {
+        name: 'approverRole',
+        label: 'Target Approver Role',
+        type: 'select',
+        options: [
+          { value: 'SALES_MANAGER', label: 'Sales Manager' },
+          { value: 'FINANCE_MANAGER', label: 'Finance Manager' },
+          { value: 'CFO', label: 'CFO' },
+          { value: 'COMPANY_ADMIN', label: 'Company Admin' },
+        ],
       },
       {
         name: 'documentId',

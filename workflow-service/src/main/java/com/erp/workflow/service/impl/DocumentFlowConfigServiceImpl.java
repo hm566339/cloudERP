@@ -52,7 +52,8 @@ public class DocumentFlowConfigServiceImpl implements DocumentFlowConfigService 
             throw new WorkflowValidationException("Module name is required");
         }
         String safeModule = normalizeModuleName(dto.getModuleName());
-        String flowName = StringUtils.hasText(dto.getFlowName()) ? dto.getFlowName().trim() : "Default " + safeModule + " Flow";
+        String flowName = StringUtils.hasText(dto.getFlowName()) ? dto.getFlowName().trim()
+                : "Default " + safeModule + " Flow";
 
         DocumentFlowConfiguration entity = repository
                 .findByCompanyIdAndModuleNameAndFlowNameAndIsDeletedFalse(companyId, safeModule, flowName)
@@ -74,7 +75,8 @@ public class DocumentFlowConfigServiceImpl implements DocumentFlowConfigService 
         }
 
         DocumentFlowConfiguration saved = repository.save(entity);
-        log.info("Saved document flow configuration {} for module {} and company {}", saved.getId(), safeModule, companyId);
+        log.info("Saved document flow configuration {} for module {} and company {}", saved.getId(), safeModule,
+                companyId);
         return toDto(saved);
     }
 
@@ -86,8 +88,11 @@ public class DocumentFlowConfigServiceImpl implements DocumentFlowConfigService 
         boolean isCustom = config.getId() != null;
 
         DocumentFlowDataDto data = config.getFlowData();
-        List<DocumentFlowNodeDto> nodes = data != null && data.getNodes() != null ? data.getNodes() : Collections.emptyList();
-        List<DocumentFlowTransitionDto> transitions = data != null && data.getTransitions() != null ? data.getTransitions() : Collections.emptyList();
+        List<DocumentFlowNodeDto> nodes = data != null && data.getNodes() != null ? data.getNodes()
+                : Collections.emptyList();
+        List<DocumentFlowTransitionDto> transitions = data != null && data.getTransitions() != null
+                ? data.getTransitions()
+                : Collections.emptyList();
 
         Map<String, List<DocumentFlowTransitionDto>> transitionMap = transitions.stream()
                 .filter(DocumentFlowTransitionDto::isAllowed)
@@ -98,7 +103,8 @@ public class DocumentFlowConfigServiceImpl implements DocumentFlowConfigService 
                 .sorted(Comparator.comparingInt(n -> n.getOrderIndex() != null ? n.getOrderIndex() : 0))
                 .map(node -> {
                     String docType = node.getDocumentType() != null ? node.getDocumentType().toUpperCase() : "";
-                    List<DocumentFlowTransitionDto> allowedNext = transitionMap.getOrDefault(docType, Collections.emptyList());
+                    List<DocumentFlowTransitionDto> allowedNext = transitionMap.getOrDefault(docType,
+                            Collections.emptyList());
                     return DocumentFlowTabItemDto.builder()
                             .key(node.getTabKey())
                             .label(node.getDisplayName())
@@ -127,7 +133,8 @@ public class DocumentFlowConfigServiceImpl implements DocumentFlowConfigService 
     @Override
     @Transactional(readOnly = true)
     public List<DocumentFlowTransitionDto> getAllowedTransitions(UUID companyId, String sourceDocType) {
-        if (!StringUtils.hasText(sourceDocType)) return Collections.emptyList();
+        if (!StringUtils.hasText(sourceDocType))
+            return Collections.emptyList();
         String safeSource = sourceDocType.trim().toUpperCase();
 
         // Determine module from sourceDocType
@@ -145,7 +152,8 @@ public class DocumentFlowConfigServiceImpl implements DocumentFlowConfigService 
     @Override
     @Transactional(readOnly = true)
     public boolean isTransitionAllowed(UUID companyId, String sourceDocType, String targetDocType) {
-        if (!StringUtils.hasText(sourceDocType) || !StringUtils.hasText(targetDocType)) return false;
+        if (!StringUtils.hasText(sourceDocType) || !StringUtils.hasText(targetDocType))
+            return false;
         String safeSource = sourceDocType.trim().toUpperCase();
         String safeTarget = targetDocType.trim().toUpperCase();
 
@@ -179,9 +187,11 @@ public class DocumentFlowConfigServiceImpl implements DocumentFlowConfigService 
     }
 
     private String normalizeModuleName(String moduleName) {
-        if (!StringUtils.hasText(moduleName)) return "SALES";
+        if (!StringUtils.hasText(moduleName))
+            return "SALES";
         String upper = moduleName.trim().toUpperCase();
-        if ("ACCOUNT".equals(upper) || "SALES_CRM".equals(upper)) return "SALES";
+        if ("ACCOUNT".equals(upper) || "SALES_CRM".equals(upper))
+            return "SALES";
         return upper;
     }
 
@@ -250,14 +260,14 @@ public class DocumentFlowConfigServiceImpl implements DocumentFlowConfigService 
         );
 
         List<DocumentFlowTransitionDto> transitions = List.of(
-                DocumentFlowTransitionDto.builder().sourceDocType("QUOTATION").targetDocType("PROFORMA_INVOICE").actionName("Create Proforma Invoice").buttonLabel("Convert to PI").isAllowed(true).requiresApproval(true).conversionEndpoint("/api/account/v1/proforma-invoices/from-quotation/{id}").requiredSourceStatuses(List.of("ACCEPTED", "APPROVED")).build(),
-                DocumentFlowTransitionDto.builder().sourceDocType("QUOTATION").targetDocType("SALES_ORDER").actionName("Create Sales Order").buttonLabel("Create Order").isAllowed(true).requiresApproval(true).autoConvert(false).conversionEndpoint("/api/account/sales/orders/from-quotation/{id}").requiredSourceStatuses(List.of("ACCEPTED", "APPROVED")).build(),
-                DocumentFlowTransitionDto.builder().sourceDocType("QUOTATION").targetDocType("SALES_INVOICE").actionName("Create Sales Invoice").buttonLabel("Create Invoice").isAllowed(true).requiresApproval(true).conversionEndpoint("/api/account/sales/invoices/from-quotation/{id}").requiredSourceStatuses(List.of("ACCEPTED", "APPROVED")).build(),
-                DocumentFlowTransitionDto.builder().sourceDocType("PROFORMA_INVOICE").targetDocType("SALES_ORDER").actionName("Convert to Sales Order").buttonLabel("Create Order").isAllowed(true).requiresApproval(false).conversionEndpoint("/api/account/sales/orders/from-proforma-invoice/{id}").requiredSourceStatuses(List.of("CONFIRMED", "PARTIALLY_PAID", "PAID")).build(),
-                DocumentFlowTransitionDto.builder().sourceDocType("SALES_ORDER").targetDocType("DELIVERY_CHALLAN").actionName("Create Delivery Challan").buttonLabel("Create Challan").isAllowed(true).requiresApproval(false).conversionEndpoint("/api/account/delivery-challans/from-sales-order").requiredSourceStatuses(List.of("CONFIRMED", "APPROVED", "FULFILLED", "PARTIALLY_DELIVERED")).build(),
-                DocumentFlowTransitionDto.builder().sourceDocType("SALES_ORDER").targetDocType("SALES_INVOICE").actionName("Create Sales Invoice").buttonLabel("Create Invoice").isAllowed(true).requiresApproval(false).conversionEndpoint("/api/account/sales/invoices/from-sales-order/{id}").requiredSourceStatuses(List.of("CONFIRMED", "APPROVED", "FULFILLED", "PARTIALLY_DELIVERED")).build(),
-                DocumentFlowTransitionDto.builder().sourceDocType("DELIVERY_CHALLAN").targetDocType("SALES_INVOICE").actionName("Create Sales Invoice").buttonLabel("Create Invoice").isAllowed(true).requiresApproval(false).conversionEndpoint("/api/account/sales/invoices/from-delivery-challan/{id}").requiredSourceStatuses(List.of("DELIVERED", "APPROVED")).build(),
-                DocumentFlowTransitionDto.builder().sourceDocType("SALES_INVOICE").targetDocType("RECEIPT_VOUCHER").actionName("Record Receipt").buttonLabel("Record Payment").isAllowed(true).requiresApproval(false).conversionEndpoint("/api/account/v1/receipt-vouchers/from-invoice/{id}").requiredSourceStatuses(List.of("POSTED", "PARTIALLY_PAID")).build()
+                DocumentFlowTransitionDto.builder().sourceDocType("QUOTATION").targetDocType("PROFORMA_INVOICE").actionName("Create Proforma Invoice").buttonLabel("Convert to PI").isAllowed(true).requiresApproval(true).requiresCustomerAcceptance(true).requiredPermission("PROFORMA_INVOICES:CREATE").conversionEndpoint("/api/account/v1/proforma-invoices/from-quotation/{id}").requiredSourceStatuses(List.of("ACCEPTED", "CUSTOMER_ACCEPTED", "APPROVED")).build(),
+                DocumentFlowTransitionDto.builder().sourceDocType("QUOTATION").targetDocType("SALES_ORDER").actionName("Create Sales Order").buttonLabel("Create Order").isAllowed(true).requiresApproval(true).requiresCustomerAcceptance(true).autoConvert(false).requiredPermission("SALES_ORDERS:CREATE").conversionEndpoint("/api/account/sales/orders/from-quotation/{id}").requiredSourceStatuses(List.of("ACCEPTED", "CUSTOMER_ACCEPTED", "APPROVED")).build(),
+                DocumentFlowTransitionDto.builder().sourceDocType("QUOTATION").targetDocType("SALES_INVOICE").actionName("Create Sales Invoice").buttonLabel("Create Invoice").isAllowed(true).requiresApproval(true).requiresCustomerAcceptance(true).requiredPermission("SALES_INVOICES:CREATE").conversionEndpoint("/api/account/sales/invoices/from-quotation/{id}").requiredSourceStatuses(List.of("ACCEPTED", "CUSTOMER_ACCEPTED", "APPROVED")).build(),
+                DocumentFlowTransitionDto.builder().sourceDocType("PROFORMA_INVOICE").targetDocType("SALES_ORDER").actionName("Convert to Sales Order").buttonLabel("Create Order").isAllowed(true).requiresApproval(false).requiredPermission("SALES_ORDERS:CREATE").conversionEndpoint("/api/account/sales/orders/from-proforma-invoice/{id}").requiredSourceStatuses(List.of("CONFIRMED", "APPROVED", "PARTIALLY_PAID", "PAID")).build(),
+                DocumentFlowTransitionDto.builder().sourceDocType("SALES_ORDER").targetDocType("DELIVERY_CHALLAN").actionName("Create Delivery Challan").buttonLabel("Create Challan").isAllowed(true).requiresApproval(false).requiredPermission("DELIVERY_CHALLANS:CREATE").conversionEndpoint("/api/account/delivery-challans/from-sales-order").requiredSourceStatuses(List.of("CONFIRMED", "APPROVED", "FULFILLED", "PARTIALLY_DELIVERED")).build(),
+                DocumentFlowTransitionDto.builder().sourceDocType("SALES_ORDER").targetDocType("SALES_INVOICE").actionName("Create Sales Invoice").buttonLabel("Create Invoice").isAllowed(true).requiresApproval(false).requiredPermission("SALES_INVOICES:CREATE").conversionEndpoint("/api/account/sales/invoices/from-sales-order/{id}").requiredSourceStatuses(List.of("CONFIRMED", "APPROVED", "FULFILLED", "PARTIALLY_DELIVERED")).build(),
+                DocumentFlowTransitionDto.builder().sourceDocType("DELIVERY_CHALLAN").targetDocType("SALES_INVOICE").actionName("Create Sales Invoice").buttonLabel("Create Invoice").isAllowed(true).requiresApproval(false).requiredPermission("SALES_INVOICES:CREATE").conversionEndpoint("/api/account/sales/invoices/from-delivery-challan/{id}").requiredSourceStatuses(List.of("CONFIRMED", "DELIVERED", "APPROVED")).build(),
+                DocumentFlowTransitionDto.builder().sourceDocType("SALES_INVOICE").targetDocType("RECEIPT_VOUCHER").actionName("Record Receipt").buttonLabel("Record Payment").isAllowed(true).requiresApproval(false).requiredPermission("RECEIPTS:CREATE").conversionEndpoint("/api/account/v1/receipt-vouchers/from-invoice/{id}").requiredSourceStatuses(List.of("POSTED", "PARTIALLY_PAID")).build()
         );
 
         return DocumentFlowConfigDto.builder()
@@ -273,30 +283,69 @@ public class DocumentFlowConfigServiceImpl implements DocumentFlowConfigService 
 
     private DocumentFlowConfigDto buildDefaultPurchaseFlow(UUID companyId) {
         List<DocumentFlowNodeDto> nodes = List.of(
-                DocumentFlowNodeDto.builder().documentType("PURCHASE_REQUISITION").displayName("Purchase Requisitions").tabKey("requisitions").routePath("/accounts/transactions/purchase-requisitions").iconName("ClipboardList").orderIndex(1).isEnabled(true).requiredFeature("PURCHASE_REQUISITIONS").requiredPermission("READ").build(),
-                DocumentFlowNodeDto.builder().documentType("RFQ").displayName("RFQs").tabKey("rfqs").routePath("/accounts/transactions/rfqs").iconName("FileSearch").orderIndex(2).isEnabled(true).requiredFeature("RFQS").requiredPermission("READ").build(),
-                DocumentFlowNodeDto.builder().documentType("SUPPLIER_QUOTATION").displayName("Supplier Quotes").tabKey("supplier-quotes").routePath("/accounts/transactions/purchase-quotations").iconName("FileText").orderIndex(3).isEnabled(true).requiredFeature("SUPPLIER_QUOTATIONS").requiredPermission("READ").build(),
-                DocumentFlowNodeDto.builder().documentType("PURCHASE_ORDER").displayName("Purchase Orders").tabKey("purchase-orders").routePath("/accounts/transactions/purchase-orders").iconName("ShoppingCart").orderIndex(4).isEnabled(true).requiredFeature("PURCHASE_ORDERS").requiredPermission("READ").build(),
-                DocumentFlowNodeDto.builder().documentType("GOODS_RECEIPT").displayName("Goods Receipts").tabKey("goods-receipts").routePath("/accounts/transactions/goods-receipts").iconName("Truck").orderIndex(5).isEnabled(true).requiredFeature("GOODS_RECEIPTS").requiredPermission("READ").build(),
-                DocumentFlowNodeDto.builder().documentType("AP_INVOICE").displayName("Purchase Invoices").tabKey("purchase-invoices").routePath("/accounts/transactions/purchase").iconName("Receipt").orderIndex(6).isEnabled(true).requiredFeature("AP_INVOICES").requiredPermission("READ").build(),
-                DocumentFlowNodeDto.builder().documentType("AP_PAYMENT").displayName("Payments").tabKey("payments").routePath("/accounts/transactions/payments").iconName("CreditCard").orderIndex(7).isEnabled(true).requiredFeature("AP_PAYMENTS").requiredPermission("READ").build()
-        );
+                DocumentFlowNodeDto.builder().documentType("PURCHASE_REQUISITION").displayName("Purchase Requisitions")
+                        .tabKey("requisitions").routePath("/accounts/transactions/purchase-requisitions")
+                        .iconName("ClipboardList").orderIndex(1).isEnabled(true)
+                        .requiredFeature("PURCHASE_REQUISITIONS").requiredPermission("READ").build(),
+                DocumentFlowNodeDto.builder().documentType("RFQ").displayName("RFQs").tabKey("rfqs")
+                        .routePath("/accounts/transactions/rfqs").iconName("FileSearch").orderIndex(2).isEnabled(true)
+                        .requiredFeature("RFQS").requiredPermission("READ").build(),
+                DocumentFlowNodeDto.builder().documentType("SUPPLIER_QUOTATION").displayName("Supplier Quotes")
+                        .tabKey("supplier-quotes").routePath("/accounts/transactions/purchase-quotations")
+                        .iconName("FileText").orderIndex(3).isEnabled(true).requiredFeature("SUPPLIER_QUOTATIONS")
+                        .requiredPermission("READ").build(),
+                DocumentFlowNodeDto.builder().documentType("PURCHASE_ORDER").displayName("Purchase Orders")
+                        .tabKey("purchase-orders").routePath("/accounts/transactions/purchase-orders")
+                        .iconName("ShoppingCart").orderIndex(4).isEnabled(true).requiredFeature("PURCHASE_ORDERS")
+                        .requiredPermission("READ").build(),
+                DocumentFlowNodeDto.builder().documentType("GOODS_RECEIPT").displayName("Goods Receipts")
+                        .tabKey("goods-receipts").routePath("/accounts/transactions/goods-receipts").iconName("Truck")
+                        .orderIndex(5).isEnabled(true).requiredFeature("GOODS_RECEIPTS").requiredPermission("READ")
+                        .build(),
+                DocumentFlowNodeDto.builder().documentType("AP_INVOICE").displayName("Purchase Invoices")
+                        .tabKey("purchase-invoices").routePath("/accounts/transactions/purchase").iconName("Receipt")
+                        .orderIndex(6).isEnabled(true).requiredFeature("AP_INVOICES").requiredPermission("READ")
+                        .build(),
+                DocumentFlowNodeDto.builder().documentType("AP_PAYMENT").displayName("Payments").tabKey("payments")
+                        .routePath("/accounts/transactions/payments").iconName("CreditCard").orderIndex(7)
+                        .isEnabled(true).requiredFeature("AP_PAYMENTS").requiredPermission("READ").build());
 
         List<DocumentFlowTransitionDto> transitions = List.of(
-                DocumentFlowTransitionDto.builder().sourceDocType("PURCHASE_REQUISITION").targetDocType("RFQ").actionName("Create RFQ").buttonLabel("Create RFQ").isAllowed(true).requiresApproval(true).conversionEndpoint("/api/account/v1/rfqs").requiredSourceStatuses(List.of("APPROVED")).build(),
-                DocumentFlowTransitionDto.builder().sourceDocType("PURCHASE_REQUISITION").targetDocType("PURCHASE_ORDER").actionName("Create PO").buttonLabel("Create Order").isAllowed(true).requiresApproval(true).conversionEndpoint("/api/account/purchase/orders/from-requisition/{id}").requiredSourceStatuses(List.of("APPROVED")).build(),
-                DocumentFlowTransitionDto.builder().sourceDocType("RFQ").targetDocType("SUPPLIER_QUOTATION").actionName("Receive Quote").buttonLabel("Add Quote").isAllowed(true).requiresApproval(false).conversionEndpoint("/api/account/v1/supplier-quotations").requiredSourceStatuses(List.of("SENT", "RESPONSE_RECEIVED")).build(),
-                DocumentFlowTransitionDto.builder().sourceDocType("SUPPLIER_QUOTATION").targetDocType("PURCHASE_ORDER").actionName("Create PO").buttonLabel("Award & Create PO").isAllowed(true).requiresApproval(true).conversionEndpoint("/api/account/purchase/orders/from-quotation/{id}").requiredSourceStatuses(List.of("AWARDED", "APPROVED")).build(),
-                DocumentFlowTransitionDto.builder().sourceDocType("PURCHASE_ORDER").targetDocType("GOODS_RECEIPT").actionName("Create GRN").buttonLabel("Receive Goods").isAllowed(true).requiresApproval(true).conversionEndpoint("/api/account/goods-receipts/from-po/{id}").requiredSourceStatuses(List.of("APPROVED", "SENT", "PARTIALLY_RECEIVED")).build(),
-                DocumentFlowTransitionDto.builder().sourceDocType("GOODS_RECEIPT").targetDocType("AP_INVOICE").actionName("Create AP Invoice").buttonLabel("Create Bill").isAllowed(true).requiresApproval(false).conversionEndpoint("/api/account/v1/ap-invoices/from-grn/{id}").requiredSourceStatuses(List.of("CONFIRMED", "POSTED")).build(),
-                DocumentFlowTransitionDto.builder().sourceDocType("AP_INVOICE").targetDocType("AP_PAYMENT").actionName("Make Payment").buttonLabel("Pay Bill").isAllowed(true).requiresApproval(false).conversionEndpoint("/api/account/v1/ap-payments").requiredSourceStatuses(List.of("POSTED", "PARTIALLY_PAID")).build()
-        );
+                DocumentFlowTransitionDto.builder().sourceDocType("PURCHASE_REQUISITION").targetDocType("RFQ")
+                        .actionName("Create RFQ").buttonLabel("Create RFQ").isAllowed(true).requiresApproval(true)
+                        .conversionEndpoint("/api/account/v1/rfqs").requiredSourceStatuses(List.of("APPROVED")).build(),
+                DocumentFlowTransitionDto.builder().sourceDocType("PURCHASE_REQUISITION")
+                        .targetDocType("PURCHASE_ORDER").actionName("Create PO").buttonLabel("Create Order")
+                        .isAllowed(true).requiresApproval(true)
+                        .conversionEndpoint("/api/account/purchase/orders/from-requisition/{id}")
+                        .requiredSourceStatuses(List.of("APPROVED")).build(),
+                DocumentFlowTransitionDto.builder().sourceDocType("RFQ").targetDocType("SUPPLIER_QUOTATION")
+                        .actionName("Receive Quote").buttonLabel("Add Quote").isAllowed(true).requiresApproval(false)
+                        .conversionEndpoint("/api/account/v1/supplier-quotations")
+                        .requiredSourceStatuses(List.of("SENT", "RESPONSE_RECEIVED")).build(),
+                DocumentFlowTransitionDto.builder().sourceDocType("SUPPLIER_QUOTATION").targetDocType("PURCHASE_ORDER")
+                        .actionName("Create PO").buttonLabel("Award & Create PO").isAllowed(true).requiresApproval(true)
+                        .conversionEndpoint("/api/account/purchase/orders/from-quotation/{id}")
+                        .requiredSourceStatuses(List.of("AWARDED", "APPROVED")).build(),
+                DocumentFlowTransitionDto.builder().sourceDocType("PURCHASE_ORDER").targetDocType("GOODS_RECEIPT")
+                        .actionName("Create GRN").buttonLabel("Receive Goods").isAllowed(true).requiresApproval(true)
+                        .conversionEndpoint("/api/account/goods-receipts/from-po/{id}")
+                        .requiredSourceStatuses(List.of("APPROVED", "SENT", "PARTIALLY_RECEIVED")).build(),
+                DocumentFlowTransitionDto.builder().sourceDocType("GOODS_RECEIPT").targetDocType("AP_INVOICE")
+                        .actionName("Create AP Invoice").buttonLabel("Create Bill").isAllowed(true)
+                        .requiresApproval(false).conversionEndpoint("/api/account/v1/ap-invoices/from-grn/{id}")
+                        .requiredSourceStatuses(List.of("CONFIRMED", "POSTED")).build(),
+                DocumentFlowTransitionDto.builder().sourceDocType("AP_INVOICE").targetDocType("AP_PAYMENT")
+                        .actionName("Make Payment").buttonLabel("Pay Bill").isAllowed(true).requiresApproval(false)
+                        .conversionEndpoint("/api/account/v1/ap-payments")
+                        .requiredSourceStatuses(List.of("POSTED", "PARTIALLY_PAID")).build());
 
         return DocumentFlowConfigDto.builder()
                 .companyId(companyId)
                 .moduleName("PURCHASE")
                 .flowName("Standard Procurement Flow")
-                .description("Default procurement lifecycle: Requisition -> RFQ -> Supplier Quote -> PO -> GRN -> Invoice -> Payment")
+                .description(
+                        "Default procurement lifecycle: Requisition -> RFQ -> Supplier Quote -> PO -> GRN -> Invoice -> Payment")
                 .isActive(true)
                 .isDefault(true)
                 .flowData(DocumentFlowDataDto.builder().nodes(nodes).transitions(transitions).build())
@@ -305,11 +354,19 @@ public class DocumentFlowConfigServiceImpl implements DocumentFlowConfigService 
 
     private DocumentFlowConfigDto buildDefaultInventoryFlow(UUID companyId) {
         List<DocumentFlowNodeDto> nodes = List.of(
-                DocumentFlowNodeDto.builder().documentType("STOCK_TRANSFER").displayName("Stock Transfers").tabKey("transfers").routePath("/inventory/transfers").iconName("Truck").orderIndex(1).isEnabled(true).requiredFeature("STOCK_TRANSFERS").requiredPermission("READ").build(),
-                DocumentFlowNodeDto.builder().documentType("STOCK_ADJUSTMENT").displayName("Stock Adjustments").tabKey("adjustments").routePath("/inventory/adjustments").iconName("FileSpreadsheet").orderIndex(2).isEnabled(true).requiredFeature("STOCK_ADJUSTMENTS").requiredPermission("READ").build(),
-                DocumentFlowNodeDto.builder().documentType("OPENING_STOCK").displayName("Opening Stock").tabKey("opening-stock").routePath("/inventory/opening-stock").iconName("Book").orderIndex(3).isEnabled(true).requiredFeature("OPENING_STOCK").requiredPermission("READ").build(),
-                DocumentFlowNodeDto.builder().documentType("STOCK_RESERVATION").displayName("Stock Reservations").tabKey("reservations").routePath("/inventory/reservations").iconName("Clock").orderIndex(4).isEnabled(true).requiredFeature("STOCK_RESERVATIONS").requiredPermission("READ").build()
-        );
+                DocumentFlowNodeDto.builder().documentType("STOCK_TRANSFER").displayName("Stock Transfers")
+                        .tabKey("transfers").routePath("/inventory/transfers").iconName("Truck").orderIndex(1)
+                        .isEnabled(true).requiredFeature("STOCK_TRANSFERS").requiredPermission("READ").build(),
+                DocumentFlowNodeDto.builder().documentType("STOCK_ADJUSTMENT").displayName("Stock Adjustments")
+                        .tabKey("adjustments").routePath("/inventory/adjustments").iconName("FileSpreadsheet")
+                        .orderIndex(2).isEnabled(true).requiredFeature("STOCK_ADJUSTMENTS").requiredPermission("READ")
+                        .build(),
+                DocumentFlowNodeDto.builder().documentType("OPENING_STOCK").displayName("Opening Stock")
+                        .tabKey("opening-stock").routePath("/inventory/opening-stock").iconName("Book").orderIndex(3)
+                        .isEnabled(true).requiredFeature("OPENING_STOCK").requiredPermission("READ").build(),
+                DocumentFlowNodeDto.builder().documentType("STOCK_RESERVATION").displayName("Stock Reservations")
+                        .tabKey("reservations").routePath("/inventory/reservations").iconName("Clock").orderIndex(4)
+                        .isEnabled(true).requiredFeature("STOCK_RESERVATIONS").requiredPermission("READ").build());
 
         return DocumentFlowConfigDto.builder()
                 .companyId(companyId)
@@ -324,10 +381,17 @@ public class DocumentFlowConfigServiceImpl implements DocumentFlowConfigService 
 
     private DocumentFlowConfigDto buildDefaultExpenseFlow(UUID companyId) {
         List<DocumentFlowNodeDto> nodes = List.of(
-                DocumentFlowNodeDto.builder().documentType("EXPENSE_REQUEST").displayName("Expense Requests").tabKey("requests").routePath("/accounts/transactions/expenses/requests").iconName("ClipboardList").orderIndex(1).isEnabled(true).requiredFeature("EXPENSE_REQUESTS").requiredPermission("READ").build(),
-                DocumentFlowNodeDto.builder().documentType("EXPENSE").displayName("Expenses").tabKey("expenses").routePath("/accounts/transactions/expenses/expenses").iconName("Receipt").orderIndex(2).isEnabled(true).requiredFeature("EXPENSES").requiredPermission("READ").build(),
-                DocumentFlowNodeDto.builder().documentType("REIMBURSEMENT").displayName("Reimbursements").tabKey("reimbursements").routePath("/accounts/transactions/expenses/reimbursements").iconName("CreditCard").orderIndex(3).isEnabled(true).requiredFeature("REIMBURSEMENTS").requiredPermission("READ").build()
-        );
+                DocumentFlowNodeDto.builder().documentType("EXPENSE_REQUEST").displayName("Expense Requests")
+                        .tabKey("requests").routePath("/accounts/transactions/expenses/requests")
+                        .iconName("ClipboardList").orderIndex(1).isEnabled(true).requiredFeature("EXPENSE_REQUESTS")
+                        .requiredPermission("READ").build(),
+                DocumentFlowNodeDto.builder().documentType("EXPENSE").displayName("Expenses").tabKey("expenses")
+                        .routePath("/accounts/transactions/expenses/expenses").iconName("Receipt").orderIndex(2)
+                        .isEnabled(true).requiredFeature("EXPENSES").requiredPermission("READ").build(),
+                DocumentFlowNodeDto.builder().documentType("REIMBURSEMENT").displayName("Reimbursements")
+                        .tabKey("reimbursements").routePath("/accounts/transactions/expenses/reimbursements")
+                        .iconName("CreditCard").orderIndex(3).isEnabled(true).requiredFeature("REIMBURSEMENTS")
+                        .requiredPermission("READ").build());
 
         return DocumentFlowConfigDto.builder()
                 .companyId(companyId)
@@ -342,17 +406,34 @@ public class DocumentFlowConfigServiceImpl implements DocumentFlowConfigService 
 
     private DocumentFlowConfigDto buildDefaultManufacturingFlow(UUID companyId) {
         List<DocumentFlowNodeDto> nodes = List.of(
-                DocumentFlowNodeDto.builder().documentType("BOM").displayName("Bill of Materials").tabKey("boms").routePath("/manufacturing/boms").iconName("Layers").orderIndex(1).isEnabled(true).requiredFeature("MANUFACTURING_BOM").requiredPermission("READ").build(),
-                DocumentFlowNodeDto.builder().documentType("PRODUCTION_ORDER").displayName("Production Orders").tabKey("orders").routePath("/manufacturing/production-orders").iconName("Cpu").orderIndex(2).isEnabled(true).requiredFeature("PRODUCTION_ORDERS").requiredPermission("READ").build(),
-                DocumentFlowNodeDto.builder().documentType("WORK_ORDER").displayName("Work Orders").tabKey("work-orders").routePath("/manufacturing/work-orders").iconName("Tool").orderIndex(3).isEnabled(true).requiredFeature("WORK_ORDERS").requiredPermission("READ").build(),
-                DocumentFlowNodeDto.builder().documentType("PRODUCTION_COMPLETION").displayName("Completions").tabKey("completions").routePath("/manufacturing/completions").iconName("CheckCircle").orderIndex(4).isEnabled(true).requiredFeature("PRODUCTION_COMPLETIONS").requiredPermission("READ").build()
-        );
+                DocumentFlowNodeDto.builder().documentType("BOM").displayName("Bill of Materials").tabKey("boms")
+                        .routePath("/manufacturing/boms").iconName("Layers").orderIndex(1).isEnabled(true)
+                        .requiredFeature("MANUFACTURING_BOM").requiredPermission("READ").build(),
+                DocumentFlowNodeDto.builder().documentType("PRODUCTION_ORDER").displayName("Production Orders")
+                        .tabKey("orders").routePath("/manufacturing/production-orders").iconName("Cpu").orderIndex(2)
+                        .isEnabled(true).requiredFeature("PRODUCTION_ORDERS").requiredPermission("READ").build(),
+                DocumentFlowNodeDto.builder().documentType("WORK_ORDER").displayName("Work Orders")
+                        .tabKey("work-orders").routePath("/manufacturing/work-orders").iconName("Tool").orderIndex(3)
+                        .isEnabled(true).requiredFeature("WORK_ORDERS").requiredPermission("READ").build(),
+                DocumentFlowNodeDto.builder().documentType("PRODUCTION_COMPLETION").displayName("Completions")
+                        .tabKey("completions").routePath("/manufacturing/completions").iconName("CheckCircle")
+                        .orderIndex(4).isEnabled(true).requiredFeature("PRODUCTION_COMPLETIONS")
+                        .requiredPermission("READ").build());
 
         List<DocumentFlowTransitionDto> transitions = List.of(
-                DocumentFlowTransitionDto.builder().sourceDocType("BOM").targetDocType("PRODUCTION_ORDER").actionName("Create Production Order").buttonLabel("Create Order").isAllowed(true).requiresApproval(true).conversionEndpoint("/api/manufacturing/production-orders/from-bom/{id}").requiredSourceStatuses(List.of("APPROVED", "ACTIVE")).build(),
-                DocumentFlowTransitionDto.builder().sourceDocType("PRODUCTION_ORDER").targetDocType("WORK_ORDER").actionName("Release to Work Order").buttonLabel("Release Work Order").isAllowed(true).requiresApproval(true).conversionEndpoint("/api/manufacturing/production-orders/{id}/release").requiredSourceStatuses(List.of("APPROVED", "CONFIRMED")).build(),
-                DocumentFlowTransitionDto.builder().sourceDocType("PRODUCTION_ORDER").targetDocType("PRODUCTION_COMPLETION").actionName("Record Completion").buttonLabel("Complete Production").isAllowed(true).requiresApproval(false).conversionEndpoint("/api/manufacturing/production-orders/{id}/complete").requiredSourceStatuses(List.of("RELEASED", "IN_PROGRESS", "PARTIALLY_COMPLETED")).build()
-        );
+                DocumentFlowTransitionDto.builder().sourceDocType("BOM").targetDocType("PRODUCTION_ORDER")
+                        .actionName("Create Production Order").buttonLabel("Create Order").isAllowed(true)
+                        .requiresApproval(true).conversionEndpoint("/api/manufacturing/production-orders/from-bom/{id}")
+                        .requiredSourceStatuses(List.of("APPROVED", "ACTIVE")).build(),
+                DocumentFlowTransitionDto.builder().sourceDocType("PRODUCTION_ORDER").targetDocType("WORK_ORDER")
+                        .actionName("Release to Work Order").buttonLabel("Release Work Order").isAllowed(true)
+                        .requiresApproval(true).conversionEndpoint("/api/manufacturing/production-orders/{id}/release")
+                        .requiredSourceStatuses(List.of("APPROVED", "CONFIRMED")).build(),
+                DocumentFlowTransitionDto.builder().sourceDocType("PRODUCTION_ORDER")
+                        .targetDocType("PRODUCTION_COMPLETION").actionName("Record Completion")
+                        .buttonLabel("Complete Production").isAllowed(true).requiresApproval(false)
+                        .conversionEndpoint("/api/manufacturing/production-orders/{id}/complete")
+                        .requiredSourceStatuses(List.of("RELEASED", "IN_PROGRESS", "PARTIALLY_COMPLETED")).build());
 
         return DocumentFlowConfigDto.builder()
                 .companyId(companyId)

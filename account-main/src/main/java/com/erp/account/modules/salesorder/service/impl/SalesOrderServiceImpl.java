@@ -97,10 +97,10 @@ public class SalesOrderServiceImpl implements SalesOrderService {
     private final com.erp.account.modules.deliverychallan.repository.DeliveryChallanItemRepository deliveryChallanItemRepository;
     private final WorkflowClient workflowClient;
 
-    private static final java.util.Set<com.erp.account.modules.deliverychallan.entity.DeliveryChallanStatus> ACTIVE_DISPATCH_STATUSES = java.util.Set.of(
-            com.erp.account.modules.deliverychallan.entity.DeliveryChallanStatus.CONFIRMED,
-            com.erp.account.modules.deliverychallan.entity.DeliveryChallanStatus.DRAFT
-    );
+    private static final java.util.Set<com.erp.account.modules.deliverychallan.entity.DeliveryChallanStatus> ACTIVE_DISPATCH_STATUSES = java.util.Set
+            .of(
+                    com.erp.account.modules.deliverychallan.entity.DeliveryChallanStatus.CONFIRMED,
+                    com.erp.account.modules.deliverychallan.entity.DeliveryChallanStatus.DRAFT);
 
     @Override
     @Transactional
@@ -110,17 +110,14 @@ public class SalesOrderServiceImpl implements SalesOrderService {
         ProformaInvoice pi = proformaInvoiceRepository.findByIdAndCompanyIdAndIsDeletedFalse(piId, resolvedCompanyId)
                 .orElseThrow(() -> new BadRequestException("Proforma Invoice not found"));
 
-        if (pi.getStatus() != ProformaInvoiceStatus.CONFIRMED 
-                && pi.getStatus() != ProformaInvoiceStatus.APPROVED
-                && pi.getStatus() != ProformaInvoiceStatus.PARTIALLY_PAID 
-                && pi.getStatus() != ProformaInvoiceStatus.PAID) {
-            throw new BadRequestException("Only CONFIRMED or APPROVED Proforma Invoices can be converted to Sales Orders");
-        }
+        com.erp.account.modules.workflow.guard.SalesPipelineGuard.assertProformaInvoiceReadyForSalesOrder(
+                pi, quotationRepository, workflowClient, resolvedCompanyId);
 
         if (pi.getAdvanceRequired() != null && pi.getAdvanceRequired()) {
             java.math.BigDecimal requiredAmount = pi.getAdvanceAmount() != null ? pi.getAdvanceAmount()
                     : java.math.BigDecimal.ZERO;
-            java.math.BigDecimal receivedAmount = getAdvanceReceivedForProformaInvoice(pi.getId(), pi.getPiNumber(), resolvedCompanyId);
+            java.math.BigDecimal receivedAmount = getAdvanceReceivedForProformaInvoice(pi.getId(), pi.getPiNumber(),
+                    resolvedCompanyId);
             if (receivedAmount.compareTo(requiredAmount) < 0) {
                 throw new BadRequestException("Advance payment of ₹" + requiredAmount
                         + " is required before creating Sales Order. Received: ₹" + receivedAmount);
@@ -281,8 +278,10 @@ public class SalesOrderServiceImpl implements SalesOrderService {
         try {
             if (pi.getItems() != null && !pi.getItems().isEmpty()) {
                 boolean allConverted = pi.getItems().stream()
-                        .allMatch(item -> item.getRemainingQuantity() == null || item.getRemainingQuantity().compareTo(BigDecimal.ZERO) <= 0);
-                pi.setStatus(allConverted ? ProformaInvoiceStatus.FULLY_CONVERTED : ProformaInvoiceStatus.PARTIALLY_CONVERTED);
+                        .allMatch(item -> item.getRemainingQuantity() == null
+                                || item.getRemainingQuantity().compareTo(BigDecimal.ZERO) <= 0);
+                pi.setStatus(allConverted ? ProformaInvoiceStatus.FULLY_CONVERTED
+                        : ProformaInvoiceStatus.PARTIALLY_CONVERTED);
                 proformaInvoiceRepository.save(pi);
             }
         } catch (Exception e) {
@@ -302,9 +301,8 @@ public class SalesOrderServiceImpl implements SalesOrderService {
         Quotation quotation = quotationRepository.findByIdAndCompanyIdAndIsDeletedFalse(quotationId, resolvedCompanyId)
                 .orElseThrow(() -> new BadRequestException("Quotation not found"));
 
-        if (quotation.getStatus() != QuotationStatus.ACCEPTED && quotation.getStatus() != QuotationStatus.CUSTOMER_ACCEPTED) {
-            throw new BadRequestException("Only ACCEPTED or CUSTOMER_ACCEPTED quotations can be converted into a Sales Order.");
-        }
+        com.erp.account.modules.workflow.guard.SalesPipelineGuard.assertQuotationReadyForTransfer(
+                quotation, workflowClient, resolvedCompanyId, "Sales Order");
 
         long paidInvoicesCount = salesInvoiceRepository.countFullyPaidInvoicesByCustomer(resolvedCompanyId,
                 quotation.getCustomerId());
@@ -477,8 +475,7 @@ public class SalesOrderServiceImpl implements SalesOrderService {
                 so.getCurrency(),
                 so.getSoDate(),
                 so.getStatus() != null ? so.getStatus().name() : null,
-                extra
-        );
+                extra);
     }
 
     @Override
@@ -563,7 +560,8 @@ public class SalesOrderServiceImpl implements SalesOrderService {
                 String productCode = null;
                 if (inventoryClient != null && item.getItemId() != null) {
                     try {
-                        ResponseEntity<ApiResponse<ProductDetailResponse>> prodResp = inventoryClient.getById(item.getItemId(), so.getCompanyId());
+                        ResponseEntity<ApiResponse<ProductDetailResponse>> prodResp = inventoryClient
+                                .getById(item.getItemId(), so.getCompanyId());
                         if (prodResp != null && prodResp.getBody() != null && prodResp.getBody().getData() != null) {
                             ProductDetailResponse pData = prodResp.getBody().getData();
                             if (pData.getProduct() != null && pData.getProduct().getProductCode() != null) {
@@ -571,7 +569,8 @@ public class SalesOrderServiceImpl implements SalesOrderService {
                             }
                         }
                     } catch (Exception ex) {
-                        log.debug("Could not fetch product details from inventory client for item {}: {}", item.getItemId(), ex.getMessage());
+                        log.debug("Could not fetch product details from inventory client for item {}: {}",
+                                item.getItemId(), ex.getMessage());
                     }
                 }
                 String hsnSacCode = item.getHsnSacMaster() != null ? item.getHsnSacMaster().getCode() : null;
@@ -589,7 +588,8 @@ public class SalesOrderServiceImpl implements SalesOrderService {
                 }
 
                 BigDecimal subtotal = item.getTaxableAmount() != null ? item.getTaxableAmount() : BigDecimal.ZERO;
-                if (subtotal.compareTo(BigDecimal.ZERO) == 0 && item.getQuantity() != null && item.getUnitPrice() != null) {
+                if (subtotal.compareTo(BigDecimal.ZERO) == 0 && item.getQuantity() != null
+                        && item.getUnitPrice() != null) {
                     BigDecimal gross = item.getQuantity().multiply(item.getUnitPrice());
                     BigDecimal disc = item.getDiscountAmount() != null ? item.getDiscountAmount() : BigDecimal.ZERO;
                     subtotal = gross.subtract(disc);
@@ -612,7 +612,8 @@ public class SalesOrderServiceImpl implements SalesOrderService {
                         .remainingQuantity(remaining)
                         .unit(item.getUnit())
                         .unitPrice(item.getUnitPrice())
-                        .discountPercent(item.getDiscountPercent() != null ? item.getDiscountPercent() : BigDecimal.ZERO)
+                        .discountPercent(
+                                item.getDiscountPercent() != null ? item.getDiscountPercent() : BigDecimal.ZERO)
                         .discountAmount(item.getDiscountAmount() != null ? item.getDiscountAmount() : BigDecimal.ZERO)
                         .taxPercent(taxPercent)
                         .taxAmount(item.getTaxAmount() != null ? item.getTaxAmount() : BigDecimal.ZERO)
@@ -750,7 +751,8 @@ public class SalesOrderServiceImpl implements SalesOrderService {
 
         if (addrEntity != null) {
             String stateName = addrEntity.getGstState() != null ? addrEntity.getGstState().getStateName() : null;
-            String stateCode = addrEntity.getGstState() != null ? addrEntity.getGstState().getStateCode() : so.getBillingStateCode();
+            String stateCode = addrEntity.getGstState() != null ? addrEntity.getGstState().getStateCode()
+                    : so.getBillingStateCode();
             return SalesOrderAddressDto.builder()
                     .id(addrEntity.getId())
                     .addressLine1(addrEntity.getAddressLine1())
@@ -772,7 +774,9 @@ public class SalesOrderServiceImpl implements SalesOrderService {
                     .city(com.erp.account.util.CustomerAddressUtils.getCity(cust))
                     .state(com.erp.account.util.CustomerAddressUtils.getState(cust))
                     .stateCode(so.getBillingStateCode())
-                    .country(com.erp.account.util.CustomerAddressUtils.getCountry(cust) != null ? com.erp.account.util.CustomerAddressUtils.getCountry(cust) : "India")
+                    .country(com.erp.account.util.CustomerAddressUtils.getCountry(cust) != null
+                            ? com.erp.account.util.CustomerAddressUtils.getCountry(cust)
+                            : "India")
                     .countryCode("IN")
                     .postalCode(null)
                     .build();
@@ -789,7 +793,8 @@ public class SalesOrderServiceImpl implements SalesOrderService {
         if (addrEntity == null && cust.getId() != null) {
             List<CustomerAddress> addresses = customerAddressRepository.findByCustomerIdAndIsDeletedFalse(cust.getId());
             addrEntity = addresses.stream()
-                    .filter(a -> "DELIVERY".equalsIgnoreCase(a.getAddressType()) || "SHIPPING".equalsIgnoreCase(a.getAddressType()))
+                    .filter(a -> "DELIVERY".equalsIgnoreCase(a.getAddressType())
+                            || "SHIPPING".equalsIgnoreCase(a.getAddressType()))
                     .findFirst()
                     .orElse(addresses.stream()
                             .filter(a -> Boolean.TRUE.equals(a.getIsDefault()))
@@ -821,7 +826,9 @@ public class SalesOrderServiceImpl implements SalesOrderService {
                     .city(com.erp.account.util.CustomerAddressUtils.getCity(cust))
                     .state(com.erp.account.util.CustomerAddressUtils.getState(cust))
                     .stateCode(null)
-                    .country(com.erp.account.util.CustomerAddressUtils.getCountry(cust) != null ? com.erp.account.util.CustomerAddressUtils.getCountry(cust) : "India")
+                    .country(com.erp.account.util.CustomerAddressUtils.getCountry(cust) != null
+                            ? com.erp.account.util.CustomerAddressUtils.getCountry(cust)
+                            : "India")
                     .countryCode("IN")
                     .postalCode(null)
                     .build();
@@ -836,19 +843,23 @@ public class SalesOrderServiceImpl implements SalesOrderService {
         }
         try {
             if (snapshot.trim().startsWith("{")) {
-                com.fasterxml.jackson.databind.JsonNode node = new com.fasterxml.jackson.databind.ObjectMapper().readTree(snapshot);
+                com.fasterxml.jackson.databind.JsonNode node = new com.fasterxml.jackson.databind.ObjectMapper()
+                        .readTree(snapshot);
                 return SalesOrderAddressDto.builder()
-                        .addressLine1(node.hasNonNull("addressLine1") ? node.get("addressLine1").asText() : (node.hasNonNull("address") ? node.get("address").asText() : null))
+                        .addressLine1(node.hasNonNull("addressLine1") ? node.get("addressLine1").asText()
+                                : (node.hasNonNull("address") ? node.get("address").asText() : null))
                         .addressLine2(node.hasNonNull("addressLine2") ? node.get("addressLine2").asText() : null)
                         .city(node.hasNonNull("city") ? node.get("city").asText() : null)
                         .state(node.hasNonNull("state") ? node.get("state").asText() : null)
                         .stateCode(node.hasNonNull("stateCode") ? node.get("stateCode").asText() : defaultStateCode)
                         .country(node.hasNonNull("country") ? node.get("country").asText() : "India")
                         .countryCode("IN")
-                        .postalCode(node.hasNonNull("zipCode") ? node.get("zipCode").asText() : (node.hasNonNull("postalCode") ? node.get("postalCode").asText() : null))
+                        .postalCode(node.hasNonNull("zipCode") ? node.get("zipCode").asText()
+                                : (node.hasNonNull("postalCode") ? node.get("postalCode").asText() : null))
                         .build();
             }
-        } catch (Exception ignored) {}
+        } catch (Exception ignored) {
+        }
 
         return SalesOrderAddressDto.builder()
                 .addressLine1(snapshot)
@@ -912,10 +923,13 @@ public class SalesOrderServiceImpl implements SalesOrderService {
         // Prevent bypassing active pending workflow when confirming or cancelling
         if (newStatus == SalesOrderStatus.CONFIRMED || newStatus == SalesOrderStatus.CANCELLED) {
             try {
-                WorkflowTransactionDto activeTx = workflowClient.getWorkflowByDocument(resolvedCompanyId, "SALES_ORDER", id);
-                if (activeTx != null && ("PENDING".equalsIgnoreCase(activeTx.getStatus()) || "IN_PROGRESS".equalsIgnoreCase(activeTx.getStatus()))) {
+                WorkflowTransactionDto activeTx = workflowClient.getWorkflowByDocument(resolvedCompanyId, "SALES_ORDER",
+                        id);
+                if (activeTx != null && ("PENDING".equalsIgnoreCase(activeTx.getStatus())
+                        || "IN_PROGRESS".equalsIgnoreCase(activeTx.getStatus()))) {
                     String action = newStatus == SalesOrderStatus.CONFIRMED ? "confirmed" : "cancelled";
-                    throw new BadRequestException("Sales Order cannot be " + action + " directly while workflow approval is pending. Please approve or reject via the workflow.");
+                    throw new BadRequestException("Sales Order cannot be " + action
+                            + " directly while workflow approval is pending. Please approve or reject via the workflow.");
                 }
             } catch (BadRequestException e) {
                 throw e;
@@ -951,14 +965,19 @@ public class SalesOrderServiceImpl implements SalesOrderService {
                 .orElseThrow(() -> new ResourceNotFoundException("Sales Order not found with ID: " + id));
 
         if (so.getStatus() != SalesOrderStatus.DRAFT && so.getStatus() != SalesOrderStatus.CHANGES_REQUESTED) {
-            throw new BadRequestException("Only DRAFT or CHANGES_REQUESTED sales orders can be submitted for approval. Current status: " + so.getStatus());
+            throw new BadRequestException(
+                    "Only DRAFT or CHANGES_REQUESTED sales orders can be submitted for approval. Current status: "
+                            + so.getStatus());
         }
 
         // Prevent duplicate workflow submission
         try {
-            WorkflowTransactionDto existingTx = workflowClient.getWorkflowByDocument(resolvedCompanyId, "SALES_ORDER", so.getId());
-            if (existingTx != null && ("PENDING".equalsIgnoreCase(existingTx.getStatus()) || "IN_PROGRESS".equalsIgnoreCase(existingTx.getStatus()))) {
-                throw new BadRequestException("Sales Order is already submitted for approval with transaction: " + existingTx.getId());
+            WorkflowTransactionDto existingTx = workflowClient.getWorkflowByDocument(resolvedCompanyId, "SALES_ORDER",
+                    so.getId());
+            if (existingTx != null && ("PENDING".equalsIgnoreCase(existingTx.getStatus())
+                    || "IN_PROGRESS".equalsIgnoreCase(existingTx.getStatus()))) {
+                throw new BadRequestException(
+                        "Sales Order is already submitted for approval with transaction: " + existingTx.getId());
             }
         } catch (BadRequestException e) {
             throw e;
@@ -976,14 +995,17 @@ public class SalesOrderServiceImpl implements SalesOrderService {
                     comments != null ? comments : "Submitted sales order for approval",
                     so.getTotalAmount(),
                     custId,
-                    java.util.Map.of("amount", so.getTotalAmount() != null ? so.getTotalAmount() : java.math.BigDecimal.ZERO)
-            );
+                    java.util.Map.of("amount",
+                            so.getTotalAmount() != null ? so.getTotalAmount() : java.math.BigDecimal.ZERO));
             if (tx != null && "APPROVED".equalsIgnoreCase(tx.getStatus())) {
                 so.setStatus(SalesOrderStatus.APPROVED);
-                log.info("Sales Order {} auto-approved by workflow engine, status updated to APPROVED", so.getSoNumber());
+                log.info("Sales Order {} auto-approved by workflow engine, status updated to APPROVED",
+                        so.getSoNumber());
             } else {
                 so.setStatus(SalesOrderStatus.PENDING_APPROVAL);
-                log.info("Sales Order {} submitted for approval to workflow-service, status updated to PENDING_APPROVAL", so.getSoNumber());
+                log.info(
+                        "Sales Order {} submitted for approval to workflow-service, status updated to PENDING_APPROVAL",
+                        so.getSoNumber());
             }
             so = salesOrderRepository.save(so);
         } catch (BadRequestException e) {
@@ -1003,9 +1025,12 @@ public class SalesOrderServiceImpl implements SalesOrderService {
 
         // Prevent bypassing active pending workflow
         try {
-            WorkflowTransactionDto activeTx = workflowClient.getWorkflowByDocument(resolvedCompanyId, "SALES_ORDER", id);
-            if (activeTx != null && ("PENDING".equalsIgnoreCase(activeTx.getStatus()) || "IN_PROGRESS".equalsIgnoreCase(activeTx.getStatus()))) {
-                throw new BadRequestException("Sales Order cannot be confirmed directly while workflow approval is pending. Please approve via the workflow.");
+            WorkflowTransactionDto activeTx = workflowClient.getWorkflowByDocument(resolvedCompanyId, "SALES_ORDER",
+                    id);
+            if (activeTx != null && ("PENDING".equalsIgnoreCase(activeTx.getStatus())
+                    || "IN_PROGRESS".equalsIgnoreCase(activeTx.getStatus()))) {
+                throw new BadRequestException(
+                        "Sales Order cannot be confirmed directly while workflow approval is pending. Please approve via the workflow.");
             }
         } catch (BadRequestException e) {
             throw e;
@@ -1182,9 +1207,8 @@ public class SalesOrderServiceImpl implements SalesOrderService {
         SalesOrder so = salesOrderRepository.findByIdAndCompanyIdAndIsDeletedFalse(salesOrderId, resolvedCompanyId)
                 .orElseThrow(() -> new BadRequestException("Sales Order not found"));
 
-        if (so.getStatus() != SalesOrderStatus.CONFIRMED && so.getStatus() != SalesOrderStatus.APPROVED && so.getStatus() != SalesOrderStatus.COMPLETED) {
-            throw new BadRequestException("Only CONFIRMED, APPROVED, or COMPLETED Sales Orders can be invoiced");
-        }
+        com.erp.account.modules.workflow.guard.SalesPipelineGuard.assertSalesOrderReadyForInvoice(
+                so, proformaInvoiceRepository, quotationRepository, workflowClient, resolvedCompanyId);
 
         if (salesInvoiceRepository.existsBySourceSalesOrderIdAndCompanyIdAndIsDeletedFalse(salesOrderId,
                 resolvedCompanyId)) {
@@ -1210,7 +1234,7 @@ public class SalesOrderServiceImpl implements SalesOrderService {
 
         BigDecimal advancePaid = BigDecimal.ZERO;
         if (so.getSourceProformaInvoiceId() != null) {
-            advancePaid = getAdvanceReceivedForProformaInvoice(so.getSourceProformaInvoiceId(), 
+            advancePaid = getAdvanceReceivedForProformaInvoice(so.getSourceProformaInvoiceId(),
                     so.getSourceProformaInvoiceNumber(), resolvedCompanyId);
         }
         invoiceRequest.setReceivedAmount(advancePaid);
@@ -1252,7 +1276,8 @@ public class SalesOrderServiceImpl implements SalesOrderService {
 
         // Link unlinked PI allocations to the newly created Sales Invoice
         if (so.getSourceProformaInvoiceId() != null && response != null && response.getId() != null) {
-            List<ReceiptAllocation> piAllocations = receiptAllocationRepository.findByProformaInvoiceId(so.getSourceProformaInvoiceId());
+            List<ReceiptAllocation> piAllocations = receiptAllocationRepository
+                    .findByProformaInvoiceId(so.getSourceProformaInvoiceId());
             if (piAllocations != null && !piAllocations.isEmpty()) {
                 SalesInvoice createdInvoice = salesInvoiceRepository.findById(response.getId()).orElse(null);
                 if (createdInvoice != null) {
@@ -1278,13 +1303,15 @@ public class SalesOrderServiceImpl implements SalesOrderService {
         List<ReceiptAllocation> allocations = receiptAllocationRepository.findByProformaInvoiceId(piId);
         if (allocations != null) {
             for (ReceiptAllocation a : allocations) {
-                if (Boolean.TRUE.equals(a.getIsDeleted())) continue;
+                if (Boolean.TRUE.equals(a.getIsDeleted()))
+                    continue;
                 ReceiptVoucher rv = a.getReceiptVoucher();
                 if (rv != null && !Boolean.TRUE.equals(rv.getIsDeleted())
                         && rv.getReceiptStatus() != ReceiptVoucherStatus.CANCELLED
                         && rv.getReceiptStatus() != ReceiptVoucherStatus.REVERSED
                         && rv.getReceiptStatus() != ReceiptVoucherStatus.REJECTED) {
-                    receivedAmount = receivedAmount.add(a.getAllocatedAmount() != null ? a.getAllocatedAmount() : BigDecimal.ZERO);
+                    receivedAmount = receivedAmount
+                            .add(a.getAllocatedAmount() != null ? a.getAllocatedAmount() : BigDecimal.ZERO);
                     if (rv.getId() != null) {
                         countedReceiptIds.add(rv.getId());
                     }
@@ -1292,7 +1319,8 @@ public class SalesOrderServiceImpl implements SalesOrderService {
             }
         }
 
-        // 2. Backward compatibility: check any unallocated receipts linked by referenceNo ("ADV-" + piNumber)
+        // 2. Backward compatibility: check any unallocated receipts linked by
+        // referenceNo ("ADV-" + piNumber)
         if (piNumber != null) {
             String refNo = "ADV-" + piNumber;
             List<ReceiptVoucher> legacyReceipts = receiptVoucherRepository
@@ -1303,7 +1331,8 @@ public class SalesOrderServiceImpl implements SalesOrderService {
                             && rv.getReceiptStatus() != ReceiptVoucherStatus.CANCELLED
                             && rv.getReceiptStatus() != ReceiptVoucherStatus.REVERSED
                             && rv.getReceiptStatus() != ReceiptVoucherStatus.REJECTED) {
-                        receivedAmount = receivedAmount.add(rv.getReceiptAmount() != null ? rv.getReceiptAmount() : BigDecimal.ZERO);
+                        receivedAmount = receivedAmount
+                                .add(rv.getReceiptAmount() != null ? rv.getReceiptAmount() : BigDecimal.ZERO);
                         countedReceiptIds.add(rv.getId());
                     }
                 }

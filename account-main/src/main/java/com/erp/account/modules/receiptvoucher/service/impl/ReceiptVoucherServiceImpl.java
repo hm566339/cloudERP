@@ -71,6 +71,12 @@ public class ReceiptVoucherServiceImpl implements ReceiptVoucherService {
     private final ReceiptAllocationRepository receiptAllocationRepository;
     private final WorkflowClient workflowClient;
 
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    private com.erp.account.modules.salesorder.repository.SalesOrderRepository salesOrderRepository;
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    private com.erp.account.modules.quotation.repository.QuotationRepository quotationRepository;
+
     @Override
     public ReceiptVoucherResponse createReceipt(UUID companyId, RequestWrapper<ReceiptVoucherRequest> reqWrapper) {
         UUID effectiveCompanyId = TenantUtils.resolveCompanyId(companyId);
@@ -409,6 +415,9 @@ public class ReceiptVoucherServiceImpl implements ReceiptVoucherService {
                         .findByIdAndCompanyIdAndIsDeletedFalse(piId, companyId)
                         .orElseThrow(() -> new PaymentValidationException("Proforma invoice not found: " + piId));
 
+                com.erp.account.modules.workflow.guard.SalesPipelineGuard.assertProformaInvoiceReadyForReceipt(
+                        proformaInvoice, quotationRepository, workflowClient, companyId);
+
                 validationService.validateProformaInvoiceAllocation(proformaInvoice, voucher.getCustomer(),
                         request.getAllocatedAmount(), voucher.getId());
 
@@ -430,6 +439,8 @@ public class ReceiptVoucherServiceImpl implements ReceiptVoucherService {
 
             SalesInvoice invoice = salesInvoiceRepository.findByIdAndCompanyIdAndIsDeletedFalse(invId, companyId)
                     .orElseThrow(() -> new PaymentValidationException("Sales invoice not found: " + invId));
+            com.erp.account.modules.workflow.guard.SalesPipelineGuard.assertInvoiceChainValidForReceipt(
+                    invoice, salesOrderRepository, proformaInvoiceRepository, quotationRepository, workflowClient, companyId);
             validationService.validateAllocation(invoice, voucher.getCustomer(), request.getAllocatedAmount());
             allocations.add(ReceiptAllocation.builder()
                     .receiptVoucher(voucher)

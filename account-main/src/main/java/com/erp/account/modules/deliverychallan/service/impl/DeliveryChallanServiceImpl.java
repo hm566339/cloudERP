@@ -74,18 +74,24 @@ public class DeliveryChallanServiceImpl implements DeliveryChallanService {
     private final ReceiptVoucherRepository receiptVoucherRepository;
     private final com.erp.account.integration.workflow.client.WorkflowClient workflowClient;
 
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    private com.erp.account.modules.proformainvoice.repository.ProformaInvoiceRepository proformaInvoiceRepository;
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    private com.erp.account.modules.quotation.repository.QuotationRepository quotationRepository;
+
     /**
      * Delivery Challan statuses that count against the Sales Order open quantity.
      * CONFIRMED: physically dispatched via inventory stock-out.
-     * DRAFT: active reserved allocation, prevents over-dispatch across repeated API calls.
+     * DRAFT: active reserved allocation, prevents over-dispatch across repeated API
+     * calls.
      * CANCELLED / soft-deleted records do not consume open quantity.
      */
     private static final Set<DeliveryChallanStatus> ACTIVE_DISPATCH_STATUSES = Set.of(
             DeliveryChallanStatus.CONFIRMED,
             DeliveryChallanStatus.APPROVED,
             DeliveryChallanStatus.PENDING_APPROVAL,
-            DeliveryChallanStatus.DRAFT
-    );
+            DeliveryChallanStatus.DRAFT);
 
     @Override
     @Transactional(readOnly = true)
@@ -98,7 +104,8 @@ public class DeliveryChallanServiceImpl implements DeliveryChallanService {
         Page<DeliveryChallan> page = deliveryChallanRepository.findAll(spec, safePageable);
         return page.map(dc -> {
             DeliveryChallanProfileResponse profile = deliveryChallanMapper.toProfileResponse(dc);
-            salesInvoiceRepository.findBySourceDeliveryChallanIdAndCompanyIdAndIsDeletedFalse(dc.getId(), resolvedCompanyId)
+            salesInvoiceRepository
+                    .findBySourceDeliveryChallanIdAndCompanyIdAndIsDeletedFalse(dc.getId(), resolvedCompanyId)
                     .ifPresent(inv -> {
                         profile.setInvoiceId(inv.getId());
                         profile.setInvoiceNumber(inv.getInvoiceNumber());
@@ -144,20 +151,26 @@ public class DeliveryChallanServiceImpl implements DeliveryChallanService {
             throw new BadRequestException("Warehouse ID is required at root level.");
         }
 
-        // 1. Acquire pessimistic write lock to serialize concurrent conversion requests for this Sales Order
+        // 1. Acquire pessimistic write lock to serialize concurrent conversion requests
+        // for this Sales Order
         SalesOrder so;
         try {
             so = salesOrderRepository
                     .findByIdAndCompanyIdAndIsDeletedFalseWithLock(request.getSourceSalesOrderId(), resolvedCompanyId)
-                    .orElseThrow(() -> new ResourceNotFoundException("Sales Order not found with ID: " + request.getSourceSalesOrderId()));
-        } catch (org.springframework.dao.PessimisticLockingFailureException | jakarta.persistence.PessimisticLockException | jakarta.persistence.LockTimeoutException e) {
+                    .orElseThrow(() -> new ResourceNotFoundException(
+                            "Sales Order not found with ID: " + request.getSourceSalesOrderId()));
+        } catch (org.springframework.dao.PessimisticLockingFailureException
+                | jakarta.persistence.PessimisticLockException | jakarta.persistence.LockTimeoutException e) {
             log.error("Concurrent lock conflict on Sales Order: {}", request.getSourceSalesOrderId(), e);
-            throw new ConflictException("Sales Order is currently being processed by another transaction. Please retry.", e);
+            throw new ConflictException(
+                    "Sales Order is currently being processed by another transaction. Please retry.", e);
         }
 
         // 2. Validate Sales Order status
         if (so.getStatus() != SalesOrderStatus.CONFIRMED && so.getStatus() != SalesOrderStatus.APPROVED) {
-            throw new BadRequestException("Sales Order must be in CONFIRMED or APPROVED status to create a Delivery Challan. Current status: " + so.getStatus());
+            throw new BadRequestException(
+                    "Sales Order must be in CONFIRMED or APPROVED status to create a Delivery Challan. Current status: "
+                            + so.getStatus());
         }
 
         // 3. Validate Sales Order contains items
@@ -189,7 +202,8 @@ public class DeliveryChallanServiceImpl implements DeliveryChallanService {
             }
         }
 
-        // 5. Query previously dispatched/reserved quantities for all items of this Sales Order
+        // 5. Query previously dispatched/reserved quantities for all items of this
+        // Sales Order
         List<UUID> soItemIds = so.getItems().stream().map(SalesOrderItem::getId).toList();
         List<Object[]> dispatchedRecords = deliveryChallanItemRepository
                 .sumDispatchedQuantityBySoItemIds(soItemIds, resolvedCompanyId, ACTIVE_DISPATCH_STATUSES);
@@ -220,10 +234,12 @@ public class DeliveryChallanServiceImpl implements DeliveryChallanService {
 
                 UUID effectiveLocationId = soItem.getLocationId();
 
-                validateWarehouseAndLocation(rootWarehouseId, effectiveLocationId, resolvedCompanyId, soItem.getItemName(), validatedWhLocCache);
+                validateWarehouseAndLocation(rootWarehouseId, effectiveLocationId, resolvedCompanyId,
+                        soItem.getItemName(), validatedWhLocCache);
 
                 DeliveryChallanItem dcItem = buildDeliveryChallanItem(
-                        resolvedCompanyId, so, soItem, remainingQty, rootWarehouseId, effectiveLocationId, soItem.getNotes());
+                        resolvedCompanyId, so, soItem, remainingQty, rootWarehouseId, effectiveLocationId,
+                        soItem.getNotes());
                 newItems.add(dcItem);
             }
         } else {
@@ -233,7 +249,8 @@ public class DeliveryChallanServiceImpl implements DeliveryChallanService {
                 BigDecimal requestedQty = itemReq.getQuantityToDispatch();
 
                 if (requestedQty == null || requestedQty.compareTo(BigDecimal.ZERO) <= 0) {
-                    throw new BadRequestException("Quantity to dispatch must be greater than zero for item: " + soItem.getItemName());
+                    throw new BadRequestException(
+                            "Quantity to dispatch must be greater than zero for item: " + soItem.getItemName());
                 }
 
                 BigDecimal alreadyDispatched = alreadyDispatchedMap.getOrDefault(soItem.getId(), BigDecimal.ZERO);
@@ -245,18 +262,22 @@ public class DeliveryChallanServiceImpl implements DeliveryChallanService {
                             requestedQty, remainingQty, soItem.getItemName(), soItem.getQuantity(), alreadyDispatched));
                 }
 
-                UUID effectiveLocationId = itemReq.getWarehouseLocationId() != null ? itemReq.getWarehouseLocationId() : soItem.getLocationId();
+                UUID effectiveLocationId = itemReq.getWarehouseLocationId() != null ? itemReq.getWarehouseLocationId()
+                        : soItem.getLocationId();
 
-                validateWarehouseAndLocation(rootWarehouseId, effectiveLocationId, resolvedCompanyId, soItem.getItemName(), validatedWhLocCache);
+                validateWarehouseAndLocation(rootWarehouseId, effectiveLocationId, resolvedCompanyId,
+                        soItem.getItemName(), validatedWhLocCache);
 
                 DeliveryChallanItem dcItem = buildDeliveryChallanItem(
-                        resolvedCompanyId, so, soItem, requestedQty, rootWarehouseId, effectiveLocationId, soItem.getNotes());
+                        resolvedCompanyId, so, soItem, requestedQty, rootWarehouseId, effectiveLocationId,
+                        soItem.getNotes());
                 newItems.add(dcItem);
             }
         }
 
         if (newItems.isEmpty()) {
-            throw new BadRequestException("No items available for dispatch. All items in Sales Order " + so.getSoNumber() + " are already fully dispatched or reserved.");
+            throw new BadRequestException("No items available for dispatch. All items in Sales Order "
+                    + so.getSoNumber() + " are already fully dispatched or reserved.");
         }
 
         // 7. Create and persist Delivery Challan
@@ -320,49 +341,63 @@ public class DeliveryChallanServiceImpl implements DeliveryChallanService {
         if (receipt.getReceiptStatus() == ReceiptVoucherStatus.CANCELLED
                 || receipt.getReceiptStatus() == ReceiptVoucherStatus.REJECTED
                 || receipt.getReceiptStatus() == ReceiptVoucherStatus.REVERSED) {
-            throw new BadRequestException("Cannot create Delivery Challan from " + receipt.getReceiptStatus() + " Receipt Voucher.");
+            throw new BadRequestException(
+                    "Cannot create Delivery Challan from " + receipt.getReceiptStatus() + " Receipt Voucher.");
         }
-        if (receipt.getReceiptStatus() == ReceiptVoucherStatus.DRAFT || receipt.getReceiptStatus() == ReceiptVoucherStatus.SUBMITTED) {
-            throw new BadRequestException("Receipt Voucher must be APPROVED or POSTED before creating Delivery Challan. Current status: " + receipt.getReceiptStatus());
+        if (receipt.getReceiptStatus() == ReceiptVoucherStatus.DRAFT
+                || receipt.getReceiptStatus() == ReceiptVoucherStatus.SUBMITTED) {
+            throw new BadRequestException(
+                    "Receipt Voucher must be APPROVED or POSTED before creating Delivery Challan. Current status: "
+                            + receipt.getReceiptStatus());
         }
 
         // 3. Resolve linked Sales Invoice
         List<ReceiptAllocation> activeSiAllocations = receipt.getAllocations() != null
                 ? receipt.getAllocations().stream()
-                    .filter(a -> !Boolean.TRUE.equals(a.getIsDeleted()))
-                    .filter(a -> a.getSalesInvoice() != null || a.getSalesInvoiceId() != null)
-                    .filter(a -> a.getAllocatedAmount() != null && a.getAllocatedAmount().compareTo(BigDecimal.ZERO) > 0)
-                    .toList()
+                        .filter(a -> !Boolean.TRUE.equals(a.getIsDeleted()))
+                        .filter(a -> a.getSalesInvoice() != null || a.getSalesInvoiceId() != null)
+                        .filter(a -> a.getAllocatedAmount() != null
+                                && a.getAllocatedAmount().compareTo(BigDecimal.ZERO) > 0)
+                        .toList()
                 : Collections.emptyList();
 
         UUID targetInvoiceId;
         if (request.getSalesInvoiceId() != null) {
             targetInvoiceId = request.getSalesInvoiceId();
             boolean matched = activeSiAllocations.stream().anyMatch(a -> targetInvoiceId.equals(a.getSalesInvoiceId()));
-            if (!matched && (receipt.getSalesInvoice() == null || !targetInvoiceId.equals(receipt.getSalesInvoice().getId()))) {
-                throw new BadRequestException("Sales Invoice " + targetInvoiceId + " is not allocated in Receipt Voucher " + receipt.getReceiptNo());
+            if (!matched && (receipt.getSalesInvoice() == null
+                    || !targetInvoiceId.equals(receipt.getSalesInvoice().getId()))) {
+                throw new BadRequestException("Sales Invoice " + targetInvoiceId
+                        + " is not allocated in Receipt Voucher " + receipt.getReceiptNo());
             }
         } else if (!activeSiAllocations.isEmpty()) {
-            Set<UUID> allocatedSiIds = activeSiAllocations.stream().map(ReceiptAllocation::getSalesInvoiceId).collect(Collectors.toSet());
+            Set<UUID> allocatedSiIds = activeSiAllocations.stream().map(ReceiptAllocation::getSalesInvoiceId)
+                    .collect(Collectors.toSet());
             if (allocatedSiIds.size() > 1) {
-                throw new BadRequestException("Receipt Voucher is allocated to multiple Sales Invoices: " + allocatedSiIds + ". Please specify salesInvoiceId in the request.");
+                throw new BadRequestException("Receipt Voucher is allocated to multiple Sales Invoices: "
+                        + allocatedSiIds + ". Please specify salesInvoiceId in the request.");
             }
             targetInvoiceId = allocatedSiIds.iterator().next();
         } else if (receipt.getSalesInvoice() != null) {
             targetInvoiceId = receipt.getSalesInvoice().getId();
         } else {
-            throw new BadRequestException("Receipt Voucher " + receipt.getReceiptNo() + " is not linked to any Sales Invoice.");
+            throw new BadRequestException(
+                    "Receipt Voucher " + receipt.getReceiptNo() + " is not linked to any Sales Invoice.");
         }
 
-        // 4. Acquire pessimistic write lock to serialize concurrent conversion requests for this Sales Invoice
+        // 4. Acquire pessimistic write lock to serialize concurrent conversion requests
+        // for this Sales Invoice
         SalesInvoice invoice;
         try {
             invoice = salesInvoiceRepository
                     .findByIdAndCompanyIdAndIsDeletedFalseWithLock(targetInvoiceId, resolvedCompanyId)
-                    .orElseThrow(() -> new ResourceNotFoundException("Sales Invoice not found with ID: " + targetInvoiceId));
-        } catch (org.springframework.dao.PessimisticLockingFailureException | jakarta.persistence.PessimisticLockException | jakarta.persistence.LockTimeoutException e) {
+                    .orElseThrow(
+                            () -> new ResourceNotFoundException("Sales Invoice not found with ID: " + targetInvoiceId));
+        } catch (org.springframework.dao.PessimisticLockingFailureException
+                | jakarta.persistence.PessimisticLockException | jakarta.persistence.LockTimeoutException e) {
             log.error("Concurrent lock conflict on Sales Invoice: {}", targetInvoiceId, e);
-            throw new ConflictException("Sales Invoice is currently being processed by another transaction. Please retry.", e);
+            throw new ConflictException(
+                    "Sales Invoice is currently being processed by another transaction. Please retry.", e);
         }
 
         // 5. Validate Sales Invoice status
@@ -370,15 +405,18 @@ public class DeliveryChallanServiceImpl implements DeliveryChallanService {
                 || invoice.getStatus() == InvoiceStatus.REJECTED
                 || invoice.getStatus() == InvoiceStatus.VOIDED
                 || invoice.getStatus() == InvoiceStatus.REVERSED) {
-            throw new BadRequestException("Cannot create Delivery Challan for Sales Invoice with status: " + invoice.getStatus());
+            throw new BadRequestException(
+                    "Cannot create Delivery Challan for Sales Invoice with status: " + invoice.getStatus());
         }
 
         // 6. Validate customer match
         if (receipt.getCustomer() != null && invoice.getCustomerId() != null
                 && !invoice.getCustomerId().equals(receipt.getCustomer().getId())) {
-            throw new BadRequestException(String.format("Customer on Sales Invoice (%s) does not match Receipt Voucher customer (%s).",
-                    invoice.getCustomer() != null ? invoice.getCustomer().getCustomerName() : invoice.getCustomerId(),
-                    receipt.getCustomer().getCustomerName()));
+            throw new BadRequestException(
+                    String.format("Customer on Sales Invoice (%s) does not match Receipt Voucher customer (%s).",
+                            invoice.getCustomer() != null ? invoice.getCustomer().getCustomerName()
+                                    : invoice.getCustomerId(),
+                            receipt.getCustomer().getCustomerName()));
         }
 
         // 7. Validate Sales Invoice contains active items
@@ -411,11 +449,13 @@ public class DeliveryChallanServiceImpl implements DeliveryChallanService {
                 }
             }
             if (!duplicateItemIds.isEmpty()) {
-                throw new BadRequestException("Duplicate Sales Invoice Item ID(s) found in request: " + duplicateItemIds);
+                throw new BadRequestException(
+                        "Duplicate Sales Invoice Item ID(s) found in request: " + duplicateItemIds);
             }
         }
 
-        // 9. Query previously dispatched/reserved quantities for all items of this Sales Invoice
+        // 9. Query previously dispatched/reserved quantities for all items of this
+        // Sales Invoice
         List<UUID> siItemIds = activeInvoiceItems.stream().map(SalesInvoiceItem::getId).toList();
         List<Object[]> dispatchedRecords = deliveryChallanItemRepository
                 .sumDispatchedQuantityBySiItemIds(siItemIds, resolvedCompanyId, ACTIVE_DISPATCH_STATUSES);
@@ -448,10 +488,12 @@ public class DeliveryChallanServiceImpl implements DeliveryChallanService {
                         ? request.getLocationId()
                         : siItem.getLocationId();
 
-                validateWarehouseAndLocation(rootWarehouseId, effectiveLocationId, resolvedCompanyId, siItem.getItemName(), validatedWhLocCache);
+                validateWarehouseAndLocation(rootWarehouseId, effectiveLocationId, resolvedCompanyId,
+                        siItem.getItemName(), validatedWhLocCache);
 
                 DeliveryChallanItem dcItem = buildDeliveryChallanItemFromSi(
-                        resolvedCompanyId, invoice, siItem, remainingQty, rootWarehouseId, effectiveLocationId, siItem.getNotes());
+                        resolvedCompanyId, invoice, siItem, remainingQty, rootWarehouseId, effectiveLocationId,
+                        siItem.getNotes());
                 newItems.add(dcItem);
             }
         } else {
@@ -461,7 +503,8 @@ public class DeliveryChallanServiceImpl implements DeliveryChallanService {
                 BigDecimal requestedQty = itemReq.getQuantityToDispatch();
 
                 if (requestedQty == null || requestedQty.compareTo(BigDecimal.ZERO) <= 0) {
-                    throw new BadRequestException("Quantity to dispatch must be greater than zero for item: " + siItem.getItemName());
+                    throw new BadRequestException(
+                            "Quantity to dispatch must be greater than zero for item: " + siItem.getItemName());
                 }
 
                 BigDecimal alreadyDispatched = alreadyDispatchedMap.getOrDefault(siItem.getId(), BigDecimal.ZERO);
@@ -477,16 +520,19 @@ public class DeliveryChallanServiceImpl implements DeliveryChallanService {
                         ? itemReq.getWarehouseLocationId()
                         : (request.getLocationId() != null ? request.getLocationId() : siItem.getLocationId());
 
-                validateWarehouseAndLocation(rootWarehouseId, effectiveLocationId, resolvedCompanyId, siItem.getItemName(), validatedWhLocCache);
+                validateWarehouseAndLocation(rootWarehouseId, effectiveLocationId, resolvedCompanyId,
+                        siItem.getItemName(), validatedWhLocCache);
 
                 DeliveryChallanItem dcItem = buildDeliveryChallanItemFromSi(
-                        resolvedCompanyId, invoice, siItem, requestedQty, rootWarehouseId, effectiveLocationId, siItem.getNotes());
+                        resolvedCompanyId, invoice, siItem, requestedQty, rootWarehouseId, effectiveLocationId,
+                        siItem.getNotes());
                 newItems.add(dcItem);
             }
         }
 
         if (newItems.isEmpty()) {
-            throw new BadRequestException("No items available for dispatch. All items in Sales Invoice " + invoice.getInvoiceNumber() + " are already fully dispatched or reserved.");
+            throw new BadRequestException("No items available for dispatch. All items in Sales Invoice "
+                    + invoice.getInvoiceNumber() + " are already fully dispatched or reserved.");
         }
 
         // 11. Create and persist Delivery Challan
@@ -553,21 +599,37 @@ public class DeliveryChallanServiceImpl implements DeliveryChallanService {
             UUID locationId,
             String notes) {
 
-        BigDecimal cgstRate = siItem.getCgstAmount() != null && siItem.getTaxableAmount() != null && siItem.getTaxableAmount().compareTo(BigDecimal.ZERO) > 0
-                ? siItem.getCgstAmount().multiply(new BigDecimal("100")).divide(siItem.getTaxableAmount(), 2, RoundingMode.HALF_UP)
-                : (siItem.getHsnSacMaster() != null && siItem.getHsnSacMaster().getGstSlab() != null ? siItem.getHsnSacMaster().getGstSlab().getCgstRate() : null);
+        BigDecimal cgstRate = siItem.getCgstAmount() != null && siItem.getTaxableAmount() != null
+                && siItem.getTaxableAmount().compareTo(BigDecimal.ZERO) > 0
+                        ? siItem.getCgstAmount().multiply(new BigDecimal("100")).divide(siItem.getTaxableAmount(), 2,
+                                RoundingMode.HALF_UP)
+                        : (siItem.getHsnSacMaster() != null && siItem.getHsnSacMaster().getGstSlab() != null
+                                ? siItem.getHsnSacMaster().getGstSlab().getCgstRate()
+                                : null);
 
-        BigDecimal sgstRate = siItem.getSgstAmount() != null && siItem.getTaxableAmount() != null && siItem.getTaxableAmount().compareTo(BigDecimal.ZERO) > 0
-                ? siItem.getSgstAmount().multiply(new BigDecimal("100")).divide(siItem.getTaxableAmount(), 2, RoundingMode.HALF_UP)
-                : (siItem.getHsnSacMaster() != null && siItem.getHsnSacMaster().getGstSlab() != null ? siItem.getHsnSacMaster().getGstSlab().getSgstRate() : null);
+        BigDecimal sgstRate = siItem.getSgstAmount() != null && siItem.getTaxableAmount() != null
+                && siItem.getTaxableAmount().compareTo(BigDecimal.ZERO) > 0
+                        ? siItem.getSgstAmount().multiply(new BigDecimal("100")).divide(siItem.getTaxableAmount(), 2,
+                                RoundingMode.HALF_UP)
+                        : (siItem.getHsnSacMaster() != null && siItem.getHsnSacMaster().getGstSlab() != null
+                                ? siItem.getHsnSacMaster().getGstSlab().getSgstRate()
+                                : null);
 
-        BigDecimal igstRate = siItem.getIgstAmount() != null && siItem.getTaxableAmount() != null && siItem.getTaxableAmount().compareTo(BigDecimal.ZERO) > 0
-                ? siItem.getIgstAmount().multiply(new BigDecimal("100")).divide(siItem.getTaxableAmount(), 2, RoundingMode.HALF_UP)
-                : (siItem.getHsnSacMaster() != null && siItem.getHsnSacMaster().getGstSlab() != null ? siItem.getHsnSacMaster().getGstSlab().getIgstRate() : null);
+        BigDecimal igstRate = siItem.getIgstAmount() != null && siItem.getTaxableAmount() != null
+                && siItem.getTaxableAmount().compareTo(BigDecimal.ZERO) > 0
+                        ? siItem.getIgstAmount().multiply(new BigDecimal("100")).divide(siItem.getTaxableAmount(), 2,
+                                RoundingMode.HALF_UP)
+                        : (siItem.getHsnSacMaster() != null && siItem.getHsnSacMaster().getGstSlab() != null
+                                ? siItem.getHsnSacMaster().getGstSlab().getIgstRate()
+                                : null);
 
-        BigDecimal cessRate = siItem.getCessAmount() != null && siItem.getTaxableAmount() != null && siItem.getTaxableAmount().compareTo(BigDecimal.ZERO) > 0
-                ? siItem.getCessAmount().multiply(new BigDecimal("100")).divide(siItem.getTaxableAmount(), 2, RoundingMode.HALF_UP)
-                : (siItem.getHsnSacMaster() != null && siItem.getHsnSacMaster().getGstSlab() != null ? siItem.getHsnSacMaster().getGstSlab().getCessRate() : null);
+        BigDecimal cessRate = siItem.getCessAmount() != null && siItem.getTaxableAmount() != null
+                && siItem.getTaxableAmount().compareTo(BigDecimal.ZERO) > 0
+                        ? siItem.getCessAmount().multiply(new BigDecimal("100")).divide(siItem.getTaxableAmount(), 2,
+                                RoundingMode.HALF_UP)
+                        : (siItem.getHsnSacMaster() != null && siItem.getHsnSacMaster().getGstSlab() != null
+                                ? siItem.getHsnSacMaster().getGstSlab().getCessRate()
+                                : null);
 
         DeliveryChallanItem dcItem = DeliveryChallanItem.builder()
                 .companyId(companyId)
@@ -595,14 +657,21 @@ public class DeliveryChallanServiceImpl implements DeliveryChallanService {
         return dcItem;
     }
 
-    private String buildAddressSnapshot(String line1, String line2, String city, String state, String zip, String country) {
+    private String buildAddressSnapshot(String line1, String line2, String city, String state, String zip,
+            String country) {
         StringBuilder sb = new StringBuilder();
-        if (line1 != null && !line1.trim().isEmpty()) sb.append(line1.trim()).append(", ");
-        if (line2 != null && !line2.trim().isEmpty()) sb.append(line2.trim()).append(", ");
-        if (city != null && !city.trim().isEmpty()) sb.append(city.trim()).append(", ");
-        if (state != null && !state.trim().isEmpty()) sb.append(state.trim()).append(" ");
-        if (zip != null && !zip.trim().isEmpty()) sb.append(zip.trim()).append(", ");
-        if (country != null && !country.trim().isEmpty()) sb.append(country.trim());
+        if (line1 != null && !line1.trim().isEmpty())
+            sb.append(line1.trim()).append(", ");
+        if (line2 != null && !line2.trim().isEmpty())
+            sb.append(line2.trim()).append(", ");
+        if (city != null && !city.trim().isEmpty())
+            sb.append(city.trim()).append(", ");
+        if (state != null && !state.trim().isEmpty())
+            sb.append(state.trim()).append(" ");
+        if (zip != null && !zip.trim().isEmpty())
+            sb.append(zip.trim()).append(", ");
+        if (country != null && !country.trim().isEmpty())
+            sb.append(country.trim());
 
         String result = sb.toString().trim();
         if (result.endsWith(",")) {
@@ -634,20 +703,25 @@ public class DeliveryChallanServiceImpl implements DeliveryChallanService {
                         warehouseId, locationId, e.getMessage());
                 throw new BadRequestException(
                         "Warehouse ID " + warehouseId + (locationId != null ? " or location ID " + locationId : "") +
-                        " is invalid or could not be verified for item " + itemName + ": " + e.getMessage(), e);
+                                " is invalid or could not be verified for item " + itemName + ": " + e.getMessage(),
+                        e);
             }
             if (response == null) {
-                throw new BadRequestException("Warehouse ID " + warehouseId + " was not found in the inventory system.");
+                throw new BadRequestException(
+                        "Warehouse ID " + warehouseId + " was not found in the inventory system.");
             }
             cache.put(key, response);
         }
 
         if (response.getCompanyId() != null && !response.getCompanyId().equals(expectedCompanyId)) {
-            throw new BadRequestException("Warehouse " + warehouseId + " does not belong to company " + expectedCompanyId);
+            throw new BadRequestException(
+                    "Warehouse " + warehouseId + " does not belong to company " + expectedCompanyId);
         }
 
-        if (locationId != null && response.getWarehouseLocation() != null && !response.getWarehouseLocation().equals(locationId)) {
-            throw new BadRequestException("Warehouse location " + locationId + " does not belong to warehouse " + warehouseId);
+        if (locationId != null && response.getWarehouseLocation() != null
+                && !response.getWarehouseLocation().equals(locationId)) {
+            throw new BadRequestException(
+                    "Warehouse location " + locationId + " does not belong to warehouse " + warehouseId);
         }
     }
 
@@ -727,11 +801,12 @@ public class DeliveryChallanServiceImpl implements DeliveryChallanService {
                     BigDecimal maxAllowed = dcItem.getSourceSalesOrderItem() != null
                             ? dcItem.getSourceSalesOrderItem().getQuantity()
                             : (dcItem.getSourceSalesInvoiceItem() != null
-                                ? dcItem.getSourceSalesInvoiceItem().getQuantity()
-                                : null);
+                                    ? dcItem.getSourceSalesInvoiceItem().getQuantity()
+                                    : null);
                     if (maxAllowed != null && itemRequest.getQuantity().compareTo(maxAllowed) > 0) {
-                        throw new BadRequestException("Dispatch quantity cannot exceed source document quantity for item: "
-                                + dcItem.getItemName());
+                        throw new BadRequestException(
+                                "Dispatch quantity cannot exceed source document quantity for item: "
+                                        + dcItem.getItemName());
                     }
                     dcItem.setQuantity(itemRequest.getQuantity());
                 }
@@ -755,14 +830,20 @@ public class DeliveryChallanServiceImpl implements DeliveryChallanService {
         DeliveryChallan dc = deliveryChallanRepository.findByIdAndCompanyIdAndIsDeletedFalse(id, resolvedCompanyId)
                 .orElseThrow(() -> new ResourceNotFoundException("Delivery Challan not found"));
 
-        if (dc.getStatus() != DeliveryChallanStatus.DRAFT && dc.getStatus() != DeliveryChallanStatus.CHANGES_REQUESTED) {
-            throw new BadRequestException("Only DRAFT or CHANGES_REQUESTED delivery challans can be submitted for approval. Current status: " + dc.getStatus());
+        if (dc.getStatus() != DeliveryChallanStatus.DRAFT
+                && dc.getStatus() != DeliveryChallanStatus.CHANGES_REQUESTED) {
+            throw new BadRequestException(
+                    "Only DRAFT or CHANGES_REQUESTED delivery challans can be submitted for approval. Current status: "
+                            + dc.getStatus());
         }
 
         try {
-            com.erp.account.integration.workflow.dto.WorkflowTransactionDto existingTx = workflowClient.getWorkflowByDocument(resolvedCompanyId, "DELIVERY_CHALLAN", dc.getId());
-            if (existingTx != null && ("PENDING".equalsIgnoreCase(existingTx.getStatus()) || "IN_PROGRESS".equalsIgnoreCase(existingTx.getStatus()))) {
-                throw new BadRequestException("Delivery Challan is already submitted for approval with transaction: " + existingTx.getId());
+            com.erp.account.integration.workflow.dto.WorkflowTransactionDto existingTx = workflowClient
+                    .getWorkflowByDocument(resolvedCompanyId, "DELIVERY_CHALLAN", dc.getId());
+            if (existingTx != null && ("PENDING".equalsIgnoreCase(existingTx.getStatus())
+                    || "IN_PROGRESS".equalsIgnoreCase(existingTx.getStatus()))) {
+                throw new BadRequestException(
+                        "Delivery Challan is already submitted for approval with transaction: " + existingTx.getId());
             }
         } catch (BadRequestException e) {
             throw e;
@@ -779,15 +860,17 @@ public class DeliveryChallanServiceImpl implements DeliveryChallanService {
                 comments != null ? comments : "Submitted delivery challan for approval",
                 BigDecimal.ZERO,
                 custId,
-                Map.of("dcNumber", dc.getDcNumber() != null ? dc.getDcNumber() : "")
-        );
+                Map.of("dcNumber", dc.getDcNumber() != null ? dc.getDcNumber() : ""));
 
         if (tx != null && "APPROVED".equalsIgnoreCase(tx.getStatus())) {
             dc.setStatus(DeliveryChallanStatus.APPROVED);
-            log.info("Delivery Challan {} auto-approved by workflow engine, status updated to APPROVED", dc.getDcNumber());
+            log.info("Delivery Challan {} auto-approved by workflow engine, status updated to APPROVED",
+                    dc.getDcNumber());
         } else {
             dc.setStatus(DeliveryChallanStatus.PENDING_APPROVAL);
-            log.info("Delivery Challan {} submitted for approval to workflow-service, status updated to PENDING_APPROVAL", dc.getDcNumber());
+            log.info(
+                    "Delivery Challan {} submitted for approval to workflow-service, status updated to PENDING_APPROVAL",
+                    dc.getDcNumber());
         }
         dc.setUpdatedBy(TenantUtils.getCurrentUserId());
         DeliveryChallan saved = deliveryChallanRepository.save(dc);
@@ -816,15 +899,18 @@ public class DeliveryChallanServiceImpl implements DeliveryChallanService {
     public void confirmDeliveryChallan(UUID companyId, UUID id) {
         UUID resolvedCompanyId = TenantUtils.resolveCompanyId(companyId);
 
-        // Acquire pessimistic write lock to serialize concurrent confirmations and prevent double stock deduction
+        // Acquire pessimistic write lock to serialize concurrent confirmations and
+        // prevent double stock deduction
         DeliveryChallan dc;
         try {
             dc = deliveryChallanRepository
                     .findByIdAndCompanyIdAndIsDeletedFalseWithLock(id, resolvedCompanyId)
                     .orElseThrow(() -> new ResourceNotFoundException("Delivery Challan not found"));
-        } catch (org.springframework.dao.PessimisticLockingFailureException | jakarta.persistence.PessimisticLockException | jakarta.persistence.LockTimeoutException e) {
+        } catch (org.springframework.dao.PessimisticLockingFailureException
+                | jakarta.persistence.PessimisticLockException | jakarta.persistence.LockTimeoutException e) {
             log.error("Concurrent lock conflict on Delivery Challan: {}", id, e);
-            throw new ConflictException("Delivery Challan is currently being processed by another transaction. Please retry.", e);
+            throw new ConflictException(
+                    "Delivery Challan is currently being processed by another transaction. Please retry.", e);
         }
 
         log.info("DELIVERY CONFIRM START - DC Number: {}, Company ID: {}, Delivery Challan ID: {}",
@@ -849,7 +935,8 @@ public class DeliveryChallanServiceImpl implements DeliveryChallanService {
     }
 
     private void publishDeliveryChallanDomainEvent(UUID companyId, String eventName, DeliveryChallan dc) {
-        if (dc == null) return;
+        if (dc == null)
+            return;
         Map<String, Object> extra = new HashMap<>();
         extra.put("challanId", dc.getId() != null ? dc.getId().toString() : null);
         extra.put("dcNumber", dc.getDcNumber());
@@ -872,8 +959,7 @@ public class DeliveryChallanServiceImpl implements DeliveryChallanService {
                 "INR",
                 dc.getDcDate(),
                 dc.getStatus() != null ? dc.getStatus().name() : null,
-                extra
-        );
+                extra);
     }
 
     @Override
@@ -895,9 +981,9 @@ public class DeliveryChallanServiceImpl implements DeliveryChallanService {
 
         DeliveryChallan dc = getDeliveryChallanOrThrow(resolvedCompanyId, deliveryChallanId);
 
-        if (dc.getStatus() != DeliveryChallanStatus.CONFIRMED && dc.getStatus() != DeliveryChallanStatus.APPROVED) {
-            throw new BadRequestException("Only CONFIRMED or APPROVED Delivery Challans can be invoiced");
-        }
+        com.erp.account.modules.workflow.guard.SalesPipelineGuard.assertDeliveryChallanReadyForInvoice(
+                dc, salesOrderRepository, proformaInvoiceRepository, quotationRepository, workflowClient,
+                resolvedCompanyId);
 
         if (salesInvoiceRepository.existsBySourceDeliveryChallanIdAndCompanyIdAndIsDeletedFalse(deliveryChallanId,
                 resolvedCompanyId)) {
@@ -906,7 +992,8 @@ public class DeliveryChallanServiceImpl implements DeliveryChallanService {
 
         SalesOrder so = null;
         if (dc.getSourceSalesOrderId() != null) {
-            so = salesOrderRepository.findByIdAndCompanyIdAndIsDeletedFalse(dc.getSourceSalesOrderId(), resolvedCompanyId)
+            so = salesOrderRepository
+                    .findByIdAndCompanyIdAndIsDeletedFalse(dc.getSourceSalesOrderId(), resolvedCompanyId)
                     .orElse(null);
         }
 
@@ -972,7 +1059,8 @@ public class DeliveryChallanServiceImpl implements DeliveryChallanService {
 
         // Link unlinked PI allocations to the newly created Sales Invoice if available
         if (so != null && so.getSourceProformaInvoiceId() != null && response != null && response.getId() != null) {
-            List<ReceiptAllocation> piAllocations = receiptAllocationRepository.findByProformaInvoiceId(so.getSourceProformaInvoiceId());
+            List<ReceiptAllocation> piAllocations = receiptAllocationRepository
+                    .findByProformaInvoiceId(so.getSourceProformaInvoiceId());
             if (piAllocations != null && !piAllocations.isEmpty()) {
                 SalesInvoice createdInvoice = salesInvoiceRepository.findById(response.getId()).orElse(null);
                 if (createdInvoice != null) {

@@ -44,7 +44,8 @@ public class ReceiptVoucherValidationService {
 
     public void validateForCreation(ReceiptVoucherRequest request, UUID companyId) {
         validateRequest(request);
-        if (receiptVoucherRepository.existsByCompanyIdAndReceiptNoAndIsDeletedFalse(companyId, request.getReceiptNo())) {
+        if (receiptVoucherRepository.existsByCompanyIdAndReceiptNoAndIsDeletedFalse(companyId,
+                request.getReceiptNo())) {
             throw new PaymentValidationException("Receipt voucher number already exists: " + request.getReceiptNo());
         }
         validatePostingDate(request.getReceiptDate(), companyId);
@@ -53,7 +54,8 @@ public class ReceiptVoucherValidationService {
     public void validateForUpdate(ReceiptVoucher existing, ReceiptVoucherRequest request) {
         validateRequest(request);
         if (!existing.getReceiptNo().equals(request.getReceiptNo())
-                && receiptVoucherRepository.existsByCompanyIdAndReceiptNoAndIsDeletedFalse(existing.getCompany().getId(), request.getReceiptNo())) {
+                && receiptVoucherRepository.existsByCompanyIdAndReceiptNoAndIsDeletedFalse(
+                        existing.getCompany().getId(), request.getReceiptNo())) {
             throw new PaymentValidationException("Receipt voucher number already exists: " + request.getReceiptNo());
         }
         validatePostingDate(request.getReceiptDate(), existing.getCompany().getId());
@@ -91,13 +93,16 @@ public class ReceiptVoucherValidationService {
 
     public void validateAllocation(SalesInvoice invoice, Customer customer, BigDecimal amount) {
         if (!invoice.getCustomer().getId().equals(customer.getId())) {
-            throw new PaymentValidationException("Invoice " + invoice.getInvoiceNumber() + " does not belong to the selected customer.");
+            throw new PaymentValidationException(
+                    "Invoice " + invoice.getInvoiceNumber() + " does not belong to the selected customer.");
         }
         if (invoice.getStatus() != InvoiceStatus.POSTED && invoice.getStatus() != InvoiceStatus.PARTIALLY_PAID) {
-            throw new PaymentValidationException("Invoice must be posted before receipt allocation: " + invoice.getInvoiceNumber());
+            throw new PaymentValidationException(
+                    "Invoice must be posted before receipt allocation: " + invoice.getInvoiceNumber());
         }
         if (defaultAmount(invoice.getOutstandingAmount()).compareTo(amount) < 0) {
-            throw new PaymentValidationException("Allocation exceeds outstanding amount for invoice " + invoice.getInvoiceNumber());
+            throw new PaymentValidationException(
+                    "Allocation exceeds outstanding amount for invoice " + invoice.getInvoiceNumber());
         }
     }
 
@@ -105,8 +110,15 @@ public class ReceiptVoucherValidationService {
         if (!proformaInvoice.getCustomer().getId().equals(customer.getId())) {
             throw new PaymentValidationException("Proforma Invoice " + proformaInvoice.getPiNumber() + " does not belong to the selected customer.");
         }
-        if (proformaInvoice.getStatus() == ProformaInvoiceStatus.CANCELLED || proformaInvoice.getStatus() == ProformaInvoiceStatus.EXPIRED) {
-            throw new PaymentValidationException("Cannot allocate advance payment to a " + proformaInvoice.getStatus() + " Proforma Invoice: " + proformaInvoice.getPiNumber());
+        if (proformaInvoice.getStatus() == ProformaInvoiceStatus.DRAFT
+                || proformaInvoice.getStatus() == ProformaInvoiceStatus.PENDING_APPROVAL
+                || proformaInvoice.getStatus() == ProformaInvoiceStatus.REJECTED
+                || proformaInvoice.getStatus() == ProformaInvoiceStatus.CHANGES_REQUESTED
+                || proformaInvoice.getStatus() == ProformaInvoiceStatus.CANCELLED
+                || proformaInvoice.getStatus() == ProformaInvoiceStatus.EXPIRED) {
+            throw new PaymentValidationException("Cannot allocate advance payment to Proforma Invoice "
+                    + proformaInvoice.getPiNumber() + " in " + proformaInvoice.getStatus()
+                    + " status. Proforma Invoice must be CONFIRMED or APPROVED first.");
         }
         BigDecimal totalAmount = defaultAmount(proformaInvoice.getTotalAmount());
         if (amount.compareTo(totalAmount) > 0) {
@@ -139,7 +151,8 @@ public class ReceiptVoucherValidationService {
         if (voucher.getGlPostingStatus() == PostingStatus.POSTED) {
             throw new PaymentValidationException("Receipt voucher is already posted.");
         }
-        if (voucher.getReceiptStatus() == ReceiptVoucherStatus.CANCELLED || voucher.getReceiptStatus() == ReceiptVoucherStatus.REVERSED) {
+        if (voucher.getReceiptStatus() == ReceiptVoucherStatus.CANCELLED
+                || voucher.getReceiptStatus() == ReceiptVoucherStatus.REVERSED) {
             throw new PaymentValidationException("Cancelled or reversed receipt vouchers cannot be posted.");
         }
         if (voucher.getReceiptStatus() != ReceiptVoucherStatus.APPROVED) {
@@ -149,7 +162,8 @@ public class ReceiptVoucherValidationService {
     }
 
     public void validateUpdate(ReceiptVoucher voucher) {
-        if (voucher.getGlPostingStatus() == PostingStatus.POSTED || voucher.getReceiptStatus() == ReceiptVoucherStatus.POSTED) {
+        if (voucher.getGlPostingStatus() == PostingStatus.POSTED
+                || voucher.getReceiptStatus() == ReceiptVoucherStatus.POSTED) {
             throw new PaymentValidationException("Cannot update a posted receipt voucher.");
         }
     }
@@ -170,7 +184,8 @@ public class ReceiptVoucherValidationService {
     }
 
     public void validateApprove(ReceiptVoucher voucher) {
-        if (voucher.getReceiptStatus() != ReceiptVoucherStatus.SUBMITTED && voucher.getReceiptStatus() != ReceiptVoucherStatus.DRAFT) {
+        if (voucher.getReceiptStatus() != ReceiptVoucherStatus.SUBMITTED
+                && voucher.getReceiptStatus() != ReceiptVoucherStatus.DRAFT) {
             throw new PaymentValidationException("Only submitted or draft receipt vouchers can be approved.");
         }
     }
@@ -200,19 +215,23 @@ public class ReceiptVoucherValidationService {
         Set<UUID> seenSiIds = new HashSet<>();
         for (ReceiptVoucherAllocationRequest alloc : request.getAllocations()) {
             if (alloc.getProformaInvoiceId() == null && alloc.getSalesInvoiceId() == null) {
-                throw new PaymentValidationException("Each allocation must reference either a Sales Invoice or a Proforma Invoice.");
+                throw new PaymentValidationException(
+                        "Each allocation must reference either a Sales Invoice or a Proforma Invoice.");
             }
             if (alloc.getProformaInvoiceId() != null && alloc.getSalesInvoiceId() != null) {
-                throw new PaymentValidationException("Allocation cannot reference both a Sales Invoice and a Proforma Invoice simultaneously.");
+                throw new PaymentValidationException(
+                        "Allocation cannot reference both a Sales Invoice and a Proforma Invoice simultaneously.");
             }
             if (alloc.getProformaInvoiceId() != null) {
                 if (!seenPiIds.add(alloc.getProformaInvoiceId())) {
-                    throw new PaymentValidationException("Duplicate allocation found for Proforma Invoice ID: " + alloc.getProformaInvoiceId());
+                    throw new PaymentValidationException(
+                            "Duplicate allocation found for Proforma Invoice ID: " + alloc.getProformaInvoiceId());
                 }
             }
             if (alloc.getSalesInvoiceId() != null) {
                 if (!seenSiIds.add(alloc.getSalesInvoiceId())) {
-                    throw new PaymentValidationException("Duplicate allocation found for Sales Invoice ID: " + alloc.getSalesInvoiceId());
+                    throw new PaymentValidationException(
+                            "Duplicate allocation found for Sales Invoice ID: " + alloc.getSalesInvoiceId());
                 }
             }
         }
@@ -225,7 +244,8 @@ public class ReceiptVoucherValidationService {
 
     private void validateReceiptMode(ReceiptVoucherRequest request) {
         PaymentMode mode = request.getPaymentMode();
-        if ((mode == PaymentMode.RTGS || mode == PaymentMode.NEFT || mode == PaymentMode.IMPS || mode == PaymentMode.BANK_TRANSFER)
+        if ((mode == PaymentMode.RTGS || mode == PaymentMode.NEFT || mode == PaymentMode.IMPS
+                || mode == PaymentMode.BANK_TRANSFER)
                 && isBlank(request.getReferenceNo())) {
             throw new PaymentValidationException("Reference number is required for bank receipts.");
         }
@@ -249,4 +269,3 @@ public class ReceiptVoucherValidationService {
         return value == null || value.isBlank();
     }
 }
-

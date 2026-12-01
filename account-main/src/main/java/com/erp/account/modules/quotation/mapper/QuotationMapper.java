@@ -8,7 +8,8 @@ import com.erp.account.modules.quotation.entity.Quotation;
 import com.erp.account.modules.company.mapper.CompanyMapper;
 import com.erp.account.modules.customer.mapper.CustomerMapper;
 
-@Mapper(componentModel = "spring", uses = {com.erp.account.modules.auditlog.dto.AuditMapper.class, QuotationItemMapper.class, CompanyMapper.class, CustomerMapper.class})
+@Mapper(componentModel = "spring", uses = { com.erp.account.modules.auditlog.dto.AuditMapper.class,
+        QuotationItemMapper.class, CompanyMapper.class, CustomerMapper.class })
 public interface QuotationMapper {
 
     @Mapping(target = "id", ignore = true)
@@ -25,7 +26,6 @@ public interface QuotationMapper {
     @Mapping(target = "status", ignore = true)
     @Mapping(target = "approvedBy", ignore = true)
     @Mapping(target = "approvedAt", ignore = true)
-    @Mapping(target = "salesManagerId", ignore = true)
     @Mapping(target = "quotationItems", ignore = true)
     @Mapping(target = "placeOfSupplyStateCode", ignore = true)
     @Mapping(target = "deliveryAddressId", ignore = true)
@@ -59,7 +59,6 @@ public interface QuotationMapper {
     @Mapping(target = "status", ignore = true)
     @Mapping(target = "approvedBy", ignore = true)
     @Mapping(target = "approvedAt", ignore = true)
-    @Mapping(target = "salesManagerId", ignore = true)
     @Mapping(target = "quotationItems", ignore = true)
     @Mapping(target = "placeOfSupplyStateCode", ignore = true)
     @Mapping(target = "deliveryAddressLine1", ignore = true)

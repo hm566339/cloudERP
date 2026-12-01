@@ -68,6 +68,9 @@ public class ErpActionNodeHandler implements NodeExecutionHandler {
             String comments = resolveString(configuration, "comments", fullCtx, "Submitted automatically via Automation Studio");
             String amountStr = resolveString(configuration, "amount", fullCtx, null);
             String customerIdStr = resolveString(configuration, "customerId", fullCtx, null);
+            String defaultApproverRole = "QUOTATION".equalsIgnoreCase(documentType) ? "SALES_MANAGER" : "APPROVER";
+            String approverRole = resolveString(configuration, "approverRole", fullCtx, defaultApproverRole);
+            String ruleName = resolveString(configuration, "ruleName", fullCtx, null);
 
             UUID docId = UUID.randomUUID();
             if (docIdStr != null) {
@@ -94,6 +97,16 @@ public class ErpActionNodeHandler implements NodeExecutionHandler {
             String userName = SecurityUtils.getCurrentUsername() != null ? SecurityUtils.getCurrentUsername() : "Automation Studio";
             String effectiveDocNumber = docNumber != null ? docNumber : "AUTO-" + System.currentTimeMillis();
 
+            Map<String, Object> metadata = new HashMap<>();
+            metadata.put("source", "AUTOMATION_STUDIO");
+            metadata.put("approverRole", approverRole);
+            if (ruleName != null && !ruleName.isBlank()) {
+                metadata.put("ruleName", ruleName);
+            }
+            if (fullCtx != null && fullCtx.containsKey("discountPct")) {
+                metadata.put("discountPct", fullCtx.get("discountPct"));
+            }
+
             SubmitWorkflowRequest submitRequest = SubmitWorkflowRequest.builder()
                     .companyId(context.getCompanyId())
                     .moduleName(moduleName)
@@ -107,7 +120,10 @@ public class ErpActionNodeHandler implements NodeExecutionHandler {
                     .comments(comments)
                     .amount(amount)
                     .customerId(customerId)
+                    .metadata(metadata)
                     .build();
+
+            output.put("approverRole", approverRole);
 
             if (workflowExecutionService != null) {
                 try {

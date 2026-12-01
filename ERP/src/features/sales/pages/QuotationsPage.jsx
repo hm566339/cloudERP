@@ -18,6 +18,7 @@ import ModuleTabs, { salesTabs } from '../../../components/module-tabs';
 import DataTable from '../../../components/data-table';
 import AuditLogHover from '../../../components/common/AuditLogHover';
 import PermissionGuard from '../../../components/common/PermissionGuard';
+import { evaluateQuotationPiTransferEligibility } from '../utils/salesPipelineGuards';
 import {
   formatDate,
   formatCurrency,
@@ -221,7 +222,8 @@ export default function QuotationsPage() {
   const companyId = useParams().companyId || JSON.parse(localStorage.getItem("selected_company"))?.id || JSON.parse(localStorage.getItem("auth_user"))?.companyCode;
 
   const { filterBarProps, paginationProps, sortBy, setSortBy, sortOrder, setSortOrder, filters, page, pageSize, handleColumnSort, apiParams } = useApiFilters(FILTER_CONFIGS.quotations || {}, { defaultPageSize: 10, defaultSortBy: 'createdAt,desc' });
-  const { canCreate, canEdit, canDelete, canApprove } = useRBAC();
+  const rbac = useRBAC();
+  const { canCreate, canEdit, canDelete, canApprove } = rbac;
 
   const { data: apiResponse, isLoading, isFetching, refetch } = useGetQuotationsQuery({ companyId, ...apiParams });
   const [createQuotation, { isLoading: isCreating }] = useCreateQuotationMutation();
@@ -448,11 +450,11 @@ export default function QuotationsPage() {
       } catch (err) {
         let msg = 'Unable to create Sales Order. Please try again.';
         if (err?.status === 400 && err?.data?.message) {
-            msg = err.data.message;
+          msg = err.data.message;
         } else if (err?.status === 404) {
-            msg = 'Quotation not found.';
+          msg = 'Quotation not found.';
         } else if (err?.data?.message) {
-            msg = err.data.message;
+          msg = err.data.message;
         }
         dispatch(addAlert({ type: 'error', message: msg }));
       }
@@ -778,267 +780,285 @@ export default function QuotationsPage() {
         className: 'text-red-600 hover:text-red-700'
       }
     ] : []),
-    ...((q.status === 'ACCEPTED' || q.status === 'CUSTOMER_ACCEPTED') ? [
-      {
-        key: 'convert-pi',
-        label: 'Create PI',
-        tooltip: 'Convert to Proforma Invoice',
+        ...((q.status === 'ACCEPTED' || q.status === 'CUSTOMER_ACCEPTED') ? (() => {
+          const piElig = evaluateQuotationPiTransferEligibility(q, rbac);
+          const canCreateSo = canCreate('SALES_ORDERS');
+          return [
+            {
+          key: 'convert-pi',
+          label: 'Create PI',
+        tooltip: piElig.allowed ? 'Convert to Proforma Invoice' : piElig.reason,
         'aria-label': 'Convert to Proforma Invoice',
         icon: <FilePlus size={14} />,
-        onClick: () => handleCreatePI(q),
-        className: 'text-emerald-600 hover:text-emerald-700'
-      },
-      ...(!quotationToSoMap[q.id] ? [
-        {
-          key: 'convert-so',
-          label: 'Create Sales Order',
-          tooltip: 'Convert to Sales Order',
-          'aria-label': 'Convert to Sales Order',
-          icon: <ArrowRightCircle size={14} />,
-          onClick: () => handleCreateSO(q),
-          className: 'text-zinc-900 hover:text-zinc-700'
-        }
-      ] : []),
-      ...(quotationToPiMap[q.id] ? [
-        {
-          key: 'view-pi',
-          label: `View PI: ${quotationToPiMap[q.id].piNumber || ''}`,
-          tooltip: `View Linked Proforma Invoice (${quotationToPiMap[q.id].piNumber || ''})`,
-          'aria-label': `View Linked Proforma Invoice ${quotationToPiMap[q.id].piNumber || ''}`,
-          icon: <Clock size={14} />,
-          onClick: () => navigate(`/accounts/transactions/proforma-invoices/${quotationToPiMap[q.id].piId}`),
-          className: 'text-violet-600 hover:text-violet-700'
-        }
-      ] : []),
-      ...(quotationToSoMap[q.id] ? [
-        {
-          key: 'view-so',
-          label: `View SO: ${quotationToSoMap[q.id].soNumber || ''}`,
-          tooltip: `View Linked Sales Order (${quotationToSoMap[q.id].soNumber || ''})`,
-          'aria-label': `View Linked Sales Order ${quotationToSoMap[q.id].soNumber || ''}`,
-          icon: <ShoppingCart size={14} />,
-          onClick: () => navigate(`/accounts/transactions/sales-orders/${quotationToSoMap[q.id].soId}`),
-          className: 'text-zinc-900 hover:text-zinc-700'
-        }
-      ] : [])
-    ] : []),
-    ...(['DRAFT', 'SENT'].includes(q.status) && canEdit() ? [
-      {
-        key: 'cancel',
-        label: 'Cancel Quotation',
-        tooltip: 'Cancel Quotation',
-        'aria-label': 'Cancel Quotation',
-        icon: <Ban size={14} />,
-        danger: true,
-        onClick: () => handleCancel(q.id),
-        className: 'text-red-600 hover:text-red-700'
+        disabled: !piElig.allowed,
+        onClick: () => {
+          if (!piElig.allowed) {
+            dispatch(addAlert({ type: 'warning', message: piElig.reason }));
+            return;
+          }
+          handleCreatePI(q);
+        },
+        className: piElig.allowed ? 'text-emerald-600 hover:text-emerald-700' : 'text-zinc-400 cursor-not-allowed'
+        },
+        ...(!quotationToSoMap[q.id] && canCreateSo ? [
+  {
+    key: 'convert-so',
+    label: 'Create Sales Order',
+    tooltip: piElig.allowed ? 'Convert to Sales Order' : piElig.reason,
+    'aria-label': 'Convert to Sales Order',
+    icon: <ArrowRightCircle size={14} />,
+    disabled: !piElig.allowed,
+    onClick: () => {
+      if (!piElig.allowed) {
+        dispatch(addAlert({ type: 'warning', message: piElig.reason }));
+        return;
       }
-    ] : [])
+      handleCreateSO(q);
+    },
+    className: 'text-zinc-900 hover:text-zinc-700'
+  }
+] : []),
+      ...(quotationToPiMap[q.id] ? [
+  {
+    key: 'view-pi',
+    label: `View PI: ${quotationToPiMap[q.id].piNumber || ''}`,
+    tooltip: `View Linked Proforma Invoice (${quotationToPiMap[q.id].piNumber || ''})`,
+    'aria-label': `View Linked Proforma Invoice ${quotationToPiMap[q.id].piNumber || ''}`,
+    icon: <Clock size={14} />,
+    onClick: () => navigate(`/accounts/transactions/proforma-invoices/${quotationToPiMap[q.id].piId}`),
+    className: 'text-violet-600 hover:text-violet-700'
+  }
+] : []),
+      ...(quotationToSoMap[q.id] ? [
+  {
+    key: 'view-so',
+    label: `View SO: ${quotationToSoMap[q.id].soNumber || ''}`,
+    tooltip: `View Linked Sales Order (${quotationToSoMap[q.id].soNumber || ''})`,
+    'aria-label': `View Linked Sales Order ${quotationToSoMap[q.id].soNumber || ''}`,
+    icon: <ShoppingCart size={14} />,
+    onClick: () => navigate(`/accounts/transactions/sales-orders/${quotationToSoMap[q.id].soId}`),
+    className: 'text-zinc-900 hover:text-zinc-700'
+  }
+] : [])
+    ];
+    }) (): []),
+    ...(['DRAFT', 'SENT'].includes(q.status) && canEdit() ? [
+  {
+    key: 'cancel',
+    label: 'Cancel Quotation',
+    tooltip: 'Cancel Quotation',
+    'aria-label': 'Cancel Quotation',
+    icon: <Ban size={14} />,
+    danger: true,
+    onClick: () => handleCancel(q.id),
+    className: 'text-red-600 hover:text-red-700'
+  }
+] : [])
   ];
 
-  const DEFAULT_COLUMNS = ['quotationNumber', 'customerName', 'quotationDate', 'validUntil', 'totalAmount', 'outstanding', 'status', 'actions'];
-  const [visibleColumns, setVisibleColumns] = useState(() => {
-    try {
-      const saved = localStorage.getItem('quotations_visible_columns');
-      return saved ? JSON.parse(saved) : DEFAULT_COLUMNS;
-    } catch {
-      return DEFAULT_COLUMNS;
-    }
-  });
+const DEFAULT_COLUMNS = ['quotationNumber', 'customerName', 'quotationDate', 'validUntil', 'totalAmount', 'outstanding', 'status', 'actions'];
+const [visibleColumns, setVisibleColumns] = useState(() => {
+  try {
+    const saved = localStorage.getItem('quotations_visible_columns');
+    return saved ? JSON.parse(saved) : DEFAULT_COLUMNS;
+  } catch {
+    return DEFAULT_COLUMNS;
+  }
+});
 
-  return (
-    <div className="flex flex-col h-full bg-[var(--color-bg-base)] dark:bg-[var(--color-bg-base)] animate-in fade-in">
-      {/* Top Header */}
-      <PageHeader
-        title="Quotations"
-        description="Manage sales quotations"
-        icon={FileText}
-      >
-        <PermissionGuard permission="QUOTATIONS:CREATE">
-          <button
-            onClick={() => { setEditQuoteId(null); setIsFormOpen(true); }}
-            className="btn-primary flex items-center gap-2"
-          >
-            <Plus size={16} /> <span>New Quotation</span>
-          </button>
-        </PermissionGuard>
-      </PageHeader>
+return (
+  <div className="flex flex-col h-full bg-[var(--color-bg-base)] dark:bg-[var(--color-bg-base)] animate-in fade-in">
+    {/* Top Header */}
+    <PageHeader
+      title="Quotations"
+      description="Manage sales quotations"
+      icon={FileText}
+    >
+      <PermissionGuard permission="QUOTATIONS:CREATE">
+        <button
+          onClick={() => { setEditQuoteId(null); setIsFormOpen(true); }}
+          className="btn-primary flex items-center gap-2"
+        >
+          <Plus size={16} /> <span>New Quotation</span>
+        </button>
+      </PermissionGuard>
+    </PageHeader>
 
-      {/* ── Module Tabs ── */}
-      <ModuleTabs tabs={salesTabs} />
+    {/* ── Module Tabs ── */}
+    <ModuleTabs tabs={salesTabs} />
 
-      {/* Main Content Area */}
-      <div className="flex-1 p-6 overflow-hidden flex flex-col">
-        <DataTable
-          permissionFeature="QUOTATIONS"
-          selectable
-          rowKey="id"
-          selectedRows={selectedQuotations}
-          onSelectionChange={setSelectedQuotations}
-          bulkActions={[
-            {
-              key: 'email',
-              label: isEmailingBulk ? 'Emailing...' : 'Email',
-              icon: isEmailingBulk ? <RefreshCw size={14} className="animate-spin" /> : <Mail size={14} />,
-              disabled: isEmailingBulk || isDownloadingBulk,
-              onClick: handleBulkEmail
-            },
-            {
-              key: 'download',
-              label: isDownloadingBulk ? 'Downloading...' : 'Download PDF',
-              icon: isDownloadingBulk ? <RefreshCw size={14} className="animate-spin" /> : <Download size={14} />,
-              disabled: isEmailingBulk || isDownloadingBulk,
-              onClick: handleBulkDownload
-            }
-          ]}
-          columns={columns}
-          data={quotes}
-          loading={isLoading}
-          isRefreshing={isFetching}
+    {/* Main Content Area */}
+    <div className="flex-1 p-6 overflow-hidden flex flex-col">
+      <DataTable
+        permissionFeature="QUOTATIONS"
+        selectable
+        rowKey="id"
+        selectedRows={selectedQuotations}
+        onSelectionChange={setSelectedQuotations}
+        bulkActions={[
+          {
+            key: 'email',
+            label: isEmailingBulk ? 'Emailing...' : 'Email',
+            icon: isEmailingBulk ? <RefreshCw size={14} className="animate-spin" /> : <Mail size={14} />,
+            disabled: isEmailingBulk || isDownloadingBulk,
+            onClick: handleBulkEmail
+          },
+          {
+            key: 'download',
+            label: isDownloadingBulk ? 'Downloading...' : 'Download PDF',
+            icon: isDownloadingBulk ? <RefreshCw size={14} className="animate-spin" /> : <Download size={14} />,
+            disabled: isEmailingBulk || isDownloadingBulk,
+            onClick: handleBulkDownload
+          }
+        ]}
+        columns={columns}
+        data={quotes}
+        loading={isLoading}
+        isRefreshing={isFetching}
 
-          // Search
-          searchable
-          searchValue={filterBarProps.searchTerm || ''}
-          searchPlaceholder="Search Quotations..."
-          onSearchChange={(val) => filterBarProps.onSearchChange(val)}
+        // Search
+        searchable
+        searchValue={filterBarProps.searchTerm || ''}
+        searchPlaceholder="Search Quotations..."
+        onSearchChange={(val) => filterBarProps.onSearchChange(val)}
 
-          // Filters
-          filters={basicFilters}
-          filterValues={filterValues}
-          onFilterChange={(key, val) => filterBarProps.onFilterChange(key, val)}
+        // Filters
+        filters={basicFilters}
+        filterValues={filterValues}
+        onFilterChange={(key, val) => filterBarProps.onFilterChange(key, val)}
 
-          // Advanced Filters
-          advancedFilters={advancedFilters}
+        // Advanced Filters
+        advancedFilters={advancedFilters}
 
-          // Reset, Refresh, Export
-          onReset={() => {
-            filterBarProps.onClearAll();
-            setSelectedQuotations([]);
-          }}
-          onRefresh={refetch}
-          onExport={() => setIsExportModalOpen(true)}
+        // Reset, Refresh, Export
+        onReset={() => {
+          filterBarProps.onClearAll();
+          setSelectedQuotations([]);
+        }}
+        onRefresh={refetch}
+        onExport={() => setIsExportModalOpen(true)}
 
-          // Column Visibility
-          visibleColumns={visibleColumns}
-          onVisibleColumnsChange={(cols) => {
-            setVisibleColumns(cols);
-            localStorage.setItem('quotations_visible_columns', JSON.stringify(cols));
-          }}
+        // Column Visibility
+        visibleColumns={visibleColumns}
+        onVisibleColumnsChange={(cols) => {
+          setVisibleColumns(cols);
+          localStorage.setItem('quotations_visible_columns', JSON.stringify(cols));
+        }}
 
-          // Sorting
-          sort={{ key: sortBy, direction: sortOrder }}
-          onSortChange={({ key }) => handleColumnSort(key)}
+        // Sorting
+        sort={{ key: sortBy, direction: sortOrder }}
+        onSortChange={({ key }) => handleColumnSort(key)}
 
-          // Row Actions
-          rowActions={getRowActions}
+        // Row Actions
+        rowActions={getRowActions}
 
-          // Expandable Sub-rows
-          expandedRowId={expandedRowId}
-          onToggleExpand={toggleRow}
-          renderExpandedRow={(q) => <QuotationOverview quote={q} />}
+        // Expandable Sub-rows
+        expandedRowId={expandedRowId}
+        onToggleExpand={toggleRow}
+        renderExpandedRow={(q) => <QuotationOverview quote={q} />}
 
-          // Pagination
-          pagination={{
-            page: paginationProps.page,
-            pageSize: paginationProps.pageSize,
-            totalPages,
-            totalElements
-          }}
-          pageIndexBase={0}
-          onPageChange={paginationProps.onPageChange}
-          onPageSizeChange={paginationProps.onPageSizeChange}
-          itemName="quotations"
+        // Pagination
+        pagination={{
+          page: paginationProps.page,
+          pageSize: paginationProps.pageSize,
+          totalPages,
+          totalElements
+        }}
+        pageIndexBase={0}
+        onPageChange={paginationProps.onPageChange}
+        onPageSizeChange={paginationProps.onPageSizeChange}
+        itemName="quotations"
 
-          // Empty State
-          emptyMessage="No quotations found"
-          emptyDescription="Try adjusting your filters or create a new quotation."
-        />
-      </div>
+        // Empty State
+        emptyMessage="No quotations found"
+        emptyDescription="Try adjusting your filters or create a new quotation."
+      />
+    </div>
 
-      {isFormOpen && (
-        <QuotationFormModal
-          isOpen={isFormOpen}
-          onClose={() => { setIsFormOpen(false); setEditQuoteId(null); }}
-          quotationId={editQuoteId}
-          companyId={companyId}
-          onSuccess={(savedId) => {
-            if (savedId) {
-              setEditQuoteId(savedId);
-            }
-            refetch();
-            dispatch(addAlert({ type: 'success', message: `Quotation saved successfully` }));
-          }}
-        />
-      )}
+    {isFormOpen && (
+      <QuotationFormModal
+        isOpen={isFormOpen}
+        onClose={() => { setIsFormOpen(false); setEditQuoteId(null); }}
+        quotationId={editQuoteId}
+        companyId={companyId}
+        onSuccess={(savedId) => {
+          if (savedId) {
+            setEditQuoteId(savedId);
+          }
+          refetch();
+          dispatch(addAlert({ type: 'success', message: `Quotation saved successfully` }));
+        }}
+      />
+    )}
 
-      {isPIModalOpen && targetQuotation && (
-        <PIConversionFormModal
-          isOpen={isPIModalOpen}
-          onClose={() => { setIsPIModalOpen(false); setTargetQuotation(null); }}
-          companyId={companyId}
-          sourceQuotation={targetQuotation}
-          onSuccess={(piId, piNumber) => handlePISuccess(piId, piNumber)}
-        />
-      )}
+    {isPIModalOpen && targetQuotation && (
+      <PIConversionFormModal
+        isOpen={isPIModalOpen}
+        onClose={() => { setIsPIModalOpen(false); setTargetQuotation(null); }}
+        companyId={companyId}
+        sourceQuotation={targetQuotation}
+        onSuccess={(piId, piNumber) => handlePISuccess(piId, piNumber)}
+      />
+    )}
 
-      {isExportModalOpen && (
-        <ExportModal
-          isOpen={isExportModalOpen}
-          onClose={() => setIsExportModalOpen(false)}
-          reportName="sales-quotation"
-          defaultFilters={Object.fromEntries((filterBarProps.filters || []).filter(f => f.value).map(f => [f.key, f.value]))}
-          selectedIds={selectedQuotations}
-          selectedCount={selectedQuotations.length}
-        />
-      )}
+    {isExportModalOpen && (
+      <ExportModal
+        isOpen={isExportModalOpen}
+        onClose={() => setIsExportModalOpen(false)}
+        reportName="sales-quotation"
+        defaultFilters={Object.fromEntries((filterBarProps.filters || []).filter(f => f.value).map(f => [f.key, f.value]))}
+        selectedIds={selectedQuotations}
+        selectedCount={selectedQuotations.length}
+      />
+    )}
 
-      {isSendEmailModalOpen && quotationToSendEmail && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 animate-in fade-in" style={{zIndex: 9999}}>
-          <div className="bg-white dark:bg-[#1D212C] rounded-xl shadow-xl w-full max-w-md mx-4 animate-in zoom-in-95 border border-zinc-200 dark:border-[#2A2F3D]" onClick={e => e.stopPropagation()}>
-            <div className="flex items-center justify-between p-4 border-b border-zinc-100 dark:border-[#2A2F3D]">
-              <h3 className="text-base font-bold text-zinc-900 dark:text-[#E6E8EE] flex items-center gap-2"><Mail size={18} className="text-zinc-500 dark:text-[#6B7184]"/> Send Quotation Email</h3>
-              <button onClick={() => { setIsSendEmailModalOpen(false); setQuotationToSendEmail(null); }} className="text-zinc-400 hover:text-zinc-600 dark:hover:text-[#E6E8EE] transition-colors">
-                <X size={20} />
-              </button>
-            </div>
-            <div className="p-5">
-              <p className="text-sm text-zinc-600 dark:text-[#A0A6B5] mb-4">Are you sure you want to send this quotation again?</p>
-              <div className="bg-zinc-50 dark:bg-[#161922] border border-zinc-100 dark:border-[#2A2F3D] rounded-lg p-3 space-y-2 mb-4">
-                <div className="flex justify-between">
-                  <span className="text-[8.8px] font-semibold text-zinc-500 dark:text-[#6B7184] uppercase">Quotation</span>
-                  <span className="text-sm font-medium text-zinc-900 dark:text-[#E6E8EE]">{quotationToSendEmail.quotationNumber || '—'}</span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-[8.8px] font-semibold text-zinc-500 dark:text-[#6B7184] uppercase">Customer</span>
-                  <span className="text-sm font-medium text-zinc-900 dark:text-[#E6E8EE]">{quotationToSendEmail.customer?.customerName || quotationToSendEmail.customerName || '—'}</span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-[8.8px] font-semibold text-zinc-500 dark:text-[#6B7184] uppercase">Email</span>
-                  <span className="text-sm font-medium text-zinc-900 dark:text-[#E6E8EE]">{quotationToSendEmail.customer?.email || quotationToSendEmail.customerEmail || '—'}</span>
-                </div>
+    {isSendEmailModalOpen && quotationToSendEmail && (
+      <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 animate-in fade-in" style={{ zIndex: 9999 }}>
+        <div className="bg-white dark:bg-[#1D212C] rounded-xl shadow-xl w-full max-w-md mx-4 animate-in zoom-in-95 border border-zinc-200 dark:border-[#2A2F3D]" onClick={e => e.stopPropagation()}>
+          <div className="flex items-center justify-between p-4 border-b border-zinc-100 dark:border-[#2A2F3D]">
+            <h3 className="text-base font-bold text-zinc-900 dark:text-[#E6E8EE] flex items-center gap-2"><Mail size={18} className="text-zinc-500 dark:text-[#6B7184]" /> Send Quotation Email</h3>
+            <button onClick={() => { setIsSendEmailModalOpen(false); setQuotationToSendEmail(null); }} className="text-zinc-400 hover:text-zinc-600 dark:hover:text-[#E6E8EE] transition-colors">
+              <X size={20} />
+            </button>
+          </div>
+          <div className="p-5">
+            <p className="text-sm text-zinc-600 dark:text-[#A0A6B5] mb-4">Are you sure you want to send this quotation again?</p>
+            <div className="bg-zinc-50 dark:bg-[#161922] border border-zinc-100 dark:border-[#2A2F3D] rounded-lg p-3 space-y-2 mb-4">
+              <div className="flex justify-between">
+                <span className="text-[8.8px] font-semibold text-zinc-500 dark:text-[#6B7184] uppercase">Quotation</span>
+                <span className="text-sm font-medium text-zinc-900 dark:text-[#E6E8EE]">{quotationToSendEmail.quotationNumber || '—'}</span>
               </div>
-              <p className="text-xs text-zinc-500 dark:text-[#6B7184] text-center">The quotation PDF will be attached to the email.</p>
+              <div className="flex justify-between">
+                <span className="text-[8.8px] font-semibold text-zinc-500 dark:text-[#6B7184] uppercase">Customer</span>
+                <span className="text-sm font-medium text-zinc-900 dark:text-[#E6E8EE]">{quotationToSendEmail.customer?.customerName || quotationToSendEmail.customerName || '—'}</span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-[8.8px] font-semibold text-zinc-500 dark:text-[#6B7184] uppercase">Email</span>
+                <span className="text-sm font-medium text-zinc-900 dark:text-[#E6E8EE]">{quotationToSendEmail.customer?.email || quotationToSendEmail.customerEmail || '—'}</span>
+              </div>
             </div>
-            <div className="flex items-center justify-end gap-3 p-4 border-t border-zinc-100 dark:border-[#2A2F3D] bg-zinc-50/50 dark:bg-[#161922] rounded-b-xl">
-              <button
-                type="button"
-                onClick={() => { setIsSendEmailModalOpen(false); setQuotationToSendEmail(null); }}
-                className="btn-secondary px-4 h-9"
-              >
-                Cancel
-              </button>
-              <button
-                type="button"
-                onClick={handleSendEmail}
-                disabled={isSendingEmail}
-                className="btn-primary px-4 h-9 min-w-[80px]"
-              >
-                {isSendingEmail ? 'Sending...' : 'Send Email'}
-              </button>
-            </div>
+            <p className="text-xs text-zinc-500 dark:text-[#6B7184] text-center">The quotation PDF will be attached to the email.</p>
+          </div>
+          <div className="flex items-center justify-end gap-3 p-4 border-t border-zinc-100 dark:border-[#2A2F3D] bg-zinc-50/50 dark:bg-[#161922] rounded-b-xl">
+            <button
+              type="button"
+              onClick={() => { setIsSendEmailModalOpen(false); setQuotationToSendEmail(null); }}
+              className="btn-secondary px-4 h-9"
+            >
+              Cancel
+            </button>
+            <button
+              type="button"
+              onClick={handleSendEmail}
+              disabled={isSendingEmail}
+              className="btn-primary px-4 h-9 min-w-[80px]"
+            >
+              {isSendingEmail ? 'Sending...' : 'Send Email'}
+            </button>
           </div>
         </div>
-      )}
-    </div>
-  );
+      </div>
+    )}
+  </div>
+);
 }

@@ -76,4 +76,6 @@ public class QuotationUpdateRequest implements Serializable {
     private String termsAndConditions;    
     @Size(max = 1000)
     private String notes;
+
+    private UUID salesManagerId;
 }

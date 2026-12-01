@@ -1,10 +1,10 @@
 import React, { useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { 
-  useGetProformaInvoiceByIdQuery, 
+import {
+  useGetProformaInvoiceByIdQuery,
   useSendProformaInvoiceMutation,
   useConfirmProformaInvoiceMutation,
-  useCancelProformaInvoiceMutation 
+  useCancelProformaInvoiceMutation
 } from '../../../api/sales-crm/sales.api';
 import ErrorState from '../../../components/common/ErrorState';
 import { PageLoader } from '../../../components/common/SkeletonLoader';
@@ -14,6 +14,7 @@ import { useRBAC } from '../../../utils/rbac';
 import ProformaInvoiceFormModal from '../components/ProformaInvoiceFormModal';
 import SalesOrderFromPiModal from '../components/SalesOrderFromPiModal';
 import WorkflowActionButtons from '../../workflows/components/WorkflowActionButtons';
+import { evaluatePiToSalesOrderEligibility } from '../utils/salesPipelineGuards';
 
 // Detail Components
 import ProformaInvoiceHeader from '../components/proforma-invoice-details/ProformaInvoiceHeader';
@@ -32,7 +33,8 @@ export default function ProformaInvoiceDetails() {
   const navigate = useNavigate();
   const dispatch = useAppDispatch();
   const companyId = useParams().companyId || JSON.parse(localStorage.getItem('selected_company'))?.id || JSON.parse(localStorage.getItem('auth_user'))?.companyCode;
-  const { canEdit, canApprove } = useRBAC();
+  const rbac = useRBAC();
+  const { canEdit, canApprove } = rbac;
 
   const [showEditModal, setShowEditModal] = useState(false);
   const [showSoModal, setShowSoModal] = useState(false);
@@ -41,11 +43,12 @@ export default function ProformaInvoiceDetails() {
   const [sendPI, { isLoading: isSending }] = useSendProformaInvoiceMutation();
   const [confirmPI, { isLoading: isConfirming }] = useConfirmProformaInvoiceMutation();
   const [cancelPI, { isLoading: isCanceling }] = useCancelProformaInvoiceMutation();
-  
+
   const isUpdating = isSending || isConfirming || isCanceling;
 
   const raw = response?.data?.data || response?.data || response;
   const pi = raw && typeof raw === 'object' ? raw : null;
+  const soEligibility = evaluatePiToSalesOrderEligibility(pi, rbac);
 
   const handleSend = async () => {
     try {
@@ -86,9 +89,9 @@ export default function ProformaInvoiceDetails() {
         message={error?.message || "The requested PI could not be found."}
         onRetry={refetch}
         actionButton={
-           <button onClick={() => navigate('/accounts/transactions/proforma-invoices')} className="mt-4 px-4 py-2 bg-zinc-900 text-white rounded-md text-sm hover:bg-zinc-800 transition-colors">
-              &larr; Back to Proforma Invoices
-           </button>
+          <button onClick={() => navigate('/accounts/transactions/proforma-invoices')} className="mt-4 px-4 py-2 bg-zinc-900 text-white rounded-md text-sm hover:bg-zinc-800 transition-colors">
+            &larr; Back to Proforma Invoices
+          </button>
         }
       />
     );
@@ -100,18 +103,25 @@ export default function ProformaInvoiceDetails() {
         pi={pi}
         canEdit={canEdit}
         canApprove={canApprove}
+        soEligibility={soEligibility}
         isUpdating={isUpdating}
         onBack={() => navigate('/accounts/transactions/proforma-invoices')}
         onEdit={() => setShowEditModal(true)}
         onSend={handleSend}
         onConfirm={handleConfirm}
-        onCreateSO={() => setShowSoModal(true)}
+        onCreateSO={() => {
+          if (!soEligibility.allowed) {
+            dispatch(addAlert({ type: 'warning', message: soEligibility.reason }));
+            return;
+          }
+          setShowSoModal(true);
+        }}
         onCancel={handleCancel}
       />
 
       <div className="flex-1 overflow-auto">
         <div className="max-w-7xl mx-auto p-4 md:p-6 lg:p-8 space-y-4">
-          
+
           <WorkflowActionButtons
             module="SALES"
             documentType="PROFORMA_INVOICE"
@@ -126,40 +136,40 @@ export default function ProformaInvoiceDetails() {
           />
 
           <ProformaInvoiceSummary pi={pi} />
-          
+
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
             <div className="lg:col-span-2 space-y-6">
               <CustomerInformation pi={pi} />
-              
-              <SourceQuotationCard 
-                quotation={pi.quotation} 
-                sourceQuotationId={pi.sourceQuotationId} 
-                sourceQuotationNumber={pi.sourceQuotationNumber} 
-              />
-              
-              <ProformaInvoiceItems 
-                items={pi.items} 
-                currency={pi.currency} 
+
+              <SourceQuotationCard
+                quotation={pi.quotation}
+                sourceQuotationId={pi.sourceQuotationId}
+                sourceQuotationNumber={pi.sourceQuotationNumber}
               />
 
-              <AddressSection 
-                billingAddress={pi.billingAddressSnapshot} 
-                deliveryAddress={pi.deliveryAddressSnapshot} 
+              <ProformaInvoiceItems
+                items={pi.items}
+                currency={pi.currency}
               />
-              
-              <BankDetails 
-                bankDetailsSnapshot={pi.bankDetailsSnapshot} 
+
+              <AddressSection
+                billingAddress={pi.billingAddressSnapshot}
+                deliveryAddress={pi.deliveryAddressSnapshot}
+              />
+
+              <BankDetails
+                bankDetailsSnapshot={pi.bankDetailsSnapshot}
               />
             </div>
-            
+
             <div className="space-y-6">
               <AmountSummary pi={pi} />
-              
-              <PaymentSummary 
-                paymentSummary={pi.paymentSummary} 
-                currency={pi.currency} 
+
+              <PaymentSummary
+                paymentSummary={pi.paymentSummary}
+                currency={pi.currency}
               />
-              
+
               {pi.notes && (
                 <div className="bg-white dark:bg-[#161922] rounded-xl shadow-sm border border-zinc-200 dark:border-[#2A2F3D] overflow-hidden mb-6">
                   <div className="px-5 py-4 border-b border-zinc-100 dark:border-[#2A2F3D] bg-zinc-50/50 dark:bg-[#1D212C]">
@@ -170,16 +180,16 @@ export default function ProformaInvoiceDetails() {
                   </div>
                 </div>
               )}
-              
-              <AuditInformation 
-                createdAt={pi.audit?.created?.on || pi.createdAt} 
-                createdBy={pi.audit?.created?.by?.username || pi.createdByName || (pi.createdBy ? String(pi.createdBy).slice(0, 8) : null)} 
-                updatedAt={pi.audit?.updated?.on || pi.updatedAt} 
-                updatedBy={pi.audit?.updated?.by?.username || pi.updatedByName || (pi.updatedBy ? String(pi.updatedBy).slice(0, 8) : null)} 
+
+              <AuditInformation
+                createdAt={pi.audit?.created?.on || pi.createdAt}
+                createdBy={pi.audit?.created?.by?.username || pi.createdByName || (pi.createdBy ? String(pi.createdBy).slice(0, 8) : null)}
+                updatedAt={pi.audit?.updated?.on || pi.updatedAt}
+                updatedBy={pi.audit?.updated?.by?.username || pi.updatedByName || (pi.updatedBy ? String(pi.updatedBy).slice(0, 8) : null)}
               />
             </div>
           </div>
-          
+
         </div>
       </div>
 

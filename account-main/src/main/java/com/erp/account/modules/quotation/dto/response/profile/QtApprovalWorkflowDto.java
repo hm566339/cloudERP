@@ -11,6 +11,8 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 public class QtApprovalWorkflowDto {
     private String approvalStatus;
+    private java.util.UUID salesManagerId;
+    private boolean managerApproved;
     private java.util.UUID approvedBy;
     private java.time.LocalDateTime approvedAt;
 }

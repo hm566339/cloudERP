@@ -6,6 +6,7 @@ export default function ProformaInvoiceHeader({
   pi,
   canEdit,
   canApprove,
+  soEligibility,
   isUpdating,
   onBack,
   onEdit,
@@ -45,12 +46,12 @@ export default function ProformaInvoiceHeader({
           </div>
         </div>
       </div>
-      
+
       <div className="flex flex-wrap items-center gap-2 relative">
         <button onClick={() => window.print()} className="btn-secondary flex items-center gap-2 h-9 px-3 text-[10.4px] bg-white dark:bg-[#1D212C] text-zinc-700 dark:text-[#E6E8EE] border border-zinc-200 dark:border-[#2A2F3D] rounded-lg hover:bg-zinc-50 dark:hover:bg-[#222736] transition-colors">
           <Printer size={16} /> <span className="hidden sm:inline">Print</span>
         </button>
-        
+
         {pi.status === 'DRAFT' && canEdit() && (
           <>
             <button onClick={onEdit} disabled={isUpdating} className="btn-secondary flex items-center gap-2 h-9 px-3 text-[10.4px] bg-white dark:bg-[#1D212C] text-zinc-700 dark:text-[#E6E8EE] border border-zinc-200 dark:border-[#2A2F3D] rounded-lg hover:bg-zinc-50 dark:hover:bg-[#222736] transition-colors">
@@ -66,34 +67,39 @@ export default function ProformaInvoiceHeader({
             <Check size={16} /> Mark Confirmed
           </button>
         )}
-        {pi.status === 'CONFIRMED' && (
-          <button onClick={onCreateSO} disabled={isUpdating} className="btn-primary flex items-center gap-2 h-9 px-4 text-[10.4px] bg-zinc-900 dark:bg-[#4C8DFF] hover:bg-zinc-800 dark:hover:bg-[#6AA1FF] text-white rounded-lg transition-colors border border-transparent shadow-sm">
-            <ShoppingCart size={16} /> Create Sales Order
-          </button>
-        )}
+            {(pi.status === 'CONFIRMED' || pi.status === 'APPROVED' || pi.status === 'PARTIALLY_PAID' || pi.status === 'PAID') && (
+              <button
+                onClick={onCreateSO}
+                disabled={isUpdating || (soEligibility && !soEligibility.allowed)}
+                title={soEligibility?.allowed === false ? soEligibility.reason : 'Convert Proforma Invoice to Sales Order'}
+                className="btn-primary flex items-center gap-2 h-9 px-4 text-[10.4px] bg-zinc-900 dark:bg-[#4C8DFF] hover:bg-zinc-800 dark:hover:bg-[#6AA1FF] text-white rounded-lg transition-colors border border-transparent shadow-sm disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                <ShoppingCart size={16} /> Create Sales Order
+              </button>
+            )}
 
-        <div className="relative">
-          <button
-            onClick={() => setShowMoreActions(prev => !prev)}
-            className="btn-secondary flex items-center gap-1.5 h-9 px-3 text-[10.4px] bg-white dark:bg-[#1D212C] text-zinc-700 dark:text-[#E6E8EE] border border-zinc-200 dark:border-[#2A2F3D] rounded-lg hover:bg-zinc-50 dark:hover:bg-[#222736] transition-colors"
-          >
-            <span>More Actions</span>
-            <ChevronDown size={14} className={`transition-transform ${showMoreActions ? 'rotate-180' : ''}`} />
-          </button>
-          {showMoreActions && (
-            <div
-              className="absolute right-0 mt-2 w-56 bg-white dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] rounded-xl shadow-lg z-30 py-1.5 text-xs animate-in fade-in slide-in-from-top-2"
-              onClick={() => setShowMoreActions(false)}
-            >
-              {['DRAFT', 'SENT', 'CONFIRMED'].includes(pi.status) && canEdit() && (
-                <button onClick={onCancel} disabled={isUpdating} className="w-full text-left px-4 py-2 hover:bg-red-50 dark:hover:bg-red-500/10 hover:text-red-600 dark:hover:text-red-400 flex items-center gap-2 text-red-500 dark:text-red-400 font-medium border-t border-zinc-100 dark:border-[#2A2F3D]">
-                  <XCircle size={14} /> Cancel PI
-                </button>
+            <div className="relative">
+              <button
+                onClick={() => setShowMoreActions(prev => !prev)}
+                className="btn-secondary flex items-center gap-1.5 h-9 px-3 text-[10.4px] bg-white dark:bg-[#1D212C] text-zinc-700 dark:text-[#E6E8EE] border border-zinc-200 dark:border-[#2A2F3D] rounded-lg hover:bg-zinc-50 dark:hover:bg-[#222736] transition-colors"
+              >
+                <span>More Actions</span>
+                <ChevronDown size={14} className={`transition-transform ${showMoreActions ? 'rotate-180' : ''}`} />
+              </button>
+              {showMoreActions && (
+                <div
+                  className="absolute right-0 mt-2 w-56 bg-white dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] rounded-xl shadow-lg z-30 py-1.5 text-xs animate-in fade-in slide-in-from-top-2"
+                  onClick={() => setShowMoreActions(false)}
+                >
+                  {['DRAFT', 'SENT', 'CONFIRMED'].includes(pi.status) && canEdit() && (
+                    <button onClick={onCancel} disabled={isUpdating} className="w-full text-left px-4 py-2 hover:bg-red-50 dark:hover:bg-red-500/10 hover:text-red-600 dark:hover:text-red-400 flex items-center gap-2 text-red-500 dark:text-red-400 font-medium border-t border-zinc-100 dark:border-[#2A2F3D]">
+                      <XCircle size={14} /> Cancel PI
+                    </button>
+                  )}
+                </div>
               )}
             </div>
-          )}
-        </div>
-      </div>
+          </div>
     </div>
-  );
+      );
 }

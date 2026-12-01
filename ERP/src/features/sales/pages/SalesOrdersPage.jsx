@@ -17,10 +17,14 @@ import DataTable from '../../../components/data-table';
 import DataTableStatusBadge from '../../../components/data-table/DataTableStatusBadge';
 import PageHeader from '../../../components/common/PageHeader';
 import AuditLogHover from '../../../components/common/AuditLogHover';
+import { useRBAC } from '../../../utils/rbac';
+import { evaluateSalesOrderToInvoiceEligibility } from '../utils/salesPipelineGuards';
 
 
 export default function SalesOrdersPage() {
   const companyId = useParams().companyId || JSON.parse(localStorage.getItem("selected_company"))?.id || JSON.parse(localStorage.getItem("auth_user"))?.companyCode;
+  const rbac = useRBAC();
+  const { canCreate, canApprove, canEdit } = rbac;
   const { filterBarProps, paginationProps, sortBy, sortOrder, page, pageSize, handleColumnSort, apiParams } = useApiFilters(FILTER_CONFIGS.salesOrders || {}, { defaultPageSize: 10, defaultSortBy: 'soDate-desc' });
 
   const dispatch = useAppDispatch();
@@ -78,7 +82,7 @@ export default function SalesOrdersPage() {
     }
   };
 
-    const handleConfirm = async (so) => {
+  const handleConfirm = async (so) => {
     if (!(await confirmDialog('Confirm Sales Order', 'Once confirmed, this Sales Order will be locked. Continue?'))) return;
     try {
       await confirmSO({ id: so.id, companyId }).unwrap();
@@ -241,28 +245,30 @@ export default function SalesOrdersPage() {
       component: ({ row }) => <AuditLogHover audit={row.audit} />
     },
     ...(o.status === 'DRAFT' ? [
-      {
-        key: 'confirm',
-        label: 'Confirm Sales Order',
-        tooltip: 'Confirm Sales Order',
-        'aria-label': 'Confirm Sales Order',
-        icon: <CheckCircle size={14} />,
-        onClick: () => handleConfirm(o),
-        className: 'text-emerald-600 hover:text-emerald-700'
-      },
-      {
-        key: 'cancel',
-        label: 'Cancel Sales Order',
-        tooltip: 'Cancel Sales Order',
-        'aria-label': 'Cancel Sales Order',
-        icon: <XCircle size={14} />,
-        danger: true,
-        onClick: () => handleCancel(o),
-        className: 'text-red-600 hover:text-red-700'
-      }
-    ] : []),
-    ...((o.status === 'CONFIRMED' || o.status === 'APPROVED') ? [
-      {
+        ...(canApprove() || canEdit() ? [{
+          key: 'confirm',
+          label: 'Confirm Sales Order',
+          tooltip: 'Confirm Sales Order',
+          'aria-label': 'Confirm Sales Order',
+          icon: <CheckCircle size={14} />,
+          onClick: () => handleConfirm(o),
+          className: 'text-emerald-600 hover:text-emerald-700'
+        }] : []),
+        ...(canEdit() ? [{
+          key: 'cancel',
+          label: 'Cancel Sales Order',
+          tooltip: 'Cancel Sales Order',
+          'aria-label': 'Cancel Sales Order',
+          icon: <XCircle size={14} />,
+          danger: true,
+          onClick: () => handleCancel(o),
+          className: 'text-red-600 hover:text-red-700'
+      }] : [])
+  ] : []),
+    ...((o.status === 'CONFIRMED' || o.status === 'APPROVED' || o.status === 'COMPLETED') ? (() => {
+    const invElig = evaluateSalesOrderToInvoiceEligibility(o, rbac);
+    return [
+      ...(canCreate('DELIVERY_CHALLANS') ? [{
         key: 'create-dc',
         label: 'Generate Delivery Challan',
         tooltip: 'Generate Delivery Challan from Order',
@@ -270,17 +276,25 @@ export default function SalesOrdersPage() {
         icon: <Truck size={14} />,
         onClick: () => setSoForDc(o),
         className: 'text-zinc-900 hover:text-zinc-700'
-      },
+      }] : []),
       {
         key: 'create-invoice',
         label: 'Generate Invoice',
-        tooltip: 'Generate Sales Invoice from Order',
+        tooltip: invElig.allowed ? 'Generate Sales Invoice from Order' : invElig.reason,
         'aria-label': 'Generate Sales Invoice',
         icon: <FileText size={14} />,
-        onClick: () => handleGenerateInvoice(o),
-        className: 'text-emerald-600 hover:text-emerald-700'
+        disabled: !invElig.allowed,
+        onClick: () => {
+          if (!invElig.allowed) {
+            dispatch(addAlert({ type: 'warning', message: invElig.reason }));
+            return;
+          }
+          handleGenerateInvoice(o);
+        },
+        className: invElig.allowed ? 'text-emerald-600 hover:text-emerald-700' : 'text-zinc-400 cursor-not-allowed'
       }
-    ] : [])
+    ];
+  })() : [])
   ];
 
   const DEFAULT_COLUMNS = ['orderNumber', 'customer', 'date', 'delivery', 'total', 'status', 'actions'];
@@ -297,12 +311,14 @@ export default function SalesOrdersPage() {
     <div className="flex flex-col h-full bg-zinc-50/50 dark:bg-[#0F1117] animate-in fade-in">
       {/* ── Page Header ── */}
       <PageHeader title="Sales Orders" description="Manage sales orders" icon={ShoppingCart}>
-        <button
-          onClick={() => { setEditOrderId(null); setIsFormOpen(true); }}
-          className="btn-primary flex items-center gap-2"
-        >
-          <Plus size={16} /> <span>New Order</span>
-        </button>
+        {canCreate('SALES_ORDERS') && (
+          <button
+            onClick={() => { setEditOrderId(null); setIsFormOpen(true); }}
+            className="btn-primary flex items-center gap-2"
+          >
+            <Plus size={16} /> <span>New Order</span>
+          </button>
+        )}
       </PageHeader>
 
       {/* ── Module Tabs ── */}

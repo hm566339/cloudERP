@@ -13,6 +13,10 @@ import {
   isOwnerUser,
   CANONICAL_MODULES,
 } from './moduleNormalization.js';
+import {
+  canApproveQuotationRole,
+  canTransferQuotationToPiRole,
+} from '../features/sales/utils/salesPipelineGuards.js';
 
 export {
   normalizeModuleName,
@@ -24,6 +28,8 @@ export const ROLES = {
   SUPER_ADMIN: 'super_admin',
   OWNER: 'owner',
   COMPANY_ADMIN: 'company_admin',
+  SALES_MANAGER: 'sales_manager',
+  SALES_EXECUTIVE: 'sales_executive',
   FINANCE_MANAGER: 'finance_manager',
   ACCOUNTANT: 'accountant',
   AP_EXECUTIVE: 'ap_executive',
@@ -52,6 +58,22 @@ export const rolePermissions = {
   [ROLES.COMPANY_ADMIN]: {
     canCreate: true, canEdit: true, canDelete: true, canApprove: true,
     modules: ['companies', 'fiscal_years', 'accounting_periods', 'account_groups', 'account_categories', 'chart_of_accounts', 'dashboard', 'ACCOUNTS_RECEIVABLE', 'CUSTOMERS', 'VENDORS', 'BANK_ACCOUNTS', 'BANK_TRANSACTIONS', 'GL_JOURNALS', 'GENERAL_LEDGER', 'EXPENSES', 'expenses', 'WORKFLOW', 'workflows', 'workflow', 'APPROVALS', 'approvals', 'COMMUNICATION_CHAT', 'CHAT']
+  },
+  [ROLES.SALES_MANAGER]: {
+    canCreate: true, canEdit: true, canApprove: true,
+    permissions: ['CREATE', 'READ', 'UPDATE', 'APPROVE', 'EXPORT', 'PRINT'],
+    modules: [
+      'CUSTOMERS', 'QUOTATIONS', 'PROFORMA_INVOICES', 'SALES_ORDERS', 'DELIVERY_CHALLANS',
+      'SALES_INVOICES', 'WORKFLOW', 'APPROVALS', 'DASHBOARD', 'REPORTS'
+    ]
+  },
+  [ROLES.SALES_EXECUTIVE]: {
+    canCreate: true, canEdit: true, canApprove: false,
+    permissions: ['CREATE', 'READ', 'UPDATE', 'EXPORT', 'PRINT'],
+    modules: [
+      'CUSTOMERS', 'QUOTATIONS', 'PROFORMA_INVOICES', 'SALES_ORDERS', 'DELIVERY_CHALLANS',
+      'DASHBOARD'
+    ]
   },
   [ROLES.FINANCE_MANAGER]: {
     permissions: ['CREATE', 'READ', 'UPDATE', 'DELETE', 'APPROVE', 'EXPORT', 'PRINT'],
@@ -197,6 +219,8 @@ export function normalizeRole(roleName) {
   if (stripped.includes('superadmin') || stripped === 'systemadmin') return ROLES.SUPER_ADMIN;
   if (stripped === 'owner' || stripped === 'organizationowner') return ROLES.OWNER;
   if (stripped.includes('companyadmin')) return ROLES.COMPANY_ADMIN;
+  if (stripped.includes('salesmanager')) return ROLES.SALES_MANAGER;
+  if (stripped.includes('salesexecutive')) return ROLES.SALES_EXECUTIVE;
   if (stripped.includes('financemanager')) return ROLES.FINANCE_MANAGER;
   if (stripped.includes('glaccountant')) return ROLES.GL_ACCOUNTANT;
   if (stripped.includes('accountant')) return ROLES.ACCOUNTANT;
@@ -328,7 +352,26 @@ export function useRBAC() {
     isSuperAdmin,
     isOwner,
     isCompanyAdmin: roleName === ROLES.COMPANY_ADMIN,
+    isSalesManager: roleName === ROLES.SALES_MANAGER,
+    isSalesExecutive: roleName === ROLES.SALES_EXECUTIVE,
     isFinanceManager: roleName === ROLES.FINANCE_MANAGER,
+    canApproveQuotation: (quotation = null) => canApproveQuotationRole({
+      roleName,
+      isSuperAdmin,
+      isOwner,
+      isBlocked,
+      isReadOnly,
+      currentUserId: user?.id || user?.userId || null,
+      hasPermission,
+    }, quotation),
+    canTransferToPI: () => canTransferQuotationToPiRole({
+      roleName,
+      isSuperAdmin,
+      isOwner,
+      isBlocked,
+      isReadOnly,
+      hasPermission,
+    }),
     isAccountant: roleName === ROLES.ACCOUNTANT,
     isApExecutive: roleName === ROLES.AP_EXECUTIVE,
     isArExecutive: roleName === ROLES.AR_EXECUTIVE,

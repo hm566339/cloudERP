@@ -61,10 +61,14 @@ public class DocumentFlowConfigController {
     @GetMapping("/document-flows/transitions")
     @Operation(summary = "Get allowed next transitions for a source document type")
     public ResponseEntity<ApiResponse<List<DocumentFlowTransitionDto>>> getAllowedTransitions(
-            @RequestParam String sourceDocType,
+            @RequestParam(required = false) String sourceDocType,
+            @RequestParam(required = false) String sourceDocumentType,
             @RequestParam(required = false) UUID companyId) {
         UUID effectiveCompanyId = resolveCompanyId(companyId);
-        List<DocumentFlowTransitionDto> transitions = flowConfigService.getAllowedTransitions(effectiveCompanyId, sourceDocType);
+        String effectiveSourceDocType = (sourceDocType != null && !sourceDocType.isBlank()) ? sourceDocType
+                : sourceDocumentType;
+        List<DocumentFlowTransitionDto> transitions = flowConfigService.getAllowedTransitions(effectiveCompanyId,
+                effectiveSourceDocType);
         return ResponseEntity.ok(ApiResponse.success(transitions));
     }
 

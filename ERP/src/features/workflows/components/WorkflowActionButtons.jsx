@@ -1,9 +1,10 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { 
-  Check, X, RotateCcw, Send, Ban, ArrowRight, UserCheck, CheckCircle2, Loader2, FileText 
+import {
+  Check, X, RotateCcw, Send, Ban, ArrowRight, UserCheck, CheckCircle2, Loader2, FileText
 } from 'lucide-react';
 import { documentFlowApi } from '../../../api/common/documentFlow.api';
 import apiClient from '../../../api/common/client';
+import { useRBAC } from '../../../utils/rbac';
 
 /**
  * Universal Workflow-Driven Action Buttons and Document Transitions Component.
@@ -24,6 +25,19 @@ export default function WorkflowActionButtons({
   const [activeModal, setActiveModal] = useState(null);
   const [commentText, setCommentText] = useState('');
   const [errorMsg, setErrorMsg] = useState(null);
+  const rbac = useRBAC();
+
+  const canPerformTransition = (t) => {
+    if (!t?.requiredPermission) return true;
+    if (documentType === 'QUOTATION' && t.targetDocumentType === 'PROFORMA_INVOICE') {
+      return rbac.canTransferToPI();
+    }
+    const [mod, act] = String(t.requiredPermission).split(':');
+    if (mod && act) {
+      return rbac.hasPermission(mod, act) || (act === 'CREATE' && rbac.canCreate(mod));
+    }
+    return true;
+  };
 
   const loadData = useCallback(async () => {
     if (!documentType || !documentId) {
@@ -309,19 +323,29 @@ export default function WorkflowActionButtons({
         )}
 
         {/* Dynamic Configured Next-Document Transitions */}
-        {isDocApproved && transitions.map((t) => (
-          <button
-            key={`${t.sourceDocumentType}-${t.targetDocumentType}`}
-            type="button"
-            disabled={submittingAction}
-            onClick={() => handleTransitionClick(t)}
-            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-zinc-900 text-white hover:bg-zinc-800 transition-all shadow-xs disabled:opacity-50"
-          >
-            <FileText size={13} />
-            {t.label || `Convert to ${t.targetDocumentType.replace('_', ' ')}`}
-            <ArrowRight size={13} className="text-zinc-400" />
-          </button>
-        ))}
+        {isDocApproved && transitions.map((t) => {
+          const permitted = canPerformTransition(t);
+          return (
+            <button
+              key={`${t.sourceDocumentType || t.sourceDocType}-${t.targetDocumentType || t.targetDocType}`}
+              type="button"
+              disabled={submittingAction || !permitted}
+              title={permitted ? (t.label || t.actionName) : `Missing required permission (${t.requiredPermission})`}
+              onClick={() => {
+                if (!permitted) {
+                  setErrorMsg(`You do not have permission (${t.requiredPermission}) for this transition.`);
+                  return;
+                }
+                handleTransitionClick(t);
+              }}
+              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-zinc-900 text-white hover:bg-zinc-800 transition-all shadow-xs disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              <FileText size={13} />
+              {t.label || t.buttonLabel || `Convert to ${(t.targetDocumentType || t.targetDocType || '').replace('_', ' ')}`}
+              <ArrowRight size={13} className="text-zinc-400" />
+            </button>
+          );
+        })}
       </div>
 
       {/* Confirmation Modal */}

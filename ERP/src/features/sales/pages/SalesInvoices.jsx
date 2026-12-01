@@ -97,14 +97,15 @@ export default function SalesInvoices() {
   const companyId = useParams().companyId || JSON.parse(localStorage.getItem("selected_company"))?.id || JSON.parse(localStorage.getItem("auth_user"))?.companyCode;
   const location = useLocation();
   const dispatch = useAppDispatch();
-  const { canCreate, canEdit, canDelete } = useRBAC();
+  const rbac = useRBAC();
+  const { canCreate, canEdit, canDelete, canApprove } = rbac;
 
   const { filterBarProps, apiParams, paginationProps, sortBy, sortOrder, page, pageSize, handleColumnSort } = useApiFilters(FILTER_CONFIGS.salesInvoices, { defaultPageSize: 20, defaultSortBy: 'invoiceDate-desc' });
 
   const navigate = useNavigate();
   const { buildPath } = useRoutePath();
   const [invoiceSearchKey, setInvoiceSearchKey] = useState('');
-  
+
   // Post-Invoice Receipt Voucher Workflow State
   const [isReceiptConfirmOpen, setIsReceiptConfirmOpen] = useState(false);
   const [isProcessingReceipt, setIsProcessingReceipt] = useState(false);
@@ -563,394 +564,399 @@ export default function SalesInvoices() {
       }
     ];
 
-    if ((item.status === 'DRAFT' || item.status === 'PENDING_APPROVAL') && canEdit()) {
-      actions.push({
-        key: 'edit',
-        label: 'Edit Invoice',
-        tooltip: 'Edit Sales Invoice',
-        'aria-label': 'Edit Sales Invoice',
-        icon: Edit,
-        onClick: () => {
-          setSelectedInvoice(item);
-          setIsUpdateModalOpen(true);
-        }
-      });
-    }
-
-    if (item.status === 'DRAFT' && canDelete()) {
-      actions.push({
-        key: 'delete',
-        label: 'Delete Invoice',
-        tooltip: 'Delete Sales Invoice',
-        'aria-label': 'Delete Sales Invoice',
-        icon: Trash2,
-        danger: true,
-        variant: 'danger',
-        onClick: () => handleDelete(item.id)
-      });
-    }
-
-    actions.push({
-      key: 'taxes',
-      label: 'View Taxes',
-      tooltip: 'View Invoice Taxes Breakdown',
-      'aria-label': 'View Invoice Taxes Breakdown',
-      icon: FileText,
-      onClick: () => setSelectedInvoiceForTaxes(item)
-    });
-
-    actions.push({
-      key: 'download',
-      label: 'Download PDF',
-      tooltip: 'Download Invoice PDF',
-      'aria-label': 'Download Invoice PDF',
-      icon: Download,
-      onClick: async () => {
-        try {
-          const response = await salesInvoicesApi.downloadPdf(item.id, companyId);
-          const blob = new Blob([response.data], { type: 'application/pdf' });
-          const url = window.URL.createObjectURL(blob);
-          const link = document.createElement('a');
-          link.href = url;
-          link.setAttribute('download', `Sales_Invoice_${item.invoiceNumber || item.id}.pdf`);
-          document.body.appendChild(link);
-          link.click();
-          link.remove();
-          window.URL.revokeObjectURL(url);
-          dispatch(addAlert({ type: 'success', message: 'PDF downloaded successfully' }));
-        } catch (err) {
-          dispatch(addAlert({ type: 'error', message: 'Failed to download PDF' }));
-        }
+      if ((item.status === 'DRAFT' || item.status === 'PENDING_APPROVAL') && canApprove()) {
+        actions.push({
+          key: 'edit',
+          label: 'Edit Invoice',
+          tooltip: 'Edit Sales Invoice',
+          'aria-label': 'Edit Sales Invoice',
+          icon: Edit,
+          onClick: () => {
+            setSelectedInvoice(item);
+            setIsUpdateModalOpen(true);
+          }
+        });
       }
-    });
 
-    actions.push({
-      key: 'email',
-      label: 'Email Invoice',
-      tooltip: 'Send Invoice via Email',
-      'aria-label': 'Send Invoice via Email',
-      icon: Mail,
-      onClick: async () => {
-        try {
-          await salesInvoicesApi.sendEmail(item.id, companyId);
-          dispatch(addAlert({ type: 'success', message: 'Invoice emailed successfully' }));
-        } catch (err) {
-          dispatch(addAlert({ type: 'error', message: err?.response?.data?.message || 'Failed to email invoice' }));
-        }
+      if (item.status === 'DRAFT' && canDelete()) {
+        actions.push({
+          key: 'delete',
+          label: 'Delete Invoice',
+          tooltip: 'Delete Sales Invoice',
+          'aria-label': 'Delete Sales Invoice',
+          icon: Trash2,
+          danger: true,
+          variant: 'danger',
+          onClick: () => handleDelete(item.id)
+        });
       }
-    });
 
-    if ((item.status === 'DRAFT' || item.status === 'PENDING_APPROVAL') && canEdit()) {
       actions.push({
-        key: 'approve',
-        label: 'Approve Invoice',
-        tooltip: 'Approve Sales Invoice',
-        'aria-label': 'Approve Sales Invoice',
-        icon: CheckCircle,
-        onClick: () => handleAction(approveInvoice, item.id, 'Invoice approved')
+        key: 'taxes',
+        label: 'View Taxes',
+        tooltip: 'View Invoice Taxes Breakdown',
+        'aria-label': 'View Invoice Taxes Breakdown',
+        icon: FileText,
+        onClick: () => setSelectedInvoiceForTaxes(item)
       });
-      actions.push({
-        key: 'reject',
-        label: 'Reject Invoice',
-        tooltip: 'Reject Sales Invoice',
-        'aria-label': 'Reject Sales Invoice',
-        icon: XCircle,
-        danger: true,
-        variant: 'danger',
-        onClick: () => handleAction(rejectInvoice, item.id, 'Invoice rejected')
-      });
-    }
 
-    if (item.status === 'APPROVED' && canEdit()) {
       actions.push({
-        key: 'post-gl',
-        label: 'Post to GL',
-        tooltip: 'Post Invoice to General Ledger',
-        'aria-label': 'Post Invoice to General Ledger',
-        icon: ArrowRightCircle,
-        onClick: () => handleAction(postInvoice, item.id, 'Invoice posted to GL')
-      });
-    }
-
-    if ((item.status === 'POSTED' || item.status === 'PARTIALLY_PAID') && canEdit() && item.outstandingAmount > 0) {
-      actions.push({
-        key: 'record-payment',
-        label: 'Record Payment',
-        tooltip: 'Record Payment for Invoice',
-        'aria-label': 'Record Payment for Invoice',
-        icon: CheckSquare,
-        onClick: () => setSelectedInvoiceForPayment(item)
-      });
-      actions.push({
-        key: 'mark-paid',
-        label: 'Mark Fully Paid',
-        tooltip: 'Mark Invoice as Fully Paid',
-        'aria-label': 'Mark Invoice as Fully Paid',
-        icon: CheckCircle,
-        onClick: () => handleAction(markPaid, item.id, 'Invoice marked as fully paid')
-      });
-    }
-
-    if (item.status !== 'PAID' && item.status !== 'CANCELLED' && item.status !== 'REJECTED' && canEdit()) {
-      actions.push({
-        key: 'cancel',
-        label: 'Cancel Invoice',
-        tooltip: 'Cancel Invoice',
-        'aria-label': 'Cancel Invoice',
-        icon: XCircle,
-        danger: true,
-        variant: 'danger',
+        key: 'download',
+        label: 'Download PDF',
+        tooltip: 'Download Invoice PDF',
+        'aria-label': 'Download Invoice PDF',
+        icon: Download,
         onClick: async () => {
-          if (await confirmDialog({
-            title: 'Cancel Invoice',
-            message: 'Are you sure you want to cancel this invoice? This action cannot be undone.',
-            info: item,
-            isDestructive: true
-          })) {
-            handleAction(cancelInvoice, item.id, 'Invoice cancelled');
+          try {
+            const response = await salesInvoicesApi.downloadPdf(item.id, companyId);
+            const blob = new Blob([response.data], { type: 'application/pdf' });
+            const url = window.URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.setAttribute('download', `Sales_Invoice_${item.invoiceNumber || item.id}.pdf`);
+            document.body.appendChild(link);
+            link.click();
+            link.remove();
+            window.URL.revokeObjectURL(url);
+            dispatch(addAlert({ type: 'success', message: 'PDF downloaded successfully' }));
+          } catch (err) {
+            dispatch(addAlert({ type: 'error', message: 'Failed to download PDF' }));
           }
         }
       });
-    }
 
-    return actions;
-  };
-
-  return (
-    <div className="flex flex-col h-full bg-zinc-50/50 dark:bg-[#0F1117] animate-in fade-in">
-      <PageHeader
-        title="Sales Invoices"
-        description="Manage sales invoices"
-        icon={FileText}
-        actions={[
-
-          ...(canCreate('SALES_INVOICES') ? [{
-            key: 'create',
-            label: 'Generate Invoice',
-            icon: Plus,
-            variant: 'primary',
-            onClick: () => {
-              setSelectedInvoice(null);
-              setIsFormOpen(true);
-            }
-          }] : [])
-        ]}
-      >
-        {selectedInvoices.length > 0 && (
-          <div className="flex items-center gap-2 mr-2 pr-4 border-r border-zinc-200 dark:border-[#2A2F3D]">
-            <span className="text-sm font-medium text-zinc-500 dark:text-[#6B7184] mr-2">{selectedInvoices.length} selected</span>
-            <button
-              onClick={handleBulkEmail}
-              disabled={isProcessingBulk}
-              className="btn-secondary flex items-center gap-1.5 h-9 px-3 text-[10.4px] bg-white dark:bg-[#1D212C] text-zinc-700 dark:text-[#E6E8EE] border border-zinc-200 dark:border-[#2A2F3D] rounded-lg hover:bg-zinc-50 dark:hover:bg-[#222736] disabled:opacity-50 transition-colors"
-              title="Send via Email"
-            >
-              {isProcessingBulk ? <RefreshCw size={16} className="animate-spin" /> : <Mail size={16} />}
-              <span className="hidden sm:inline">Email</span>
-            </button>
-            <button
-              onClick={handleBulkDownload}
-              disabled={isProcessingBulk}
-              className="btn-secondary flex items-center gap-1.5 h-9 px-3 text-[10.4px] bg-white dark:bg-[#1D212C] text-zinc-700 dark:text-[#E6E8EE] border border-zinc-200 dark:border-[#2A2F3D] rounded-lg hover:bg-zinc-50 dark:hover:bg-[#222736] disabled:opacity-50 transition-colors"
-              title="Download PDF"
-            >
-              {isProcessingBulk ? <RefreshCw size={16} className="animate-spin" /> : <Download size={16} />}
-              <span className="hidden sm:inline">Download PDF</span>
-            </button>
-          </div>
-        )}
-      </PageHeader>
-
-      {/* ── Transaction Navigation (ModuleTabs) ── */}
-      <ModuleTabs tabs={salesTabs} />
-
-      {/* Main Container with Generic DataTable */}
-      <div className="flex-1 p-6 overflow-hidden flex flex-col">
-        <DataTable
-          permissionFeature="SALES_INVOICES"
-          columns={columns}
-          data={invoices}
-          loading={isLoading}
-          isRefreshing={isFetching}
-          rowKey="id"
-
-          // Selection
-          selectable={true}
-          selectedRows={selectedInvoices}
-          onSelectionChange={setSelectedInvoices}
-
-          // Expandable drawer
-          renderExpandedRow={(row) => <SalesInvoiceOverview inv={row} />}
-
-          // Filters
-          searchable={true}
-          searchValue={filterBarProps.searchTerm || ''}
-          onSearchChange={filterBarProps.onSearchChange}
-          searchPlaceholder="Search Invoices..."
-          filters={basicFilters}
-          advancedFilters={advancedFilters}
-          isAdvancedOpen={showAdvancedFilters}
-          onToggleAdvanced={() => setShowAdvancedFilters(prev => !prev)}
-          filterValues={filterValues}
-          onFilterChange={filterBarProps.onFilterChange}
-          onReset={() => {
-            filterBarProps.onClearAll();
-            setSelectedInvoices([]);
-            setShowAdvancedFilters(false);
-          }}
-          onRefresh={refetch}
-          onExport={() => setIsExportModalOpen(true)}
-
-          // Sorting
-          sort={{ key: sortBy, direction: sortOrder }}
-          onSortChange={({ key }) => handleColumnSort(key)}
-
-          // Row Actions
-          getRowActions={getRowActions}
-
-          // Pagination
-          pagination={{
-            page: paginationProps.page,
-            pageSize: paginationProps.pageSize || pageSize || 10,
-            totalElements,
-            totalPages
-          }}
-          pageIndexBase={0}
-          onPageChange={paginationProps.onPageChange}
-          onPageSizeChange={paginationProps.onPageSizeChange}
-          pageSizeOptions={[10, 20, 50, 100]}
-          itemName="invoices"
-
-          // Empty state
-          emptyMessage="No invoices found."
-          emptyDescription="Try adjusting your search criteria or generate a new invoice."
-          emptyAction={canCreate() ? {
-            label: 'Generate Invoice',
-            icon: Plus,
-            onClick: () => { setSelectedInvoice(null); setIsFormOpen(true); }
-          } : undefined}
-        />
-      </div>
-
-      <InvoiceFormModal
-        isOpen={isFormOpen}
-        onClose={() => { setIsFormOpen(false); setSelectedInvoice(null); }}
-        initialData={selectedInvoice}
-        onSubmit={async (data, flags, summaryTotals) => {
+      actions.push({
+        key: 'email',
+        label: 'Email Invoice',
+        tooltip: 'Send Invoice via Email',
+        'aria-label': 'Send Invoice via Email',
+        icon: Mail,
+        onClick: async () => {
           try {
-            const newInvoiceId = await handleCreate(data, flags);
-            if (newInvoiceId && !selectedInvoice?.id) {
-              setCreatedInvoiceContext({
-                id: newInvoiceId,
-                customerId: data.data.customerId,
-                totalAmount: summaryTotals?.grandTotal || 0,
-              });
-              setIsReceiptConfirmOpen(true);
-              // Do NOT close the InvoiceFormModal here. Wait for user action on the receipt modal.
-            } else {
+            await salesInvoicesApi.sendEmail(item.id, companyId);
+            dispatch(addAlert({ type: 'success', message: 'Invoice emailed successfully' }));
+          } catch (err) {
+            dispatch(addAlert({ type: 'error', message: err?.response?.data?.message || 'Failed to email invoice' }));
+          }
+        }
+      });
+
+        if ((item.status === 'DRAFT' || item.status === 'PENDING_APPROVAL') && canApprove()) {
+          actions.push({
+            key: 'approve',
+            label: 'Approve Invoice',
+            tooltip: 'Approve Sales Invoice',
+            'aria-label': 'Approve Sales Invoice',
+            icon: CheckCircle,
+            onClick: () => handleAction(approveInvoice, item.id, 'Invoice approved')
+          });
+          actions.push({
+            key: 'reject',
+            label: 'Reject Invoice',
+            tooltip: 'Reject Sales Invoice',
+            'aria-label': 'Reject Sales Invoice',
+            icon: XCircle,
+            danger: true,
+            variant: 'danger',
+            onClick: () => handleAction(rejectInvoice, item.id, 'Invoice rejected')
+          });
+        }
+
+        if (item.status === 'APPROVED' && canEdit()) {
+          actions.push({
+            key: 'post-gl',
+            label: 'Post to GL',
+            tooltip: 'Post Invoice to General Ledger',
+            'aria-label': 'Post Invoice to General Ledger',
+            icon: ArrowRightCircle,
+            onClick: () => handleAction(postInvoice, item.id, 'Invoice posted to GL')
+          });
+        }
+
+        if ((item.status === 'POSTED' || item.status === 'PARTIALLY_PAID') && canEdit() && item.outstandingAmount > 0) {
+          actions.push({
+            key: 'record-payment',
+            label: 'Record Payment',
+            tooltip: 'Record Payment for Invoice',
+            'aria-label': 'Record Payment for Invoice',
+            icon: CheckSquare,
+            onClick: () => setSelectedInvoiceForPayment(item)
+          });
+          actions.push({
+            key: 'mark-paid',
+            label: 'Mark Fully Paid',
+            tooltip: 'Mark Invoice as Fully Paid',
+            'aria-label': 'Mark Invoice as Fully Paid',
+            icon: CheckCircle,
+            onClick: () => handleAction(markPaid, item.id, 'Invoice marked as fully paid')
+          });
+        }
+
+        if (item.status !== 'PAID' && item.status !== 'CANCELLED' && item.status !== 'REJECTED' && canEdit()) {
+          actions.push({
+            key: 'cancel',
+            label: 'Cancel Invoice',
+            tooltip: 'Cancel Invoice',
+            'aria-label': 'Cancel Invoice',
+            icon: XCircle,
+            danger: true,
+            variant: 'danger',
+            onClick: async () => {
+              if (await confirmDialog({
+                title: 'Cancel Invoice',
+                message: 'Are you sure you want to cancel this invoice? This action cannot be undone.',
+                info: item,
+                isDestructive: true
+              })) {
+                handleAction(cancelInvoice, item.id, 'Invoice cancelled');
+              }
+            }
+          });
+        }
+
+        return actions;
+      };
+
+      return (
+        <div className="flex flex-col h-full bg-zinc-50/50 dark:bg-[#0F1117] animate-in fade-in">
+          <PageHeader
+            title="Sales Invoices"
+            description="Manage sales invoices"
+            icon={FileText}
+            actions={[
+
+              ...(canCreate('SALES_INVOICES') ? [{
+                key: 'create',
+                label: 'Generate Invoice',
+                icon: Plus,
+                variant: 'primary',
+                onClick: () => {
+                  setSelectedInvoice(null);
+                  setIsFormOpen(true);
+                }
+              }] : [])
+            ]}
+          >
+            {selectedInvoices.length > 0 && (
+              <div className="flex items-center gap-2 mr-2 pr-4 border-r border-zinc-200 dark:border-[#2A2F3D]">
+                <span className="text-sm font-medium text-zinc-500 dark:text-[#6B7184] mr-2">{selectedInvoices.length} selected</span>
+                <button
+                  onClick={handleBulkEmail}
+                  disabled={isProcessingBulk}
+                  className="btn-secondary flex items-center gap-1.5 h-9 px-3 text-[10.4px] bg-white dark:bg-[#1D212C] text-zinc-700 dark:text-[#E6E8EE] border border-zinc-200 dark:border-[#2A2F3D] rounded-lg hover:bg-zinc-50 dark:hover:bg-[#222736] disabled:opacity-50 transition-colors"
+                  title="Send via Email"
+                >
+                  {isProcessingBulk ? <RefreshCw size={16} className="animate-spin" /> : <Mail size={16} />}
+                  <span className="hidden sm:inline">Email</span>
+                </button>
+                <button
+                  onClick={handleBulkDownload}
+                  disabled={isProcessingBulk}
+                  className="btn-secondary flex items-center gap-1.5 h-9 px-3 text-[10.4px] bg-white dark:bg-[#1D212C] text-zinc-700 dark:text-[#E6E8EE] border border-zinc-200 dark:border-[#2A2F3D] rounded-lg hover:bg-zinc-50 dark:hover:bg-[#222736] disabled:opacity-50 transition-colors"
+                  title="Download PDF"
+                >
+                  {isProcessingBulk ? <RefreshCw size={16} className="animate-spin" /> : <Download size={16} />}
+                  <span className="hidden sm:inline">Download PDF</span>
+                </button>
+              </div>
+            )}
+          </PageHeader>
+
+          {/* ── Transaction Navigation (ModuleTabs) ── */}
+          <ModuleTabs tabs={salesTabs} />
+
+          {/* Main Container with Generic DataTable */}
+          <div className="flex-1 p-6 overflow-hidden flex flex-col">
+            <DataTable
+              permissionFeature="SALES_INVOICES"
+              columns={columns}
+              data={invoices}
+              loading={isLoading}
+              isRefreshing={isFetching}
+              rowKey="id"
+
+              // Selection
+              selectable={true}
+              selectedRows={selectedInvoices}
+              onSelectionChange={setSelectedInvoices}
+
+              // Expandable drawer
+              renderExpandedRow={(row) => <SalesInvoiceOverview inv={row} />}
+
+              // Filters
+              searchable={true}
+              searchValue={filterBarProps.searchTerm || ''}
+              onSearchChange={filterBarProps.onSearchChange}
+              searchPlaceholder="Search Invoices..."
+              filters={basicFilters}
+              advancedFilters={advancedFilters}
+              isAdvancedOpen={showAdvancedFilters}
+              onToggleAdvanced={() => setShowAdvancedFilters(prev => !prev)}
+              filterValues={filterValues}
+              onFilterChange={filterBarProps.onFilterChange}
+              onReset={() => {
+                filterBarProps.onClearAll();
+                setSelectedInvoices([]);
+                setShowAdvancedFilters(false);
+              }}
+              onRefresh={refetch}
+              onExport={() => setIsExportModalOpen(true)}
+
+              // Sorting
+              sort={{ key: sortBy, direction: sortOrder }}
+              onSortChange={({ key }) => handleColumnSort(key)}
+
+              // Row Actions
+              getRowActions={getRowActions}
+
+              // Pagination
+              pagination={{
+                page: paginationProps.page,
+                pageSize: paginationProps.pageSize || pageSize || 10,
+                totalElements,
+                totalPages
+              }}
+              pageIndexBase={0}
+              onPageChange={paginationProps.onPageChange}
+              onPageSizeChange={paginationProps.onPageSizeChange}
+              pageSizeOptions={[10, 20, 50, 100]}
+              itemName="invoices"
+
+              // Empty state
+              emptyMessage="No invoices found."
+              emptyDescription="Try adjusting your search criteria or generate a new invoice."
+              emptyAction={canCreate() ? {
+                label: 'Generate Invoice',
+                icon: Plus,
+                onClick: () => { setSelectedInvoice(null); setIsFormOpen(true); }
+              } : undefined}
+            />
+          </div>
+
+          <InvoiceFormModal
+            isOpen={isFormOpen}
+            onClose={() => { setIsFormOpen(false); setSelectedInvoice(null); }}
+            initialData={selectedInvoice}
+            onSubmit={async (data, flags, summaryTotals) => {
+              try {
+                const newInvoiceId = await handleCreate(data, flags);
+                if (newInvoiceId && !selectedInvoice?.id) {
+                  setCreatedInvoiceContext({
+                    id: newInvoiceId,
+                    customerId: data.data.customerId,
+                    totalAmount: summaryTotals?.grandTotal || 0,
+                  });
+                  setIsReceiptConfirmOpen(true);
+                  // Do NOT close the InvoiceFormModal here. Wait for user action on the receipt modal.
+                } else {
+                  setIsFormOpen(false);
+                  setSelectedInvoice(null);
+                }
+              } catch (e) {
+                // error is handled inside handleCreate
+              }
+            }}
+            isSubmitting={isCreating}
+          />
+
+          <InvoiceTaxesModal
+            isOpen={!!selectedInvoiceForTaxes}
+            onClose={() => setSelectedInvoiceForTaxes(null)}
+            invoice={selectedInvoiceForTaxes}
+          />
+
+          <UpdateModal
+            isOpen={isUpdateModalOpen}
+            onClose={() => setIsUpdateModalOpen(false)}
+            title="Edit Sales Invoice"
+            fields={FILTER_CONFIGS.salesInvoices.updateConfig.fields}
+            initialData={selectedInvoice}
+            onSubmit={handleUpdate}
+            isSubmitting={isUpdating}
+          />
+
+          <PartialPaymentModal
+            isOpen={!!selectedInvoiceForPayment}
+            onClose={() => setSelectedInvoiceForPayment(null)}
+            invoice={selectedInvoiceForPayment}
+            onSubmit={handlePartialPayment}
+            isSubmitting={false}
+          />
+
+          <ExportModal
+            isOpen={isExportModalOpen}
+            onClose={() => setIsExportModalOpen(false)}
+            reportName="sales-invoice"
+            defaultFilters={Object.fromEntries(filterBarProps.filters.filter(f => f.value).map(f => [f.key, f.value]))}
+            selectedIds={selectedInvoices}
+            selectedCount={selectedInvoices.length}
+          />
+
+          <CustomerFormModal
+            isOpen={isCustomerFormOpen}
+            onClose={() => { setIsCustomerFormOpen(false); setPrefillCustomerName(''); }}
+            initialData={prefillCustomerName ? { customerName: prefillCustomerName } : null}
+            onSubmit={handleCreateCustomer}
+          />
+
+          <ConfirmModal
+            open={isReceiptConfirmOpen}
+            title="Receipt Voucher Confirmation"
+            message="Do you want to make a Receipt Voucher for this invoice?"
+            confirmLabel="Yes"
+            cancelLabel="No"
+            isDestructive={false}
+            loading={isProcessingReceipt}
+            loadingText="Approving and posting invoice..."
+            onConfirm={async () => {
+              if (!createdInvoiceContext?.id) return;
+              if (!canApprove() || !canCreate('RECEIPTS')) {
+                dispatch(addAlert({ type: 'warning', message: 'You need invoice approval and receipt creation permissions to issue a receipt.' }));
+                setIsReceiptConfirmOpen(false);
+                return;
+              }
+              setIsProcessingReceipt(true);
+              try {
+                await approveInvoice({ invoiceId: createdInvoiceContext.id });
+                await postInvoice({ invoiceId: createdInvoiceContext.id });
+                setIsReceiptConfirmOpen(false);
+                setIsFormOpen(false);
+                setSelectedInvoice(null);
+                setIsReceiptFormOpen(true);
+              } catch (error) {
+                dispatch(addAlert({ type: 'error', message: getErrorMessage(error, 'Failed to process invoice for receipt') }));
+              } finally {
+                setIsProcessingReceipt(false);
+              }
+            }}
+            onCancel={() => {
+              setIsReceiptConfirmOpen(false);
+              setCreatedInvoiceContext(null);
               setIsFormOpen(false);
               setSelectedInvoice(null);
-            }
-          } catch (e) {
-            // error is handled inside handleCreate
-          }
-        }}
-        isSubmitting={isCreating}
-      />
+            }}
+          />
 
-      <InvoiceTaxesModal
-        isOpen={!!selectedInvoiceForTaxes}
-        onClose={() => setSelectedInvoiceForTaxes(null)}
-        invoice={selectedInvoiceForTaxes}
-      />
-
-      <UpdateModal
-        isOpen={isUpdateModalOpen}
-        onClose={() => setIsUpdateModalOpen(false)}
-        title="Edit Sales Invoice"
-        fields={FILTER_CONFIGS.salesInvoices.updateConfig.fields}
-        initialData={selectedInvoice}
-        onSubmit={handleUpdate}
-        isSubmitting={isUpdating}
-      />
-
-      <PartialPaymentModal
-        isOpen={!!selectedInvoiceForPayment}
-        onClose={() => setSelectedInvoiceForPayment(null)}
-        invoice={selectedInvoiceForPayment}
-        onSubmit={handlePartialPayment}
-        isSubmitting={false}
-      />
-
-      <ExportModal
-        isOpen={isExportModalOpen}
-        onClose={() => setIsExportModalOpen(false)}
-        reportName="sales-invoice"
-        defaultFilters={Object.fromEntries(filterBarProps.filters.filter(f => f.value).map(f => [f.key, f.value]))}
-        selectedIds={selectedInvoices}
-        selectedCount={selectedInvoices.length}
-      />
-
-      <CustomerFormModal
-        isOpen={isCustomerFormOpen}
-        onClose={() => { setIsCustomerFormOpen(false); setPrefillCustomerName(''); }}
-        initialData={prefillCustomerName ? { customerName: prefillCustomerName } : null}
-        onSubmit={handleCreateCustomer}
-      />
-
-      <ConfirmModal
-        open={isReceiptConfirmOpen}
-        title="Receipt Voucher Confirmation"
-        message="Do you want to make a Receipt Voucher for this invoice?"
-        confirmLabel="Yes"
-        cancelLabel="No"
-        isDestructive={false}
-        loading={isProcessingReceipt}
-        loadingText="Approving and posting invoice..."
-        onConfirm={async () => {
-          if (!createdInvoiceContext?.id) return;
-          setIsProcessingReceipt(true);
-          try {
-            await approveInvoice({ invoiceId: createdInvoiceContext.id });
-            await postInvoice({ invoiceId: createdInvoiceContext.id });
-            setIsReceiptConfirmOpen(false);
-            setIsFormOpen(false);
-            setSelectedInvoice(null);
-            setIsReceiptFormOpen(true);
-          } catch (error) {
-            dispatch(addAlert({ type: 'error', message: getErrorMessage(error, 'Failed to process invoice for receipt') }));
-          } finally {
-            setIsProcessingReceipt(false);
-          }
-        }}
-        onCancel={() => {
-          setIsReceiptConfirmOpen(false);
-          setCreatedInvoiceContext(null);
-          setIsFormOpen(false);
-          setSelectedInvoice(null);
-        }}
-      />
-
-      {isReceiptFormOpen && (
-        <ReceiptVoucherFormModal
-          isOpen={isReceiptFormOpen}
-          onClose={() => {
-            setIsReceiptFormOpen(false);
-            setCreatedInvoiceContext(null);
-          }}
-          initialData={
-            createdInvoiceContext ? {
-              customerId: createdInvoiceContext.customerId,
-              receiptAmount: createdInvoiceContext.totalAmount,
-              receiptDate: new Date().toISOString().split('T')[0],
-              allocations: [{
-                salesInvoiceId: createdInvoiceContext.id,
-                allocatedAmount: createdInvoiceContext.totalAmount
-              }]
-            } : null
-          }
-        />
-      )}
-    </div>
-  );
-}
+          {isReceiptFormOpen && (
+            <ReceiptVoucherFormModal
+              isOpen={isReceiptFormOpen}
+              onClose={() => {
+                setIsReceiptFormOpen(false);
+                setCreatedInvoiceContext(null);
+              }}
+              initialData={
+                createdInvoiceContext ? {
+                  customerId: createdInvoiceContext.customerId,
+                  receiptAmount: createdInvoiceContext.totalAmount,
+                  receiptDate: new Date().toISOString().split('T')[0],
+                  allocations: [{
+                    salesInvoiceId: createdInvoiceContext.id,
+                    allocatedAmount: createdInvoiceContext.totalAmount
+                  }]
+                } : null
+              }
+            />
+          )}
+        </div>
+      );
+    }
