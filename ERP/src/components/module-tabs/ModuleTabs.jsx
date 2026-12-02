@@ -1,5 +1,5 @@
 import React, { useMemo, useState, useEffect } from 'react';
-import { Link, useLocation, useParams } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { useRoutePath } from '../../hooks/useRoutePath';
 import { useAuth } from '../../hooks/useAuth';
 import { documentFlowApi } from '../../api/common/documentFlow.api';
@@ -40,6 +40,7 @@ export {
 
 export default function ModuleTabs({ tabs = salesTabs, module, activeKey, activeTab, onTabChange }) {
   const location = useLocation();
+  const navigate = useNavigate();
   const { companyId: routeCompanyId } = useParams();
   const { activeCompanyId } = useAuth();
   const { buildPath } = useRoutePath();
@@ -139,6 +140,7 @@ export default function ModuleTabs({ tabs = salesTabs, module, activeKey, active
 
   const effectiveTabs = dynamicState?.tabs || tabs;
   const nextStepByTabKey = dynamicState?.nextStepByTabKey || {};
+  const hiddenTabKeys = dynamicState?.hiddenTabKeys || [];
 
   const currentPath = (location.pathname || '').replace(/\/+$/, '').toLowerCase();
   const searchParams = useMemo(() => new URLSearchParams(location.search), [location.search]);
@@ -147,6 +149,37 @@ export default function ModuleTabs({ tabs = salesTabs, module, activeKey, active
   // Strip company prefix for clean normalized comparison: /company/[id]/path -> /path
   const stripCompanyPrefix = (p) => (p ? p.replace(/^\/company\/[^/]+/, '') : '');
   const cleanCurrentPath = stripCompanyPrefix(currentPath);
+
+  // Gracefully redirect if user navigates directly to a workflow-skipped Sales step
+  useEffect(() => {
+    if (!dynamicState || onTabChange || detectedModule !== 'SALES' || hiddenTabKeys.length === 0 || effectiveTabs.length === 0) {
+      return;
+    }
+    const hiddenSet = new Set(hiddenTabKeys);
+    const matchingHiddenTab = tabs.find((item) => {
+      if (!hiddenSet.has(item.key)) return false;
+      const allPaths = [
+        item.path,
+        buildPath(item.path),
+        stripCompanyPrefix(item.path),
+        ...(item.aliases || []),
+      ]
+        .filter(Boolean)
+        .map((p) => p.replace(/\/+$/, '').toLowerCase());
+      return allPaths.some(
+        (norm) =>
+          currentPath === norm ||
+          cleanCurrentPath === norm ||
+          currentPath.startsWith(`${norm}/`) ||
+          cleanCurrentPath.startsWith(`${norm}/`)
+      );
+    });
+
+    if (matchingHiddenTab) {
+      const fallbackTarget = effectiveTabs[0]?.path || '/accounts/transactions/quotations';
+      navigate(buildPath(fallbackTarget), { replace: true });
+    }
+  }, [dynamicState, onTabChange, detectedModule, hiddenTabKeys, effectiveTabs, tabs, currentPath, cleanCurrentPath, buildPath, navigate]);
 
   // Compute the single best active tab key
   const activeItemKey = useMemo(() => {

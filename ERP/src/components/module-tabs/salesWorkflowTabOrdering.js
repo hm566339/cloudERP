@@ -148,9 +148,13 @@ const applyDocumentFlowOrdering = (defaultTabs, documentFlowTabs) => {
   });
 
   const ordered = [];
+  const explicitlyDisabledKeys = new Set();
   documentFlowTabs.forEach((item) => {
-    if (item.isActive === false) return;
     const mappedKey = DOC_TYPE_TO_KEY[item.documentType] || item.key;
+    if (item.isActive === false) {
+      if (mappedKey) explicitlyDisabledKeys.add(mappedKey);
+      return;
+    }
     const existing = tabMap.get(mappedKey);
     if (existing) {
       ordered.push({
@@ -162,21 +166,28 @@ const applyDocumentFlowOrdering = (defaultTabs, documentFlowTabs) => {
     }
   });
 
-  // Preserve any remaining tabs so no tab is ever hidden or lost
-  tabMap.forEach((v) => ordered.push(v));
-  return ordered.length > 0 ? ordered : null;
+  // Preserve any remaining non-disabled tabs so no unconfigured tab is accidentally lost
+  tabMap.forEach((v, key) => {
+    if (!explicitlyDisabledKeys.has(key)) {
+      ordered.push(v);
+    }
+  });
+  return {
+    tabs: ordered.length > 0 ? ordered : null,
+    explicitlyDisabledKeys,
+  };
 };
 
-const placeSalesInvoicesAfterQuotations = (tabs) => {
-  const quoteIdx = tabs.findIndex((t) => t.key === 'quotations');
-  const invoiceIdx = tabs.findIndex((t) => t.key === 'sales-invoices');
-  if (quoteIdx === -1 || invoiceIdx === -1) return tabs;
-  if (invoiceIdx === quoteIdx + 1) return tabs;
+const placeTabAfter = (tabs, tabKeyToMove, afterTabKey) => {
+  const afterIdx = tabs.findIndex((t) => t.key === afterTabKey);
+  const moveIdx = tabs.findIndex((t) => t.key === tabKeyToMove);
+  if (afterIdx === -1 || moveIdx === -1) return tabs;
+  if (moveIdx === afterIdx + 1) return tabs;
 
   const reordered = [...tabs];
-  const [invoiceTab] = reordered.splice(invoiceIdx, 1);
-  const updatedQuoteIdx = reordered.findIndex((t) => t.key === 'quotations');
-  reordered.splice(updatedQuoteIdx + 1, 0, invoiceTab);
+  const [movedTab] = reordered.splice(moveIdx, 1);
+  const updatedAfterIdx = reordered.findIndex((t) => t.key === afterTabKey);
+  reordered.splice(updatedAfterIdx + 1, 0, movedTab);
   return reordered;
 };
 
@@ -222,10 +233,12 @@ export function resolveSalesWorkflowNavigation({
   activeWorkflows = [],
 } = {}) {
   if (!Array.isArray(defaultTabs) || defaultTabs.length === 0) {
-    return { tabs: [], nextStepByTabKey: {}, flowMode: 'DEFAULT' };
+    return { tabs: [], nextStepByTabKey: {}, hiddenTabKeys: [], flowMode: 'DEFAULT' };
   }
 
-  const flowOrdered = applyDocumentFlowOrdering(defaultTabs, documentFlowTabs);
+  const flowResult = applyDocumentFlowOrdering(defaultTabs, documentFlowTabs);
+  const flowOrdered = flowResult?.tabs || null;
+  const hiddenKeys = new Set(flowResult?.explicitlyDisabledKeys || []);
   let resolvedTabs = flowOrdered || [...defaultTabs];
   let flowMode = flowOrdered ? 'DOCUMENT_FLOW' : 'DEFAULT';
 
@@ -239,15 +252,30 @@ export function resolveSalesWorkflowNavigation({
   const hasAnyDirectInvoice = routingSignals.some((r) => r.targetsSalesInvoiceDirectly);
   const hasAnyProforma = routingSignals.some((r) => r.targetsProforma);
 
+  const hasDirectOrderFromQuotation = routingSignals.some(
+    (r) =>
+      r.sourceStage === 'quotations' &&
+      r.targets.includes('orders') &&
+      !r.targets.includes('proforma') &&
+      (r.isCustom || !hasCustomProforma)
+  );
+
   const docFlowInvoiceIdx = flowOrdered ? flowOrdered.findIndex((t) => t.key === 'sales-invoices') : -1;
   const docFlowPiIdx = flowOrdered ? flowOrdered.findIndex((t) => t.key === 'proforma') : -1;
   const docFlowExplicitlyDirect = docFlowInvoiceIdx !== -1 && docFlowPiIdx !== -1 && docFlowInvoiceIdx < docFlowPiIdx;
 
-  // Custom company workflow routing Quotation -> Sales Invoice overrides default PI order;
-  // otherwise if any active workflow routes Quotation -> Sales Invoice without PI, use direct order.
+  // Custom company workflow routing Quotation -> Sales Invoice overrides default PI order
+  // and hides the bypassed Proforma Invoices (PI) step from the sub-navigation bar.
   if (docFlowExplicitlyDirect || hasCustomDirectInvoice || (!hasCustomProforma && hasAnyDirectInvoice && !hasAnyProforma)) {
-    resolvedTabs = placeSalesInvoicesAfterQuotations(resolvedTabs);
+    hiddenKeys.add('proforma');
+    resolvedTabs = resolvedTabs.filter((t) => t.key !== 'proforma');
+    resolvedTabs = placeTabAfter(resolvedTabs, 'sales-invoices', 'quotations');
     flowMode = 'QUOTATION_TO_INVOICE';
+  } else if (!hasCustomProforma && !hasAnyProforma && hasDirectOrderFromQuotation) {
+    hiddenKeys.add('proforma');
+    resolvedTabs = resolvedTabs.filter((t) => t.key !== 'proforma');
+    resolvedTabs = placeTabAfter(resolvedTabs, 'orders', 'quotations');
+    flowMode = 'QUOTATION_TO_ORDER';
   } else if (hasCustomProforma || hasAnyProforma) {
     flowMode = 'QUOTATION_TO_PI';
   }
@@ -255,6 +283,7 @@ export function resolveSalesWorkflowNavigation({
   return {
     tabs: resolvedTabs,
     nextStepByTabKey: buildWorkflowNextStepMap(routingSignals, docFlowExplicitlyDirect),
+    hiddenTabKeys: Array.from(hiddenKeys),
     flowMode,
   };
 }

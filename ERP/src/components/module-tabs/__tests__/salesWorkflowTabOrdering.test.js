@@ -147,11 +147,12 @@ describe('Sales Workflow-Driven Sub-Navigation Tab Ordering Test Suite', () => {
       ],
     });
 
-    assert.equal(directInvoiceResult.tabs.length, 6, 'All 6 Sales tabs must remain accessible');
+    assert.equal(directInvoiceResult.tabs.length, 5, 'Skipped Proforma Invoices (PI) tab must be hidden/removed');
     assert.deepEqual(
       directInvoiceResult.tabs.map((t) => t.key),
-      ['quotations', 'sales-invoices', 'proforma', 'orders', 'delivery-challans', 'receipt-vouchers']
+      ['quotations', 'sales-invoices', 'orders', 'delivery-challans', 'receipt-vouchers']
     );
+    assert.ok(directInvoiceResult.hiddenTabKeys.includes('proforma'));
     assert.equal(directInvoiceResult.nextStepByTabKey.quotations, 'sales-invoices');
     assert.equal(directInvoiceResult.flowMode, 'QUOTATION_TO_INVOICE');
   });
@@ -213,8 +214,9 @@ describe('Sales Workflow-Driven Sub-Navigation Tab Ordering Test Suite', () => {
 
     assert.deepEqual(
       cachedA.tabs.map((t) => t.key),
-      ['quotations', 'sales-invoices', 'proforma', 'orders', 'delivery-challans', 'receipt-vouchers']
+      ['quotations', 'sales-invoices', 'orders', 'delivery-challans', 'receipt-vouchers']
     );
+    assert.ok(cachedA.hiddenTabKeys.includes('proforma'));
     assert.equal(cachedA.nextStepByTabKey.quotations, 'sales-invoices');
 
     assert.deepEqual(

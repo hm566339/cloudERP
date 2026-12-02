@@ -38,6 +38,7 @@ import { useGetOrganizationCompaniesQuery } from '../../../api/sso/organization.
 import { baseApi } from '../../../api/common/baseApi';
 import { addAlert } from '../../notifications/notificationSlice';
 import { applySwitchedAuthTokens } from '../utils/switchTenantTokens';
+import { clearModuleTabCache } from '../../../components/module-tabs/salesWorkflowTabOrdering';
 
 /**
  * Normalizes a company object from any slice/API into a consistent shape.
@@ -337,8 +338,9 @@ function normalizeCompanyRecord(c) {
         }
       }
 
-      // 2. Clear cached domain/API queries BEFORE fetching fresh company context
+      // 2. Clear cached domain/API queries & workflow tab caches BEFORE fetching fresh company context
       dispatch(baseApi.util.resetApiState());
+      clearModuleTabCache();
 
       // 3. Backend validation & Context Fetch via ssoGetMe using rotated JWT
       try {
