@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { X, Play, AlertCircle, Code, Loader2 } from 'lucide-react';
 import automationApi from '../../api/automationApi.js';
+import CustomSelect from '../../../../components/common/CustomSelect.jsx';
 
 export function TestRunModal({
   workflowId,
@@ -90,15 +91,17 @@ export function TestRunModal({
             <label className="text-xs font-medium text-slate-700 dark:text-slate-300">
               Trigger Source Mode
             </label>
-            <select
+            <CustomSelect
               value={triggerSource}
               onChange={(e) => setTriggerSource(e.target.value)}
-              className="w-full px-3 py-1.5 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-1 focus:ring-indigo-500"
-            >
-              <option value="MANUAL_TEST">Manual Canvas Test (MANUAL_TEST)</option>
-              <option value="ERP_EVENT">ERP Domain Event Simulation (ERP_EVENT)</option>
-              <option value="WEBHOOK">Inbound Webhook Simulation (WEBHOOK)</option>
-            </select>
+              options={[
+                { value: 'MANUAL_TEST', label: 'Manual Canvas Test (MANUAL_TEST)' },
+                { value: 'ERP_EVENT', label: 'ERP Domain Event Simulation (ERP_EVENT)' },
+                { value: 'WEBHOOK', label: 'Inbound Webhook Simulation (WEBHOOK)' },
+              ]}
+              buttonClassName="w-full h-8 px-3 text-xs rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"
+              aria-label="Trigger Source Mode"
+            />
           </div>
 
           <div className="space-y-1">

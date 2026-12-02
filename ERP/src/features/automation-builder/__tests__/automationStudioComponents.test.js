@@ -53,7 +53,7 @@ describe('Automation Studio Component Refactor & Mark2 Theme Compliance Suite', 
     assert.ok(cardSrc.includes('leading-snug'), 'Card title must use leading-snug for clean 2-line wrapping');
     assert.ok(cardSrc.includes('shrink-0'), 'Status badges must use shrink-0 so they never clip');
     assert.ok(cardSrc.includes('leading-relaxed'), 'Description must use leading-relaxed to prevent bottom clipping');
-    assert.ok(cardSrc.includes('min-w-[135px]'), 'Folder selector must have min-w-[135px] so folder names never clip to ".."');
+    assert.ok(cardSrc.includes('min-w-[140px]'), 'Folder selector must have min-w-[140px] so folder names never clip to ".."');
     assert.equal(cardSrc.includes('max-w-[200px]'), false, 'Card title must not hardcode narrow max-w-[200px]');
 
     const folderSectionSrc = fs.readFileSync(path.join(studioDir, 'WorkflowFolderSection.jsx'), 'utf8');
@@ -75,5 +75,52 @@ describe('Automation Studio Component Refactor & Mark2 Theme Compliance Suite', 
       pageSrc.includes('activeCompanyId'),
       'AutomationListPage must scope workflow fetching by activeCompanyId on tenant switch'
     );
+  });
+
+  it('4. Uses shared CustomSelect (portal, checkmark, chevron rotation) with zero native <select> across automation-builder', () => {
+    const featureRoot = path.resolve(__dirname, '..');
+    const collectSourceFiles = (dir) => {
+      const entries = fs.readdirSync(dir, { withFileTypes: true });
+      const results = [];
+      for (const entry of entries) {
+        if (entry.name === '__tests__' || entry.name === 'node_modules') continue;
+        const fullPath = path.join(dir, entry.name);
+        if (entry.isDirectory()) {
+          results.push(...collectSourceFiles(fullPath));
+        } else if (/\.(jsx?|tsx?)$/.test(entry.name)) {
+          results.push(fullPath);
+        }
+      }
+      return results;
+    };
+
+    const sourceFiles = collectSourceFiles(featureRoot);
+    assert.ok(sourceFiles.length > 0, 'Expected automation-builder source files');
+    for (const filePath of sourceFiles) {
+      const src = fs.readFileSync(filePath, 'utf8');
+      assert.equal(
+        /<select[\s>]/i.test(src),
+        false,
+        `${path.relative(featureRoot, filePath)} must not render native <select>`
+      );
+    }
+
+    const cardSrc = fs.readFileSync(path.join(studioDir, 'WorkflowTemplateCard.jsx'), 'utf8');
+    const modalSrc = fs.readFileSync(path.join(studioDir, 'CreateWorkflowModal.jsx'), 'utf8');
+    const inspectorSrc = fs.readFileSync(path.resolve(featureRoot, 'components/inspector/NodeInspector.jsx'), 'utf8');
+    const testRunModalSrc = fs.readFileSync(path.resolve(featureRoot, 'components/execution/TestRunModal.jsx'), 'utf8');
+    const customSelectPath = path.resolve(__dirname, '../../../components/common/CustomSelect.jsx');
+    const customSelectSrc = fs.readFileSync(customSelectPath, 'utf8');
+
+    assert.ok(cardSrc.includes('CustomSelect'), 'WorkflowTemplateCard must use shared CustomSelect');
+    assert.ok(cardSrc.includes('e.stopPropagation()'), 'WorkflowTemplateCard folder selector must stop click propagation');
+    assert.ok(modalSrc.includes('CustomSelect'), 'CreateWorkflowModal must use shared CustomSelect');
+    assert.ok(inspectorSrc.includes('CustomSelect'), 'NodeInspector must use shared CustomSelect');
+    assert.ok(testRunModalSrc.includes('CustomSelect'), 'TestRunModal must use shared CustomSelect');
+
+    assert.ok(customSelectSrc.includes('createPortal'), 'CustomSelect must render floating menu via portal to avoid overflow clipping');
+    assert.ok(customSelectSrc.includes('<Check'), 'CustomSelect must render trailing checkmark on active option');
+    assert.ok(customSelectSrc.includes('rotate-180'), 'CustomSelect must animate chevron rotation');
+    assert.ok(customSelectSrc.includes('Escape'), 'CustomSelect must close on Escape key');
   });
 });

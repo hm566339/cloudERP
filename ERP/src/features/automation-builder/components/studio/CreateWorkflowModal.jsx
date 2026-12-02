@@ -1,5 +1,6 @@
 import React from 'react';
 import Button from '../../../../components/common/Button.jsx';
+import CustomSelect from '../../../../components/common/CustomSelect.jsx';
 
 export function CreateWorkflowModal({
   isOpen,
@@ -71,34 +72,34 @@ export function CreateWorkflowModal({
             <label className="text-xs font-medium text-zinc-700 dark:text-[#E6E8EE]">
               Entry Trigger Type
             </label>
-            <select
+            <CustomSelect
               value={triggerType}
               onChange={(e) => onTriggerTypeChange?.(e.target.value)}
-              className="w-full h-9 px-3 text-xs bg-zinc-50 dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] rounded-lg text-zinc-900 dark:text-[#E6E8EE] focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)]/20 focus:border-[var(--color-primary)]"
-            >
-              <option value="ERP_EVENT">ERP Domain Event (e.g. Sales, Purchase, Expenses)</option>
-              <option value="WEBHOOK">Inbound Webhook</option>
-              <option value="SCHEDULE">Periodic Schedule (Cron)</option>
-              <option value="MANUAL">Manual Trigger Only</option>
-            </select>
+              options={[
+                { value: 'ERP_EVENT', label: 'ERP Domain Event (e.g. Sales, Purchase, Expenses)' },
+                { value: 'WEBHOOK', label: 'Inbound Webhook' },
+                { value: 'SCHEDULE', label: 'Periodic Schedule (Cron)' },
+                { value: 'MANUAL', label: 'Manual Trigger Only' },
+              ]}
+              buttonClassName="w-full h-9 px-3 text-xs rounded-lg bg-zinc-50 dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D]"
+              aria-label="Entry Trigger Type"
+            />
           </div>
 
           <div className="space-y-1">
             <label className="text-xs font-medium text-zinc-700 dark:text-[#E6E8EE]">
               Folder / Module
             </label>
-            <select
+            <CustomSelect
               value={folder}
               onChange={(e) => onFolderChange?.(e.target.value)}
-              className="w-full h-9 px-3 text-xs bg-zinc-50 dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] rounded-lg text-zinc-900 dark:text-[#E6E8EE] focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)]/20 focus:border-[var(--color-primary)]"
-            >
-              {availableFolders.map((f) => (
-                <option key={f} value={f}>
-                  {f}
-                </option>
-              ))}
-              <option value="__CUSTOM__">+ Create New Folder...</option>
-            </select>
+              options={[
+                ...availableFolders.map((f) => ({ value: f, label: f })),
+                { value: '__CUSTOM__', label: '+ Create New Folder...' },
+              ]}
+              buttonClassName="w-full h-9 px-3 text-xs rounded-lg bg-zinc-50 dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D]"
+              aria-label="Folder / Module"
+            />
           </div>
 
           {folder === '__CUSTOM__' && (

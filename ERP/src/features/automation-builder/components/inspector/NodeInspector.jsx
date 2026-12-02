@@ -10,6 +10,7 @@ import {
 } from 'lucide-react';
 import { getNodeMetadata } from '../../registry/nodeRegistry.js';
 import ExpressionEditor from './ExpressionEditor.jsx';
+import CustomSelect from '../../../../components/common/CustomSelect.jsx';
 import {
   objectToKeyValueRows,
   keyValueRowsToObject,
@@ -150,7 +151,7 @@ export function NodeInspector({
  * Renders individual input fields dynamically based on field.type
  */
 function FormFieldRenderer({ field, value, onChange, nodes, edges, currentNodeId }) {
-  const { name, label, type, placeholder, helpText, options, defaultValue } = field;
+  const { name, label, type, placeholder, helpText, options, defaultValue, disabled, searchable } = field;
   const currentValue = value !== undefined ? value : defaultValue ?? '';
 
   switch (type) {
@@ -188,17 +189,16 @@ function FormFieldRenderer({ field, value, onChange, nodes, edges, currentNodeId
       return (
         <div className="space-y-1">
           <label className="text-xs font-medium text-slate-700 dark:text-slate-300">{label}</label>
-          <select
+          <CustomSelect
             value={currentValue}
             onChange={(e) => onChange(e.target.value)}
-            className="w-full px-3 py-1.5 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-1 focus:ring-indigo-500"
-          >
-            {options?.map((opt) => (
-              <option key={opt.value} value={opt.value}>
-                {opt.label}
-              </option>
-            ))}
-          </select>
+            options={options || []}
+            placeholder={placeholder || 'Select an option'}
+            disabled={Boolean(disabled)}
+            searchable={searchable ?? ((options?.length || 0) > 8)}
+            buttonClassName="w-full h-8 px-3 text-xs rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"
+            aria-label={label || name}
+          />
           {helpText && <p className="text-[11px] text-slate-400">{helpText}</p>}
         </div>
       );

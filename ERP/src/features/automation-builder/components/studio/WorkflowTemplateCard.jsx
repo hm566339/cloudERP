@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import WorkflowStatusBadge from '../common/WorkflowStatusBadge.jsx';
 import { WORKFLOW_STATUSES } from '../../constants/nodeTypes.js';
+import CustomSelect from '../../../../components/common/CustomSelect.jsx';
 
 export function getTriggerIcon(type) {
   switch (type) {
@@ -112,25 +113,17 @@ export function WorkflowTemplateCard({
           </div>
 
           {onMoveToFolder && availableFolders.length > 0 && (
-            <div className="relative inline-flex items-center shrink-0">
-              <Folder className="w-3.5 h-3.5 text-zinc-400 dark:text-[#6B7184] absolute left-2 pointer-events-none" />
-              <select
+            <div onClick={(e) => e.stopPropagation()} className="shrink-0">
+              <CustomSelect
                 value={currentFolder}
-                onClick={(e) => e.stopPropagation()}
-                onChange={(e) => {
-                  e.stopPropagation();
-                  onMoveToFolder(workflow.id, e.target.value);
-                }}
+                onChange={(e) => onMoveToFolder(workflow.id, e.target.value)}
+                options={availableFolders.map((f) => ({ value: f, label: f }))}
+                icon={<Folder className="w-3.5 h-3.5 text-zinc-400 dark:text-[#6B7184]" />}
+                className="min-w-[140px]"
+                buttonClassName="w-full h-7 px-2.5 text-[11px] rounded-lg bg-zinc-50 dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D]"
                 aria-label={`Move ${workflow.name} to folder`}
                 title="Move workflow to folder"
-                className="h-7 min-w-[135px] pl-7 pr-6 text-[11px] font-medium bg-zinc-50 dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] rounded-lg text-zinc-700 dark:text-[#E6E8EE] hover:border-zinc-300 dark:hover:border-[#3A4154] focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)]/20 cursor-pointer"
-              >
-                {availableFolders.map((f) => (
-                  <option key={f} value={f}>
-                    {f}
-                  </option>
-                ))}
-              </select>
+              />
             </div>
           )}
         </div>
