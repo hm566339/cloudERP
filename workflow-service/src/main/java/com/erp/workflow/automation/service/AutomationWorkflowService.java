@@ -25,6 +25,8 @@ public interface AutomationWorkflowService {
 
     AutomationWorkflowResponse updateDraft(UUID id, UUID companyId, UpdateAutomationWorkflowDraftRequest request, UUID userId, String username);
 
+    AutomationWorkflowResponse updateFolder(UUID id, UUID companyId, String folderName, UUID userId, String username);
+
     AutomationValidationResult validateWorkflow(UUID id, UUID companyId);
 
     AutomationWorkflowResponse publishWorkflow(UUID id, UUID companyId, PublishAutomationWorkflowRequest request, UUID userId, String username);

@@ -12,6 +12,8 @@ import {
   getCollapsedFolders,
   setFolderCollapsed,
   getFolderOptionsForCompany,
+  isDeletableCustomFolder,
+  deleteCustomFolder,
 } from '../utils/workflowFolders.js';
 
 describe('Automation Studio Folder Grouping & Tenant Isolation Test Suite', () => {
@@ -69,6 +71,10 @@ describe('Automation Studio Folder Grouping & Tenant Isolation Test Suite', () =
     assert.equal(inferWorkflowFolder(sampleWorkflows[3]), 'Expenses');
     assert.equal(inferWorkflowFolder(sampleWorkflows[4]), 'CRM');
     assert.equal(inferWorkflowFolder(sampleWorkflows[5]), 'General');
+    assert.equal(
+      inferWorkflowFolder({ id: 'wf-explicit', name: 'Generic', folderName: 'Sales' }),
+      'Sales'
+    );
 
     const groups = groupWorkflowsByFolder(sampleWorkflows);
     assert.deepEqual(
@@ -126,5 +132,30 @@ describe('Automation Studio Folder Grouping & Tenant Isolation Test Suite', () =
 
     assert.equal(getCollapsedFolders(kaseraId).Sales, true);
     assert.equal(getCollapsedFolders(otherId).Sales, false);
+  });
+
+  it('4. Deletes a custom folder safely, reassigns its workflows to General, and protects built-in folders', () => {
+    const kaseraId = 'f29bed4e-9fa0-49c2-8921-a525834e99e9';
+    const otherId = '22222222-2222-2222-2222-222222222222';
+
+    DEFAULT_WORKFLOW_FOLDERS.forEach((core) => {
+      assert.equal(isDeletableCustomFolder(core), false, `${core} must be protected from deletion`);
+    });
+    assert.equal(isDeletableCustomFolder('Custom Temp'), true);
+
+    addCustomFolder(kaseraId, 'Custom Temp');
+    addCustomFolder(otherId, 'Custom Temp');
+    setWorkflowFolderOverride(kaseraId, 'wf-q1', 'Custom Temp');
+    setWorkflowFolderOverride(otherId, 'wf-q1', 'Custom Temp');
+    setFolderCollapsed(kaseraId, 'Custom Temp', true);
+
+    const res = deleteCustomFolder(kaseraId, 'Custom Temp');
+    assert.equal(res.customFolders.includes('Custom Temp'), false);
+    assert.equal(res.folderOverrides['wf-q1'], 'General');
+    assert.equal(res.collapsedFolders['Custom Temp'], undefined);
+
+    // Other tenant's custom folder and assignment remain untouched
+    assert.ok(getCustomFolders(otherId).includes('Custom Temp'));
+    assert.equal(getWorkflowFolderOverrides(otherId)['wf-q1'], 'Custom Temp');
   });
 });

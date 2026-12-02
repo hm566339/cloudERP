@@ -24,4 +24,7 @@ public class UpdateAutomationWorkflowDraftRequest {
 
     @JsonDeserialize(using = RawJsonStringDeserializer.class)
     private String draftGraph;
+
+    @Size(max = 100, message = "Folder name must not exceed 100 characters")
+    private String folderName;
 }

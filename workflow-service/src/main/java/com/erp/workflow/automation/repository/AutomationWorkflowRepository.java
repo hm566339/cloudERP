@@ -79,4 +79,6 @@ public interface AutomationWorkflowRepository extends JpaRepository<AutomationWo
 
     @Query("SELECT DISTINCT w.companyId FROM AutomationWorkflow w WHERE w.companyId IS NOT NULL AND w.isDeleted = false")
     List<UUID> findDistinctCompanyIds();
+
+    List<AutomationWorkflow> findByCompanyIdAndFolderNameIgnoreCaseAndIsDeletedFalse(UUID companyId, String folderName);
 }

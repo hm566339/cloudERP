@@ -1,14 +1,17 @@
 package com.erp.workflow.automation.controller;
 
+import com.erp.workflow.automation.dto.request.CreateAutomationFolderRequest;
 import com.erp.workflow.automation.dto.request.CreateAutomationWorkflowRequest;
 import com.erp.workflow.automation.dto.request.PublishAutomationWorkflowRequest;
 import com.erp.workflow.automation.dto.request.PublishDomainEventRequest;
 import com.erp.workflow.automation.dto.request.UpdateAutomationWorkflowDraftRequest;
+import com.erp.workflow.automation.dto.request.UpdateWorkflowFolderRequest;
 import com.erp.workflow.automation.dto.response.AutomationExecutionResponse;
 import com.erp.workflow.automation.dto.response.AutomationValidationResult;
 import com.erp.workflow.automation.dto.response.AutomationWorkflowResponse;
 import com.erp.workflow.automation.dto.response.AutomationWorkflowVersionResponse;
 import com.erp.workflow.automation.enums.AutomationWorkflowStatus;
+import com.erp.workflow.automation.service.AutomationFolderService;
 import com.erp.workflow.automation.service.AutomationWorkflowService;
 import com.erp.workflow.automation.service.SystemAdminAutomationTemplateService;
 import com.erp.workflow.common.dto.ApiRequest;
@@ -39,6 +42,13 @@ public class AutomationWorkflowController {
 
     @Autowired(required = false)
     private SystemAdminAutomationTemplateService systemAdminTemplateService;
+
+    @Autowired(required = false)
+    private AutomationFolderService folderService;
+
+    public void setFolderService(AutomationFolderService folderService) {
+        this.folderService = folderService;
+    }
 
     @PostMapping("/provision-defaults")
     @Operation(summary = "Idempotently provision missing active SystemAdmin default workflows for a company")
@@ -238,5 +248,70 @@ public class AutomationWorkflowController {
         UUID effectiveCompanyId = resolveCompanyId(companyId);
         AutomationWorkflowResponse response = workflowService.rollbackToVersion(id, versionNumber, effectiveCompanyId, resolveUserId(), resolveUsername());
         return ResponseEntity.ok(ApiResponse.success(response, "Workflow rolled back to version " + versionNumber));
+    }
+
+    @PatchMapping("/{id}/folder")
+    @Operation(summary = "Assign or move an automation workflow to a company folder")
+    public ResponseEntity<ApiResponse<AutomationWorkflowResponse>> updateWorkflowFolder(
+            @PathVariable UUID id,
+            @Valid @RequestBody ApiRequest<UpdateWorkflowFolderRequest> request,
+            @RequestParam(required = false) UUID companyId) {
+        UUID effectiveCompanyId = resolveCompanyId(companyId);
+        if (effectiveCompanyId == null) {
+            throw new UnauthorizedWorkflowActionException("Company context is required");
+        }
+        String folderName = request != null && request.getData() != null ? request.getData().getFolderName() : null;
+        AutomationWorkflowResponse response = workflowService.updateFolder(
+                id, effectiveCompanyId, folderName, resolveUserId(), resolveUsername());
+        return ResponseEntity.ok(ApiResponse.success(response, "Workflow folder updated"));
+    }
+
+    @GetMapping("/folders")
+    @Operation(summary = "List core and custom automation folders for the active company")
+    public ResponseEntity<ApiResponse<List<String>>> listFolders(
+            @RequestHeader(value = "X-Company-Id", required = false) UUID headerCompanyId,
+            @RequestParam(required = false) UUID companyId) {
+        UUID effectiveCompanyId = resolveCompanyId(companyId != null ? companyId : headerCompanyId);
+        if (effectiveCompanyId == null) {
+            throw new UnauthorizedWorkflowActionException("Company context is required");
+        }
+        List<String> folders = folderService != null
+                ? folderService.listFolders(effectiveCompanyId)
+                : List.of("Sales", "Purchase", "Expenses", "CRM", "General");
+        return ResponseEntity.ok(ApiResponse.success(folders));
+    }
+
+    @PostMapping("/folders")
+    @Operation(summary = "Create a custom automation folder for the active company")
+    public ResponseEntity<ApiResponse<String>> createFolder(
+            @Valid @RequestBody ApiRequest<CreateAutomationFolderRequest> request,
+            @RequestHeader(value = "X-Company-Id", required = false) UUID headerCompanyId,
+            @RequestParam(required = false) UUID companyId) {
+        UUID effectiveCompanyId = resolveCompanyId(companyId != null ? companyId : headerCompanyId);
+        if (effectiveCompanyId == null) {
+            throw new UnauthorizedWorkflowActionException("Company context is required");
+        }
+        String name = request != null && request.getData() != null ? request.getData().getName() : null;
+        String created = folderService != null
+                ? folderService.createFolder(effectiveCompanyId, name, resolveUserId())
+                : (name != null ? name.trim() : null);
+        return ResponseEntity.status(HttpStatus.CREATED).body(ApiResponse.success(created, "Folder created"));
+    }
+
+    @DeleteMapping("/folders/{folderName}")
+    @Operation(summary = "Delete a custom automation folder and safely reassign its workflows to General")
+    public ResponseEntity<ApiResponse<Integer>> deleteFolder(
+            @PathVariable String folderName,
+            @RequestHeader(value = "X-Company-Id", required = false) UUID headerCompanyId,
+            @RequestParam(required = false) UUID companyId) {
+        UUID effectiveCompanyId = resolveCompanyId(companyId != null ? companyId : headerCompanyId);
+        if (effectiveCompanyId == null) {
+            throw new UnauthorizedWorkflowActionException("Company context is required");
+        }
+        int reassigned = folderService != null
+                ? folderService.deleteFolder(effectiveCompanyId, folderName, resolveUserId(), resolveUsername())
+                : 0;
+        return ResponseEntity.ok(ApiResponse.success(
+                reassigned, "Folder deleted; " + reassigned + " workflow(s) moved to General"));
     }
 }

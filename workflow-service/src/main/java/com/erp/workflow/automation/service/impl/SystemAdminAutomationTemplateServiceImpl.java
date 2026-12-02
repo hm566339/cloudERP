@@ -149,6 +149,7 @@ public class SystemAdminAutomationTemplateServiceImpl implements SystemAdminAuto
                 .isSystemTemplate(true)
                 .templateKey(key)
                 .sourceTemplateId(null)
+                .folderName("Sales")
                 .version(0L)
                 .build();
         template.setCreatedBy(userId);
@@ -403,6 +404,7 @@ public class SystemAdminAutomationTemplateServiceImpl implements SystemAdminAuto
                 .isSystemTemplate(false)
                 .templateKey(key)
                 .sourceTemplateId(template.getId())
+                .folderName(template.getFolderName())
                 .version(0L)
                 .build();
         cloned.setCreatedByUsername("system-template-provisioner");
@@ -523,6 +525,7 @@ public class SystemAdminAutomationTemplateServiceImpl implements SystemAdminAuto
                 .isSystemTemplate(true)
                 .templateKey(key)
                 .sourceTemplateId(null)
+                .folderName("Sales")
                 .version(0L)
                 .build();
         template.setCreatedByUsername("system-seed");

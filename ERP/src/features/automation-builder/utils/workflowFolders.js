@@ -109,6 +109,63 @@ export function getFolderOptionsForCompany(companyId) {
   return [...DEFAULT_WORKFLOW_FOLDERS, ...extras];
 }
 
+export function isDeletableCustomFolder(folderName) {
+  if (!folderName || !String(folderName).trim()) return false;
+  const lower = String(folderName).trim().toLowerCase();
+  return !DEFAULT_WORKFLOW_FOLDERS.some((f) => f.toLowerCase() === lower);
+}
+
+/**
+ * Deletes a custom folder for the given companyId and safely reassigns
+ * any workflows inside it to 'General' without deleting the workflows.
+ */
+export function deleteCustomFolder(companyId, folderName) {
+  const trimmed = String(folderName || '').trim();
+  if (!trimmed || !isDeletableCustomFolder(trimmed)) {
+    return {
+      customFolders: getCustomFolders(companyId),
+      folderOverrides: getWorkflowFolderOverrides(companyId),
+      collapsedFolders: getCollapsedFolders(companyId),
+    };
+  }
+
+  const targetLower = trimmed.toLowerCase();
+
+  const nextCustom = getCustomFolders(companyId).filter(
+    (f) => f.trim().toLowerCase() !== targetLower
+  );
+
+  const currentOverrides = getWorkflowFolderOverrides(companyId);
+  const nextOverrides = { ...currentOverrides };
+  Object.entries(nextOverrides).forEach(([wfId, assigned]) => {
+    if (String(assigned || '').trim().toLowerCase() === targetLower) {
+      nextOverrides[wfId] = 'General';
+    }
+  });
+
+  const currentCollapsed = getCollapsedFolders(companyId);
+  const nextCollapsed = { ...currentCollapsed };
+  Object.keys(nextCollapsed).forEach((key) => {
+    if (key.trim().toLowerCase() === targetLower) {
+      delete nextCollapsed[key];
+    }
+  });
+
+  try {
+    getStorage().setItem(scopeKey(companyId, 'custom_folders'), JSON.stringify(nextCustom));
+    getStorage().setItem(scopeKey(companyId, 'folder_overrides'), JSON.stringify(nextOverrides));
+    getStorage().setItem(scopeKey(companyId, 'collapsed_folders'), JSON.stringify(nextCollapsed));
+  } catch {
+    // ignore storage errors
+  }
+
+  return {
+    customFolders: nextCustom,
+    folderOverrides: nextOverrides,
+    collapsedFolders: nextCollapsed,
+  };
+}
+
 const classifyTokenToFolder = (token) => {
   if (!token) return null;
   const upper = String(token).trim().toUpperCase().replace(/\./g, '_');
@@ -160,7 +217,7 @@ export function inferWorkflowFolder(workflow, folderOverrides = {}) {
     return String(override).trim();
   }
 
-  const explicit = workflow.folder || workflow.moduleGroup || workflow.category;
+  const explicit = workflow.folderName || workflow.folder || workflow.moduleGroup || workflow.category;
   if (explicit && String(explicit).trim()) {
     return String(explicit).trim();
   }

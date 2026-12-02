@@ -10,6 +10,7 @@ import {
   Power,
   Edit3,
   History,
+  Folder,
 } from 'lucide-react';
 import WorkflowStatusBadge from '../common/WorkflowStatusBadge.jsx';
 import { WORKFLOW_STATUSES } from '../../constants/nodeTypes.js';
@@ -63,15 +64,15 @@ export function WorkflowTemplateCard({
       className="group p-5 bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-xl shadow-2xs hover:shadow-md hover:border-zinc-300 dark:hover:border-[#3A4154] transition-all cursor-pointer flex flex-col justify-between min-w-0"
     >
       <div className="space-y-3 min-w-0">
-        {/* Card Header: safe flex truncation so long names & badges never clip */}
+        {/* Card Header: 2-line title wrapping + non-shrinking badges */}
         <div className="flex items-start justify-between gap-2.5 min-w-0">
-          <div className="flex items-center gap-2.5 min-w-0 flex-1">
-            <div className="p-2 rounded-lg bg-zinc-50 dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] shrink-0">
+          <div className="flex items-start gap-2.5 min-w-0 flex-1">
+            <div className="p-2 rounded-lg bg-zinc-50 dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] shrink-0 mt-0.5">
               {getTriggerIcon(workflow.triggerType)}
             </div>
             <h3
               title={workflow.name}
-              className="font-semibold text-sm text-zinc-900 dark:text-[#E6E8EE] group-hover:text-[var(--color-primary)] transition-colors truncate min-w-0"
+              className="font-semibold text-sm leading-snug text-zinc-900 dark:text-[#E6E8EE] group-hover:text-[var(--color-primary)] transition-colors line-clamp-2 min-w-0"
             >
               {workflow.name}
             </h3>
@@ -98,8 +99,8 @@ export function WorkflowTemplateCard({
           {workflow.description || 'No description provided.'}
         </p>
 
-        {/* Trigger & Version Metadata */}
-        <div className="flex items-center justify-between flex-wrap gap-2 pt-0.5 text-[11px] text-zinc-500 dark:text-[#A0A6B5]">
+        {/* Trigger & Version Metadata + Full-Width-Safe Folder Selector */}
+        <div className="flex items-center justify-between flex-wrap gap-2 pt-1 text-[11px] text-zinc-500 dark:text-[#A0A6B5]">
           <div className="flex items-center flex-wrap gap-2">
             <span className="font-mono bg-zinc-100 dark:bg-[#1D212C] border border-zinc-200/80 dark:border-[#2A2F3D] px-1.5 py-0.5 rounded text-zinc-700 dark:text-[#E6E8EE]">
               {workflow.triggerType || 'ERP_EVENT'}
@@ -111,23 +112,26 @@ export function WorkflowTemplateCard({
           </div>
 
           {onMoveToFolder && availableFolders.length > 0 && (
-            <select
-              value={currentFolder}
-              onClick={(e) => e.stopPropagation()}
-              onChange={(e) => {
-                e.stopPropagation();
-                onMoveToFolder(workflow.id, e.target.value);
-              }}
-              aria-label={`Move ${workflow.name} to folder`}
-              title="Move workflow to folder"
-              className="h-6 px-1.5 text-[10.5px] font-medium bg-zinc-50 dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] rounded-md text-zinc-600 dark:text-[#A0A6B5] focus:outline-none focus:ring-1 focus:ring-[var(--color-primary)] cursor-pointer"
-            >
-              {availableFolders.map((f) => (
-                <option key={f} value={f}>
-                  {f}
-                </option>
-              ))}
-            </select>
+            <div className="relative inline-flex items-center shrink-0">
+              <Folder className="w-3.5 h-3.5 text-zinc-400 dark:text-[#6B7184] absolute left-2 pointer-events-none" />
+              <select
+                value={currentFolder}
+                onClick={(e) => e.stopPropagation()}
+                onChange={(e) => {
+                  e.stopPropagation();
+                  onMoveToFolder(workflow.id, e.target.value);
+                }}
+                aria-label={`Move ${workflow.name} to folder`}
+                title="Move workflow to folder"
+                className="h-7 min-w-[135px] pl-7 pr-6 text-[11px] font-medium bg-zinc-50 dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] rounded-lg text-zinc-700 dark:text-[#E6E8EE] hover:border-zinc-300 dark:hover:border-[#3A4154] focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)]/20 cursor-pointer"
+              >
+                {availableFolders.map((f) => (
+                  <option key={f} value={f}>
+                    {f}
+                  </option>
+                ))}
+              </select>
+            </div>
           )}
         </div>
       </div>

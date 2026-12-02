@@ -32,4 +32,7 @@ public class CreateAutomationWorkflowRequest {
     @Builder.Default
     @JsonDeserialize(using = RawJsonStringDeserializer.class)
     private String draftGraph = "{\"nodes\":[],\"edges\":[]}";
+
+    @Size(max = 100, message = "Folder name must not exceed 100 characters")
+    private String folderName;
 }

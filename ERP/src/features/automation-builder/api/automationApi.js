@@ -269,6 +269,43 @@ export const automationApi = {
     const res = await apiClient.post(`${ADMIN_TEMPLATES_PATH}/sync-all`);
     return res.data;
   },
+
+  // ─── Company-Scoped Folders ─────────────────────────────────────────────────
+
+  getFolders: async ({ companyId } = {}) => {
+    const params = companyId ? { companyId } : {};
+    const res = await apiClient.get(`${BASE_PATH}/folders`, { params });
+    return res.data;
+  },
+
+  createFolder: async (name, { companyId } = {}) => {
+    const params = companyId ? { companyId } : {};
+    const res = await apiClient.post(
+      `${BASE_PATH}/folders`,
+      { data: { name } },
+      { params }
+    );
+    return res.data;
+  },
+
+  deleteFolder: async (folderName, { companyId } = {}) => {
+    const params = companyId ? { companyId } : {};
+    const res = await apiClient.delete(
+      `${BASE_PATH}/folders/${encodeURIComponent(folderName)}`,
+      { params }
+    );
+    return res.data;
+  },
+
+  updateWorkflowFolder: async (id, folderName, { companyId } = {}) => {
+    const params = companyId ? { companyId } : {};
+    const res = await apiClient.patch(
+      `${BASE_PATH}/workflows/${id}/folder`,
+      { data: { folderName } },
+      { params }
+    );
+    return res.data;
+  },
 };
 
 export default automationApi;

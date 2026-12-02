@@ -119,6 +119,7 @@ public class AutomationWorkflowServiceImpl implements AutomationWorkflowService 
                 .triggerType(request.getTriggerType() != null ? request.getTriggerType() : com.erp.workflow.automation.enums.AutomationTriggerType.MANUAL)
                 .triggerConfig(request.getTriggerConfig())
                 .draftGraph(initialGraph)
+                .folderName(StringUtils.hasText(request.getFolderName()) ? request.getFolderName().trim() : null)
                 .publishedVersion(null)
                 .version(0L)
                 .build();
@@ -147,6 +148,7 @@ public class AutomationWorkflowServiceImpl implements AutomationWorkflowService 
 
         return toWorkflowResponse(saved);
     }
+
 
     @Override
     @Transactional(readOnly = true)
@@ -231,6 +233,9 @@ public class AutomationWorkflowServiceImpl implements AutomationWorkflowService 
         if (request.getTriggerConfig() != null) {
             workflow.setTriggerConfig(request.getTriggerConfig());
         }
+        if (request.getFolderName() != null) {
+            workflow.setFolderName(StringUtils.hasText(request.getFolderName()) ? request.getFolderName().trim() : null);
+        }
         if (request.getDraftGraph() != null) {
             validateJsonSyntax(request.getDraftGraph(), "draftGraph");
             workflow.setDraftGraph(request.getDraftGraph());
@@ -255,6 +260,38 @@ public class AutomationWorkflowServiceImpl implements AutomationWorkflowService 
                 null
         );
 
+        return toWorkflowResponse(saved);
+    }
+
+
+    @Override
+    @Transactional
+    public AutomationWorkflowResponse updateFolder(UUID id, UUID companyId, String folderName, UUID userId, String username) {
+        if (securityService != null) {
+            securityService.checkCanWrite(companyId);
+        }
+        AutomationWorkflow workflow = findWorkflow(id, companyId);
+        String trimmed = StringUtils.hasText(folderName) ? folderName.trim() : null;
+        if (trimmed != null && trimmed.length() > 100) {
+            throw new WorkflowValidationException("Folder name must not exceed 100 characters");
+        }
+        workflow.setFolderName(trimmed);
+        workflow.setUpdatedBy(userId);
+        workflow.setUpdatedByUsername(username);
+        workflow.setUpdatedAt(LocalDateTime.now());
+        AutomationWorkflow saved = workflowRepository.save(workflow);
+
+        auditService.recordEvent(
+                companyId,
+                saved.getId(),
+                null,
+                AutomationAuditEventType.WORKFLOW_UPDATED,
+                userId,
+                username,
+                "Moved workflow '" + saved.getName() + "' to folder: " + (trimmed != null ? trimmed : "General"),
+                null,
+                null
+        );
         return toWorkflowResponse(saved);
     }
 
@@ -329,6 +366,7 @@ public class AutomationWorkflowServiceImpl implements AutomationWorkflowService 
         return toWorkflowResponse(saved);
     }
 
+
     @Override
     @Transactional
     public AutomationWorkflowResponse archiveWorkflow(UUID id, UUID companyId, UUID userId, String username) {
@@ -360,6 +398,7 @@ public class AutomationWorkflowServiceImpl implements AutomationWorkflowService 
 
         return toWorkflowResponse(saved);
     }
+
 
     @Override
     @Transactional
@@ -401,6 +440,7 @@ public class AutomationWorkflowServiceImpl implements AutomationWorkflowService 
 
         return toWorkflowResponse(saved);
     }
+
 
     @Override
     @Transactional
@@ -452,6 +492,7 @@ public class AutomationWorkflowServiceImpl implements AutomationWorkflowService 
         return toWorkflowResponse(saved);
     }
 
+
     @Override
     @Transactional(readOnly = true)
     public Page<AutomationWorkflowVersionResponse> getWorkflowVersions(UUID id, UUID companyId, Pageable pageable) {
@@ -499,6 +540,7 @@ public class AutomationWorkflowServiceImpl implements AutomationWorkflowService 
 
         return toWorkflowResponse(saved);
     }
+
 
     private AutomationWorkflow findWorkflow(UUID id, UUID companyId) {
         return workflowRepository.findByIdAndCompanyIdAndIsDeletedFalse(id, companyId)
@@ -611,6 +653,7 @@ public class AutomationWorkflowServiceImpl implements AutomationWorkflowService 
                 .isSystemTemplate(w.isSystemTemplate())
                 .templateKey(w.getTemplateKey())
                 .sourceTemplateId(w.getSourceTemplateId())
+                .folderName(w.getFolderName())
                 .systemDefault(!w.isSystemTemplate() && w.getSourceTemplateId() != null)
                 .createdAt(w.getCreatedAt())
                 .updatedAt(w.getUpdatedAt())

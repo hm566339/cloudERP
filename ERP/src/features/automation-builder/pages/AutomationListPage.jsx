@@ -16,6 +16,7 @@ import {
   setFolderCollapsed,
   getFolderOptionsForCompany,
   groupWorkflowsByFolder,
+  deleteCustomFolder,
 } from '../utils/workflowFolders.js';
 import { useAppDispatch } from '../../../app/hooks.js';
 import { useAuth } from '../../../hooks/useAuth.js';
@@ -88,13 +89,35 @@ export function AutomationListPage() {
     setLoading(true);
     setError(null);
     try {
-      const res = await automationApi.getWorkflows({
-        status: selectedStatus,
-        search: searchQuery,
-        companyId: effectiveCompanyId || undefined,
-      });
-      const list = res?.data?.content || res?.data || res?.content || res || [];
-      setWorkflows(Array.isArray(list) ? list : []);
+      const [wfRes, foldersRes] = await Promise.allSettled([
+        automationApi.getWorkflows({
+          status: selectedStatus,
+          search: searchQuery,
+          companyId: effectiveCompanyId || undefined,
+        }),
+        automationApi.getFolders({
+          companyId: effectiveCompanyId || undefined,
+        }),
+      ]);
+
+      if (wfRes.status === 'fulfilled') {
+        const res = wfRes.value;
+        const list = res?.data?.content || res?.data || res?.content || res || [];
+        setWorkflows(Array.isArray(list) ? list : []);
+      } else {
+        throw wfRes.reason;
+      }
+
+      if (foldersRes.status === 'fulfilled') {
+        const backendFolders = foldersRes.value?.data || foldersRes.value || [];
+        if (Array.isArray(backendFolders)) {
+          let nextCustom = getCustomFolders(effectiveCompanyId);
+          backendFolders.forEach((f) => {
+            nextCustom = addCustomFolder(effectiveCompanyId, f);
+          });
+          setCustomFolders(nextCustom);
+        }
+      }
     } catch (err) {
       console.error('Error fetching workflows:', err);
       setError(err?.response?.data?.message || err.message || 'Failed to load workflows.');
@@ -136,13 +159,36 @@ export function AutomationListPage() {
   const buildAutomationUrl = (subPath) =>
     effectiveCompanyId ? `/company/${effectiveCompanyId}${subPath}` : subPath;
 
-  const handleCreateFolder = (folderName) => {
-    const nextCustom = addCustomFolder(effectiveCompanyId, folderName);
+  const handleCreateFolder = async (folderName) => {
+    const trimmed = String(folderName || '').trim();
+    if (!trimmed) return;
+    try {
+      await automationApi.createFolder(trimmed, { companyId: effectiveCompanyId || undefined });
+    } catch (err) {
+      const msg = err?.response?.data?.message;
+      if (msg && msg.toLowerCase().includes('already exists')) {
+        dispatch(addAlert({ type: 'warning', message: msg }));
+        return;
+      }
+    }
+    const nextCustom = addCustomFolder(effectiveCompanyId, trimmed);
     setCustomFolders(nextCustom);
-    dispatch(addAlert({ type: 'success', message: `Folder "${folderName}" added.` }));
+    dispatch(addAlert({ type: 'success', message: `Folder "${trimmed}" added.` }));
   };
 
-  const handleMoveToFolder = (workflowId, targetFolder) => {
+  const handleMoveToFolder = async (workflowId, targetFolder) => {
+    try {
+      await automationApi.updateWorkflowFolder(workflowId, targetFolder, {
+        companyId: effectiveCompanyId || undefined,
+      });
+      setWorkflows((prev) =>
+        prev.map((w) => (w.id === workflowId ? { ...w, folderName: targetFolder } : w))
+      );
+    } catch (err) {
+      const errMsg = err?.response?.data?.message || err.message || 'Failed to update folder';
+      dispatch(addAlert({ type: 'error', message: errMsg }));
+      return;
+    }
     const nextOverrides = setWorkflowFolderOverride(effectiveCompanyId, workflowId, targetFolder);
     setFolderOverrides(nextOverrides);
     dispatch(addAlert({ type: 'success', message: `Moved workflow to "${targetFolder}".` }));
@@ -155,6 +201,44 @@ export function AutomationListPage() {
       !collapsedFolders[folderName]
     );
     setCollapsedFolders(nextCollapsed);
+  };
+
+  const handleDeleteFolder = async (folderName) => {
+    const confirmed = await confirmDialog({
+      title: `Delete Folder "${folderName}"?`,
+      message: `Are you sure you want to remove the "${folderName}" folder?`,
+      details: 'Workflows inside this folder will NOT be deleted — they will be moved safely to General.',
+      confirmLabel: 'Yes, Delete Folder',
+      cancelLabel: 'Cancel',
+      isDestructive: true,
+    });
+    if (!confirmed) return;
+
+    try {
+      await automationApi.deleteFolder(folderName, { companyId: effectiveCompanyId || undefined });
+    } catch (err) {
+      const errMsg = err?.response?.data?.message || err.message || 'Failed to delete folder';
+      dispatch(addAlert({ type: 'error', message: errMsg }));
+      return;
+    }
+
+    const result = deleteCustomFolder(effectiveCompanyId, folderName);
+    setCustomFolders(result.customFolders);
+    setFolderOverrides(result.folderOverrides);
+    setCollapsedFolders(result.collapsedFolders);
+    setWorkflows((prev) =>
+      prev.map((w) =>
+        String(w.folderName || '').trim().toLowerCase() === folderName.trim().toLowerCase()
+          ? { ...w, folderName: 'General' }
+          : w
+      )
+    );
+    dispatch(
+      addAlert({
+        type: 'success',
+        message: `Folder "${folderName}" deleted. Workflows moved to General.`,
+      })
+    );
   };
 
   const handleCreate = async (e) => {
@@ -178,6 +262,7 @@ export function AutomationListPage() {
         name: createName.trim(),
         description: createDesc.trim(),
         triggerType: createTriggerType,
+        folderName: resolvedFolder,
         triggerConfig: JSON.stringify({ folder: resolvedFolder }),
       };
 
@@ -307,6 +392,7 @@ export function AutomationListPage() {
                 workflows={groupWorkflows}
                 isCollapsed={Boolean(collapsedFolders[folder])}
                 onToggleCollapse={handleToggleFolder}
+                onDeleteFolder={handleDeleteFolder}
                 availableFolders={availableFolders}
                 onOpenWorkflow={(item) =>
                   navigate(buildAutomationUrl(`/automation/workflows/${item.id}`))
