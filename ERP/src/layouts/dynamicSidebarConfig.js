@@ -715,11 +715,18 @@ function filterNavigationNode(item, authContext, moduleName, canAccessCustom) {
   if (featureCode) {
     // A) If features[] is explicitly populated in session, feature must be present and active
     const featuresList = authContext?.features || [];
+    const isWorkflowNavItem = item.id?.startsWith('workflow-') || item.id === 'admin-automation-studio';
     if (featuresList.length > 0) {
       let hasFeat = hasFeature(authContext, featureCode, moduleName) ||
-        (item.id?.startsWith('workflow-') && (
+        (isWorkflowNavItem && (
           hasFeature(authContext, featureCode, CANONICAL_MODULES.WORKFLOW) ||
-          hasFeature(authContext, featureCode)
+          hasFeature(authContext, featureCode) ||
+          (featureCode === 'WORKFLOW_DEFINITIONS' && (
+            hasFeature(authContext, 'WORKFLOW', CANONICAL_MODULES.WORKFLOW) ||
+            hasFeature(authContext, 'WORKFLOW') ||
+            hasFeature(authContext, 'WORKFLOW_APPROVALS', CANONICAL_MODULES.WORKFLOW) ||
+            hasFeature(authContext, 'CRM_AUTOMATION')
+          ))
         ));
       if (!hasFeat && (featureCode === 'SALES_INVOICES' || featureCode === 'QUOTATIONS')) {
         hasFeat = hasFeature(authContext, 'SALES_INVOICES', moduleName) ||
@@ -760,7 +767,7 @@ function filterNavigationNode(item, authContext, moduleName, canAccessCustom) {
     // "Follow the application's established permission semantics. Do not assume that WRITE or DELETE implies READ."
     // "A user missing PRODUCTS:READ cannot see the Products menu item."
     let hasPerm = checkHasPermission(authContext, featureCode, action, moduleName) ||
-      (item.id?.startsWith('workflow-') && (
+      (isWorkflowNavItem && (
         checkHasPermission(authContext, featureCode, action, CANONICAL_MODULES.WORKFLOW) ||
         checkHasPermission(authContext, featureCode, action)
       ));
@@ -818,10 +825,11 @@ function filterNavigationNode(item, authContext, moduleName, canAccessCustom) {
           checkHasPermission(authContext, 'WORKFLOW_TASKS', 'APPROVE', CANONICAL_MODULES.WORKFLOW) ||
           checkHasPermission(authContext, 'APPROVAL_REQUESTS', 'APPROVE', CANONICAL_MODULES.WORKFLOW) ||
           checkHasPermission(authContext, 'WORKFLOW_APPROVE', 'APPROVE', CANONICAL_MODULES.WORKFLOW);
-      } else if (featureCode === 'WORKFLOW_DEFINITIONS' || item.id === 'workflow-approvals') {
+      } else if (featureCode === 'WORKFLOW_DEFINITIONS' || item.id === 'workflow-approvals' || item.id === 'admin-automation-studio') {
         hasPerm = checkHasPermission(authContext, 'WORKFLOW_DEFINITIONS', action, CANONICAL_MODULES.WORKFLOW) ||
           checkHasPermission(authContext, 'WORKFLOW', action, CANONICAL_MODULES.WORKFLOW) ||
           checkHasPermission(authContext, 'WORKFLOW_APPROVALS', action, CANONICAL_MODULES.WORKFLOW) ||
+          checkHasPermission(authContext, 'CRM_AUTOMATION', action) ||
           checkHasPermission(authContext, 'WORKFLOW_VIEW', 'READ', CANONICAL_MODULES.WORKFLOW);
       } else if (moduleName === CANONICAL_MODULES.SSO && (featureCode === 'USER_MANAGEMENT' || featureCode === 'ROLE_MANAGEMENT')) {
         const shortCode = featureCode === 'USER_MANAGEMENT' ? 'USER' : 'ROLE';
