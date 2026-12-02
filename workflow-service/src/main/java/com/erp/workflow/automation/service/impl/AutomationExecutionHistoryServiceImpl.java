@@ -149,29 +149,6 @@ public class AutomationExecutionHistoryServiceImpl implements AutomationExecutio
     }
 
     @Override
-    @Transactional
-    public AutomationExecutionResponse markExecutionFailed(UUID executionId, UUID companyId, String errorMessage) {
-        if (executionId == null || companyId == null) {
-            return null;
-        }
-        return executionRepository.findByIdAndCompanyId(executionId, companyId)
-                .map(execution -> {
-                    if (execution.getStatus() == AutomationExecutionStatus.QUEUED
-                            || execution.getStatus() == AutomationExecutionStatus.RUNNING) {
-                        execution.setStatus(AutomationExecutionStatus.FAILED);
-                        execution.setCompletedAt(LocalDateTime.now());
-                        if (execution.getStartedAt() != null) {
-                            execution.setDurationMs(java.time.Duration.between(execution.getStartedAt(), execution.getCompletedAt()).toMillis());
-                        }
-                        execution.setErrorMessage(StringUtils.hasText(errorMessage) ? errorMessage : "Execution failed");
-                        return toExecutionResponse(executionRepository.save(execution));
-                    }
-                    return toExecutionResponse(execution);
-                })
-                .orElse(null);
-    }
-
-    @Override
     @Transactional(readOnly = true)
     public Page<AutomationExecutionResponse> listExecutions(UUID companyId, UUID workflowId, AutomationExecutionStatus status, Pageable pageable) {
         if (securityService != null) {
