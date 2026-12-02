@@ -1,0 +1,271 @@
+import { DOC_TYPE_TO_KEY } from './tabConfig.js';
+
+const CACHE_TTL_MS = 60_000;
+const moduleTabCache = new Map();
+
+const safeParseJson = (value) => {
+  if (!value) return null;
+  if (typeof value === 'object') return value;
+  if (typeof value !== 'string') return null;
+  try {
+    return JSON.parse(value);
+  } catch {
+    return null;
+  }
+};
+
+export const extractWorkflowsList = (response) => {
+  if (!response) return [];
+  if (Array.isArray(response)) return response;
+  if (Array.isArray(response.content)) return response.content;
+  if (Array.isArray(response.data)) return response.data;
+  if (Array.isArray(response.data?.content)) return response.data.content;
+  return [];
+};
+
+const getNodeType = (node) => {
+  if (!node || typeof node !== 'object') return '';
+  if (node.type === 'automationNode' && node.data) {
+    return String(node.data.nodeType || node.data.type || '').toLowerCase();
+  }
+  return String(node.nodeType || node.type || '').toLowerCase();
+};
+
+const getNodeConfig = (node) => {
+  if (!node || typeof node !== 'object') return {};
+  if (node.type === 'automationNode' && node.data) {
+    return node.data.configuration || node.data.config || {};
+  }
+  return node.configuration || node.config || {};
+};
+
+const mapEventNameToSalesStage = (eventName) => {
+  if (!eventName) return null;
+  const upper = String(eventName).trim().toUpperCase().replace(/\./g, '_');
+  if (upper.startsWith('QUOTATION_')) return 'quotations';
+  if (upper.startsWith('PROFORMA_') || upper.startsWith('PI_')) return 'proforma';
+  if (upper.startsWith('SALES_ORDER_')) return 'orders';
+  if (upper.startsWith('DELIVERY_CHALLAN_')) return 'delivery-challans';
+  if (upper.startsWith('SALES_INVOICE_')) return 'sales-invoices';
+  if (upper === 'PAYMENT_RECEIVED' || upper.startsWith('RECEIPT_')) return 'receipt-vouchers';
+  return null;
+};
+
+const detectNodeTargetSalesStage = (node) => {
+  const nodeType = getNodeType(node);
+  const cfg = getNodeConfig(node);
+  const docType = String(
+    cfg.documentType || cfg.targetDocumentType || cfg.entityType || ''
+  ).trim().toUpperCase();
+  const actionType = String(cfg.actionType || cfg.action || '').trim().toUpperCase();
+  const url = String(cfg.url || cfg.endpoint || '').toLowerCase();
+  const label = String(node?.data?.label || node?.label || '').toLowerCase();
+
+  // Explicit documentType mapping
+  if (docType === 'PROFORMA_INVOICE' || docType === 'PI') return 'proforma';
+  if (docType === 'SALES_INVOICE' || docType === 'TAX_INVOICE') return 'sales-invoices';
+  if (docType === 'SALES_ORDER') return 'orders';
+  if (docType === 'DELIVERY_CHALLAN') return 'delivery-challans';
+  if (docType === 'RECEIPT_VOUCHER') return 'receipt-vouchers';
+
+  // Account invoice creation action
+  if (nodeType === 'erp:account:invoice:create' || (nodeType === 'erp:action' && actionType.includes('INVOICE'))) {
+    if (actionType.includes('PROFORMA') || actionType.includes('PI') || url.includes('proforma')) {
+      return 'proforma';
+    }
+    return 'sales-invoices';
+  }
+
+  // Outbound HTTP / ERP actions targeting specific endpoints
+  if (url.includes('proforma-invoices') || url.includes('/proforma')) return 'proforma';
+  if (url.includes('sales-invoices') || url.includes('generate-invoice') || url.includes('/accounts/transactions/sales')) {
+    return 'sales-invoices';
+  }
+  if (url.includes('sales-orders')) return 'orders';
+  if (url.includes('delivery-challans')) return 'delivery-challans';
+  if (url.includes('receipt')) return 'receipt-vouchers';
+
+  // Fallback label/action hints for PI vs Sales Invoice creation
+  if (actionType.includes('PROFORMA') || label.includes('proforma')) return 'proforma';
+  if (label.includes('sales invoice') || label.includes('create invoice')) return 'sales-invoices';
+
+  return null;
+};
+
+const inspectWorkflowSalesRouting = (workflow) => {
+  if (!workflow || typeof workflow !== 'object') return null;
+  if (workflow.status && String(workflow.status).toUpperCase() !== 'ACTIVE') return null;
+
+  const triggerCfg = safeParseJson(workflow.triggerConfig) || {};
+  const graph = safeParseJson(workflow.publishedGraph || workflow.draftGraph || workflow.graphJson);
+  const nodes = Array.isArray(graph?.nodes) ? graph.nodes : [];
+
+  let sourceStage = mapEventNameToSalesStage(
+    triggerCfg.eventName || triggerCfg.eventType
+  );
+  if (!sourceStage) {
+    const triggerNode = nodes.find((n) => getNodeType(n).startsWith('trigger'));
+    if (triggerNode) {
+      const cfg = getNodeConfig(triggerNode);
+      sourceStage = mapEventNameToSalesStage(cfg.eventName || cfg.eventType);
+    }
+  }
+
+  if (sourceStage !== 'quotations') return null;
+
+  const targets = new Set();
+  nodes.forEach((node) => {
+    if (getNodeType(node).startsWith('trigger')) return;
+    const targetStage = detectNodeTargetSalesStage(node);
+    if (targetStage) targets.add(targetStage);
+  });
+
+  // Check template key / name hints if graph nodes didn't explicitly carry target endpoint
+  const templateKey = String(workflow.templateKey || '').toUpperCase();
+  if (targets.size === 0 && templateKey.includes('PI')) {
+    targets.add('proforma');
+  }
+
+  const isCustom = !workflow.isSystemTemplate && !workflow.systemTemplate;
+  return {
+    isCustom,
+    targetsSalesInvoiceDirectly: targets.has('sales-invoices') && !targets.has('proforma'),
+    targetsProforma: targets.has('proforma'),
+  };
+};
+
+const applyDocumentFlowOrdering = (defaultTabs, documentFlowTabs) => {
+  if (!Array.isArray(documentFlowTabs) || documentFlowTabs.length === 0) {
+    return null;
+  }
+
+  const tabMap = new Map();
+  defaultTabs.forEach((t) => {
+    tabMap.set(t.key, t);
+  });
+
+  const ordered = [];
+  documentFlowTabs.forEach((item) => {
+    if (item.isActive === false) return;
+    const mappedKey = DOC_TYPE_TO_KEY[item.documentType] || item.key;
+    const existing = tabMap.get(mappedKey);
+    if (existing) {
+      ordered.push({
+        ...existing,
+        label: item.label || existing.label,
+        orderIndex: item.orderIndex,
+      });
+      tabMap.delete(mappedKey);
+    }
+  });
+
+  // Preserve any remaining tabs so no tab is ever hidden or lost
+  tabMap.forEach((v) => ordered.push(v));
+  return ordered.length > 0 ? ordered : null;
+};
+
+const placeSalesInvoicesAfterQuotations = (tabs) => {
+  const quoteIdx = tabs.findIndex((t) => t.key === 'quotations');
+  const invoiceIdx = tabs.findIndex((t) => t.key === 'sales-invoices');
+  if (quoteIdx === -1 || invoiceIdx === -1) return tabs;
+  if (invoiceIdx === quoteIdx + 1) return tabs;
+
+  const reordered = [...tabs];
+  const [invoiceTab] = reordered.splice(invoiceIdx, 1);
+  const updatedQuoteIdx = reordered.findIndex((t) => t.key === 'quotations');
+  reordered.splice(updatedQuoteIdx + 1, 0, invoiceTab);
+  return reordered;
+};
+
+const buildNextStepMap = (tabs) => {
+  const map = {};
+  for (let i = 0; i < tabs.length - 1; i += 1) {
+    const currentKey = tabs[i]?.key;
+    const nextKey = tabs[i + 1]?.key;
+    if (currentKey && nextKey) {
+      map[currentKey] = nextKey;
+    }
+  }
+  return map;
+};
+
+/**
+ * Resolves Sales sub-navigation tab order and primary next-step cues from
+ * company-scoped document flow configuration and active Automation Studio workflows.
+ */
+export function resolveSalesWorkflowNavigation({
+  defaultTabs = [],
+  documentFlowTabs = null,
+  activeWorkflows = [],
+} = {}) {
+  if (!Array.isArray(defaultTabs) || defaultTabs.length === 0) {
+    return { tabs: [], nextStepByTabKey: {}, flowMode: 'DEFAULT' };
+  }
+
+  const flowOrdered = applyDocumentFlowOrdering(defaultTabs, documentFlowTabs);
+  let resolvedTabs = flowOrdered || [...defaultTabs];
+  let flowMode = flowOrdered ? 'DOCUMENT_FLOW' : 'DEFAULT';
+
+  const workflows = extractWorkflowsList(activeWorkflows);
+  const routingSignals = workflows
+    .map(inspectWorkflowSalesRouting)
+    .filter(Boolean);
+
+  const hasCustomDirectInvoice = routingSignals.some((r) => r.isCustom && r.targetsSalesInvoiceDirectly);
+  const hasCustomProforma = routingSignals.some((r) => r.isCustom && r.targetsProforma);
+  const hasAnyDirectInvoice = routingSignals.some((r) => r.targetsSalesInvoiceDirectly);
+  const hasAnyProforma = routingSignals.some((r) => r.targetsProforma);
+
+  const docFlowInvoiceIdx = flowOrdered ? flowOrdered.findIndex((t) => t.key === 'sales-invoices') : -1;
+  const docFlowPiIdx = flowOrdered ? flowOrdered.findIndex((t) => t.key === 'proforma') : -1;
+  const docFlowExplicitlyDirect = docFlowInvoiceIdx !== -1 && docFlowPiIdx !== -1 && docFlowInvoiceIdx < docFlowPiIdx;
+
+  // Custom company workflow routing Quotation -> Sales Invoice overrides default PI order;
+  // otherwise if any active workflow routes Quotation -> Sales Invoice without PI, use direct order.
+  if (docFlowExplicitlyDirect || hasCustomDirectInvoice || (!hasCustomProforma && hasAnyDirectInvoice && !hasAnyProforma)) {
+    resolvedTabs = placeSalesInvoicesAfterQuotations(resolvedTabs);
+    flowMode = 'QUOTATION_TO_INVOICE';
+  } else if (hasCustomProforma || hasAnyProforma) {
+    flowMode = 'QUOTATION_TO_PI';
+  }
+
+  return {
+    tabs: resolvedTabs,
+    nextStepByTabKey: buildNextStepMap(resolvedTabs),
+    flowMode,
+  };
+}
+
+export function getCachedModuleTabs(companyId, moduleName) {
+  if (!moduleName) return null;
+  const cacheKey = `${companyId || 'default'}::${moduleName}`;
+  const entry = moduleTabCache.get(cacheKey);
+  if (!entry) return null;
+  if (Date.now() - entry.timestamp > CACHE_TTL_MS) {
+    moduleTabCache.delete(cacheKey);
+    return null;
+  }
+  return entry.value;
+}
+
+export function setCachedModuleTabs(companyId, moduleName, value) {
+  if (!moduleName || !value) return;
+  const cacheKey = `${companyId || 'default'}::${moduleName}`;
+  moduleTabCache.set(cacheKey, {
+    timestamp: Date.now(),
+    value,
+  });
+}
+
+export function clearModuleTabCache(companyId) {
+  if (!companyId) {
+    moduleTabCache.clear();
+    return;
+  }
+  const prefix = `${companyId}::`;
+  for (const key of moduleTabCache.keys()) {
+    if (key.startsWith(prefix)) {
+      moduleTabCache.delete(key);
+    }
+  }
+}

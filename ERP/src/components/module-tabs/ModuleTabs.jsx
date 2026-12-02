@@ -1,7 +1,15 @@
 import React, { useMemo, useState, useEffect } from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import { Link, useLocation, useParams } from 'react-router-dom';
 import { useRoutePath } from '../../hooks/useRoutePath';
+import { useAuth } from '../../hooks/useAuth';
 import { documentFlowApi } from '../../api/common/documentFlow.api';
+import { automationApi } from '../../features/automation-builder/api/automationApi';
+import {
+  resolveSalesWorkflowNavigation,
+  extractWorkflowsList,
+  getCachedModuleTabs,
+  setCachedModuleTabs,
+} from './salesWorkflowTabOrdering.js';
 import {
   salesTabs,
   purchaseTabs,
@@ -32,18 +40,62 @@ export {
 
 export default function ModuleTabs({ tabs = salesTabs, module, activeKey, activeTab, onTabChange }) {
   const location = useLocation();
+  const { companyId: routeCompanyId } = useParams();
+  const { activeCompanyId } = useAuth();
   const { buildPath } = useRoutePath();
 
+  const effectiveCompanyId = routeCompanyId || activeCompanyId || null;
   const detectedModule = module || detectModuleFromTabs(tabs);
-  const [dynamicTabs, setDynamicTabs] = useState(null);
+  const [dynamicState, setDynamicState] = useState(() =>
+    getCachedModuleTabs(effectiveCompanyId, detectedModule)
+  );
 
   useEffect(() => {
-    if (!detectedModule) return;
+    if (!detectedModule) {
+      setDynamicState(null);
+      return;
+    }
+
+    // Immediately switch to company-scoped cache or default fallback to prevent cross-company flash
+    const cached = getCachedModuleTabs(effectiveCompanyId, detectedModule);
+    setDynamicState(cached);
+
     let isMounted = true;
-    documentFlowApi.getTabs(detectedModule)
-      .then((data) => {
+
+    const loadNavigationConfig = async () => {
+      try {
+        const requests = [documentFlowApi.getTabs(detectedModule, effectiveCompanyId)];
+        if (detectedModule === 'SALES') {
+          requests.push(
+            automationApi.getWorkflows({
+              status: 'ACTIVE',
+              size: 50,
+              companyId: effectiveCompanyId || undefined,
+            })
+          );
+        }
+
+        const [flowResult, workflowsResult] = await Promise.allSettled(requests);
         if (!isMounted) return;
-        const flowTabs = data?.tabs || [];
+
+        const flowTabs =
+          flowResult?.status === 'fulfilled' ? (flowResult.value?.tabs || []) : [];
+        const activeWorkflows =
+          workflowsResult?.status === 'fulfilled'
+            ? extractWorkflowsList(workflowsResult.value)
+            : [];
+
+        if (detectedModule === 'SALES') {
+          const resolved = resolveSalesWorkflowNavigation({
+            defaultTabs: tabs,
+            documentFlowTabs: flowTabs,
+            activeWorkflows,
+          });
+          setCachedModuleTabs(effectiveCompanyId, detectedModule, resolved);
+          setDynamicState(resolved);
+          return;
+        }
+
         if (flowTabs.length > 0) {
           const tabMap = new Map();
           tabs.forEach((t) => {
@@ -59,7 +111,7 @@ export default function ModuleTabs({ tabs = salesTabs, module, activeKey, active
               ordered.push({
                 ...existing,
                 label: item.label || existing.label,
-                orderIndex: item.orderIndex
+                orderIndex: item.orderIndex,
               });
               tabMap.delete(mappedKey);
             }
@@ -69,19 +121,24 @@ export default function ModuleTabs({ tabs = salesTabs, module, activeKey, active
           tabMap.forEach((v) => ordered.push(v));
 
           if (ordered.length > 0) {
-            setDynamicTabs(ordered);
+            const resolved = { tabs: ordered, nextStepByTabKey: {} };
+            setCachedModuleTabs(effectiveCompanyId, detectedModule, resolved);
+            setDynamicState(resolved);
           }
         }
-      })
-      .catch(() => {
+      } catch {
         // Fallback gracefully to default static tabs on network error or missing config
-      });
+      }
+    };
+
+    loadNavigationConfig();
     return () => {
       isMounted = false;
     };
-  }, [detectedModule, tabs]);
+  }, [detectedModule, tabs, effectiveCompanyId]);
 
-  const effectiveTabs = dynamicTabs || tabs;
+  const effectiveTabs = dynamicState?.tabs || tabs;
+  const nextStepByTabKey = dynamicState?.nextStepByTabKey || {};
 
   const currentPath = (location.pathname || '').replace(/\/+$/, '').toLowerCase();
   const searchParams = useMemo(() => new URLSearchParams(location.search), [location.search]);
@@ -179,7 +236,10 @@ export default function ModuleTabs({ tabs = salesTabs, module, activeKey, active
     }
 
     return bestKey;
-  }, [effectiveTabs, currentPath, cleanCurrentPath, queryTab, activeKey, activeTab, buildPath]);
+  }, [effectiveTabs, currentPath, cleanCurrentPath, queryTab, activeKey, activeTab, buildPath, detectedModule]);
+
+  const primaryNextStepKey =
+    detectedModule === 'SALES' && activeItemKey ? nextStepByTabKey[activeItemKey] || null : null;
 
   return (
     <div className="bg-[var(--color-surface-2)]/90 dark:bg-[#161922]/90 backdrop-blur-md border-b border-[var(--color-border)] dark:border-[#2A2F3D] px-3 sm:px-6 py-2 sm:py-2.5 overflow-x-auto hide-scrollbar touch-scroll shrink-0 shadow-[0_4px_20px_-10px_rgba(0,0,0,0.02)]">
@@ -189,11 +249,23 @@ export default function ModuleTabs({ tabs = salesTabs, module, activeKey, active
           const targetPath = buildPath(item.path);
           const itemKey = item.key || item.label;
           const isActive = itemKey === activeItemKey;
+          const isNextStep = !isActive && itemKey === primaryNextStepKey;
 
           const tabClassName = `flex items-center gap-2 px-3 py-1.5 rounded-lg text-[10.4px] font-semibold transition-all duration-200 ${isActive
               ? 'bg-[var(--color-primary)] text-white shadow-xs border border-[var(--color-primary)] dark:bg-[#4C8DFF] dark:text-white dark:border-[#4C8DFF]'
-              : 'text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] hover:bg-[var(--color-sidebar-hover-bg)]/60 dark:text-[#A0A6B5] dark:hover:text-[#E6E8EE] dark:hover:bg-[#222736] border border-transparent'
+              : isNextStep
+                ? 'text-[var(--color-primary)] bg-[var(--color-primary)]/5 hover:bg-[var(--color-primary)]/10 dark:text-[#7EB0FF] dark:bg-[#4C8DFF]/10 dark:hover:bg-[#4C8DFF]/20 border border-[var(--color-primary)]/20 dark:border-[#4C8DFF]/25'
+                : 'text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] hover:bg-[var(--color-sidebar-hover-bg)]/60 dark:text-[#A0A6B5] dark:hover:text-[#E6E8EE] dark:hover:bg-[#222736] border border-transparent'
             }`;
+
+          const nextBadge = isNextStep ? (
+            <span
+              data-next-step="true"
+              className="ml-0.5 px-1.5 py-0.5 rounded-full text-[9px] font-bold uppercase tracking-wider bg-[var(--color-primary)]/15 text-[var(--color-primary)] dark:bg-[#4C8DFF]/20 dark:text-[#9FC4FF]"
+            >
+              Next
+            </span>
+          ) : null;
 
           if (onTabChange) {
             return (
@@ -203,9 +275,11 @@ export default function ModuleTabs({ tabs = salesTabs, module, activeKey, active
                 onClick={() => onTabChange(itemKey)}
                 className={tabClassName}
                 aria-current={isActive ? 'page' : undefined}
+                title={isNextStep ? 'Primary next step in your company workflow' : undefined}
               >
                 {Icon && <Icon size={14} className={isActive ? 'text-white' : 'text-zinc-400 dark:text-[#6B7184]'} />}
                 {item.label}
+                {nextBadge}
               </button>
             );
           }
@@ -216,9 +290,11 @@ export default function ModuleTabs({ tabs = salesTabs, module, activeKey, active
               to={targetPath}
               className={tabClassName}
               aria-current={isActive ? 'page' : undefined}
+              title={isNextStep ? 'Primary next step in your company workflow' : undefined}
             >
               {Icon && <Icon size={14} className={isActive ? 'text-white' : 'text-zinc-400 dark:text-[#6B7184]'} />}
               {item.label}
+              {nextBadge}
             </Link>
           );
         })}
