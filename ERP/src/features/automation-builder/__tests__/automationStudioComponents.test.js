@@ -55,10 +55,16 @@ describe('Automation Studio Component Refactor & Mark2 Theme Compliance Suite', 
     assert.ok(cardSrc.includes('leading-relaxed'), 'Description must use leading-relaxed to prevent bottom clipping');
     assert.equal(cardSrc.includes('max-w-[200px]'), false, 'Card title must not hardcode narrow max-w-[200px]');
 
+    const folderSectionSrc = fs.readFileSync(path.join(studioDir, 'WorkflowFolderSection.jsx'), 'utf8');
+    assert.ok(
+      folderSectionSrc.includes('grid-cols-1 md:grid-cols-2 xl:grid-cols-3'),
+      'WorkflowFolderSection must use responsive 1/2/3 column grid'
+    );
+
     const pageSrc = fs.readFileSync(pagePath, 'utf8');
     assert.ok(
-      pageSrc.includes('grid-cols-1 md:grid-cols-2 xl:grid-cols-3'),
-      'AutomationListPage must use responsive 1/2/3 column grid'
+      pageSrc.includes('WorkflowFolderSection'),
+      'AutomationListPage must render WorkflowFolderSection groups'
     );
     assert.ok(
       pageSrc.includes('activeCompanyId'),

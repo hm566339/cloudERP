@@ -33,6 +33,7 @@ import WorkflowStatusBadge from '../components/common/WorkflowStatusBadge.jsx';
 import { LoadingState, ErrorState } from '../components/common/EmptyState.jsx';
 import { useAppDispatch } from '../../../app/hooks.js';
 import { addAlert } from '../../notifications/notificationSlice.js';
+import { invalidateSalesNavigationCache } from '../../../components/module-tabs/salesWorkflowTabOrdering.js';
 import { confirmDialog } from '../../../utils/confirmDialog.jsx';
 import { serializeGraph, deserializeGraph, validateClientGraph, extractTriggerMetadata } from '../utils/graphSerialization.js';
 import {
@@ -546,6 +547,7 @@ export function AutomationEditorPage({ templateMode = false }) {
         publishedVersion: updated?.publishedVersion || (prev.publishedVersion || 1) + 1,
       }));
       clearLocalDraftBackup(workflowId, draftScopeId);
+      invalidateSalesNavigationCache(companyId);
       setPendingDraftRecovery(null);
       hasUnsavedChangesRef.current = false;
       setHasUnsavedChanges(false);
@@ -625,6 +627,7 @@ export function AutomationEditorPage({ templateMode = false }) {
         triggerConfig,
       }));
       clearLocalDraftBackup(workflowId, draftScopeId);
+      invalidateSalesNavigationCache(companyId);
       setPendingDraftRecovery(null);
       hasUnsavedChangesRef.current = false;
       setHasUnsavedChanges(false);
@@ -696,6 +699,7 @@ export function AutomationEditorPage({ templateMode = false }) {
         triggerConfig,
         publishedVersion: versionData.versionNumber || (prev.publishedVersion || 0) + 1,
       }));
+      invalidateSalesNavigationCache(companyId);
 
       clearLocalDraftBackup(workflowId, companyId);
       setPendingDraftRecovery(null);

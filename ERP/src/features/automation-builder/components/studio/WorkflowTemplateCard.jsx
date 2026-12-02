@@ -30,10 +30,13 @@ export function getTriggerIcon(type) {
 
 export function WorkflowTemplateCard({
   workflow,
+  currentFolder = 'General',
+  availableFolders = [],
   onOpen,
   onToggleActive,
   onDelete,
   onViewLogs,
+  onMoveToFolder,
 }) {
   if (!workflow) return null;
 
@@ -96,14 +99,36 @@ export function WorkflowTemplateCard({
         </p>
 
         {/* Trigger & Version Metadata */}
-        <div className="flex items-center flex-wrap gap-2 pt-0.5 text-[11px] text-zinc-500 dark:text-[#A0A6B5]">
-          <span className="font-mono bg-zinc-100 dark:bg-[#1D212C] border border-zinc-200/80 dark:border-[#2A2F3D] px-1.5 py-0.5 rounded text-zinc-700 dark:text-[#E6E8EE]">
-            {workflow.triggerType || 'ERP_EVENT'}
-          </span>
-          <span aria-hidden="true">•</span>
-          <span>
-            {workflow.publishedVersion ? `Version ${workflow.publishedVersion}` : 'Unpublished Draft'}
-          </span>
+        <div className="flex items-center justify-between flex-wrap gap-2 pt-0.5 text-[11px] text-zinc-500 dark:text-[#A0A6B5]">
+          <div className="flex items-center flex-wrap gap-2">
+            <span className="font-mono bg-zinc-100 dark:bg-[#1D212C] border border-zinc-200/80 dark:border-[#2A2F3D] px-1.5 py-0.5 rounded text-zinc-700 dark:text-[#E6E8EE]">
+              {workflow.triggerType || 'ERP_EVENT'}
+            </span>
+            <span aria-hidden="true">•</span>
+            <span>
+              {workflow.publishedVersion ? `Version ${workflow.publishedVersion}` : 'Unpublished Draft'}
+            </span>
+          </div>
+
+          {onMoveToFolder && availableFolders.length > 0 && (
+            <select
+              value={currentFolder}
+              onClick={(e) => e.stopPropagation()}
+              onChange={(e) => {
+                e.stopPropagation();
+                onMoveToFolder(workflow.id, e.target.value);
+              }}
+              aria-label={`Move ${workflow.name} to folder`}
+              title="Move workflow to folder"
+              className="h-6 px-1.5 text-[10.5px] font-medium bg-zinc-50 dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] rounded-md text-zinc-600 dark:text-[#A0A6B5] focus:outline-none focus:ring-1 focus:ring-[var(--color-primary)] cursor-pointer"
+            >
+              {availableFolders.map((f) => (
+                <option key={f} value={f}>
+                  {f}
+                </option>
+              ))}
+            </select>
+          )}
         </div>
       </div>
 

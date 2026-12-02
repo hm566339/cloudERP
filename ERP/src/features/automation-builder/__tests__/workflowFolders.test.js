@@ -1,0 +1,130 @@
+import { describe, it } from 'node:test';
+import assert from 'node:assert/strict';
+
+import {
+  DEFAULT_WORKFLOW_FOLDERS,
+  inferWorkflowFolder,
+  groupWorkflowsByFolder,
+  getWorkflowFolderOverrides,
+  setWorkflowFolderOverride,
+  getCustomFolders,
+  addCustomFolder,
+  getCollapsedFolders,
+  setFolderCollapsed,
+  getFolderOptionsForCompany,
+} from '../utils/workflowFolders.js';
+
+describe('Automation Studio Folder Grouping & Tenant Isolation Test Suite', () => {
+  const sampleWorkflows = [
+    {
+      id: 'wf-q1',
+      name: 'ERP Quotation Approval & PI Flow',
+      status: 'ACTIVE',
+      triggerType: 'ERP_EVENT',
+      triggerConfig: JSON.stringify({ eventName: 'QUOTATION_CREATED' }),
+    },
+    {
+      id: 'wf-q2',
+      name: 'ERP Quotation Approved -> Auto Transfer to PI',
+      status: 'ACTIVE',
+      triggerType: 'ERP_EVENT',
+      triggerConfig: JSON.stringify({ eventName: 'QUOTATION_APPROVED' }),
+    },
+    {
+      id: 'wf-p1',
+      name: 'High-Value Purchase Order Approval',
+      status: 'ACTIVE',
+      triggerType: 'ERP_EVENT',
+      triggerConfig: JSON.stringify({ eventName: 'PURCHASE_ORDER_CREATED' }),
+    },
+    {
+      id: 'wf-e1',
+      name: 'Expense Claim Threshold Check',
+      status: 'DRAFT',
+      triggerType: 'ERP_EVENT',
+      triggerConfig: JSON.stringify({ eventName: 'EXPENSE_REQUEST_SUBMITTED' }),
+    },
+    {
+      id: 'wf-c1',
+      name: 'Lead Capture Sync',
+      status: 'INACTIVE',
+      triggerType: 'ERP_EVENT',
+      triggerConfig: JSON.stringify({ eventName: 'CRM_LEAD_CREATED' }),
+    },
+    {
+      id: 'wf-g1',
+      name: 'Nightly Webhook Ping',
+      status: 'ACTIVE',
+      triggerType: 'WEBHOOK',
+      triggerConfig: JSON.stringify({}),
+    },
+  ];
+
+  it('1. Automatically infers and groups Sales, Purchase, Expenses, CRM, and General folders', () => {
+    assert.deepEqual(DEFAULT_WORKFLOW_FOLDERS, ['Sales', 'Purchase', 'Expenses', 'CRM', 'General']);
+
+    assert.equal(inferWorkflowFolder(sampleWorkflows[0]), 'Sales');
+    assert.equal(inferWorkflowFolder(sampleWorkflows[1]), 'Sales');
+    assert.equal(inferWorkflowFolder(sampleWorkflows[2]), 'Purchase');
+    assert.equal(inferWorkflowFolder(sampleWorkflows[3]), 'Expenses');
+    assert.equal(inferWorkflowFolder(sampleWorkflows[4]), 'CRM');
+    assert.equal(inferWorkflowFolder(sampleWorkflows[5]), 'General');
+
+    const groups = groupWorkflowsByFolder(sampleWorkflows);
+    assert.deepEqual(
+      groups.map((g) => ({ folder: g.folder, count: g.workflows.length })),
+      [
+        { folder: 'Sales', count: 2 },
+        { folder: 'Purchase', count: 1 },
+        { folder: 'Expenses', count: 1 },
+        { folder: 'CRM', count: 1 },
+        { folder: 'General', count: 1 },
+      ]
+    );
+  });
+
+  it('2. Supports filtering by status/search inside folders and moving workflows to custom folders', () => {
+    const activeOnly = sampleWorkflows.filter((w) => w.status === 'ACTIVE');
+    const activeGroups = groupWorkflowsByFolder(activeOnly);
+    assert.deepEqual(
+      activeGroups.map((g) => g.folder),
+      ['Sales', 'Purchase', 'General']
+    );
+
+    const companyId = 'f29bed4e-9fa0-49c2-8921-a525834e99e9';
+    addCustomFolder(companyId, 'Inventory & Logistics');
+    const options = getFolderOptionsForCompany(companyId);
+    assert.ok(options.includes('Inventory & Logistics'));
+
+    const overrides = setWorkflowFolderOverride(companyId, 'wf-g1', 'Inventory & Logistics');
+    const customGroups = groupWorkflowsByFolder(sampleWorkflows, {
+      folderOverrides: overrides,
+      customFolders: getCustomFolders(companyId),
+    });
+    const customBucket = customGroups.find((g) => g.folder === 'Inventory & Logistics');
+    assert.ok(customBucket);
+    assert.equal(customBucket.workflows.length, 1);
+    assert.equal(customBucket.workflows[0].id, 'wf-g1');
+  });
+
+  it('3. Isolates folder overrides, custom folders, and collapsed states strictly per companyId', () => {
+    const kaseraId = 'f29bed4e-9fa0-49c2-8921-a525834e99e9';
+    const otherId = '22222222-2222-2222-2222-222222222222';
+
+    setWorkflowFolderOverride(kaseraId, 'wf-1', 'Sales');
+    addCustomFolder(kaseraId, 'Kasera Ops');
+    setFolderCollapsed(kaseraId, 'Sales', true);
+
+    setWorkflowFolderOverride(otherId, 'wf-1', 'Purchase');
+    setFolderCollapsed(otherId, 'Sales', false);
+
+    assert.equal(getWorkflowFolderOverrides(kaseraId)['wf-1'], 'Sales');
+    assert.equal(getWorkflowFolderOverrides(otherId)['wf-1'], 'Purchase');
+
+    assert.ok(getCustomFolders(kaseraId).includes('Kasera Ops'));
+    assert.equal(getCustomFolders(otherId).includes('Kasera Ops'), false);
+
+    assert.equal(getCollapsedFolders(kaseraId).Sales, true);
+    assert.equal(getCollapsedFolders(otherId).Sales, false);
+  });
+});

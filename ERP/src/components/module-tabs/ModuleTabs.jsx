@@ -9,6 +9,7 @@ import {
   extractWorkflowsList,
   getCachedModuleTabs,
   setCachedModuleTabs,
+  WORKFLOWS_UPDATED_EVENT,
 } from './salesWorkflowTabOrdering.js';
 import {
   salesTabs,
@@ -133,8 +134,23 @@ export default function ModuleTabs({ tabs = salesTabs, module, activeKey, active
     };
 
     loadNavigationConfig();
+
+    const handleWorkflowsUpdated = (event) => {
+      const updatedCompanyId = event?.detail?.companyId;
+      if (!updatedCompanyId || !effectiveCompanyId || String(updatedCompanyId) === String(effectiveCompanyId)) {
+        loadNavigationConfig();
+      }
+    };
+
+    if (typeof window !== 'undefined') {
+      window.addEventListener(WORKFLOWS_UPDATED_EVENT, handleWorkflowsUpdated);
+    }
+
     return () => {
       isMounted = false;
+      if (typeof window !== 'undefined') {
+        window.removeEventListener(WORKFLOWS_UPDATED_EVENT, handleWorkflowsUpdated);
+      }
     };
   }, [detectedModule, tabs, effectiveCompanyId]);
 

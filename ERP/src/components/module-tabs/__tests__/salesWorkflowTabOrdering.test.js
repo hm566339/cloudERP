@@ -7,65 +7,71 @@ import {
   getCachedModuleTabs,
   setCachedModuleTabs,
   clearModuleTabCache,
+  invalidateSalesNavigationCache,
 } from '../salesWorkflowTabOrdering.js';
 
-describe('Sales Workflow-Driven Sub-Navigation Tab Ordering Test Suite', () => {
+describe('Sales Strict Flow-Only Sub-Navigation Tab Filtering Test Suite', () => {
   beforeEach(() => {
     clearModuleTabCache();
   });
 
-  it('(a) Omits NEXT badge when no workflow routes from Quotations, and shows NEXT on PI when Quotation -> PI workflow is active', () => {
-    const fallbackResult = resolveSalesWorkflowNavigation({
-      defaultTabs: salesTabs,
-      documentFlowTabs: [],
-      activeWorkflows: [],
-    });
-
-    assert.deepEqual(
-      fallbackResult.tabs.map((t) => t.key),
-      ['quotations', 'proforma', 'orders', 'delivery-challans', 'sales-invoices', 'receipt-vouchers']
-    );
-    assert.equal(
-      fallbackResult.nextStepByTabKey.quotations,
-      undefined,
-      'Must NOT show NEXT badge on Proforma Invoices (PI) when no workflow rule routes there'
-    );
-    assert.equal(fallbackResult.flowMode, 'DEFAULT');
-
-    const notificationOnlyResult = resolveSalesWorkflowNavigation({
+  it('(a) Renders ONLY Quotations when active workflows only have Quotation steps (no PI/Invoice/Order steps)', () => {
+    const quotationOnlyResult = resolveSalesWorkflowNavigation({
       defaultTabs: salesTabs,
       documentFlowTabs: [],
       activeWorkflows: [
         {
-          id: 'wf-notify-only',
+          id: 'wf-quote-approval',
           status: 'ACTIVE',
+          isSystemTemplate: false,
+          templateKey: 'QUOTATION_APPROVAL_AND_PI_FLOW',
           triggerConfig: JSON.stringify({ eventName: 'QUOTATION_CREATED' }),
           publishedGraph: JSON.stringify({
             nodes: [
               { id: 't1', nodeType: 'trigger:event', configuration: { eventType: 'QUOTATION_CREATED' } },
-              { id: 'e1', nodeType: 'connector:email', configuration: { subject: 'New quote' } },
+              { id: 'a1', nodeType: 'erp:approval:submit', configuration: { documentType: 'QUOTATION' } },
             ],
-            edges: [{ id: 'edge-1', source: 't1', target: 'e1' }],
+            edges: [{ id: 'e1', source: 't1', target: 'a1' }],
+          }),
+        },
+        {
+          id: 'wf-quote-pi-notify',
+          status: 'ACTIVE',
+          isSystemTemplate: false,
+          templateKey: 'QUOTATION_APPROVED_AUTO_PI',
+          triggerConfig: JSON.stringify({ eventName: 'QUOTATION_APPROVED' }),
+          publishedGraph: JSON.stringify({
+            nodes: [
+              { id: 't2', nodeType: 'trigger:event', configuration: { eventType: 'QUOTATION_APPROVED' } },
+              { id: 'n2', nodeType: 'connector:email', configuration: { subject: 'Quotation unlocked for PI' } },
+            ],
+            edges: [{ id: 'e2', source: 't2', target: 'n2' }],
           }),
         },
       ],
     });
-    assert.equal(
-      notificationOnlyResult.nextStepByTabKey.quotations,
-      undefined,
-      'Must NOT show NEXT badge on PI when workflow only sends email/notification'
-    );
 
-    const piSystemTemplateResult = resolveSalesWorkflowNavigation({
+    assert.deepEqual(
+      quotationOnlyResult.tabs.map((t) => t.key),
+      ['quotations'],
+      'Only Quotations tab must render when no PI/Order/DC/Invoice/Receipt step exists in active workflows'
+    );
+    assert.deepEqual(
+      quotationOnlyResult.hiddenTabKeys,
+      ['proforma', 'orders', 'delivery-challans', 'sales-invoices', 'receipt-vouchers']
+    );
+    assert.equal(quotationOnlyResult.nextStepByTabKey.quotations, undefined);
+    assert.equal(quotationOnlyResult.flowMode, 'QUOTATION_ONLY');
+  });
+
+  it('(b) Reveals PROFORMA_INVOICE or SALES_INVOICE in flow order only when present in active workflow steps', () => {
+    const quoteToPiResult = resolveSalesWorkflowNavigation({
       defaultTabs: salesTabs,
       documentFlowTabs: [],
       activeWorkflows: [
         {
-          id: 'wf-pi-1',
+          id: 'wf-pi-step',
           status: 'ACTIVE',
-          isSystemTemplate: false,
-          templateKey: 'QUOTATION_APPROVED_AUTO_PI',
-          triggerType: 'ERP_EVENT',
           triggerConfig: JSON.stringify({ eventName: 'QUOTATION_APPROVED' }),
           publishedGraph: JSON.stringify({
             nodes: [
@@ -90,39 +96,19 @@ describe('Sales Workflow-Driven Sub-Navigation Tab Ordering Test Suite', () => {
     });
 
     assert.deepEqual(
-      piSystemTemplateResult.tabs.map((t) => t.key),
-      ['quotations', 'proforma', 'orders', 'delivery-challans', 'sales-invoices', 'receipt-vouchers']
+      quoteToPiResult.tabs.map((t) => t.key),
+      ['quotations', 'proforma']
     );
-    assert.equal(piSystemTemplateResult.nextStepByTabKey.quotations, 'proforma');
-    assert.equal(piSystemTemplateResult.flowMode, 'QUOTATION_TO_PI');
-  });
+    assert.equal(quoteToPiResult.nextStepByTabKey.quotations, 'proforma');
+    assert.equal(quoteToPiResult.flowMode, 'QUOTATION_TO_PI');
 
-  it('(b) Places Sales Invoices immediately after Quotations when custom/active workflow routes Quotation -> Sales Invoice while keeping PI accessible', () => {
-    const directInvoiceResult = resolveSalesWorkflowNavigation({
+    const quoteToInvoiceResult = resolveSalesWorkflowNavigation({
       defaultTabs: salesTabs,
       documentFlowTabs: [],
       activeWorkflows: [
-        // Seeded PI template also present
         {
-          id: 'wf-sys-pi',
+          id: 'wf-direct-inv',
           status: 'ACTIVE',
-          isSystemTemplate: true,
-          templateKey: 'QUOTATION_APPROVED_AUTO_PI',
-          triggerConfig: JSON.stringify({ eventName: 'QUOTATION_APPROVED' }),
-          publishedGraph: JSON.stringify({
-            nodes: [
-              { id: 't0', nodeType: 'trigger:event', configuration: { eventType: 'QUOTATION_APPROVED' } },
-              { id: 'a0', nodeType: 'erp:action', configuration: { documentType: 'PROFORMA_INVOICE' } },
-            ],
-            edges: [],
-          }),
-        },
-        // Company's custom active workflow routing Quotation -> Sales Invoice
-        {
-          id: 'wf-custom-inv',
-          status: 'ACTIVE',
-          isSystemTemplate: false,
-          triggerType: 'ERP_EVENT',
           triggerConfig: JSON.stringify({ eventName: 'QUOTATION_APPROVED' }),
           publishedGraph: JSON.stringify({
             nodes: [
@@ -136,7 +122,6 @@ describe('Sales Workflow-Driven Sub-Navigation Tab Ordering Test Suite', () => {
                 type: 'automationNode',
                 data: {
                   nodeType: 'erp:account:invoice:create',
-                  label: 'Create Sales Invoice',
                   configuration: { documentType: 'SALES_INVOICE' },
                 },
               },
@@ -147,28 +132,44 @@ describe('Sales Workflow-Driven Sub-Navigation Tab Ordering Test Suite', () => {
       ],
     });
 
-    assert.equal(directInvoiceResult.tabs.length, 5, 'Skipped Proforma Invoices (PI) tab must be hidden/removed');
     assert.deepEqual(
-      directInvoiceResult.tabs.map((t) => t.key),
-      ['quotations', 'sales-invoices', 'orders', 'delivery-challans', 'receipt-vouchers']
+      quoteToInvoiceResult.tabs.map((t) => t.key),
+      ['quotations', 'sales-invoices']
     );
-    assert.ok(directInvoiceResult.hiddenTabKeys.includes('proforma'));
-    assert.equal(directInvoiceResult.nextStepByTabKey.quotations, 'sales-invoices');
-    assert.equal(directInvoiceResult.flowMode, 'QUOTATION_TO_INVOICE');
+    assert.ok(quoteToInvoiceResult.hiddenTabKeys.includes('proforma'));
+    assert.equal(quoteToInvoiceResult.nextStepByTabKey.quotations, 'sales-invoices');
+    assert.equal(quoteToInvoiceResult.flowMode, 'QUOTATION_TO_INVOICE');
   });
 
-  it('(c) Isolates cached Sales tab ordering and NEXT badge strictly per companyId when switching companies', () => {
-    const companyA = '11111111-1111-1111-1111-111111111111';
-    const companyB = '22222222-2222-2222-2222-222222222222';
-    const companyC = '33333333-3333-3333-3333-333333333333';
+  it('(c) Isolates visible flow tabs and NEXT badge per companyId across tenant switches & live invalidation', () => {
+    const kaseraId = 'f29bed4e-9fa0-49c2-8921-a525834e99e9';
+    const otherCompanyId = '22222222-2222-2222-2222-222222222222';
 
-    const navA = resolveSalesWorkflowNavigation({
+    const navKasera = resolveSalesWorkflowNavigation({
       defaultTabs: salesTabs,
       activeWorkflows: [
         {
-          id: 'wf-a',
+          id: 'wf-kasera',
           status: 'ACTIVE',
-          triggerConfig: { eventName: 'quotation.approved' },
+          triggerConfig: { eventName: 'QUOTATION_CREATED' },
+          draftGraph: {
+            nodes: [
+              { id: 't1', nodeType: 'trigger:event', configuration: { eventType: 'QUOTATION_CREATED' } },
+              { id: 'a1', nodeType: 'erp:approval:submit', configuration: { documentType: 'QUOTATION' } },
+            ],
+            edges: [],
+          },
+        },
+      ],
+    });
+
+    const navOther = resolveSalesWorkflowNavigation({
+      defaultTabs: salesTabs,
+      activeWorkflows: [
+        {
+          id: 'wf-other',
+          status: 'ACTIVE',
+          triggerConfig: { eventName: 'QUOTATION_APPROVED' },
           draftGraph: {
             nodes: [
               { id: 't1', nodeType: 'trigger:event', configuration: { eventType: 'QUOTATION_APPROVED' } },
@@ -180,57 +181,21 @@ describe('Sales Workflow-Driven Sub-Navigation Tab Ordering Test Suite', () => {
       ],
     });
 
-    const navB = resolveSalesWorkflowNavigation({
-      defaultTabs: salesTabs,
-      activeWorkflows: [
-        {
-          id: 'wf-b',
-          status: 'ACTIVE',
-          templateKey: 'QUOTATION_APPROVED_AUTO_PI',
-          triggerConfig: { eventName: 'QUOTATION_APPROVED' },
-          draftGraph: {
-            nodes: [
-              { id: 't1', nodeType: 'trigger:event', configuration: { eventType: 'QUOTATION_APPROVED' } },
-              { id: 'a1', nodeType: 'erp:action', configuration: { documentType: 'PROFORMA_INVOICE' } },
-            ],
-            edges: [],
-          },
-        },
-      ],
-    });
+    setCachedModuleTabs(kaseraId, 'SALES', navKasera);
+    setCachedModuleTabs(otherCompanyId, 'SALES', navOther);
 
-    const navC = resolveSalesWorkflowNavigation({
-      defaultTabs: salesTabs,
-      activeWorkflows: [],
-    });
-
-    setCachedModuleTabs(companyA, 'SALES', navA);
-    setCachedModuleTabs(companyB, 'SALES', navB);
-    setCachedModuleTabs(companyC, 'SALES', navC);
-
-    const cachedA = getCachedModuleTabs(companyA, 'SALES');
-    const cachedB = getCachedModuleTabs(companyB, 'SALES');
-    const cachedC = getCachedModuleTabs(companyC, 'SALES');
+    assert.deepEqual(getCachedModuleTabs(kaseraId, 'SALES').tabs.map((t) => t.key), ['quotations']);
+    assert.equal(getCachedModuleTabs(kaseraId, 'SALES').nextStepByTabKey.quotations, undefined);
 
     assert.deepEqual(
-      cachedA.tabs.map((t) => t.key),
-      ['quotations', 'sales-invoices', 'orders', 'delivery-challans', 'receipt-vouchers']
+      getCachedModuleTabs(otherCompanyId, 'SALES').tabs.map((t) => t.key),
+      ['quotations', 'sales-invoices']
     );
-    assert.ok(cachedA.hiddenTabKeys.includes('proforma'));
-    assert.equal(cachedA.nextStepByTabKey.quotations, 'sales-invoices');
+    assert.equal(getCachedModuleTabs(otherCompanyId, 'SALES').nextStepByTabKey.quotations, 'sales-invoices');
 
-    assert.deepEqual(
-      cachedB.tabs.map((t) => t.key),
-      ['quotations', 'proforma', 'orders', 'delivery-challans', 'sales-invoices', 'receipt-vouchers']
-    );
-    assert.equal(cachedB.nextStepByTabKey.quotations, 'proforma');
-
-    assert.equal(cachedC.nextStepByTabKey.quotations, undefined);
-
-    // Clearing Company A cache must not affect Company B or C
-    clearModuleTabCache(companyA);
-    assert.equal(getCachedModuleTabs(companyA, 'SALES'), null);
-    assert.ok(getCachedModuleTabs(companyB, 'SALES'));
-    assert.ok(getCachedModuleTabs(companyC, 'SALES'));
+    // Live invalidation for kasera must clear kasera cache without touching otherCompanyId
+    invalidateSalesNavigationCache(kaseraId);
+    assert.equal(getCachedModuleTabs(kaseraId, 'SALES'), null);
+    assert.ok(getCachedModuleTabs(otherCompanyId, 'SALES'));
   });
 });

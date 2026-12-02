@@ -2,6 +2,7 @@ import { DOC_TYPE_TO_KEY } from './tabConfig.js';
 
 const CACHE_TTL_MS = 60_000;
 const moduleTabCache = new Map();
+export const WORKFLOWS_UPDATED_EVENT = 'erp:workflows-updated';
 
 const safeParseJson = (value) => {
   if (!value) return null;
@@ -62,10 +63,11 @@ const detectNodeTargetSalesStage = (node) => {
   const label = String(node?.data?.label || node?.label || '').toLowerCase();
 
   // Explicit documentType mapping
+  if (docType === 'QUOTATION') return 'quotations';
   if (docType === 'PROFORMA_INVOICE' || docType === 'PI') return 'proforma';
-  if (docType === 'SALES_INVOICE' || docType === 'TAX_INVOICE') return 'sales-invoices';
   if (docType === 'SALES_ORDER') return 'orders';
   if (docType === 'DELIVERY_CHALLAN') return 'delivery-challans';
+  if (docType === 'SALES_INVOICE' || docType === 'TAX_INVOICE') return 'sales-invoices';
   if (docType === 'RECEIPT_VOUCHER') return 'receipt-vouchers';
 
   // Account invoice creation action
@@ -119,12 +121,6 @@ const inspectWorkflowSalesRouting = (workflow) => {
     const targetStage = detectNodeTargetSalesStage(node);
     if (targetStage && targetStage !== sourceStage) targets.add(targetStage);
   });
-
-  // Check template key hints if graph nodes didn't explicitly carry target endpoint
-  const templateKey = String(workflow.templateKey || '').toUpperCase();
-  if (sourceStage === 'quotations' && targets.size === 0 && templateKey.includes('PI')) {
-    targets.add('proforma');
-  }
 
   const isCustom = !workflow.isSystemTemplate && !workflow.systemTemplate;
   return {
@@ -264,25 +260,56 @@ export function resolveSalesWorkflowNavigation({
   const docFlowPiIdx = flowOrdered ? flowOrdered.findIndex((t) => t.key === 'proforma') : -1;
   const docFlowExplicitlyDirect = docFlowInvoiceIdx !== -1 && docFlowPiIdx !== -1 && docFlowInvoiceIdx < docFlowPiIdx;
 
-  // Custom company workflow routing Quotation -> Sales Invoice overrides default PI order
-  // and hides the bypassed Proforma Invoices (PI) step from the sub-navigation bar.
+  // Strict flow-only filtering: when active Sales workflows exist, render ONLY stages present in those flows.
+  const presentStages = new Set();
+  routingSignals.forEach((signal) => {
+    if (signal.sourceStage) presentStages.add(signal.sourceStage);
+    if (Array.isArray(signal.targets)) {
+      signal.targets.forEach((t) => presentStages.add(t));
+    }
+  });
+
+  if (presentStages.size > 0) {
+    resolvedTabs = resolvedTabs.filter((t) => {
+      if (presentStages.has(t.key)) return true;
+      hiddenKeys.add(t.key);
+      return false;
+    });
+  }
+
+  // Order visible tabs according to the active workflow transitions
   if (docFlowExplicitlyDirect || hasCustomDirectInvoice || (!hasCustomProforma && hasAnyDirectInvoice && !hasAnyProforma)) {
-    hiddenKeys.add('proforma');
-    resolvedTabs = resolvedTabs.filter((t) => t.key !== 'proforma');
+    if (presentStages.size === 0) {
+      hiddenKeys.add('proforma');
+      resolvedTabs = resolvedTabs.filter((t) => t.key !== 'proforma');
+    }
     resolvedTabs = placeTabAfter(resolvedTabs, 'sales-invoices', 'quotations');
     flowMode = 'QUOTATION_TO_INVOICE';
   } else if (!hasCustomProforma && !hasAnyProforma && hasDirectOrderFromQuotation) {
-    hiddenKeys.add('proforma');
-    resolvedTabs = resolvedTabs.filter((t) => t.key !== 'proforma');
+    if (presentStages.size === 0) {
+      hiddenKeys.add('proforma');
+      resolvedTabs = resolvedTabs.filter((t) => t.key !== 'proforma');
+    }
     resolvedTabs = placeTabAfter(resolvedTabs, 'orders', 'quotations');
     flowMode = 'QUOTATION_TO_ORDER';
   } else if (hasCustomProforma || hasAnyProforma) {
     flowMode = 'QUOTATION_TO_PI';
+  } else if (presentStages.size === 1 && presentStages.has('quotations')) {
+    flowMode = 'QUOTATION_ONLY';
   }
+
+  const visibleKeySet = new Set(resolvedTabs.map((t) => t.key));
+  const rawNextMap = buildWorkflowNextStepMap(routingSignals, docFlowExplicitlyDirect);
+  const nextStepByTabKey = {};
+  Object.entries(rawNextMap).forEach(([src, dst]) => {
+    if (visibleKeySet.has(src) && visibleKeySet.has(dst)) {
+      nextStepByTabKey[src] = dst;
+    }
+  });
 
   return {
     tabs: resolvedTabs,
-    nextStepByTabKey: buildWorkflowNextStepMap(routingSignals, docFlowExplicitlyDirect),
+    nextStepByTabKey,
     hiddenTabKeys: Array.from(hiddenKeys),
     flowMode,
   };
@@ -319,5 +346,14 @@ export function clearModuleTabCache(companyId) {
     if (key.startsWith(prefix)) {
       moduleTabCache.delete(key);
     }
+  }
+}
+
+export function invalidateSalesNavigationCache(companyId) {
+  clearModuleTabCache(companyId);
+  if (typeof window !== 'undefined' && typeof window.dispatchEvent === 'function') {
+    window.dispatchEvent(
+      new CustomEvent(WORKFLOWS_UPDATED_EVENT, { detail: { companyId: companyId || null } })
+    );
   }
 }

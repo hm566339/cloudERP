@@ -1,15 +1,27 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import automationApi from '../api/automationApi.js';
 import { LoadingState, ErrorState, EmptyWorkflowsState } from '../components/common/EmptyState.jsx';
 import AutomationStudioHeader from '../components/studio/AutomationStudioHeader.jsx';
 import AutomationFilterToolbar from '../components/studio/AutomationFilterToolbar.jsx';
-import WorkflowTemplateCard from '../components/studio/WorkflowTemplateCard.jsx';
+import WorkflowFolderSection from '../components/studio/WorkflowFolderSection.jsx';
 import CreateWorkflowModal from '../components/studio/CreateWorkflowModal.jsx';
+import {
+  DEFAULT_WORKFLOW_FOLDERS,
+  getWorkflowFolderOverrides,
+  setWorkflowFolderOverride,
+  getCustomFolders,
+  addCustomFolder,
+  getCollapsedFolders,
+  setFolderCollapsed,
+  getFolderOptionsForCompany,
+  groupWorkflowsByFolder,
+} from '../utils/workflowFolders.js';
 import { useAppDispatch } from '../../../app/hooks.js';
 import { useAuth } from '../../../hooks/useAuth.js';
 import { addAlert } from '../../notifications/notificationSlice.js';
 import { confirmDialog } from '../../../utils/confirmDialog.jsx';
+import { invalidateSalesNavigationCache } from '../../../components/module-tabs/salesWorkflowTabOrdering.js';
 
 export function AutomationListPage() {
   const navigate = useNavigate();
@@ -27,11 +39,35 @@ export function AutomationListPage() {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedStatus, setSelectedStatus] = useState('ALL');
 
+  // Tenant-scoped folder state
+  const [folderOverrides, setFolderOverrides] = useState(() =>
+    getWorkflowFolderOverrides(effectiveCompanyId)
+  );
+  const [customFolders, setCustomFolders] = useState(() =>
+    getCustomFolders(effectiveCompanyId)
+  );
+  const [collapsedFolders, setCollapsedFolders] = useState(() =>
+    getCollapsedFolders(effectiveCompanyId)
+  );
+
+  useEffect(() => {
+    setFolderOverrides(getWorkflowFolderOverrides(effectiveCompanyId));
+    setCustomFolders(getCustomFolders(effectiveCompanyId));
+    setCollapsedFolders(getCollapsedFolders(effectiveCompanyId));
+  }, [effectiveCompanyId]);
+
+  const availableFolders = useMemo(
+    () => getFolderOptionsForCompany(effectiveCompanyId),
+    [effectiveCompanyId, customFolders]
+  );
+
   // Create Modal State
   const [isCreateOpen, setIsCreateOpen] = useState(false);
   const [createName, setCreateName] = useState('');
   const [createDesc, setCreateDesc] = useState('');
   const [createTriggerType, setCreateTriggerType] = useState('ERP_EVENT');
+  const [createFolder, setCreateFolder] = useState('General');
+  const [customFolderInput, setCustomFolderInput] = useState('');
   const [creating, setCreating] = useState(false);
   const [createError, setCreateError] = useState(null);
 
@@ -43,6 +79,7 @@ export function AutomationListPage() {
         `Event automation pipeline triggered when a ${docType} is approved in Workflow & Approvals.`
       );
       setCreateTriggerType('ERP_EVENT');
+      setCreateFolder(DEFAULT_WORKFLOW_FOLDERS.includes('Sales') ? 'Sales' : 'General');
       setIsCreateOpen(true);
     }
   }, [searchParams]);
@@ -73,8 +110,52 @@ export function AutomationListPage() {
     return () => clearTimeout(timer);
   }, [fetchWorkflows]);
 
+  const filteredWorkflows = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    return workflows.filter((wf) => {
+      const statusMatch =
+        selectedStatus === 'ALL' ||
+        String(wf.status || '').toUpperCase() === selectedStatus;
+      const searchMatch =
+        !q ||
+        String(wf.name || '').toLowerCase().includes(q) ||
+        String(wf.description || '').toLowerCase().includes(q);
+      return statusMatch && searchMatch;
+    });
+  }, [workflows, searchQuery, selectedStatus]);
+
+  const folderGroups = useMemo(
+    () =>
+      groupWorkflowsByFolder(filteredWorkflows, {
+        folderOverrides,
+        customFolders,
+      }),
+    [filteredWorkflows, folderOverrides, customFolders]
+  );
+
   const buildAutomationUrl = (subPath) =>
     effectiveCompanyId ? `/company/${effectiveCompanyId}${subPath}` : subPath;
+
+  const handleCreateFolder = (folderName) => {
+    const nextCustom = addCustomFolder(effectiveCompanyId, folderName);
+    setCustomFolders(nextCustom);
+    dispatch(addAlert({ type: 'success', message: `Folder "${folderName}" added.` }));
+  };
+
+  const handleMoveToFolder = (workflowId, targetFolder) => {
+    const nextOverrides = setWorkflowFolderOverride(effectiveCompanyId, workflowId, targetFolder);
+    setFolderOverrides(nextOverrides);
+    dispatch(addAlert({ type: 'success', message: `Moved workflow to "${targetFolder}".` }));
+  };
+
+  const handleToggleFolder = (folderName) => {
+    const nextCollapsed = setFolderCollapsed(
+      effectiveCompanyId,
+      folderName,
+      !collapsedFolders[folderName]
+    );
+    setCollapsedFolders(nextCollapsed);
+  };
 
   const handleCreate = async (e) => {
     e.preventDefault();
@@ -83,22 +164,35 @@ export function AutomationListPage() {
       return;
     }
 
+    const resolvedFolder =
+      createFolder === '__CUSTOM__' ? customFolderInput.trim() || 'General' : createFolder;
+
     setCreating(true);
     setCreateError(null);
     try {
+      if (createFolder === '__CUSTOM__' && customFolderInput.trim()) {
+        setCustomFolders(addCustomFolder(effectiveCompanyId, customFolderInput.trim()));
+      }
+
       const payload = {
         name: createName.trim(),
         description: createDesc.trim(),
         triggerType: createTriggerType,
+        triggerConfig: JSON.stringify({ folder: resolvedFolder }),
       };
 
       const res = await automationApi.createWorkflow(payload, {
         companyId: effectiveCompanyId || undefined,
       });
       const newWf = res?.data || res;
+      if (newWf?.id && resolvedFolder) {
+        setFolderOverrides(setWorkflowFolderOverride(effectiveCompanyId, newWf.id, resolvedFolder));
+      }
+      invalidateSalesNavigationCache(effectiveCompanyId);
       setIsCreateOpen(false);
       setCreateName('');
       setCreateDesc('');
+      setCustomFolderInput('');
 
       navigate(buildAutomationUrl(`/automation/workflows/${newWf.id}`));
     } catch (err) {
@@ -122,6 +216,7 @@ export function AutomationListPage() {
 
     try {
       await automationApi.deleteWorkflow(id, { companyId: effectiveCompanyId || undefined });
+      invalidateSalesNavigationCache(effectiveCompanyId);
       setWorkflows((prev) => prev.filter((w) => w.id !== id));
       dispatch(addAlert({ type: 'success', message: `Workflow "${name}" deleted successfully.` }));
     } catch (err) {
@@ -138,6 +233,7 @@ export function AutomationListPage() {
       });
       const updated = res?.data || res;
       if (updated?.id) {
+        invalidateSalesNavigationCache(effectiveCompanyId);
         setWorkflows((prev) =>
           prev.map((item) => (item.id === wf.id ? { ...item, ...updated } : item))
         );
@@ -172,24 +268,53 @@ export function AutomationListPage() {
           onSearchChange={setSearchQuery}
           selectedStatus={selectedStatus}
           onStatusChange={setSelectedStatus}
+          onCreateFolder={handleCreateFolder}
         />
 
         {loading ? (
           <LoadingState message="Loading automation workflows..." />
         ) : error ? (
           <ErrorState title="Failed to load workflows" message={error} onRetry={fetchWorkflows} />
-        ) : workflows.length === 0 ? (
-          <EmptyWorkflowsState onCreateNew={() => setIsCreateOpen(true)} />
+        ) : folderGroups.length === 0 ? (
+          workflows.length > 0 ? (
+            <div className="w-full max-w-md mx-auto my-12 p-8 bg-white dark:bg-[#161922] border border-dashed border-zinc-300 dark:border-[#2A2F3D] rounded-xl text-center space-y-3">
+              <h3 className="text-sm font-semibold text-zinc-900 dark:text-[#E6E8EE]">
+                No Matching Workflows
+              </h3>
+              <p className="text-xs text-zinc-500 dark:text-[#A0A6B5]">
+                No workflows match your current search query or status filter.
+              </p>
+              <button
+                type="button"
+                onClick={() => {
+                  setSearchQuery('');
+                  setSelectedStatus('ALL');
+                }}
+                className="inline-flex items-center px-3 py-1.5 text-xs font-medium text-zinc-700 dark:text-[#E6E8EE] bg-zinc-100 dark:bg-[#222736] hover:bg-zinc-200 dark:hover:bg-[#2A2F3D] rounded-lg transition-colors cursor-pointer"
+              >
+                Clear Filters
+              </button>
+            </div>
+          ) : (
+            <EmptyWorkflowsState onCreateNew={() => setIsCreateOpen(true)} />
+          )
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
-            {workflows.map((wf) => (
-              <WorkflowTemplateCard
-                key={wf.id}
-                workflow={wf}
-                onOpen={(item) => navigate(buildAutomationUrl(`/automation/workflows/${item.id}`))}
+          <div className="space-y-4">
+            {folderGroups.map(({ folder, workflows: groupWorkflows }) => (
+              <WorkflowFolderSection
+                key={folder}
+                folder={folder}
+                workflows={groupWorkflows}
+                isCollapsed={Boolean(collapsedFolders[folder])}
+                onToggleCollapse={handleToggleFolder}
+                availableFolders={availableFolders}
+                onOpenWorkflow={(item) =>
+                  navigate(buildAutomationUrl(`/automation/workflows/${item.id}`))
+                }
                 onToggleActive={handleToggleActive}
-                onDelete={handleDelete}
+                onDeleteWorkflow={handleDelete}
                 onViewLogs={handleViewLogs}
+                onMoveToFolder={handleMoveToFolder}
               />
             ))}
           </div>
@@ -201,11 +326,16 @@ export function AutomationListPage() {
         name={createName}
         description={createDesc}
         triggerType={createTriggerType}
+        folder={createFolder}
+        customFolderName={customFolderInput}
+        availableFolders={availableFolders}
         creating={creating}
         error={createError}
         onNameChange={setCreateName}
         onDescriptionChange={setCreateDesc}
         onTriggerTypeChange={setCreateTriggerType}
+        onFolderChange={setCreateFolder}
+        onCustomFolderNameChange={setCustomFolderInput}
         onClose={() => setIsCreateOpen(false)}
         onSubmit={handleCreate}
       />

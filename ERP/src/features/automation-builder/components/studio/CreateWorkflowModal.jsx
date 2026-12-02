@@ -6,11 +6,16 @@ export function CreateWorkflowModal({
   name,
   description,
   triggerType,
+  folder = 'General',
+  customFolderName = '',
+  availableFolders = ['Sales', 'Purchase', 'Expenses', 'CRM', 'General'],
   creating,
   error,
   onNameChange,
   onDescriptionChange,
   onTriggerTypeChange,
+  onFolderChange,
+  onCustomFolderNameChange,
   onClose,
   onSubmit,
 }) {
@@ -77,6 +82,40 @@ export function CreateWorkflowModal({
               <option value="MANUAL">Manual Trigger Only</option>
             </select>
           </div>
+
+          <div className="space-y-1">
+            <label className="text-xs font-medium text-zinc-700 dark:text-[#E6E8EE]">
+              Folder / Module
+            </label>
+            <select
+              value={folder}
+              onChange={(e) => onFolderChange?.(e.target.value)}
+              className="w-full h-9 px-3 text-xs bg-zinc-50 dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] rounded-lg text-zinc-900 dark:text-[#E6E8EE] focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)]/20 focus:border-[var(--color-primary)]"
+            >
+              {availableFolders.map((f) => (
+                <option key={f} value={f}>
+                  {f}
+                </option>
+              ))}
+              <option value="__CUSTOM__">+ Create New Folder...</option>
+            </select>
+          </div>
+
+          {folder === '__CUSTOM__' && (
+            <div className="space-y-1">
+              <label className="text-xs font-medium text-zinc-700 dark:text-[#E6E8EE]">
+                New Folder Name <span className="text-rose-500">*</span>
+              </label>
+              <input
+                type="text"
+                required
+                placeholder="e.g., Inventory & Logistics"
+                value={customFolderName}
+                onChange={(e) => onCustomFolderNameChange?.(e.target.value)}
+                className="w-full h-9 px-3 text-xs bg-zinc-50 dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] rounded-lg text-zinc-900 dark:text-[#E6E8EE] placeholder:text-zinc-400 dark:placeholder:text-[#6B7184] focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)]/20 focus:border-[var(--color-primary)]"
+              />
+            </div>
+          )}
 
           <div className="pt-3 flex justify-end gap-2">
             <Button type="button" variant="secondary" size="md" onClick={onClose}>
