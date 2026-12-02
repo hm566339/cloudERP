@@ -80,7 +80,7 @@ public class AutomationSecurityService {
     public void checkCanRead(UUID companyId) {
         enforceTenantAccess(companyId);
         if (SecurityUtils.isSystemAdmin()) return;
-        if (!hasAnyPermission("WORKFLOW_DEFINITIONS:READ", "WORKFLOW_TASKS:READ", "ROLE_ADMIN", "ROLE_OWNER", "ROLE_USER")) {
+        if (!hasAnyPermission("WORKFLOW_DEFINITIONS:READ", "WORKFLOW:READ", "WORKFLOW_TASKS:READ", "ROLE_ADMIN", "ROLE_OWNER", "ROLE_USER")) {
             throw new AccessDeniedException("Insufficient permissions: WORKFLOW_DEFINITIONS:READ required");
         }
     }
@@ -88,7 +88,7 @@ public class AutomationSecurityService {
     public void checkCanWrite(UUID companyId) {
         enforceTenantAccess(companyId);
         if (SecurityUtils.isSystemAdmin()) return;
-        if (!hasAnyPermission("WORKFLOW_DEFINITIONS:WRITE", "ROLE_ADMIN", "ROLE_OWNER", "ROLE_MANAGER")) {
+        if (!hasAnyPermission("WORKFLOW_DEFINITIONS:WRITE", "WORKFLOW_DEFINITIONS:CREATE", "WORKFLOW_DEFINITIONS:UPDATE", "WORKFLOW:WRITE", "ROLE_ADMIN", "ROLE_OWNER", "ROLE_MANAGER")) {
             throw new AccessDeniedException("Insufficient permissions: WORKFLOW_DEFINITIONS:WRITE required");
         }
     }
@@ -96,7 +96,7 @@ public class AutomationSecurityService {
     public void checkCanPublish(UUID companyId) {
         enforceTenantAccess(companyId);
         if (SecurityUtils.isSystemAdmin()) return;
-        if (!hasAnyPermission("WORKFLOW_DEFINITIONS:PUBLISH", "WORKFLOW_DEFINITIONS:WRITE", "ROLE_ADMIN", "ROLE_OWNER")) {
+        if (!hasAnyPermission("WORKFLOW_DEFINITIONS:PUBLISH", "WORKFLOW_DEFINITIONS:ACTIVATE", "WORKFLOW_DEFINITIONS:WRITE", "WORKFLOW:WRITE", "WORKFLOW:ACTIVATE", "ROLE_ADMIN", "ROLE_OWNER")) {
             throw new AccessDeniedException("Insufficient permissions: WORKFLOW_DEFINITIONS:PUBLISH required");
         }
     }
@@ -104,7 +104,7 @@ public class AutomationSecurityService {
     public void checkCanExecute(UUID companyId) {
         enforceTenantAccess(companyId);
         if (SecurityUtils.isSystemAdmin()) return;
-        if (!hasAnyPermission("WORKFLOW_DEFINITIONS:EXECUTE", "WORKFLOW_DEFINITIONS:READ", "WORKFLOW_TASKS:WRITE", "ROLE_ADMIN", "ROLE_OWNER", "ROLE_MANAGER", "ROLE_USER")) {
+        if (!hasAnyPermission("WORKFLOW_DEFINITIONS:EXECUTE", "WORKFLOW_DEFINITIONS:READ", "WORKFLOW:READ", "WORKFLOW:EXECUTE", "WORKFLOW_TASKS:WRITE", "ROLE_ADMIN", "ROLE_OWNER", "ROLE_MANAGER", "ROLE_USER")) {
             throw new AccessDeniedException("Insufficient permissions: WORKFLOW_DEFINITIONS:EXECUTE required");
         }
     }
@@ -112,7 +112,7 @@ public class AutomationSecurityService {
     public void checkCanAdminister(UUID companyId) {
         enforceTenantAccess(companyId);
         if (SecurityUtils.isSystemAdmin()) return;
-        if (!hasAnyPermission("WORKFLOW_DEFINITIONS:ADMIN", "ROLE_ADMIN", "ROLE_OWNER")) {
+        if (!hasAnyPermission("WORKFLOW_DEFINITIONS:ADMIN", "WORKFLOW:ADMIN", "ROLE_ADMIN", "ROLE_OWNER")) {
             throw new AccessDeniedException("Insufficient permissions: WORKFLOW_DEFINITIONS:ADMIN required");
         }
     }

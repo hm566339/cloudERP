@@ -88,17 +88,19 @@ public class SsoAuthorizationManager implements AuthorizationManager<RequestAuth
         String username = authenticatedUser != null ? authenticatedUser.getUsername() : "anonymous";
         List<String> roles = authenticatedUser != null ? authenticatedUser.getRoles() : Collections.emptyList();
 
+        UUID requestedCompanyId = null;
+        String cp = request.getParameter("companyId");
+        String ch = request.getHeader("X-Company-Id");
+        String cStr = StringUtils.hasText(ch) ? ch : cp;
+        if (StringUtils.hasText(cStr)) {
+            try {
+                requestedCompanyId = UUID.fromString(cStr.trim());
+            } catch (IllegalArgumentException ignored) {
+            }
+        }
         UUID companyContext = CurrentUserContext.getCompanyId();
         if (companyContext == null) {
-            String cp = request.getParameter("companyId");
-            String ch = request.getHeader("X-Company-Id");
-            String cStr = StringUtils.hasText(ch) ? ch : cp;
-            if (StringUtils.hasText(cStr)) {
-                try {
-                    companyContext = UUID.fromString(cStr.trim());
-                } catch (IllegalArgumentException ignored) {
-                }
-            }
+            companyContext = requestedCompanyId;
         }
         UUID organizationContext = CurrentUserContext.getOrganizationId();
         if (organizationContext == null && authenticatedUser != null) {
@@ -132,12 +134,37 @@ public class SsoAuthorizationManager implements AuthorizationManager<RequestAuth
             return new AuthorizationDecision(true);
         }
 
+        // Strict own-company tenant boundary for non-SYSTEM_ADMIN users
+        UUID effectiveTargetCompany = requestedCompanyId != null ? requestedCompanyId : companyContext;
+        if (authenticatedUser != null && effectiveTargetCompany != null) {
+            if (authenticatedUser.getCompanyId() != null && !authenticatedUser.getCompanyId().equals(effectiveTargetCompany)) {
+                log.warn("SSO Authorization [DENIED] -> method: {}, uri: {}, reason: 'Cross-tenant companyId mismatch (userCompanyId={}, targetCompanyId={})', user: {}, userId: {}",
+                        method, uri, authenticatedUser.getCompanyId(), effectiveTargetCompany, username, userId);
+                return new AuthorizationDecision(false);
+            }
+            UUID ctxCompanyId = CurrentUserContext.getCompanyId();
+            if (ctxCompanyId != null && !ctxCompanyId.equals(effectiveTargetCompany)) {
+                log.warn("SSO Authorization [DENIED] -> method: {}, uri: {}, reason: 'Cross-tenant X-Company-Id mismatch (ctxCompanyId={}, targetCompanyId={})', user: {}, userId: {}",
+                        method, uri, ctxCompanyId, effectiveTargetCompany, username, userId);
+                return new AuthorizationDecision(false);
+            }
+        }
+
         // Module routing
         String requestedModule = getRequestedModule(uri);
         if (requestedModule == null) {
             log.warn("SSO Authorization [DENIED] -> method: {}, uri: {}, reason: 'No SSO authorization module mapped for URI (fail closed)', user: {}, userId: {}, roles: {}, companyId: {}, organizationId: {}",
                     method, uri, username, userId, roles, companyContext, organizationContext);
             return new AuthorizationDecision(false);
+        }
+
+        // Company OWNER scoped to their own verified company has full access to workflow & automation endpoints
+        boolean isCompanyOwner = authenticatedUser != null
+                && (authenticatedUser.hasActiveRole("OWNER") || authenticatedUser.hasActiveRole("ROLE_OWNER"));
+        if (isCompanyOwner && companyContext != null) {
+            log.info("SSO Authorization [GRANTED] -> method: {}, uri: {}, module: {}, reason: 'Company OWNER own-tenant access', user: {}, userId: {}, companyId: {}",
+                    method, uri, requestedModule, username, userId, companyContext);
+            return new AuthorizationDecision(true);
         }
 
         List<String> requiredActions = getRequiredActions(uri, method);
