@@ -14,7 +14,7 @@ describe('Sales Workflow-Driven Sub-Navigation Tab Ordering Test Suite', () => {
     clearModuleTabCache();
   });
 
-  it('(a) Keeps default Quotation -> Proforma Invoices (PI) order when no direct-invoice workflow exists or PI flow is active', () => {
+  it('(a) Omits NEXT badge when no workflow routes from Quotations, and shows NEXT on PI when Quotation -> PI workflow is active', () => {
     const fallbackResult = resolveSalesWorkflowNavigation({
       defaultTabs: salesTabs,
       documentFlowTabs: [],
@@ -25,8 +25,36 @@ describe('Sales Workflow-Driven Sub-Navigation Tab Ordering Test Suite', () => {
       fallbackResult.tabs.map((t) => t.key),
       ['quotations', 'proforma', 'orders', 'delivery-challans', 'sales-invoices', 'receipt-vouchers']
     );
-    assert.equal(fallbackResult.nextStepByTabKey.quotations, 'proforma');
+    assert.equal(
+      fallbackResult.nextStepByTabKey.quotations,
+      undefined,
+      'Must NOT show NEXT badge on Proforma Invoices (PI) when no workflow rule routes there'
+    );
     assert.equal(fallbackResult.flowMode, 'DEFAULT');
+
+    const notificationOnlyResult = resolveSalesWorkflowNavigation({
+      defaultTabs: salesTabs,
+      documentFlowTabs: [],
+      activeWorkflows: [
+        {
+          id: 'wf-notify-only',
+          status: 'ACTIVE',
+          triggerConfig: JSON.stringify({ eventName: 'QUOTATION_CREATED' }),
+          publishedGraph: JSON.stringify({
+            nodes: [
+              { id: 't1', nodeType: 'trigger:event', configuration: { eventType: 'QUOTATION_CREATED' } },
+              { id: 'e1', nodeType: 'connector:email', configuration: { subject: 'New quote' } },
+            ],
+            edges: [{ id: 'edge-1', source: 't1', target: 'e1' }],
+          }),
+        },
+      ],
+    });
+    assert.equal(
+      notificationOnlyResult.nextStepByTabKey.quotations,
+      undefined,
+      'Must NOT show NEXT badge on PI when workflow only sends email/notification'
+    );
 
     const piSystemTemplateResult = resolveSalesWorkflowNavigation({
       defaultTabs: salesTabs,
@@ -128,9 +156,10 @@ describe('Sales Workflow-Driven Sub-Navigation Tab Ordering Test Suite', () => {
     assert.equal(directInvoiceResult.flowMode, 'QUOTATION_TO_INVOICE');
   });
 
-  it('(c) Isolates cached Sales tab ordering strictly per companyId when switching between two companies', () => {
+  it('(c) Isolates cached Sales tab ordering and NEXT badge strictly per companyId when switching companies', () => {
     const companyA = '11111111-1111-1111-1111-111111111111';
     const companyB = '22222222-2222-2222-2222-222222222222';
+    const companyC = '33333333-3333-3333-3333-333333333333';
 
     const navA = resolveSalesWorkflowNavigation({
       defaultTabs: salesTabs,
@@ -169,11 +198,18 @@ describe('Sales Workflow-Driven Sub-Navigation Tab Ordering Test Suite', () => {
       ],
     });
 
+    const navC = resolveSalesWorkflowNavigation({
+      defaultTabs: salesTabs,
+      activeWorkflows: [],
+    });
+
     setCachedModuleTabs(companyA, 'SALES', navA);
     setCachedModuleTabs(companyB, 'SALES', navB);
+    setCachedModuleTabs(companyC, 'SALES', navC);
 
     const cachedA = getCachedModuleTabs(companyA, 'SALES');
     const cachedB = getCachedModuleTabs(companyB, 'SALES');
+    const cachedC = getCachedModuleTabs(companyC, 'SALES');
 
     assert.deepEqual(
       cachedA.tabs.map((t) => t.key),
@@ -187,9 +223,12 @@ describe('Sales Workflow-Driven Sub-Navigation Tab Ordering Test Suite', () => {
     );
     assert.equal(cachedB.nextStepByTabKey.quotations, 'proforma');
 
-    // Clearing Company A cache must not affect Company B
+    assert.equal(cachedC.nextStepByTabKey.quotations, undefined);
+
+    // Clearing Company A cache must not affect Company B or C
     clearModuleTabCache(companyA);
     assert.equal(getCachedModuleTabs(companyA, 'SALES'), null);
     assert.ok(getCachedModuleTabs(companyB, 'SALES'));
+    assert.ok(getCachedModuleTabs(companyC, 'SALES'));
   });
 });

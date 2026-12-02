@@ -111,26 +111,29 @@ const inspectWorkflowSalesRouting = (workflow) => {
     }
   }
 
-  if (sourceStage !== 'quotations') return null;
+  if (!sourceStage) return null;
 
   const targets = new Set();
   nodes.forEach((node) => {
     if (getNodeType(node).startsWith('trigger')) return;
     const targetStage = detectNodeTargetSalesStage(node);
-    if (targetStage) targets.add(targetStage);
+    if (targetStage && targetStage !== sourceStage) targets.add(targetStage);
   });
 
-  // Check template key / name hints if graph nodes didn't explicitly carry target endpoint
+  // Check template key hints if graph nodes didn't explicitly carry target endpoint
   const templateKey = String(workflow.templateKey || '').toUpperCase();
-  if (targets.size === 0 && templateKey.includes('PI')) {
+  if (sourceStage === 'quotations' && targets.size === 0 && templateKey.includes('PI')) {
     targets.add('proforma');
   }
 
   const isCustom = !workflow.isSystemTemplate && !workflow.systemTemplate;
   return {
+    sourceStage,
+    targets: Array.from(targets),
     isCustom,
-    targetsSalesInvoiceDirectly: targets.has('sales-invoices') && !targets.has('proforma'),
-    targetsProforma: targets.has('proforma'),
+    targetsSalesInvoiceDirectly:
+      sourceStage === 'quotations' && targets.has('sales-invoices') && !targets.has('proforma'),
+    targetsProforma: sourceStage === 'quotations' && targets.has('proforma'),
   };
 };
 
@@ -177,15 +180,35 @@ const placeSalesInvoicesAfterQuotations = (tabs) => {
   return reordered;
 };
 
-const buildNextStepMap = (tabs) => {
+const buildWorkflowNextStepMap = (routingSignals, docFlowExplicitlyDirect) => {
   const map = {};
-  for (let i = 0; i < tabs.length - 1; i += 1) {
-    const currentKey = tabs[i]?.key;
-    const nextKey = tabs[i + 1]?.key;
-    if (currentKey && nextKey) {
-      map[currentKey] = nextKey;
+  const bySource = new Map();
+
+  routingSignals.forEach((signal) => {
+    if (!signal.sourceStage || !Array.isArray(signal.targets) || signal.targets.length === 0) {
+      return;
     }
+    const list = bySource.get(signal.sourceStage) || [];
+    list.push(signal);
+    bySource.set(signal.sourceStage, list);
+  });
+
+  bySource.forEach((signals, sourceStage) => {
+    // Prefer custom company workflows over system default templates
+    const customSignals = signals.filter((s) => s.isCustom);
+    const effective = customSignals.length > 0 ? customSignals : signals;
+
+    // Prefer explicit downstream routing targets; if custom workflow skips PI, do not mark PI as next
+    const allTargets = effective.flatMap((s) => s.targets);
+    if (allTargets.length > 0) {
+      map[sourceStage] = allTargets[0];
+    }
+  });
+
+  if (docFlowExplicitlyDirect && !map.quotations) {
+    map.quotations = 'sales-invoices';
   }
+
   return map;
 };
 
@@ -231,7 +254,7 @@ export function resolveSalesWorkflowNavigation({
 
   return {
     tabs: resolvedTabs,
-    nextStepByTabKey: buildNextStepMap(resolvedTabs),
+    nextStepByTabKey: buildWorkflowNextStepMap(routingSignals, docFlowExplicitlyDirect),
     flowMode,
   };
 }
