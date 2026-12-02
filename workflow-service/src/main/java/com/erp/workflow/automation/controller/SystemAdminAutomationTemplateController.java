@@ -80,10 +80,11 @@ public class SystemAdminAutomationTemplateController {
     }
 
     @PostMapping("/sync-all")
-    @Operation(summary = "Idempotently sync missing active system templates to all active companies")
-    public ResponseEntity<ApiResponse<SystemTemplateSyncResultResponse>> syncAllCompanies() {
+    @Operation(summary = "Idempotently sync missing or updated active system templates to all active companies")
+    public ResponseEntity<ApiResponse<SystemTemplateSyncResultResponse>> syncAllCompanies(
+            @RequestParam(defaultValue = "false") boolean overwriteExisting) {
         enforceSystemAdmin();
-        SystemTemplateSyncResultResponse result = templateService.syncAllCompanies();
+        SystemTemplateSyncResultResponse result = templateService.syncAllCompanies(overwriteExisting);
         return ResponseEntity.ok(ApiResponse.success(result,
                 "Synced default workflows to " + result.getCompaniesTargeted() + " company/companies"));
     }

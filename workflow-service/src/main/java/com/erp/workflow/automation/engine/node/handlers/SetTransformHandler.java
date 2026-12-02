@@ -26,8 +26,10 @@ public class SetTransformHandler implements NodeExecutionHandler {
     public NodeExecutionOutput execute(NodeExecutionContext context, Map<String, Object> configuration, Map<String, Object> inputData) {
         Map<String, Object> result = new HashMap<>();
 
-        if (configuration != null && configuration.containsKey("values")) {
-            Object valuesObj = configuration.get("values");
+        if (configuration != null) {
+            Object valuesObj = configuration.containsKey("values")
+                    ? configuration.get("values")
+                    : configuration.get("variables");
             if (valuesObj instanceof Map<?, ?> valMap) {
                 for (Map.Entry<?, ?> entry : valMap.entrySet()) {
                     String key = String.valueOf(entry.getKey());

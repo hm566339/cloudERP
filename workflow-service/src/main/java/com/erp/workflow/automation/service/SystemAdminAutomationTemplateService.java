@@ -25,5 +25,9 @@ public interface SystemAdminAutomationTemplateService {
 
     SystemTemplateSyncResultResponse syncAllCompanies();
 
+    default SystemTemplateSyncResultResponse syncAllCompanies(boolean overwriteExisting) {
+        return syncAllCompanies();
+    }
+
     void seedBuiltInTemplatesIfMissing();
 }

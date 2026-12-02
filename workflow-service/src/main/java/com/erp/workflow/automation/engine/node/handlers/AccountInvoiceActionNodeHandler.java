@@ -46,6 +46,13 @@ public class AccountInvoiceActionNodeHandler implements NodeExecutionHandler {
     @Value("${account.service.auth-token:}")
     private String accountServiceAuthToken;
 
+    @Value("${app.service-auth.internal-token:${COMM_SERVICE_TOKEN:mark2-internal-comm-secret-token}}")
+    private String internalServiceToken;
+
+    public void setInternalServiceToken(String internalServiceToken) {
+        this.internalServiceToken = internalServiceToken;
+    }
+
     public AccountInvoiceActionNodeHandler(RestrictedExpressionEvaluator expressionEvaluator, ObjectMapper objectMapper) {
         this.expressionEvaluator = expressionEvaluator;
         this.objectMapper = objectMapper;
@@ -175,6 +182,9 @@ public class AccountInvoiceActionNodeHandler implements NodeExecutionHandler {
                 if (StringUtils.hasText(bearerToken)) {
                     reqSpec = reqSpec.header("Authorization", bearerToken);
                 }
+                if (StringUtils.hasText(internalServiceToken)) {
+                    reqSpec = reqSpec.header("X-Service-Token", internalServiceToken.trim());
+                }
                 response = reqSpec.retrieve().toEntity(String.class);
             } else {
                 // Standalone SalesInvoiceRequest matching account-main DTO contract
@@ -211,6 +221,9 @@ public class AccountInvoiceActionNodeHandler implements NodeExecutionHandler {
                 if (StringUtils.hasText(bearerToken)) {
                     reqSpec = reqSpec.header("Authorization", bearerToken);
                 }
+                if (StringUtils.hasText(internalServiceToken)) {
+                    reqSpec = reqSpec.header("X-Service-Token", internalServiceToken.trim());
+                }
                 response = reqSpec.body(requestWrapper).retrieve().toEntity(String.class);
             }
 
@@ -238,8 +251,11 @@ public class AccountInvoiceActionNodeHandler implements NodeExecutionHandler {
             }
         } catch (Exception ex) {
             remoteError = ex.getMessage();
-            log.warn("Account service remote invocation was not completed ({}), proceeding with local invoice record generation: {}",
+            log.warn("Account service remote invocation was not completed ({}): {}",
                     ex.getClass().getSimpleName(), ex.getMessage());
+            if (!Boolean.TRUE.equals(configuration.get("continueOnError"))) {
+                return NodeExecutionOutput.failure("Account invoice remote creation failed: " + remoteError);
+            }
         }
 
         // 4. Build output context payload for downstream nodes

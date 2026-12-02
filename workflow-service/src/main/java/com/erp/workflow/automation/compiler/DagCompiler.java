@@ -55,11 +55,16 @@ public class DagCompiler {
         Set<String> joinNodes = new HashSet<>();
         Set<String> terminalNodes = new HashSet<>();
 
-        // 1. Validate Unique Node IDs & Node Integrity
+        // 1. Validate Unique Node IDs & Node Integrity (normalize ReactFlow 'data' wrapper if present)
         for (GraphNodeDefinition node : graph.getNodes()) {
             if (!StringUtils.hasText(node.getId())) {
                 errors.add("Each node must possess a non-empty, unique 'id'.");
                 continue;
+            }
+            if (node.getData() != null) {
+                node.setType(node.getNodeType());
+                node.setLabel(node.getLabel());
+                node.setConfiguration(node.getConfiguration());
             }
             String nodeId = node.getId().trim();
             if (nodeLookup.containsKey(nodeId)) {

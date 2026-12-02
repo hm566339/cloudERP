@@ -73,6 +73,10 @@ public interface AutomationWorkflowRepository extends JpaRepository<AutomationWo
 
     boolean existsByCompanyIdAndSourceTemplateIdAndIsDeletedFalse(UUID companyId, UUID sourceTemplateId);
 
+    Optional<AutomationWorkflow> findFirstByCompanyIdAndTemplateKeyAndIsSystemTemplateFalseAndIsDeletedFalse(UUID companyId, String templateKey);
+
+    Optional<AutomationWorkflow> findFirstByCompanyIdAndSourceTemplateIdAndIsDeletedFalse(UUID companyId, UUID sourceTemplateId);
+
     @Query("SELECT DISTINCT w.companyId FROM AutomationWorkflow w WHERE w.companyId IS NOT NULL AND w.isDeleted = false")
     List<UUID> findDistinctCompanyIds();
 }

@@ -356,7 +356,7 @@ class AutomationWorkflowServiceTest {
                 AutomationExecutionHistoryService.class.getClassLoader(),
                 new Class<?>[]{AutomationExecutionHistoryService.class},
                 (proxy, method, args) -> {
-                    if ("triggerExecution".equals(method.getName())) {
+                    if ("triggerExecution".equals(method.getName()) || "triggerInternalEventExecution".equals(method.getName())) {
                         UUID wfId = (UUID) args[0];
                         UUID cId = (UUID) args[1];
                         return AutomationExecutionResponse.builder()
@@ -409,7 +409,7 @@ class AutomationWorkflowServiceTest {
                 AutomationExecutionHistoryService.class.getClassLoader(),
                 new Class<?>[]{AutomationExecutionHistoryService.class},
                 (proxy, method, args) -> {
-                    if ("triggerExecution".equals(method.getName())) {
+                    if ("triggerExecution".equals(method.getName()) || "triggerInternalEventExecution".equals(method.getName())) {
                         UUID wfId = (UUID) args[0];
                         UUID cId = (UUID) args[1];
                         return AutomationExecutionResponse.builder()
@@ -475,7 +475,7 @@ class AutomationWorkflowServiceTest {
                 AutomationExecutionHistoryService.class.getClassLoader(),
                 new Class<?>[]{AutomationExecutionHistoryService.class},
                 (proxy, method, args) -> {
-                    if ("triggerExecution".equals(method.getName())) {
+                    if ("triggerExecution".equals(method.getName()) || "triggerInternalEventExecution".equals(method.getName())) {
                         return AutomationExecutionResponse.builder()
                                 .id(UUID.randomUUID())
                                 .workflowId((UUID) args[0])

@@ -267,6 +267,12 @@ public class SystemAdminAutomationTemplateServiceImpl implements SystemAdminAuto
     @Override
     @Transactional
     public SystemTemplateSyncResultResponse syncAllCompanies() {
+        return syncAllCompanies(false);
+    }
+
+    @Override
+    @Transactional
+    public SystemTemplateSyncResultResponse syncAllCompanies(boolean overwriteExisting) {
         ensureBuiltInSeededOnce();
         List<AutomationWorkflow> activeTemplates = workflowRepository
                 .findByIsSystemTemplateTrueAndStatusAndIsDeletedFalseOrderByCreatedAtAsc(AutomationWorkflowStatus.ACTIVE);
@@ -283,7 +289,7 @@ public class SystemAdminAutomationTemplateServiceImpl implements SystemAdminAuto
                 int createdForCompany = 0;
                 if (activeTemplates != null) {
                     for (AutomationWorkflow template : activeTemplates) {
-                        if (cloneTemplateToCompanyIfMissing(template, compId)) {
+                        if (syncTemplateToCompany(template, compId, overwriteExisting)) {
                             createdForCompany++;
                             totalProvisioned++;
                         } else {
@@ -311,12 +317,67 @@ public class SystemAdminAutomationTemplateServiceImpl implements SystemAdminAuto
     }
 
     private boolean cloneTemplateToCompanyIfMissing(AutomationWorkflow template, UUID companyId) {
+        return syncTemplateToCompany(template, companyId, false);
+    }
+
+    private boolean syncTemplateToCompany(AutomationWorkflow template, UUID companyId, boolean overwriteExisting) {
         if (template == null || companyId == null) {
             return false;
         }
         String key = StringUtils.hasText(template.getTemplateKey())
                 ? template.getTemplateKey().trim()
                 : "TPL_" + template.getId();
+
+        Optional<AutomationWorkflow> existingOpt = workflowRepository
+                .findFirstByCompanyIdAndTemplateKeyAndIsSystemTemplateFalseAndIsDeletedFalse(companyId, key);
+        if ((existingOpt == null || existingOpt.isEmpty()) && template.getId() != null) {
+            existingOpt = workflowRepository.findFirstByCompanyIdAndSourceTemplateIdAndIsDeletedFalse(companyId, template.getId());
+        }
+
+        if (existingOpt != null && existingOpt.isPresent()) {
+            AutomationWorkflow existing = existingOpt.get();
+            int templateVersion = template.getPublishedVersion() != null ? template.getPublishedVersion() : 1;
+            int cloneVersion = existing.getPublishedVersion() != null ? existing.getPublishedVersion() : 1;
+            boolean unmodifiedClone = "system-template-provisioner".equals(existing.getUpdatedByUsername());
+
+            if (!overwriteExisting && !(templateVersion > cloneVersion && unmodifiedClone)) {
+                return false;
+            }
+
+            LocalDateTime now = LocalDateTime.now();
+            String graph = StringUtils.hasText(template.getDraftGraph()) ? template.getDraftGraph() : "{\"nodes\":[],\"edges\":[]}";
+            int nextVersion = Math.max(templateVersion, cloneVersion + 1);
+            if (templateVersion > cloneVersion && !overwriteExisting) {
+                nextVersion = templateVersion;
+            }
+
+            existing.setDescription(template.getDescription());
+            existing.setTriggerType(template.getTriggerType() != null ? template.getTriggerType() : AutomationTriggerType.ERP_EVENT);
+            existing.setTriggerConfig(template.getTriggerConfig());
+            existing.setDraftGraph(graph);
+            existing.setPublishedVersion(nextVersion);
+            existing.setSourceTemplateId(template.getId());
+            existing.setTemplateKey(key);
+            existing.setUpdatedByUsername("system-template-provisioner");
+            existing.setUpdatedAt(now);
+            AutomationWorkflow savedUpdate = workflowRepository.save(existing);
+
+            if (versionRepository != null) {
+                AutomationWorkflowVersion updatedVersion = AutomationWorkflowVersion.builder()
+                        .companyId(companyId)
+                        .workflow(savedUpdate)
+                        .versionNumber(nextVersion)
+                        .publishedGraph(graph)
+                        .triggerType(savedUpdate.getTriggerType())
+                        .triggerConfig(savedUpdate.getTriggerConfig())
+                        .changeSummary("Synced from System Default template: " + key + " v" + templateVersion)
+                        .publishedByUsername("system-template-provisioner")
+                        .publishedAt(now)
+                        .build();
+                versionRepository.save(updatedVersion);
+            }
+            return true;
+        }
 
         if (workflowRepository.existsByCompanyIdAndTemplateKeyAndIsSystemTemplateFalseAndIsDeletedFalse(companyId, key)) {
             return false;
@@ -328,6 +389,7 @@ public class SystemAdminAutomationTemplateServiceImpl implements SystemAdminAuto
         String candidateName = resolveUniqueCloneName(companyId, template.getName(), key);
         LocalDateTime now = LocalDateTime.now();
         String graph = StringUtils.hasText(template.getDraftGraph()) ? template.getDraftGraph() : "{\"nodes\":[],\"edges\":[]}";
+        int initialVer = template.getPublishedVersion() != null ? template.getPublishedVersion() : 1;
 
         AutomationWorkflow cloned = AutomationWorkflow.builder()
                 .companyId(companyId)
@@ -337,7 +399,7 @@ public class SystemAdminAutomationTemplateServiceImpl implements SystemAdminAuto
                 .triggerType(template.getTriggerType() != null ? template.getTriggerType() : AutomationTriggerType.ERP_EVENT)
                 .triggerConfig(template.getTriggerConfig())
                 .draftGraph(graph)
-                .publishedVersion(1)
+                .publishedVersion(initialVer)
                 .isSystemTemplate(false)
                 .templateKey(key)
                 .sourceTemplateId(template.getId())
@@ -355,7 +417,7 @@ public class SystemAdminAutomationTemplateServiceImpl implements SystemAdminAuto
             AutomationWorkflowVersion initialVersion = AutomationWorkflowVersion.builder()
                     .companyId(companyId)
                     .workflow(savedClone)
-                    .versionNumber(1)
+                    .versionNumber(initialVer)
                     .publishedGraph(graph)
                     .triggerType(savedClone.getTriggerType())
                     .triggerConfig(savedClone.getTriggerConfig())
@@ -523,90 +585,81 @@ public class SystemAdminAutomationTemplateServiceImpl implements SystemAdminAuto
     private String buildQuotationApprovalAndPiFlowGraph() {
         return """
                 {
+                  "schemaVersion": "1.0",
                   "nodes": [
                     {
                       "id": "trigger_quote_created",
-                      "type": "automationNode",
+                      "type": "trigger:event",
+                      "version": 1,
+                      "label": "ERP Domain Event",
                       "position": { "x": 360, "y": 40 },
-                      "data": {
-                        "nodeType": "trigger:event",
-                        "label": "ERP Domain Event",
-                        "configuration": {
-                          "eventType": "QUOTATION_CREATED",
-                          "filterExpression": ""
-                        }
+                      "configuration": {
+                        "eventType": "QUOTATION_CREATED",
+                        "filterExpression": ""
                       }
                     },
                     {
                       "id": "set_quote_vars",
-                      "type": "automationNode",
+                      "type": "transform:set",
+                      "version": 1,
+                      "label": "Set Variables",
                       "position": { "x": 360, "y": 200 },
-                      "data": {
-                        "nodeType": "transform:set",
-                        "label": "Set Variables",
-                        "configuration": {
-                          "variables": {
-                            "quotationId": "{{ $trigger.documentId }}",
-                            "quotationNumber": "{{ $trigger.documentNumber }}",
-                            "amount": "{{ $trigger.amount }}",
-                            "discountPct": "{{ $trigger.discountPct }}",
-                            "createdByName": "{{ $trigger.createdByName }}",
-                            "customerName": "{{ $trigger.customerName }}"
-                          }
+                      "configuration": {
+                        "values": {
+                          "quotationId": "{{ $trigger.documentId }}",
+                          "quotationNumber": "{{ $trigger.documentNumber }}",
+                          "amount": "{{ $trigger.amount }}",
+                          "discountPct": "{{ $trigger.discountPct }}",
+                          "createdByName": "{{ $trigger.createdByName }}",
+                          "customerName": "{{ $trigger.customerName }}"
                         }
                       }
                     },
                     {
                       "id": "if_quote_threshold",
-                      "type": "automationNode",
+                      "type": "condition:if",
+                      "version": 1,
+                      "label": "If / Else Branch",
                       "position": { "x": 360, "y": 360 },
-                      "data": {
-                        "nodeType": "condition:if",
-                        "label": "If / Else Branch",
-                        "configuration": {
-                          "expression": "$trigger.amount > 50000 || $trigger.discountPct > 10"
-                        }
+                      "configuration": {
+                        "expression": "$trigger.amount > 50000 || $trigger.discountPct > 10"
                       }
                     },
                     {
                       "id": "submit_quote_approval",
-                      "type": "automationNode",
+                      "type": "erp:approval:submit",
+                      "version": 1,
+                      "label": "Governance: Submit for Approval",
                       "position": { "x": 580, "y": 540 },
-                      "data": {
-                        "nodeType": "erp:approval:submit",
-                        "label": "Governance: Submit for Approval",
-                        "configuration": {
-                          "moduleName": "SALES",
-                          "documentType": "QUOTATION",
-                          "approverRole": "SALES_MANAGER",
-                          "documentId": "{{ $trigger.documentId }}",
-                          "documentNumber": "{{ $trigger.documentNumber }}",
-                          "amount": "{{ $trigger.amount }}",
-                          "comments": "Auto-submitted for Sales Manager approval (Created by {{ $trigger.createdByName }})"
-                        }
+                      "configuration": {
+                        "moduleName": "SALES",
+                        "documentType": "QUOTATION",
+                        "approverRole": "SALES_MANAGER",
+                        "documentId": "{{ $trigger.documentId }}",
+                        "documentNumber": "{{ $trigger.documentNumber }}",
+                        "amount": "{{ $trigger.amount }}",
+                        "comments": "Auto-submitted for Sales Manager approval (Created by {{ $trigger.createdByName }})"
                       }
                     },
                     {
                       "id": "notify_quote_auto",
-                      "type": "automationNode",
+                      "type": "connector:email",
+                      "version": 1,
+                      "label": "Send Email Notification",
                       "position": { "x": 140, "y": 540 },
-                      "data": {
-                        "nodeType": "connector:email",
-                        "label": "Send Email Notification",
-                        "configuration": {
-                          "channelName": "Quotations & Sales",
-                          "recipient": "{{ $trigger.customerEmail }}",
-                          "subject": "Quotation {{ $trigger.documentNumber }} Created",
-                          "content": "Quotation {{ $trigger.documentNumber }} created by {{ $trigger.createdByName }} (Amount: {{ $trigger.amount }}) passed standard rule check."
-                        }
+                      "configuration": {
+                        "channelName": "Quotations & Sales",
+                        "recipient": "{{ $trigger.customerEmail }}",
+                        "subject": "Quotation {{ $trigger.documentNumber }} Created",
+                        "content": "Quotation {{ $trigger.documentNumber }} created by {{ $trigger.createdByName }} (Amount: {{ $trigger.amount }}) passed standard rule check."
                       }
                     }
                   ],
                   "edges": [
-                    { "id": "e1", "source": "trigger_quote_created", "target": "set_quote_vars", "sourceHandle": "default", "targetHandle": "default" },
-                    { "id": "e2", "source": "set_quote_vars", "target": "if_quote_threshold", "sourceHandle": "default", "targetHandle": "default" },
-                    { "id": "e3", "source": "if_quote_threshold", "target": "submit_quote_approval", "sourceHandle": "true", "targetHandle": "default" },
-                    { "id": "e4", "source": "if_quote_threshold", "target": "notify_quote_auto", "sourceHandle": "false", "targetHandle": "default" }
+                    { "id": "e1", "source": "trigger_quote_created", "target": "set_quote_vars", "sourcePort": "default", "targetPort": "default" },
+                    { "id": "e2", "source": "set_quote_vars", "target": "if_quote_threshold", "sourcePort": "default", "targetPort": "default" },
+                    { "id": "e3", "source": "if_quote_threshold", "target": "submit_quote_approval", "sourcePort": "true", "targetPort": "default" },
+                    { "id": "e4", "source": "if_quote_threshold", "target": "notify_quote_auto", "sourcePort": "false", "targetPort": "default" }
                   ]
                 }
                 """;
@@ -615,57 +668,52 @@ public class SystemAdminAutomationTemplateServiceImpl implements SystemAdminAuto
     private String buildQuotationApprovedAutoPiGraph() {
         return """
                 {
+                  "schemaVersion": "1.0",
                   "nodes": [
                     {
                       "id": "trigger_quote_approved",
-                      "type": "automationNode",
+                      "type": "trigger:event",
+                      "version": 1,
+                      "label": "ERP Domain Event",
                       "position": { "x": 360, "y": 40 },
-                      "data": {
-                        "nodeType": "trigger:event",
-                        "label": "ERP Domain Event",
-                        "configuration": {
-                          "eventType": "QUOTATION_APPROVED",
-                          "filterExpression": ""
-                        }
+                      "configuration": {
+                        "eventType": "QUOTATION_APPROVED",
+                        "filterExpression": ""
                       }
                     },
                     {
                       "id": "set_approved_vars",
-                      "type": "automationNode",
+                      "type": "transform:set",
+                      "version": 1,
+                      "label": "Set Variables",
                       "position": { "x": 360, "y": 200 },
-                      "data": {
-                        "nodeType": "transform:set",
-                        "label": "Set Variables",
-                        "configuration": {
-                          "variables": {
-                            "quotationId": "{{ $trigger.documentId }}",
-                            "quotationNumber": "{{ $trigger.documentNumber }}",
-                            "amount": "{{ $trigger.amount }}",
-                            "customerId": "{{ $trigger.customerId }}",
-                            "createdByName": "{{ $trigger.createdByName }}"
-                          }
+                      "configuration": {
+                        "values": {
+                          "quotationId": "{{ $trigger.documentId }}",
+                          "quotationNumber": "{{ $trigger.documentNumber }}",
+                          "amount": "{{ $trigger.amount }}",
+                          "customerId": "{{ $trigger.customerId }}",
+                          "createdByName": "{{ $trigger.createdByName }}"
                         }
                       }
                     },
                     {
                       "id": "notify_pi_transfer_ready",
-                      "type": "automationNode",
+                      "type": "connector:email",
+                      "version": 1,
+                      "label": "Send Email Notification",
                       "position": { "x": 360, "y": 380 },
-                      "data": {
-                        "nodeType": "connector:email",
-                        "label": "Send Email Notification",
-                        "configuration": {
-                          "channelName": "Quotations & Sales",
-                          "recipient": "{{ $trigger.customerEmail }}",
-                          "subject": "Quotation {{ $trigger.documentNumber }} Approved for PI Transfer",
-                          "content": "Quotation {{ $trigger.documentNumber }} (created by {{ $trigger.createdByName }}) is approved and ready for Proforma Invoice (PI) transfer."
-                        }
+                      "configuration": {
+                        "channelName": "Quotations & Sales",
+                        "recipient": "{{ $trigger.customerEmail }}",
+                        "subject": "Quotation {{ $trigger.documentNumber }} Approved for PI Transfer",
+                        "content": "Quotation {{ $trigger.documentNumber }} (created by {{ $trigger.createdByName }}) is approved and ready for Proforma Invoice (PI) transfer."
                       }
                     }
                   ],
                   "edges": [
-                    { "id": "e1", "source": "trigger_quote_approved", "target": "set_approved_vars", "sourceHandle": "default", "targetHandle": "default" },
-                    { "id": "e2", "source": "set_approved_vars", "target": "notify_pi_transfer_ready", "sourceHandle": "default", "targetHandle": "default" }
+                    { "id": "e1", "source": "trigger_quote_approved", "target": "set_approved_vars", "sourcePort": "default", "targetPort": "default" },
+                    { "id": "e2", "source": "set_approved_vars", "target": "notify_pi_transfer_ready", "sourcePort": "default", "targetPort": "default" }
                   ]
                 }
                 """;

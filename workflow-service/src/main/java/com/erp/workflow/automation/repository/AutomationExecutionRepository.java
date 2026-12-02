@@ -23,7 +23,7 @@ public interface AutomationExecutionRepository extends JpaRepository<AutomationE
 
     Page<AutomationExecution> findByWorkflow_IdAndCompanyIdOrderByStartedAtDesc(UUID workflowId, UUID companyId, Pageable pageable);
 
-    @Query("SELECT e FROM AutomationExecution e WHERE e.companyId = :companyId " +
+    @Query("SELECT e FROM AutomationExecution e WHERE (:companyId IS NULL OR e.companyId = :companyId) " +
            "AND (:workflowId IS NULL OR e.workflow.id = :workflowId) " +
            "AND (:status IS NULL OR e.status = :status) " +
            "ORDER BY e.startedAt DESC")

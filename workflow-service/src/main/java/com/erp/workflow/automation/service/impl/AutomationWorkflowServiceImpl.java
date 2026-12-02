@@ -710,7 +710,7 @@ public class AutomationWorkflowServiceImpl implements AutomationWorkflowService 
                         .idempotencyKey(UUID.randomUUID().toString())
                         .build();
 
-                AutomationExecutionResponse execResponse = executionHistoryService.triggerExecution(
+                AutomationExecutionResponse execResponse = executionHistoryService.triggerInternalEventExecution(
                         workflow.getId(), companyId, triggerReq, userId, username);
 
                 // Start durable execution run if coordinator is present
@@ -721,6 +721,11 @@ public class AutomationWorkflowServiceImpl implements AutomationWorkflowService 
                         execResponse = executionHistoryService.getExecution(execResponse.getId(), companyId);
                     } catch (Exception execEx) {
                         log.error("Execution failed for workflow {} run {}: {}", workflow.getId(), execResponse.getId(), execEx.getMessage(), execEx);
+                        AutomationExecutionResponse failedResp = executionHistoryService.markExecutionFailed(
+                                execResponse.getId(), companyId, execEx.getMessage());
+                        if (failedResp != null) {
+                            execResponse = failedResp;
+                        }
                     }
                 }
 

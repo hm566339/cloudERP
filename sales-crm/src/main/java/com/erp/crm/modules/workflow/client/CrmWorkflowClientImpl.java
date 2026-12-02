@@ -24,6 +24,13 @@ public class CrmWorkflowClientImpl implements CrmWorkflowClient {
     @Value("${sso.base-url:http://localhost:8086/api/crm}")
     private String crmBaseUrl;
 
+    @Value("${app.service-auth.internal-token:${COMM_SERVICE_TOKEN:mark2-internal-comm-secret-token}}")
+    private String serviceToken;
+
+    public void setServiceToken(String serviceToken) {
+        this.serviceToken = serviceToken;
+    }
+
     @Override
     public UUID initiateQuotationApproval(UUID companyId, UUID quotationId, String quotationNumber,
                                           UUID initiatedBy, String initiatedByName,
@@ -83,11 +90,14 @@ public class CrmWorkflowClientImpl implements CrmWorkflowClient {
             Map<String, Object> body = Map.of("data", requestData);
 
             log.info("Publishing CRM domain event '{}' to workflow-service: {} [doc: {}]", eventName, workflowServiceUrl, documentNumber);
-            restClient.post()
+            RestClient.RequestBodySpec reqSpec = restClient.post()
                     .uri(workflowServiceUrl + "/api/v1/workflow/automation/events/publish")
                     .header("X-Company-Id", companyId.toString())
-                    .contentType(MediaType.APPLICATION_JSON)
-                    .body(body)
+                    .contentType(MediaType.APPLICATION_JSON);
+            if (serviceToken != null && !serviceToken.isBlank()) {
+                reqSpec = reqSpec.header("X-Service-Token", serviceToken.trim());
+            }
+            reqSpec.body(body)
                     .retrieve()
                     .toBodilessEntity();
         } catch (Exception e) {

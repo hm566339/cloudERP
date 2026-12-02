@@ -183,6 +183,9 @@ public class ErpActionNodeHandler implements NodeExecutionHandler {
                     output.put("chatNotified", chatNotified);
                 } catch (Exception ex) {
                     log.error("Failed to submit document to Workflow & Approvals: {}", ex.getMessage(), ex);
+                    if (!Boolean.TRUE.equals(configuration.get("continueOnError"))) {
+                        return NodeExecutionOutput.failure("Approval workflow submission failed: " + ex.getMessage());
+                    }
                     output.put("transactionId", UUID.randomUUID().toString());
                     output.put("documentType", documentType);
                     output.put("documentNumber", effectiveDocNumber);

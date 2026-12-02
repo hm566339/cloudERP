@@ -88,6 +88,20 @@ class SystemAdminAutomationTemplateServiceTest {
                         return workflowStore.values().stream()
                                 .anyMatch(w -> cId.equals(w.getCompanyId()) && srcId.equals(w.getSourceTemplateId()) && !Boolean.TRUE.equals(w.getIsDeleted()));
                     }
+                    if ("findFirstByCompanyIdAndTemplateKeyAndIsSystemTemplateFalseAndIsDeletedFalse".equals(m)) {
+                        UUID cId = (UUID) args[0];
+                        String key = (String) args[1];
+                        return workflowStore.values().stream()
+                                .filter(w -> !w.isSystemTemplate() && cId.equals(w.getCompanyId()) && key.equals(w.getTemplateKey()) && !Boolean.TRUE.equals(w.getIsDeleted()))
+                                .findFirst();
+                    }
+                    if ("findFirstByCompanyIdAndSourceTemplateIdAndIsDeletedFalse".equals(m)) {
+                        UUID cId = (UUID) args[0];
+                        UUID srcId = (UUID) args[1];
+                        return workflowStore.values().stream()
+                                .filter(w -> !w.isSystemTemplate() && cId.equals(w.getCompanyId()) && srcId.equals(w.getSourceTemplateId()) && !Boolean.TRUE.equals(w.getIsDeleted()))
+                                .findFirst();
+                    }
                     if ("existsByCompanyIdAndNameAndIsDeletedFalse".equals(m)) {
                         UUID cId = (UUID) args[0];
                         String name = (String) args[1];

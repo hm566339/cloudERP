@@ -265,6 +265,7 @@ class HttpRequestAndErpNodeHandlersTest {
         config.put("sourceSalesOrderId", "{{ $trigger.orderId }}");
         config.put("sourceSalesOrderNumber", "{{ $trigger.orderNumber }}");
         config.put("notes", "Auto-generated invoice for order {{ $trigger.orderNumber }}");
+        config.put("continueOnError", true);
 
         NodeExecutionOutput output = invoiceHandler.execute(ctx, config, Map.of());
 
@@ -517,5 +518,24 @@ class HttpRequestAndErpNodeHandlersTest {
         String chatBody = capturedReq.get().getBodyAsString();
         assertTrue(chatBody.contains("Ananya Verma"));
         assertTrue(chatBody.contains("QUOTATION_SUBMITTED"));
+    }
+
+    @Test
+    @DisplayName("Should return FAILED when remote Account invoice creation fails without continueOnError")
+    void testAccountInvoiceFailsWhenRemoteFailsWithoutContinueOnError() {
+        AccountInvoiceActionNodeHandler failingHandler = new AccountInvoiceActionNodeHandler(expressionEvaluator, objectMapper);
+        failingHandler.setAccountServiceBaseUrl("http://127.0.0.1:1");
+
+        NodeExecutionContext ctx = NodeExecutionContext.builder()
+                .companyId(companyId)
+                .executionId(executionId)
+                .nodeId("node_invoice_fail")
+                .nodeType("erp:account:invoice:create")
+                .fullContext(Map.of("$trigger", Map.of("amount", "1000")))
+                .build();
+
+        NodeExecutionOutput output = failingHandler.execute(ctx, new HashMap<>(), Map.of());
+        assertEquals(AutomationStepStatus.FAILED, output.getStatus());
+        assertTrue(output.getErrorMessage().contains("Account invoice remote creation failed"));
     }
 }

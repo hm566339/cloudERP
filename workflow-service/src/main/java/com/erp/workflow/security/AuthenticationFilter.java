@@ -4,6 +4,7 @@ import com.erp.workflow.exception.UnauthorizedException;
 import com.erp.workflow.security.authorization.AuthenticatedUser;
 import com.erp.workflow.security.authorization.SsoAuthorities;
 import com.erp.workflow.security.dto.sso.AccountStatus;
+import com.erp.workflow.security.dto.sso.PermissionResponse;
 import com.erp.workflow.security.dto.sso.RoleResponse;
 import com.erp.workflow.security.dto.sso.TokenVerifyResponse;
 import com.erp.workflow.security.dto.sso.UserResponse;
@@ -25,6 +26,8 @@ import org.springframework.util.StringUtils;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
 import java.util.*;
 
 /**
@@ -43,6 +46,9 @@ public class AuthenticationFilter extends OncePerRequestFilter {
 
     @Value("${sso.cookie-name:access_token}")
     private String cookieName;
+
+    @Value("${app.service-auth.internal-token:${COMM_SERVICE_TOKEN:mark2-internal-comm-secret-token}}")
+    private String internalServiceToken;
 
     @Autowired
     public AuthenticationFilter(SsoService ssoService, @Autowired(required = false) JwtTokenProvider jwtTokenProvider) {
@@ -108,6 +114,8 @@ public class AuthenticationFilter extends OncePerRequestFilter {
                             method, path);
                     authenticateUserFromJwt(request, accessToken);
                 }
+            } else if (isValidServiceToken(request)) {
+                authenticateInternalService(request);
             } else {
                 log.warn("AuthenticationFilter [NO_TOKEN] -> No access token provided for [{}] {}", method, path);
             }
@@ -315,6 +323,93 @@ public class AuthenticationFilter extends OncePerRequestFilter {
             }
         }
         return null;
+    }
+
+    private boolean isValidServiceToken(HttpServletRequest request) {
+        if (!StringUtils.hasText(internalServiceToken)) {
+            return false;
+        }
+        String provided = request.getHeader("X-Service-Token");
+        if (!StringUtils.hasText(provided)) {
+            return false;
+        }
+        return MessageDigest.isEqual(
+                provided.trim().getBytes(StandardCharsets.UTF_8),
+                internalServiceToken.trim().getBytes(StandardCharsets.UTF_8)
+        );
+    }
+
+    private void authenticateInternalService(HttpServletRequest request) {
+        String headerCompanyId = request.getHeader("X-Company-Id");
+        String paramCompanyId = request.getParameter("companyId");
+        String candidateCompany = StringUtils.hasText(headerCompanyId) ? headerCompanyId : paramCompanyId;
+
+        UUID companyId = null;
+        if (StringUtils.hasText(candidateCompany)) {
+            try {
+                companyId = UUID.fromString(candidateCompany.trim());
+            } catch (IllegalArgumentException ignored) {
+                log.warn("AuthenticationFilter [SERVICE_TOKEN] -> Invalid companyId UUID: {}", candidateCompany);
+                return;
+            }
+        }
+        if (companyId == null) {
+            log.warn("AuthenticationFilter [SERVICE_TOKEN] -> Missing X-Company-Id / companyId for internal service request [{}] {}",
+                    request.getMethod(), request.getRequestURI());
+            return;
+        }
+
+        UUID userId = UUID.fromString("00000000-0000-0000-0000-000000000000");
+        String headerUserId = request.getHeader("X-User-Id");
+        if (StringUtils.hasText(headerUserId)) {
+            try {
+                userId = UUID.fromString(headerUserId.trim());
+            } catch (IllegalArgumentException ignored) {}
+        }
+        String username = StringUtils.hasText(request.getHeader("X-Username"))
+                ? request.getHeader("X-Username").trim()
+                : "internal-service";
+
+        CurrentUserContext.setUserId(userId);
+        CurrentUserContext.setUsername(username);
+        CurrentUserContext.setCompanyId(companyId);
+        CurrentUserContext.setUserRole("SYSTEM_SERVICE");
+
+        List<PermissionResponse> svcPerms = List.of(
+                PermissionResponse.builder().featureCode("WORKFLOW_DEFINITIONS").action("READ").permissionCode("WORKFLOW_DEFINITIONS:READ").active(true).allowed(true).build(),
+                PermissionResponse.builder().featureCode("WORKFLOW_DEFINITIONS").action("EXECUTE").permissionCode("WORKFLOW_DEFINITIONS:EXECUTE").active(true).allowed(true).build(),
+                PermissionResponse.builder().featureCode("WORKFLOW_TASKS").action("WRITE").permissionCode("WORKFLOW_TASKS:WRITE").active(true).allowed(true).build()
+        );
+        List<RoleResponse> svcRoles = List.of(RoleResponse.builder().name("SYSTEM_SERVICE").build());
+
+        UserResponse userResponse = UserResponse.builder()
+                .id(userId)
+                .username(username)
+                .companyId(companyId)
+                .organizationId(companyId)
+                .accessMode("FULL")
+                .accountStatus(AccountStatus.ACTIVE)
+                .role(svcRoles)
+                .permissions(svcPerms)
+                .build();
+
+        TokenVerifyResponse syntheticVerify = TokenVerifyResponse.builder()
+                .valid(true)
+                .user(userResponse)
+                .roles(svcRoles)
+                .permissions(svcPerms)
+                .build();
+
+        AuthenticatedUser authenticatedUser = AuthenticatedUser.from(syntheticVerify);
+        List<GrantedAuthority> authorities = SsoAuthorities.from(syntheticVerify);
+
+        UsernamePasswordAuthenticationToken authentication =
+                new UsernamePasswordAuthenticationToken(authenticatedUser, null, authorities);
+        authentication.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
+        SecurityContextHolder.getContext().setAuthentication(authentication);
+
+        log.debug("Authenticated internal service call for companyId={} [{}] {}",
+                companyId, request.getMethod(), request.getRequestURI());
     }
 
     private boolean hasText(String value) {
