@@ -99,6 +99,10 @@ services:
   communication:
     url: ${COMMUNICATION_SERVICE_URL:http://localhost:8084}
 
+account:
+  service:
+    base-url: ${ACCOUNT_SERVICE_URL:http://localhost:8081}
+
 auth:
   service:
     base-url: ${AUTH_SERVICE_BASE_URL:http://localhost:8090}

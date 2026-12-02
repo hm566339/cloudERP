@@ -74,10 +74,12 @@ public interface WorkflowServiceClient {
     @PostMapping("/api/v1/workflow/automation/events/publish")
     ApiResponse<Object> publishDomainEvent(
             @RequestHeader(value = "X-Company-Id", required = false) UUID companyId,
+            @RequestHeader(value = "X-Service-Token", required = false) String serviceToken,
             @RequestBody ApiRequest<java.util.Map<String, Object>> request);
 
     @PostMapping("/api/v1/workflow/automation/workflows/provision-defaults")
     ApiResponse<Integer> provisionDefaultAutomationWorkflows(
             @RequestHeader(value = "X-Company-Id", required = false) UUID headerCompanyId,
+            @RequestHeader(value = "X-Service-Token", required = false) String serviceToken,
             @RequestParam(value = "companyId", required = false) UUID companyId);
 }

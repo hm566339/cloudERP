@@ -29,6 +29,13 @@ public class WorkflowClientImpl implements WorkflowClient {
     @Value("${account.service.callback-base-url:http://account-service:8081}")
     private String callbackBaseUrl;
 
+    @Value("${app.service-auth.internal-token:${COMM_SERVICE_TOKEN:mark2-internal-comm-secret-token}}")
+    private String internalServiceToken;
+
+    public void setInternalServiceToken(String internalServiceToken) {
+        this.internalServiceToken = internalServiceToken;
+    }
+
     private String resolveModuleName(String documentType) {
         if (documentType == null)
             return "ACCOUNT";
@@ -254,7 +261,7 @@ public class WorkflowClientImpl implements WorkflowClient {
             requestData.put("payload", payload != null ? payload : Collections.emptyMap());
 
             log.info("Publishing Accounting domain event '{}' to workflow-service: [doc: {}]", eventName, documentNumber);
-            feignClient.publishDomainEvent(companyId, new ApiRequest<>(requestData));
+            feignClient.publishDomainEvent(companyId, internalServiceToken, new ApiRequest<>(requestData));
         } catch (Exception e) {
             log.warn("Could not publish Accounting domain event to workflow-service (non-blocking): {}", e.getMessage());
         }
@@ -266,7 +273,7 @@ public class WorkflowClientImpl implements WorkflowClient {
             return;
         }
         try {
-            feignClient.provisionDefaultAutomationWorkflows(companyId, companyId);
+            feignClient.provisionDefaultAutomationWorkflows(companyId, internalServiceToken, companyId);
         } catch (Exception e) {
             log.debug("Non-blocking failure triggering default automation workflows for company {}: {}",
                     companyId, e.getMessage());

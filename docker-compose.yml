@@ -173,6 +173,7 @@ services:
       SSO_MODULE_NAME: ${ACCOUNT_SSO_MODULE_NAME:-ACCOUNT}
       CORE_SERVICE_URL: ${CORE_SERVICE_URL:-http://account-service:8081}
       CORE_SERVICE_TOKEN: ${CORE_SERVICE_TOKEN:-}
+      COMM_SERVICE_TOKEN: ${COMM_SERVICE_TOKEN:-mark2-internal-comm-secret-token}
       WORKFLOW_SERVICE_BASE_URL: http://workflow-service:8083
       INVENTORY_API_URL: http://inventory-service:8082
       WORKFLOW_CALLBACK_SECRET: ${WORKFLOW_CALLBACK_SECRET}
@@ -248,6 +249,9 @@ services:
       DB_PASSWORD: ${POSTGRES_PASSWORD}
       AUTH_SERVICE_BASE_URL: http://auth-service:8090
       JWT_SECRET: ${JWT_SECRET}
+      COMM_SERVICE_TOKEN: ${COMM_SERVICE_TOKEN:-mark2-internal-comm-secret-token}
+      ACCOUNT_SERVICE_URL: http://account-service:8081
+      COMMUNICATION_SERVICE_URL: http://communication-service:8084
       WORKFLOW_CALLBACK_SECRET: ${WORKFLOW_CALLBACK_SECRET}
       WORKFLOW_CALLBACK_TIMEOUT_MS: ${WORKFLOW_CALLBACK_TIMEOUT_MS:-5000}
       WORKFLOW_CALLBACK_RETRY_ENABLED: ${WORKFLOW_CALLBACK_RETRY_ENABLED:-true}
@@ -466,6 +470,7 @@ services:
       WORKFLOW_SERVICE_URL: http://workflow-service:8083
       INVENTORY_SERVICE_URL: http://inventory-service:8082
       COMMUNICATION_SERVICE_URL: http://communication-service:8084
+      COMM_SERVICE_TOKEN: ${COMM_SERVICE_TOKEN:-mark2-internal-comm-secret-token}
       WORKFLOW_CALLBACK_SECRET: ${WORKFLOW_CALLBACK_SECRET}
     depends_on:
       db:

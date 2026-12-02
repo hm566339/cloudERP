@@ -109,7 +109,12 @@ public class ErpActionNodeHandler implements NodeExecutionHandler {
                     extractContextString(fullCtx, "customerName", "clientName"));
             String salesManagerIdStr = resolveString(configuration, "salesManagerId", fullCtx,
                     extractContextString(fullCtx, "salesManagerId"));
-            String channelName = resolveString(configuration, "channelName", fullCtx, "Quotations & Sales");
+            String defaultChannel = "PURCHASE".equalsIgnoreCase(moduleName)
+                    ? "Purchase & Procurement"
+                    : ("EXPENSES".equalsIgnoreCase(moduleName) || "EXPENSE".equalsIgnoreCase(moduleName))
+                            ? "Expenses & Finance"
+                            : "Quotations & Sales";
+            String channelName = resolveString(configuration, "channelName", fullCtx, defaultChannel);
 
             Map<String, Object> metadata = new HashMap<>();
             metadata.put("source", "AUTOMATION_STUDIO");
@@ -269,7 +274,14 @@ public class ErpActionNodeHandler implements NodeExecutionHandler {
             String recipient = resolveString(configuration, "recipient", fullCtx, "admin@mark2erp.internal");
             String recipientUserIdStr = resolveString(configuration, "recipientUserId", fullCtx,
                     extractContextString(fullCtx, "salesManagerId", "approverUserId", "createdByUserId"));
-            String channelName = resolveString(configuration, "channelName", fullCtx, "Quotations & Sales");
+            String notifModule = resolveString(configuration, "moduleName", fullCtx,
+                    extractContextString(fullCtx, "module", "moduleName"));
+            String defaultChannel = "PURCHASE".equalsIgnoreCase(notifModule)
+                    ? "Purchase & Procurement"
+                    : ("EXPENSES".equalsIgnoreCase(notifModule) || "EXPENSE".equalsIgnoreCase(notifModule))
+                            ? "Expenses & Finance"
+                            : "Quotations & Sales";
+            String channelName = resolveString(configuration, "channelName", fullCtx, defaultChannel);
             String subject = resolveString(configuration, "subject", fullCtx, "Automated Notification");
             String content = resolveString(configuration, "content", fullCtx, "Notification body");
             String docIdStr = resolveString(configuration, "documentId", fullCtx,

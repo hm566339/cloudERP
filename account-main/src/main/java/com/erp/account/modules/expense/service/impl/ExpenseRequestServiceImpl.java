@@ -17,6 +17,7 @@ import com.erp.account.modules.expense.repository.ExpenseRequestRepository;
 import com.erp.account.modules.expense.service.ExpenseRequestService;
 import com.erp.account.modules.expense.specification.ExpenseRequestSpecification;
 import com.erp.account.modules.salesorder.repository.SalesOrderRepository;
+import com.erp.account.integration.workflow.client.ErpDomainEventHelper;
 import com.erp.account.integration.workflow.client.WorkflowClient;
 import com.erp.account.integration.workflow.dto.WorkflowTransactionDto;
 import com.erp.account.modules.vouchersequence.service.VoucherSequenceService;
@@ -159,6 +160,10 @@ public class ExpenseRequestServiceImpl implements ExpenseRequestService {
         ExpenseRequest saved = expenseRequestRepository.save(entity);
         log.info("Expense Request created with ID: {} and number: {}, status: {}, approvalStatus: {}",
                  saved.getId(), saved.getRequestNumber(), saved.getStatus(), saved.getApprovalStatus());
+        publishExpenseRequestEvent(companyId, "expense_request.created", saved);
+        if (saved.getStatus() == ExpenseRequestStatus.APPROVED) {
+            publishExpenseRequestEvent(companyId, "expense_request.approved", saved);
+        }
 
         // Record audit for auto-approved creates
         if (isAutoApprove) {
@@ -555,6 +560,10 @@ public class ExpenseRequestServiceImpl implements ExpenseRequestService {
                  currentUserId, userRolesStr, isAutoApprove, entity.getRequestNumber(), entity.getRequestedAmount(), oldStatus, entity.getStatus());
 
         ExpenseRequest saved = expenseRequestRepository.save(entity);
+        publishExpenseRequestEvent(companyId, "expense_request.submitted", saved);
+        if (saved.getStatus() == ExpenseRequestStatus.APPROVED) {
+            publishExpenseRequestEvent(companyId, "expense_request.approved", saved);
+        }
         
         if (isAutoApprove) {
             String username = (auth != null) ? auth.getName() : "system";
@@ -639,6 +648,7 @@ public class ExpenseRequestServiceImpl implements ExpenseRequestService {
 
         ExpenseRequest saved = expenseRequestRepository.save(entity);
         log.info("Expense Request {} approved by user {} with amount {}", id, currentUserId, approvedAmount);
+        publishExpenseRequestEvent(companyId, "expense_request.approved", saved);
         return enrichWithRemainingAmount(expenseRequestMapper.entityToResponse(saved), saved);
     }
 
@@ -683,7 +693,39 @@ public class ExpenseRequestServiceImpl implements ExpenseRequestService {
 
         ExpenseRequest saved = expenseRequestRepository.save(entity);
         log.info("Expense Request {} rejected by user {}", id, currentUserId);
+        publishExpenseRequestEvent(companyId, "expense_request.rejected", saved);
         return enrichWithRemainingAmount(expenseRequestMapper.entityToResponse(saved), saved);
+    }
+
+    private void publishExpenseRequestEvent(UUID companyId, String eventName, ExpenseRequest er) {
+        if (er == null || workflowClient == null || companyId == null) {
+            return;
+        }
+        java.util.Map<String, Object> extra = new java.util.HashMap<>();
+        extra.put("expenseRequestId", er.getId() != null ? er.getId().toString() : null);
+        extra.put("requestNumber", er.getRequestNumber());
+        extra.put("requestedAmount", er.getRequestedAmount());
+        extra.put("approvedAmount", er.getApprovedAmount());
+        extra.put("purpose", er.getPurposeDescription());
+        extra.put("employeeDriverId", er.getEmployeeDriverId() != null ? er.getEmployeeDriverId().toString() : null);
+        extra.put("employeeName", er.getEmployeeName());
+        extra.put("expenseCategoryId", er.getExpenseCategory() != null && er.getExpenseCategory().getId() != null
+                ? er.getExpenseCategory().getId().toString() : null);
+        java.math.BigDecimal amount = er.getApprovedAmount() != null ? er.getApprovedAmount() : er.getRequestedAmount();
+        ErpDomainEventHelper.publishExpenseEvent(
+                workflowClient,
+                companyId,
+                eventName,
+                "EXPENSE_REQUEST",
+                er.getId(),
+                er.getRequestNumber(),
+                er.getRequesterId(),
+                amount,
+                "INR",
+                er.getRequestDate(),
+                er.getStatus() != null ? er.getStatus().name() : null,
+                extra
+        );
     }
 
     @Override

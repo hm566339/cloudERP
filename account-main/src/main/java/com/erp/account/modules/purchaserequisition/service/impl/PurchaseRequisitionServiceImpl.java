@@ -7,7 +7,10 @@ import com.erp.account.modules.company.repository.CompanyRepository;
 import com.erp.account.modules.purchaserequisition.dto.*;
 import com.erp.account.modules.purchaserequisition.entity.*;
 import com.erp.account.modules.purchaserequisition.repository.PurchaseRequisitionRepository;
+import com.erp.account.integration.workflow.client.ErpDomainEventHelper;
+import com.erp.account.integration.workflow.client.WorkflowClient;
 import com.erp.account.modules.auth.service.UserLookupService;
+import org.springframework.beans.factory.annotation.Autowired;
 import com.erp.account.modules.purchaserequisition.service.PurchaseRequisitionService;
 import com.erp.account.modules.vouchersequence.service.VoucherSequenceService;
 import com.erp.account.util.TenantUtils;
@@ -36,6 +39,13 @@ public class PurchaseRequisitionServiceImpl implements PurchaseRequisitionServic
     private final UserLookupService userLookupService;
     private final WarehouseLookupService warehouseLookupService;
 
+    @Autowired(required = false)
+    private WorkflowClient workflowClient;
+
+    public void setWorkflowClient(WorkflowClient workflowClient) {
+        this.workflowClient = workflowClient;
+    }
+
     @Override
     @Transactional
     public PurchaseRequisitionResponse create(UUID companyId, PurchaseRequisitionRequest request) {
@@ -56,6 +66,7 @@ public class PurchaseRequisitionServiceImpl implements PurchaseRequisitionServic
                 .purpose(request.getPurpose()).remarks(request.getRemarks()).build();
         addItems(entity, request);
         PurchaseRequisition saved = repository.save(entity);
+        publishRequisitionEvent(company, "purchase_requisition.created", saved);
         return toResponseWithResolvedName(saved);
     }
 
@@ -127,7 +138,9 @@ public class PurchaseRequisitionServiceImpl implements PurchaseRequisitionServic
         entity.setStatus(PurchaseRequisitionStatus.SUBMITTED);
         entity.setSubmittedBy(TenantUtils.getCurrentUserId());
         entity.setSubmittedAt(LocalDateTime.now());
-        return toResponseWithResolvedName(repository.save(entity));
+        PurchaseRequisition saved = repository.save(entity);
+        publishRequisitionEvent(saved.getCompanyId(), "purchase_requisition.submitted", saved);
+        return toResponseWithResolvedName(saved);
     }
 
     @Override
@@ -142,7 +155,9 @@ public class PurchaseRequisitionServiceImpl implements PurchaseRequisitionServic
         entity.setStatus(PurchaseRequisitionStatus.APPROVED);
         entity.setApprovedBy(user);
         entity.setApprovedAt(LocalDateTime.now());
-        return toResponseWithResolvedName(repository.save(entity));
+        PurchaseRequisition saved = repository.save(entity);
+        publishRequisitionEvent(saved.getCompanyId(), "purchase_requisition.approved", saved);
+        return toResponseWithResolvedName(saved);
     }
 
     /**
@@ -178,7 +193,42 @@ public class PurchaseRequisitionServiceImpl implements PurchaseRequisitionServic
         entity.setRejectedBy(TenantUtils.getCurrentUserId());
         entity.setRejectedAt(LocalDateTime.now());
         entity.setRejectionReason(reason);
-        return toResponseWithResolvedName(repository.save(entity));
+        PurchaseRequisition saved = repository.save(entity);
+        publishRequisitionEvent(saved.getCompanyId(), "purchase_requisition.rejected", saved);
+        return toResponseWithResolvedName(saved);
+    }
+
+    private void publishRequisitionEvent(UUID companyId, String eventName, PurchaseRequisition pr) {
+        if (pr == null || workflowClient == null) {
+            return;
+        }
+        BigDecimal total = pr.getItems() == null ? BigDecimal.ZERO
+                : pr.getItems().stream()
+                        .map(i -> {
+                            BigDecimal qty = i.getRequestedQuantity() != null ? i.getRequestedQuantity() : BigDecimal.ZERO;
+                            BigDecimal est = i.getEstimatedUnitPrice() != null ? i.getEstimatedUnitPrice() : BigDecimal.ZERO;
+                            return qty.multiply(est);
+                        })
+                        .reduce(BigDecimal.ZERO, BigDecimal::add);
+        Map<String, Object> extra = new HashMap<>();
+        extra.put("requisitionId", pr.getId() != null ? pr.getId().toString() : null);
+        extra.put("requisitionNumber", pr.getRequisitionNumber());
+        extra.put("priority", pr.getPriority());
+        ErpDomainEventHelper.publishPurchaseEvent(
+                workflowClient,
+                companyId,
+                eventName,
+                "PURCHASE_REQUISITION",
+                pr.getId(),
+                pr.getRequisitionNumber(),
+                null,
+                null,
+                total,
+                "INR",
+                pr.getRequiredDate(),
+                pr.getStatus() != null ? pr.getStatus().name() : null,
+                extra
+        );
     }
 
     @Override

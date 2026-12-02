@@ -33,6 +33,7 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import com.erp.account.modules.company.repository.CompanyRepository;
 import com.erp.account.modules.apinvoice.service.ApInvoiceService;
 import com.erp.account.modules.integration.inventory.service.InventoryIntegrationService;
+import com.erp.account.integration.workflow.client.ErpDomainEventHelper;
 import com.erp.account.integration.workflow.client.WorkflowClient;
 import com.erp.account.integration.workflow.dto.WorkflowTransactionDto;
 
@@ -308,6 +309,7 @@ public class ApInvoiceServiceImpl implements ApInvoiceService {
                 // Save invoice
                 ApInvoice savedInvoice = apInvoiceRepository.save(invoice);
                 log.info(ApInvoiceConstants.LOG_INVOICE_CREATED, savedInvoice.getInvoiceNo(), vendor.getVendorName());
+                publishApInvoiceEvent(resolvedCompanyId, "ap_invoice.created", savedInvoice);
 
                 return enrichInvoiceResponse(apInvoiceMapper.entityToResponse(savedInvoice));
         }
@@ -1331,7 +1333,38 @@ public class ApInvoiceServiceImpl implements ApInvoiceService {
                         throw new BadRequestException("AP invoice GL posting failed: " + ex.getMessage(), ex);
                 }
 
-                return enrichInvoiceResponse(apInvoiceMapper.entityToResponse(apInvoiceRepository.save(invoice)));
+                ApInvoice postedInvoice = apInvoiceRepository.save(invoice);
+                publishApInvoiceEvent(
+                        postedInvoice.getCompany() != null ? postedInvoice.getCompany().getId() : null,
+                        "ap_invoice.posted",
+                        postedInvoice
+                );
+                return enrichInvoiceResponse(apInvoiceMapper.entityToResponse(postedInvoice));
+        }
+
+        private void publishApInvoiceEvent(UUID companyId, String eventName, ApInvoice inv) {
+                if (inv == null || workflowClient == null || companyId == null) {
+                        return;
+                }
+                Map<String, Object> extra = new HashMap<>();
+                extra.put("invoiceId", inv.getId() != null ? inv.getId().toString() : null);
+                extra.put("invoiceNo", inv.getInvoiceNo());
+                extra.put("dueDate", inv.getDueDate() != null ? inv.getDueDate().toString() : null);
+                ErpDomainEventHelper.publishPurchaseEvent(
+                        workflowClient,
+                        companyId,
+                        eventName,
+                        "AP_INVOICE",
+                        inv.getId(),
+                        inv.getInvoiceNo(),
+                        inv.getVendor(),
+                        inv.getVendor() != null ? inv.getVendor().getId() : null,
+                        inv.getTotalAmount(),
+                        inv.getInvoiceCurrency(),
+                        inv.getInvoiceDate(),
+                        inv.getStatus() != null ? inv.getStatus().name() : null,
+                        extra
+                );
         }
 
         @Override

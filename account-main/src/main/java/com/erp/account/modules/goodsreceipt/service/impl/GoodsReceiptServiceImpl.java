@@ -2,6 +2,9 @@ package com.erp.account.modules.goodsreceipt.service.impl;
 
 import com.erp.account.common.exception.BadRequestException;
 import com.erp.account.common.exception.ResourceNotFoundException;
+import com.erp.account.integration.workflow.client.ErpDomainEventHelper;
+import com.erp.account.integration.workflow.client.WorkflowClient;
+import org.springframework.beans.factory.annotation.Autowired;
 import com.erp.account.modules.goodsreceipt.dto.*;
 import com.erp.account.modules.goodsreceipt.entity.GoodsReceipt;
 import com.erp.account.modules.goodsreceipt.entity.GoodsReceiptItem;
@@ -55,6 +58,13 @@ public class GoodsReceiptServiceImpl implements GoodsReceiptService {
     private final com.erp.account.modules.apinvoice.repository.ApInvoiceRepository apInvoiceRepository;
     private final PurchaseReturnRepository purchaseReturnRepository;
     private final PurchaseOrderMapper purchaseOrderMapper;
+
+    @Autowired(required = false)
+    private WorkflowClient workflowClient;
+
+    public void setWorkflowClient(WorkflowClient workflowClient) {
+        this.workflowClient = workflowClient;
+    }
 
     @Override
     @Transactional
@@ -358,7 +368,34 @@ public class GoodsReceiptServiceImpl implements GoodsReceiptService {
         // Trigger asynchronous inventory stock-in via resilient outbox
         inventoryIntegrationService.scheduleGrnStockIn(savedGrn);
 
+        publishGoodsReceiptEvent(resolvedCompanyId, "goods_receipt.posted", savedGrn);
+
         return goodsReceiptMapper.toResponse(savedGrn);
+    }
+
+    private void publishGoodsReceiptEvent(UUID companyId, String eventName, GoodsReceipt grn) {
+        if (grn == null || workflowClient == null) {
+            return;
+        }
+        java.util.Map<String, Object> extra = new java.util.HashMap<>();
+        extra.put("grnId", grn.getId() != null ? grn.getId().toString() : null);
+        extra.put("grnNumber", grn.getGrnNumber());
+        extra.put("purchaseOrderId", grn.getPurchaseOrderId() != null ? grn.getPurchaseOrderId().toString() : null);
+        ErpDomainEventHelper.publishPurchaseEvent(
+                workflowClient,
+                companyId,
+                eventName,
+                "GOODS_RECEIPT",
+                grn.getId(),
+                grn.getGrnNumber(),
+                grn.getVendor(),
+                grn.getVendorId(),
+                BigDecimal.ZERO,
+                "INR",
+                grn.getGrnDate(),
+                grn.getStatus() != null ? grn.getStatus().name() : null,
+                extra
+        );
     }
 
     @Override

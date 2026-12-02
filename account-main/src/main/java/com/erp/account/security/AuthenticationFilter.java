@@ -1,6 +1,8 @@
 package com.erp.account.security;
 
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
 import java.util.List;
 import java.util.UUID;
 
@@ -13,6 +15,7 @@ import org.springframework.web.filter.OncePerRequestFilter;
 
 import com.erp.account.modules.auth.dto.ssoresponse.TokenVerifyResponse;
 import com.erp.account.modules.auth.dto.ssoresponse.AccountStatus;
+import com.erp.account.modules.auth.dto.ssoresponse.PermissionResponse;
 import com.erp.account.modules.auth.dto.ssoresponse.RoleResponse;
 import com.erp.account.modules.auth.dto.ssoresponse.UserResponse;
 import com.erp.account.modules.auth.service.SsoService;
@@ -82,6 +85,9 @@ public class AuthenticationFilter extends OncePerRequestFilter {
     @Value("${sso.cookie-same-site:Lax}")
     private String cookieSameSite;
 
+    @Value("${app.service-auth.internal-token:${COMM_SERVICE_TOKEN:mark2-internal-comm-secret-token}}")
+    private String internalServiceToken;
+
     // ───────────────────────────────────────────────────────────────────────
     // Bypass Logic
     // ───────────────────────────────────────────────────────────────────────
@@ -148,6 +154,8 @@ public class AuthenticationFilter extends OncePerRequestFilter {
             } catch (Exception ex) {
                 log.warn("Authentication failed for path [{}]: {}", path, ex.getMessage());
             }
+        } else if (isValidServiceToken(request)) {
+            authenticateInternalService(request);
         } else {
             log.debug("No access token found for path [{}]", path);
         }
@@ -358,6 +366,82 @@ public class AuthenticationFilter extends OncePerRequestFilter {
     private void clearCookies(HttpServletResponse response) {
         writeResponseCookie(response, cookieName, "", 0);
         writeResponseCookie(response, cookieName + "_REFRESH", "", 0);
+    }
+
+    private boolean isValidServiceToken(HttpServletRequest request) {
+        if (!hasText(internalServiceToken)) {
+            return false;
+        }
+        String provided = request.getHeader("X-Service-Token");
+        if (!hasText(provided)) {
+            return false;
+        }
+        return MessageDigest.isEqual(
+                provided.trim().getBytes(StandardCharsets.UTF_8),
+                internalServiceToken.trim().getBytes(StandardCharsets.UTF_8)
+        );
+    }
+
+    private void authenticateInternalService(HttpServletRequest request) {
+        UUID companyId = extractCompanyIdFromRequest(request);
+        if (companyId == null) {
+            log.warn("AuthenticationFilter [SERVICE_TOKEN] -> Missing X-Company-Id / companyId for internal service request [{}] {}",
+                    request.getMethod(), request.getRequestURI());
+            return;
+        }
+
+        UUID userId = UUID.fromString("00000000-0000-0000-0000-000000000000");
+        String headerUserId = request.getHeader("X-User-Id");
+        if (hasText(headerUserId)) {
+            try {
+                userId = UUID.fromString(headerUserId.trim());
+            } catch (IllegalArgumentException ignored) {}
+        }
+        String username = hasText(request.getHeader("X-Username"))
+                ? request.getHeader("X-Username").trim()
+                : "internal-service";
+
+        CurrentUserContext.setUserId(userId);
+        CurrentUserContext.setUsername(username);
+        CurrentUserContext.setCompanyId(companyId);
+        CurrentUserContext.setUserRole("SYSTEM_SERVICE");
+
+        List<PermissionResponse> svcPerms = List.of(
+                PermissionResponse.builder().moduleName("SALES").featureCode("SALES_INVOICES").action("WRITE").permissionCode("SALES_INVOICES:WRITE").active(true).allowed(true).build(),
+                PermissionResponse.builder().moduleName("SALES").featureCode("SALES_INVOICES").action("READ").permissionCode("SALES_INVOICES:READ").active(true).allowed(true).build(),
+                PermissionResponse.builder().moduleName("SALES").featureCode("SALES_ORDERS").action("READ").permissionCode("SALES_ORDERS:READ").active(true).allowed(true).build(),
+                PermissionResponse.builder().moduleName("SALES").featureCode("SALES_ORDERS").action("WRITE").permissionCode("SALES_ORDERS:WRITE").active(true).allowed(true).build(),
+                PermissionResponse.builder().moduleName("SALES").featureCode("PROFORMA_INVOICES").action("WRITE").permissionCode("PROFORMA_INVOICES:WRITE").active(true).allowed(true).build(),
+                PermissionResponse.builder().moduleName("PURCHASE").featureCode("PURCHASE_ORDERS").action("WRITE").permissionCode("PURCHASE_ORDERS:WRITE").active(true).allowed(true).build(),
+                PermissionResponse.builder().moduleName("PURCHASE").featureCode("AP_INVOICES").action("WRITE").permissionCode("AP_INVOICES:WRITE").active(true).allowed(true).build(),
+                PermissionResponse.builder().moduleName("EXPENSES").featureCode("EXPENSE_REQUESTS").action("WRITE").permissionCode("EXPENSE_REQUESTS:WRITE").active(true).allowed(true).build()
+        );
+        List<RoleResponse> svcRoles = List.of(RoleResponse.builder().name("SYSTEM_SERVICE").build());
+
+        UserResponse userResponse = UserResponse.builder()
+                .id(userId)
+                .username(username)
+                .organizationId(companyId)
+                .accessMode("FULL")
+                .accountStatus(AccountStatus.ACTIVE)
+                .role(svcRoles)
+                .permissions(svcPerms)
+                .build();
+
+        TokenVerifyResponse syntheticVerify = TokenVerifyResponse.builder()
+                .valid(true)
+                .user(userResponse)
+                .permissions(svcPerms)
+                .build();
+
+        AuthenticatedUser authenticatedUser = AuthenticatedUser.from(syntheticVerify);
+        List<GrantedAuthority> authorities = SsoAuthorities.from(syntheticVerify);
+        UsernamePasswordAuthenticationToken authToken =
+                new UsernamePasswordAuthenticationToken(authenticatedUser, null, authorities);
+        SecurityContextHolder.getContext().setAuthentication(authToken);
+
+        log.debug("Authenticated internal service call in account-main for companyId={} [{}] {}",
+                companyId, request.getMethod(), request.getRequestURI());
     }
 
     private boolean hasText(String value) {

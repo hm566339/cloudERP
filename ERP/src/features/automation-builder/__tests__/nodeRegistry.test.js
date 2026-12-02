@@ -95,4 +95,47 @@ describe('Automation Node Registry Test Suite', () => {
       assert.ok(values.includes(expected), `TRIGGER_EVENT options must include ${expected}`);
     });
   });
+
+  it('6. Verifies ERP Domain Event trigger and Approval Submit expose Purchase & Expense options', () => {
+    const eventTrigger = getNodeMetadata(NODE_TYPES.TRIGGER_EVENT);
+    const eventField = eventTrigger.schema.find((f) => f.name === 'eventType');
+    const eventValues = eventField.options.map((o) => o.value);
+
+    [
+      'PURCHASE_REQUISITION_CREATED',
+      'PURCHASE_REQUISITION_SUBMITTED',
+      'PURCHASE_ORDER_CREATED',
+      'PURCHASE_ORDER_APPROVED',
+      'GOODS_RECEIPT_POSTED',
+      'AP_INVOICE_CREATED',
+      'AP_INVOICE_POSTED',
+      'AP_PAYMENT_POSTED',
+      'EXPENSE_REQUEST_CREATED',
+      'EXPENSE_REQUEST_SUBMITTED',
+      'EXPENSE_REQUEST_APPROVED',
+      'EXPENSE_REQUEST_REJECTED',
+    ].forEach((expected) => {
+      assert.ok(eventValues.includes(expected), `TRIGGER_EVENT options must include ${expected}`);
+    });
+
+    const approvalNode = getNodeMetadata(NODE_TYPES.ERP_APPROVAL_SUBMIT);
+    const moduleField = approvalNode.schema.find((f) => f.name === 'moduleName');
+    const docTypeField = approvalNode.schema.find((f) => f.name === 'documentType');
+    const moduleValues = moduleField.options.map((o) => o.value);
+    const docTypeValues = docTypeField.options.map((o) => o.value);
+
+    ['PURCHASE', 'EXPENSES'].forEach((mod) => {
+      assert.ok(moduleValues.includes(mod), `ERP_APPROVAL_SUBMIT moduleName must include ${mod}`);
+    });
+
+    [
+      'PURCHASE_REQUISITION',
+      'PURCHASE_ORDER',
+      'GOODS_RECEIPT',
+      'AP_INVOICE',
+      'EXPENSE_REQUEST',
+    ].forEach((docType) => {
+      assert.ok(docTypeValues.includes(docType), `ERP_APPROVAL_SUBMIT documentType must include ${docType}`);
+    });
+  });
 });

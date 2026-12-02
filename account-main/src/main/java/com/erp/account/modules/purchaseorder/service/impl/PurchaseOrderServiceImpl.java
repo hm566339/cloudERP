@@ -19,6 +19,7 @@ import com.erp.account.modules.purchaseorder.repository.PurchaseOrderItemReposit
 import com.erp.account.modules.purchaseorder.repository.PurchaseOrderRepository;
 import com.erp.account.modules.purchaseorder.repository.spec.PurchaseOrderSpecification;
 import com.erp.account.modules.purchaseorder.service.PurchaseOrderService;
+import com.erp.account.integration.workflow.client.ErpDomainEventHelper;
 import com.erp.account.integration.workflow.client.WorkflowClient;
 import com.erp.account.integration.workflow.dto.WorkflowTransactionDto;
 import com.erp.account.modules.supplierquotation.entity.SupplierQuotation;
@@ -125,6 +126,7 @@ public class PurchaseOrderServiceImpl implements PurchaseOrderService {
         po.calculateTotals();
         PurchaseOrder savedPo = purchaseOrderRepository.save(po);
         log.info("Created Purchase Order {} with ID {}", savedPo.getPoNumber(), savedPo.getId());
+        publishPurchaseOrderEvent(resolvedCompanyId, "purchase_order.created", savedPo);
         return toResponseWithWarehouse(savedPo);
     }
 
@@ -312,6 +314,7 @@ public class PurchaseOrderServiceImpl implements PurchaseOrderService {
         po.setStatus(PurchaseOrderStatus.PENDING_APPROVAL);
         PurchaseOrder saved = purchaseOrderRepository.save(po);
         log.info("Purchase Order {} submitted for approval", saved.getPoNumber());
+        publishPurchaseOrderEvent(resolvedCompanyId, "purchase_order.submitted", saved);
         return toResponseWithWarehouse(saved);
     }
 
@@ -361,6 +364,7 @@ public class PurchaseOrderServiceImpl implements PurchaseOrderService {
 
         PurchaseOrder saved = purchaseOrderRepository.save(po);
         log.info("Purchase Order {} approved by {}", saved.getPoNumber(), currentUserId);
+        publishPurchaseOrderEvent(resolvedCompanyId, "purchase_order.approved", saved);
         return toResponseWithWarehouse(saved);
     }
 
@@ -393,6 +397,7 @@ public class PurchaseOrderServiceImpl implements PurchaseOrderService {
         po.setRejectionReason(reason);
         PurchaseOrder saved = purchaseOrderRepository.save(po);
         log.info("Purchase Order {} rejected. Reason: {}", saved.getPoNumber(), reason);
+        publishPurchaseOrderEvent(resolvedCompanyId, "purchase_order.rejected", saved);
         return toResponseWithWarehouse(saved);
     }
 
@@ -438,7 +443,32 @@ public class PurchaseOrderServiceImpl implements PurchaseOrderService {
         po.setCancelledReason(reason);
         PurchaseOrder saved = purchaseOrderRepository.save(po);
         log.info("Purchase Order {} cancelled. Reason: {}", saved.getPoNumber(), reason);
+        publishPurchaseOrderEvent(resolvedCompanyId, "purchase_order.cancelled", saved);
         return toResponseWithWarehouse(saved);
+    }
+
+    private void publishPurchaseOrderEvent(UUID companyId, String eventName, PurchaseOrder po) {
+        if (po == null) {
+            return;
+        }
+        java.util.Map<String, Object> extra = new java.util.HashMap<>();
+        extra.put("poId", po.getId() != null ? po.getId().toString() : null);
+        extra.put("poNumber", po.getPoNumber());
+        ErpDomainEventHelper.publishPurchaseEvent(
+                workflowClient,
+                companyId,
+                eventName,
+                "PURCHASE_ORDER",
+                po.getId(),
+                po.getPoNumber(),
+                po.getVendor(),
+                po.getVendorId(),
+                po.getTotalAmount(),
+                po.getCurrency(),
+                po.getPoDate(),
+                po.getStatus() != null ? po.getStatus().name() : null,
+                extra
+        );
     }
 
     @Override

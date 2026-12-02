@@ -89,6 +89,10 @@ services:
 jwt:
   secret: ${JWT_SECRET:defaultSecretKeyWithAtLeast32CharactersForHmacSha256}
 
+app:
+  service-auth:
+    internal-token: ${COMM_SERVICE_TOKEN:mark2-internal-comm-secret-token}
+
 management:
   endpoints:
     web:

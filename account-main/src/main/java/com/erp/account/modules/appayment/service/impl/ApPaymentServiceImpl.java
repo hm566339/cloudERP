@@ -27,7 +27,10 @@ import com.erp.account.modules.bankaccount.entity.BankAccount;
 import com.erp.account.modules.vendor.repository.VendorRepository;
 import com.erp.account.util.TenantUtils;
 import com.erp.account.modules.appayment.service.ApPaymentService;
+import com.erp.account.integration.workflow.client.ErpDomainEventHelper;
+import com.erp.account.integration.workflow.client.WorkflowClient;
 import com.erp.account.modules.gljournal.entity.GlJournalEntry;
+import org.springframework.beans.factory.annotation.Autowired;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -67,6 +70,13 @@ public class ApPaymentServiceImpl implements ApPaymentService {
     private final com.erp.account.modules.paymentvoucher.repository.PaymentVoucherRepository paymentVoucherRepository;
     private final com.erp.account.modules.purchaseorder.repository.PurchaseOrderRepository purchaseOrderRepository;
 
+    @Autowired(required = false)
+    private WorkflowClient workflowClient;
+
+    public void setWorkflowClient(WorkflowClient workflowClient) {
+        this.workflowClient = workflowClient;
+    }
+
     @Override
     public ApPaymentResponse createPayment(UUID companyId, RequestWrapper<ApPaymentRequest> requestWrapper) {
         
@@ -91,6 +101,7 @@ public class ApPaymentServiceImpl implements ApPaymentService {
                 .buildAllocations(payment, request.getAllocations(), vendor, resolvedCompanyId);
         payment.setAllocations(allocations);
         ApPayment saved = apPaymentRepository.save(payment);
+        publishApPaymentEvent(resolvedCompanyId, "ap_payment.created", saved);
         List<ApPaymentAllocationResponse> allocationResponses = apPaymentAllocationMapper
                 .entityListToResponseList(saved.getAllocations());
         ApPaymentResponse response = apPaymentMapper.entityToResponse(saved);
@@ -223,7 +234,33 @@ public class ApPaymentServiceImpl implements ApPaymentService {
         payment.setGlPostingStatus(PostingStatus.POSTED);
         payment.setPaymentStatus(PaymentStatus.POSTED);
         ApPayment posted = apPaymentRepository.save(payment);
+        UUID compId = posted.getCompany() != null ? posted.getCompany().getId() : null;
+        publishApPaymentEvent(compId, "ap_payment.posted", posted);
         return vendorBalanceService.enrich(apPaymentMapper.entityToResponse(posted));
+    }
+
+    private void publishApPaymentEvent(UUID companyId, String eventName, ApPayment payment) {
+        if (payment == null || workflowClient == null || companyId == null) {
+            return;
+        }
+        java.util.Map<String, Object> extra = new java.util.HashMap<>();
+        extra.put("paymentId", payment.getId() != null ? payment.getId().toString() : null);
+        extra.put("paymentNo", payment.getPaymentNo());
+        ErpDomainEventHelper.publishPurchaseEvent(
+                workflowClient,
+                companyId,
+                eventName,
+                "AP_PAYMENT",
+                payment.getId(),
+                payment.getPaymentNo(),
+                payment.getVendor(),
+                payment.getVendor() != null ? payment.getVendor().getId() : null,
+                payment.getPaymentAmount(),
+                "INR",
+                payment.getPaymentDate(),
+                payment.getPaymentStatus() != null ? payment.getPaymentStatus().name() : null,
+                extra
+        );
     }
 
     @Override

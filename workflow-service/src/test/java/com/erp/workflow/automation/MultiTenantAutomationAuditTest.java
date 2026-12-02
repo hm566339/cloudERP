@@ -17,6 +17,7 @@ import com.erp.workflow.automation.entity.AutomationWorkflow;
 import com.erp.workflow.automation.entity.AutomationWorkflowVersion;
 import com.erp.workflow.automation.enums.AutomationExecutionStatus;
 import com.erp.workflow.automation.enums.AutomationStepStatus;
+import com.erp.workflow.automation.enums.AutomationTriggerType;
 import com.erp.workflow.automation.enums.AutomationWorkflowStatus;
 import com.erp.workflow.automation.repository.*;
 import com.erp.workflow.automation.security.AutomationSecurityService;
@@ -172,10 +173,14 @@ class MultiTenantAutomationAuditTest {
     @Test
     @DisplayName("End-to-End Multi-Tenant QUOTATION_CREATED across Company A and Company B without user JWT")
     void testQuotationCreatedAcrossTwoCompanies() {
-        // 1. Sync default templates to both Company A and Company B
+        // 1. Sync default templates to both Company A and Company B (and verify idempotency on repeat sync)
         SystemTemplateSyncResultResponse syncResult = templateService.syncAllCompanies();
         assertEquals(2, syncResult.getCompaniesTargeted());
         assertEquals(4, syncResult.getWorkflowsProvisioned());
+        int countAfterFirstSync = workflowStore.size();
+        SystemTemplateSyncResultResponse repeatSync = templateService.syncAllCompanies(false);
+        assertEquals(0, repeatSync.getWorkflowsProvisioned());
+        assertEquals(countAfterFirstSync, workflowStore.size());
 
         // 2. Company A creates high-value quotation (amount = 75000 -> IF true -> Approval Submit)
         PublishDomainEventRequest eventA = PublishDomainEventRequest.builder()
@@ -240,6 +245,27 @@ class MultiTenantAutomationAuditTest {
                 .anyMatch(s -> s.getExecution().getId().equals(execsB.get(0).getId())
                         && "notify_quote_auto".equals(s.getNodeId())
                         && s.getStatus() == AutomationStepStatus.COMPLETED));
+
+        // 4. Company A quotation.approved -> triggers QUOTATION_APPROVED_AUTO_PI
+        PublishDomainEventRequest approvedA = PublishDomainEventRequest.builder()
+                .eventName("quotation.approved")
+                .documentType("QUOTATION")
+                .documentId(UUID.randomUUID().toString())
+                .documentNumber("QT-A-1001")
+                .sourceService("account-main")
+                .payload(Map.of(
+                        "amount", 60000,
+                        "customerName", "Alpha Corp",
+                        "customerEmail", "alpha@company-a.com",
+                        "createdByName", "Alice"
+                ))
+                .build();
+        List<AutomationExecutionResponse> execsApprovedA = workflowService.triggerWorkflowsByEvent(
+                companyA, approvedA, UUID.randomUUID(), "alice"
+        );
+        assertEquals(1, execsApprovedA.size());
+        assertEquals(AutomationExecutionStatus.COMPLETED, execsApprovedA.get(0).getStatus());
+        assertEquals(companyA, execsApprovedA.get(0).getCompanyId());
     }
 
     @Test
@@ -345,6 +371,195 @@ class MultiTenantAutomationAuditTest {
         assertEquals(2, recovered);
         assertEquals(AutomationExecutionStatus.TIMED_OUT, stalledA.getStatus());
         assertEquals(AutomationExecutionStatus.TIMED_OUT, stalledB.getStatus());
+    }
+
+    @Test
+    @DisplayName("Executes Purchase Order threshold approval per company without cross-tenant leakage")
+    void testPurchaseOrderMultiTenantWorkflowExecution() {
+        provisionThresholdApprovalWorkflow(
+                companyA,
+                "Company A PO Approval",
+                "PURCHASE_ORDER_CREATED",
+                "$trigger.amount > 50000",
+                "PURCHASE",
+                "PURCHASE_ORDER"
+        );
+        provisionThresholdApprovalWorkflow(
+                companyB,
+                "Company B PO Approval",
+                "PURCHASE_ORDER_CREATED",
+                "$trigger.amount > 50000",
+                "PURCHASE",
+                "PURCHASE_ORDER"
+        );
+
+        UUID poAId = UUID.randomUUID();
+        PublishDomainEventRequest eventA = new PublishDomainEventRequest();
+        eventA.setEventName("purchase_order.created");
+        eventA.setDocumentType("PURCHASE_ORDER");
+        eventA.setDocumentId(poAId.toString());
+        eventA.setDocumentNumber("PO-A-001");
+        eventA.setPayload(Map.of(
+                "companyId", companyA.toString(),
+                "amount", 75000,
+                "totalAmount", 75000,
+                "documentNumber", "PO-A-001",
+                "status", "DRAFT"
+        ));
+
+        List<AutomationExecutionResponse> execsA = workflowService.triggerWorkflowsByEvent(
+                companyA, eventA, UUID.randomUUID(), "alice"
+        );
+        assertEquals(1, execsA.size());
+        assertEquals(companyA, execsA.get(0).getCompanyId());
+        assertEquals(AutomationExecutionStatus.COMPLETED, execsA.get(0).getStatus());
+
+        assertEquals(1, submittedApprovals.size());
+        assertEquals(companyA, submittedApprovals.get(0).getCompanyId());
+        assertEquals("PURCHASE", submittedApprovals.get(0).getModuleName());
+        assertEquals("PURCHASE_ORDER", submittedApprovals.get(0).getDocumentType());
+        assertEquals(poAId, submittedApprovals.get(0).getDocumentId());
+
+        // Company B PO below threshold (15000 <= 50000 -> FALSE branch, no approval submitted)
+        UUID poBId = UUID.randomUUID();
+        PublishDomainEventRequest eventB = new PublishDomainEventRequest();
+        eventB.setEventName("purchase_order.created");
+        eventB.setDocumentType("PURCHASE_ORDER");
+        eventB.setDocumentId(poBId.toString());
+        eventB.setDocumentNumber("PO-B-002");
+        eventB.setPayload(Map.of(
+                "companyId", companyB.toString(),
+                "amount", 15000,
+                "totalAmount", 15000,
+                "documentNumber", "PO-B-002",
+                "status", "DRAFT"
+        ));
+        List<AutomationExecutionResponse> execsB = workflowService.triggerWorkflowsByEvent(
+                companyB, eventB, UUID.randomUUID(), "bob"
+        );
+        assertEquals(1, execsB.size());
+        assertEquals(companyB, execsB.get(0).getCompanyId());
+        assertEquals(AutomationExecutionStatus.COMPLETED, execsB.get(0).getStatus());
+        assertEquals(1, submittedApprovals.size());
+    }
+
+    @Test
+    @DisplayName("Executes Expense Request threshold approval per company without cross-tenant leakage")
+    void testExpenseRequestMultiTenantWorkflowExecution() {
+        provisionThresholdApprovalWorkflow(
+                companyA,
+                "Company A Expense Approval",
+                "EXPENSE_REQUEST_SUBMITTED",
+                "$trigger.amount > 10000",
+                "EXPENSES",
+                "EXPENSE_REQUEST"
+        );
+        provisionThresholdApprovalWorkflow(
+                companyB,
+                "Company B Expense Approval",
+                "EXPENSE_REQUEST_SUBMITTED",
+                "$trigger.amount > 10000",
+                "EXPENSES",
+                "EXPENSE_REQUEST"
+        );
+
+        UUID expAId = UUID.randomUUID();
+        PublishDomainEventRequest eventA = new PublishDomainEventRequest();
+        eventA.setEventName("expense_request.submitted");
+        eventA.setDocumentType("EXPENSE_REQUEST");
+        eventA.setDocumentId(expAId.toString());
+        eventA.setDocumentNumber("EXP-A-101");
+        eventA.setPayload(Map.of(
+                "companyId", companyA.toString(),
+                "amount", 25000,
+                "totalAmount", 25000,
+                "documentNumber", "EXP-A-101",
+                "status", "SUBMITTED"
+        ));
+
+        List<AutomationExecutionResponse> execsA = workflowService.triggerWorkflowsByEvent(
+                companyA, eventA, UUID.randomUUID(), "alice"
+        );
+        assertEquals(1, execsA.size());
+        assertEquals(companyA, execsA.get(0).getCompanyId());
+        assertEquals(AutomationExecutionStatus.COMPLETED, execsA.get(0).getStatus());
+
+        assertEquals(1, submittedApprovals.size());
+        assertEquals(companyA, submittedApprovals.get(0).getCompanyId());
+        assertEquals("EXPENSES", submittedApprovals.get(0).getModuleName());
+        assertEquals("EXPENSE_REQUEST", submittedApprovals.get(0).getDocumentType());
+        assertEquals(expAId, submittedApprovals.get(0).getDocumentId());
+
+        // Company B Expense below threshold (2000 <= 10000 -> FALSE branch, no approval submitted)
+        UUID expBId = UUID.randomUUID();
+        PublishDomainEventRequest eventB = new PublishDomainEventRequest();
+        eventB.setEventName("expense_request.submitted");
+        eventB.setDocumentType("EXPENSE_REQUEST");
+        eventB.setDocumentId(expBId.toString());
+        eventB.setDocumentNumber("EXP-B-102");
+        eventB.setPayload(Map.of(
+                "companyId", companyB.toString(),
+                "amount", 2000,
+                "totalAmount", 2000,
+                "documentNumber", "EXP-B-102",
+                "status", "SUBMITTED"
+        ));
+
+        List<AutomationExecutionResponse> execsB = workflowService.triggerWorkflowsByEvent(
+                companyB, eventB, UUID.randomUUID(), "bob"
+        );
+        assertEquals(1, execsB.size());
+        assertEquals(companyB, execsB.get(0).getCompanyId());
+        assertEquals(AutomationExecutionStatus.COMPLETED, execsB.get(0).getStatus());
+        assertEquals(1, submittedApprovals.size());
+    }
+
+    private void provisionThresholdApprovalWorkflow(
+            UUID companyId,
+            String name,
+            String eventType,
+            String conditionExpr,
+            String moduleName,
+            String documentType
+    ) {
+        UUID wfId = UUID.randomUUID();
+        String graphJson = """
+                {
+                  "nodes": [
+                    { "id": "t1", "nodeType": "trigger:event", "configuration": { "eventType": "%s" } },
+                    { "id": "c1", "nodeType": "condition:if", "configuration": { "expression": "%s" } },
+                    { "id": "a1", "nodeType": "erp:approval:submit", "configuration": { "moduleName": "%s", "documentType": "%s", "documentId": "{{ $trigger.documentId }}", "documentNumber": "{{ $trigger.documentNumber }}", "amount": "{{ $trigger.amount }}" } }
+                  ],
+                  "edges": [
+                    { "id": "e1", "source": "t1", "target": "c1", "sourcePort": "default" },
+                    { "id": "e2", "source": "c1", "target": "a1", "sourcePort": "true" }
+                  ]
+                }
+                """.formatted(eventType, conditionExpr, moduleName, documentType);
+
+        AutomationWorkflow wf = AutomationWorkflow.builder()
+                .id(wfId)
+                .companyId(companyId)
+                .name(name)
+                .triggerType(AutomationTriggerType.ERP_EVENT)
+                .triggerConfig("{\"eventName\":\"" + eventType + "\"}")
+                .draftGraph(graphJson)
+                .status(AutomationWorkflowStatus.ACTIVE)
+                .publishedVersion(1)
+                .build();
+        wf.setIsDeleted(false);
+        workflowStore.put(wfId, wf);
+
+        AutomationWorkflowVersion version = AutomationWorkflowVersion.builder()
+                .id(UUID.randomUUID())
+                .companyId(companyId)
+                .workflow(wf)
+                .versionNumber(1)
+                .publishedGraph(graphJson)
+                .triggerType(AutomationTriggerType.ERP_EVENT)
+                .triggerConfig("{\"eventName\":\"" + eventType + "\"}")
+                .build();
+        versionStore.put(version.getId(), version);
     }
 
     private AutomationWorkflowRepository createWorkflowRepoProxy() {
