@@ -110,6 +110,7 @@ sso:
       PLATFORM_ADMIN:
         - "/api/sso/platform/**"
         - "/api/sso/admin/**"
+        - "/api/auth/system-admin/**"
         - "/api/admin/**"
 
       BILLING:

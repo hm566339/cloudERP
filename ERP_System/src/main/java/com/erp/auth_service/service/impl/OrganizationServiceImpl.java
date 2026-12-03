@@ -51,6 +51,9 @@ public class OrganizationServiceImpl implements OrganizationService {
         @org.springframework.beans.factory.annotation.Autowired(required = false)
         private com.erp.auth_service.client.WorkflowProvisioningClient workflowProvisioningClient;
 
+        @org.springframework.beans.factory.annotation.Autowired(required = false)
+        private com.erp.auth_service.service.platform.SystemAdminRoleTemplateService systemAdminRoleTemplateService;
+
         @Value("${api.frontend}")
         private String frontendBaseUrl;
 
@@ -229,6 +232,15 @@ public class OrganizationServiceImpl implements OrganizationService {
                 permissionService.assignOwnerRolePermissions(ownerRole,
                                 provisionedModules.stream().map(Module::getName).toList(),
                                 user.getId());
+
+                if (systemAdminRoleTemplateService != null) {
+                        try {
+                                systemAdminRoleTemplateService.provisionDefaultRolesForCompany(savedCompany);
+                        } catch (Exception roleEx) {
+                                log.warn("Non-blocking failure provisioning default roles for initial company {}: {}",
+                                                savedCompany.getId(), roleEx.getMessage());
+                        }
+                }
 
                 OrganizationMember member = memberRepository.save(OrganizationMember.builder()
                                 .organization(organization)

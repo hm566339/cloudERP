@@ -79,6 +79,9 @@ public class CompanyServiceImpl implements CompanyService {
         private WorkflowProvisioningClient workflowProvisioningClient;
 
         @org.springframework.beans.factory.annotation.Autowired(required = false)
+        private com.erp.auth_service.service.platform.SystemAdminRoleTemplateService systemAdminRoleTemplateService;
+
+        @org.springframework.beans.factory.annotation.Autowired(required = false)
         private com.erp.auth_service.repository.UserRepository userRepository;
 
         @Value("${strapi.server}")
@@ -240,6 +243,16 @@ public class CompanyServiceImpl implements CompanyService {
                                                         }
                                                 }
                                         });
+                }
+
+                // Auto-provision System Default Role Templates (preserving parent_role_id hierarchy)
+                if (systemAdminRoleTemplateService != null) {
+                        try {
+                                systemAdminRoleTemplateService.provisionDefaultRolesForCompany(savedCompany);
+                        } catch (Exception roleEx) {
+                                log.warn("Non-blocking failure provisioning default roles for company {}: {}",
+                                                savedCompany.getId(), roleEx.getMessage());
+                        }
                 }
 
                 // Auto-provision Organization Default Workflow for the new company (idempotent, safe fallback)

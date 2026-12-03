@@ -150,6 +150,12 @@ export function getSystemAdminNavigation() {
           icon: Workflow,
         },
         {
+          id: 'sa-plat-role-templates',
+          label: 'Role Templates',
+          path: '/super-admin/role-templates',
+          icon: ShieldCheck,
+        },
+        {
           id: 'sa-plat-integrations',
           label: 'CRM Providers',
           path: '/super-admin/crm-integrations',

@@ -86,6 +86,9 @@ const ProvisionOrganization = lazy(
 const PlatformWorkflowTemplatesPage = lazy(
   () => import("../features/super-admin/pages/PlatformWorkflowTemplatesPage"),
 );
+const PlatformRoleTemplatesPage = lazy(
+  () => import("../features/super-admin/pages/PlatformRoleTemplatesPage"),
+);
 const GlobalIntegrationProvidersPage = lazy(
   () => import("../features/sales-crm/pages/GlobalIntegrationProvidersPage"),
 );
@@ -1075,6 +1078,7 @@ export default function AppRoutes() {
             <Route path="organizations/provision" element={<ProvisionOrganization />} />
             <Route path="workflow-templates" element={<PlatformWorkflowTemplatesPage />} />
             <Route path="workflow-templates/:templateId" element={<AutomationEditorPage templateMode={true} />} />
+            <Route path="role-templates" element={<PlatformRoleTemplatesPage />} />
             <Route path="organizations/:organizationId" element={<OrganizationDetails />} />
             {/* Companies nested under organization (org-scoped view) */}
             <Route path="organizations/:organizationId/companies" element={<CompanyList />} />
