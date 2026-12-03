@@ -292,25 +292,29 @@ export default function StockTracking() {
       id: 'warehouseId',
       label: 'Warehouse',
       type: 'text',
-      placeholder: 'Warehouse'
+      placeholder: 'Warehouse',
+      className: 'min-w-0'
     },
     {
       id: 'locationId',
       label: 'Location',
       type: 'text',
-      placeholder: 'Location'
+      placeholder: 'Location',
+      className: 'min-w-0'
     },
     {
       id: 'minQuantity',
       label: 'Min Quantity',
       type: 'number',
-      placeholder: 'Min Qty'
+      placeholder: 'Min Qty',
+      className: 'min-w-0'
     },
     {
       id: 'maxQuantity',
       label: 'Max Quantity',
       type: 'number',
-      placeholder: 'Max Qty'
+      placeholder: 'Max Qty',
+      className: 'min-w-0'
     }
   ], []);
 

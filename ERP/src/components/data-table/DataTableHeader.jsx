@@ -188,9 +188,15 @@ export default function DataTableHeader({
   return (
       <div className="p-3 sm:p-4 border-b border-[var(--color-border)] dark:border-[#2A2F3D] bg-[var(--color-surface)] dark:bg-[#161922] space-y-2.5">
         {/* ── DESKTOP & TABLET TOOLBAR (>= sm, EXACT ORIGINAL PRESERVED) ── */}
-        <div className="hidden sm:flex flex-wrap items-end justify-between gap-3">
+        <div className="hidden sm:flex flex-wrap xl:flex-nowrap items-end justify-between gap-3">
           {/* Left Side: Search + Quick Basic Filters */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3 flex-1 items-end">
+          <div
+            className={`grid grid-cols-1 sm:grid-cols-2 ${
+              (searchable ? 1 : 0) + (Array.isArray(filters) ? filters.length : 0) >= 5
+                ? 'lg:grid-cols-5'
+                : 'md:grid-cols-4'
+            } gap-2.5 flex-1 min-w-0 items-end`}
+          >
             {searchable && (
               <DataTableSearch
                 value={searchValue}
