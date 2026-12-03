@@ -123,4 +123,16 @@ describe('Automation Studio Component Refactor & Mark2 Theme Compliance Suite', 
     assert.ok(customSelectSrc.includes('rotate-180'), 'CustomSelect must animate chevron rotation');
     assert.ok(customSelectSrc.includes('Escape'), 'CustomSelect must close on Escape key');
   });
+
+  it('5. Renders Explorer-style ("This PC") folder icon grid with breadcrumb Back navigation', () => {
+    const folderGridSrc = fs.readFileSync(path.join(studioDir, 'WorkflowFolderGrid.jsx'), 'utf8');
+    const pageSrc = fs.readFileSync(pagePath, 'utf8');
+
+    assert.ok(folderGridSrc.includes('ExplorerFolderIcon'), 'WorkflowFolderGrid must render classic Explorer folder icons');
+    assert.ok(folderGridSrc.includes('All Folders'), 'WorkflowFolderGrid must render All Folders breadcrumb when opened');
+    assert.ok(folderGridSrc.includes('onCloseFolder'), 'WorkflowFolderGrid must support Back navigation to root folders');
+    assert.ok(folderGridSrc.includes('Delete Folder'), 'WorkflowFolderGrid must support Delete Folder for custom folders');
+    assert.ok(pageSrc.includes('WorkflowFolderGrid'), 'AutomationListPage must render WorkflowFolderGrid');
+    assert.ok(pageSrc.includes('openedFolder'), 'AutomationListPage must track openedFolder state');
+  });
 });

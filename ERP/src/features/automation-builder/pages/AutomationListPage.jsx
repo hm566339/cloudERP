@@ -5,6 +5,7 @@ import { LoadingState, ErrorState, EmptyWorkflowsState } from '../components/com
 import AutomationStudioHeader from '../components/studio/AutomationStudioHeader.jsx';
 import AutomationFilterToolbar from '../components/studio/AutomationFilterToolbar.jsx';
 import WorkflowFolderSection from '../components/studio/WorkflowFolderSection.jsx';
+import WorkflowFolderGrid from '../components/studio/WorkflowFolderGrid.jsx';
 import CreateWorkflowModal from '../components/studio/CreateWorkflowModal.jsx';
 import {
   DEFAULT_WORKFLOW_FOLDERS,
@@ -39,6 +40,7 @@ export function AutomationListPage() {
 
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedStatus, setSelectedStatus] = useState('ALL');
+  const [openedFolder, setOpenedFolder] = useState(null);
 
   // Tenant-scoped folder state
   const [folderOverrides, setFolderOverrides] = useState(() =>
@@ -55,6 +57,7 @@ export function AutomationListPage() {
     setFolderOverrides(getWorkflowFolderOverrides(effectiveCompanyId));
     setCustomFolders(getCustomFolders(effectiveCompanyId));
     setCollapsedFolders(getCollapsedFolders(effectiveCompanyId));
+    setOpenedFolder(null);
   }, [effectiveCompanyId]);
 
   const availableFolders = useMemo(
@@ -226,6 +229,9 @@ export function AutomationListPage() {
     setCustomFolders(result.customFolders);
     setFolderOverrides(result.folderOverrides);
     setCollapsedFolders(result.collapsedFolders);
+    if (openedFolder === folderName) {
+      setOpenedFolder(null);
+    }
     setWorkflows((prev) =>
       prev.map((w) =>
         String(w.folderName || '').trim().toLowerCase() === folderName.trim().toLowerCase()
@@ -383,7 +389,7 @@ export function AutomationListPage() {
           ) : (
             <EmptyWorkflowsState onCreateNew={() => setIsCreateOpen(true)} />
           )
-        ) : (
+        ) : searchQuery.trim() && !openedFolder ? (
           <div className="space-y-4">
             {folderGroups.map(({ folder, workflows: groupWorkflows }) => (
               <WorkflowFolderSection
@@ -404,6 +410,26 @@ export function AutomationListPage() {
               />
             ))}
           </div>
+        ) : (
+          <WorkflowFolderGrid
+            folderGroups={folderGroups}
+            openedFolder={openedFolder}
+            availableFolders={availableFolders}
+            onOpenFolder={(folderName) => setOpenedFolder(folderName)}
+            onCloseFolder={() => setOpenedFolder(null)}
+            onDeleteFolder={handleDeleteFolder}
+            onCreateInFolder={(folderName) => {
+              setCreateFolder(folderName);
+              setIsCreateOpen(true);
+            }}
+            onOpenWorkflow={(item) =>
+              navigate(buildAutomationUrl(`/automation/workflows/${item.id}`))
+            }
+            onToggleActive={handleToggleActive}
+            onDeleteWorkflow={handleDelete}
+            onViewLogs={handleViewLogs}
+            onMoveToFolder={handleMoveToFolder}
+          />
         )}
       </div>
 
