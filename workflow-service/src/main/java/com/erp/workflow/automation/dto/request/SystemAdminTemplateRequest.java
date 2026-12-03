@@ -19,6 +19,9 @@ public class SystemAdminTemplateRequest {
     @Size(max = 128, message = "templateKey must not exceed 128 characters")
     private String templateKey;
 
+    @Size(max = 100, message = "folderName must not exceed 100 characters")
+    private String folderName;
+
     private String description;
 
     private AutomationTriggerType triggerType;

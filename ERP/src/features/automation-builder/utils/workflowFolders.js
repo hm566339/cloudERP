@@ -1,4 +1,4 @@
-export const DEFAULT_WORKFLOW_FOLDERS = ['Sales', 'Purchase', 'Expenses', 'CRM', 'General'];
+export const DEFAULT_WORKFLOW_FOLDERS = ['Sales', 'Purchase', 'Expenses', 'Account', 'CRM', 'General'];
 
 const memoryStorage = new Map();
 
@@ -191,8 +191,18 @@ const classifyTokenToFolder = (token) => {
   ) {
     return 'Purchase';
   }
-  if (upper.startsWith('EXPENSE') || upper === 'EXPENSES') {
+  if (upper.startsWith('EXPENSE') || upper.startsWith('REIMBURSEMENT') || upper === 'EXPENSES') {
     return 'Expenses';
+  }
+  if (
+    upper.startsWith('CREDIT_NOTE') ||
+    upper.startsWith('DEBIT_NOTE') ||
+    upper.startsWith('JOURNAL') ||
+    upper.startsWith('MONTHLY_FINANCIAL') ||
+    upper === 'ACCOUNT' ||
+    upper === 'ACCOUNTS'
+  ) {
+    return 'Account';
   }
   if (
     upper.startsWith('CRM_') ||
@@ -219,7 +229,8 @@ export function inferWorkflowFolder(workflow, folderOverrides = {}) {
 
   const explicit = workflow.folderName || workflow.folder || workflow.moduleGroup || workflow.category;
   if (explicit && String(explicit).trim()) {
-    return String(explicit).trim();
+    const trimmed = String(explicit).trim();
+    return trimmed.toLowerCase() === 'accounts' ? 'Account' : trimmed;
   }
 
   const triggerCfg = safeParseJson(workflow.triggerConfig) || {};
@@ -258,8 +269,16 @@ export function inferWorkflowFolder(workflow, folderOverrides = {}) {
   if (nameUpper.includes('PURCHASE') || nameUpper.includes('GOODS RECEIPT') || nameUpper.includes('AP INVOICE')) {
     return 'Purchase';
   }
-  if (nameUpper.includes('EXPENSE')) {
+  if (nameUpper.includes('EXPENSE') || nameUpper.includes('REIMBURSEMENT')) {
     return 'Expenses';
+  }
+  if (
+    nameUpper.includes('CREDIT NOTE') ||
+    nameUpper.includes('DEBIT NOTE') ||
+    nameUpper.includes('JOURNAL') ||
+    nameUpper.includes('FINANCIAL STATEMENT')
+  ) {
+    return 'Account';
   }
   if (nameUpper.includes('CRM') || nameUpper.includes('LEAD')) {
     return 'CRM';

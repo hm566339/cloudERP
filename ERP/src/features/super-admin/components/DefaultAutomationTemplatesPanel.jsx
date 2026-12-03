@@ -23,7 +23,11 @@ import {
 import automationApi from '../../automation-builder/api/automationApi.js';
 import { getNodeMetadata } from '../../automation-builder/registry/nodeRegistry.js';
 import { serializeGraph, extractTriggerMetadata } from '../../automation-builder/utils/graphSerialization.js';
-import { groupWorkflowsByFolder } from '../../automation-builder/utils/workflowFolders.js';
+import {
+  DEFAULT_WORKFLOW_FOLDERS,
+  groupWorkflowsByFolder,
+  inferWorkflowFolder,
+} from '../../automation-builder/utils/workflowFolders.js';
 import { ExplorerFolderIcon } from '../../automation-builder/components/studio/WorkflowFolderGrid.jsx';
 import { useAppDispatch } from '../../../app/hooks.js';
 import { addAlert } from '../../notifications/notificationSlice.js';
@@ -159,9 +163,19 @@ export default function DefaultAutomationTemplatesPanel() {
   const [templateKey, setTemplateKey] = useState('');
   const [description, setDescription] = useState('');
   const [triggerType, setTriggerType] = useState('ERP_EVENT');
+  const [folderName, setFolderName] = useState('General');
+  const [movingTemplateId, setMovingTemplateId] = useState(null);
   const [triggerConfig, setTriggerConfig] = useState('{"eventName":"QUOTATION_CREATED"}');
   const [draftGraph, setDraftGraph] = useState(STARTER_GRAPH);
   const [isActive, setIsActive] = useState(true);
+
+  const availableFolders = useMemo(() => {
+    const seen = new Set(DEFAULT_WORKFLOW_FOLDERS.map((f) => f.toLowerCase()));
+    const extras = folderGroups
+      .map((g) => g.folder)
+      .filter((f) => f && !seen.has(f.toLowerCase()));
+    return [...DEFAULT_WORKFLOW_FOLDERS, ...extras];
+  }, [folderGroups]);
 
   const openBuilder = (templateId) => {
     if (!templateId) return;
@@ -197,6 +211,7 @@ export default function DefaultAutomationTemplatesPanel() {
     setTemplateKey('');
     setDescription('');
     setTriggerType('ERP_EVENT');
+    setFolderName(openedFolder || 'General');
     setTriggerConfig('{\n  "eventName": "QUOTATION_CREATED"\n}');
     setDraftGraph(STARTER_GRAPH);
     setIsActive(true);
@@ -211,6 +226,7 @@ export default function DefaultAutomationTemplatesPanel() {
     setTemplateKey(tpl.templateKey || '');
     setDescription(tpl.description || '');
     setTriggerType(tpl.triggerType || 'ERP_EVENT');
+    setFolderName(inferWorkflowFolder(tpl));
     setTriggerConfig(formatJsonPretty(tpl.triggerConfig, '{"eventName":"QUOTATION_CREATED"}'));
     setDraftGraph(formatJsonPretty(tpl.draftGraph, STARTER_GRAPH));
     setIsActive(tpl.status === 'ACTIVE');
@@ -249,6 +265,7 @@ export default function DefaultAutomationTemplatesPanel() {
           name: name.trim(),
           templateKey: templateKey.trim() || undefined,
           description: description.trim(),
+          folderName: (folderName || 'General').trim(),
           triggerType,
           triggerConfig: triggerConfig.trim(),
           draftGraph: draftGraph.trim(),
@@ -264,6 +281,7 @@ export default function DefaultAutomationTemplatesPanel() {
           name: name.trim(),
           templateKey: templateKey.trim() || undefined,
           description: description.trim(),
+          folderName: (folderName || 'General').trim(),
           triggerType: starter.triggerType,
           triggerConfig: starter.triggerConfig,
           draftGraph: starter.draftGraph,
@@ -283,6 +301,29 @@ export default function DefaultAutomationTemplatesPanel() {
       setFormError(err?.response?.data?.message || err?.message || 'Failed to save template.');
     } finally {
       setSaving(false);
+    }
+  };
+
+  const handleMoveToFolder = async (tpl, targetFolder) => {
+    const nextFolder = String(targetFolder || '').trim();
+    if (!tpl?.id || !nextFolder || nextFolder === inferWorkflowFolder(tpl)) return;
+    setMovingTemplateId(tpl.id);
+    try {
+      const res = await automationApi.updateAdminTemplate(tpl.id, { folderName: nextFolder });
+      const updated = res?.data || res;
+      setTemplates((prev) =>
+        prev.map((item) => (item.id === tpl.id ? { ...item, ...(updated || {}), folderName: nextFolder } : item))
+      );
+      dispatch(addAlert({ type: 'success', message: `Moved "${tpl.name}" to ${nextFolder} folder.` }));
+    } catch (err) {
+      dispatch(
+        addAlert({
+          type: 'error',
+          message: err?.response?.data?.message || err?.message || 'Failed to move template folder.',
+        })
+      );
+    } finally {
+      setMovingTemplateId(null);
     }
   };
 
@@ -574,10 +615,32 @@ export default function DefaultAutomationTemplatesPanel() {
                   </div>
                 </div>
 
-                <div className="pt-3 border-t border-zinc-100 dark:border-[#2A2F3D] flex items-center justify-between text-xs">
-                  <span className="text-[11px] text-zinc-400">
-                    System Scope (All Orgs &amp; Companies)
-                  </span>
+                <div className="pt-3 border-t border-zinc-100 dark:border-[#2A2F3D] flex flex-wrap items-center justify-between gap-2 text-xs">
+                  <div
+                    className="flex items-center gap-1.5"
+                    onClick={(e) => e.stopPropagation()}
+                  >
+                    <label
+                      htmlFor={`move-folder-${tpl.id}`}
+                      className="text-[11px] text-zinc-400 shrink-0"
+                    >
+                      Folder:
+                    </label>
+                    <select
+                      id={`move-folder-${tpl.id}`}
+                      aria-label={`Move ${tpl.name} to folder`}
+                      disabled={movingTemplateId === tpl.id}
+                      value={inferWorkflowFolder(tpl)}
+                      onChange={(e) => handleMoveToFolder(tpl, e.target.value)}
+                      className="px-2 py-1 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800 text-[11px] font-medium text-zinc-700 dark:text-zinc-200 cursor-pointer disabled:opacity-50"
+                    >
+                      {availableFolders.map((f) => (
+                        <option key={f} value={f}>
+                          {f}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
                   <div className="flex items-center gap-1.5">
                     <button
                       type="button"
@@ -694,6 +757,23 @@ export default function DefaultAutomationTemplatesPanel() {
                     <option value="WEBHOOK">Inbound Webhook (WEBHOOK)</option>
                     <option value="SCHEDULE">Periodic Schedule (SCHEDULE)</option>
                     <option value="MANUAL">Manual Trigger (MANUAL)</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label className="block font-semibold text-zinc-700 dark:text-zinc-300 mb-1">
+                    Folder
+                  </label>
+                  <select
+                    value={folderName}
+                    onChange={(e) => setFolderName(e.target.value)}
+                    className="w-full px-3 py-2 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 text-zinc-900 dark:text-white"
+                  >
+                    {availableFolders.map((f) => (
+                      <option key={f} value={f}>
+                        {f}
+                      </option>
+                    ))}
                   </select>
                 </div>
 

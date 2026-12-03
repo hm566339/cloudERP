@@ -63,7 +63,7 @@ describe('Automation Studio Folder Grouping & Tenant Isolation Test Suite', () =
   ];
 
   it('1. Automatically infers and groups Sales, Purchase, Expenses, CRM, and General folders', () => {
-    assert.deepEqual(DEFAULT_WORKFLOW_FOLDERS, ['Sales', 'Purchase', 'Expenses', 'CRM', 'General']);
+    assert.deepEqual(DEFAULT_WORKFLOW_FOLDERS, ['Sales', 'Purchase', 'Expenses', 'Account', 'CRM', 'General']);
 
     assert.equal(inferWorkflowFolder(sampleWorkflows[0]), 'Sales');
     assert.equal(inferWorkflowFolder(sampleWorkflows[1]), 'Sales');
@@ -71,6 +71,10 @@ describe('Automation Studio Folder Grouping & Tenant Isolation Test Suite', () =
     assert.equal(inferWorkflowFolder(sampleWorkflows[3]), 'Expenses');
     assert.equal(inferWorkflowFolder(sampleWorkflows[4]), 'CRM');
     assert.equal(inferWorkflowFolder(sampleWorkflows[5]), 'General');
+    assert.equal(
+      inferWorkflowFolder({ id: 'wf-acc', name: 'Credit Note Approval', triggerConfig: JSON.stringify({ eventName: 'CREDIT_NOTE_CREATED' }) }),
+      'Account'
+    );
     assert.equal(
       inferWorkflowFolder({ id: 'wf-explicit', name: 'Generic', folderName: 'Sales' }),
       'Sales'

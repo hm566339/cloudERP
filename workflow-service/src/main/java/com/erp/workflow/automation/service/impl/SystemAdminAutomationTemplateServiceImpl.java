@@ -280,7 +280,7 @@ public class SystemAdminAutomationTemplateServiceImpl implements SystemAdminAuto
         );
         seedBuiltInTemplate(
                 KEY_CREDIT_NOTE_APPROVAL_FLOW,
-                "Accounts",
+                "Account",
                 "ERP Credit Note -> Finance Approval & Alert",
                 "Routes high-value Credit Notes (> 50000) to Finance Manager approval and notifies Accounts & Billing for standard credit notes.",
                 AutomationTriggerType.ERP_EVENT,
@@ -289,7 +289,7 @@ public class SystemAdminAutomationTemplateServiceImpl implements SystemAdminAuto
         );
         seedBuiltInTemplate(
                 KEY_DEBIT_NOTE_APPROVAL_FLOW,
-                "Accounts",
+                "Account",
                 "ERP Debit Note -> Finance Approval & Alert",
                 "Routes high-value Debit Notes (> 50000) to Finance Manager approval and notifies Accounts & Billing for standard debit notes.",
                 AutomationTriggerType.ERP_EVENT,
@@ -298,7 +298,7 @@ public class SystemAdminAutomationTemplateServiceImpl implements SystemAdminAuto
         );
         seedBuiltInTemplate(
                 KEY_JOURNAL_ENTRY_POSTED_ALERT,
-                "Accounts",
+                "Account",
                 "ERP High-Value Journal Entry -> Finance Review Alert",
                 "Alerts Finance Manager and Accounts & Billing whenever a posted GL Journal Entry exceeds 100000.",
                 AutomationTriggerType.ERP_EVENT,
@@ -307,7 +307,7 @@ public class SystemAdminAutomationTemplateServiceImpl implements SystemAdminAuto
         );
         seedBuiltInTemplate(
                 KEY_MONTHLY_FINANCIAL_STATEMENT_DIGEST,
-                "Accounts",
+                "Account",
                 "ERP Monthly Financial Statement Digest",
                 "Scheduled monthly reminder for Finance & Owner to review Trial Balance, Profit & Loss, Balance Sheet, and Cash Flow.",
                 AutomationTriggerType.SCHEDULE,
@@ -355,6 +355,10 @@ public class SystemAdminAutomationTemplateServiceImpl implements SystemAdminAuto
                 ? request.getTriggerType()
                 : AutomationTriggerType.ERP_EVENT;
 
+        String resolvedFolder = StringUtils.hasText(request.getFolderName())
+                ? request.getFolderName().trim()
+                : "General";
+
         LocalDateTime now = LocalDateTime.now();
         AutomationWorkflow template = AutomationWorkflow.builder()
                 .companyId(null)
@@ -370,7 +374,7 @@ public class SystemAdminAutomationTemplateServiceImpl implements SystemAdminAuto
                 .isSystemTemplate(true)
                 .templateKey(key)
                 .sourceTemplateId(null)
-                .folderName("Sales")
+                .folderName(resolvedFolder)
                 .version(0L)
                 .build();
         template.setCreatedBy(userId);
@@ -422,6 +426,11 @@ public class SystemAdminAutomationTemplateServiceImpl implements SystemAdminAuto
             template.setStatus(Boolean.TRUE.equals(request.getIsActive())
                     ? AutomationWorkflowStatus.ACTIVE
                     : AutomationWorkflowStatus.INACTIVE);
+        }
+        if (request.getFolderName() != null) {
+            template.setFolderName(StringUtils.hasText(request.getFolderName())
+                    ? request.getFolderName().trim()
+                    : "General");
         }
 
         int currentPub = template.getPublishedVersion() != null ? template.getPublishedVersion() : 0;
@@ -580,6 +589,7 @@ public class SystemAdminAutomationTemplateServiceImpl implements SystemAdminAuto
             existing.setPublishedVersion(nextVersion);
             existing.setSourceTemplateId(template.getId());
             existing.setTemplateKey(key);
+            existing.setFolderName(template.getFolderName());
             existing.setUpdatedByUsername("system-template-provisioner");
             existing.setUpdatedAt(now);
             AutomationWorkflow savedUpdate = workflowRepository.save(existing);
@@ -806,6 +816,7 @@ public class SystemAdminAutomationTemplateServiceImpl implements SystemAdminAuto
                 .isSystemTemplate(w.isSystemTemplate())
                 .templateKey(w.getTemplateKey())
                 .sourceTemplateId(w.getSourceTemplateId())
+                .folderName(w.getFolderName())
                 .systemDefault(!w.isSystemTemplate() && w.getSourceTemplateId() != null)
                 .createdAt(w.getCreatedAt())
                 .updatedAt(w.getUpdatedAt())

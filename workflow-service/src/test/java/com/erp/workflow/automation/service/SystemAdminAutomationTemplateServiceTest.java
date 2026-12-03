@@ -186,7 +186,7 @@ class SystemAdminAutomationTemplateServiceTest {
         assertEquals(9L, workflowStore.values().stream().filter(w -> "Sales".equals(w.getFolderName())).count());
         assertEquals(7L, workflowStore.values().stream().filter(w -> "Purchase".equals(w.getFolderName())).count());
         assertEquals(4L, workflowStore.values().stream().filter(w -> "Expenses".equals(w.getFolderName())).count());
-        assertEquals(4L, workflowStore.values().stream().filter(w -> "Accounts".equals(w.getFolderName())).count());
+        assertEquals(4L, workflowStore.values().stream().filter(w -> "Account".equals(w.getFolderName())).count());
         assertTrue(workflowStore.values().stream().allMatch(w -> "system-seed".equals(w.getCreatedByUsername())));
 
         // Verify every seeded template graph compiles cleanly via DagCompiler
@@ -258,6 +258,40 @@ class SystemAdminAutomationTemplateServiceTest {
         assertEquals(2, secondSync.getCompaniesTargeted());
         assertEquals(0, secondSync.getWorkflowsProvisioned());
         assertEquals(48, secondSync.getSkippedExisting());
+    }
+
+    @Test
+    void testCreateUpdateAndMoveTemplateFolderName_PreservedOnSync() {
+        UUID comp = UUID.randomUUID();
+        ssoCompanyIds.add(comp);
+
+        SystemAdminTemplateRequest createReq = SystemAdminTemplateRequest.builder()
+                .name("Custom Ledger Audit")
+                .templateKey("CUSTOM_LEDGER_AUDIT")
+                .folderName("General")
+                .triggerType(AutomationTriggerType.ERP_EVENT)
+                .triggerConfig("{\"eventName\":\"JOURNAL_ENTRY_POSTED\"}")
+                .draftGraph("{\"nodes\":[{\"id\":\"t1\",\"type\":\"trigger:event\",\"configuration\":{\"eventType\":\"JOURNAL_ENTRY_POSTED\"}}],\"edges\":[]}")
+                .isActive(true)
+                .build();
+
+        AutomationWorkflowResponse created = templateService.createSystemTemplate(createReq, UUID.randomUUID(), "sysadmin");
+        assertEquals("General", created.getFolderName());
+
+        AutomationWorkflowResponse moved = templateService.updateSystemTemplate(
+                created.getId(),
+                SystemAdminTemplateRequest.builder().folderName("Account").build(),
+                UUID.randomUUID(),
+                "sysadmin"
+        );
+        assertEquals("Account", moved.getFolderName());
+
+        int provisioned = templateService.provisionDefaultWorkflowsForCompany(comp);
+        assertEquals(25, provisioned);
+        assertTrue(workflowStore.values().stream().anyMatch(w ->
+                comp.equals(w.getCompanyId())
+                        && "CUSTOM_LEDGER_AUDIT".equals(w.getTemplateKey())
+                        && "Account".equals(w.getFolderName())));
     }
 
     @Test
