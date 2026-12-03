@@ -565,11 +565,10 @@ export const inventoryTabs = [
 
 export const manufacturingTabs = [
   {
-    key: 'mfg-dashboard',
-    label: 'Dashboard',
-    icon: LayoutDashboard,
-    path: '/manufacturing/dashboard',
-    aliases: ['/manufacturing']
+    key: 'boms',
+    label: 'Bill of Materials',
+    icon: FileText,
+    path: '/manufacturing/boms'
   },
   {
     key: 'production-orders',
@@ -579,34 +578,22 @@ export const manufacturingTabs = [
     aliases: ['/manufacturing/production-orders']
   },
   {
-    key: 'boms',
-    label: 'Bill of Materials',
-    icon: FileText,
-    path: '/manufacturing/boms'
-  },
-  {
     key: 'material-consumption',
     label: 'Material Consumption',
     icon: Layers,
     path: '/manufacturing/consumption'
   },
   {
-    key: 'batches',
-    label: 'Batches & Quality',
-    icon: Boxes,
-    path: '/manufacturing/batches'
-  },
-  {
-    key: 'work-centers',
-    label: 'Work Centers',
-    icon: Factory,
-    path: '/manufacturing/work-centers'
-  },
-  {
     key: 'job-cards',
     label: 'Job Cards',
     icon: CheckSquare,
     path: '/manufacturing/job-cards'
+  },
+  {
+    key: 'batches',
+    label: 'Batches & Quality',
+    icon: Boxes,
+    path: '/manufacturing/batches'
   },
   {
     key: 'wip',
@@ -646,7 +633,13 @@ export const DOC_TYPE_TO_KEY = {
   CRM_ACCOUNT: 'accounts',
   CRM_CONTACT: 'contacts',
   OPPORTUNITY: 'opportunities',
-  CRM_TASK: 'tasks'
+  CRM_TASK: 'tasks',
+  BOM: 'boms',
+  PRODUCTION_ORDER: 'production-orders',
+  MATERIAL_CONSUMPTION: 'material-consumption',
+  JOB_CARD: 'job-cards',
+  BATCH: 'batches',
+  WIP: 'wip'
 };
 
 export function detectModuleFromTabs(tabs) {

@@ -241,8 +241,19 @@ describe('ModuleTabs Automation-Aware Tab Resolver Test Suite', () => {
     assert.equal(resolved.contacts, undefined);
   });
 
-  it('9. Detects Manufacturing tabs and maps Manufacturing lifecycle events to dynamic badges', () => {
+  it('9. Detects Manufacturing workflow-stage tabs (excluding Dashboard & Work Centers) and maps all 5 active workflows to ⚡ badges', () => {
     assert.equal(detectModuleFromTabs(manufacturingTabs), 'MANUFACTURING');
+    assert.deepEqual(
+      manufacturingTabs.map((t) => t.label),
+      [
+        'Bill of Materials',
+        'Production Orders',
+        'Material Consumption',
+        'Job Cards',
+        'Batches & Quality',
+        'WIP Tracking',
+      ]
+    );
     const resolved = resolveTabAutomations([
       {
         id: 'wf-mfg-po',
@@ -276,13 +287,12 @@ describe('ModuleTabs Automation-Aware Tab Resolver Test Suite', () => {
       },
     ]);
 
-    assert.equal(resolved['mfg-dashboard'], undefined);
-    assert.equal(resolved['production-orders']?.count, 1);
     assert.equal(resolved['boms']?.count, 1);
+    assert.equal(resolved['production-orders']?.count, 1);
     assert.equal(resolved['material-consumption']?.count, 1);
+    assert.equal(resolved['job-cards'], undefined);
     assert.equal(resolved['batches']?.count, 1);
     assert.equal(resolved['wip']?.count, 1);
     assert.equal(mapEventNameToTabKey('JOB_CARD_COMPLETED'), 'job-cards');
-    assert.equal(mapEventNameToTabKey('WORK_CENTER_UPDATED'), 'work-centers');
   });
 });
