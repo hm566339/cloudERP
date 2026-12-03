@@ -7,6 +7,8 @@ import java.util.UUID;
 
 public interface ProductionWipService {
     Optional<ProductionWip> getById(UUID id);
+    Optional<ProductionWip> getByIdAndCompanyId(UUID id, UUID companyId);
     List<ProductionWip> getAll();
+    List<ProductionWip> getAllByCompanyId(UUID companyId);
     void delete(UUID id);
 }

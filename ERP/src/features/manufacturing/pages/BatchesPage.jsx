@@ -2,6 +2,7 @@ import { TableRowSkeleton, TableSkeleton, ListSkeleton } from '../../../componen
 import React, { useState } from 'react'
 import { Search, PackageOpen } from 'lucide-react'
 import { useParams } from 'react-router-dom'
+import ModuleTabs, { manufacturingTabs } from '../../../components/module-tabs/ModuleTabs'
 import { useGetBatchesQuery } from '../../../api/inventory'
 import ApiFilterBar from '../../../components/common/ApiFilterBar'
 import SortableHeader from '../../../components/common/SortableHeader'
@@ -51,6 +52,7 @@ export default function BatchesPage() {
 
   return (
     <div className="animate-fade-in">
+      <ModuleTabs tabs={manufacturingTabs} />
       <div className="page-header">
         <div>
           <h1 className="page-title">Batch Tracking & QC</h1>

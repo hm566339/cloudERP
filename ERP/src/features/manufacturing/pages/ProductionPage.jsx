@@ -1,7 +1,8 @@
 import { TableRowSkeleton, TableSkeleton, ListSkeleton } from '../../../components/common/SkeletonLoader';
 import React, { useState } from 'react'
 import { Search, Plus, Play, Square, Pause, Filter, Send, CheckCircle2, Layers, CheckCircle } from 'lucide-react'
-import { useParams } from 'react-router-dom'
+import { useParams, useLocation } from 'react-router-dom'
+import ModuleTabs, { manufacturingTabs } from '../../../components/module-tabs/ModuleTabs'
 import { 
   useGetProductionSchedulesQuery, 
   useCreateProductionScheduleMutation, 
@@ -23,7 +24,18 @@ import { useAppDispatch } from '../../../app/hooks'
 import { addAlert } from '../../notifications/notificationSlice'
 
 export default function ProductionPage() {
+  const { pathname } = useLocation()
   const companyId = useParams().companyId || JSON.parse(localStorage.getItem("selected_company"))?.id || JSON.parse(localStorage.getItem("auth_user"))?.companyCode;
+
+  const viewMeta = pathname.includes('/manufacturing/consumption')
+    ? { title: 'Material Consumption', subtitle: 'Issue raw materials and track consumption against production orders' }
+    : pathname.includes('/manufacturing/work-centers')
+    ? { title: 'Work Centers', subtitle: 'Monitor active shop-floor production lines and order execution' }
+    : pathname.includes('/manufacturing/job-cards')
+    ? { title: 'Job Cards', subtitle: 'Track operation-level tasks and completion across production orders' }
+    : pathname.includes('/manufacturing/wip')
+    ? { title: 'WIP Tracking', subtitle: 'Monitor work-in-progress production orders, output quantities, and yields' }
+    : { title: 'Production Orders', subtitle: 'Manage and track active manufacturing orders' };
   const { filterBarProps, paginationProps, sortBy, setSortBy, sortOrder, setSortOrder, filters, page, pageSize, handleColumnSort } = useApiFilters(FILTER_CONFIGS.productionOrders, { defaultPageSize: 10, defaultSortBy: 'id-desc' });
 
   const search = filterBarProps.searchTerm || '';
@@ -129,10 +141,11 @@ export default function ProductionPage() {
 
   return (
     <div className="animate-fade-in">
+      <ModuleTabs tabs={manufacturingTabs} />
       <div className="page-header">
         <div>
-          <h1 className="page-title">Production Orders</h1>
-          <p className="page-subtitle">Manage and track active manufacturing orders</p>
+          <h1 className="page-title">{viewMeta.title}</h1>
+          <p className="page-subtitle">{viewMeta.subtitle}</p>
         </div>
         <div className="flex items-center gap-2">
           <button onClick={() => setIsFormOpen(true)} className="btn-primary"><Plus size={15} /> Create Order</button>

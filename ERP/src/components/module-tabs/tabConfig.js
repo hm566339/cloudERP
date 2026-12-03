@@ -3,7 +3,8 @@ import {
   CreditCard, BarChart3, Book, BookMarked, FileMinus, FilePlus, FileSpreadsheet,
   Scale, TrendingUp, Wallet, Users, ShieldAlert, Key, Layout, Shield, Download,
   Globe, Megaphone, PieChart, CheckSquare, Calendar, Building2, MapPin,
-  Package, Lock, ArrowLeftRight, SlidersHorizontal, Activity
+  Package, Lock, ArrowLeftRight, SlidersHorizontal, Activity,
+  LayoutDashboard, Layers, Boxes, Factory
 } from 'lucide-react';
 
 export const salesTabs = [
@@ -562,6 +563,59 @@ export const inventoryTabs = [
   }
 ];
 
+export const manufacturingTabs = [
+  {
+    key: 'mfg-dashboard',
+    label: 'Dashboard',
+    icon: LayoutDashboard,
+    path: '/manufacturing/dashboard',
+    aliases: ['/manufacturing']
+  },
+  {
+    key: 'production-orders',
+    label: 'Production Orders',
+    icon: ClipboardList,
+    path: '/manufacturing/production',
+    aliases: ['/manufacturing/production-orders']
+  },
+  {
+    key: 'boms',
+    label: 'Bill of Materials',
+    icon: FileText,
+    path: '/manufacturing/boms'
+  },
+  {
+    key: 'material-consumption',
+    label: 'Material Consumption',
+    icon: Layers,
+    path: '/manufacturing/consumption'
+  },
+  {
+    key: 'batches',
+    label: 'Batches & Quality',
+    icon: Boxes,
+    path: '/manufacturing/batches'
+  },
+  {
+    key: 'work-centers',
+    label: 'Work Centers',
+    icon: Factory,
+    path: '/manufacturing/work-centers'
+  },
+  {
+    key: 'job-cards',
+    label: 'Job Cards',
+    icon: CheckSquare,
+    path: '/manufacturing/job-cards'
+  },
+  {
+    key: 'wip',
+    label: 'WIP Tracking',
+    icon: Activity,
+    path: '/manufacturing/wip'
+  }
+];
+
 export const DOC_TYPE_TO_KEY = {
   QUOTATION: 'quotations',
   PROFORMA_INVOICE: 'proforma',
@@ -606,6 +660,7 @@ export function detectModuleFromTabs(tabs) {
   if (keys.has('leads') || keys.has('opportunities') || keys.has('tasks') || keys.has('integrations')) return 'CRM';
   if (keys.has('gstr1') || keys.has('gstr3b') || keys.has('hsn-summary') || keys.has('itc')) return 'GST_REPORTS';
   if (keys.has('registrations') && keys.has('states')) return 'GST_MASTER';
+  if (keys.has('production-orders') || keys.has('boms') || keys.has('wip')) return 'MANUFACTURING';
   return null;
 }
 

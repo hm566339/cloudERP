@@ -769,6 +769,23 @@ function filterNavigationNode(item, authContext, moduleName, canAccessCustom) {
           hasFeature(authContext, 'CRM_ACCOUNTS', moduleName) ||
           hasFeature(authContext, 'CRM', moduleName);
       }
+      if (!hasFeat && moduleName === CANONICAL_MODULES.MANUFACTURING) {
+        if (featureCode === 'PRODUCTION_ORDERS') {
+          hasFeat = hasFeature(authContext, 'MFG_PRODUCTION', moduleName) || hasFeature(authContext, 'MANUFACTURING', moduleName);
+        } else if (featureCode === 'BILL_OF_MATERIALS') {
+          hasFeat = hasFeature(authContext, 'MFG_BOM', moduleName) || hasFeature(authContext, 'MANUFACTURING', moduleName);
+        } else if (featureCode === 'MATERIAL_CONSUMPTION') {
+          hasFeat = hasFeature(authContext, 'MFG_OPERATIONS', moduleName) || hasFeature(authContext, 'MANUFACTURING', moduleName);
+        } else if (featureCode === 'BATCHES') {
+          hasFeat = hasFeature(authContext, 'MFG_BATCHES', moduleName) || hasFeature(authContext, 'MFG_OPERATIONS', moduleName) || hasFeature(authContext, 'MANUFACTURING', moduleName);
+        } else if (featureCode === 'WORK_CENTERS') {
+          hasFeat = hasFeature(authContext, 'MFG_WORK_CENTERS', moduleName) || hasFeature(authContext, 'MFG_OPERATIONS', moduleName) || hasFeature(authContext, 'MANUFACTURING', moduleName);
+        } else if (featureCode === 'JOB_CARDS') {
+          hasFeat = hasFeature(authContext, 'MFG_JOB_CARDS', moduleName) || hasFeature(authContext, 'MFG_OPERATIONS', moduleName) || hasFeature(authContext, 'MANUFACTURING', moduleName);
+        } else if (featureCode === 'WIP_TRACKING') {
+          hasFeat = hasFeature(authContext, 'MFG_WIP', moduleName) || hasFeature(authContext, 'MFG_OPERATIONS', moduleName) || hasFeature(authContext, 'MANUFACTURING', moduleName);
+        }
+      }
       if (!hasFeat) return null;
     }
 
@@ -827,6 +844,33 @@ function filterNavigationNode(item, authContext, moduleName, canAccessCustom) {
         hasPerm = checkHasPermission(authContext, 'PURCHASE_REQUISITIONS', action, moduleName);
       } else if (featureCode === 'PURCHASE_REQUISITIONS') {
         hasPerm = checkHasPermission(authContext, 'PURCHASE_REQUESTS', action, moduleName);
+      } else if (moduleName === CANONICAL_MODULES.MANUFACTURING) {
+        if (featureCode === 'PRODUCTION_ORDERS') {
+          hasPerm = checkHasPermission(authContext, 'MFG_PRODUCTION', action, moduleName) ||
+            checkHasPermission(authContext, 'MANUFACTURING', action, moduleName);
+        } else if (featureCode === 'BILL_OF_MATERIALS') {
+          hasPerm = checkHasPermission(authContext, 'MFG_BOM', action, moduleName) ||
+            checkHasPermission(authContext, 'MANUFACTURING', action, moduleName);
+        } else if (featureCode === 'MATERIAL_CONSUMPTION') {
+          hasPerm = checkHasPermission(authContext, 'MFG_OPERATIONS', action, moduleName) ||
+            checkHasPermission(authContext, 'MANUFACTURING', action, moduleName);
+        } else if (featureCode === 'BATCHES') {
+          hasPerm = checkHasPermission(authContext, 'MFG_BATCHES', action, moduleName) ||
+            checkHasPermission(authContext, 'MFG_OPERATIONS', action, moduleName) ||
+            checkHasPermission(authContext, 'MANUFACTURING', action, moduleName);
+        } else if (featureCode === 'WORK_CENTERS') {
+          hasPerm = checkHasPermission(authContext, 'MFG_WORK_CENTERS', action, moduleName) ||
+            checkHasPermission(authContext, 'MFG_OPERATIONS', action, moduleName) ||
+            checkHasPermission(authContext, 'MANUFACTURING', action, moduleName);
+        } else if (featureCode === 'JOB_CARDS') {
+          hasPerm = checkHasPermission(authContext, 'MFG_JOB_CARDS', action, moduleName) ||
+            checkHasPermission(authContext, 'MFG_OPERATIONS', action, moduleName) ||
+            checkHasPermission(authContext, 'MANUFACTURING', action, moduleName);
+        } else if (featureCode === 'WIP_TRACKING') {
+          hasPerm = checkHasPermission(authContext, 'MFG_WIP', action, moduleName) ||
+            checkHasPermission(authContext, 'MFG_OPERATIONS', action, moduleName) ||
+            checkHasPermission(authContext, 'MANUFACTURING', action, moduleName);
+        }
       } else if (featureCode === 'WORKFLOW_TASKS' || item.id === 'workflow-approval-requests') {
         hasPerm = checkHasPermission(authContext, 'WORKFLOW_TASKS', action, CANONICAL_MODULES.WORKFLOW) ||
           checkHasPermission(authContext, 'APPROVAL_REQUESTS', action, CANONICAL_MODULES.WORKFLOW) ||

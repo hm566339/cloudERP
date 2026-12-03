@@ -16,6 +16,8 @@ public class ProductionWipServiceImpl implements ProductionWipService {
     }
 
     @Override public Optional<ProductionWip> getById(UUID id) { return repository.findById(id); }
+    @Override public Optional<ProductionWip> getByIdAndCompanyId(UUID id, UUID companyId) { return repository.findByIdAndCompanyId(id, companyId); }
     @Override public List<ProductionWip> getAll() { return repository.findAll(); }
+    @Override public List<ProductionWip> getAllByCompanyId(UUID companyId) { return repository.findAllByCompanyId(companyId); }
     @Override public void delete(UUID id) { repository.deleteById(id); }
 }

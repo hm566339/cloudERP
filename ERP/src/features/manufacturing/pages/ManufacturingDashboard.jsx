@@ -2,6 +2,7 @@ import { TableRowSkeleton, TableSkeleton, ListSkeleton } from '../../../componen
 import React from 'react'
 import { Factory, Cog, Activity, CheckCircle2, Clock, AlertTriangle, Layers, ArrowUpRight } from 'lucide-react'
 import { Link, useParams } from 'react-router-dom'
+import ModuleTabs, { manufacturingTabs } from '../../../components/module-tabs/ModuleTabs'
 import { useGetProductionSchedulesQuery } from '../../../api/inventory'
 import { useRBAC } from '../../../utils/rbac'
 
@@ -33,6 +34,7 @@ export default function ManufacturingDashboard() {
 
   return (
     <div className="animate-fade-in space-y-6 p-4 sm:p-6 max-w-[1600px] mx-auto">
+      <ModuleTabs tabs={manufacturingTabs} />
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-2">
         <div>

@@ -13,6 +13,7 @@ import {
   Sparkles
 } from 'lucide-react';
 import { useParams } from 'react-router-dom';
+import ModuleTabs, { manufacturingTabs } from '../../../components/module-tabs/ModuleTabs';
 import { 
   useGetBomsQuery, 
   useCreateBomMutation, 
@@ -113,6 +114,7 @@ export default function BomPage() {
 
   return (
     <div className="p-4 sm:p-6 max-w-[1600px] mx-auto space-y-6">
+      <ModuleTabs tabs={manufacturingTabs} />
       {/* Page Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>

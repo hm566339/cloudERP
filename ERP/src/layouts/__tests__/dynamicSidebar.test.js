@@ -1543,5 +1543,74 @@ describe('Fully Dynamic Role-Based ERP Sidebar Navigation Suite', () => {
       assert.deepStrictEqual(links, [], 'When no child navigation items match permissions, entire module is pruned');
     });
 
+    it('13. Manufacturing module expands all sub-menus for OWNER with backend MFG_* features and enforces granular RBAC', () => {
+      const ownerPayload = {
+        user: { id: 'u-mfg-owner', role: 'OWNER' },
+        accessMode: 'FULL',
+        currentCompany: {
+          id: 'comp-mfg',
+          modules: [
+            {
+              code: 'MANUFACTURING',
+              canonical: 'MANUFACTURING',
+              active: true,
+              features: [
+                { code: 'MANUFACTURING', active: true, permissions: [{ action: 'READ', allowed: true, active: true }] },
+                { code: 'MFG_BOM', active: true, permissions: [{ action: 'READ', allowed: true, active: true }] },
+                { code: 'MFG_PRODUCTION', active: true, permissions: [{ action: 'READ', allowed: true, active: true }] },
+                { code: 'MFG_OPERATIONS', active: true, permissions: [{ action: 'READ', allowed: true, active: true }] },
+              ],
+            },
+          ],
+        },
+      };
+
+      const ownerCtx = buildAuthContext(ownerPayload, 'comp-mfg');
+      const ownerLinks = buildDynamicSidebar({ authContext: ownerCtx, companyId: 'comp-mfg' });
+      const mfgSection = ownerLinks.find((s) => s.id === 'manufacturing');
+      assert.ok(mfgSection, 'Manufacturing section must be present');
+      assert.strictEqual(mfgSection.children.length, 8, 'All 8 Manufacturing sub-items should render');
+      assert.deepStrictEqual(
+        mfgSection.children.map((c) => c.label),
+        [
+          'Dashboard',
+          'Production Orders',
+          'Bill of Materials',
+          'Material Consumption',
+          'Batches & Quality',
+          'Work Centers',
+          'Job Cards',
+          'WIP Tracking',
+        ]
+      );
+
+      // Granular RBAC: user with only MFG_BOM:READ sees Dashboard + Bill of Materials only
+      const bomOnlyPayload = {
+        user: { id: 'u-bom-only', role: 'ENGINEER' },
+        accessMode: 'FULL',
+        currentCompany: {
+          id: 'comp-mfg',
+          modules: [
+            {
+              code: 'MANUFACTURING',
+              canonical: 'MANUFACTURING',
+              active: true,
+              features: [
+                { code: 'MFG_BOM', active: true, permissions: [{ action: 'READ', allowed: true, active: true }] },
+              ],
+            },
+          ],
+        },
+      };
+      const bomCtx = buildAuthContext(bomOnlyPayload, 'comp-mfg');
+      const bomLinks = buildDynamicSidebar({ authContext: bomCtx, companyId: 'comp-mfg' });
+      const bomMfgSection = bomLinks.find((s) => s.id === 'manufacturing');
+      assert.ok(bomMfgSection, 'Manufacturing section must be present for BOM-only role');
+      assert.deepStrictEqual(
+        bomMfgSection.children.map((c) => c.label),
+        ['Dashboard', 'Bill of Materials']
+      );
+    });
+
   });
 });
