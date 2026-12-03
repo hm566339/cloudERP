@@ -347,13 +347,13 @@ export function AutomationListPage() {
   };
 
   return (
-    <div className="flex flex-col min-h-full bg-[var(--color-bg-base)] dark:bg-[var(--color-bg-base)] animate-in fade-in">
+    <div className="flex flex-col flex-1 min-h-[calc(100vh-7.5rem)] bg-[var(--color-bg-base)] dark:bg-[var(--color-bg-base)] animate-in fade-in">
       <AutomationStudioHeader
         onOpenExecutions={() => navigate(buildAutomationUrl('/automation/executions'))}
         onCreateNew={() => setIsCreateOpen(true)}
       />
 
-      <div className="flex-1 p-4 sm:p-6 space-y-5">
+      <div className="flex-1 flex flex-col p-4 sm:p-6 space-y-4">
         <AutomationFilterToolbar
           searchQuery={searchQuery}
           onSearchChange={setSearchQuery}

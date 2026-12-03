@@ -72,7 +72,7 @@ export function WorkflowFolderGrid({
     return (
       <section
         aria-label={`${openedFolder} folder contents`}
-        className="bg-white/80 dark:bg-[#161922]/70 border border-zinc-200 dark:border-[#2A2F3D] rounded-xl overflow-hidden"
+        className="flex-1 flex flex-col bg-white/80 dark:bg-[#161922]/70 border border-zinc-200 dark:border-[#2A2F3D] rounded-xl overflow-hidden"
       >
         {/* Explorer Breadcrumb Header */}
         <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 bg-zinc-50/90 dark:bg-[#1D212C]/90 border-b border-zinc-200 dark:border-[#2A2F3D]">
@@ -178,7 +178,7 @@ export function WorkflowFolderGrid({
   return (
     <div
       aria-label="Workflow folders explorer grid"
-      className="bg-white/70 dark:bg-[#161922]/60 border border-zinc-200 dark:border-[#2A2F3D] rounded-xl p-5"
+      className="flex-1 flex flex-col bg-white/70 dark:bg-[#161922]/60 border border-zinc-200 dark:border-[#2A2F3D] rounded-xl p-5"
     >
       <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3">
         {folderGroups.map(({ folder, workflows }) => {
