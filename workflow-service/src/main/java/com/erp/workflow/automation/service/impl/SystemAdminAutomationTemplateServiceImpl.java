@@ -38,6 +38,10 @@ public class SystemAdminAutomationTemplateServiceImpl implements SystemAdminAuto
     public static final String KEY_QUOTATION_REJECTED_REVISE_NOTIFY = "QUOTATION_REJECTED_REVISE_NOTIFY";
     public static final String KEY_SALES_ORDER_APPROVED_AUTO_INVOICE = "SALES_ORDER_APPROVED_AUTO_INVOICE";
     public static final String KEY_SALES_ORDER_APPROVAL_AND_STOCK_CHECK = "SALES_ORDER_APPROVAL_AND_STOCK_CHECK";
+    public static final String KEY_PROFORMA_INVOICE_APPROVAL_AND_SO_HANDOFF = "PROFORMA_INVOICE_APPROVAL_AND_SO_HANDOFF";
+    public static final String KEY_DELIVERY_CHALLAN_DISPATCH_NOTIFY = "DELIVERY_CHALLAN_DISPATCH_NOTIFY";
+    public static final String KEY_SALES_INVOICE_POSTED_CUSTOMER_SEND = "SALES_INVOICE_POSTED_CUSTOMER_SEND";
+    public static final String KEY_RECEIPT_VOUCHER_PAYMENT_ACK = "RECEIPT_VOUCHER_PAYMENT_ACK";
 
     private final AutomationWorkflowRepository workflowRepository;
     private final AutomationWorkflowVersionRepository versionRepository;
@@ -119,6 +123,38 @@ public class SystemAdminAutomationTemplateServiceImpl implements SystemAdminAuto
                 AutomationTriggerType.ERP_EVENT,
                 "{\"eventName\":\"SALES_ORDER_CREATED\",\"eventType\":\"SALES_ORDER_CREATED\",\"filterExpression\":\"\"}",
                 buildSalesOrderApprovalAndStockCheckGraph()
+        );
+        seedBuiltInTemplate(
+                KEY_PROFORMA_INVOICE_APPROVAL_AND_SO_HANDOFF,
+                "ERP Proforma Invoice -> Finance Check & SO Handoff",
+                "Evaluates newly created Proforma Invoices, routes high-value PIs (> 100000) to Finance Manager approval, and notifies Sales when ready for Sales Order conversion.",
+                AutomationTriggerType.ERP_EVENT,
+                "{\"eventName\":\"PROFORMA_INVOICE_CREATED\",\"eventType\":\"PROFORMA_INVOICE_CREATED\",\"filterExpression\":\"\"}",
+                buildProformaInvoiceApprovalAndSoHandoffGraph()
+        );
+        seedBuiltInTemplate(
+                KEY_DELIVERY_CHALLAN_DISPATCH_NOTIFY,
+                "ERP Delivery Challan -> Dispatch & Billing Alert",
+                "Notifies customers and Accounts & Billing when a Delivery Challan is confirmed and goods are dispatched.",
+                AutomationTriggerType.ERP_EVENT,
+                "{\"eventName\":\"DELIVERY_CHALLAN_CONFIRMED\",\"eventType\":\"DELIVERY_CHALLAN_CONFIRMED\",\"filterExpression\":\"\"}",
+                buildDeliveryChallanDispatchNotifyGraph()
+        );
+        seedBuiltInTemplate(
+                KEY_SALES_INVOICE_POSTED_CUSTOMER_SEND,
+                "ERP Sales Invoice Posted -> Customer & Ledger Alert",
+                "Dispatches posted Sales Invoice notification to the customer and Accounts & Billing team.",
+                AutomationTriggerType.ERP_EVENT,
+                "{\"eventName\":\"SALES_INVOICE_POSTED\",\"eventType\":\"SALES_INVOICE_POSTED\",\"filterExpression\":\"\"}",
+                buildSalesInvoicePostedCustomerSendGraph()
+        );
+        seedBuiltInTemplate(
+                KEY_RECEIPT_VOUCHER_PAYMENT_ACK,
+                "ERP Receipt Voucher -> Payment Receipt & Sales Close",
+                "Sends payment receipt acknowledgment to the customer and notifies Accounts & Billing when a Receipt Voucher is posted.",
+                AutomationTriggerType.ERP_EVENT,
+                "{\"eventName\":\"PAYMENT_RECEIVED\",\"eventType\":\"PAYMENT_RECEIVED\",\"filterExpression\":\"\"}",
+                buildReceiptVoucherPaymentAckGraph()
         );
         builtInSeeded.set(true);
     }
@@ -946,6 +982,234 @@ public class SystemAdminAutomationTemplateServiceImpl implements SystemAdminAuto
                     { "id": "e2", "source": "check_so_stock", "target": "if_so_high_value", "sourcePort": "default", "targetPort": "default" },
                     { "id": "e3", "source": "if_so_high_value", "target": "submit_so_approval", "sourcePort": "true", "targetPort": "default" },
                     { "id": "e4", "source": "if_so_high_value", "target": "notify_so_confirmed", "sourcePort": "false", "targetPort": "default" }
+                  ]
+                }
+                """;
+    }
+
+    private String buildProformaInvoiceApprovalAndSoHandoffGraph() {
+        return """
+                {
+                  "schemaVersion": "1.0",
+                  "nodes": [
+                    {
+                      "id": "trigger_pi_created",
+                      "type": "trigger:event",
+                      "version": 1,
+                      "label": "ERP Domain Event",
+                      "position": { "x": 360, "y": 40 },
+                      "configuration": {
+                        "eventType": "PROFORMA_INVOICE_CREATED",
+                        "filterExpression": ""
+                      }
+                    },
+                    {
+                      "id": "if_pi_high_value",
+                      "type": "condition:if",
+                      "version": 1,
+                      "label": "If / Else Branch",
+                      "position": { "x": 360, "y": 220 },
+                      "configuration": {
+                        "expression": "$trigger.amount > 100000"
+                      }
+                    },
+                    {
+                      "id": "submit_pi_approval",
+                      "type": "erp:approval:submit",
+                      "version": 1,
+                      "label": "Governance: Submit for Approval",
+                      "position": { "x": 580, "y": 400 },
+                      "configuration": {
+                        "moduleName": "ACCOUNT",
+                        "documentType": "PROFORMA_INVOICE",
+                        "approverRole": "FINANCE_MANAGER",
+                        "documentId": "{{ $trigger.documentId }}",
+                        "documentNumber": "{{ $trigger.documentNumber }}",
+                        "amount": "{{ $trigger.amount }}",
+                        "comments": "High-value Proforma Invoice (> 100000) submitted for Finance Manager approval (Created by {{ $trigger.createdByName }})"
+                      }
+                    },
+                    {
+                      "id": "notify_pi_so_ready",
+                      "type": "connector:email",
+                      "version": 1,
+                      "label": "Send Email Notification",
+                      "position": { "x": 140, "y": 400 },
+                      "configuration": {
+                        "channelName": "Quotations & Sales",
+                        "recipient": "{{ $trigger.customerEmail }}",
+                        "subject": "Proforma Invoice {{ $trigger.documentNumber }} Ready for SO Conversion",
+                        "content": "Proforma Invoice {{ $trigger.documentNumber }} (Amount: {{ $trigger.amount }}) is ready for customer payment and Sales Order conversion."
+                      }
+                    }
+                  ],
+                  "edges": [
+                    { "id": "e1", "source": "trigger_pi_created", "target": "if_pi_high_value", "sourcePort": "default", "targetPort": "default" },
+                    { "id": "e2", "source": "if_pi_high_value", "target": "submit_pi_approval", "sourcePort": "true", "targetPort": "default" },
+                    { "id": "e3", "source": "if_pi_high_value", "target": "notify_pi_so_ready", "sourcePort": "false", "targetPort": "default" }
+                  ]
+                }
+                """;
+    }
+
+    private String buildDeliveryChallanDispatchNotifyGraph() {
+        return """
+                {
+                  "schemaVersion": "1.0",
+                  "nodes": [
+                    {
+                      "id": "trigger_dc_confirmed",
+                      "type": "trigger:event",
+                      "version": 1,
+                      "label": "ERP Domain Event",
+                      "position": { "x": 360, "y": 40 },
+                      "configuration": {
+                        "eventType": "DELIVERY_CHALLAN_CONFIRMED",
+                        "filterExpression": ""
+                      }
+                    },
+                    {
+                      "id": "set_dc_vars",
+                      "type": "transform:set",
+                      "version": 1,
+                      "label": "Set Variables",
+                      "position": { "x": 360, "y": 200 },
+                      "configuration": {
+                        "values": {
+                          "challanId": "{{ $trigger.documentId }}",
+                          "dcNumber": "{{ $trigger.documentNumber }}",
+                          "sourceSalesOrderNumber": "{{ $trigger.sourceSalesOrderNumber }}",
+                          "customerName": "{{ $trigger.customerName }}",
+                          "amount": "{{ $trigger.amount }}"
+                        }
+                      }
+                    },
+                    {
+                      "id": "notify_dc_dispatched",
+                      "type": "connector:email",
+                      "version": 1,
+                      "label": "Send Email Notification",
+                      "position": { "x": 360, "y": 380 },
+                      "configuration": {
+                        "channelName": "Accounts & Billing",
+                        "recipient": "{{ $trigger.customerEmail }}",
+                        "subject": "Dispatch Confirmed: Delivery Challan {{ $trigger.documentNumber }}",
+                        "content": "Delivery Challan {{ $trigger.documentNumber }} for {{ $trigger.customerName }} (SO: {{ $trigger.sourceSalesOrderNumber }}) has been confirmed and dispatched. Accounts & Billing can proceed with final invoice posting."
+                      }
+                    }
+                  ],
+                  "edges": [
+                    { "id": "e1", "source": "trigger_dc_confirmed", "target": "set_dc_vars", "sourcePort": "default", "targetPort": "default" },
+                    { "id": "e2", "source": "set_dc_vars", "target": "notify_dc_dispatched", "sourcePort": "default", "targetPort": "default" }
+                  ]
+                }
+                """;
+    }
+
+    private String buildSalesInvoicePostedCustomerSendGraph() {
+        return """
+                {
+                  "schemaVersion": "1.0",
+                  "nodes": [
+                    {
+                      "id": "trigger_invoice_posted",
+                      "type": "trigger:event",
+                      "version": 1,
+                      "label": "ERP Domain Event",
+                      "position": { "x": 360, "y": 40 },
+                      "configuration": {
+                        "eventType": "SALES_INVOICE_POSTED",
+                        "filterExpression": ""
+                      }
+                    },
+                    {
+                      "id": "set_invoice_vars",
+                      "type": "transform:set",
+                      "version": 1,
+                      "label": "Set Variables",
+                      "position": { "x": 360, "y": 200 },
+                      "configuration": {
+                        "values": {
+                          "invoiceId": "{{ $trigger.documentId }}",
+                          "invoiceNumber": "{{ $trigger.documentNumber }}",
+                          "dueDate": "{{ $trigger.dueDate }}",
+                          "customerName": "{{ $trigger.customerName }}",
+                          "amount": "{{ $trigger.amount }}"
+                        }
+                      }
+                    },
+                    {
+                      "id": "notify_invoice_posted",
+                      "type": "connector:email",
+                      "version": 1,
+                      "label": "Send Email Notification",
+                      "position": { "x": 360, "y": 380 },
+                      "configuration": {
+                        "channelName": "Accounts & Billing",
+                        "recipient": "{{ $trigger.customerEmail }}",
+                        "subject": "Tax Invoice {{ $trigger.documentNumber }} Posted",
+                        "content": "Sales Invoice {{ $trigger.documentNumber }} for {{ $trigger.customerName }} (Amount: {{ $trigger.amount }}, Due Date: {{ $trigger.dueDate }}) has been posted to the general ledger."
+                      }
+                    }
+                  ],
+                  "edges": [
+                    { "id": "e1", "source": "trigger_invoice_posted", "target": "set_invoice_vars", "sourcePort": "default", "targetPort": "default" },
+                    { "id": "e2", "source": "set_invoice_vars", "target": "notify_invoice_posted", "sourcePort": "default", "targetPort": "default" }
+                  ]
+                }
+                """;
+    }
+
+    private String buildReceiptVoucherPaymentAckGraph() {
+        return """
+                {
+                  "schemaVersion": "1.0",
+                  "nodes": [
+                    {
+                      "id": "trigger_payment_received",
+                      "type": "trigger:event",
+                      "version": 1,
+                      "label": "ERP Domain Event",
+                      "position": { "x": 360, "y": 40 },
+                      "configuration": {
+                        "eventType": "PAYMENT_RECEIVED",
+                        "filterExpression": ""
+                      }
+                    },
+                    {
+                      "id": "set_payment_vars",
+                      "type": "transform:set",
+                      "version": 1,
+                      "label": "Set Variables",
+                      "position": { "x": 360, "y": 200 },
+                      "configuration": {
+                        "values": {
+                          "receiptId": "{{ $trigger.documentId }}",
+                          "receiptNo": "{{ $trigger.documentNumber }}",
+                          "paymentMode": "{{ $trigger.paymentMode }}",
+                          "referenceNo": "{{ $trigger.referenceNo }}",
+                          "customerName": "{{ $trigger.customerName }}",
+                          "amount": "{{ $trigger.amount }}"
+                        }
+                      }
+                    },
+                    {
+                      "id": "notify_payment_ack",
+                      "type": "connector:email",
+                      "version": 1,
+                      "label": "Send Email Notification",
+                      "position": { "x": 360, "y": 380 },
+                      "configuration": {
+                        "channelName": "Accounts & Billing",
+                        "recipient": "{{ $trigger.customerEmail }}",
+                        "subject": "Payment Received: Receipt {{ $trigger.documentNumber }}",
+                        "content": "Thank you {{ $trigger.customerName }}. Payment of {{ $trigger.amount }} via {{ $trigger.paymentMode }} (Ref: {{ $trigger.referenceNo }}) has been recorded under Receipt {{ $trigger.documentNumber }}."
+                      }
+                    }
+                  ],
+                  "edges": [
+                    { "id": "e1", "source": "trigger_payment_received", "target": "set_payment_vars", "sourcePort": "default", "targetPort": "default" },
+                    { "id": "e2", "source": "set_payment_vars", "target": "notify_payment_ack", "sourcePort": "default", "targetPort": "default" }
                   ]
                 }
                 """;
