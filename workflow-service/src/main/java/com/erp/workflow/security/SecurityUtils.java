@@ -4,9 +4,13 @@ import com.erp.workflow.security.authorization.AuthenticatedUser;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 
+import java.util.ArrayDeque;
 import java.util.Collection;
 import java.util.Collections;
+import java.util.Deque;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
@@ -17,6 +21,16 @@ public final class SecurityUtils {
 
     public static final Set<String> PARENT_AUTHORITY_ROLES = Set.of(
             "OWNER", "SUPER_ADMIN", "COMPANY_ADMIN", "ADMIN"
+    );
+
+    private static final Map<String, List<String>> STANDARD_ROLE_CHILDREN = Map.of(
+            "SALES_HEAD", List.of("SALES_MANAGER"),
+            "SALES_MANAGER", List.of("SALES_EXECUTIVE"),
+            "FINANCE_HEAD", List.of("FINANCE_MANAGER"),
+            "CFO", List.of("FINANCE_MANAGER"),
+            "FINANCE_MANAGER", List.of("ACCOUNTANT"),
+            "PURCHASE_HEAD", List.of("PURCHASE_MANAGER"),
+            "PURCHASE_MANAGER", List.of("PURCHASE_EXECUTIVE")
     );
 
     private SecurityUtils() {}
@@ -144,6 +158,60 @@ public final class SecurityUtils {
         return priority.stream().filter(normalized::contains).findFirst();
     }
 
+    public static Optional<String> resolveActingAuthorityRole(Collection<String> roles) {
+        Optional<String> parent = resolveParentAuthorityRole(roles);
+        if (parent.isPresent()) {
+            return parent;
+        }
+        if (roles == null || roles.isEmpty()) {
+            return Optional.empty();
+        }
+        return roles.stream()
+                .filter(Objects::nonNull)
+                .map(r -> r.toUpperCase().replace("ROLE_", "").trim())
+                .filter(r -> !r.isBlank())
+                .findFirst();
+    }
+
+    public static Set<String> getEffectiveSubordinateRoles(Collection<String> userRoles) {
+        LinkedHashSet<String> effective = new LinkedHashSet<>();
+        Deque<String> queue = new ArrayDeque<>();
+
+        if (userRoles != null) {
+            for (String r : userRoles) {
+                if (r != null && !r.isBlank()) {
+                    String clean = r.toUpperCase().replace("ROLE_", "").trim();
+                    if (effective.add(clean)) {
+                        queue.add(clean);
+                    }
+                }
+            }
+        }
+
+        getAuthenticatedUser().ifPresent(auth -> {
+            if (auth.getSubordinateRoles() != null) {
+                for (String sub : auth.getSubordinateRoles()) {
+                    if (sub != null && !sub.isBlank()) {
+                        String clean = sub.toUpperCase().replace("ROLE_", "").trim();
+                        if (effective.add(clean)) {
+                            queue.add(clean);
+                        }
+                    }
+                }
+            }
+        });
+
+        while (!queue.isEmpty()) {
+            String current = queue.poll();
+            for (String child : STANDARD_ROLE_CHILDREN.getOrDefault(current, Collections.emptyList())) {
+                if (effective.add(child)) {
+                    queue.add(child);
+                }
+            }
+        }
+        return effective;
+    }
+
     public static boolean hasAuthorityForRole(Collection<String> userRoles, String targetRole) {
         if (isParentAuthorityRole(userRoles)) {
             return true;
@@ -152,10 +220,8 @@ public final class SecurityUtils {
             return false;
         }
         String cleanTarget = targetRole.toUpperCase().replace("ROLE_", "").trim();
-        return userRoles.stream()
-                .filter(Objects::nonNull)
-                .map(r -> r.toUpperCase().replace("ROLE_", "").trim())
-                .anyMatch(r -> r.equals(cleanTarget) || "SYSTEM_ADMIN".equals(r));
+        Set<String> effectiveRoles = getEffectiveSubordinateRoles(userRoles);
+        return effectiveRoles.contains(cleanTarget) || effectiveRoles.contains("SYSTEM_ADMIN");
     }
 }
 

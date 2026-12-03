@@ -38,6 +38,8 @@ public class UserResponse {
     @JsonAlias({ "roles", "userRoles" })
     private List<RoleResponse> role;
 
+    private List<String> effectiveRoles;
+
     @JsonAlias({ "activeFeatures", "featureCodes" })
     private List<FeatureResponse> features;
 

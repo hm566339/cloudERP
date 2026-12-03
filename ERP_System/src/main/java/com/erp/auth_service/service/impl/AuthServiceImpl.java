@@ -2994,7 +2994,9 @@ public class AuthServiceImpl implements AuthService {
                                                                 .build());
                                         }
                                 }
+                                enrichRoleHierarchy(scopedRoles, company.getId());
                                 userResponse.setRole(scopedRoles);
+                                userResponse.setEffectiveRoles(computeEffectiveRoleNames(scopedRoles));
                         } else if (isSystemAdmin) {
                                 List<com.erp.auth_service.dto.response.RoleResponse> adminRoles = new ArrayList<>();
                                 adminRoles.add(com.erp.auth_service.dto.response.RoleResponse.builder()
@@ -3872,5 +3874,75 @@ public class AuthServiceImpl implements AuthService {
                                                 .build())
                                 .message("Company switched successfully")
                                 .build();
+        }
+
+        private List<String> computeEffectiveRoleNames(List<com.erp.auth_service.dto.response.RoleResponse> roles) {
+                if (roles == null || roles.isEmpty()) {
+                        return Collections.emptyList();
+                }
+                LinkedHashSet<String> effective = new LinkedHashSet<>();
+                for (com.erp.auth_service.dto.response.RoleResponse rr : roles) {
+                        if (rr != null && rr.isStatus() && rr.getName() != null && !rr.getName().isBlank()) {
+                                effective.add(rr.getName().trim());
+                                if (rr.getSubordinateRoleNames() != null) {
+                                        for (String sub : rr.getSubordinateRoleNames()) {
+                                                if (sub != null && !sub.isBlank()) {
+                                                        effective.add(sub.trim());
+                                                }
+                                        }
+                                }
+                        }
+                }
+                return new ArrayList<>(effective);
+        }
+
+        private void enrichRoleHierarchy(List<com.erp.auth_service.dto.response.RoleResponse> scopedRoles, UUID companyId) {
+                if (scopedRoles == null || scopedRoles.isEmpty() || companyId == null || roleRepository == null) {
+                        return;
+                }
+                List<Role> companyRoles = roleRepository.findByCompany_Id(companyId);
+                if (companyRoles == null || companyRoles.isEmpty()) {
+                        return;
+                }
+                Map<UUID, List<Role>> childrenByParent = new HashMap<>();
+                Map<String, Role> byName = new HashMap<>();
+                for (Role r : companyRoles) {
+                        if (r != null && r.isStatus()) {
+                                if (r.getName() != null) {
+                                        byName.put(r.getName().trim().toUpperCase(Locale.ROOT), r);
+                                }
+                                if (r.getParentRole() != null && r.getParentRole().getId() != null) {
+                                        childrenByParent.computeIfAbsent(r.getParentRole().getId(), k -> new ArrayList<>()).add(r);
+                                }
+                        }
+                }
+                for (com.erp.auth_service.dto.response.RoleResponse rr : scopedRoles) {
+                        if (rr == null || !rr.isStatus()) continue;
+                        Role root = rr.getId() != null
+                                ? companyRoles.stream().filter(r -> rr.getId().equals(r.getId())).findFirst().orElse(null)
+                                : (rr.getName() != null ? byName.get(rr.getName().trim().toUpperCase(Locale.ROOT)) : null);
+                        if (root == null) continue;
+                        if (root.getParentRole() != null) {
+                                rr.setParentRoleId(root.getParentRole().getId());
+                                rr.setParentRoleName(root.getParentRole().getName());
+                        }
+                        List<String> subordinates = new ArrayList<>();
+                        Set<UUID> visited = new HashSet<>();
+                        Deque<UUID> queue = new ArrayDeque<>();
+                        visited.add(root.getId());
+                        queue.add(root.getId());
+                        while (!queue.isEmpty()) {
+                                UUID curr = queue.poll();
+                                for (Role child : childrenByParent.getOrDefault(curr, Collections.emptyList())) {
+                                        if (child.getId() != null && visited.add(child.getId())) {
+                                                if (child.getName() != null && !child.getName().isBlank()) {
+                                                        subordinates.add(child.getName().trim());
+                                                }
+                                                queue.add(child.getId());
+                                        }
+                                }
+                        }
+                        rr.setSubordinateRoleNames(subordinates);
+                }
         }
 }

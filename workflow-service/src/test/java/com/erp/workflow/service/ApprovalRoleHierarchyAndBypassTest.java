@@ -14,6 +14,10 @@ import com.erp.workflow.exception.UnauthorizedWorkflowActionException;
 import com.erp.workflow.repository.*;
 import com.erp.workflow.security.CurrentUserContext;
 import com.erp.workflow.security.UserPrincipal;
+import com.erp.workflow.security.authorization.AuthenticatedUser;
+import com.erp.workflow.security.dto.sso.RoleResponse;
+import com.erp.workflow.security.dto.sso.TokenVerifyResponse;
+import com.erp.workflow.security.dto.sso.UserResponse;
 import com.erp.workflow.service.impl.WorkflowExecutionServiceImpl;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -306,5 +310,61 @@ class ApprovalRoleHierarchyAndBypassTest {
         assertEquals("APPROVED", res.getStatus());
         verify(taskRepository, never()).save(any());
         verify(callbackService).triggerCallback(any(), eq("APPROVED"), contains("OWNER"), eq(initiatorId), eq("Kasera Owner"));
+    }
+
+    @Test
+    void midTierParentRoleFromSsoSubordinatesCanViewAndApproveChildRoleTask() {
+        WorkflowTask task = buildPendingRoleTask(companyA, "CUSTOM_TEAM_LEAD");
+
+        TokenVerifyResponse verify = TokenVerifyResponse.builder()
+                .valid(true)
+                .user(UserResponse.builder()
+                        .id(actingUserId)
+                        .companyId(companyA)
+                        .username("dept-head")
+                        .role(List.of(RoleResponse.builder()
+                                .id(UUID.randomUUID())
+                                .name("DEPT_HEAD")
+                                .status(true)
+                                .subordinateRoleNames(List.of("CUSTOM_TEAM_LEAD"))
+                                .build()))
+                        .build())
+                .build();
+        AuthenticatedUser principal = AuthenticatedUser.from(verify);
+        SecurityContextHolder.getContext().setAuthentication(
+                new UsernamePasswordAuthenticationToken(principal, null, Collections.emptyList()));
+        CurrentUserContext.setUserId(actingUserId);
+        CurrentUserContext.setCompanyId(companyA);
+
+        // 1. Inbox queries expanded roles including inherited CUSTOM_TEAM_LEAD
+        when(taskRepository.findUserTasksByCompany(
+                eq(companyA), eq(actingUserId),
+                argThat(list -> list.contains("DEPT_HEAD") && list.contains("CUSTOM_TEAM_LEAD")),
+                eq(WorkflowTaskStatus.PENDING), any()))
+                .thenReturn(new PageImpl<>(List.of(task)));
+
+        Page<WorkflowTaskResponse> inbox = executionService.getUserTasks(
+                actingUserId, List.of("DEPT_HEAD"), WorkflowTaskStatus.PENDING, companyA, PageRequest.of(0, 10));
+        assertEquals(1, inbox.getTotalElements());
+
+        // 2. Approve succeeds and records DEPT_HEAD (Override)
+        when(taskRepository.findByIdAndIsDeletedFalse(task.getId())).thenReturn(Optional.of(task));
+        when(taskRepository.save(any())).thenAnswer(inv -> inv.getArgument(0));
+        when(actionRepository.save(any())).thenAnswer(inv -> inv.getArgument(0));
+        when(taskRepository.countByWorkflowTransactionIdAndWorkflowStageIdAndTaskStatusAndIsDeletedFalse(
+                any(), any(), eq(WorkflowTaskStatus.PENDING))).thenReturn(0L);
+
+        WorkflowTaskResponse approved = executionService.approveTask(
+                task.getId(),
+                ApproveTaskRequest.builder().comments("Approved by dept head").build(),
+                actingUserId,
+                "Department Head",
+                companyA);
+
+        assertEquals(WorkflowTaskStatus.APPROVED, approved.getTaskStatus());
+        ArgumentCaptor<WorkflowAction> actionCaptor = ArgumentCaptor.forClass(WorkflowAction.class);
+        verify(actionRepository).save(actionCaptor.capture());
+        assertTrue(actionCaptor.getValue().getComments().contains("DEPT_HEAD (Override)"));
+        assertTrue(actionCaptor.getValue().getMetadata().contains("\"approvedByRole\":\"DEPT_HEAD (Override)\""));
     }
 }

@@ -39,6 +39,9 @@ public class AuthenticatedUser implements Principal {
 
     /** Active role names only (SSO status == true). */
     private final List<String> roles;
+    /** Inherited child/subordinate role names resolved from SSO parent-child hierarchy. */
+    @Builder.Default
+    private final Set<String> subordinateRoles = Collections.emptySet();
     /** Active feature codes. */
     private final Set<String> activeFeatures;
     /** Raw verified SSO permissions. */
@@ -57,6 +60,7 @@ public class AuthenticatedUser implements Principal {
         }
 
         List<String> roles = new ArrayList<>();
+        Set<String> subordinateRoles = new LinkedHashSet<>();
         List<RoleResponse> rawRoles = new ArrayList<>();
         if (user.getRole() != null) {
             rawRoles.addAll(user.getRole());
@@ -67,6 +71,20 @@ public class AuthenticatedUser implements Principal {
         for (RoleResponse role : rawRoles) {
             if (role != null && role.isStatus() && hasText(role.getName())) {
                 roles.add(role.getName().trim());
+                if (role.getSubordinateRoleNames() != null) {
+                    for (String sub : role.getSubordinateRoleNames()) {
+                        if (hasText(sub)) {
+                            subordinateRoles.add(sub.trim());
+                        }
+                    }
+                }
+            }
+        }
+        if (user.getEffectiveRoles() != null) {
+            for (String eff : user.getEffectiveRoles()) {
+                if (hasText(eff) && roles.stream().noneMatch(r -> r.equalsIgnoreCase(eff.trim()))) {
+                    subordinateRoles.add(eff.trim());
+                }
             }
         }
         if (verifyResponse.getMembership() != null
@@ -97,6 +115,7 @@ public class AuthenticatedUser implements Principal {
                 .accessMode(user.getAccessMode())
                 .fullName(user.getFullName())
                 .roles(roles)
+                .subordinateRoles(Collections.unmodifiableSet(subordinateRoles))
                 .activeFeatures(features)
                 .permissions(permissions)
                 .build();

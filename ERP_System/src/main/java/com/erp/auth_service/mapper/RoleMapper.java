@@ -18,6 +18,9 @@ public interface RoleMapper {
     @Mapping(target = "updatedAt", ignore = true)
     Role toRole(CreateRoleRequest request);
 
+    @Mapping(target = "parentRoleId", source = "parentRole.id")
+    @Mapping(target = "parentRoleName", source = "parentRole.name")
+    @Mapping(target = "subordinateRoleNames", ignore = true)
     @Mapping(target = "createdAt", source = "createdAt")
     @Mapping(target = "updatedAt", source = "updatedAt")
     RoleResponse toRoleResponse(Role role);

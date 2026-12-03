@@ -56,6 +56,13 @@ public class Role {
     private boolean status = true;
 
     /*
+     * PARENT ROLE HIERARCHY (SAME COMPANY)
+     */
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "parent_role_id")
+    private Role parentRole;
+
+    /*
      * RELATIONSHIPS
      */
     @OneToMany(

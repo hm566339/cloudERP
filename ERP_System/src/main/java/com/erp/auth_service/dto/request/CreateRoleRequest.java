@@ -7,6 +7,8 @@ import lombok.Data;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
 
+import java.util.UUID;
+
 
 @Data
 public class CreateRoleRequest {
@@ -21,4 +23,6 @@ public class CreateRoleRequest {
 
     @NotNull(message = "Status is required")
     private Boolean status;
+
+    private UUID parentRoleId;
 }

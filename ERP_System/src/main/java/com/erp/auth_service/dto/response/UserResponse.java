@@ -31,6 +31,7 @@ public class UserResponse {
     private Boolean emailSent;
     private String emailError;
     private List<RoleResponse> role;
+    private List<String> effectiveRoles;
     private List<UserPortalAccessResponse> portalAccess;
     private List<SsoSessionResponse> session;
     private List<UserFeatureDto> features;

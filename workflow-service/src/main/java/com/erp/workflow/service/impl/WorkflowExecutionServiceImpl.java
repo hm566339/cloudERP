@@ -375,7 +375,7 @@ public class WorkflowExecutionServiceImpl implements WorkflowExecutionService {
             if (task.getAssignedUserId() != null || task.getAssignedRoleName() != null) {
                 boolean userMatched = task.getAssignedUserId() != null && task.getAssignedUserId().equals(userId);
                 boolean roleMatched = task.getAssignedRoleName() != null
-                        && SecurityUtils.hasRole(task.getAssignedRoleName());
+                        && SecurityUtils.hasAuthorityForRole(SecurityUtils.getCurrentRoles(), task.getAssignedRoleName());
                 if (!userMatched && !roleMatched) {
                     log.warn("Unauthorized task action attempt: user {} does not have role {} or match assignee {}",
                             userId, task.getAssignedRoleName(), task.getAssignedUserId());
@@ -388,7 +388,7 @@ public class WorkflowExecutionServiceImpl implements WorkflowExecutionService {
         } else if (isParentOverride && task.getAssignedRoleName() != null
                 && !SecurityUtils.hasRole(task.getAssignedRoleName())) {
             log.info("Parent authority override: user {} ({}) actioning task {} assigned to role {}",
-                    userId, SecurityUtils.resolveParentAuthorityRole(SecurityUtils.getCurrentRoles()).orElse("ADMIN"),
+                    userId, SecurityUtils.resolveActingAuthorityRole(SecurityUtils.getCurrentRoles()).orElse("ADMIN"),
                     task.getId(), task.getAssignedRoleName());
         }
     }
@@ -443,19 +443,24 @@ public class WorkflowExecutionServiceImpl implements WorkflowExecutionService {
     }
 
     private boolean isActingViaParentOverride(WorkflowTask task, UUID userId) {
-        if (SecurityUtils.isSystemAdmin() || !SecurityUtils.isParentAuthorityRole()) {
+        if (SecurityUtils.isSystemAdmin()) {
             return false;
         }
         boolean userMatched = task.getAssignedUserId() != null && task.getAssignedUserId().equals(userId);
-        boolean roleMatched = task.getAssignedRoleName() != null && SecurityUtils.hasRole(task.getAssignedRoleName());
-        return !userMatched && !roleMatched;
+        boolean directRoleMatched = task.getAssignedRoleName() != null && SecurityUtils.hasRole(task.getAssignedRoleName());
+        if (userMatched || directRoleMatched) {
+            return false;
+        }
+        return SecurityUtils.isParentAuthorityRole()
+                || (task.getAssignedRoleName() != null
+                        && SecurityUtils.hasAuthorityForRole(SecurityUtils.getCurrentRoles(), task.getAssignedRoleName()));
     }
 
     private String formatCommentsWithOverride(WorkflowTask task, UUID userId, String actionVerb, String baseComments) {
         if (!isActingViaParentOverride(task, userId)) {
             return baseComments;
         }
-        String parentRole = SecurityUtils.resolveParentAuthorityRole(SecurityUtils.getCurrentRoles()).orElse("OWNER");
+        String parentRole = SecurityUtils.resolveActingAuthorityRole(SecurityUtils.getCurrentRoles()).orElse("OWNER");
         String targetRole = StringUtils.hasText(task.getAssignedRoleName()) ? task.getAssignedRoleName() : "UNASSIGNED";
         String tag = "[" + actionVerb + " by " + parentRole + " (Override) on behalf of " + targetRole + "]";
         return StringUtils.hasText(baseComments) ? baseComments.trim() + " " + tag : tag;
@@ -465,7 +470,7 @@ public class WorkflowExecutionServiceImpl implements WorkflowExecutionService {
         if (!isActingViaParentOverride(task, userId)) {
             return null;
         }
-        String parentRole = SecurityUtils.resolveParentAuthorityRole(SecurityUtils.getCurrentRoles()).orElse("OWNER");
+        String parentRole = SecurityUtils.resolveActingAuthorityRole(SecurityUtils.getCurrentRoles()).orElse("OWNER");
         String targetRole = StringUtils.hasText(task.getAssignedRoleName()) ? task.getAssignedRoleName() : "UNASSIGNED";
         return String.format(
                 "{\"approvedByRole\":\"%s (Override)\",\"actingRole\":\"%s\",\"onBehalfOfRole\":\"%s\",\"override\":true}",
@@ -970,13 +975,14 @@ public class WorkflowExecutionServiceImpl implements WorkflowExecutionService {
         boolean hasUniversalTenantAuthority = SecurityUtils.isParentAuthorityRole(roles)
                 || (roles != null && roles.stream().anyMatch(r -> "SYSTEM_ADMIN".equalsIgnoreCase(r)
                         || "ROLE_SYSTEM_ADMIN".equalsIgnoreCase(r) || "SCOPE_SYSTEM_ADMIN".equalsIgnoreCase(r)));
+        List<String> effectiveRoles = new ArrayList<>(SecurityUtils.getEffectiveSubordinateRoles(roles));
         Page<WorkflowTask> page;
         if (companyId != null) {
             if (hasUniversalTenantAuthority) {
                 page = taskRepository.findAllTasksByCompany(companyId, targetStatus, pageable);
             } else {
-                page = (roles != null && !roles.isEmpty())
-                        ? taskRepository.findUserTasksByCompany(companyId, userId, roles, targetStatus, pageable)
+                page = !effectiveRoles.isEmpty()
+                        ? taskRepository.findUserTasksByCompany(companyId, userId, effectiveRoles, targetStatus, pageable)
                         : taskRepository.findByCompanyIdAndAssignedUserIdAndTaskStatusAndIsDeletedFalse(companyId, userId,
                                 targetStatus, pageable);
             }
@@ -984,8 +990,8 @@ public class WorkflowExecutionServiceImpl implements WorkflowExecutionService {
             if (hasUniversalTenantAuthority) {
                 page = taskRepository.findAllTasksByStatus(targetStatus, pageable);
             } else {
-                page = (roles != null && !roles.isEmpty())
-                        ? taskRepository.findUserTasks(userId, roles, targetStatus, pageable)
+                page = !effectiveRoles.isEmpty()
+                        ? taskRepository.findUserTasks(userId, effectiveRoles, targetStatus, pageable)
                         : taskRepository.findByAssignedUserIdAndTaskStatusAndIsDeletedFalse(userId, targetStatus, pageable);
             }
         }
@@ -1229,7 +1235,8 @@ public class WorkflowExecutionServiceImpl implements WorkflowExecutionService {
             if (t.getTaskStatus() == WorkflowTaskStatus.PENDING) {
                 boolean matchUser = currentUserId != null && currentUserId.equals(t.getAssignedUserId());
                 boolean matchRole = t.getAssignedRoleName() != null &&
-                        userRolesSet.contains(t.getAssignedRoleName().toUpperCase().replace("ROLE_", ""));
+                        (userRolesSet.contains(t.getAssignedRoleName().toUpperCase().replace("ROLE_", ""))
+                                || SecurityUtils.hasAuthorityForRole(roles, t.getAssignedRoleName()));
                 if (matchUser || matchRole) {
                     userPendingTask = t;
                     break;

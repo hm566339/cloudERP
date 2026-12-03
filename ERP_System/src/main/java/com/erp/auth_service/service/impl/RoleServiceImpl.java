@@ -36,6 +36,8 @@ import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.HashSet;
+import java.util.Set;
 import java.util.UUID;
 
 @Service
@@ -91,6 +93,7 @@ public class RoleServiceImpl implements RoleService {
                                 request.getStatus() != null
                                                 ? request.getStatus()
                                                 : true);
+                role.setParentRole(resolveValidatedParentRole(null, request.getParentRoleId(), company.getId()));
 
                 Role saved = roleRepository.save(role);
                 assignDefaultRolePermissions(saved);
@@ -271,10 +274,42 @@ public class RoleServiceImpl implements RoleService {
                 if (request.getStatus() != null) {
                         role.setStatus(request.getStatus());
                 }
+                if (request.getParentRoleId() != null) {
+                        role.setParentRole(resolveValidatedParentRole(
+                                        role.getId(), request.getParentRoleId(), role.getCompany().getId()));
+                } else {
+                        role.setParentRole(null);
+                }
 
                 Role updated = roleRepository.save(role);
 
                 return roleMapper.toRoleResponse(updated);
+        }
+
+        private Role resolveValidatedParentRole(UUID currentRoleId, UUID parentRoleId, UUID companyId) {
+                if (parentRoleId == null) {
+                        return null;
+                }
+                if (currentRoleId != null && currentRoleId.equals(parentRoleId)) {
+                        throw new BadRequestException("A role cannot be its own parent");
+                }
+                Role parent = roleRepository.findById(parentRoleId)
+                                .orElseThrow(() -> new ResourceNotFoundException("Parent role not found"));
+                if (parent.getCompany() == null || !companyId.equals(parent.getCompany().getId())) {
+                        throw new BadRequestException("Parent role must belong to the same company");
+                }
+                Set<UUID> visited = new HashSet<>();
+                if (currentRoleId != null) {
+                        visited.add(currentRoleId);
+                }
+                Role cursor = parent;
+                while (cursor != null) {
+                        if (!visited.add(cursor.getId())) {
+                                throw new BadRequestException("Circular parent role hierarchy is not allowed");
+                        }
+                        cursor = cursor.getParentRole();
+                }
+                return parent;
         }
 
         /*
