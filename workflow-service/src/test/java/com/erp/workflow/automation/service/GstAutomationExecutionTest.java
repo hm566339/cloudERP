@@ -271,7 +271,7 @@ class GstAutomationExecutionTest {
 
         UUID companyId = UUID.randomUUID();
         int provisioned = templateService.provisionDefaultWorkflowsForCompany(companyId);
-        assertEquals(40, provisioned);
+        assertEquals(41, provisioned);
 
         // Run schedules exactly at 10th of month 09:00 Asia/Kolkata -> GSTR-1 & GSTR-3B reminder is due
         LocalDateTime tenthAtNine = LocalDateTime.of(2026, 12, 10, 9, 0);

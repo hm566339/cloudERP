@@ -236,7 +236,7 @@ class SystemAdminAutomationTemplateServiceTest {
     @Test
     void testSeedsBuiltInDefaultTemplatesIdempotently() {
         List<AutomationWorkflowResponse> first = templateService.listSystemTemplates();
-        assertEquals(40, first.size());
+        assertEquals(41, first.size());
         assertTrue(first.stream().anyMatch(t -> SystemAdminAutomationTemplateServiceImpl.KEY_QUOTATION_APPROVAL_FLOW.equals(t.getTemplateKey())));
         assertTrue(first.stream().anyMatch(t -> SystemAdminAutomationTemplateServiceImpl.KEY_QUOTATION_APPROVED_AUTO_PI.equals(t.getTemplateKey())));
         assertTrue(first.stream().anyMatch(t -> SystemAdminAutomationTemplateServiceImpl.KEY_QUOTATION_REJECTED_REVISE_NOTIFY.equals(t.getTemplateKey())));
@@ -287,25 +287,25 @@ class SystemAdminAutomationTemplateServiceTest {
         }
 
         templateService.seedBuiltInTemplatesIfMissing();
-        assertEquals(40, templateService.listSystemTemplates().size());
+        assertEquals(41, templateService.listSystemTemplates().size());
     }
 
     @Test
     void testProvisionDefaultWorkflowsForNewCompany_ClonesActiveTemplatesAndPreventsDuplicates() {
         UUID newCompanyId = UUID.randomUUID();
         int firstCount = templateService.provisionDefaultWorkflowsForCompany(newCompanyId);
-        assertEquals(40, firstCount);
+        assertEquals(41, firstCount);
 
         List<AutomationWorkflow> companyClones = workflowStore.values().stream()
                 .filter(w -> newCompanyId.equals(w.getCompanyId()))
                 .toList();
-        assertEquals(40, companyClones.size());
+        assertEquals(41, companyClones.size());
         assertTrue(companyClones.stream().allMatch(w ->
                 !w.isSystemTemplate()
                         && w.getSourceTemplateId() != null
                         && w.getStatus() == AutomationWorkflowStatus.ACTIVE
                         && Integer.valueOf(1).equals(w.getPublishedVersion())));
-        assertEquals(40, versionStore.size());
+        assertEquals(41, versionStore.size());
 
         // Second run must be completely idempotent (0 new clones)
         int secondCount = templateService.provisionDefaultWorkflowsForCompany(newCompanyId);
@@ -332,9 +332,9 @@ class SystemAdminAutomationTemplateServiceTest {
         workflowStore.put(existingManual.getId(), existingManual);
 
         SystemTemplateSyncResultResponse firstSync = templateService.syncAllCompanies();
-        assertEquals(40, firstSync.getTemplatesEvaluated());
+        assertEquals(41, firstSync.getTemplatesEvaluated());
         assertEquals(2, firstSync.getCompaniesTargeted());
-        assertEquals(80, firstSync.getWorkflowsProvisioned());
+        assertEquals(82, firstSync.getWorkflowsProvisioned());
         assertEquals(0, firstSync.getFailedCompanies());
 
         // Verify safe name disambiguation avoided collision on comp1
@@ -347,7 +347,7 @@ class SystemAdminAutomationTemplateServiceTest {
         SystemTemplateSyncResultResponse secondSync = templateService.syncAllCompanies();
         assertEquals(2, secondSync.getCompaniesTargeted());
         assertEquals(0, secondSync.getWorkflowsProvisioned());
-        assertEquals(80, secondSync.getSkippedExisting());
+        assertEquals(82, secondSync.getSkippedExisting());
     }
 
     @Test
@@ -377,7 +377,7 @@ class SystemAdminAutomationTemplateServiceTest {
         assertEquals("Account", moved.getFolderName());
 
         int provisioned = templateService.provisionDefaultWorkflowsForCompany(comp);
-        assertEquals(41, provisioned);
+        assertEquals(42, provisioned);
         assertTrue(workflowStore.values().stream().anyMatch(w ->
                 comp.equals(w.getCompanyId())
                         && "CUSTOM_LEDGER_AUDIT".equals(w.getTemplateKey())
@@ -604,5 +604,20 @@ class SystemAdminAutomationTemplateServiceTest {
         UUID companyId = UUID.randomUUID();
         int provisioned = templateService.provisionDefaultWorkflowsForCompany(companyId);
         assertTrue(provisioned >= expectedKeys.size());
+    }
+
+    @Test
+    void seedBuiltInCrmLeadToAccountAndContactTemplate_compilesCleanly() {
+        templateService.seedBuiltInTemplatesIfMissing();
+        AutomationWorkflowResponse tpl = templateService.listSystemTemplates().stream()
+                .filter(t -> SystemAdminAutomationTemplateServiceImpl.KEY_CRM_QUALIFIED_LEAD_TO_ACCOUNT_AND_CONTACT.equals(t.getTemplateKey()))
+                .findFirst()
+                .orElseThrow();
+        assertEquals("CRM", tpl.getFolderName());
+        assertEquals(com.erp.workflow.automation.enums.AutomationWorkflowStatus.ACTIVE, tpl.getStatus());
+
+        com.erp.workflow.automation.compiler.DagCompiler compiler =
+                new com.erp.workflow.automation.compiler.DagCompiler(new com.fasterxml.jackson.databind.ObjectMapper());
+        assertNotNull(compiler.compile(tpl.getDraftGraph()));
     }
 }

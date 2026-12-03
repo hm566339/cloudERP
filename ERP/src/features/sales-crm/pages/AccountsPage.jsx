@@ -11,8 +11,11 @@ import {
   CreditCard,
   Phone,
   Mail,
-  UserCheck
+  UserCheck,
+  Trash2
 } from 'lucide-react';
+import { useAppDispatch } from '../../../app/hooks';
+import { addAlert } from '../../notifications/notificationSlice';
 import PageHeader from '../../../components/common/PageHeader';
 import ModuleTabs, { crmCoreTabs } from '../../../components/module-tabs';
 import DataTable from '../../../components/data-table';
@@ -21,6 +24,7 @@ import ConfirmModal from '../../../components/common/ConfirmModal';
 import {
   useGetCrmAccountsQuery,
   useOnboardAccountToErpMutation,
+  useDeleteCrmAccountMutation,
 } from '../../../api/sales-crm/crm.api';
 import AccountFormModal from '../components/AccountFormModal';
 import useCrmPermissions from '../hooks/useCrmPermissions';
@@ -44,6 +48,7 @@ const formatAmount = (value) => {
 export default function AccountsPage() {
   const { companyId } = useParams();
   const navigate = useNavigate();
+  const dispatch = useAppDispatch();
   const crmBase = companyId ? `/company/${companyId}/sales-crm` : '/sales-crm';
 
   const [selectedRows, setSelectedRows] = useState([]);
@@ -52,6 +57,7 @@ export default function AccountsPage() {
   const [isCreateOpen, setIsCreateOpen] = useState(false);
   const [editingAccount, setEditingAccount] = useState(null);
   const [onboardingAccount, setOnboardingAccount] = useState(null);
+  const [deletingAccount, setDeletingAccount] = useState(null);
 
   const {
     page, setPage, setPageSize, apiParams,
@@ -68,6 +74,7 @@ export default function AccountsPage() {
   });
 
   const [onboardAccount, { isLoading: isOnboarding }] = useOnboardAccountToErpMutation();
+  const [deleteAccount, { isLoading: isDeleting }] = useDeleteCrmAccountMutation();
 
   const toArray = (res) => {
     if (Array.isArray(res)) return res;
@@ -93,6 +100,21 @@ export default function AccountsPage() {
       refetch();
     } catch (err) {
       console.error('Failed to onboard account to ERP', err);
+    }
+  };
+
+  const handleDeleteConfirm = async () => {
+    if (!deletingAccount) return;
+    try {
+      await deleteAccount({ id: deletingAccount.id, companyId }).unwrap();
+      dispatch(addAlert({ type: 'success', message: `Account "${deletingAccount.accountName}" deleted successfully.` }));
+      setDeletingAccount(null);
+      setSelectedRows((prev) => prev.filter((id) => id !== deletingAccount.id));
+      refetch();
+    } catch (err) {
+      const msg = err?.data?.message || err?.message || 'Failed to delete account.';
+      dispatch(addAlert({ type: 'error', message: msg }));
+      setDeletingAccount(null);
     }
   };
 
@@ -229,8 +251,19 @@ export default function AccountsPage() {
         className: 'hover:text-indigo-600 hover:bg-indigo-50 dark:hover:bg-indigo-950/40',
       });
     }
+    if (accountPerms.canDelete) {
+      actions.push({
+        key: 'delete',
+        label: 'Delete Account',
+        icon: Trash2,
+        danger: true,
+        onClick: (row) => setDeletingAccount(row),
+        tooltip: 'Delete Account',
+        className: 'hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40',
+      });
+    }
     return actions;
-  }, [crmBase, navigate, accountPerms.canRead, accountPerms.canOnboard, accountPerms.canUpdate]);
+  }, [crmBase, navigate, accountPerms.canRead, accountPerms.canOnboard, accountPerms.canUpdate, accountPerms.canDelete]);
 
   return (
     <div className="flex flex-col h-full bg-zinc-50/50 dark:bg-[#0F1117]">
@@ -331,6 +364,16 @@ export default function AccountsPage() {
         message={`This will register "${onboardingAccount?.accountName}" as an active Sundry Debtor customer ledger in the Accounting & Finance service, establishing financial credit checks.`}
         confirmText={isOnboarding ? 'Onboarding...' : 'Confirm Onboarding'}
         variant="primary"
+      />
+
+      <ConfirmModal
+        isOpen={!!deletingAccount}
+        onClose={() => setDeletingAccount(null)}
+        onConfirm={handleDeleteConfirm}
+        title="Delete Account"
+        message={`Are you sure you want to delete "${deletingAccount?.accountName}" (${deletingAccount?.accountCode || ''})?`}
+        confirmText={isDeleting ? 'Deleting...' : 'Delete Account'}
+        variant="danger"
       />
     </div>
   );

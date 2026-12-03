@@ -131,6 +131,12 @@ export const getWorkflowTabKeys = (workflow) => {
       return;
     }
 
+    if (nodeType === 'erp:crm:account:create') {
+      keys.add('accounts');
+    } else if (nodeType === 'erp:crm:contact:create') {
+      keys.add('contacts');
+    }
+
     const docType = String(cfg.documentType || cfg.targetDocumentType || cfg.entityType || '')
       .trim()
       .toUpperCase();

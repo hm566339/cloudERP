@@ -177,15 +177,7 @@ public class CrmLeadServiceImpl implements CrmLeadService {
         }
 
         if (workflowClient != null) {
-            java.util.Map<String, Object> payload = new java.util.HashMap<>();
-            payload.put("documentId", savedLead.getId() != null ? savedLead.getId().toString() : null);
-            payload.put("documentNumber", savedLead.getLeadCode());
-            payload.put("leadName", savedLead.getDisplayName());
-            payload.put("customerName", savedLead.getDisplayName());
-            payload.put("email", savedLead.getEmail());
-            payload.put("phone", savedLead.getPhone());
-            payload.put("leadScore", savedLead.getLeadScore());
-            payload.put("ownerUserId", savedLead.getOwnerUserId() != null ? savedLead.getOwnerUserId().toString() : null);
+            java.util.Map<String, Object> payload = buildLeadEventPayload(savedLead);
             workflowClient.publishDomainEvent(
                     companyId,
                     "LEAD_CREATED",
@@ -351,7 +343,48 @@ public class CrmLeadServiceImpl implements CrmLeadService {
             }
         }
 
+        if (workflowClient != null && "QUALIFIED".equals(newStatus.getStatusCategory().name())) {
+            java.util.Map<String, Object> qualifiedPayload = buildLeadEventPayload(updatedLead);
+            qualifiedPayload.put("status", "QUALIFIED");
+            workflowClient.publishDomainEvent(
+                    companyId,
+                    "LEAD_QUALIFIED",
+                    "LEAD",
+                    updatedLead.getId() != null ? updatedLead.getId().toString() : null,
+                    updatedLead.getLeadCode(),
+                    qualifiedPayload
+            );
+        }
+
         return enrichResponse(updatedLead);
+    }
+
+    private java.util.Map<String, Object> buildLeadEventPayload(CrmLead lead) {
+        java.util.Map<String, Object> payload = new java.util.HashMap<>();
+        String idStr = lead.getId() != null ? lead.getId().toString() : null;
+        String ownerStr = lead.getOwnerUserId() != null ? lead.getOwnerUserId().toString() : null;
+        String sourceVal = lead.getUtmSource();
+        if ((sourceVal == null || sourceVal.isBlank()) && lead.getLeadSourceId() != null) {
+            sourceVal = sourceRepository.findByCompanyIdAndIdAndIsDeletedFalse(lead.getCompanyId(), lead.getLeadSourceId())
+                    .map(src -> src.getSourceName())
+                    .orElse(null);
+        }
+        payload.put("documentId", idStr);
+        payload.put("documentNumber", lead.getLeadCode());
+        payload.put("leadId", idStr);
+        payload.put("name", lead.getDisplayName());
+        payload.put("firstName", lead.getFirstName());
+        payload.put("lastName", lead.getLastName());
+        payload.put("leadName", lead.getDisplayName());
+        payload.put("customerName", lead.getDisplayName());
+        payload.put("email", lead.getEmail());
+        payload.put("phone", lead.getPhone());
+        payload.put("companyName", lead.getOrganizationName());
+        payload.put("leadScore", lead.getLeadScore());
+        payload.put("source", sourceVal);
+        payload.put("assignedTo", ownerStr);
+        payload.put("ownerUserId", ownerStr);
+        return payload;
     }
 
     @Override

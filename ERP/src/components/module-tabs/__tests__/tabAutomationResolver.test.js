@@ -211,7 +211,7 @@ describe('ModuleTabs Automation-Aware Tab Resolver Test Suite', () => {
     assert.equal(resolved['inventory-posting']?.count, 1);
   });
 
-  it('8. Detects CRM tabs and maps LEAD_CREATED, OPPORTUNITY_WON, and CRM_TASK_CREATED automations', () => {
+  it('8. Detects CRM tabs and maps LEAD_CREATED, LEAD_QUALIFIED (Account & Contact), OPPORTUNITY_WON, and CRM_TASK_CREATED automations', () => {
     assert.equal(detectModuleFromTabs(crmCoreTabs), 'CRM');
     const resolved = resolveTabAutomations([
       {
@@ -219,6 +219,19 @@ describe('ModuleTabs Automation-Aware Tab Resolver Test Suite', () => {
         name: 'CRM Lead Created -> First-Touch SLA & Sales Manager Alert',
         status: 'ACTIVE',
         triggerConfig: JSON.stringify({ eventName: 'LEAD_CREATED' }),
+      },
+      {
+        id: 'wf-crm-lead-to-acc-contact',
+        name: 'CRM Qualified Lead -> Auto-Create Account & Contact',
+        status: 'ACTIVE',
+        triggerConfig: JSON.stringify({ eventName: 'LEAD_QUALIFIED' }),
+        draftGraph: JSON.stringify({
+          nodes: [
+            { id: 'n1', type: 'erp:crm:account:create', configuration: { documentType: 'CRM_ACCOUNT' } },
+            { id: 'n2', type: 'erp:crm:contact:create', configuration: { documentType: 'CRM_CONTACT' } },
+          ],
+          edges: [],
+        }),
       },
       {
         id: 'wf-crm-opp',
@@ -234,11 +247,11 @@ describe('ModuleTabs Automation-Aware Tab Resolver Test Suite', () => {
       },
     ]);
 
-    assert.equal(resolved.leads?.count, 1);
+    assert.equal(resolved.leads?.count, 2);
+    assert.equal(resolved.accounts?.count, 1);
+    assert.equal(resolved.contacts?.count, 1);
     assert.equal(resolved.opportunities?.count, 1);
     assert.equal(resolved.tasks?.count, 1);
-    assert.equal(resolved.accounts, undefined);
-    assert.equal(resolved.contacts, undefined);
   });
 
   it('9. Detects Manufacturing workflow-stage tabs (excluding Dashboard & Work Centers) and maps all 5 active workflows to ⚡ badges', () => {

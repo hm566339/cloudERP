@@ -19,5 +19,7 @@ public interface CrmAccountService {
     List<AccountResponse> searchAccounts(String query, UUID requestCompanyId);
 
     AccountResponse onboardToErp(UUID id, UUID requestCompanyId);
+
+    void deleteAccount(UUID id, UUID requestCompanyId);
 }
 

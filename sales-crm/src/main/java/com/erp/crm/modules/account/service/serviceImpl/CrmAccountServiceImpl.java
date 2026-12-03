@@ -35,6 +35,12 @@ public class CrmAccountServiceImpl implements CrmAccountService {
     private final CrmAddressRepository addressRepository;
     private final AccountMapper accountMapper;
 
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    private com.erp.crm.modules.account.repository.CrmContactRepository contactRepository;
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    private com.erp.crm.modules.pipeline.repository.CrmOpportunityRepository opportunityRepository;
+
     @Override
     public AccountResponse createAccount(AccountCreateRequest request, UUID requestCompanyId) {
         UUID companyId = TenantUtils.resolveCompanyId(requestCompanyId);
@@ -136,6 +142,28 @@ public class CrmAccountServiceImpl implements CrmAccountService {
         }
         log.info("Onboarded CRM Account {} to ERP customer ID {}", account.getAccountCode(), account.getAccountMainCustomerId());
         return accountMapper.toResponse(accountRepository.save(account));
+    }
+
+    @Override
+    @Transactional
+    public void deleteAccount(UUID id, UUID requestCompanyId) {
+        UUID companyId = TenantUtils.resolveCompanyId(requestCompanyId);
+        CrmAccount account = accountRepository.findByCompanyIdAndIdAndIsDeletedFalse(companyId, id)
+                .orElseThrow(() -> new ResourceNotFoundException("Account not found with id: " + id));
+
+        if ("General B2B Clients & Direct Accounts".equalsIgnoreCase(account.getAccountName())) {
+            throw new IllegalStateException("Default system account 'General B2B Clients & Direct Accounts' cannot be deleted.");
+        }
+        if (contactRepository != null && !contactRepository.findByCompanyIdAndAccountIdAndIsDeletedFalse(companyId, id).isEmpty()) {
+            throw new IllegalStateException("Cannot delete account with active linked contacts. Please remove or reassign linked contacts first.");
+        }
+        if (opportunityRepository != null && opportunityRepository.existsByCompanyIdAndAccountIdAndIsDeletedFalse(companyId, id)) {
+            throw new IllegalStateException("Cannot delete account with active linked opportunities. Please close or reassign linked opportunities first.");
+        }
+
+        account.setIsDeleted(true);
+        accountRepository.save(account);
+        log.info("Soft-deleted CRM Account {} ({}) for companyId={}", account.getAccountCode(), id, companyId);
     }
 
     private String generateAccountCode() {

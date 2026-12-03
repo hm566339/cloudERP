@@ -67,5 +67,14 @@ public class CrmAccountController {
         AccountResponse response = accountService.onboardToErp(id, companyId);
         return ResponseEntity.ok(ApiResponse.success(response, "Account onboarded to ERP successfully"));
     }
+
+    @DeleteMapping("/{id}")
+    @Operation(summary = "Delete B2B Account")
+    public ResponseEntity<ApiResponse<Void>> deleteAccount(
+            @PathVariable UUID id,
+            @RequestParam(required = false) UUID companyId) {
+        accountService.deleteAccount(id, companyId);
+        return ResponseEntity.ok(ApiResponse.success(null, "Account deleted successfully"));
+    }
 }
 

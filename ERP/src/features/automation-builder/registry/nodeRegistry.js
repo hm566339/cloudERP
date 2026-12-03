@@ -223,6 +223,8 @@ export const NODE_REGISTRY = {
           { value: 'JOURNAL_ENTRY_REVERSED', label: 'Accounts: Journal Entry Reversed' },
           { value: 'CUSTOMER_LEAD_CREATED', label: 'CRM: New Lead Created' },
           { value: 'LEAD_CREATED', label: 'CRM: Lead Created' },
+          { value: 'LEAD_QUALIFIED', label: 'CRM: Lead Qualified' },
+          { value: 'LEAD_CONVERTED', label: 'CRM: Lead Converted' },
           { value: 'OPPORTUNITY_STAGE_CHANGED', label: 'CRM: Opportunity Stage Changed' },
           { value: 'OPPORTUNITY_WON', label: 'CRM: Opportunity Won' },
           { value: 'CRM_TASK_CREATED', label: 'CRM: Task Created' },

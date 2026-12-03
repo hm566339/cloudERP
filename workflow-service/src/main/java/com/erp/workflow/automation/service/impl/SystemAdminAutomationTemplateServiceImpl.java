@@ -84,6 +84,7 @@ public class SystemAdminAutomationTemplateServiceImpl implements SystemAdminAuto
     public static final String KEY_CRM_LEAD_CREATED_ASSIGN_ALERT = "CRM_LEAD_CREATED_ASSIGN_ALERT";
     public static final String KEY_CRM_OPPORTUNITY_WON_NOTIFY = "CRM_OPPORTUNITY_WON_NOTIFY";
     public static final String KEY_CRM_TASK_FOLLOWUP_ALERT = "CRM_TASK_FOLLOWUP_ALERT";
+    public static final String KEY_CRM_QUALIFIED_LEAD_TO_ACCOUNT_AND_CONTACT = "CRM_QUALIFIED_LEAD_TO_ACCOUNT_AND_CONTACT";
 
     // Manufacturing System Default Workflow Keys
     public static final String KEY_MFG_PRODUCTION_ORDER_APPROVAL_AND_NOTIFY = "MFG_PRODUCTION_ORDER_APPROVAL_AND_NOTIFY";
@@ -447,6 +448,15 @@ public class SystemAdminAutomationTemplateServiceImpl implements SystemAdminAuto
                 AutomationTriggerType.ERP_EVENT,
                 "{\"eventName\":\"CRM_TASK_CREATED\",\"eventType\":\"CRM_TASK_CREATED\",\"filterExpression\":\"\"}",
                 buildCrmTaskFollowupAlertGraph()
+        );
+        seedBuiltInTemplate(
+                KEY_CRM_QUALIFIED_LEAD_TO_ACCOUNT_AND_CONTACT,
+                "CRM",
+                "CRM Qualified Lead -> Auto-Create Account & Contact",
+                "Automatically creates or links a CRM Account and Contact when a Lead is qualified (B2B vs Individual routing) and notifies the assigned sales representative.",
+                AutomationTriggerType.ERP_EVENT,
+                "{\"eventName\":\"LEAD_QUALIFIED\",\"eventType\":\"LEAD_QUALIFIED\",\"filterExpression\":\"\"}",
+                buildCrmQualifiedLeadToAccountAndContactGraph()
         );
         seedBuiltInTemplate(
                 KEY_MFG_PRODUCTION_ORDER_APPROVAL_AND_NOTIFY,
@@ -3764,6 +3774,118 @@ public class SystemAdminAutomationTemplateServiceImpl implements SystemAdminAuto
                   "edges": [
                     { "id": "e1", "source": "trigger_mfg_wip_completed", "target": "set_mfg_wip_summary", "sourcePort": "default", "targetPort": "default" },
                     { "id": "e2", "source": "set_mfg_wip_summary", "target": "notify_mfg_wip_completed", "sourcePort": "default", "targetPort": "default" }
+                  ]
+                }
+                """;
+    }
+
+    private String buildCrmQualifiedLeadToAccountAndContactGraph() {
+        return """
+                {
+                  "schemaVersion": "1.0",
+                  "nodes": [
+                    {
+                      "id": "trigger_crm_lead_qualified",
+                      "type": "trigger:event",
+                      "version": 1,
+                      "label": "On Lead Qualified",
+                      "position": { "x": 360, "y": 40 },
+                      "configuration": {
+                        "eventName": "LEAD_QUALIFIED",
+                        "eventType": "LEAD_QUALIFIED"
+                      }
+                    },
+                    {
+                      "id": "cond_crm_b2b_lead",
+                      "type": "condition:if",
+                      "version": 1,
+                      "label": "Has Company Name (B2B)?",
+                      "position": { "x": 360, "y": 190 },
+                      "configuration": {
+                        "expression": "$trigger.companyName != null && $trigger.companyName != ''"
+                      }
+                    },
+                    {
+                      "id": "action_crm_create_account",
+                      "type": "erp:crm:account:create",
+                      "version": 1,
+                      "label": "Create / Link CRM Account",
+                      "position": { "x": 580, "y": 340 },
+                      "configuration": {
+                        "documentType": "CRM_ACCOUNT",
+                        "accountName": "{{ $trigger.companyName }}",
+                        "email": "{{ $trigger.email }}",
+                        "phone": "{{ $trigger.phone }}",
+                        "ownerUserId": "{{ $trigger.assignedTo }}"
+                      }
+                    },
+                    {
+                      "id": "action_crm_create_b2b_contact",
+                      "type": "erp:crm:contact:create",
+                      "version": 1,
+                      "label": "Create / Link B2B Contact",
+                      "position": { "x": 580, "y": 490 },
+                      "configuration": {
+                        "documentType": "CRM_CONTACT",
+                        "accountId": "{{ $prev.accountId }}",
+                        "firstName": "{{ $trigger.firstName }}",
+                        "lastName": "{{ $trigger.lastName }}",
+                        "name": "{{ $trigger.name }}",
+                        "email": "{{ $trigger.email }}",
+                        "phone": "{{ $trigger.phone }}",
+                        "ownerUserId": "{{ $trigger.assignedTo }}"
+                      }
+                    },
+                    {
+                      "id": "notify_crm_b2b_converted",
+                      "type": "connector:email",
+                      "version": 1,
+                      "label": "Notify Assigned Sales Rep (B2B)",
+                      "position": { "x": 580, "y": 640 },
+                      "configuration": {
+                        "channelName": "Quotations & Sales",
+                        "recipient": "SALES_MANAGER",
+                        "subject": "Qualified B2B Lead {{ $trigger.name }} Linked to Account {{ $trigger.companyName }}",
+                        "content": "Qualified Lead {{ $trigger.name }} ({{ $trigger.email }}) has been linked to Account {{ $trigger.companyName }} and Contact."
+                      }
+                    },
+                    {
+                      "id": "action_crm_create_individual_contact",
+                      "type": "erp:crm:contact:create",
+                      "version": 1,
+                      "label": "Create / Link Individual Contact",
+                      "position": { "x": 140, "y": 340 },
+                      "configuration": {
+                        "documentType": "CRM_CONTACT",
+                        "firstName": "{{ $trigger.firstName }}",
+                        "lastName": "{{ $trigger.lastName }}",
+                        "name": "{{ $trigger.name }}",
+                        "email": "{{ $trigger.email }}",
+                        "phone": "{{ $trigger.phone }}",
+                        "ownerUserId": "{{ $trigger.assignedTo }}"
+                      }
+                    },
+                    {
+                      "id": "notify_crm_individual_converted",
+                      "type": "connector:email",
+                      "version": 1,
+                      "label": "Notify Assigned Sales Rep (Individual)",
+                      "position": { "x": 140, "y": 490 },
+                      "configuration": {
+                        "channelName": "Quotations & Sales",
+                        "recipient": "SALES_MANAGER",
+                        "subject": "Qualified Individual Lead {{ $trigger.name }} Added to Contacts",
+                        "content": "Qualified Lead {{ $trigger.name }} ({{ $trigger.email }}) has been added to Contacts."
+                      }
+                    }
+                  ],
+                  "edges": [
+                    { "id": "e1", "source": "trigger_crm_lead_qualified", "target": "cond_crm_b2b_lead", "sourcePort": "default", "targetPort": "default" },
+                    { "id": "e2", "source": "cond_crm_b2b_lead", "target": "action_crm_create_account", "sourcePort": "true", "targetPort": "default" },
+                    { "id": "e3", "source": "action_crm_create_account", "target": "action_crm_create_b2b_contact", "sourcePort": "default", "targetPort": "default" },
+                    { "id": "e4", "source": "action_crm_create_b2b_contact", "target": "notify_crm_b2b_converted", "sourcePort": "default", "targetPort": "default" },
+                    { "id": "e5", "source": "cond_crm_b2b_lead", "target": "action_crm_create_individual_contact", "sourcePort": "false", "targetPort": "default" },
+                    { "id": "e6", "source": "action_crm_create_individual_contact", "target": "notify_crm_individual_converted", "sourcePort": "default", "targetPort": "default" }
                   ]
                 }
                 """;

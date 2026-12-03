@@ -172,6 +172,15 @@ export const crmApiSlice = baseApi.injectEndpoints({
       invalidatesTags: (result, error, { id }) => [{ type: 'CRM_ACCOUNTS', id }],
     }),
 
+    deleteCrmAccount: builder.mutation({
+      query: ({ id, companyId }) => ({
+        url: `/api/crm/accounts/${id}`,
+        method: 'DELETE',
+        headers: companyId ? { 'X-Company-Id': companyId } : undefined,
+      }),
+      invalidatesTags: ['CRM_ACCOUNTS', 'CRM_DASHBOARD'],
+    }),
+
     getCrmContacts: builder.query({
       query: (params) => ({
         url: '/api/crm/contacts',
@@ -844,6 +853,7 @@ export const {
   useCreateCrmAccountMutation,
   useGetCrmAccountByIdQuery,
   useOnboardAccountToErpMutation,
+  useDeleteCrmAccountMutation,
   useGetCrmContactsQuery,
   useCreateCrmContactMutation,
   useUpdateCrmContactMutation,
