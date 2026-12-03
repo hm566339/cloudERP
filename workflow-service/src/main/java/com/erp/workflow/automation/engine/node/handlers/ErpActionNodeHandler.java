@@ -104,6 +104,19 @@ public class ErpActionNodeHandler implements NodeExecutionHandler {
             UUID creatorId = resolveCreatorId(configuration, fullCtx);
             UUID userId = creatorId != null ? creatorId : UUID.fromString("00000000-0000-0000-0000-000000000000");
             String userName = resolveCreatorName(configuration, fullCtx);
+            String createdByRole = resolveString(configuration, "createdByRole", fullCtx,
+                    extractContextString(fullCtx, "createdByRole", "initiatedByRole", "userRole"));
+            List<String> creatorRoles = new ArrayList<>();
+            if (StringUtils.hasText(createdByRole)) {
+                creatorRoles.add(createdByRole.trim());
+            } else {
+                List<String> currentRoles = com.erp.workflow.security.SecurityUtils.getCurrentRoles();
+                if (currentRoles != null) {
+                    creatorRoles.addAll(currentRoles);
+                }
+            }
+            boolean creatorHasAuthority = com.erp.workflow.security.SecurityUtils
+                    .hasAuthorityForRole(creatorRoles, approverRole);
             String effectiveDocNumber = docNumber != null ? docNumber : "AUTO-" + System.currentTimeMillis();
             String customerName = resolveString(configuration, "customerName", fullCtx,
                     extractContextString(fullCtx, "customerName", "clientName"));
@@ -121,6 +134,10 @@ public class ErpActionNodeHandler implements NodeExecutionHandler {
             metadata.put("approverRole", approverRole);
             metadata.put("createdByName", userName);
             metadata.put("initiatedByName", userName);
+            if (!creatorRoles.isEmpty()) {
+                metadata.put("createdByRole", creatorRoles.get(0));
+                metadata.put("createdByRoles", creatorRoles);
+            }
             if (creatorId != null) {
                 metadata.put("createdById", creatorId.toString());
                 metadata.put("createdByUserId", creatorId.toString());
@@ -171,7 +188,10 @@ public class ErpActionNodeHandler implements NodeExecutionHandler {
                     output.put("submittedAt", LocalDateTime.now().toString());
                     log.info("Document {} submitted to Workflow & Approvals via Automation Studio: txnId={}", effectiveDocNumber, txn.getId());
 
-                    boolean chatNotified = dispatchApprovalSubmissionChat(
+                    boolean isAutoApproved = "APPROVED".equalsIgnoreCase(txn.getStatus())
+                            || "COMPLETED".equalsIgnoreCase(txn.getStatus());
+                    output.put("autoApproved", isAutoApproved);
+                    boolean chatNotified = !isAutoApproved && dispatchApprovalSubmissionChat(
                             context.getCompanyId(),
                             channelName,
                             creatorId,
@@ -201,7 +221,8 @@ public class ErpActionNodeHandler implements NodeExecutionHandler {
                 output.put("transactionId", UUID.randomUUID().toString());
                 output.put("documentType", documentType);
                 output.put("documentNumber", effectiveDocNumber);
-                output.put("status", "PENDING");
+                output.put("status", creatorHasAuthority ? "APPROVED" : "PENDING");
+                output.put("autoApproved", creatorHasAuthority);
                 output.put("submittedAt", LocalDateTime.now().toString());
             }
         } else if (nodeType.contains("crm") || nodeType.contains("lead")) {

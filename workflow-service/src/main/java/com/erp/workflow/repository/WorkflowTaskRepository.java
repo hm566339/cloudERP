@@ -60,6 +60,19 @@ public interface WorkflowTaskRepository extends JpaRepository<WorkflowTask, UUID
             @Param("status") WorkflowTaskStatus status,
             Pageable pageable);
 
+    @Query("SELECT t FROM WorkflowTask t JOIN t.workflowTransaction tx " +
+           "WHERE tx.companyId = :companyId " +
+           "AND t.taskStatus = :status AND t.isDeleted = false")
+    Page<WorkflowTask> findAllTasksByCompany(
+            @Param("companyId") UUID companyId,
+            @Param("status") WorkflowTaskStatus status,
+            Pageable pageable);
+
+    @Query("SELECT t FROM WorkflowTask t WHERE t.taskStatus = :status AND t.isDeleted = false")
+    Page<WorkflowTask> findAllTasksByStatus(
+            @Param("status") WorkflowTaskStatus status,
+            Pageable pageable);
+
     @Query("SELECT t FROM WorkflowTask t WHERE t.taskStatus = 'PENDING' " +
            "AND t.dueAt IS NOT NULL AND t.dueAt < :cutoff AND t.isDeleted = false")
     List<WorkflowTask> findOverdueTasks(@Param("cutoff") LocalDateTime cutoff);

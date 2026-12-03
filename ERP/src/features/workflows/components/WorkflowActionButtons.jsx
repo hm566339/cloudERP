@@ -73,7 +73,10 @@ export default function WorkflowActionButtons({
   const rawPermittedActions = uiState?.permittedActions?.availableActions || [];
   const canSubmitFallback = !uiState?.transaction && (statusUpper === 'DRAFT' || statusUpper === 'CHANGES_REQUESTED');
   const permittedActions = [...new Set([...rawPermittedActions, ...(canSubmitFallback ? ['SUBMIT'] : [])])];
-  const taskId = uiState?.tasks?.[0]?.id;
+  const taskId =
+    uiState?.currentTask?.id ||
+    uiState?.tasks?.find((t) => String(t.taskStatus || t.status || '').toUpperCase() === 'PENDING')?.id ||
+    uiState?.tasks?.[0]?.id;
   const isDocApproved = statusUpper === 'APPROVED' || statusUpper === 'ACCEPTED' || statusUpper === 'CUSTOMER_ACCEPTED' || uiState?.transaction?.status === 'APPROVED';
 
   // Handle Workflow Actions (Submit, Approve, Reject, Return, Cancel)

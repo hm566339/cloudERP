@@ -212,6 +212,11 @@ export default function ApprovalRequestsPage() {
                     <td className="px-4 py-3 align-top">
                       <div className="font-semibold text-zinc-900 dark:text-zinc-100">{formatType(task.documentType)}</div>
                       <div className="mt-1 text-xs text-zinc-500 dark:text-zinc-400">{task.documentId || '—'}</div>
+                      {task.assignedRoleName && (
+                        <div className="mt-0.5 text-[11px] font-medium text-zinc-500 dark:text-zinc-400">
+                          Target Role: {task.assignedRoleName}
+                        </div>
+                      )}
                     </td>
                     <td className="px-4 py-3 align-top">
                       <div className="font-medium text-zinc-700 dark:text-zinc-300">{task.transactionId || task.id || '—'}</div>

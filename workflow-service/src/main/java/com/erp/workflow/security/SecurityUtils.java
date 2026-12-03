@@ -4,12 +4,20 @@ import com.erp.workflow.security.authorization.AuthenticatedUser;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 
+import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 public final class SecurityUtils {
+
+    public static final Set<String> PARENT_AUTHORITY_ROLES = Set.of(
+            "OWNER", "SUPER_ADMIN", "COMPANY_ADMIN", "ADMIN"
+    );
 
     private SecurityUtils() {}
 
@@ -108,6 +116,46 @@ public final class SecurityUtils {
             String cr = r.startsWith("ROLE_") ? r.substring(5) : r;
             return cleanRole.equalsIgnoreCase(cr);
         });
+    }
+
+    public static boolean isParentAuthorityRole() {
+        return isParentAuthorityRole(getCurrentRoles());
+    }
+
+    public static boolean isParentAuthorityRole(Collection<String> roles) {
+        if (roles == null || roles.isEmpty()) {
+            return false;
+        }
+        return roles.stream()
+                .filter(Objects::nonNull)
+                .map(r -> r.toUpperCase().replace("ROLE_", "").trim())
+                .anyMatch(PARENT_AUTHORITY_ROLES::contains);
+    }
+
+    public static Optional<String> resolveParentAuthorityRole(Collection<String> roles) {
+        if (roles == null || roles.isEmpty()) {
+            return Optional.empty();
+        }
+        List<String> priority = List.of("OWNER", "SUPER_ADMIN", "COMPANY_ADMIN", "ADMIN");
+        Set<String> normalized = roles.stream()
+                .filter(Objects::nonNull)
+                .map(r -> r.toUpperCase().replace("ROLE_", "").trim())
+                .collect(Collectors.toSet());
+        return priority.stream().filter(normalized::contains).findFirst();
+    }
+
+    public static boolean hasAuthorityForRole(Collection<String> userRoles, String targetRole) {
+        if (isParentAuthorityRole(userRoles)) {
+            return true;
+        }
+        if (targetRole == null || targetRole.isBlank() || userRoles == null || userRoles.isEmpty()) {
+            return false;
+        }
+        String cleanTarget = targetRole.toUpperCase().replace("ROLE_", "").trim();
+        return userRoles.stream()
+                .filter(Objects::nonNull)
+                .map(r -> r.toUpperCase().replace("ROLE_", "").trim())
+                .anyMatch(r -> r.equals(cleanTarget) || "SYSTEM_ADMIN".equals(r));
     }
 }
 
