@@ -2,7 +2,8 @@ import { TableRowSkeleton, TableSkeleton, ListSkeleton } from '../../../componen
 import React from 'react'
 import { Factory, Cog, Activity, CheckCircle2, Clock, AlertTriangle, Layers, ArrowUpRight } from 'lucide-react'
 import { Link, useParams } from 'react-router-dom'
-import ModuleTabs, { manufacturingTabs } from '../../../components/module-tabs/ModuleTabs'
+import PageHeader from '../../../components/common/PageHeader'
+import ModuleTabs, { manufacturingTabs } from '../../../components/module-tabs'
 import { useGetProductionSchedulesQuery } from '../../../api/inventory'
 import { useRBAC } from '../../../utils/rbac'
 
@@ -33,41 +34,34 @@ export default function ManufacturingDashboard() {
     : 0
 
   return (
-    <div className="animate-fade-in space-y-6 p-4 sm:p-6 max-w-[1600px] mx-auto">
-      <ModuleTabs tabs={manufacturingTabs} />
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-2">
-        <div>
-          <span className="text-xs font-bold uppercase tracking-wider text-primary dark:text-blue-400">
-            Operations & Shop Floor
-          </span>
-          <h1 className="text-xl sm:text-2xl font-bold text-zinc-900 dark:text-white tracking-tight">
-            Manufacturing Dashboard
-          </h1>
-          <p className="text-xs sm:text-sm text-zinc-500 dark:text-zinc-400 mt-0.5">
-            Real-time shop floor performance, active line tracking, and production yields
-          </p>
-        </div>
-
-        <div className="flex items-center gap-2.5 self-start sm:self-auto">
+    <div className="flex flex-col h-full bg-[var(--color-bg-base)] dark:bg-[var(--color-bg-base)] animate-in fade-in">
+      <PageHeader
+        title="Manufacturing Dashboard"
+        description="Real-time shop floor performance, active line tracking, and production yields"
+        icon={Factory}
+      >
+        <div className="flex items-center gap-2.5">
           <Link
             to={companyId ? `/company/${companyId}/manufacturing/production` : '/manufacturing/production'}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-primary hover:bg-primary-dark text-white text-xs font-semibold shadow-xs transition-colors"
+            className="btn-primary flex items-center gap-2"
           >
-            <Factory size={14} />
+            <Factory size={16} />
             <span>Production Orders</span>
           </Link>
           <Link
             to={companyId ? `/company/${companyId}/manufacturing/boms` : '/manufacturing/boms'}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-xs font-semibold text-zinc-700 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-zinc-700/50 transition-colors"
+            className="btn-secondary flex items-center gap-2"
           >
-            <Layers size={14} />
+            <Layers size={16} />
             <span>Bill of Materials</span>
           </Link>
         </div>
-      </div>
+      </PageHeader>
 
-      {/* KPI Cards Row */}
+      <ModuleTabs tabs={manufacturingTabs} />
+
+      <div className="flex-1 p-6 space-y-6 overflow-y-auto">
+        {/* KPI Cards Row */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
         {/* Active Orders */}
         <div className="bg-white dark:bg-zinc-900 rounded-2xl border border-zinc-200 dark:border-zinc-800 p-5 shadow-2xs flex items-center justify-between">
@@ -253,6 +247,7 @@ export default function ManufacturingDashboard() {
             </Link>
           </div>
         </div>
+      </div>
       </div>
     </div>
   )

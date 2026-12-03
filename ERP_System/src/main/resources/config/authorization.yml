@@ -121,22 +121,6 @@ sso:
         - "/api/manufacturing/**"
         - "/api/boms/**"
 
-      MFG_BOM:
-        - "/api/manufacturing/boms/**"
-        - "/api/boms/**"
-
-      MFG_PRODUCTION:
-        - "/api/manufacturing/production-orders/**"
-
-      MFG_OPERATIONS:
-        - "/api/manufacturing/production-orders/*/consume-material"
-        - "/api/manufacturing/production-orders/*/complete"
-        - "/api/manufacturing/production-orders/*/reserve"
-        - "/api/manufacturing/production-orders/*/release-reservation"
-
-      MFG_WIP:
-        - "/api/manufacturing/wip/**"
-
     method-actions:
       GET:
         - READ
