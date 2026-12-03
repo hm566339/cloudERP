@@ -23,6 +23,7 @@ import {
   securityTabs,
   userTabs,
   gstTabs,
+  gstMasterTabs,
   DOC_TYPE_TO_KEY,
   detectModuleFromTabs,
 } from './tabConfig.js';
@@ -37,6 +38,7 @@ export {
     securityTabs,
     userTabs,
     gstTabs,
+    gstMasterTabs,
     DOC_TYPE_TO_KEY,
     detectModuleFromTabs,
   };
@@ -68,7 +70,7 @@ export default function ModuleTabs({ tabs = salesTabs, module, activeKey, active
 
     const loadNavigationConfig = async () => {
       try {
-        const supportsAutomationBadges = ['SALES', 'PURCHASE', 'EXPENSES', 'ACCOUNT'].includes(detectedModule);
+        const supportsAutomationBadges = ['SALES', 'PURCHASE', 'EXPENSES', 'ACCOUNT', 'GST_MASTER'].includes(detectedModule);
         const requests = [documentFlowApi.getTabs(detectedModule, effectiveCompanyId)];
         if (supportsAutomationBadges) {
           requests.push(
@@ -315,7 +317,7 @@ export default function ModuleTabs({ tabs = salesTabs, module, activeKey, active
           const isActive = itemKey === activeItemKey;
           const isNextStep = !isActive && itemKey === primaryNextStepKey;
 
-          const tabClassName = `flex items-center gap-2 px-3 py-1.5 rounded-lg text-[10.4px] font-semibold transition-all duration-200 ${isActive
+          const tabClassName = `flex items-center gap-2 px-3 py-1.5 rounded-lg text-[10.4px] font-semibold whitespace-nowrap shrink-0 transition-all duration-200 ${isActive
               ? 'bg-[var(--color-primary)] text-white shadow-xs border border-[var(--color-primary)] dark:bg-[#4C8DFF] dark:text-white dark:border-[#4C8DFF]'
               : isNextStep
                 ? 'text-[var(--color-primary)] bg-[var(--color-primary)]/5 hover:bg-[var(--color-primary)]/10 dark:text-[#7EB0FF] dark:bg-[#4C8DFF]/10 dark:hover:bg-[#4C8DFF]/20 border border-[var(--color-primary)]/20 dark:border-[#4C8DFF]/25'

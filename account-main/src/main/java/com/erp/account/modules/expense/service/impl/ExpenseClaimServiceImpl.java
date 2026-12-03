@@ -25,11 +25,14 @@ import com.erp.account.modules.expense.service.ExpenseAttachmentStorageService;
 import com.erp.account.modules.expense.service.ExpenseClaimService;
 import com.erp.account.modules.expense.specification.ExpenseClaimSpecification;
 import com.erp.account.modules.expense.service.ExpensePostingService;
+import com.erp.account.integration.workflow.client.ErpDomainEventHelper;
+import com.erp.account.integration.workflow.client.WorkflowClient;
 import com.erp.account.modules.vouchersequence.service.VoucherSequenceService;
 import com.erp.account.util.TenantUtils;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -57,6 +60,9 @@ public class ExpenseClaimServiceImpl implements ExpenseClaimService {
     private final ExpenseClaimMapper expenseClaimMapper;
     private final ExpensePostingService expensePostingService;
     private final ExpenseAttachmentStorageService expenseAttachmentStorageService;
+
+    @Autowired(required = false)
+    private WorkflowClient workflowClient;
 
     @Override
     @Transactional
@@ -172,6 +178,7 @@ public class ExpenseClaimServiceImpl implements ExpenseClaimService {
             expenseRequestRepository.save(expenseRequest);
         }
 
+        publishExpenseClaimEvent(resolvedCompanyId, "expense.created", savedClaim, null);
         return expenseClaimMapper.entityToResponse(savedClaim);
     }
 
@@ -346,7 +353,7 @@ public class ExpenseClaimServiceImpl implements ExpenseClaimService {
         ExpenseClaim savedClaim = expenseClaimRepository.save(claim);
         
         log.info("Submitted Expense Claim {}", claim.getClaimNo());
-        
+        publishExpenseClaimEvent(resolvedCompanyId, "expense.submitted", savedClaim, null);
         return expenseClaimMapper.entityToResponse(savedClaim);
     }
 
@@ -429,7 +436,7 @@ public class ExpenseClaimServiceImpl implements ExpenseClaimService {
         }
 
         log.info("Approved Expense Claim {}", claim.getClaimNo());
-
+        publishExpenseClaimEvent(resolvedCompanyId, "expense.approved", savedClaim, null);
         return expenseClaimMapper.entityToResponse(savedClaim);
     }
 
@@ -448,8 +455,9 @@ public class ExpenseClaimServiceImpl implements ExpenseClaimService {
         claim.setStatus(ApprovalStatus.REJECTED);
         ExpenseClaim savedClaim = expenseClaimRepository.save(claim);
 
-        log.info("Rejected Expense Claim {} for reason: {}", claim.getClaimNo(), request != null ? request.getRejectionReason() : "");
-
+        String reason = request != null ? request.getRejectionReason() : "";
+        log.info("Rejected Expense Claim {} for reason: {}", claim.getClaimNo(), reason);
+        publishExpenseClaimEvent(resolvedCompanyId, "expense.rejected", savedClaim, reason);
         return expenseClaimMapper.entityToResponse(savedClaim);
     }
 
@@ -467,9 +475,37 @@ public class ExpenseClaimServiceImpl implements ExpenseClaimService {
 
         claim.setStatus(ApprovalStatus.CANCELLED);
         ExpenseClaim savedClaim = expenseClaimRepository.save(claim);
-
-        log.info("Cancelled Expense Claim {}", claim.getClaimNo());
-
         return expenseClaimMapper.entityToResponse(savedClaim);
+    }
+
+    private void publishExpenseClaimEvent(UUID companyId, String eventName, ExpenseClaim claim, String rejectionReason) {
+        if (claim == null || workflowClient == null || companyId == null) {
+            return;
+        }
+        java.util.Map<String, Object> extra = new java.util.HashMap<>();
+        extra.put("claimId", claim.getId() != null ? claim.getId().toString() : null);
+        extra.put("claimNo", claim.getClaimNo());
+        extra.put("employeeId", claim.getEmployeeId() != null ? claim.getEmployeeId().toString() : null);
+        extra.put("employeeName", claim.getEmployeeName());
+        if (claim.getExpenseRequestId() != null) {
+            extra.put("expenseRequestId", claim.getExpenseRequestId().toString());
+        }
+        if (rejectionReason != null) {
+            extra.put("rejectionReason", rejectionReason);
+        }
+        ErpDomainEventHelper.publishExpenseEvent(
+                workflowClient,
+                companyId,
+                eventName,
+                "EXPENSE_CLAIM",
+                claim.getId(),
+                claim.getClaimNo(),
+                claim.getEmployeeId(),
+                claim.getClaimAmount(),
+                "INR",
+                claim.getClaimDate(),
+                claim.getStatus() != null ? claim.getStatus().name() : null,
+                extra
+        );
     }
 }

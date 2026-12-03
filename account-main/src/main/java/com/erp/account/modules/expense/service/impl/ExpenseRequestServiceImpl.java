@@ -711,6 +711,7 @@ public class ExpenseRequestServiceImpl implements ExpenseRequestService {
         extra.put("employeeName", er.getEmployeeName());
         extra.put("expenseCategoryId", er.getExpenseCategory() != null && er.getExpenseCategory().getId() != null
                 ? er.getExpenseCategory().getId().toString() : null);
+        extra.put("rejectionReason", er.getRejectionReason());
         java.math.BigDecimal amount = er.getApprovedAmount() != null ? er.getApprovedAmount() : er.getRequestedAmount();
         ErpDomainEventHelper.publishExpenseEvent(
                 workflowClient,

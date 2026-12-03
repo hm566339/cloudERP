@@ -2,7 +2,7 @@ import {
   FileText, Clock, ShoppingCart, Truck, Receipt, ClipboardList, FileSearch,
   CreditCard, BarChart3, Book, BookMarked, FileMinus, FilePlus, FileSpreadsheet,
   Scale, TrendingUp, Wallet, Users, ShieldAlert, Key, Layout, Shield, Download,
-  Globe, Megaphone, PieChart, CheckSquare, Calendar
+  Globe, Megaphone, PieChart, CheckSquare, Calendar, Building2, MapPin
 } from 'lucide-react';
 
 export const salesTabs = [
@@ -428,6 +428,23 @@ export const gstTabs = [
   }
 ];
 
+export const gstMasterTabs = [
+  {
+    key: 'registrations',
+    label: 'GST Registrations',
+    icon: Building2,
+    path: '/accounts/gst-master',
+    aliases: ['/accounts/gst-master', '/accounts/gst/registrations']
+  },
+  {
+    key: 'states',
+    label: 'GST State Codes',
+    icon: MapPin,
+    path: '/accounts/gst-master?tab=states',
+    aliases: ['/accounts/gst/states']
+  }
+];
+
 export const DOC_TYPE_TO_KEY = {
   QUOTATION: 'quotations',
   PROFORMA_INVOICE: 'proforma',
@@ -458,6 +475,7 @@ export function detectModuleFromTabs(tabs) {
   if (keys.has('requests') || keys.has('reimbursements')) return 'EXPENSES';
   if (keys.has('journal') || keys.has('credit-notes') || keys.has('debit-notes')) return 'ACCOUNT';
   if (keys.has('gstr1') || keys.has('gstr3b') || keys.has('hsn-summary') || keys.has('itc')) return 'GST_REPORTS';
+  if (keys.has('registrations') && keys.has('states')) return 'GST_MASTER';
   return null;
 }
 

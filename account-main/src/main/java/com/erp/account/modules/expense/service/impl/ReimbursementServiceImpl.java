@@ -17,11 +17,14 @@ import com.erp.account.modules.expense.service.ReimbursementService;
 import com.erp.account.modules.expense.specification.ReimbursementSpecification;
 import com.erp.account.modules.ledger.entity.ChartOfAccount;
 import com.erp.account.modules.ledger.repository.ChartOfAccountRepository;
+import com.erp.account.integration.workflow.client.ErpDomainEventHelper;
+import com.erp.account.integration.workflow.client.WorkflowClient;
 import com.erp.account.modules.vouchersequence.service.VoucherSequenceService;
 import com.erp.account.util.TenantUtils;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -43,6 +46,9 @@ public class ReimbursementServiceImpl implements ReimbursementService {
     private final ReimbursementMapper reimbursementMapper;
     private final ExpensePostingService expensePostingService;
     private final ChartOfAccountRepository chartOfAccountRepository;
+
+    @Autowired(required = false)
+    private WorkflowClient workflowClient;
 
     @Override
     @Transactional
@@ -88,6 +94,7 @@ public class ReimbursementServiceImpl implements ReimbursementService {
 
         Reimbursement savedReimbursement = reimbursementRepository.save(reimbursement);
         log.info("Created Reimbursement {} for company {}", savedReimbursement.getReimbursementNo(), resolvedCompanyId);
+        publishReimbursementEvent(resolvedCompanyId, "reimbursement.requested", savedReimbursement, null);
 
         return reimbursementMapper.entityToResponse(savedReimbursement);
     }
@@ -197,7 +204,7 @@ public class ReimbursementServiceImpl implements ReimbursementService {
         Reimbursement savedReimbursement = reimbursementRepository.save(reimbursement);
         
         log.info("Submitted Reimbursement {}", reimbursement.getReimbursementNo());
-        
+        publishReimbursementEvent(resolvedCompanyId, "reimbursement.requested", savedReimbursement, null);
         return reimbursementMapper.entityToResponse(savedReimbursement);
     }
 
@@ -220,7 +227,7 @@ public class ReimbursementServiceImpl implements ReimbursementService {
         Reimbursement savedReimbursement = reimbursementRepository.save(reimbursement);
         
         log.info("Approved Reimbursement {}", reimbursement.getReimbursementNo());
-        
+        publishReimbursementEvent(resolvedCompanyId, "reimbursement.approved", savedReimbursement, null);
         return reimbursementMapper.entityToResponse(savedReimbursement);
     }
 
@@ -241,7 +248,7 @@ public class ReimbursementServiceImpl implements ReimbursementService {
         Reimbursement savedReimbursement = reimbursementRepository.save(reimbursement);
         
         log.info("Rejected Reimbursement {} for reason: {}", reimbursement.getReimbursementNo(), request.getRejectionReason());
-        
+        publishReimbursementEvent(resolvedCompanyId, "reimbursement.rejected", savedReimbursement, request.getRejectionReason());
         return reimbursementMapper.entityToResponse(savedReimbursement);
     }
 
@@ -312,6 +319,7 @@ public class ReimbursementServiceImpl implements ReimbursementService {
             throw ex;
         }
 
+        publishReimbursementEvent(resolvedCompanyId, "reimbursement.paid", savedReimbursement, null);
         return reimbursementMapper.entityToResponse(savedReimbursement);
     }
 
@@ -333,5 +341,41 @@ public class ReimbursementServiceImpl implements ReimbursementService {
         log.info("Cancelled Reimbursement {}", reimbursement.getReimbursementNo());
         
         return reimbursementMapper.entityToResponse(savedReimbursement);
+    }
+
+    private void publishReimbursementEvent(UUID companyId, String eventName, Reimbursement r, String rejectionReason) {
+        if (r == null || workflowClient == null || companyId == null) {
+            return;
+        }
+        java.util.Map<String, Object> extra = new java.util.HashMap<>();
+        extra.put("reimbursementId", r.getId() != null ? r.getId().toString() : null);
+        extra.put("reimbursementNo", r.getReimbursementNo());
+        extra.put("employeeId", r.getEmployeeId() != null ? r.getEmployeeId().toString() : null);
+        if (r.getExpenseClaimId() != null) {
+            extra.put("expenseClaimId", r.getExpenseClaimId().toString());
+        }
+        if (r.getPaymentMethod() != null) {
+            extra.put("paymentMethod", r.getPaymentMethod().name());
+        }
+        if (r.getPaymentReference() != null) {
+            extra.put("paymentReference", r.getPaymentReference());
+        }
+        if (rejectionReason != null) {
+            extra.put("rejectionReason", rejectionReason);
+        }
+        ErpDomainEventHelper.publishExpenseEvent(
+                workflowClient,
+                companyId,
+                eventName,
+                "REIMBURSEMENT",
+                r.getId(),
+                r.getReimbursementNo(),
+                r.getEmployeeId(),
+                r.getReimbursementAmount(),
+                "INR",
+                r.getReimbursementDate(),
+                r.getStatus() != null ? r.getStatus().name() : null,
+                extra
+        );
     }
 }

@@ -1,7 +1,7 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { resolveTabAutomations, mapEventNameToTabKey } from '../tabAutomationResolver.js';
-import { purchaseTabs } from '../tabConfig.js';
+import { purchaseTabs, gstMasterTabs, detectModuleFromTabs } from '../tabConfig.js';
 
 describe('ModuleTabs Automation-Aware Tab Resolver Test Suite', () => {
   it('1. Returns empty map when no active automations exist (normal fallback)', () => {
@@ -114,5 +114,51 @@ describe('ModuleTabs Automation-Aware Tab Resolver Test Suite', () => {
     assert.equal(mapEventNameToTabKey('DELIVERY_CHALLAN_CANCELLED'), 'delivery-challans');
     assert.equal(mapEventNameToTabKey('PAYMENT_RECEIVED'), 'receipt-vouchers');
     assert.equal(mapEventNameToTabKey('EXPENSE_REQUEST_SUBMITTED'), 'requests');
+    assert.equal(mapEventNameToTabKey('EXPENSE_APPROVED'), 'expenses');
+    assert.equal(mapEventNameToTabKey('REIMBURSEMENT_REQUESTED'), 'reimbursements');
+    assert.equal(mapEventNameToTabKey('REIMBURSEMENT_PAID'), 'reimbursements');
+  });
+
+  it('5. Maps all 4 Expenses system-default workflows to requests, expenses, and reimbursements tabs', () => {
+    const resolved = resolveTabAutomations([
+      {
+        id: 'wf-exp-req',
+        name: 'ERP Expense Request -> Finance Approval Flow',
+        status: 'ACTIVE',
+        triggerConfig: JSON.stringify({ eventName: 'EXPENSE_REQUEST_CREATED' }),
+      },
+      {
+        id: 'wf-exp-rej',
+        name: 'ERP Expense Request Rejected -> Requester Alert',
+        status: 'ACTIVE',
+        triggerConfig: JSON.stringify({ eventName: 'EXPENSE_REQUEST_REJECTED' }),
+      },
+      {
+        id: 'wf-exp-app',
+        name: 'ERP Expense Approved -> Finance & Ledger Alert',
+        status: 'ACTIVE',
+        triggerConfig: JSON.stringify({ eventName: 'EXPENSE_APPROVED' }),
+      },
+      {
+        id: 'wf-reimb',
+        name: 'ERP Reimbursement -> Approval & Payout Alert',
+        status: 'ACTIVE',
+        triggerConfig: JSON.stringify({ eventName: 'REIMBURSEMENT_REQUESTED' }),
+      },
+    ]);
+
+    assert.equal(resolved.requests?.count, 2);
+    assert.equal(resolved.expenses?.count, 1);
+    assert.equal(resolved.reimbursements?.count, 1);
+    assert.equal(resolved.reports, undefined);
+  });
+
+  it('6. Detects GST_MASTER tabs and falls back cleanly when no GST automations exist', () => {
+    assert.equal(detectModuleFromTabs(gstMasterTabs), 'GST_MASTER');
+    assert.deepEqual(
+      gstMasterTabs.map((t) => t.key),
+      ['registrations', 'states']
+    );
+    assert.deepEqual(resolveTabAutomations([]), {});
   });
 });

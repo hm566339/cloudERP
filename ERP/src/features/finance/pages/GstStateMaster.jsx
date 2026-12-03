@@ -67,7 +67,7 @@ const StateOverview = ({ stateData }) => {
 
 const DEFAULT_COLUMNS = ['stateCode', 'stateName', 'displayName', 'countryCode', 'unionTerritory', 'active'];
 
-export default function GstStateMaster() {
+export default function GstStateMaster({ tabsNode = null } = {}) {
   const [isExportModalOpen, setIsExportModalOpen] = useState(false);
   const navigate = useNavigate();
   const dispatch = useAppDispatch();
@@ -289,6 +289,8 @@ export default function GstStateMaster() {
           </button>
         </RequirePermission>
       </PageHeader>
+
+      {tabsNode}
 
       <div className="flex-1 p-6 overflow-hidden flex flex-col">
         <DataTable

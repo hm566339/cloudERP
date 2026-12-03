@@ -29,12 +29,15 @@ import com.erp.account.modules.apinvoice.service.AccountingValidationService;
 import com.erp.account.modules.salesinvoice.entity.SalesInvoice;
 import com.erp.account.modules.salesinvoice.repository.SalesInvoiceRepository;
 import com.erp.account.modules.company.repository.CompanyRepository;
+import com.erp.account.integration.workflow.client.ErpDomainEventHelper;
+import com.erp.account.integration.workflow.client.WorkflowClient;
 import com.erp.account.modules.vouchersequence.service.VoucherSequenceService;
 import com.erp.account.common.exception.DuplicateReferenceException;
 import com.erp.account.util.TenantUtils;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
@@ -63,6 +66,9 @@ public class CreditNoteServiceImpl implements CreditNoteService {
     private final CreditNoteValidationService validationService;
     private final GlJournalEntryRepository glJournalEntryRepository;
     private final CompanyRepository companyRepository;
+
+    @Autowired(required = false)
+    private WorkflowClient workflowClient;
     private final VoucherSequenceService voucherSequenceService;
     private final org.springframework.context.ApplicationEventPublisher eventPublisher;
 
@@ -99,6 +105,7 @@ public class CreditNoteServiceImpl implements CreditNoteService {
         if (eventPublisher != null) {
             eventPublisher.publishEvent(new com.erp.account.modules.report.gst.event.GstCacheEvictEvent(this));
         }
+        publishCreditNoteEvent(resolvedCompanyId, "credit_note.created", saved);
         return creditNoteMapper.toResponse(saved);
     }
 
@@ -230,6 +237,8 @@ public class CreditNoteServiceImpl implements CreditNoteService {
         if (eventPublisher != null) {
             eventPublisher.publishEvent(new com.erp.account.modules.report.gst.event.GstCacheEvictEvent(this));
         }
+        UUID companyId = posted.getCompany() != null ? posted.getCompany().getId() : TenantUtils.getCurrentCompanyId();
+        publishCreditNoteEvent(companyId, "credit_note.posted", posted);
     }
 
     @Override
@@ -333,5 +342,27 @@ public class CreditNoteServiceImpl implements CreditNoteService {
         Company company = new Company();
         company.setId(companyId);
         return company;
+    }
+
+    private void publishCreditNoteEvent(UUID companyId, String eventName, CreditNote cn) {
+        if (cn == null || workflowClient == null || companyId == null) {
+            return;
+        }
+        try {
+            BigDecimal total = creditNoteTotal(cn);
+            java.util.Map<String, Object> payload = new java.util.HashMap<>();
+            payload.put("module", "ACCOUNT");
+            payload.put("documentId", cn.getId() != null ? cn.getId().toString() : null);
+            payload.put("documentNumber", cn.getCreditNoteNo());
+            payload.put("creditNoteNo", cn.getCreditNoteNo());
+            payload.put("amount", total);
+            payload.put("totalAmount", total);
+            payload.put("currency", "INR");
+            payload.put("documentDate", cn.getNoteDate() != null ? cn.getNoteDate().toString() : null);
+            payload.put("status", cn.getStatus() != null ? cn.getStatus().name() : null);
+            workflowClient.publishDomainEvent(companyId, eventName, "CREDIT_NOTE", cn.getId(), cn.getCreditNoteNo(), payload);
+        } catch (Exception e) {
+            log.warn("Failed to publish {} event for CreditNote {}: {}", eventName, cn.getCreditNoteNo(), e.getMessage());
+        }
     }
 }

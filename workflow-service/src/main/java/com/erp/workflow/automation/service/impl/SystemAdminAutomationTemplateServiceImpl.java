@@ -52,6 +52,18 @@ public class SystemAdminAutomationTemplateServiceImpl implements SystemAdminAuto
     public static final String KEY_PURCHASE_INVOICE_APPROVAL_AND_PAYMENT_ACK = "PURCHASE_INVOICE_APPROVAL_AND_PAYMENT_ACK";
     public static final String KEY_VENDOR_PAYMENT_POSTED_ACK = "VENDOR_PAYMENT_POSTED_ACK";
 
+    // Expenses System Default Workflow Keys
+    public static final String KEY_EXPENSE_REQUEST_APPROVAL_FLOW = "EXPENSE_REQUEST_APPROVAL_FLOW";
+    public static final String KEY_EXPENSE_REQUEST_REJECTED_NOTIFY = "EXPENSE_REQUEST_REJECTED_NOTIFY";
+    public static final String KEY_EXPENSE_APPROVED_FINANCE_NOTIFY = "EXPENSE_APPROVED_FINANCE_NOTIFY";
+    public static final String KEY_REIMBURSEMENT_APPROVAL_AND_PAYOUT_NOTIFY = "REIMBURSEMENT_APPROVAL_AND_PAYOUT_NOTIFY";
+
+    // Accounts / Ledger System Default Workflow Keys
+    public static final String KEY_CREDIT_NOTE_APPROVAL_FLOW = "CREDIT_NOTE_APPROVAL_FLOW";
+    public static final String KEY_DEBIT_NOTE_APPROVAL_FLOW = "DEBIT_NOTE_APPROVAL_FLOW";
+    public static final String KEY_JOURNAL_ENTRY_POSTED_ALERT = "JOURNAL_ENTRY_POSTED_ALERT";
+    public static final String KEY_MONTHLY_FINANCIAL_STATEMENT_DIGEST = "MONTHLY_FINANCIAL_STATEMENT_DIGEST";
+
     private final AutomationWorkflowRepository workflowRepository;
     private final AutomationWorkflowVersionRepository versionRepository;
     private final ObjectMapper objectMapper;
@@ -229,6 +241,78 @@ public class SystemAdminAutomationTemplateServiceImpl implements SystemAdminAuto
                 AutomationTriggerType.ERP_EVENT,
                 "{\"eventName\":\"AP_PAYMENT_POSTED\",\"eventType\":\"AP_PAYMENT_POSTED\",\"filterExpression\":\"\"}",
                 buildVendorPaymentPostedAckGraph()
+        );
+        seedBuiltInTemplate(
+                KEY_EXPENSE_REQUEST_APPROVAL_FLOW,
+                "Expenses",
+                "ERP Expense Request -> Finance Approval Flow",
+                "Routes high-value Expense Requests (> 25000) to Finance Manager approval and sends confirmation notifications for standard requests.",
+                AutomationTriggerType.ERP_EVENT,
+                "{\"eventName\":\"EXPENSE_REQUEST_CREATED\",\"eventType\":\"EXPENSE_REQUEST_CREATED\",\"filterExpression\":\"\"}",
+                buildExpenseRequestApprovalFlowGraph()
+        );
+        seedBuiltInTemplate(
+                KEY_EXPENSE_REQUEST_REJECTED_NOTIFY,
+                "Expenses",
+                "ERP Expense Request Rejected -> Requester Alert",
+                "Notifies the requester/submitter with the rejection reason when an Expense Request is rejected.",
+                AutomationTriggerType.ERP_EVENT,
+                "{\"eventName\":\"EXPENSE_REQUEST_REJECTED\",\"eventType\":\"EXPENSE_REQUEST_REJECTED\",\"filterExpression\":\"\"}",
+                buildExpenseRequestRejectedNotifyGraph()
+        );
+        seedBuiltInTemplate(
+                KEY_EXPENSE_APPROVED_FINANCE_NOTIFY,
+                "Expenses",
+                "ERP Expense Approved -> Finance & Ledger Alert",
+                "Notifies Accounts & Billing when an Expense Claim is approved and posted to the general ledger.",
+                AutomationTriggerType.ERP_EVENT,
+                "{\"eventName\":\"EXPENSE_APPROVED\",\"eventType\":\"EXPENSE_APPROVED\",\"filterExpression\":\"\"}",
+                buildExpenseApprovedFinanceNotifyGraph()
+        );
+        seedBuiltInTemplate(
+                KEY_REIMBURSEMENT_APPROVAL_AND_PAYOUT_NOTIFY,
+                "Expenses",
+                "ERP Reimbursement -> Approval & Payout Alert",
+                "Routes high-value Reimbursements (> 15000) to Finance Manager approval and notifies Accounts & Billing for standard payouts.",
+                AutomationTriggerType.ERP_EVENT,
+                "{\"eventName\":\"REIMBURSEMENT_REQUESTED\",\"eventType\":\"REIMBURSEMENT_REQUESTED\",\"filterExpression\":\"\"}",
+                buildReimbursementApprovalAndPayoutNotifyGraph()
+        );
+        seedBuiltInTemplate(
+                KEY_CREDIT_NOTE_APPROVAL_FLOW,
+                "Accounts",
+                "ERP Credit Note -> Finance Approval & Alert",
+                "Routes high-value Credit Notes (> 50000) to Finance Manager approval and notifies Accounts & Billing for standard credit notes.",
+                AutomationTriggerType.ERP_EVENT,
+                "{\"eventName\":\"CREDIT_NOTE_CREATED\",\"eventType\":\"CREDIT_NOTE_CREATED\",\"filterExpression\":\"\"}",
+                buildCreditNoteApprovalFlowGraph()
+        );
+        seedBuiltInTemplate(
+                KEY_DEBIT_NOTE_APPROVAL_FLOW,
+                "Accounts",
+                "ERP Debit Note -> Finance Approval & Alert",
+                "Routes high-value Debit Notes (> 50000) to Finance Manager approval and notifies Accounts & Billing for standard debit notes.",
+                AutomationTriggerType.ERP_EVENT,
+                "{\"eventName\":\"DEBIT_NOTE_CREATED\",\"eventType\":\"DEBIT_NOTE_CREATED\",\"filterExpression\":\"\"}",
+                buildDebitNoteApprovalFlowGraph()
+        );
+        seedBuiltInTemplate(
+                KEY_JOURNAL_ENTRY_POSTED_ALERT,
+                "Accounts",
+                "ERP High-Value Journal Entry -> Finance Review Alert",
+                "Alerts Finance Manager and Accounts & Billing whenever a posted GL Journal Entry exceeds 100000.",
+                AutomationTriggerType.ERP_EVENT,
+                "{\"eventName\":\"JOURNAL_ENTRY_POSTED\",\"eventType\":\"JOURNAL_ENTRY_POSTED\",\"filterExpression\":\"\"}",
+                buildJournalEntryPostedAlertGraph()
+        );
+        seedBuiltInTemplate(
+                KEY_MONTHLY_FINANCIAL_STATEMENT_DIGEST,
+                "Accounts",
+                "ERP Monthly Financial Statement Digest",
+                "Scheduled monthly reminder for Finance & Owner to review Trial Balance, Profit & Loss, Balance Sheet, and Cash Flow.",
+                AutomationTriggerType.SCHEDULE,
+                "{\"cronExpression\":\"0 9 1 * *\",\"timezone\":\"Asia/Kolkata\"}",
+                buildMonthlyFinancialStatementDigestGraph()
         );
         builtInSeeded.set(true);
     }
@@ -1701,6 +1785,471 @@ public class SystemAdminAutomationTemplateServiceImpl implements SystemAdminAuto
                   "edges": [
                     { "id": "e1", "source": "trigger_ap_payment_posted", "target": "set_ap_payment_vars", "sourcePort": "default", "targetPort": "default" },
                     { "id": "e2", "source": "set_ap_payment_vars", "target": "notify_ap_payment_ack", "sourcePort": "default", "targetPort": "default" }
+                  ]
+                }
+                """;
+    }
+
+    private String buildExpenseRequestApprovalFlowGraph() {
+        return """
+                {
+                  "schemaVersion": "1.0",
+                  "nodes": [
+                    {
+                      "id": "trigger_exp_req_created",
+                      "type": "trigger:event",
+                      "version": 1,
+                      "label": "ERP Domain Event",
+                      "position": { "x": 360, "y": 40 },
+                      "configuration": {
+                        "eventType": "EXPENSE_REQUEST_CREATED",
+                        "filterExpression": ""
+                      }
+                    },
+                    {
+                      "id": "set_exp_req_vars",
+                      "type": "transform:set",
+                      "version": 1,
+                      "label": "Set Variables",
+                      "position": { "x": 360, "y": 180 },
+                      "configuration": {
+                        "values": {
+                          "requestNumber": "{{ $trigger.documentNumber }}",
+                          "employeeName": "{{ $trigger.employeeName }}",
+                          "amount": "{{ $trigger.amount }}"
+                        }
+                      }
+                    },
+                    {
+                      "id": "if_exp_req_high_value",
+                      "type": "condition:if",
+                      "version": 1,
+                      "label": "If / Else Branch",
+                      "position": { "x": 360, "y": 320 },
+                      "configuration": {
+                        "expression": "$trigger.amount > 25000"
+                      }
+                    },
+                    {
+                      "id": "submit_exp_req_approval",
+                      "type": "erp:approval:submit",
+                      "version": 1,
+                      "label": "Governance: Submit for Approval",
+                      "position": { "x": 580, "y": 480 },
+                      "configuration": {
+                        "moduleName": "EXPENSES",
+                        "documentType": "EXPENSE_REQUEST",
+                        "approverRole": "FINANCE_MANAGER",
+                        "documentId": "{{ $trigger.documentId }}",
+                        "documentNumber": "{{ $trigger.documentNumber }}",
+                        "amount": "{{ $trigger.amount }}",
+                        "comments": "High-value Expense Request (> 25000) submitted for Finance Manager approval by {{ $trigger.createdByName }}"
+                      }
+                    },
+                    {
+                      "id": "notify_exp_req_standard",
+                      "type": "connector:email",
+                      "version": 1,
+                      "label": "Send Email Notification",
+                      "position": { "x": 140, "y": 480 },
+                      "configuration": {
+                        "channelName": "Accounts & Billing",
+                        "recipient": "{{ $trigger.createdByUsername }}",
+                        "subject": "Expense Request {{ $trigger.documentNumber }} Received",
+                        "content": "Expense Request {{ $trigger.documentNumber }} for {{ $trigger.employeeName }} (Amount: {{ $trigger.amount }}) has been recorded within standard threshold."
+                      }
+                    }
+                  ],
+                  "edges": [
+                    { "id": "e1", "source": "trigger_exp_req_created", "target": "set_exp_req_vars", "sourcePort": "default", "targetPort": "default" },
+                    { "id": "e2", "source": "set_exp_req_vars", "target": "if_exp_req_high_value", "sourcePort": "default", "targetPort": "default" },
+                    { "id": "e3", "source": "if_exp_req_high_value", "target": "submit_exp_req_approval", "sourcePort": "true", "targetPort": "default" },
+                    { "id": "e4", "source": "if_exp_req_high_value", "target": "notify_exp_req_standard", "sourcePort": "false", "targetPort": "default" }
+                  ]
+                }
+                """;
+    }
+
+    private String buildExpenseRequestRejectedNotifyGraph() {
+        return """
+                {
+                  "schemaVersion": "1.0",
+                  "nodes": [
+                    {
+                      "id": "trigger_exp_req_rejected",
+                      "type": "trigger:event",
+                      "version": 1,
+                      "label": "ERP Domain Event",
+                      "position": { "x": 360, "y": 40 },
+                      "configuration": {
+                        "eventType": "EXPENSE_REQUEST_REJECTED",
+                        "filterExpression": ""
+                      }
+                    },
+                    {
+                      "id": "set_exp_req_rejected_vars",
+                      "type": "transform:set",
+                      "version": 1,
+                      "label": "Set Variables",
+                      "position": { "x": 360, "y": 200 },
+                      "configuration": {
+                        "values": {
+                          "requestNumber": "{{ $trigger.documentNumber }}",
+                          "employeeName": "{{ $trigger.employeeName }}",
+                          "rejectionReason": "{{ $trigger.rejectionReason }}",
+                          "amount": "{{ $trigger.amount }}"
+                        }
+                      }
+                    },
+                    {
+                      "id": "notify_exp_req_rejected",
+                      "type": "connector:email",
+                      "version": 1,
+                      "label": "Send Email Notification",
+                      "position": { "x": 360, "y": 380 },
+                      "configuration": {
+                        "channelName": "Accounts & Billing",
+                        "recipient": "{{ $trigger.createdByUsername }}",
+                        "subject": "Expense Request {{ $trigger.documentNumber }} Rejected",
+                        "content": "Expense Request {{ $trigger.documentNumber }} for {{ $trigger.employeeName }} (Amount: {{ $trigger.amount }}) was rejected. Reason: {{ $trigger.rejectionReason }}"
+                      }
+                    }
+                  ],
+                  "edges": [
+                    { "id": "e1", "source": "trigger_exp_req_rejected", "target": "set_exp_req_rejected_vars", "sourcePort": "default", "targetPort": "default" },
+                    { "id": "e2", "source": "set_exp_req_rejected_vars", "target": "notify_exp_req_rejected", "sourcePort": "default", "targetPort": "default" }
+                  ]
+                }
+                """;
+    }
+
+    private String buildExpenseApprovedFinanceNotifyGraph() {
+        return """
+                {
+                  "schemaVersion": "1.0",
+                  "nodes": [
+                    {
+                      "id": "trigger_exp_approved",
+                      "type": "trigger:event",
+                      "version": 1,
+                      "label": "ERP Domain Event",
+                      "position": { "x": 360, "y": 40 },
+                      "configuration": {
+                        "eventType": "EXPENSE_APPROVED",
+                        "filterExpression": ""
+                      }
+                    },
+                    {
+                      "id": "set_exp_approved_vars",
+                      "type": "transform:set",
+                      "version": 1,
+                      "label": "Set Variables",
+                      "position": { "x": 360, "y": 200 },
+                      "configuration": {
+                        "values": {
+                          "claimNo": "{{ $trigger.documentNumber }}",
+                          "employeeName": "{{ $trigger.employeeName }}",
+                          "amount": "{{ $trigger.amount }}"
+                        }
+                      }
+                    },
+                    {
+                      "id": "notify_exp_approved_finance",
+                      "type": "connector:email",
+                      "version": 1,
+                      "label": "Send Email Notification",
+                      "position": { "x": 360, "y": 380 },
+                      "configuration": {
+                        "channelName": "Accounts & Billing",
+                        "recipient": "{{ $trigger.createdByUsername }}",
+                        "subject": "Expense {{ $trigger.documentNumber }} Approved & Posted",
+                        "content": "Expense Claim {{ $trigger.documentNumber }} for {{ $trigger.employeeName }} (Amount: {{ $trigger.amount }}) has been approved and recorded in the general ledger."
+                      }
+                    }
+                  ],
+                  "edges": [
+                    { "id": "e1", "source": "trigger_exp_approved", "target": "set_exp_approved_vars", "sourcePort": "default", "targetPort": "default" },
+                    { "id": "e2", "source": "set_exp_approved_vars", "target": "notify_exp_approved_finance", "sourcePort": "default", "targetPort": "default" }
+                  ]
+                }
+                """;
+    }
+
+    private String buildReimbursementApprovalAndPayoutNotifyGraph() {
+        return """
+                {
+                  "schemaVersion": "1.0",
+                  "nodes": [
+                    {
+                      "id": "trigger_reimb_requested",
+                      "type": "trigger:event",
+                      "version": 1,
+                      "label": "ERP Domain Event",
+                      "position": { "x": 360, "y": 40 },
+                      "configuration": {
+                        "eventType": "REIMBURSEMENT_REQUESTED",
+                        "filterExpression": ""
+                      }
+                    },
+                    {
+                      "id": "if_reimb_high_value",
+                      "type": "condition:if",
+                      "version": 1,
+                      "label": "If / Else Branch",
+                      "position": { "x": 360, "y": 200 },
+                      "configuration": {
+                        "expression": "$trigger.amount > 15000"
+                      }
+                    },
+                    {
+                      "id": "submit_reimb_approval",
+                      "type": "erp:approval:submit",
+                      "version": 1,
+                      "label": "Governance: Submit for Approval",
+                      "position": { "x": 580, "y": 380 },
+                      "configuration": {
+                        "moduleName": "EXPENSES",
+                        "documentType": "REIMBURSEMENT",
+                        "approverRole": "FINANCE_MANAGER",
+                        "documentId": "{{ $trigger.documentId }}",
+                        "documentNumber": "{{ $trigger.documentNumber }}",
+                        "amount": "{{ $trigger.amount }}",
+                        "comments": "High-value Reimbursement (> 15000) submitted for Finance Manager approval"
+                      }
+                    },
+                    {
+                      "id": "notify_reimb_payout",
+                      "type": "connector:email",
+                      "version": 1,
+                      "label": "Send Email Notification",
+                      "position": { "x": 140, "y": 380 },
+                      "configuration": {
+                        "channelName": "Accounts & Billing",
+                        "recipient": "{{ $trigger.createdByUsername }}",
+                        "subject": "Reimbursement {{ $trigger.documentNumber }} Queued for Payout",
+                        "content": "Reimbursement {{ $trigger.documentNumber }} (Amount: {{ $trigger.amount }}) has been queued for finance payout processing."
+                      }
+                    }
+                  ],
+                  "edges": [
+                    { "id": "e1", "source": "trigger_reimb_requested", "target": "if_reimb_high_value", "sourcePort": "default", "targetPort": "default" },
+                    { "id": "e2", "source": "if_reimb_high_value", "target": "submit_reimb_approval", "sourcePort": "true", "targetPort": "default" },
+                    { "id": "e3", "source": "if_reimb_high_value", "target": "notify_reimb_payout", "sourcePort": "false", "targetPort": "default" }
+                  ]
+                }
+                """;
+    }
+
+    private String buildCreditNoteApprovalFlowGraph() {
+        return """
+                {
+                  "schemaVersion": "1.0",
+                  "nodes": [
+                    {
+                      "id": "trigger_credit_note_created",
+                      "type": "trigger:event",
+                      "version": 1,
+                      "label": "ERP Domain Event",
+                      "position": { "x": 360, "y": 40 },
+                      "configuration": {
+                        "eventType": "CREDIT_NOTE_CREATED",
+                        "filterExpression": ""
+                      }
+                    },
+                    {
+                      "id": "if_credit_note_high_value",
+                      "type": "condition:if",
+                      "version": 1,
+                      "label": "If / Else Branch",
+                      "position": { "x": 360, "y": 200 },
+                      "configuration": {
+                        "expression": "$trigger.amount > 50000"
+                      }
+                    },
+                    {
+                      "id": "submit_credit_note_approval",
+                      "type": "erp:approval:submit",
+                      "version": 1,
+                      "label": "Governance: Submit for Approval",
+                      "position": { "x": 580, "y": 380 },
+                      "configuration": {
+                        "moduleName": "ACCOUNT",
+                        "documentType": "CREDIT_NOTE",
+                        "approverRole": "FINANCE_MANAGER",
+                        "documentId": "{{ $trigger.documentId }}",
+                        "documentNumber": "{{ $trigger.documentNumber }}",
+                        "amount": "{{ $trigger.amount }}",
+                        "comments": "High-value Credit Note (> 50000) submitted for Finance Manager approval"
+                      }
+                    },
+                    {
+                      "id": "notify_credit_note_accounts",
+                      "type": "connector:email",
+                      "version": 1,
+                      "label": "Send Email Notification",
+                      "position": { "x": 140, "y": 380 },
+                      "configuration": {
+                        "channelName": "Accounts & Billing",
+                        "recipient": "{{ $trigger.createdByUsername }}",
+                        "subject": "Credit Note {{ $trigger.documentNumber }} Created",
+                        "content": "Credit Note {{ $trigger.documentNumber }} (Amount: {{ $trigger.amount }}) has been created within standard threshold."
+                      }
+                    }
+                  ],
+                  "edges": [
+                    { "id": "e1", "source": "trigger_credit_note_created", "target": "if_credit_note_high_value", "sourcePort": "default", "targetPort": "default" },
+                    { "id": "e2", "source": "if_credit_note_high_value", "target": "submit_credit_note_approval", "sourcePort": "true", "targetPort": "default" },
+                    { "id": "e3", "source": "if_credit_note_high_value", "target": "notify_credit_note_accounts", "sourcePort": "false", "targetPort": "default" }
+                  ]
+                }
+                """;
+    }
+
+    private String buildDebitNoteApprovalFlowGraph() {
+        return """
+                {
+                  "schemaVersion": "1.0",
+                  "nodes": [
+                    {
+                      "id": "trigger_debit_note_created",
+                      "type": "trigger:event",
+                      "version": 1,
+                      "label": "ERP Domain Event",
+                      "position": { "x": 360, "y": 40 },
+                      "configuration": {
+                        "eventType": "DEBIT_NOTE_CREATED",
+                        "filterExpression": ""
+                      }
+                    },
+                    {
+                      "id": "if_debit_note_high_value",
+                      "type": "condition:if",
+                      "version": 1,
+                      "label": "If / Else Branch",
+                      "position": { "x": 360, "y": 200 },
+                      "configuration": {
+                        "expression": "$trigger.amount > 50000"
+                      }
+                    },
+                    {
+                      "id": "submit_debit_note_approval",
+                      "type": "erp:approval:submit",
+                      "version": 1,
+                      "label": "Governance: Submit for Approval",
+                      "position": { "x": 580, "y": 380 },
+                      "configuration": {
+                        "moduleName": "ACCOUNT",
+                        "documentType": "DEBIT_NOTE",
+                        "approverRole": "FINANCE_MANAGER",
+                        "documentId": "{{ $trigger.documentId }}",
+                        "documentNumber": "{{ $trigger.documentNumber }}",
+                        "amount": "{{ $trigger.amount }}",
+                        "comments": "High-value Debit Note (> 50000) submitted for Finance Manager approval"
+                      }
+                    },
+                    {
+                      "id": "notify_debit_note_accounts",
+                      "type": "connector:email",
+                      "version": 1,
+                      "label": "Send Email Notification",
+                      "position": { "x": 140, "y": 380 },
+                      "configuration": {
+                        "channelName": "Accounts & Billing",
+                        "recipient": "{{ $trigger.createdByUsername }}",
+                        "subject": "Debit Note {{ $trigger.documentNumber }} Created",
+                        "content": "Debit Note {{ $trigger.documentNumber }} (Amount: {{ $trigger.amount }}) has been created within standard threshold."
+                      }
+                    }
+                  ],
+                  "edges": [
+                    { "id": "e1", "source": "trigger_debit_note_created", "target": "if_debit_note_high_value", "sourcePort": "default", "targetPort": "default" },
+                    { "id": "e2", "source": "if_debit_note_high_value", "target": "submit_debit_note_approval", "sourcePort": "true", "targetPort": "default" },
+                    { "id": "e3", "source": "if_debit_note_high_value", "target": "notify_debit_note_accounts", "sourcePort": "false", "targetPort": "default" }
+                  ]
+                }
+                """;
+    }
+
+    private String buildJournalEntryPostedAlertGraph() {
+        return """
+                {
+                  "schemaVersion": "1.0",
+                  "nodes": [
+                    {
+                      "id": "trigger_journal_posted",
+                      "type": "trigger:event",
+                      "version": 1,
+                      "label": "ERP Domain Event",
+                      "position": { "x": 360, "y": 40 },
+                      "configuration": {
+                        "eventType": "JOURNAL_ENTRY_POSTED",
+                        "filterExpression": ""
+                      }
+                    },
+                    {
+                      "id": "if_journal_high_value",
+                      "type": "condition:if",
+                      "version": 1,
+                      "label": "If / Else Branch",
+                      "position": { "x": 360, "y": 200 },
+                      "configuration": {
+                        "expression": "$trigger.amount > 100000"
+                      }
+                    },
+                    {
+                      "id": "notify_journal_high_value",
+                      "type": "connector:email",
+                      "version": 1,
+                      "label": "Send Email Notification",
+                      "position": { "x": 580, "y": 380 },
+                      "configuration": {
+                        "channelName": "Accounts & Billing",
+                        "recipient": "FINANCE_MANAGER",
+                        "subject": "High-Value Journal Entry {{ $trigger.documentNumber }} Posted",
+                        "content": "GL Journal Entry {{ $trigger.documentNumber }} (Amount: {{ $trigger.amount }}, Narration: {{ $trigger.narration }}) exceeded 100000 and is flagged for Finance Manager review."
+                      }
+                    }
+                  ],
+                  "edges": [
+                    { "id": "e1", "source": "trigger_journal_posted", "target": "if_journal_high_value", "sourcePort": "default", "targetPort": "default" },
+                    { "id": "e2", "source": "if_journal_high_value", "target": "notify_journal_high_value", "sourcePort": "true", "targetPort": "default" }
+                  ]
+                }
+                """;
+    }
+
+    private String buildMonthlyFinancialStatementDigestGraph() {
+        return """
+                {
+                  "schemaVersion": "1.0",
+                  "nodes": [
+                    {
+                      "id": "trigger_monthly_finance_digest",
+                      "type": "trigger:schedule",
+                      "version": 1,
+                      "label": "Schedule (Cron)",
+                      "position": { "x": 360, "y": 40 },
+                      "configuration": {
+                        "cronExpression": "0 9 1 * *",
+                        "timezone": "Asia/Kolkata"
+                      }
+                    },
+                    {
+                      "id": "notify_monthly_finance_digest",
+                      "type": "connector:email",
+                      "version": 1,
+                      "label": "Send Email Notification",
+                      "position": { "x": 360, "y": 220 },
+                      "configuration": {
+                        "channelName": "Accounts & Billing",
+                        "recipient": "OWNER",
+                        "subject": "Monthly Financial Statement Review Digest",
+                        "content": "Monthly close reminder: Please review Trial Balance, Profit & Loss, Balance Sheet, and Cash Flow statements for the completed period."
+                      }
+                    }
+                  ],
+                  "edges": [
+                    { "id": "e1", "source": "trigger_monthly_finance_digest", "target": "notify_monthly_finance_digest", "sourcePort": "default", "targetPort": "default" }
                   ]
                 }
                 """;

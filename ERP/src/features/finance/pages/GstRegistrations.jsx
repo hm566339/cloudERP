@@ -76,7 +76,7 @@ const RegistrationOverview = ({ data }) => {
 
 const DEFAULT_COLUMNS = ['gstin', 'legalName', 'registrationType', 'stateCode.stateName', 'default'];
 
-export default function GstRegistrations() {
+export default function GstRegistrations({ tabsNode = null } = {}) {
   const [isExportModalOpen, setIsExportModalOpen] = useState(false);
   const navigate = useNavigate();
   const dispatch = useAppDispatch();
@@ -274,6 +274,8 @@ export default function GstRegistrations() {
           </button>
         </RequirePermission>
       </PageHeader>
+
+      {tabsNode}
 
       <div className="flex-1 p-6 overflow-hidden flex flex-col">
         <DataTable

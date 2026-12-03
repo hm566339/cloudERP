@@ -39,11 +39,13 @@ import com.erp.account.modules.company.repository.CompanyRepository;
 import com.erp.account.modules.fiscalyear.repository.FiscalYearRepository;
 import com.erp.account.modules.gljournal.repository.GlJournalEntryRepository;
 import com.erp.account.modules.gljournal.repository.GlJournalLineRepository;
+import com.erp.account.integration.workflow.client.WorkflowClient;
 import com.erp.account.modules.gljournal.service.GlJournalEntryService;
 import com.erp.account.modules.common.service.VoucherNumberGenerator;
 
-import lombok.AllArgsConstructor;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
@@ -68,7 +70,7 @@ import com.fasterxml.jackson.databind.node.ObjectNode;
 
 
 @Service
-@AllArgsConstructor
+@RequiredArgsConstructor
 @Slf4j
 public class GlJournalEntryServiceImpl implements GlJournalEntryService {
 
@@ -965,7 +967,43 @@ public class GlJournalEntryServiceImpl implements GlJournalEntryService {
 
         GlJournalEntry posted = journalEntryRepository.save(existing);
         updateBalanceSnapshots(posted);
+        if ("POST".equalsIgnoreCase(actionType)) {
+            publishJournalEntryEvent(posted);
+        }
 
         return journalEntryMapper.entityToResponse(posted);
+    }
+
+    @Autowired(required = false)
+    private WorkflowClient workflowClient;
+
+    private void publishJournalEntryEvent(GlJournalEntry je) {
+        if (je == null || workflowClient == null || je.getCompany() == null || je.getCompany().getId() == null) {
+            return;
+        }
+        try {
+            BigDecimal amount = je.getTotalDebit() != null ? je.getTotalDebit() : BigDecimal.ZERO;
+            java.util.Map<String, Object> payload = new java.util.HashMap<>();
+            payload.put("module", "ACCOUNT");
+            payload.put("documentId", je.getId() != null ? je.getId().toString() : null);
+            payload.put("documentNumber", je.getVoucherNo());
+            payload.put("voucherNo", je.getVoucherNo());
+            payload.put("amount", amount);
+            payload.put("totalAmount", amount);
+            payload.put("currency", "INR");
+            payload.put("narration", je.getNarration());
+            payload.put("sourceModule", je.getSourceModule() != null ? je.getSourceModule().name() : null);
+            payload.put("documentDate", je.getVoucherDate() != null ? je.getVoucherDate().toString() : null);
+            payload.put("status", je.getStatus() != null ? je.getStatus().name() : null);
+            workflowClient.publishDomainEvent(
+                    je.getCompany().getId(),
+                    "journal_entry.posted",
+                    "JOURNAL_ENTRY",
+                    je.getId(),
+                    je.getVoucherNo(),
+                    payload);
+        } catch (Exception e) {
+            log.warn("Failed to publish journal_entry.posted event for {}: {}", je.getVoucherNo(), e.getMessage());
+        }
     }
 }

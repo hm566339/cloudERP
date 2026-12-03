@@ -31,12 +31,14 @@ import com.erp.account.modules.vendor.entity.Vendor;
 import com.erp.account.modules.apinvoice.entity.ApInvoiceItem;
 import com.erp.account.modules.appayment.entity.ApPaymentAllocation;
 import org.springframework.data.jpa.domain.Specification;
+import com.erp.account.integration.workflow.client.WorkflowClient;
 import com.erp.account.modules.debitnote.service.DebitNoteService;
 import com.erp.account.modules.gljournal.entity.GlJournalEntry;
 import com.erp.account.modules.gljournal.service.GlJournalEntryService;
 import com.erp.account.modules.report.gst.event.GstCacheEvictEvent;
 import com.erp.account.util.Invoice;
 import com.erp.account.util.TenantUtils;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationEventPublisher;
 
 import lombok.RequiredArgsConstructor;
@@ -63,6 +65,9 @@ public class DebitNoteServiceImpl implements DebitNoteService {
     private final ApInvoiceRepository apInvoiceRepository;
     private final GlJournalEntryService glJournalEntryService;
     private final AccountingPolicyService accountingPolicyService;
+
+    @Autowired(required = false)
+    private WorkflowClient workflowClient;
     private final AccountingPostingService accountingPostingService;
     private final AccountingValidationService accountingValidationService;
     private final DebitNoteMapper debitNoteMapper;
@@ -127,6 +132,7 @@ public class DebitNoteServiceImpl implements DebitNoteService {
         if (eventPublisher != null) {
             eventPublisher.publishEvent(new GstCacheEvictEvent(this));
         }
+        publishDebitNoteEvent(resolvedCompanyId, "debit_note.created", saved);
         return debitNoteMapper.toResponse(saved);
     }
 
@@ -428,7 +434,11 @@ public class DebitNoteServiceImpl implements DebitNoteService {
         debitNote.setStatus(DocumentStatus.POSTED);
         debitNote.setGlPostingStatus(PostingStatus.POSTED);
         DebitNote posted = debitNoteRepository.save(debitNote);
-        eventPublisher.publishEvent(new GstCacheEvictEvent(this));
+        if (eventPublisher != null) {
+            eventPublisher.publishEvent(new GstCacheEvictEvent(this));
+        }
+        UUID companyId = posted.getCompany() != null ? posted.getCompany().getId() : TenantUtils.getCurrentCompanyId();
+        publishDebitNoteEvent(companyId, "debit_note.posted", posted);
         return debitNoteMapper.toResponse(posted);
     }
 
@@ -533,5 +543,27 @@ public class DebitNoteServiceImpl implements DebitNoteService {
         Company company = new Company();
         company.setId(companyId);
         return company;
+    }
+
+    private void publishDebitNoteEvent(UUID companyId, String eventName, DebitNote dn) {
+        if (dn == null || workflowClient == null || companyId == null) {
+            return;
+        }
+        try {
+            BigDecimal total = defaultAmount(dn.getAmount()).add(defaultAmount(dn.getGstAmount()));
+            java.util.Map<String, Object> payload = new java.util.HashMap<>();
+            payload.put("module", "ACCOUNT");
+            payload.put("documentId", dn.getId() != null ? dn.getId().toString() : null);
+            payload.put("documentNumber", dn.getDebitNoteNo());
+            payload.put("debitNoteNo", dn.getDebitNoteNo());
+            payload.put("amount", total);
+            payload.put("totalAmount", total);
+            payload.put("currency", "INR");
+            payload.put("documentDate", dn.getNoteDate() != null ? dn.getNoteDate().toString() : null);
+            payload.put("status", dn.getStatus() != null ? dn.getStatus().name() : null);
+            workflowClient.publishDomainEvent(companyId, eventName, "DEBIT_NOTE", dn.getId(), dn.getDebitNoteNo(), payload);
+        } catch (Exception e) {
+            log.warn("Failed to publish {} event for DebitNote {}: {}", eventName, dn.getDebitNoteNo(), e.getMessage());
+        }
     }
 }
