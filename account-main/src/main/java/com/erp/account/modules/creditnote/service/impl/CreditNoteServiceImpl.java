@@ -174,6 +174,7 @@ public class CreditNoteServiceImpl implements CreditNoteService {
         if (eventPublisher != null) {
             eventPublisher.publishEvent(new com.erp.account.modules.report.gst.event.GstCacheEvictEvent(this));
         }
+        publishCreditNoteEvent(resolveCompanyId(submitted), "credit_note.submitted", submitted);
     }
 
     @Override
@@ -192,6 +193,7 @@ public class CreditNoteServiceImpl implements CreditNoteService {
         if (eventPublisher != null) {
             eventPublisher.publishEvent(new com.erp.account.modules.report.gst.event.GstCacheEvictEvent(this));
         }
+        publishCreditNoteEvent(resolveCompanyId(approved), "credit_note.approved", approved);
     }
 
     @Override
@@ -203,6 +205,7 @@ public class CreditNoteServiceImpl implements CreditNoteService {
         if (eventPublisher != null) {
             eventPublisher.publishEvent(new com.erp.account.modules.report.gst.event.GstCacheEvictEvent(this));
         }
+        publishCreditNoteEvent(resolveCompanyId(rejected), "credit_note.rejected", rejected);
     }
 
     @Override
@@ -258,6 +261,7 @@ public class CreditNoteServiceImpl implements CreditNoteService {
         if (eventPublisher != null) {
             eventPublisher.publishEvent(new com.erp.account.modules.report.gst.event.GstCacheEvictEvent(this));
         }
+        publishCreditNoteEvent(resolveCompanyId(reversed), "credit_note.reversed", reversed);
     }
 
     @Override
@@ -344,25 +348,41 @@ public class CreditNoteServiceImpl implements CreditNoteService {
         return company;
     }
 
+    private UUID resolveCompanyId(CreditNote cn) {
+        return cn != null && cn.getCompany() != null && cn.getCompany().getId() != null
+                ? cn.getCompany().getId()
+                : TenantUtils.getCurrentCompanyId();
+    }
+
     private void publishCreditNoteEvent(UUID companyId, String eventName, CreditNote cn) {
         if (cn == null || workflowClient == null || companyId == null) {
             return;
         }
-        try {
-            BigDecimal total = creditNoteTotal(cn);
-            java.util.Map<String, Object> payload = new java.util.HashMap<>();
-            payload.put("module", "ACCOUNT");
-            payload.put("documentId", cn.getId() != null ? cn.getId().toString() : null);
-            payload.put("documentNumber", cn.getCreditNoteNo());
-            payload.put("creditNoteNo", cn.getCreditNoteNo());
-            payload.put("amount", total);
-            payload.put("totalAmount", total);
-            payload.put("currency", "INR");
-            payload.put("documentDate", cn.getNoteDate() != null ? cn.getNoteDate().toString() : null);
-            payload.put("status", cn.getStatus() != null ? cn.getStatus().name() : null);
-            workflowClient.publishDomainEvent(companyId, eventName, "CREDIT_NOTE", cn.getId(), cn.getCreditNoteNo(), payload);
-        } catch (Exception e) {
-            log.warn("Failed to publish {} event for CreditNote {}: {}", eventName, cn.getCreditNoteNo(), e.getMessage());
+        BigDecimal total = creditNoteTotal(cn);
+        java.util.Map<String, Object> extra = new java.util.HashMap<>();
+        extra.put("creditNoteNo", cn.getCreditNoteNo());
+        if (cn.getSalesInvoice() != null) {
+            extra.put("salesInvoiceId", cn.getSalesInvoice().getId() != null ? cn.getSalesInvoice().getId().toString() : null);
+            extra.put("invoiceNumber", cn.getSalesInvoice().getInvoiceNumber());
+            if (cn.getSalesInvoice().getCustomer() != null) {
+                var customer = cn.getSalesInvoice().getCustomer();
+                extra.put("customerId", customer.getId() != null ? customer.getId().toString() : null);
+                extra.put("customerName", customer.getCustomerName());
+                extra.put("customerEmail", customer.getEmail());
+            }
         }
+        ErpDomainEventHelper.publishAccountingEvent(
+                workflowClient,
+                companyId,
+                eventName,
+                "CREDIT_NOTE",
+                cn.getId(),
+                cn.getCreditNoteNo(),
+                total,
+                "INR",
+                cn.getNoteDate(),
+                cn.getStatus() != null ? cn.getStatus().name() : null,
+                extra
+        );
     }
 }

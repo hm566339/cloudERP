@@ -1250,6 +1250,7 @@ public class SalesInvoiceServiceImpl implements SalesInvoiceService {
         invoice.setStatus(InvoiceStatus.CANCELLED);
 
         salesInvoiceRepository.save(invoice);
+        publishSalesInvoiceDomainEvent(invoice.getCompanyId(), "sales.invoice.cancelled", invoice);
         log.info("Sales invoice cancelled successfully: {}", invoiceId);
     }
 

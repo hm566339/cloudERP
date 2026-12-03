@@ -282,4 +282,56 @@ class SalesDomainEventPublishingTest {
                     eq(rvId), eq("RV-2026-050"), anyMap());
         }
     }
+
+    @Test
+    void testErpDomainEventHelper_AccountingAndPurchaseEventsIncludeStandardFieldsAndSwallowErrors() {
+        UUID docId = UUID.randomUUID();
+        com.erp.account.integration.workflow.client.ErpDomainEventHelper.publishAccountingEvent(
+                workflowClient,
+                companyId,
+                "credit_note.created",
+                "CREDIT_NOTE",
+                docId,
+                "CN-2026-001",
+                new BigDecimal("55000.00"),
+                "INR",
+                LocalDate.of(2026, 12, 3),
+                "DRAFT",
+                Map.of("customerName", "Acme Corp")
+        );
+
+        ArgumentCaptor<Map<String, Object>> payloadCaptor = ArgumentCaptor.forClass(Map.class);
+        verify(workflowClient).publishDomainEvent(
+                eq(companyId),
+                eq("credit_note.created"),
+                eq("CREDIT_NOTE"),
+                eq(docId),
+                eq("CN-2026-001"),
+                payloadCaptor.capture()
+        );
+        Map<String, Object> captured = payloadCaptor.getValue();
+        assertEquals("ACCOUNT", captured.get("module"));
+        assertEquals("CN-2026-001", captured.get("documentNumber"));
+        assertEquals(new BigDecimal("55000.00"), captured.get("amount"));
+        assertEquals("Acme Corp", captured.get("customerName"));
+
+        // Verify downstream workflow-service failure never throws / rolls back accounting tx
+        doThrow(new RuntimeException("workflow-service unavailable"))
+                .when(workflowClient).publishDomainEvent(any(), any(), any(), any(), any(), any());
+        assertDoesNotThrow(() -> com.erp.account.integration.workflow.client.ErpDomainEventHelper.publishPurchaseEvent(
+                workflowClient,
+                companyId,
+                "purchase_return.confirmed",
+                "PURCHASE_RETURN",
+                docId,
+                "PR-2026-001",
+                null,
+                null,
+                new BigDecimal("12000.00"),
+                "INR",
+                LocalDate.of(2026, 12, 3),
+                "CONFIRMED",
+                Collections.emptyMap()
+        ));
+    }
 }

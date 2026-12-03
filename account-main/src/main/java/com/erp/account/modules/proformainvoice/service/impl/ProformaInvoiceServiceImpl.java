@@ -382,6 +382,8 @@ public class ProformaInvoiceServiceImpl implements ProformaInvoiceService {
         ProformaInvoice saved = proformaInvoiceRepository.save(pi);
         if (newStatus == ProformaInvoiceStatus.CONFIRMED) {
             publishProformaInvoiceDomainEvent(resolvedCompanyId, "proforma_invoice.confirmed", saved);
+        } else if (newStatus == ProformaInvoiceStatus.CANCELLED) {
+            publishProformaInvoiceDomainEvent(resolvedCompanyId, "proforma_invoice.cancelled", saved);
         }
         return toResponseWithQuotation(saved, resolvedCompanyId);
     }

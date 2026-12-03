@@ -95,6 +95,37 @@ public final class ErpDomainEventHelper {
         }
     }
 
+    public static void publishAccountingEvent(
+            WorkflowClient workflowClient,
+            UUID companyId,
+            String eventName,
+            String documentType,
+            UUID documentId,
+            String documentNumber,
+            BigDecimal amount,
+            String currency,
+            LocalDate documentDate,
+            String status,
+            Map<String, Object> extraFields) {
+        if (workflowClient == null || companyId == null || eventName == null || documentId == null) {
+            return;
+        }
+        try {
+            Map<String, Object> payload = new HashMap<>();
+            payload.put("module", "ACCOUNT");
+            payload.put("documentId", documentId.toString());
+            payload.put("documentNumber", documentNumber);
+
+            populateCommonFields(payload, amount, currency, documentDate, status, extraFields);
+
+            log.info("Publishing Accounting domain event '{}' for {} {} (companyId={})",
+                    eventName, documentType, documentNumber, companyId);
+            workflowClient.publishDomainEvent(companyId, eventName, documentType, documentId, documentNumber, payload);
+        } catch (Exception e) {
+            log.warn("Failed to publish {} domain event for {} {}: {}", eventName, documentType, documentNumber, e.getMessage());
+        }
+    }
+
     private static void populateCommonFields(
             Map<String, Object> payload,
             BigDecimal amount,

@@ -31,6 +31,7 @@ import com.erp.account.modules.vendor.entity.Vendor;
 import com.erp.account.modules.apinvoice.entity.ApInvoiceItem;
 import com.erp.account.modules.appayment.entity.ApPaymentAllocation;
 import org.springframework.data.jpa.domain.Specification;
+import com.erp.account.integration.workflow.client.ErpDomainEventHelper;
 import com.erp.account.integration.workflow.client.WorkflowClient;
 import com.erp.account.modules.debitnote.service.DebitNoteService;
 import com.erp.account.modules.gljournal.entity.GlJournalEntry;
@@ -372,7 +373,11 @@ public class DebitNoteServiceImpl implements DebitNoteService {
 
         debitNote.setStatus(DocumentStatus.APPROVED);
         DebitNote approved = debitNoteRepository.save(debitNote);
-        eventPublisher.publishEvent(new GstCacheEvictEvent(this));
+        if (eventPublisher != null) {
+            eventPublisher.publishEvent(new GstCacheEvictEvent(this));
+        }
+        UUID companyId = approved.getCompany() != null ? approved.getCompany().getId() : TenantUtils.getCurrentCompanyId();
+        publishDebitNoteEvent(companyId, "debit_note.approved", approved);
         return debitNoteMapper.toResponse(approved);
     }
 
@@ -549,21 +554,31 @@ public class DebitNoteServiceImpl implements DebitNoteService {
         if (dn == null || workflowClient == null || companyId == null) {
             return;
         }
-        try {
-            BigDecimal total = defaultAmount(dn.getAmount()).add(defaultAmount(dn.getGstAmount()));
-            java.util.Map<String, Object> payload = new java.util.HashMap<>();
-            payload.put("module", "ACCOUNT");
-            payload.put("documentId", dn.getId() != null ? dn.getId().toString() : null);
-            payload.put("documentNumber", dn.getDebitNoteNo());
-            payload.put("debitNoteNo", dn.getDebitNoteNo());
-            payload.put("amount", total);
-            payload.put("totalAmount", total);
-            payload.put("currency", "INR");
-            payload.put("documentDate", dn.getNoteDate() != null ? dn.getNoteDate().toString() : null);
-            payload.put("status", dn.getStatus() != null ? dn.getStatus().name() : null);
-            workflowClient.publishDomainEvent(companyId, eventName, "DEBIT_NOTE", dn.getId(), dn.getDebitNoteNo(), payload);
-        } catch (Exception e) {
-            log.warn("Failed to publish {} event for DebitNote {}: {}", eventName, dn.getDebitNoteNo(), e.getMessage());
+        BigDecimal total = defaultAmount(dn.getAmount()).add(defaultAmount(dn.getGstAmount()));
+        java.util.Map<String, Object> extra = new java.util.HashMap<>();
+        extra.put("debitNoteNo", dn.getDebitNoteNo());
+        if (dn.getApInvoice() != null) {
+            extra.put("apInvoiceId", dn.getApInvoice().getId() != null ? dn.getApInvoice().getId().toString() : null);
+            extra.put("invoiceNumber", dn.getApInvoice().getInvoiceNo());
+            if (dn.getApInvoice().getVendor() != null) {
+                Vendor vendor = dn.getApInvoice().getVendor();
+                extra.put("vendorId", vendor.getId() != null ? vendor.getId().toString() : null);
+                extra.put("vendorName", vendor.getVendorName());
+                extra.put("vendorEmail", vendor.getEmail());
+            }
         }
+        ErpDomainEventHelper.publishAccountingEvent(
+                workflowClient,
+                companyId,
+                eventName,
+                "DEBIT_NOTE",
+                dn.getId(),
+                dn.getDebitNoteNo(),
+                total,
+                "INR",
+                dn.getNoteDate(),
+                dn.getStatus() != null ? dn.getStatus().name() : null,
+                extra
+        );
     }
 }

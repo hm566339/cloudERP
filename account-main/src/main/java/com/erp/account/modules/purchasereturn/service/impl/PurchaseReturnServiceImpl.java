@@ -27,10 +27,13 @@ import com.erp.account.modules.purchasereturn.entity.PurchaseReturnStatus;
 import com.erp.account.modules.purchasereturn.repository.PurchaseReturnItemRepository;
 import com.erp.account.modules.purchasereturn.repository.PurchaseReturnRepository;
 import com.erp.account.modules.purchasereturn.service.PurchaseReturnService;
+import com.erp.account.integration.workflow.client.ErpDomainEventHelper;
+import com.erp.account.integration.workflow.client.WorkflowClient;
 import com.erp.account.modules.vouchersequence.service.VoucherSequenceService;
 import com.erp.account.util.TenantUtils;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -57,7 +60,10 @@ public class PurchaseReturnServiceImpl implements PurchaseReturnService {
     private final ApInvoiceRepository apInvoiceRepository;
     private final VoucherSequenceService voucherSequenceService;
     private final InventoryIntegrationService inventoryIntegrationService;
-        private final DebitNoteService debitNoteService;
+    private final DebitNoteService debitNoteService;
+
+    @Autowired(required = false)
+    private WorkflowClient workflowClient;
 
     // ─────────────────────────────────────────────────────────────────────────
     // CREATE
@@ -177,6 +183,7 @@ public class PurchaseReturnServiceImpl implements PurchaseReturnService {
 
         PurchaseReturn saved = purchaseReturnRepository.save(purchaseReturn);
         log.info("Created Purchase Return {} with ID {}", saved.getReturnNumber(), saved.getId());
+        publishPurchaseReturnEvent(resolvedCompanyId, "purchase_return.created", saved, null);
         return toResponse(saved);
     }
 
@@ -294,6 +301,7 @@ public class PurchaseReturnServiceImpl implements PurchaseReturnService {
 
         // ── Dispatch inventory outbox event ────────────────────────────────────────
         inventoryIntegrationService.schedulePurchaseReturnStockOut(saved);
+        publishPurchaseReturnEvent(resolvedCompanyId, "purchase_return.confirmed", saved, null);
 
         return toResponse(saved);
     }
@@ -363,7 +371,34 @@ public class PurchaseReturnServiceImpl implements PurchaseReturnService {
         PurchaseReturn saved = purchaseReturnRepository.save(purchaseReturn);
         log.info("Cancelled Purchase Return {} (ID: {}). Reason: {}",
                 saved.getReturnNumber(), saved.getId(), reason);
+        publishPurchaseReturnEvent(resolvedCompanyId, "purchase_return.cancelled", saved, reason);
         return toResponse(saved);
+    }
+
+    private void publishPurchaseReturnEvent(UUID companyId, String eventName, PurchaseReturn pr, String reason) {
+        if (pr == null || workflowClient == null || companyId == null) {
+            return;
+        }
+        java.util.Map<String, Object> extra = new java.util.HashMap<>();
+        extra.put("returnNumber", pr.getReturnNumber());
+        if (reason != null) {
+            extra.put("cancellationReason", reason);
+        }
+        ErpDomainEventHelper.publishPurchaseEvent(
+                workflowClient,
+                companyId,
+                eventName,
+                "PURCHASE_RETURN",
+                pr.getId(),
+                pr.getReturnNumber(),
+                pr.getVendor(),
+                pr.getVendorId(),
+                pr.getTotalAmount(),
+                "INR",
+                pr.getReturnDate(),
+                pr.getStatus() != null ? pr.getStatus().name() : null,
+                extra
+        );
     }
 
         private void applyReturnTaxFromInvoice(PurchaseReturn purchaseReturn, ApInvoice invoice) {
