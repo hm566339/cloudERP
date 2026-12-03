@@ -52,7 +52,9 @@ public class DeliveryChallanControllerTest {
         objectMapper = new ObjectMapper();
         objectMapper.registerModule(new JavaTimeModule());
 
-        mockMvc = MockMvcBuilders.standaloneSetup(deliveryChallanController).build();
+        mockMvc = MockMvcBuilders.standaloneSetup(deliveryChallanController)
+                .setControllerAdvice(new TestExceptionHandler())
+                .build();
 
         receiptId = UUID.randomUUID();
         warehouseId = UUID.randomUUID();
@@ -110,5 +112,45 @@ public class DeliveryChallanControllerTest {
                 .andExpect(jsonPath("$.message").value("Delivery Challan confirmed successfully"));
 
         verify(deliveryChallanService).confirmDeliveryChallan(eq(companyId), eq(dcId));
+    }
+
+    @Test
+    @DisplayName("POST /{id}/cancel - Uses X-Company-Id header when query param is omitted or differs")
+    public void testCancelDeliveryChallan_HeaderPrecedence() throws Exception {
+        UUID dcId = UUID.randomUUID();
+        UUID wrongQueryCompanyId = UUID.randomUUID();
+
+        mockMvc.perform(post("/api/account/v1/delivery-challans/{id}/cancel", dcId)
+                        .header("X-Company-Id", companyId.toString())
+                        .param("companyId", wrongQueryCompanyId.toString()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.message").value("Delivery Challan cancelled successfully"));
+
+        verify(deliveryChallanService).cancelDeliveryChallan(eq(companyId), eq(dcId));
+    }
+
+    @Test
+    @DisplayName("POST /{id}/cancel - Cross-tenant wrong companyId returns 404")
+    public void testCancelDeliveryChallan_WrongCompanyReturns404() throws Exception {
+        UUID dcId = UUID.randomUUID();
+        UUID wrongCompanyId = UUID.randomUUID();
+
+        org.mockito.Mockito.doThrow(new com.erp.account.common.exception.ResourceNotFoundException("Delivery Challan not found"))
+                .when(deliveryChallanService).cancelDeliveryChallan(eq(wrongCompanyId), eq(dcId));
+
+        mockMvc.perform(post("/api/account/v1/delivery-challans/{id}/cancel", dcId)
+                        .param("companyId", wrongCompanyId.toString()))
+                .andExpect(status().isNotFound());
+
+        verify(deliveryChallanService).cancelDeliveryChallan(eq(wrongCompanyId), eq(dcId));
+    }
+
+    @org.springframework.web.bind.annotation.RestControllerAdvice
+    static class TestExceptionHandler {
+        @org.springframework.web.bind.annotation.ExceptionHandler(com.erp.account.common.exception.ResourceNotFoundException.class)
+        @org.springframework.web.bind.annotation.ResponseStatus(org.springframework.http.HttpStatus.NOT_FOUND)
+        public java.util.Map<String, Object> handleNotFound(com.erp.account.common.exception.ResourceNotFoundException ex) {
+            return java.util.Map.of("success", false, "message", ex.getMessage());
+        }
     }
 }

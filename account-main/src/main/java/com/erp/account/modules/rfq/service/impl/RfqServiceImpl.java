@@ -20,6 +20,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import java.time.*;
 import com.erp.account.common.service.EmailService;
+import com.erp.account.integration.workflow.client.ErpDomainEventHelper;
+import com.erp.account.integration.workflow.client.WorkflowClient;
 import com.erp.account.modules.rfq.service.RfqPdfService;
 import com.erp.account.modules.unit.service.UnitService;
 import com.erp.account.modules.vendor.entity.Vendor;
@@ -42,6 +44,9 @@ public class RfqServiceImpl implements RfqService {
   private final RfqEmailService rfqEmailService;
   private final UnitService unitService;
   private final RfqMapper rfqMapper;
+
+  @org.springframework.beans.factory.annotation.Autowired(required = false)
+  private WorkflowClient workflowClient;
 
   @Override
   @Transactional
@@ -157,6 +162,16 @@ public class RfqServiceImpl implements RfqService {
     // 1. Transition status to SENT first — this is the primary operation
     e.setStatus(RfqStatus.SENT);
     Rfq saved = repository.save(e);
+
+    Map<String, Object> extra = new HashMap<>();
+    extra.put("rfqId", saved.getId() != null ? saved.getId().toString() : null);
+    extra.put("rfqNumber", saved.getRfqNumber());
+    extra.put("vendorCount", saved.getVendors() != null ? saved.getVendors().size() : 0);
+    ErpDomainEventHelper.publishPurchaseEvent(
+        workflowClient, company, "rfq.sent", "RFQ",
+        saved.getId(), saved.getRfqNumber(), null, null,
+        null, "INR", saved.getIssueDate(),
+        saved.getStatus() != null ? saved.getStatus().name() : null, extra);
 
     // 2. Delegate email dispatch to dedicated service
     RfqEmailDispatchResponse dispatchResponse = rfqEmailService.dispatchRfqEmails(company, id);

@@ -170,4 +170,42 @@ class DeliveryChallanStockOutTest {
                 assertEquals(DeliveryChallanStatus.DRAFT, dc.getStatus());
                 verify(deliveryChallanRepository, never()).save(any());
         }
+
+        @Test
+        @DisplayName("Should cancel CONFIRMED Delivery Challan, reverse inventory stock, and publish event")
+        void cancelDeliveryChallan_confirmed_reversesStockAndPublishesEvent() {
+                dc.setStatus(DeliveryChallanStatus.CONFIRMED);
+                when(deliveryChallanRepository.findByIdAndCompanyIdAndIsDeletedFalse(dcId, companyId))
+                                .thenReturn(Optional.of(dc));
+                when(deliveryChallanRepository.save(any(DeliveryChallan.class))).thenAnswer(i -> i.getArgument(0));
+
+                deliveryChallanService.cancelDeliveryChallan(companyId, dcId);
+
+                verify(inventoryIntegrationService, times(1)).reverseDeliveryChallanStockOut(dc, companyId);
+                assertEquals(DeliveryChallanStatus.CANCELLED, dc.getStatus());
+                verify(deliveryChallanRepository, times(1)).save(dc);
+                verify(workflowClient, times(1)).publishDomainEvent(
+                                eq(companyId),
+                                eq("delivery_challan.cancelled"),
+                                eq("DELIVERY_CHALLAN"),
+                                eq(dcId),
+                                eq("DC-2026-09-000001"),
+                                any());
+        }
+
+        @Test
+        @DisplayName("Should throw ResourceNotFoundException when cancelling Delivery Challan with wrong companyId")
+        void cancelDeliveryChallan_wrongCompany_throwsNotFound() {
+                UUID wrongCompanyId = UUID.randomUUID();
+                when(deliveryChallanRepository.findByIdAndCompanyIdAndIsDeletedFalse(dcId, wrongCompanyId))
+                                .thenReturn(Optional.empty());
+
+                com.erp.account.common.exception.ResourceNotFoundException ex = assertThrows(
+                                com.erp.account.common.exception.ResourceNotFoundException.class,
+                                () -> deliveryChallanService.cancelDeliveryChallan(wrongCompanyId, dcId));
+
+                assertEquals("Delivery Challan not found", ex.getMessage());
+                verify(inventoryIntegrationService, never()).reverseDeliveryChallanStockOut(any(), any());
+                verify(deliveryChallanRepository, never()).save(any());
+        }
 }

@@ -1,5 +1,6 @@
 import React, { useMemo, useState, useEffect } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
+import { Zap } from 'lucide-react';
 import { useRoutePath } from '../../hooks/useRoutePath';
 import { useAuth } from '../../hooks/useAuth';
 import { documentFlowApi } from '../../api/common/documentFlow.api';
@@ -11,6 +12,7 @@ import {
   setCachedModuleTabs,
   WORKFLOWS_UPDATED_EVENT,
 } from './salesWorkflowTabOrdering.js';
+import { resolveTabAutomations } from './tabAutomationResolver.js';
 import {
   salesTabs,
   purchaseTabs,
@@ -66,12 +68,13 @@ export default function ModuleTabs({ tabs = salesTabs, module, activeKey, active
 
     const loadNavigationConfig = async () => {
       try {
+        const supportsAutomationBadges = ['SALES', 'PURCHASE', 'EXPENSES', 'ACCOUNT'].includes(detectedModule);
         const requests = [documentFlowApi.getTabs(detectedModule, effectiveCompanyId)];
-        if (detectedModule === 'SALES') {
+        if (supportsAutomationBadges) {
           requests.push(
             automationApi.getWorkflows({
               status: 'ACTIVE',
-              size: 50,
+              size: 100,
               companyId: effectiveCompanyId || undefined,
             })
           );
@@ -86,6 +89,7 @@ export default function ModuleTabs({ tabs = salesTabs, module, activeKey, active
           workflowsResult?.status === 'fulfilled'
             ? extractWorkflowsList(workflowsResult.value)
             : [];
+        const automationsByTabKey = resolveTabAutomations(activeWorkflows);
 
         if (detectedModule === 'SALES') {
           const resolved = resolveSalesWorkflowNavigation({
@@ -93,8 +97,9 @@ export default function ModuleTabs({ tabs = salesTabs, module, activeKey, active
             documentFlowTabs: flowTabs,
             activeWorkflows,
           });
-          setCachedModuleTabs(effectiveCompanyId, detectedModule, resolved);
-          setDynamicState(resolved);
+          const enriched = { ...resolved, automationsByTabKey };
+          setCachedModuleTabs(effectiveCompanyId, detectedModule, enriched);
+          setDynamicState(enriched);
           return;
         }
 
@@ -123,10 +128,19 @@ export default function ModuleTabs({ tabs = salesTabs, module, activeKey, active
           tabMap.forEach((v) => ordered.push(v));
 
           if (ordered.length > 0) {
-            const resolved = { tabs: ordered, nextStepByTabKey: {} };
+            const resolved = { tabs: ordered, nextStepByTabKey: {}, automationsByTabKey };
             setCachedModuleTabs(effectiveCompanyId, detectedModule, resolved);
             setDynamicState(resolved);
+            return;
           }
+        }
+
+        if (Object.keys(automationsByTabKey).length > 0) {
+          const resolved = { tabs, nextStepByTabKey: {}, automationsByTabKey };
+          setCachedModuleTabs(effectiveCompanyId, detectedModule, resolved);
+          setDynamicState(resolved);
+        } else {
+          setDynamicState(null);
         }
       } catch {
         // Fallback gracefully to default static tabs on network error or missing config
@@ -157,6 +171,7 @@ export default function ModuleTabs({ tabs = salesTabs, module, activeKey, active
   const effectiveTabs = dynamicState?.tabs || tabs;
   const nextStepByTabKey = dynamicState?.nextStepByTabKey || {};
   const hiddenTabKeys = dynamicState?.hiddenTabKeys || [];
+  const automationsByTabKey = dynamicState?.automationsByTabKey || {};
 
   const currentPath = (location.pathname || '').replace(/\/+$/, '').toLowerCase();
   const searchParams = useMemo(() => new URLSearchParams(location.search), [location.search]);
@@ -307,12 +322,39 @@ export default function ModuleTabs({ tabs = salesTabs, module, activeKey, active
                 : 'text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] hover:bg-[var(--color-sidebar-hover-bg)]/60 dark:text-[#A0A6B5] dark:hover:text-[#E6E8EE] dark:hover:bg-[#222736] border border-transparent'
             }`;
 
+          const tabAutomation = automationsByTabKey[itemKey];
+          const hasAutomation = Boolean(tabAutomation && tabAutomation.count > 0);
+          const automationTooltip = hasAutomation
+            ? `Active automation${tabAutomation.count > 1 ? 's' : ''}: ${tabAutomation.workflows.map((w) => w.name).join(', ')}`
+            : undefined;
+          const tabTitle = [
+            isNextStep ? 'Primary next step in your company workflow' : null,
+            automationTooltip,
+          ]
+            .filter(Boolean)
+            .join(' • ') || undefined;
+
           const nextBadge = isNextStep ? (
             <span
               data-next-step="true"
               className="ml-0.5 px-1.5 py-0.5 rounded-full text-[9px] font-bold uppercase tracking-wider bg-[var(--color-primary)]/15 text-[var(--color-primary)] dark:bg-[#4C8DFF]/20 dark:text-[#9FC4FF]"
             >
               Next
+            </span>
+          ) : null;
+
+          const automationBadge = hasAutomation ? (
+            <span
+              data-automation-count={tabAutomation.count}
+              className={`inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full text-[9px] font-bold leading-none ${
+                isActive
+                  ? 'bg-white/20 text-white'
+                  : 'bg-emerald-500/10 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300 border border-emerald-500/20'
+              }`}
+              title={automationTooltip}
+            >
+              <Zap size={9} className="shrink-0" />
+              {tabAutomation.count}
             </span>
           ) : null;
 
@@ -324,10 +366,11 @@ export default function ModuleTabs({ tabs = salesTabs, module, activeKey, active
                 onClick={() => onTabChange(itemKey)}
                 className={tabClassName}
                 aria-current={isActive ? 'page' : undefined}
-                title={isNextStep ? 'Primary next step in your company workflow' : undefined}
+                title={tabTitle}
               >
                 {Icon && <Icon size={14} className={isActive ? 'text-white' : 'text-zinc-400 dark:text-[#6B7184]'} />}
                 {item.label}
+                {automationBadge}
                 {nextBadge}
               </button>
             );
@@ -339,10 +382,11 @@ export default function ModuleTabs({ tabs = salesTabs, module, activeKey, active
               to={targetPath}
               className={tabClassName}
               aria-current={isActive ? 'page' : undefined}
-              title={isNextStep ? 'Primary next step in your company workflow' : undefined}
+              title={tabTitle}
             >
               {Icon && <Icon size={14} className={isActive ? 'text-white' : 'text-zinc-400 dark:text-[#6B7184]'} />}
               {item.label}
+              {automationBadge}
               {nextBadge}
             </Link>
           );

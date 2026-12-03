@@ -29,6 +29,7 @@ import CreateDeliveryChallanModal from '../components/CreateDeliveryChallanModal
 import ViewDeliveryChallanModal from '../components/ViewDeliveryChallanModal';
 import EditDeliveryChallanModal from '../components/EditDeliveryChallanModal';
 import DeliveryInvoiceActionsModal from '../components/DeliveryInvoiceActionsModal';
+import { getActiveCompanyId, isValidCompanyId } from '../../../api/common/roleCompanyContext';
 
 function isUuid(val) {
   if (typeof val !== 'string') return false;
@@ -244,9 +245,8 @@ export default function DeliveryChallansPage() {
   const navigate = useNavigate();
   const location = useLocation();
 
-  const activeCompanyId = useParams().companyId || 
-    (() => { try { return JSON.parse(localStorage.getItem('selected_company'))?.id; } catch { return null; } })() ||
-    (() => { try { return JSON.parse(localStorage.getItem('auth_user'))?.companyCode; } catch { return null; } })();
+  const { companyId: routeCompanyId } = useParams();
+  const activeCompanyId = getActiveCompanyId() || (isValidCompanyId(routeCompanyId) ? routeCompanyId : null);
 
   const getInvoiceUrl = (invId) => {
     if (location.pathname.includes('/accounts/')) {

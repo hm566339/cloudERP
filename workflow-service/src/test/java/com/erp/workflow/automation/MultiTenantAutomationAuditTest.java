@@ -176,7 +176,7 @@ class MultiTenantAutomationAuditTest {
         // 1. Sync default templates to both Company A and Company B (and verify idempotency on repeat sync)
         SystemTemplateSyncResultResponse syncResult = templateService.syncAllCompanies();
         assertEquals(2, syncResult.getCompaniesTargeted());
-        assertEquals(18, syncResult.getWorkflowsProvisioned());
+        assertEquals(32, syncResult.getWorkflowsProvisioned());
         int countAfterFirstSync = workflowStore.size();
         SystemTemplateSyncResultResponse repeatSync = templateService.syncAllCompanies(false);
         assertEquals(0, repeatSync.getWorkflowsProvisioned());
@@ -376,6 +376,7 @@ class MultiTenantAutomationAuditTest {
     @Test
     @DisplayName("Executes Purchase Order threshold approval per company without cross-tenant leakage")
     void testPurchaseOrderMultiTenantWorkflowExecution() {
+        workflowService.setSystemAdminTemplateService(null);
         provisionThresholdApprovalWorkflow(
                 companyA,
                 "Company A PO Approval",

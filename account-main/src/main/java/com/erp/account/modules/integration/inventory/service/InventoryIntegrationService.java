@@ -1524,6 +1524,82 @@ public class InventoryIntegrationService {
         }
     }
 
+    public void reverseDeliveryChallanStockOut(DeliveryChallan dc, UUID companyId) {
+        log.info("STOCK IN REVERSAL START - DC Number: {}, Delivery Challan ID: {}", dc.getDcNumber(), dc.getId());
+
+        UUID resolvedCompanyId = companyId != null
+                ? companyId
+                : (dc.getCompanyId() != null ? dc.getCompanyId() : TenantUtils.getCurrentCompanyId());
+
+        if (dc.getItems() == null || dc.getItems().isEmpty()) {
+            log.info("No items on Delivery Challan {} to reverse in inventory.", dc.getDcNumber());
+            return;
+        }
+
+        List<PurchaseInvoiceStockInItemRequest> items = new java.util.ArrayList<>();
+        for (DeliveryChallanItem item : dc.getItems()) {
+            if (item.getItemId() == null || item.getWarehouseId() == null) {
+                continue;
+            }
+            BigDecimal qty = item.getQuantity();
+            if (qty == null || qty.compareTo(BigDecimal.ZERO) <= 0) {
+                continue;
+            }
+
+            UUID actualProductId = resolveInventoryProductId(item.getItemId(), item.getItemName(), resolvedCompanyId);
+
+            PurchaseInvoiceStockInItemRequest itemRequest = new PurchaseInvoiceStockInItemRequest();
+            itemRequest.setProductId(actualProductId);
+            itemRequest.setQuantity(qty);
+            itemRequest.setUnit(item.getUnit() != null ? item.getUnit() : "PCS");
+            itemRequest.setUnitPrice(item.getUnitPrice() != null ? item.getUnitPrice() : BigDecimal.ZERO);
+            itemRequest.setWarehouseId(item.getWarehouseId());
+            itemRequest.setLocationId(item.getLocationId());
+            items.add(itemRequest);
+        }
+
+        if (items.isEmpty()) {
+            log.info("No eligible inventory product items on Delivery Challan {} to reverse.", dc.getDcNumber());
+            return;
+        }
+
+        PurchaseInvoiceStockInRequest request = new PurchaseInvoiceStockInRequest();
+        request.setIdempotencyKey(UUID.nameUUIDFromBytes(
+                ("DC-CANCEL-" + dc.getId()).getBytes(java.nio.charset.StandardCharsets.UTF_8)));
+        request.setCompanyId(resolvedCompanyId);
+        request.setInvoiceId(dc.getId());
+        request.setInvoiceNumber(dc.getDcNumber());
+        request.setInvoiceDate(dc.getDcDate() != null ? dc.getDcDate() : java.time.LocalDate.now());
+        request.setMovementType("IN");
+        request.setItems(items);
+
+        try {
+            ResponseEntity<ApiResponse<PurchaseInvoiceStockInResponse>> responseEntity = inventoryClient
+                    .createStockIn(request);
+            if (responseEntity == null || !responseEntity.getStatusCode().is2xxSuccessful()
+                    || responseEntity.getBody() == null || !responseEntity.getBody().isSuccess()) {
+                String msg = responseEntity != null && responseEntity.getBody() != null
+                        ? responseEntity.getBody().getMessage()
+                        : "Inventory stock-in reversal failed";
+                throw new InventoryStockOutException(
+                        "Inventory reversal failed for Delivery Challan " + dc.getDcNumber() + ": " + msg);
+            }
+            log.info("Successfully reversed inventory stock for cancelled Delivery Challan: {}", dc.getDcNumber());
+        } catch (FeignException e) {
+            log.error("Feign error during Delivery Challan stock reversal for DC {}: Status {}, Response {}",
+                    dc.getDcNumber(), e.status(), e.contentUTF8());
+            throw new InventoryStockOutException(
+                    "Inventory reversal failed for Delivery Challan " + dc.getDcNumber() + ": " + e.getMessage());
+        } catch (InventoryStockOutException e) {
+            throw e;
+        } catch (Exception e) {
+            log.error("Unexpected error during Delivery Challan stock reversal for DC {}: {}", dc.getDcNumber(),
+                    e.getMessage(), e);
+            throw new InventoryStockOutException(
+                    "Delivery Challan stock reversal failed: " + e.getMessage());
+        }
+    }
+
     public void clearProductCache() {
         resolvedProductCache.clear();
     }

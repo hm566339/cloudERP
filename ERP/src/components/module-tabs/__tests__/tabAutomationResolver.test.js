@@ -1,0 +1,118 @@
+import { describe, it } from 'node:test';
+import assert from 'node:assert/strict';
+import { resolveTabAutomations, mapEventNameToTabKey } from '../tabAutomationResolver.js';
+import { purchaseTabs } from '../tabConfig.js';
+
+describe('ModuleTabs Automation-Aware Tab Resolver Test Suite', () => {
+  it('1. Returns empty map when no active automations exist (normal fallback)', () => {
+    assert.deepEqual(resolveTabAutomations([]), {});
+    assert.deepEqual(resolveTabAutomations(null), {});
+    assert.deepEqual(
+      resolveTabAutomations([
+        {
+          id: 'wf-draft',
+          name: 'Draft PO Flow',
+          status: 'DRAFT',
+          triggerConfig: JSON.stringify({ eventName: 'PURCHASE_ORDER_CREATED' }),
+        },
+        {
+          id: 'wf-inactive',
+          name: 'Inactive RFQ Flow',
+          status: 'INACTIVE',
+          triggerConfig: JSON.stringify({ eventName: 'RFQ_SENT' }),
+        },
+      ]),
+      {}
+    );
+  });
+
+  it('2. Maps all 7 Purchase lifecycle events to the corresponding purchaseTabs keys', () => {
+    const activeWorkflows = [
+      {
+        id: 'wf-pr',
+        name: 'ERP Purchase Requisition Approval',
+        status: 'ACTIVE',
+        triggerConfig: JSON.stringify({ eventName: 'PURCHASE_REQUISITION_CREATED' }),
+      },
+      {
+        id: 'wf-rfq',
+        name: 'ERP RFQ Dispatch & Quote Alert',
+        status: 'ACTIVE',
+        triggerConfig: JSON.stringify({ eventName: 'RFQ_SENT' }),
+      },
+      {
+        id: 'wf-sq',
+        name: 'ERP Supplier Quote Comparison Alert',
+        status: 'ACTIVE',
+        triggerConfig: JSON.stringify({ eventName: 'SUPPLIER_QUOTE_RECEIVED' }),
+      },
+      {
+        id: 'wf-po',
+        name: 'ERP Purchase Order Approval Flow',
+        status: 'ACTIVE',
+        triggerConfig: JSON.stringify({ eventName: 'PURCHASE_ORDER_CREATED' }),
+      },
+      {
+        id: 'wf-grn',
+        name: 'ERP Goods Receipt Stock Notify',
+        status: 'ACTIVE',
+        triggerConfig: JSON.stringify({ eventName: 'GOODS_RECEIPT_POSTED' }),
+      },
+      {
+        id: 'wf-pi',
+        name: 'ERP Purchase Invoice Approval',
+        status: 'ACTIVE',
+        triggerConfig: JSON.stringify({ eventName: 'AP_INVOICE_CREATED' }),
+      },
+      {
+        id: 'wf-pay',
+        name: 'ERP Vendor Payment Posted Ack',
+        status: 'ACTIVE',
+        triggerConfig: JSON.stringify({ eventName: 'AP_PAYMENT_POSTED' }),
+      },
+    ];
+
+    const resolved = resolveTabAutomations(activeWorkflows);
+    purchaseTabs.forEach((tab) => {
+      assert.equal(resolved[tab.key]?.count, 1, `Expected 1 active automation for tab ${tab.key}`);
+    });
+    assert.equal(resolved['purchase-orders'].workflows[0].name, 'ERP Purchase Order Approval Flow');
+  });
+
+  it('3. Deduplicates multiple nodes/triggers from the same workflow and counts distinct workflows', () => {
+    const resolved = resolveTabAutomations([
+      {
+        id: 'wf-1',
+        name: 'PO Dual Trigger Flow',
+        status: 'ACTIVE',
+        triggerConfig: JSON.stringify({ eventName: 'PURCHASE_ORDER_CREATED' }),
+        publishedGraph: JSON.stringify({
+          nodes: [
+            { id: 't1', nodeType: 'trigger:event', configuration: { eventType: 'PURCHASE_ORDER_CREATED' } },
+            { id: 'a1', nodeType: 'erp:approval:submit', configuration: { documentType: 'PURCHASE_ORDER' } },
+          ],
+        }),
+      },
+      {
+        id: 'wf-2',
+        name: 'PO Second Flow',
+        status: 'ACTIVE',
+        triggerConfig: JSON.stringify({ eventName: 'purchase_order.approved' }),
+      },
+    ]);
+
+    assert.equal(resolved['purchase-orders'].count, 2);
+    assert.deepEqual(
+      resolved['purchase-orders'].workflows.map((w) => w.name),
+      ['PO Dual Trigger Flow', 'PO Second Flow']
+    );
+  });
+
+  it('4. Maps Sales and Expense event keys accurately', () => {
+    assert.equal(mapEventNameToTabKey('QUOTATION_CREATED'), 'quotations');
+    assert.equal(mapEventNameToTabKey('SALES_ORDER_APPROVED'), 'orders');
+    assert.equal(mapEventNameToTabKey('DELIVERY_CHALLAN_CANCELLED'), 'delivery-challans');
+    assert.equal(mapEventNameToTabKey('PAYMENT_RECEIVED'), 'receipt-vouchers');
+    assert.equal(mapEventNameToTabKey('EXPENSE_REQUEST_SUBMITTED'), 'requests');
+  });
+});

@@ -157,7 +157,7 @@ class SystemAdminAutomationTemplateServiceTest {
     @Test
     void testSeedsBuiltInDefaultTemplatesIdempotently() {
         List<AutomationWorkflowResponse> first = templateService.listSystemTemplates();
-        assertEquals(9, first.size());
+        assertEquals(16, first.size());
         assertTrue(first.stream().anyMatch(t -> SystemAdminAutomationTemplateServiceImpl.KEY_QUOTATION_APPROVAL_FLOW.equals(t.getTemplateKey())));
         assertTrue(first.stream().anyMatch(t -> SystemAdminAutomationTemplateServiceImpl.KEY_QUOTATION_APPROVED_AUTO_PI.equals(t.getTemplateKey())));
         assertTrue(first.stream().anyMatch(t -> SystemAdminAutomationTemplateServiceImpl.KEY_QUOTATION_REJECTED_REVISE_NOTIFY.equals(t.getTemplateKey())));
@@ -167,9 +167,17 @@ class SystemAdminAutomationTemplateServiceTest {
         assertTrue(first.stream().anyMatch(t -> SystemAdminAutomationTemplateServiceImpl.KEY_DELIVERY_CHALLAN_DISPATCH_NOTIFY.equals(t.getTemplateKey())));
         assertTrue(first.stream().anyMatch(t -> SystemAdminAutomationTemplateServiceImpl.KEY_SALES_INVOICE_POSTED_CUSTOMER_SEND.equals(t.getTemplateKey())));
         assertTrue(first.stream().anyMatch(t -> SystemAdminAutomationTemplateServiceImpl.KEY_RECEIPT_VOUCHER_PAYMENT_ACK.equals(t.getTemplateKey())));
+        assertTrue(first.stream().anyMatch(t -> SystemAdminAutomationTemplateServiceImpl.KEY_PURCHASE_REQUISITION_APPROVAL.equals(t.getTemplateKey())));
+        assertTrue(first.stream().anyMatch(t -> SystemAdminAutomationTemplateServiceImpl.KEY_RFQ_DISPATCH_AND_QUOTE_ALERT.equals(t.getTemplateKey())));
+        assertTrue(first.stream().anyMatch(t -> SystemAdminAutomationTemplateServiceImpl.KEY_SUPPLIER_QUOTE_COMPARISON_ALERT.equals(t.getTemplateKey())));
+        assertTrue(first.stream().anyMatch(t -> SystemAdminAutomationTemplateServiceImpl.KEY_PURCHASE_ORDER_APPROVAL_FLOW.equals(t.getTemplateKey())));
+        assertTrue(first.stream().anyMatch(t -> SystemAdminAutomationTemplateServiceImpl.KEY_GOODS_RECEIPT_STOCK_NOTIFY.equals(t.getTemplateKey())));
+        assertTrue(first.stream().anyMatch(t -> SystemAdminAutomationTemplateServiceImpl.KEY_PURCHASE_INVOICE_APPROVAL_AND_PAYMENT_ACK.equals(t.getTemplateKey())));
+        assertTrue(first.stream().anyMatch(t -> SystemAdminAutomationTemplateServiceImpl.KEY_VENDOR_PAYMENT_POSTED_ACK.equals(t.getTemplateKey())));
         assertTrue(first.stream().allMatch(t -> t.isSystemTemplate() && t.getCompanyId() == null));
-        assertTrue(workflowStore.values().stream().allMatch(w ->
-                "Sales".equals(w.getFolderName()) && "system-seed".equals(w.getCreatedByUsername())));
+        assertEquals(9L, workflowStore.values().stream().filter(w -> "Sales".equals(w.getFolderName())).count());
+        assertEquals(7L, workflowStore.values().stream().filter(w -> "Purchase".equals(w.getFolderName())).count());
+        assertTrue(workflowStore.values().stream().allMatch(w -> "system-seed".equals(w.getCreatedByUsername())));
 
         // Verify every seeded template graph compiles cleanly via DagCompiler
         DagCompiler compiler = new DagCompiler(new ObjectMapper());
@@ -179,25 +187,25 @@ class SystemAdminAutomationTemplateServiceTest {
         }
 
         templateService.seedBuiltInTemplatesIfMissing();
-        assertEquals(9, templateService.listSystemTemplates().size());
+        assertEquals(16, templateService.listSystemTemplates().size());
     }
 
     @Test
     void testProvisionDefaultWorkflowsForNewCompany_ClonesActiveTemplatesAndPreventsDuplicates() {
         UUID newCompanyId = UUID.randomUUID();
         int firstCount = templateService.provisionDefaultWorkflowsForCompany(newCompanyId);
-        assertEquals(9, firstCount);
+        assertEquals(16, firstCount);
 
         List<AutomationWorkflow> companyClones = workflowStore.values().stream()
                 .filter(w -> newCompanyId.equals(w.getCompanyId()))
                 .toList();
-        assertEquals(9, companyClones.size());
+        assertEquals(16, companyClones.size());
         assertTrue(companyClones.stream().allMatch(w ->
                 !w.isSystemTemplate()
                         && w.getSourceTemplateId() != null
                         && w.getStatus() == AutomationWorkflowStatus.ACTIVE
                         && Integer.valueOf(1).equals(w.getPublishedVersion())));
-        assertEquals(9, versionStore.size());
+        assertEquals(16, versionStore.size());
 
         // Second run must be completely idempotent (0 new clones)
         int secondCount = templateService.provisionDefaultWorkflowsForCompany(newCompanyId);
@@ -224,9 +232,9 @@ class SystemAdminAutomationTemplateServiceTest {
         workflowStore.put(existingManual.getId(), existingManual);
 
         SystemTemplateSyncResultResponse firstSync = templateService.syncAllCompanies();
-        assertEquals(9, firstSync.getTemplatesEvaluated());
+        assertEquals(16, firstSync.getTemplatesEvaluated());
         assertEquals(2, firstSync.getCompaniesTargeted());
-        assertEquals(18, firstSync.getWorkflowsProvisioned());
+        assertEquals(32, firstSync.getWorkflowsProvisioned());
         assertEquals(0, firstSync.getFailedCompanies());
 
         // Verify safe name disambiguation avoided collision on comp1
@@ -235,11 +243,11 @@ class SystemAdminAutomationTemplateServiceTest {
                         && "ERP Quotation Approval & PI Flow (System Default)".equals(w.getName())
                         && SystemAdminAutomationTemplateServiceImpl.KEY_QUOTATION_APPROVAL_FLOW.equals(w.getTemplateKey())));
 
-        // Second sync skips all 18 existing cloned workflows
+        // Second sync skips all 32 existing cloned workflows
         SystemTemplateSyncResultResponse secondSync = templateService.syncAllCompanies();
         assertEquals(2, secondSync.getCompaniesTargeted());
         assertEquals(0, secondSync.getWorkflowsProvisioned());
-        assertEquals(18, secondSync.getSkippedExisting());
+        assertEquals(32, secondSync.getSkippedExisting());
     }
 
     @Test

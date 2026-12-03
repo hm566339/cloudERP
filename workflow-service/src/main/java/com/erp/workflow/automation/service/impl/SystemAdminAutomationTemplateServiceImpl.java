@@ -43,6 +43,15 @@ public class SystemAdminAutomationTemplateServiceImpl implements SystemAdminAuto
     public static final String KEY_SALES_INVOICE_POSTED_CUSTOMER_SEND = "SALES_INVOICE_POSTED_CUSTOMER_SEND";
     public static final String KEY_RECEIPT_VOUCHER_PAYMENT_ACK = "RECEIPT_VOUCHER_PAYMENT_ACK";
 
+    // Purchase System Default Workflow Keys
+    public static final String KEY_PURCHASE_REQUISITION_APPROVAL = "PURCHASE_REQUISITION_APPROVAL";
+    public static final String KEY_RFQ_DISPATCH_AND_QUOTE_ALERT = "RFQ_DISPATCH_AND_QUOTE_ALERT";
+    public static final String KEY_SUPPLIER_QUOTE_COMPARISON_ALERT = "SUPPLIER_QUOTE_COMPARISON_ALERT";
+    public static final String KEY_PURCHASE_ORDER_APPROVAL_FLOW = "PURCHASE_ORDER_APPROVAL_FLOW";
+    public static final String KEY_GOODS_RECEIPT_STOCK_NOTIFY = "GOODS_RECEIPT_STOCK_NOTIFY";
+    public static final String KEY_PURCHASE_INVOICE_APPROVAL_AND_PAYMENT_ACK = "PURCHASE_INVOICE_APPROVAL_AND_PAYMENT_ACK";
+    public static final String KEY_VENDOR_PAYMENT_POSTED_ACK = "VENDOR_PAYMENT_POSTED_ACK";
+
     private final AutomationWorkflowRepository workflowRepository;
     private final AutomationWorkflowVersionRepository versionRepository;
     private final ObjectMapper objectMapper;
@@ -155,6 +164,71 @@ public class SystemAdminAutomationTemplateServiceImpl implements SystemAdminAuto
                 AutomationTriggerType.ERP_EVENT,
                 "{\"eventName\":\"PAYMENT_RECEIVED\",\"eventType\":\"PAYMENT_RECEIVED\",\"filterExpression\":\"\"}",
                 buildReceiptVoucherPaymentAckGraph()
+        );
+
+        // Purchase Lifecycle Default Workflows (folderName = "Purchase")
+        seedBuiltInTemplate(
+                KEY_PURCHASE_REQUISITION_APPROVAL,
+                "Purchase",
+                "ERP Purchase Requisition -> Approval Flow",
+                "Evaluates newly created Purchase Requisitions and routes high-value requests (> 50000) to Purchase Manager approval.",
+                AutomationTriggerType.ERP_EVENT,
+                "{\"eventName\":\"PURCHASE_REQUISITION_CREATED\",\"eventType\":\"PURCHASE_REQUISITION_CREATED\",\"filterExpression\":\"\"}",
+                buildPurchaseRequisitionApprovalGraph()
+        );
+        seedBuiltInTemplate(
+                KEY_RFQ_DISPATCH_AND_QUOTE_ALERT,
+                "Purchase",
+                "ERP RFQ Sent -> Procurement & Vendor Alert",
+                "Notifies the Purchase & Procurement team when an RFQ is dispatched to invited vendors.",
+                AutomationTriggerType.ERP_EVENT,
+                "{\"eventName\":\"RFQ_SENT\",\"eventType\":\"RFQ_SENT\",\"filterExpression\":\"\"}",
+                buildRfqDispatchAlertGraph()
+        );
+        seedBuiltInTemplate(
+                KEY_SUPPLIER_QUOTE_COMPARISON_ALERT,
+                "Purchase",
+                "ERP Supplier Quote Received -> Comparison Alert",
+                "Alerts the Purchase Manager when a vendor submits a Supplier Quote for RFQ comparison.",
+                AutomationTriggerType.ERP_EVENT,
+                "{\"eventName\":\"SUPPLIER_QUOTE_RECEIVED\",\"eventType\":\"SUPPLIER_QUOTE_RECEIVED\",\"filterExpression\":\"\"}",
+                buildSupplierQuoteComparisonAlertGraph()
+        );
+        seedBuiltInTemplate(
+                KEY_PURCHASE_ORDER_APPROVAL_FLOW,
+                "Purchase",
+                "ERP Purchase Order -> High-Value Approval Flow",
+                "Evaluates newly created Purchase Orders and routes high-value POs (> 100000) to Purchase Manager approval.",
+                AutomationTriggerType.ERP_EVENT,
+                "{\"eventName\":\"PURCHASE_ORDER_CREATED\",\"eventType\":\"PURCHASE_ORDER_CREATED\",\"filterExpression\":\"\"}",
+                buildPurchaseOrderApprovalFlowGraph()
+        );
+        seedBuiltInTemplate(
+                KEY_GOODS_RECEIPT_STOCK_NOTIFY,
+                "Purchase",
+                "ERP Goods Receipt -> Inventory & Billing Match Alert",
+                "Notifies Inventory, Purchase, and Accounts teams when a Goods Receipt (GRN) is posted and ready for 3-way invoice matching.",
+                AutomationTriggerType.ERP_EVENT,
+                "{\"eventName\":\"GOODS_RECEIPT_POSTED\",\"eventType\":\"GOODS_RECEIPT_POSTED\",\"filterExpression\":\"\"}",
+                buildGoodsReceiptStockNotifyGraph()
+        );
+        seedBuiltInTemplate(
+                KEY_PURCHASE_INVOICE_APPROVAL_AND_PAYMENT_ACK,
+                "Purchase",
+                "ERP Purchase Invoice -> Finance Approval Flow",
+                "Routes high-value AP Bills / Purchase Invoices (> 50000) to Finance Manager approval and notifies Accounts for standard bills.",
+                AutomationTriggerType.ERP_EVENT,
+                "{\"eventName\":\"AP_INVOICE_CREATED\",\"eventType\":\"AP_INVOICE_CREATED\",\"filterExpression\":\"\"}",
+                buildPurchaseInvoiceApprovalGraph()
+        );
+        seedBuiltInTemplate(
+                KEY_VENDOR_PAYMENT_POSTED_ACK,
+                "Purchase",
+                "ERP Vendor Payment -> Remittance & Ledger Ack",
+                "Sends vendor remittance confirmation and notifies Accounts & Billing when an AP Payment is posted.",
+                AutomationTriggerType.ERP_EVENT,
+                "{\"eventName\":\"AP_PAYMENT_POSTED\",\"eventType\":\"AP_PAYMENT_POSTED\",\"filterExpression\":\"\"}",
+                buildVendorPaymentPostedAckGraph()
         );
         builtInSeeded.set(true);
     }
@@ -572,6 +646,16 @@ public class SystemAdminAutomationTemplateServiceImpl implements SystemAdminAuto
                                      AutomationTriggerType triggerType,
                                      String triggerConfig,
                                      String draftGraph) {
+        seedBuiltInTemplate(key, "Sales", name, description, triggerType, triggerConfig, draftGraph);
+    }
+
+    private void seedBuiltInTemplate(String key,
+                                     String folderName,
+                                     String name,
+                                     String description,
+                                     AutomationTriggerType triggerType,
+                                     String triggerConfig,
+                                     String draftGraph) {
         if (workflowRepository.existsByTemplateKeyAndIsSystemTemplateTrueAndIsDeletedFalse(key)) {
             return;
         }
@@ -588,7 +672,7 @@ public class SystemAdminAutomationTemplateServiceImpl implements SystemAdminAuto
                 .isSystemTemplate(true)
                 .templateKey(key)
                 .sourceTemplateId(null)
-                .folderName("Sales")
+                .folderName(folderName)
                 .version(0L)
                 .build();
         template.setCreatedByUsername("system-seed");
@@ -1210,6 +1294,413 @@ public class SystemAdminAutomationTemplateServiceImpl implements SystemAdminAuto
                   "edges": [
                     { "id": "e1", "source": "trigger_payment_received", "target": "set_payment_vars", "sourcePort": "default", "targetPort": "default" },
                     { "id": "e2", "source": "set_payment_vars", "target": "notify_payment_ack", "sourcePort": "default", "targetPort": "default" }
+                  ]
+                }
+                """;
+    }
+
+    private String buildPurchaseRequisitionApprovalGraph() {
+        return """
+                {
+                  "schemaVersion": "1.0",
+                  "nodes": [
+                    {
+                      "id": "trigger_pr_created",
+                      "type": "trigger:event",
+                      "version": 1,
+                      "label": "ERP Domain Event",
+                      "position": { "x": 360, "y": 40 },
+                      "configuration": {
+                        "eventType": "PURCHASE_REQUISITION_CREATED",
+                        "filterExpression": ""
+                      }
+                    },
+                    {
+                      "id": "if_pr_high_value",
+                      "type": "condition:if",
+                      "version": 1,
+                      "label": "If / Else Branch",
+                      "position": { "x": 360, "y": 220 },
+                      "configuration": {
+                        "expression": "$trigger.amount > 50000"
+                      }
+                    },
+                    {
+                      "id": "submit_pr_approval",
+                      "type": "erp:approval:submit",
+                      "version": 1,
+                      "label": "Governance: Submit for Approval",
+                      "position": { "x": 580, "y": 400 },
+                      "configuration": {
+                        "moduleName": "PURCHASE",
+                        "documentType": "PURCHASE_REQUISITION",
+                        "approverRole": "PURCHASE_MANAGER",
+                        "documentId": "{{ $trigger.documentId }}",
+                        "documentNumber": "{{ $trigger.documentNumber }}",
+                        "amount": "{{ $trigger.amount }}",
+                        "comments": "High-value Purchase Requisition (> 50000) submitted for Purchase Manager approval (Created by {{ $trigger.createdByName }})"
+                      }
+                    },
+                    {
+                      "id": "notify_pr_auto",
+                      "type": "connector:email",
+                      "version": 1,
+                      "label": "Send Email Notification",
+                      "position": { "x": 140, "y": 400 },
+                      "configuration": {
+                        "channelName": "Purchase & Procurement",
+                        "recipient": "{{ $trigger.createdByEmail }}",
+                        "subject": "Purchase Requisition {{ $trigger.documentNumber }} Ready for RFQ",
+                        "content": "Purchase Requisition {{ $trigger.documentNumber }} (Amount: {{ $trigger.amount }}) is within standard threshold and ready for RFQ."
+                      }
+                    }
+                  ],
+                  "edges": [
+                    { "id": "e1", "source": "trigger_pr_created", "target": "if_pr_high_value", "sourcePort": "default", "targetPort": "default" },
+                    { "id": "e2", "source": "if_pr_high_value", "target": "submit_pr_approval", "sourcePort": "true", "targetPort": "default" },
+                    { "id": "e3", "source": "if_pr_high_value", "target": "notify_pr_auto", "sourcePort": "false", "targetPort": "default" }
+                  ]
+                }
+                """;
+    }
+
+    private String buildRfqDispatchAlertGraph() {
+        return """
+                {
+                  "schemaVersion": "1.0",
+                  "nodes": [
+                    {
+                      "id": "trigger_rfq_sent",
+                      "type": "trigger:event",
+                      "version": 1,
+                      "label": "ERP Domain Event",
+                      "position": { "x": 360, "y": 40 },
+                      "configuration": {
+                        "eventType": "RFQ_SENT",
+                        "filterExpression": ""
+                      }
+                    },
+                    {
+                      "id": "set_rfq_vars",
+                      "type": "transform:set",
+                      "version": 1,
+                      "label": "Set Variables",
+                      "position": { "x": 360, "y": 200 },
+                      "configuration": {
+                        "values": {
+                          "rfqId": "{{ $trigger.documentId }}",
+                          "rfqNumber": "{{ $trigger.documentNumber }}",
+                          "vendorCount": "{{ $trigger.vendorCount }}"
+                        }
+                      }
+                    },
+                    {
+                      "id": "notify_rfq_dispatched",
+                      "type": "connector:email",
+                      "version": 1,
+                      "label": "Send Email Notification",
+                      "position": { "x": 360, "y": 380 },
+                      "configuration": {
+                        "channelName": "Purchase & Procurement",
+                        "recipient": "{{ $trigger.createdByEmail }}",
+                        "subject": "RFQ {{ $trigger.documentNumber }} Dispatched to {{ $trigger.vendorCount }} Vendor(s)",
+                        "content": "Request for Quotation {{ $trigger.documentNumber }} has been sent to {{ $trigger.vendorCount }} vendor(s). Awaiting supplier quotes."
+                      }
+                    }
+                  ],
+                  "edges": [
+                    { "id": "e1", "source": "trigger_rfq_sent", "target": "set_rfq_vars", "sourcePort": "default", "targetPort": "default" },
+                    { "id": "e2", "source": "set_rfq_vars", "target": "notify_rfq_dispatched", "sourcePort": "default", "targetPort": "default" }
+                  ]
+                }
+                """;
+    }
+
+    private String buildSupplierQuoteComparisonAlertGraph() {
+        return """
+                {
+                  "schemaVersion": "1.0",
+                  "nodes": [
+                    {
+                      "id": "trigger_sq_received",
+                      "type": "trigger:event",
+                      "version": 1,
+                      "label": "ERP Domain Event",
+                      "position": { "x": 360, "y": 40 },
+                      "configuration": {
+                        "eventType": "SUPPLIER_QUOTE_RECEIVED",
+                        "filterExpression": ""
+                      }
+                    },
+                    {
+                      "id": "set_sq_vars",
+                      "type": "transform:set",
+                      "version": 1,
+                      "label": "Set Variables",
+                      "position": { "x": 360, "y": 200 },
+                      "configuration": {
+                        "values": {
+                          "quotationId": "{{ $trigger.documentId }}",
+                          "quotationNumber": "{{ $trigger.documentNumber }}",
+                          "rfqNumber": "{{ $trigger.rfqNumber }}",
+                          "vendorName": "{{ $trigger.vendorName }}",
+                          "amount": "{{ $trigger.amount }}"
+                        }
+                      }
+                    },
+                    {
+                      "id": "notify_sq_received",
+                      "type": "connector:email",
+                      "version": 1,
+                      "label": "Send Email Notification",
+                      "position": { "x": 360, "y": 380 },
+                      "configuration": {
+                        "channelName": "Purchase & Procurement",
+                        "recipient": "{{ $trigger.vendorEmail }}",
+                        "subject": "Supplier Quote {{ $trigger.documentNumber }} Received for {{ $trigger.rfqNumber }}",
+                        "content": "Vendor {{ $trigger.vendorName }} submitted Supplier Quote {{ $trigger.documentNumber }} (Amount: {{ $trigger.amount }}) for RFQ {{ $trigger.rfqNumber }}. Ready for Purchase Manager comparison."
+                      }
+                    }
+                  ],
+                  "edges": [
+                    { "id": "e1", "source": "trigger_sq_received", "target": "set_sq_vars", "sourcePort": "default", "targetPort": "default" },
+                    { "id": "e2", "source": "set_sq_vars", "target": "notify_sq_received", "sourcePort": "default", "targetPort": "default" }
+                  ]
+                }
+                """;
+    }
+
+    private String buildPurchaseOrderApprovalFlowGraph() {
+        return """
+                {
+                  "schemaVersion": "1.0",
+                  "nodes": [
+                    {
+                      "id": "trigger_po_created",
+                      "type": "trigger:event",
+                      "version": 1,
+                      "label": "ERP Domain Event",
+                      "position": { "x": 360, "y": 40 },
+                      "configuration": {
+                        "eventType": "PURCHASE_ORDER_CREATED",
+                        "filterExpression": ""
+                      }
+                    },
+                    {
+                      "id": "if_po_high_value",
+                      "type": "condition:if",
+                      "version": 1,
+                      "label": "If / Else Branch",
+                      "position": { "x": 360, "y": 220 },
+                      "configuration": {
+                        "expression": "$trigger.amount > 100000"
+                      }
+                    },
+                    {
+                      "id": "submit_po_approval",
+                      "type": "erp:approval:submit",
+                      "version": 1,
+                      "label": "Governance: Submit for Approval",
+                      "position": { "x": 580, "y": 400 },
+                      "configuration": {
+                        "moduleName": "PURCHASE",
+                        "documentType": "PURCHASE_ORDER",
+                        "approverRole": "PURCHASE_MANAGER",
+                        "documentId": "{{ $trigger.documentId }}",
+                        "documentNumber": "{{ $trigger.documentNumber }}",
+                        "amount": "{{ $trigger.amount }}",
+                        "comments": "High-value Purchase Order (> 100000) submitted for Purchase Manager approval (Created by {{ $trigger.createdByName }})"
+                      }
+                    },
+                    {
+                      "id": "notify_po_confirmed",
+                      "type": "connector:email",
+                      "version": 1,
+                      "label": "Send Email Notification",
+                      "position": { "x": 140, "y": 400 },
+                      "configuration": {
+                        "channelName": "Purchase & Procurement",
+                        "recipient": "{{ $trigger.vendorEmail }}",
+                        "subject": "Purchase Order {{ $trigger.documentNumber }} Confirmed",
+                        "content": "Purchase Order {{ $trigger.documentNumber }} for {{ $trigger.vendorName }} (Amount: {{ $trigger.amount }}) is confirmed and ready for Goods Receipt."
+                      }
+                    }
+                  ],
+                  "edges": [
+                    { "id": "e1", "source": "trigger_po_created", "target": "if_po_high_value", "sourcePort": "default", "targetPort": "default" },
+                    { "id": "e2", "source": "if_po_high_value", "target": "submit_po_approval", "sourcePort": "true", "targetPort": "default" },
+                    { "id": "e3", "source": "if_po_high_value", "target": "notify_po_confirmed", "sourcePort": "false", "targetPort": "default" }
+                  ]
+                }
+                """;
+    }
+
+    private String buildGoodsReceiptStockNotifyGraph() {
+        return """
+                {
+                  "schemaVersion": "1.0",
+                  "nodes": [
+                    {
+                      "id": "trigger_grn_posted",
+                      "type": "trigger:event",
+                      "version": 1,
+                      "label": "ERP Domain Event",
+                      "position": { "x": 360, "y": 40 },
+                      "configuration": {
+                        "eventType": "GOODS_RECEIPT_POSTED",
+                        "filterExpression": ""
+                      }
+                    },
+                    {
+                      "id": "set_grn_vars",
+                      "type": "transform:set",
+                      "version": 1,
+                      "label": "Set Variables",
+                      "position": { "x": 360, "y": 200 },
+                      "configuration": {
+                        "values": {
+                          "grnId": "{{ $trigger.documentId }}",
+                          "grnNumber": "{{ $trigger.documentNumber }}",
+                          "vendorName": "{{ $trigger.vendorName }}",
+                          "amount": "{{ $trigger.amount }}"
+                        }
+                      }
+                    },
+                    {
+                      "id": "notify_grn_posted",
+                      "type": "connector:email",
+                      "version": 1,
+                      "label": "Send Email Notification",
+                      "position": { "x": 360, "y": 380 },
+                      "configuration": {
+                        "channelName": "Purchase & Procurement",
+                        "recipient": "{{ $trigger.vendorEmail }}",
+                        "subject": "Goods Receipt {{ $trigger.documentNumber }} Posted & Ready for Invoice Match",
+                        "content": "Goods Receipt {{ $trigger.documentNumber }} from {{ $trigger.vendorName }} (Amount: {{ $trigger.amount }}) has been posted to Inventory and is ready for AP Invoice matching."
+                      }
+                    }
+                  ],
+                  "edges": [
+                    { "id": "e1", "source": "trigger_grn_posted", "target": "set_grn_vars", "sourcePort": "default", "targetPort": "default" },
+                    { "id": "e2", "source": "set_grn_vars", "target": "notify_grn_posted", "sourcePort": "default", "targetPort": "default" }
+                  ]
+                }
+                """;
+    }
+
+    private String buildPurchaseInvoiceApprovalGraph() {
+        return """
+                {
+                  "schemaVersion": "1.0",
+                  "nodes": [
+                    {
+                      "id": "trigger_ap_inv_created",
+                      "type": "trigger:event",
+                      "version": 1,
+                      "label": "ERP Domain Event",
+                      "position": { "x": 360, "y": 40 },
+                      "configuration": {
+                        "eventType": "AP_INVOICE_CREATED",
+                        "filterExpression": ""
+                      }
+                    },
+                    {
+                      "id": "if_ap_inv_high_value",
+                      "type": "condition:if",
+                      "version": 1,
+                      "label": "If / Else Branch",
+                      "position": { "x": 360, "y": 220 },
+                      "configuration": {
+                        "expression": "$trigger.amount > 50000"
+                      }
+                    },
+                    {
+                      "id": "submit_ap_inv_approval",
+                      "type": "erp:approval:submit",
+                      "version": 1,
+                      "label": "Governance: Submit for Approval",
+                      "position": { "x": 580, "y": 400 },
+                      "configuration": {
+                        "moduleName": "PURCHASE",
+                        "documentType": "AP_INVOICE",
+                        "approverRole": "FINANCE_MANAGER",
+                        "documentId": "{{ $trigger.documentId }}",
+                        "documentNumber": "{{ $trigger.documentNumber }}",
+                        "amount": "{{ $trigger.amount }}",
+                        "comments": "High-value Purchase Invoice (> 50000) submitted for Finance Manager approval (Created by {{ $trigger.createdByName }})"
+                      }
+                    },
+                    {
+                      "id": "notify_ap_inv_ready",
+                      "type": "connector:email",
+                      "version": 1,
+                      "label": "Send Email Notification",
+                      "position": { "x": 140, "y": 400 },
+                      "configuration": {
+                        "channelName": "Accounts & Billing",
+                        "recipient": "{{ $trigger.vendorEmail }}",
+                        "subject": "Purchase Invoice {{ $trigger.documentNumber }} Ready for Payment",
+                        "content": "Purchase Invoice {{ $trigger.documentNumber }} from {{ $trigger.vendorName }} (Amount: {{ $trigger.amount }}) is within standard threshold and queued for payment."
+                      }
+                    }
+                  ],
+                  "edges": [
+                    { "id": "e1", "source": "trigger_ap_inv_created", "target": "if_ap_inv_high_value", "sourcePort": "default", "targetPort": "default" },
+                    { "id": "e2", "source": "if_ap_inv_high_value", "target": "submit_ap_inv_approval", "sourcePort": "true", "targetPort": "default" },
+                    { "id": "e3", "source": "if_ap_inv_high_value", "target": "notify_ap_inv_ready", "sourcePort": "false", "targetPort": "default" }
+                  ]
+                }
+                """;
+    }
+
+    private String buildVendorPaymentPostedAckGraph() {
+        return """
+                {
+                  "schemaVersion": "1.0",
+                  "nodes": [
+                    {
+                      "id": "trigger_ap_payment_posted",
+                      "type": "trigger:event",
+                      "version": 1,
+                      "label": "ERP Domain Event",
+                      "position": { "x": 360, "y": 40 },
+                      "configuration": {
+                        "eventType": "AP_PAYMENT_POSTED",
+                        "filterExpression": ""
+                      }
+                    },
+                    {
+                      "id": "set_ap_payment_vars",
+                      "type": "transform:set",
+                      "version": 1,
+                      "label": "Set Variables",
+                      "position": { "x": 360, "y": 200 },
+                      "configuration": {
+                        "values": {
+                          "paymentId": "{{ $trigger.documentId }}",
+                          "paymentNo": "{{ $trigger.documentNumber }}",
+                          "vendorName": "{{ $trigger.vendorName }}",
+                          "amount": "{{ $trigger.amount }}"
+                        }
+                      }
+                    },
+                    {
+                      "id": "notify_ap_payment_ack",
+                      "type": "connector:email",
+                      "version": 1,
+                      "label": "Send Email Notification",
+                      "position": { "x": 360, "y": 380 },
+                      "configuration": {
+                        "channelName": "Accounts & Billing",
+                        "recipient": "{{ $trigger.vendorEmail }}",
+                        "subject": "Vendor Payment {{ $trigger.documentNumber }} Posted",
+                        "content": "Payment {{ $trigger.documentNumber }} of {{ $trigger.amount }} to {{ $trigger.vendorName }} has been posted to the general ledger."
+                      }
+                    }
+                  ],
+                  "edges": [
+                    { "id": "e1", "source": "trigger_ap_payment_posted", "target": "set_ap_payment_vars", "sourcePort": "default", "targetPort": "default" },
+                    { "id": "e2", "source": "set_ap_payment_vars", "target": "notify_ap_payment_ack", "sourcePort": "default", "targetPort": "default" }
                   ]
                 }
                 """;

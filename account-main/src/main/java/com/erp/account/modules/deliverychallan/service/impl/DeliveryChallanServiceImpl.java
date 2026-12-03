@@ -970,8 +970,26 @@ public class DeliveryChallanServiceImpl implements DeliveryChallanService {
         if (dc.getStatus() == DeliveryChallanStatus.CANCELLED) {
             throw new BadRequestException("Delivery Challan is already CANCELLED.");
         }
+
+        if (salesInvoiceRepository != null) {
+            salesInvoiceRepository.findBySourceDeliveryChallanIdAndCompanyIdAndIsDeletedFalse(dc.getId(), resolvedCompanyId)
+                    .ifPresent(inv -> {
+                        if (inv.getStatus() != InvoiceStatus.CANCELLED) {
+                            throw new BadRequestException(
+                                    "Cannot cancel Delivery Challan because Sales Invoice " + inv.getInvoiceNumber()
+                                            + " is linked to it.");
+                        }
+                    });
+        }
+
+        if (dc.getStatus() == DeliveryChallanStatus.CONFIRMED && inventoryIntegrationService != null) {
+            inventoryIntegrationService.reverseDeliveryChallanStockOut(dc, resolvedCompanyId);
+        }
+
         dc.setStatus(DeliveryChallanStatus.CANCELLED);
         deliveryChallanRepository.save(dc);
+
+        publishDeliveryChallanDomainEvent(resolvedCompanyId, "delivery_challan.cancelled", dc);
     }
 
     @Override

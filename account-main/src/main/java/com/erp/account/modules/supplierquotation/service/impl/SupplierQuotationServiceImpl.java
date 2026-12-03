@@ -1,6 +1,8 @@
 package com.erp.account.modules.supplierquotation.service.impl;
 
 import com.erp.account.common.exception.*;
+import com.erp.account.integration.workflow.client.ErpDomainEventHelper;
+import com.erp.account.integration.workflow.client.WorkflowClient;
 import com.erp.account.modules.company.entity.Company;
 import com.erp.account.modules.company.repository.CompanyRepository;
 import com.erp.account.modules.rfq.entity.*;
@@ -32,6 +34,9 @@ public class SupplierQuotationServiceImpl implements SupplierQuotationService {
   private final CompanyRepository companyRepository;
   private final VoucherSequenceService sequence;
   private final SupplierQuotationMapper mapper;
+
+  @org.springframework.beans.factory.annotation.Autowired(required = false)
+  private WorkflowClient workflowClient;
 
   @Override
   @Transactional
@@ -85,7 +90,9 @@ public class SupplierQuotationServiceImpl implements SupplierQuotationService {
     q.calculateTotals();
     rfq.setStatus(RfqStatus.RESPONSE_RECEIVED);
     rfqRepository.save(rfq);
-    return mapper.toResponse(repository.save(q));
+    SupplierQuotation saved = repository.save(q);
+    publishSupplierQuoteEvent(company, "supplier_quote.received", saved, vendor, rfq);
+    return mapper.toResponse(saved);
   }
 
   @Override
@@ -132,7 +139,22 @@ public class SupplierQuotationServiceImpl implements SupplierQuotationService {
     for (SupplierQuotation other : repository.findByRfqIdAndCompanyIdAndIsDeletedFalse(q.getRfqId(), q.getCompanyId()))
       if (!other.getId().equals(q.getId()) && other.getStatus() == SupplierQuotationStatus.SUBMITTED)
         other.setStatus(SupplierQuotationStatus.REJECTED);
-    return mapper.toResponse(repository.save(q));
+    SupplierQuotation saved = repository.save(q);
+    publishSupplierQuoteEvent(q.getCompanyId(), "supplier_quote.awarded", saved, null, rfq);
+    return mapper.toResponse(saved);
+  }
+
+  private void publishSupplierQuoteEvent(UUID companyId, String eventName, SupplierQuotation q, Vendor vendor, Rfq rfq) {
+    if (q == null || workflowClient == null) return;
+    Map<String, Object> extra = new HashMap<>();
+    extra.put("quotationId", q.getId() != null ? q.getId().toString() : null);
+    extra.put("rfqId", q.getRfqId() != null ? q.getRfqId().toString() : null);
+    extra.put("rfqNumber", rfq != null ? rfq.getRfqNumber() : null);
+    ErpDomainEventHelper.publishPurchaseEvent(
+        workflowClient, companyId, eventName, "SUPPLIER_QUOTATION",
+        q.getId(), q.getQuotationNumber(), vendor, q.getVendorId(),
+        q.getGrandTotal(), "INR", q.getQuotationDate(),
+        q.getStatus() != null ? q.getStatus().name() : null, extra);
   }
 
   private SupplierQuotation load(UUID c, UUID id) {

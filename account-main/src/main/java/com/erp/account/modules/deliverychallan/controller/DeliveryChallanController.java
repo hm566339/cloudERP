@@ -40,6 +40,7 @@ public class DeliveryChallanController {
     @GetMapping
     public ResponseEntity<ApiResponse<Page<DeliveryChallanProfileResponse>>> getAllDeliveryChallans(
             @Parameter(description = "Company ID") @RequestParam(required = false) UUID companyId,
+            @RequestHeader(value = "X-Company-Id", required = false) UUID headerCompanyId,
             @Parameter(description = "Delivery Challan Status") @RequestParam(required = false) DeliveryChallanStatus status,
             @Parameter(description = "Customer ID") @RequestParam(required = false) UUID customerId,
             @Parameter(description = "From Date (YYYY-MM-DD)") @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fromDate,
@@ -47,7 +48,7 @@ public class DeliveryChallanController {
             @Parameter(description = "Search by DC Number or Customer Name") @RequestParam(required = false) String search,
             @PageableDefault(sort = "createdAt", direction = Sort.Direction.DESC) Pageable pageable) {
         Page<DeliveryChallanProfileResponse> response = deliveryChallanService.getAllDeliveryChallans(
-                companyId, pageable, status, customerId, fromDate, toDate, search);
+                resolveRequestCompanyId(companyId, headerCompanyId), pageable, status, customerId, fromDate, toDate, search);
         return ResponseEntity.ok(ApiResponse.success(response, "Delivery Challans retrieved successfully"));
     }
 
@@ -55,8 +56,10 @@ public class DeliveryChallanController {
     @GetMapping("/{id}")
     public ResponseEntity<ApiResponse<DeliveryChallanResponse>> getDeliveryChallanById(
             @Parameter(description = "Delivery Challan ID", required = true) @PathVariable UUID id,
-            @Parameter(description = "Company ID") @RequestParam(required = false) UUID companyId) {
-        DeliveryChallanResponse response = deliveryChallanService.getDeliveryChallanById(companyId, id);
+            @Parameter(description = "Company ID") @RequestParam(required = false) UUID companyId,
+            @RequestHeader(value = "X-Company-Id", required = false) UUID headerCompanyId) {
+        DeliveryChallanResponse response = deliveryChallanService.getDeliveryChallanById(
+                resolveRequestCompanyId(companyId, headerCompanyId), id);
         return ResponseEntity.ok(ApiResponse.success(response, "Delivery Challan retrieved successfully"));
     }
 
@@ -64,11 +67,13 @@ public class DeliveryChallanController {
     @PostMapping("/from-sales-order")
     public ResponseEntity<ApiResponse<DeliveryChallanResponse>> createFromSalesOrder(
             @Parameter(description = "Company ID") @RequestParam(required = false) UUID companyId,
+            @RequestHeader(value = "X-Company-Id", required = false) UUID headerCompanyId,
             @Valid @RequestBody ApiRequest<DcConversionRequest> request) {
         if (request == null || request.getData() == null) {
             throw new BadRequestException("Request body and data cannot be null");
         }
-        DeliveryChallanResponse response = deliveryChallanService.createFromSalesOrder(companyId, request.getData());
+        DeliveryChallanResponse response = deliveryChallanService.createFromSalesOrder(
+                resolveRequestCompanyId(companyId, headerCompanyId), request.getData());
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(ApiResponse.success(response, "Delivery Challan created successfully"));
     }
@@ -82,11 +87,13 @@ public class DeliveryChallanController {
     public ResponseEntity<ApiResponse<DeliveryChallanResponse>> createFromReceipt(
             @Parameter(description = "Receipt Voucher ID", required = true) @PathVariable UUID receiptId,
             @Parameter(description = "Company ID") @RequestParam(required = false) UUID companyId,
+            @RequestHeader(value = "X-Company-Id", required = false) UUID headerCompanyId,
             @Valid @RequestBody DcFromReceiptRequest request) {
         if (request == null) {
             throw new BadRequestException("Request body cannot be null");
         }
-        DeliveryChallanResponse response = deliveryChallanService.createFromReceipt(companyId, receiptId, request);
+        DeliveryChallanResponse response = deliveryChallanService.createFromReceipt(
+                resolveRequestCompanyId(companyId, headerCompanyId), receiptId, request);
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(ApiResponse.success(response, "Delivery Challan created successfully from Receipt Voucher"));
     }
@@ -96,9 +103,10 @@ public class DeliveryChallanController {
     public ResponseEntity<ApiResponse<DeliveryChallanResponse>> updateDeliveryChallan(
             @Parameter(description = "Delivery Challan ID", required = true) @PathVariable UUID id,
             @Parameter(description = "Company ID") @RequestParam(required = false) UUID companyId,
+            @RequestHeader(value = "X-Company-Id", required = false) UUID headerCompanyId,
             @Valid @RequestBody ApiRequest<DeliveryChallanUpdateRequest> request) {
-        DeliveryChallanResponse response = deliveryChallanService.updateDeliveryChallan(companyId, id,
-                request.getData());
+        DeliveryChallanResponse response = deliveryChallanService.updateDeliveryChallan(
+                resolveRequestCompanyId(companyId, headerCompanyId), id, request.getData());
         return ResponseEntity.ok(ApiResponse.success(response, "Delivery Challan updated successfully"));
     }
 
@@ -107,8 +115,10 @@ public class DeliveryChallanController {
     public ResponseEntity<ApiResponse<DeliveryChallanResponse>> submitForApproval(
             @Parameter(description = "Delivery Challan ID", required = true) @PathVariable UUID id,
             @Parameter(description = "Company ID") @RequestParam(required = false) UUID companyId,
+            @RequestHeader(value = "X-Company-Id", required = false) UUID headerCompanyId,
             @RequestParam(required = false) String comments) {
-        DeliveryChallanResponse response = deliveryChallanService.submitForApproval(companyId, id, comments);
+        DeliveryChallanResponse response = deliveryChallanService.submitForApproval(
+                resolveRequestCompanyId(companyId, headerCompanyId), id, comments);
         return ResponseEntity.ok(ApiResponse.success(response, "Delivery Challan submitted for approval"));
     }
 
@@ -116,8 +126,9 @@ public class DeliveryChallanController {
     @PostMapping("/{id}/approve")
     public ResponseEntity<ApiResponse<Void>> approveDeliveryChallan(
             @Parameter(description = "Delivery Challan ID", required = true) @PathVariable UUID id,
-            @Parameter(description = "Company ID") @RequestParam(required = false) UUID companyId) {
-        deliveryChallanService.approveDeliveryChallan(companyId, id);
+            @Parameter(description = "Company ID") @RequestParam(required = false) UUID companyId,
+            @RequestHeader(value = "X-Company-Id", required = false) UUID headerCompanyId) {
+        deliveryChallanService.approveDeliveryChallan(resolveRequestCompanyId(companyId, headerCompanyId), id);
         return ResponseEntity.ok(ApiResponse.success(null, "Delivery Challan approved successfully"));
     }
 
@@ -125,8 +136,9 @@ public class DeliveryChallanController {
     @PostMapping("/{id}/confirm")
     public ResponseEntity<ApiResponse<Void>> confirmDeliveryChallan(
             @Parameter(description = "Delivery Challan ID", required = true) @PathVariable UUID id,
-            @Parameter(description = "Company ID") @RequestParam(required = false) UUID companyId) {
-        deliveryChallanService.confirmDeliveryChallan(companyId, id);
+            @Parameter(description = "Company ID") @RequestParam(required = false) UUID companyId,
+            @RequestHeader(value = "X-Company-Id", required = false) UUID headerCompanyId) {
+        deliveryChallanService.confirmDeliveryChallan(resolveRequestCompanyId(companyId, headerCompanyId), id);
         return ResponseEntity.ok(ApiResponse.success(null, "Delivery Challan confirmed successfully"));
     }
 
@@ -134,8 +146,9 @@ public class DeliveryChallanController {
     @PostMapping("/{id}/cancel")
     public ResponseEntity<ApiResponse<Void>> cancelDeliveryChallan(
             @Parameter(description = "Delivery Challan ID", required = true) @PathVariable UUID id,
-            @Parameter(description = "Company ID") @RequestParam(required = false) UUID companyId) {
-        deliveryChallanService.cancelDeliveryChallan(companyId, id);
+            @Parameter(description = "Company ID") @RequestParam(required = false) UUID companyId,
+            @RequestHeader(value = "X-Company-Id", required = false) UUID headerCompanyId) {
+        deliveryChallanService.cancelDeliveryChallan(resolveRequestCompanyId(companyId, headerCompanyId), id);
         return ResponseEntity.ok(ApiResponse.success(null, "Delivery Challan cancelled successfully"));
     }
 
@@ -146,9 +159,15 @@ public class DeliveryChallanController {
     @PostMapping("/{deliveryChallanId}/generate-invoice")
     public ResponseEntity<ApiResponse<SalesInvoiceResponse>> generateInvoiceFromDeliveryChallan(
             @Parameter(description = "Delivery Challan ID", required = true) @PathVariable UUID deliveryChallanId,
-            @Parameter(description = "Company ID") @RequestParam(required = false) UUID companyId) {
-        SalesInvoiceResponse response = deliveryChallanService.generateInvoiceFromDeliveryChallan(companyId, deliveryChallanId);
+            @Parameter(description = "Company ID") @RequestParam(required = false) UUID companyId,
+            @RequestHeader(value = "X-Company-Id", required = false) UUID headerCompanyId) {
+        SalesInvoiceResponse response = deliveryChallanService.generateInvoiceFromDeliveryChallan(
+                resolveRequestCompanyId(companyId, headerCompanyId), deliveryChallanId);
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(ApiResponse.success(response, "Invoice generated successfully from Delivery Challan"));
+    }
+
+    private UUID resolveRequestCompanyId(UUID queryCompanyId, UUID headerCompanyId) {
+        return headerCompanyId != null ? headerCompanyId : queryCompanyId;
     }
 }
