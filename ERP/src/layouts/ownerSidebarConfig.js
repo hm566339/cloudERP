@@ -142,8 +142,8 @@ export function getOwnerSidebarNavGroups({
     moduleKeysSet.add(key);
   });
 
-  // Build sorted list preserving catalog core order followed by any extension modules
-  const allKeys = Array.from(moduleKeysSet);
+  // Build sorted list preserving catalog core order followed by any extension modules (excluding CORE)
+  const allKeys = Array.from(moduleKeysSet).filter((k) => k !== 'CORE');
   const orderedKeys = [
     ...DEFAULT_CORE_MODULE_KEYS.filter((k) => allKeys.includes(k)),
     ...allKeys.filter((k) => !DEFAULT_CORE_MODULE_KEYS.includes(k)),

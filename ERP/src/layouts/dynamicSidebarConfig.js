@@ -621,6 +621,9 @@ function getRawModuleNavigationBlueprint(moduleName, base, authContext) {
         { id: 'mfg-wip', label: 'WIP Tracking', path: `${base}/manufacturing/wip`, icon: Activity, featureCode: 'WIP_TRACKING', action: 'READ' },
       ];
 
+    case CANONICAL_MODULES.CORE:
+      return [];
+
     default: {
       const dynamicFeatures = (authContext?.features || []).filter((f) => {
         const mod = typeof f === 'object' ? normalizeModuleName(f.moduleName) : '';
@@ -958,8 +961,14 @@ export function buildDynamicSidebar({
   const uniqueModules = Array.from(new Set(entitledModules));
 
   for (const moduleName of uniqueModules) {
-    // Workflow & Approvals should not appear as a top-level item in the main sidebar for regular organization roles
-    if (moduleName === CANONICAL_MODULES.WORKFLOW || normalizeModuleName(moduleName) === CANONICAL_MODULES.WORKFLOW) {
+    const normalizedMod = normalizeModuleName(moduleName);
+    // Workflow & Approvals and CORE platform utilities should not appear as top-level sections in the left sidebar
+    if (
+      moduleName === CANONICAL_MODULES.WORKFLOW ||
+      normalizedMod === CANONICAL_MODULES.WORKFLOW ||
+      moduleName === CANONICAL_MODULES.CORE ||
+      normalizedMod === CANONICAL_MODULES.CORE
+    ) {
       continue;
     }
 

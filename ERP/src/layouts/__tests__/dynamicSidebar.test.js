@@ -1626,5 +1626,42 @@ describe('Fully Dynamic Role-Based ERP Sidebar Navigation Suite', () => {
       );
     });
 
+    it('14. CORE module (Notification Services, Organization Appearance, User Profile, Dashboard Access) is excluded from left sidebar', () => {
+      const payloadWithCore = {
+        user: { id: 'u-core-owner', role: 'OWNER' },
+        accessMode: 'FULL',
+        currentCompany: {
+          id: 'comp-core',
+          modules: [
+            {
+              code: 'CORE',
+              canonical: 'CORE',
+              active: true,
+              features: [
+                { code: 'NOTIFICATION_SERVICES', featureName: 'Notification Services', active: true, permissions: [{ action: 'READ', allowed: true, active: true }] },
+                { code: 'ORGANIZATION_APPEARANCE', featureName: 'Organization Appearance', active: true, permissions: [{ action: 'READ', allowed: true, active: true }] },
+                { code: 'USER_PROFILE', featureName: 'User Profile', active: true, permissions: [{ action: 'READ', allowed: true, active: true }] },
+                { code: 'DASHBOARD', featureName: 'Dashboard Access', active: true, permissions: [{ action: 'READ', allowed: true, active: true }] },
+              ],
+            },
+            {
+              code: 'MANUFACTURING',
+              canonical: 'MANUFACTURING',
+              active: true,
+              features: [
+                { code: 'MANUFACTURING', active: true, permissions: [{ action: 'READ', allowed: true, active: true }] },
+              ],
+            },
+          ],
+        },
+      };
+
+      const ctx = buildAuthContext(payloadWithCore, 'comp-core');
+      const links = buildDynamicSidebar({ authContext: ctx, companyId: 'comp-core' });
+      const coreSection = links.find((s) => s.id === 'core' || String(s.label || '').toUpperCase() === 'CORE');
+      assert.strictEqual(coreSection, undefined, 'CORE section must NOT appear in left sidebar');
+      assert.ok(links.find((s) => s.id === 'manufacturing'), 'Other modules like Manufacturing must still appear');
+    });
+
   });
 });
