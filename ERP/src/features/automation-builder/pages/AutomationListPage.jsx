@@ -94,6 +94,7 @@ export function AutomationListPage() {
     try {
       const [wfRes, foldersRes] = await Promise.allSettled([
         automationApi.getWorkflows({
+          size: 200,
           status: selectedStatus,
           search: searchQuery,
           companyId: effectiveCompanyId || undefined,

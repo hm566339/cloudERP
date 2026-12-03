@@ -523,4 +523,55 @@ class SystemAdminAutomationTemplateServiceTest {
         AutomationTemplateFolder promotedGrandChild = folderRepository.findByIdAndIsDeletedFalse(grandChildFolder.getId()).orElseThrow();
         assertEquals(salesFolder.getId(), promotedGrandChild.getParentFolderId());
     }
+
+    @Test
+    void syncAllCompanies_propagatesFolderNameWithoutOverwritingCustomGraph() {
+        UUID companyId = UUID.randomUUID();
+        UUID adminId = UUID.randomUUID();
+
+        AutomationWorkflowResponse tpl = templateService.createSystemTemplate(
+                SystemAdminTemplateRequest.builder()
+                        .name("GST Monthly Filing Reminder")
+                        .templateKey("SYNC_FOLDER_PROP_TEST")
+                        .folderName("General")
+                        .build(),
+                adminId,
+                "super_admin"
+        );
+
+        // Initial provision to company
+        int firstProvisioned = templateService.provisionDefaultWorkflowsForCompany(companyId);
+        assertTrue(firstProvisioned >= 1);
+
+        AutomationWorkflow companyWf = workflowRepository
+                .findFirstByCompanyIdAndTemplateKeyAndIsSystemTemplateFalseAndIsDeletedFalse(companyId, "SYNC_FOLDER_PROP_TEST")
+                .orElseThrow();
+        // Simulate company user customizing the workflow name/graph
+        companyWf.setName("Custom GST Reminder");
+        companyWf.setDraftGraph("{\"nodes\":[{\"id\":\"custom-node\"}],\"edges\":[]}");
+        companyWf.setUpdatedByUsername("company-admin");
+        workflowRepository.save(companyWf);
+
+        // Admin moves template into "GST" folder
+        templateService.updateSystemTemplate(
+                tpl.getId(),
+                SystemAdminTemplateRequest.builder()
+                        .name("GST Monthly Filing Reminder")
+                        .folderName("GST")
+                        .build(),
+                adminId,
+                "super_admin"
+        );
+
+        // Sync to all companies with overwriteExisting=false
+        SystemTemplateSyncResultResponse syncRes = templateService.syncAllCompanies(false);
+        assertTrue(syncRes.getWorkflowsProvisioned() >= 1);
+
+        AutomationWorkflow syncedWf = workflowRepository
+                .findFirstByCompanyIdAndTemplateKeyAndIsSystemTemplateFalseAndIsDeletedFalse(companyId, "SYNC_FOLDER_PROP_TEST")
+                .orElseThrow();
+        assertEquals("GST", syncedWf.getFolderName());
+        assertEquals("Custom GST Reminder", syncedWf.getName());
+        assertEquals("{\"nodes\":[{\"id\":\"custom-node\"}],\"edges\":[]}", syncedWf.getDraftGraph());
+    }
 }

@@ -205,6 +205,24 @@ const classifyTokenToFolder = (token) => {
     return 'Account';
   }
   if (
+    upper.startsWith('GSTR') ||
+    upper.startsWith('GST_') ||
+    upper.startsWith('ITC_') ||
+    upper.startsWith('HSN_') ||
+    upper === 'GST'
+  ) {
+    return 'GST';
+  }
+  if (
+    upper.startsWith('STOCK_') ||
+    upper.startsWith('OPENING_STOCK') ||
+    upper.startsWith('INVENTORY_') ||
+    upper.startsWith('LOW_STOCK') ||
+    upper === 'INVENTORY'
+  ) {
+    return 'Inventory';
+  }
+  if (
     upper.startsWith('CRM_') ||
     upper.startsWith('LEAD') ||
     upper.startsWith('OPPORTUNITY') ||

@@ -709,6 +709,17 @@ public class SystemAdminAutomationTemplateServiceImpl implements SystemAdminAuto
             boolean unmodifiedClone = "system-template-provisioner".equals(existing.getUpdatedByUsername());
 
             if (!overwriteExisting && !(templateVersion > cloneVersion && unmodifiedClone)) {
+                String desiredFolder = StringUtils.hasText(template.getFolderName()) ? template.getFolderName().trim() : null;
+                String currentFolder = StringUtils.hasText(existing.getFolderName()) ? existing.getFolderName().trim() : null;
+                if (desiredFolder != null && !desiredFolder.equals(currentFolder)) {
+                    existing.setFolderName(desiredFolder);
+                    if (existing.getSourceTemplateId() == null && template.getId() != null) {
+                        existing.setSourceTemplateId(template.getId());
+                    }
+                    existing.setUpdatedAt(LocalDateTime.now());
+                    workflowRepository.save(existing);
+                    return true;
+                }
                 return false;
             }
 

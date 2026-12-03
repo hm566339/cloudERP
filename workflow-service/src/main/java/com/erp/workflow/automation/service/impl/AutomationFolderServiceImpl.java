@@ -26,7 +26,8 @@ import java.util.UUID;
 @Slf4j
 public class AutomationFolderServiceImpl implements AutomationFolderService {
 
-    public static final List<String> CORE_FOLDERS = List.of("Sales", "Purchase", "Expenses", "CRM", "General");
+    public static final List<String> CORE_FOLDERS = List.of(
+            "Sales", "Purchase", "Expenses", "Account", "GST", "Inventory", "CRM", "General");
 
     private final AutomationFolderRepository folderRepository;
     private final AutomationWorkflowRepository workflowRepository;
