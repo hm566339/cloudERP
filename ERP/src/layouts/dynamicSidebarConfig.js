@@ -611,7 +611,7 @@ function getRawModuleNavigationBlueprint(moduleName, base, authContext) {
 
     case CANONICAL_MODULES.MANUFACTURING:
       return [
-        { id: 'mfg-dash', label: 'Dashboard', path: `${base}/manufacturing`, icon: LayoutDashboard, featureCode: 'DASHBOARD', action: 'READ' },
+        { id: 'mfg-dash', label: 'Dashboard', path: `${base}/manufacturing/dashboard`, icon: LayoutDashboard, featureCode: 'DASHBOARD', action: 'READ' },
         { id: 'mfg-prod-orders', label: 'Production Orders', path: `${base}/manufacturing/production`, icon: ClipboardList, featureCode: 'PRODUCTION_ORDERS', action: 'READ' },
         { id: 'mfg-boms', label: 'Bill of Materials', path: `${base}/manufacturing/boms`, icon: FileText, featureCode: 'BILL_OF_MATERIALS', action: 'READ' },
         { id: 'mfg-consumption', label: 'Material Consumption', path: `${base}/manufacturing/consumption`, icon: Layers, featureCode: 'MATERIAL_CONSUMPTION', action: 'READ' },

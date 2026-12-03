@@ -1584,6 +1584,20 @@ describe('Fully Dynamic Role-Based ERP Sidebar Navigation Suite', () => {
         ]
       );
 
+      // Mutually exclusive active state: each Manufacturing route highlights ONLY 1 child item
+      mfgSection.children.forEach((expectedChild) => {
+        const activeChildren = mfgSection.children.filter((c) =>
+          isItemOrChildActive(c, expectedChild.path)
+        );
+        assert.strictEqual(
+          activeChildren.length,
+          1,
+          `Expected exactly 1 active item for ${expectedChild.path}, got ${activeChildren.map((a) => a.label).join(', ')}`
+        );
+        assert.strictEqual(activeChildren[0].id, expectedChild.id);
+        assert.strictEqual(isItemOrChildActive(mfgSection, expectedChild.path), true);
+      });
+
       // Granular RBAC: user with only MFG_BOM:READ sees Dashboard + Bill of Materials only
       const bomOnlyPayload = {
         user: { id: 'u-bom-only', role: 'ENGINEER' },

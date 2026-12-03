@@ -152,7 +152,9 @@ export function isItemOrChildActive(item, currentPath) {
             normItem !== '/super-admin/dashboard' &&
             normItem !== '/owner/dashboard' &&
             normItem !== '/dashboard' &&
-            normItem !== '/owner/settings'
+            normItem !== '/owner/settings' &&
+            normItem !== '/manufacturing' &&
+            item.id !== 'mfg-dash'
           ) {
             if (normCurrent.startsWith(normItem + '/')) {
               // Prevent /workflows from greedily matching /workflows/approvals
