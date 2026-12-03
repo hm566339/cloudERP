@@ -33,6 +33,8 @@ public interface AutomationWorkflowRepository extends JpaRepository<AutomationWo
 
     List<AutomationWorkflow> findByCompanyIdAndTriggerTypeAndStatusAndIsDeletedFalse(UUID companyId, AutomationTriggerType triggerType, AutomationWorkflowStatus status);
 
+    List<AutomationWorkflow> findByTriggerTypeAndStatusAndIsSystemTemplateFalseAndIsDeletedFalse(AutomationTriggerType triggerType, AutomationWorkflowStatus status);
+
     @Query("SELECT w FROM AutomationWorkflow w WHERE w.companyId = :companyId AND w.isDeleted = false " +
            "AND (LOWER(w.name) LIKE :pattern OR LOWER(w.description) LIKE :pattern)")
     Page<AutomationWorkflow> searchByCompanyIdAndPattern(

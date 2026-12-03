@@ -68,6 +68,11 @@ public class SystemAdminAutomationTemplateServiceImpl implements SystemAdminAuto
     public static final String KEY_JOURNAL_ENTRY_POSTED_ALERT = "JOURNAL_ENTRY_POSTED_ALERT";
     public static final String KEY_MONTHLY_FINANCIAL_STATEMENT_DIGEST = "MONTHLY_FINANCIAL_STATEMENT_DIGEST";
 
+    // GST Compliance System Default Workflow Keys
+    public static final String KEY_GST_GSTR1_GSTR3B_FILING_REMINDER = "GST_GSTR1_GSTR3B_FILING_REMINDER";
+    public static final String KEY_GST_GSTR2B_ITC_HSN_RECON_FLOW = "GST_GSTR2B_ITC_HSN_RECON_FLOW";
+    public static final String KEY_GST_GSTR2B_DISCREPANCY_ALERT = "GST_GSTR2B_DISCREPANCY_ALERT";
+
     private final AutomationWorkflowRepository workflowRepository;
     private final AutomationWorkflowVersionRepository versionRepository;
     private final ObjectMapper objectMapper;
@@ -324,6 +329,33 @@ public class SystemAdminAutomationTemplateServiceImpl implements SystemAdminAuto
                 AutomationTriggerType.SCHEDULE,
                 "{\"cronExpression\":\"0 9 1 * *\",\"timezone\":\"Asia/Kolkata\"}",
                 buildMonthlyFinancialStatementDigestGraph()
+        );
+        seedBuiltInTemplate(
+                KEY_GST_GSTR1_GSTR3B_FILING_REMINDER,
+                "GST",
+                "GST GSTR-1 & GSTR-3B Monthly Filing Reminder",
+                "Scheduled monthly pre-filing reminder enriched with live Output GST, Available ITC, and Net GST Payable to review and file GSTR-1 and GSTR-3B.",
+                AutomationTriggerType.SCHEDULE,
+                "{\"cronExpression\":\"0 9 10 * *\",\"timezone\":\"Asia/Kolkata\"}",
+                buildGstGstr1Gstr3bFilingReminderGraph()
+        );
+        seedBuiltInTemplate(
+                KEY_GST_GSTR2B_ITC_HSN_RECON_FLOW,
+                "GST",
+                "GST GSTR-2B, ITC & HSN Reconciliation Flow",
+                "Scheduled monthly reconciliation reminder to match GSTR-2B vs ITC Report, verify HSN Summary, and prepare Export Returns.",
+                AutomationTriggerType.SCHEDULE,
+                "{\"cronExpression\":\"0 10 14 * *\",\"timezone\":\"Asia/Kolkata\"}",
+                buildGstGstr2bItcHsnReconFlowGraph()
+        );
+        seedBuiltInTemplate(
+                KEY_GST_GSTR2B_DISCREPANCY_ALERT,
+                "GST",
+                "GST GSTR-2B Reconciliation Discrepancy Alert",
+                "Alerts Finance Manager and Accountant when a GSTR-2B reconciliation completes with mismatched or missing purchase invoices.",
+                AutomationTriggerType.ERP_EVENT,
+                "{\"eventName\":\"GSTR2B_RECONCILIATION_COMPLETED\",\"eventType\":\"GSTR2B_RECONCILIATION_COMPLETED\",\"filterExpression\":\"\"}",
+                buildGstGstr2bDiscrepancyAlertGraph()
         );
         builtInSeeded.set(true);
     }
@@ -943,7 +975,7 @@ public class SystemAdminAutomationTemplateServiceImpl implements SystemAdminAuto
         if (templateFolderRepository == null) {
             return;
         }
-        List<String> defaults = List.of("Sales", "Purchase", "Expenses", "Account", "CRM", "General");
+        List<String> defaults = List.of("Sales", "Purchase", "Expenses", "Account", "GST", "CRM", "General");
         for (int i = 0; i < defaults.size(); i++) {
             String name = defaults.get(i);
             if (templateFolderRepository.findFirstByParentFolderIdIsNullAndNameIgnoreCaseAndIsDeletedFalse(name).isEmpty()) {
@@ -2684,6 +2716,170 @@ public class SystemAdminAutomationTemplateServiceImpl implements SystemAdminAuto
                   ],
                   "edges": [
                     { "id": "e1", "source": "trigger_monthly_finance_digest", "target": "notify_monthly_finance_digest", "sourcePort": "default", "targetPort": "default" }
+                  ]
+                }
+                """;
+    }
+
+    private String buildGstGstr1Gstr3bFilingReminderGraph() {
+        return """
+                {
+                  "schemaVersion": "1.0",
+                  "nodes": [
+                    {
+                      "id": "trigger_gst_filing_schedule",
+                      "type": "trigger:schedule",
+                      "version": 1,
+                      "label": "Monthly Pre-Filing Schedule (10th)",
+                      "position": { "x": 360, "y": 40 },
+                      "configuration": {
+                        "cronExpression": "0 9 10 * *",
+                        "timezone": "Asia/Kolkata"
+                      }
+                    },
+                    {
+                      "id": "transform_gst_filing_summary",
+                      "type": "transform:set",
+                      "version": 1,
+                      "label": "Prepare GSTR-1 & GSTR-3B Context",
+                      "position": { "x": 360, "y": 190 },
+                      "configuration": {
+                        "variables": {
+                          "complianceArea": "GSTR-1 & GSTR-3B",
+                          "filingReminderSummary": "Period {{ $trigger.gstPeriod }}: Taxable {{ $trigger.taxableAmount }}, Output GST {{ $trigger.outputGst }}, Available ITC {{ $trigger.availableItc }}, Net GST Payable {{ $trigger.netGstPayable }}."
+                        }
+                      }
+                    },
+                    {
+                      "id": "notify_gst_filing_team",
+                      "type": "connector:email",
+                      "version": 1,
+                      "label": "Notify Finance, Accountant & Owner",
+                      "position": { "x": 360, "y": 350 },
+                      "configuration": {
+                        "channelName": "GST & Tax Compliance",
+                        "recipient": "FINANCE_MANAGER,ACCOUNTANT,OWNER",
+                        "subject": "GSTR-1 & GSTR-3B Monthly Filing Reminder ({{ $trigger.gstPeriod }})",
+                        "content": "Action required: Review and file GSTR-1 and GSTR-3B for {{ $trigger.gstPeriod }}. Period {{ $trigger.gstPeriod }}: Taxable {{ $trigger.taxableAmount }}, Output GST {{ $trigger.outputGst }}, Available ITC {{ $trigger.availableItc }}, Net GST Payable {{ $trigger.netGstPayable }}."
+                      }
+                    }
+                  ],
+                  "edges": [
+                    { "id": "e1", "source": "trigger_gst_filing_schedule", "target": "transform_gst_filing_summary", "sourcePort": "default", "targetPort": "default" },
+                    { "id": "e2", "source": "transform_gst_filing_summary", "target": "notify_gst_filing_team", "sourcePort": "default", "targetPort": "default" }
+                  ]
+                }
+                """;
+    }
+
+    private String buildGstGstr2bItcHsnReconFlowGraph() {
+        return """
+                {
+                  "schemaVersion": "1.0",
+                  "nodes": [
+                    {
+                      "id": "trigger_gst_recon_schedule",
+                      "type": "trigger:schedule",
+                      "version": 1,
+                      "label": "Monthly Reconciliation Schedule (14th)",
+                      "position": { "x": 360, "y": 40 },
+                      "configuration": {
+                        "cronExpression": "0 10 14 * *",
+                        "timezone": "Asia/Kolkata"
+                      }
+                    },
+                    {
+                      "id": "transform_gst_recon_checklist",
+                      "type": "transform:set",
+                      "version": 1,
+                      "label": "Prepare GSTR-2B / ITC / HSN Context",
+                      "position": { "x": 360, "y": 190 },
+                      "configuration": {
+                        "variables": {
+                          "complianceArea": "GSTR-2B, ITC, HSN & Export Returns",
+                          "reconChecklist": "GSTR-2B status: {{ $trigger.latestGstr2bStatus }}. Available ITC: {{ $trigger.availableItc }}. Reconcile GSTR-2B vs ITC Report, verify HSN Summary, and prepare Export Returns for {{ $trigger.gstPeriod }}."
+                        }
+                      }
+                    },
+                    {
+                      "id": "notify_gst_recon_team",
+                      "type": "connector:email",
+                      "version": 1,
+                      "label": "Notify Finance Manager & Accountant",
+                      "position": { "x": 360, "y": 350 },
+                      "configuration": {
+                        "channelName": "GST & Tax Compliance",
+                        "recipient": "FINANCE_MANAGER,ACCOUNTANT",
+                        "subject": "GSTR-2B, ITC & HSN Reconciliation Window ({{ $trigger.gstPeriod }})",
+                        "content": "Monthly GST reconciliation checklist for {{ $trigger.gstPeriod }}: GSTR-2B status {{ $trigger.latestGstr2bStatus }}, Available ITC {{ $trigger.availableItc }}. Reconcile GSTR-2B vs ITC Report, verify HSN Summary, and prepare Export Returns."
+                      }
+                    }
+                  ],
+                  "edges": [
+                    { "id": "e1", "source": "trigger_gst_recon_schedule", "target": "transform_gst_recon_checklist", "sourcePort": "default", "targetPort": "default" },
+                    { "id": "e2", "source": "transform_gst_recon_checklist", "target": "notify_gst_recon_team", "sourcePort": "default", "targetPort": "default" }
+                  ]
+                }
+                """;
+    }
+
+    private String buildGstGstr2bDiscrepancyAlertGraph() {
+        return """
+                {
+                  "schemaVersion": "1.0",
+                  "nodes": [
+                    {
+                      "id": "trigger_gstr2b_recon_completed",
+                      "type": "trigger:event",
+                      "version": 1,
+                      "label": "On GSTR-2B Reconciliation Completed",
+                      "position": { "x": 360, "y": 40 },
+                      "configuration": {
+                        "eventName": "GSTR2B_RECONCILIATION_COMPLETED",
+                        "eventType": "GSTR2B_RECONCILIATION_COMPLETED"
+                      }
+                    },
+                    {
+                      "id": "cond_gstr2b_has_discrepancy",
+                      "type": "condition:if",
+                      "version": 1,
+                      "label": "Discrepancies Found?",
+                      "position": { "x": 360, "y": 200 },
+                      "configuration": {
+                        "condition": "$trigger.mismatchedCount > 0 || $trigger.missingIn2bCount > 0"
+                      }
+                    },
+                    {
+                      "id": "notify_gstr2b_mismatch",
+                      "type": "connector:email",
+                      "version": 1,
+                      "label": "Alert Discrepancies",
+                      "position": { "x": 580, "y": 380 },
+                      "configuration": {
+                        "channelName": "GST & Tax Compliance",
+                        "recipient": "FINANCE_MANAGER,ACCOUNTANT",
+                        "subject": "GSTR-2B Discrepancies Detected ({{ $trigger.documentNumber }})",
+                        "content": "GSTR-2B reconciliation {{ $trigger.documentNumber }} found {{ $trigger.mismatchedCount }} mismatched and {{ $trigger.missingIn2bCount }} missing-in-2B invoices. Review before claiming ITC."
+                      }
+                    },
+                    {
+                      "id": "notify_gstr2b_clean",
+                      "type": "connector:email",
+                      "version": 1,
+                      "label": "Confirm Clean Match",
+                      "position": { "x": 140, "y": 380 },
+                      "configuration": {
+                        "channelName": "GST & Tax Compliance",
+                        "recipient": "ACCOUNTANT",
+                        "subject": "GSTR-2B Reconciliation Matched ({{ $trigger.documentNumber }})",
+                        "content": "GSTR-2B reconciliation {{ $trigger.documentNumber }} completed cleanly with {{ $trigger.matchedCount }} matched invoices."
+                      }
+                    }
+                  ],
+                  "edges": [
+                    { "id": "e1", "source": "trigger_gstr2b_recon_completed", "target": "cond_gstr2b_has_discrepancy", "sourcePort": "default", "targetPort": "default" },
+                    { "id": "e2", "source": "cond_gstr2b_has_discrepancy", "target": "notify_gstr2b_mismatch", "sourcePort": "true", "targetPort": "default" },
+                    { "id": "e3", "source": "cond_gstr2b_has_discrepancy", "target": "notify_gstr2b_clean", "sourcePort": "false", "targetPort": "default" }
                   ]
                 }
                 """;

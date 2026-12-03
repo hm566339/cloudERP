@@ -63,7 +63,7 @@ describe('Automation Studio Folder Grouping & Tenant Isolation Test Suite', () =
   ];
 
   it('1. Automatically infers and groups Sales, Purchase, Expenses, CRM, and General folders', () => {
-    assert.deepEqual(DEFAULT_WORKFLOW_FOLDERS, ['Sales', 'Purchase', 'Expenses', 'Account', 'CRM', 'General']);
+    assert.deepEqual(DEFAULT_WORKFLOW_FOLDERS, ['Sales', 'Purchase', 'Expenses', 'Account', 'GST', 'CRM', 'General']);
 
     assert.equal(inferWorkflowFolder(sampleWorkflows[0]), 'Sales');
     assert.equal(inferWorkflowFolder(sampleWorkflows[1]), 'Sales');

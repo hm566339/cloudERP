@@ -1,5 +1,7 @@
 package com.erp.account.modules.report.gst.service.impl;
 
+import com.erp.account.integration.workflow.client.SalesDomainEventHelper;
+import com.erp.account.integration.workflow.client.WorkflowClient;
 import com.erp.account.modules.report.gst.dto.Gstr2bReconciliationDto;
 import com.erp.account.modules.report.gst.dto.Gstr2bReconciliationRequest;
 import com.erp.account.modules.report.gst.dto.Gstr2bReconciliationRequest.Gstr2bPortalEntry;
@@ -31,6 +33,9 @@ public class Gstr2bReconciliationServiceImpl implements Gstr2bReconciliationServ
 
     @Autowired
     private Gstr2bReconciliationRepository gstr2bReconciliationRepository;
+
+    @Autowired(required = false)
+    private WorkflowClient workflowClient;
 
     @Override
     public Gstr2bReconciliationDto reconcileGstr2b(Gstr2bReconciliationRequest request) {
@@ -276,6 +281,31 @@ public class Gstr2bReconciliationServiceImpl implements Gstr2bReconciliationServ
                 .missingInBooksCount(missingInBooksCount)
                 .missingInBooksTaxableAmount(missingInBooksTaxable)
                 .build();
+
+        if (workflowClient != null && companyId != null) {
+            Map<String, Object> extra = new HashMap<>();
+            extra.put("matchedCount", matchedCount);
+            extra.put("mismatchedCount", mismatchedCount);
+            extra.put("missingIn2bCount", missingIn2bCount);
+            extra.put("missingInBooksCount", missingInBooksCount);
+            extra.put("periodFrom", request.getFromDate() != null ? request.getFromDate().toString() : null);
+            extra.put("periodTo", request.getToDate() != null ? request.getToDate().toString() : null);
+            SalesDomainEventHelper.publishDocumentEvent(
+                    workflowClient,
+                    companyId,
+                    "GSTR2B_RECONCILIATION_COMPLETED",
+                    "GSTR2B_RECONCILIATION",
+                    UUID.randomUUID(),
+                    "GSTR2B-" + (request.getToDate() != null ? request.getToDate() : LocalDate.now()),
+                    null,
+                    null,
+                    matchedTaxable,
+                    "INR",
+                    LocalDate.now(),
+                    mismatchedCount > 0 || missingIn2bCount > 0 ? "DISCREPANCIES_FOUND" : "MATCHED",
+                    extra
+            );
+        }
 
         return Gstr2bReconciliationDto.builder()
                 .summary(summary)

@@ -1,4 +1,4 @@
-export const DEFAULT_WORKFLOW_FOLDERS = ['Sales', 'Purchase', 'Expenses', 'Account', 'CRM', 'General'];
+export const DEFAULT_WORKFLOW_FOLDERS = ['Sales', 'Purchase', 'Expenses', 'Account', 'GST', 'CRM', 'General'];
 
 const memoryStorage = new Map();
 
