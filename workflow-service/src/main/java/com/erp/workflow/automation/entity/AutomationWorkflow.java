@@ -69,6 +69,9 @@ public class AutomationWorkflow extends BaseEntity {
     @Column(name = "folder_name", length = 100)
     private String folderName;
 
+    @Column(name = "folder_id")
+    private UUID folderId;
+
     @Version
     @Column(name = "version", nullable = false)
     @Builder.Default

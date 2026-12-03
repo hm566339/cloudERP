@@ -270,6 +270,44 @@ export const automationApi = {
     return res.data;
   },
 
+  getAdminTemplateFolders: async () => {
+    const res = await apiClient.get(`${ADMIN_TEMPLATES_PATH}/folders`);
+    return res.data;
+  },
+
+  getAdminTemplateFolderTree: async () => {
+    const res = await apiClient.get(`${ADMIN_TEMPLATES_PATH}/folders/tree`);
+    return res.data;
+  },
+
+  createAdminTemplateFolder: async ({ name, parentFolderId = null, displayOrder } = {}) => {
+    const res = await apiClient.post(`${ADMIN_TEMPLATES_PATH}/folders`, {
+      data: {
+        name,
+        parentFolderId: parentFolderId || null,
+        ...(displayOrder !== undefined ? { displayOrder } : {}),
+      },
+    });
+    return res.data;
+  },
+
+  updateAdminTemplateFolder: async (folderId, { name, parentFolderId = null, displayOrder } = {}) => {
+    const res = await apiClient.put(`${ADMIN_TEMPLATES_PATH}/folders/${folderId}`, {
+      data: {
+        name,
+        parentFolderId: parentFolderId || null,
+        ...(displayOrder !== undefined ? { displayOrder } : {}),
+      },
+    });
+    return res.data;
+  },
+
+  deleteAdminTemplateFolder: async (folderId, { reassignFolderId } = {}) => {
+    const params = reassignFolderId ? { reassignFolderId } : {};
+    const res = await apiClient.delete(`${ADMIN_TEMPLATES_PATH}/folders/${folderId}`, { params });
+    return res.data;
+  },
+
   // ─── Company-Scoped Folders ─────────────────────────────────────────────────
 
   getFolders: async ({ companyId } = {}) => {

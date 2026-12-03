@@ -6,6 +6,8 @@ import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import jakarta.validation.constraints.Size;
 import lombok.*;
 
+import java.util.UUID;
+
 @Getter
 @Setter
 @NoArgsConstructor
@@ -21,6 +23,8 @@ public class SystemAdminTemplateRequest {
 
     @Size(max = 100, message = "folderName must not exceed 100 characters")
     private String folderName;
+
+    private UUID folderId;
 
     private String description;
 

@@ -1,7 +1,9 @@
 package com.erp.workflow.automation.controller;
 
+import com.erp.workflow.automation.dto.request.SystemAdminTemplateFolderRequest;
 import com.erp.workflow.automation.dto.request.SystemAdminTemplateRequest;
 import com.erp.workflow.automation.dto.response.AutomationWorkflowResponse;
+import com.erp.workflow.automation.dto.response.SystemAdminTemplateFolderResponse;
 import com.erp.workflow.automation.dto.response.SystemTemplateSyncResultResponse;
 import com.erp.workflow.automation.service.SystemAdminAutomationTemplateService;
 import com.erp.workflow.common.dto.ApiRequest;
@@ -95,6 +97,54 @@ public class SystemAdminAutomationTemplateController {
         enforceSystemAdmin();
         int count = templateService.provisionDefaultWorkflowsForCompany(companyId);
         return ResponseEntity.ok(ApiResponse.success(count, "Provisioned " + count + " default workflow(s)"));
+    }
+
+    // ─── SystemAdmin Template Folder Management & Hierarchy ──────────────────
+
+    @GetMapping("/folders")
+    @Operation(summary = "List all global SystemAdmin template folders (flat list with hierarchy metadata)")
+    public ResponseEntity<ApiResponse<List<SystemAdminTemplateFolderResponse>>> listFolders() {
+        enforceSystemAdmin();
+        return ResponseEntity.ok(ApiResponse.success(templateService.listTemplateFolders(), "Template folders retrieved"));
+    }
+
+    @GetMapping("/folders/tree")
+    @Operation(summary = "Get hierarchical tree of global SystemAdmin template folders")
+    public ResponseEntity<ApiResponse<List<SystemAdminTemplateFolderResponse>>> getFolderTree() {
+        enforceSystemAdmin();
+        return ResponseEntity.ok(ApiResponse.success(templateService.getTemplateFolderTree(), "Template folder tree retrieved"));
+    }
+
+    @PostMapping("/folders")
+    @Operation(summary = "Create a global SystemAdmin template folder (root or nested under parentFolderId)")
+    public ResponseEntity<ApiResponse<SystemAdminTemplateFolderResponse>> createFolder(
+            @Valid @RequestBody ApiRequest<SystemAdminTemplateFolderRequest> request) {
+        enforceSystemAdmin();
+        SystemAdminTemplateFolderRequest data = request != null ? request.getData() : null;
+        SystemAdminTemplateFolderResponse created = templateService.createTemplateFolder(data, resolveUserId(), resolveUsername());
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(ApiResponse.success(created, "Template folder created"));
+    }
+
+    @PutMapping("/folders/{folderId}")
+    @Operation(summary = "Rename or move a global SystemAdmin template folder")
+    public ResponseEntity<ApiResponse<SystemAdminTemplateFolderResponse>> updateFolder(
+            @PathVariable UUID folderId,
+            @Valid @RequestBody ApiRequest<SystemAdminTemplateFolderRequest> request) {
+        enforceSystemAdmin();
+        SystemAdminTemplateFolderRequest data = request != null ? request.getData() : null;
+        SystemAdminTemplateFolderResponse updated = templateService.updateTemplateFolder(folderId, data, resolveUserId(), resolveUsername());
+        return ResponseEntity.ok(ApiResponse.success(updated, "Template folder updated"));
+    }
+
+    @DeleteMapping("/folders/{folderId}")
+    @Operation(summary = "Delete a custom SystemAdmin template folder and reassign contained templates/subfolders")
+    public ResponseEntity<ApiResponse<Void>> deleteFolder(
+            @PathVariable UUID folderId,
+            @RequestParam(required = false) UUID reassignFolderId) {
+        enforceSystemAdmin();
+        templateService.deleteTemplateFolder(folderId, reassignFolderId, resolveUserId(), resolveUsername());
+        return ResponseEntity.ok(ApiResponse.success(null, "Template folder deleted"));
     }
 
     private void enforceSystemAdmin() {

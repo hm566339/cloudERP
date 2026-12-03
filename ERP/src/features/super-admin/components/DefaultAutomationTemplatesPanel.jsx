@@ -19,6 +19,7 @@ import {
   ArrowLeft,
   ChevronRight,
   FolderOpen,
+  FolderPlus,
 } from 'lucide-react';
 import automationApi from '../../automation-builder/api/automationApi.js';
 import { getNodeMetadata } from '../../automation-builder/registry/nodeRegistry.js';
@@ -147,12 +148,82 @@ export default function DefaultAutomationTemplatesPanel() {
   const navigate = useNavigate();
 
   const [templates, setTemplates] = useState([]);
+  const [folders, setFolders] = useState([]);
   const [loading, setLoading] = useState(true);
   const [syncing, setSyncing] = useState(false);
   const [syncSummary, setSyncSummary] = useState(null);
-  const [openedFolder, setOpenedFolder] = useState(null);
+  const [openedFolderId, setOpenedFolderId] = useState(null);
+
+  const [folderModalMode, setFolderModalMode] = useState(null); // 'create' | 'rename' | null
+  const [editingFolder, setEditingFolder] = useState(null);
+  const [folderFormName, setFolderFormName] = useState('');
+  const [folderFormParentId, setFolderFormParentId] = useState('');
+  const [folderFormError, setFolderFormError] = useState(null);
+  const [savingFolder, setSavingFolder] = useState(false);
 
   const folderGroups = useMemo(() => groupWorkflowsByFolder(templates), [templates]);
+
+  const effectiveFolders = useMemo(() => {
+    if (Array.isArray(folders) && folders.length > 0) {
+      return folders;
+    }
+    return folderGroups.map((g, idx) => ({
+      id: `virtual:${g.folder}`,
+      name: g.folder,
+      parentFolderId: null,
+      fullPath: g.folder,
+      displayOrder: (idx + 1) * 10,
+      isSystemFolder: DEFAULT_WORKFLOW_FOLDERS.some((d) => d.toLowerCase() === g.folder.toLowerCase()),
+      isVirtual: true,
+    }));
+  }, [folders, folderGroups]);
+
+  const folderById = useMemo(() => {
+    const map = new Map();
+    effectiveFolders.forEach((f) => map.set(f.id, f));
+    return map;
+  }, [effectiveFolders]);
+
+  const openedFolder = useMemo(
+    () => (openedFolderId ? folderById.get(openedFolderId) || null : null),
+    [openedFolderId, folderById]
+  );
+
+  const breadcrumbTrail = useMemo(() => {
+    if (!openedFolder) return [];
+    const trail = [];
+    const seen = new Set();
+    let cursor = openedFolder;
+    while (cursor && !seen.has(cursor.id)) {
+      seen.add(cursor.id);
+      trail.unshift(cursor);
+      cursor = cursor.parentFolderId ? folderById.get(cursor.parentFolderId) || null : null;
+    }
+    return trail;
+  }, [openedFolder, folderById]);
+
+  const visibleSubfolders = useMemo(() => {
+    const targetParentId = openedFolder ? openedFolder.id : null;
+    return effectiveFolders.filter((f) => (f.parentFolderId || null) === targetParentId);
+  }, [effectiveFolders, openedFolder]);
+
+  const getTemplatesInFolder = useCallback(
+    (folder) => {
+      if (!folder) return [];
+      return templates.filter((tpl) => {
+        if (tpl.folderId && !folder.isVirtual) {
+          return tpl.folderId === folder.id;
+        }
+        return !folder.parentFolderId && inferWorkflowFolder(tpl).toLowerCase() === folder.name.toLowerCase();
+      });
+    },
+    [templates]
+  );
+
+  const openedFolderTemplates = useMemo(
+    () => getTemplatesInFolder(openedFolder),
+    [getTemplatesInFolder, openedFolder]
+  );
 
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingTemplate, setEditingTemplate] = useState(null);
@@ -164,18 +235,11 @@ export default function DefaultAutomationTemplatesPanel() {
   const [description, setDescription] = useState('');
   const [triggerType, setTriggerType] = useState('ERP_EVENT');
   const [folderName, setFolderName] = useState('General');
+  const [folderId, setFolderId] = useState('');
   const [movingTemplateId, setMovingTemplateId] = useState(null);
   const [triggerConfig, setTriggerConfig] = useState('{"eventName":"QUOTATION_CREATED"}');
   const [draftGraph, setDraftGraph] = useState(STARTER_GRAPH);
   const [isActive, setIsActive] = useState(true);
-
-  const availableFolders = useMemo(() => {
-    const seen = new Set(DEFAULT_WORKFLOW_FOLDERS.map((f) => f.toLowerCase()));
-    const extras = folderGroups
-      .map((g) => g.folder)
-      .filter((f) => f && !seen.has(f.toLowerCase()));
-    return [...DEFAULT_WORKFLOW_FOLDERS, ...extras];
-  }, [folderGroups]);
 
   const openBuilder = (templateId) => {
     if (!templateId) return;
@@ -185,9 +249,16 @@ export default function DefaultAutomationTemplatesPanel() {
   const fetchTemplates = useCallback(async () => {
     setLoading(true);
     try {
-      const res = await automationApi.getAdminTemplates();
-      const list = res?.data || res || [];
+      const [templatesRes, foldersRes] = await Promise.all([
+        automationApi.getAdminTemplates(),
+        automationApi.getAdminTemplateFolders().catch(() => null),
+      ]);
+      const list = templatesRes?.data || templatesRes || [];
       setTemplates(Array.isArray(list) ? list : []);
+      const folderList = foldersRes?.data || foldersRes;
+      if (Array.isArray(folderList)) {
+        setFolders(folderList);
+      }
     } catch (err) {
       dispatch(
         addAlert({
@@ -205,13 +276,30 @@ export default function DefaultAutomationTemplatesPanel() {
     fetchTemplates();
   }, [fetchTemplates]);
 
+  const resolveSelectedFolder = (targetFolderId, targetFolderName) => {
+    if (targetFolderId) {
+      const match = folderById.get(targetFolderId);
+      if (match) return match;
+    }
+    const fallbackName = targetFolderName || 'General';
+    return (
+      effectiveFolders.find((f) => f.name.toLowerCase() === fallbackName.toLowerCase()) || {
+        id: '',
+        name: fallbackName,
+        isVirtual: true,
+      }
+    );
+  };
+
   const openCreateModal = () => {
+    const initialFolder = openedFolder || resolveSelectedFolder(null, 'General');
     setEditingTemplate(null);
     setName('');
     setTemplateKey('');
     setDescription('');
     setTriggerType('ERP_EVENT');
-    setFolderName(openedFolder || 'General');
+    setFolderName(initialFolder.name || 'General');
+    setFolderId(!initialFolder.isVirtual ? initialFolder.id : '');
     setTriggerConfig('{\n  "eventName": "QUOTATION_CREATED"\n}');
     setDraftGraph(STARTER_GRAPH);
     setIsActive(true);
@@ -221,12 +309,14 @@ export default function DefaultAutomationTemplatesPanel() {
 
   const openJsonModal = (tpl, e) => {
     e?.stopPropagation?.();
+    const resolved = resolveSelectedFolder(tpl.folderId, inferWorkflowFolder(tpl));
     setEditingTemplate(tpl);
     setName(tpl.name || '');
     setTemplateKey(tpl.templateKey || '');
     setDescription(tpl.description || '');
     setTriggerType(tpl.triggerType || 'ERP_EVENT');
-    setFolderName(inferWorkflowFolder(tpl));
+    setFolderName(resolved.name || inferWorkflowFolder(tpl));
+    setFolderId(!resolved.isVirtual ? resolved.id : '');
     setTriggerConfig(formatJsonPretty(tpl.triggerConfig, '{"eventName":"QUOTATION_CREATED"}'));
     setDraftGraph(formatJsonPretty(tpl.draftGraph, STARTER_GRAPH));
     setIsActive(tpl.status === 'ACTIVE');
@@ -260,12 +350,17 @@ export default function DefaultAutomationTemplatesPanel() {
     setSaving(true);
     setFormError(null);
     try {
+      const selectedFolderObj = folderId ? folderById.get(folderId) : null;
+      const resolvedFolderName = (selectedFolderObj?.name || folderName || 'General').trim();
+      const resolvedFolderId = selectedFolderObj && !selectedFolderObj.isVirtual ? selectedFolderObj.id : undefined;
+
       if (editingTemplate?.id) {
         const payload = {
           name: name.trim(),
           templateKey: templateKey.trim() || undefined,
           description: description.trim(),
-          folderName: (folderName || 'General').trim(),
+          folderName: resolvedFolderName,
+          ...(resolvedFolderId ? { folderId: resolvedFolderId } : {}),
           triggerType,
           triggerConfig: triggerConfig.trim(),
           draftGraph: draftGraph.trim(),
@@ -281,7 +376,8 @@ export default function DefaultAutomationTemplatesPanel() {
           name: name.trim(),
           templateKey: templateKey.trim() || undefined,
           description: description.trim(),
-          folderName: (folderName || 'General').trim(),
+          folderName: resolvedFolderName,
+          ...(resolvedFolderId ? { folderId: resolvedFolderId } : {}),
           triggerType: starter.triggerType,
           triggerConfig: starter.triggerConfig,
           draftGraph: starter.draftGraph,
@@ -304,17 +400,29 @@ export default function DefaultAutomationTemplatesPanel() {
     }
   };
 
-  const handleMoveToFolder = async (tpl, targetFolder) => {
-    const nextFolder = String(targetFolder || '').trim();
-    if (!tpl?.id || !nextFolder || nextFolder === inferWorkflowFolder(tpl)) return;
+  const handleMoveToFolder = async (tpl, targetValue) => {
+    const targetObj = folderById.get(targetValue) || resolveSelectedFolder(null, targetValue);
+    const nextFolderName = String(targetObj?.name || targetValue || '').trim();
+    const nextFolderId = targetObj && !targetObj.isVirtual ? targetObj.id : undefined;
+    if (!tpl?.id || !nextFolderName) return;
+    if (nextFolderId && tpl.folderId === nextFolderId) return;
+    if (!nextFolderId && nextFolderName === inferWorkflowFolder(tpl)) return;
+
     setMovingTemplateId(tpl.id);
     try {
-      const res = await automationApi.updateAdminTemplate(tpl.id, { folderName: nextFolder });
+      const res = await automationApi.updateAdminTemplate(tpl.id, {
+        folderName: nextFolderName,
+        ...(nextFolderId ? { folderId: nextFolderId } : {}),
+      });
       const updated = res?.data || res;
       setTemplates((prev) =>
-        prev.map((item) => (item.id === tpl.id ? { ...item, ...(updated || {}), folderName: nextFolder } : item))
+        prev.map((item) =>
+          item.id === tpl.id
+            ? { ...item, ...(updated || {}), folderName: nextFolderName, folderId: nextFolderId || item.folderId }
+            : item
+        )
       );
-      dispatch(addAlert({ type: 'success', message: `Moved "${tpl.name}" to ${nextFolder} folder.` }));
+      dispatch(addAlert({ type: 'success', message: `Moved "${tpl.name}" to ${targetObj?.fullPath || nextFolderName}.` }));
     } catch (err) {
       dispatch(
         addAlert({
@@ -324,6 +432,87 @@ export default function DefaultAutomationTemplatesPanel() {
       );
     } finally {
       setMovingTemplateId(null);
+    }
+  };
+
+  const openCreateFolderModal = (defaultParentId = null) => {
+    setFolderModalMode('create');
+    setEditingFolder(null);
+    setFolderFormName('');
+    setFolderFormParentId(
+      defaultParentId && !String(defaultParentId).startsWith('virtual:') ? defaultParentId : ''
+    );
+    setFolderFormError(null);
+  };
+
+  const openRenameFolderModal = (folder, e) => {
+    e?.stopPropagation?.();
+    if (!folder || folder.isVirtual) return;
+    setFolderModalMode('rename');
+    setEditingFolder(folder);
+    setFolderFormName(folder.name || '');
+    setFolderFormParentId(folder.parentFolderId || '');
+    setFolderFormError(null);
+  };
+
+  const handleSaveFolder = async (e) => {
+    e.preventDefault();
+    const trimmed = folderFormName.trim();
+    if (!trimmed) {
+      setFolderFormError('Folder name is required.');
+      return;
+    }
+    setSavingFolder(true);
+    setFolderFormError(null);
+    try {
+      const payload = {
+        name: trimmed,
+        parentFolderId: folderFormParentId || null,
+      };
+      if (folderModalMode === 'rename' && editingFolder?.id) {
+        await automationApi.updateAdminTemplateFolder(editingFolder.id, payload);
+        dispatch(addAlert({ type: 'success', message: `Updated folder "${trimmed}".` }));
+      } else {
+        await automationApi.createAdminTemplateFolder(payload);
+        dispatch(addAlert({ type: 'success', message: `Created folder "${trimmed}".` }));
+      }
+      setFolderModalMode(null);
+      await fetchTemplates();
+    } catch (err) {
+      setFolderFormError(err?.response?.data?.message || err?.message || 'Failed to save folder.');
+    } finally {
+      setSavingFolder(false);
+    }
+  };
+
+  const handleDeleteFolder = async (folder, e) => {
+    e?.stopPropagation?.();
+    if (!folder || folder.isVirtual || folder.isSystemFolder) return;
+    const confirmed = await confirmDialog({
+      title: 'Delete Folder?',
+      message: `Delete folder "${folder.name}"?`,
+      details:
+        'Any workflows inside this folder will be safely reassigned to its parent folder (or General), and subfolders will move up one level.',
+      confirmLabel: 'Delete Folder',
+      cancelLabel: 'Cancel',
+      isDestructive: true,
+    });
+    if (!confirmed) return;
+
+    try {
+      await automationApi.deleteAdminTemplateFolder(folder.id);
+      if (openedFolderId === folder.id) {
+        setOpenedFolderId(folder.parentFolderId || null);
+      }
+      dispatch(addAlert({ type: 'success', message: `Deleted folder "${folder.name}".` }));
+      await fetchTemplates();
+    } catch (err) {
+      dispatch(
+        addAlert({
+          type: 'error',
+          message: err?.response?.data?.message || err?.message || 'Failed to delete folder.',
+        })
+      );
     }
   };
 
@@ -417,7 +606,7 @@ export default function DefaultAutomationTemplatesPanel() {
           </div>
         </div>
 
-        <div className="flex items-center gap-2 shrink-0">
+        <div className="flex flex-wrap items-center gap-2 shrink-0">
           <button
             type="button"
             disabled={syncing}
@@ -426,6 +615,15 @@ export default function DefaultAutomationTemplatesPanel() {
           >
             <RefreshCw className={`w-3.5 h-3.5 ${syncing ? 'animate-spin' : ''}`} />
             <span>{syncing ? 'Syncing Companies...' : 'Sync to All Companies'}</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => openCreateFolderModal(openedFolder?.id || null)}
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold border border-zinc-200 dark:border-[#2A2F3D] bg-white dark:bg-[#1D212C] text-zinc-700 dark:text-[#E6E8EE] hover:bg-zinc-50 dark:hover:bg-[#222736] transition-colors"
+          >
+            <FolderPlus size={15} />
+            <span>New Folder</span>
           </button>
 
           <button
@@ -473,7 +671,7 @@ export default function DefaultAutomationTemplatesPanel() {
         <div className="flex-1 p-8 text-center text-xs text-zinc-500 dark:text-[#A0A6B5] bg-white dark:bg-[#161922] rounded-2xl border border-zinc-200/80 dark:border-[#2A2F3D]">
           Loading SystemAdmin default workflow templates...
         </div>
-      ) : templates.length === 0 ? (
+      ) : effectiveFolders.length === 0 && templates.length === 0 ? (
         <div className="flex-1 p-10 text-center bg-white dark:bg-[#161922] rounded-2xl border border-zinc-200/80 dark:border-[#2A2F3D]">
           <AlertTriangle className="w-8 h-8 text-amber-500 mx-auto mb-2" />
           <p className="text-sm font-semibold text-zinc-800 dark:text-[#E6E8EE]">
@@ -489,28 +687,55 @@ export default function DefaultAutomationTemplatesPanel() {
           className="flex-1 flex flex-col bg-white dark:bg-[#161922] border border-zinc-200/80 dark:border-[#2A2F3D] rounded-2xl p-5"
         >
           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3">
-            {folderGroups.map(({ folder, workflows: folderTemplates }) => {
+            {visibleSubfolders.map((folderObj) => {
+              const folderTemplates = getTemplatesInFolder(folderObj);
               const count = folderTemplates.length;
+              const childCount = effectiveFolders.filter((f) => f.parentFolderId === folderObj.id).length;
               return (
                 <div
-                  key={folder}
+                  key={folderObj.id}
                   role="button"
                   tabIndex={0}
-                  onClick={() => setOpenedFolder(folder)}
+                  onClick={() => setOpenedFolderId(folderObj.id)}
                   onKeyDown={(e) => {
                     if (e.key === 'Enter' || e.key === ' ') {
                       e.preventDefault();
-                      setOpenedFolder(folder);
+                      setOpenedFolderId(folderObj.id);
                     }
                   }}
-                  aria-label={`Open ${folder} folder (${count} ${count === 1 ? 'template' : 'templates'})`}
+                  aria-label={`Open ${folderObj.name} folder (${count} ${count === 1 ? 'template' : 'templates'})`}
                   className="group relative flex flex-col items-center p-4 rounded-xl border border-transparent hover:border-zinc-200 dark:hover:border-[#2A2F3D] hover:bg-zinc-50/90 dark:hover:bg-[#1D212C] hover:shadow-xs transition-all cursor-pointer select-none focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)]/30"
                 >
-                  <ExplorerFolderIcon isEmpty={count === 0} />
+                  {!folderObj.isVirtual && (
+                    <div className="absolute top-2 right-2 flex items-center gap-1 opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition-opacity">
+                      <button
+                        type="button"
+                        onClick={(e) => openRenameFolderModal(folderObj, e)}
+                        title={`Rename or move ${folderObj.name}`}
+                        aria-label={`Rename ${folderObj.name} folder`}
+                        className="p-1 rounded-md bg-white/90 dark:bg-[#161922]/90 border border-zinc-200 dark:border-[#2A2F3D] text-zinc-500 hover:text-indigo-600 dark:text-zinc-400 dark:hover:text-indigo-400"
+                      >
+                        <Edit2 className="w-3 h-3" />
+                      </button>
+                      {!folderObj.isSystemFolder && (
+                        <button
+                          type="button"
+                          onClick={(e) => handleDeleteFolder(folderObj, e)}
+                          title={`Delete ${folderObj.name}`}
+                          aria-label={`Delete ${folderObj.name} folder`}
+                          className="p-1 rounded-md bg-white/90 dark:bg-[#161922]/90 border border-zinc-200 dark:border-[#2A2F3D] text-zinc-500 hover:text-rose-600 dark:text-zinc-400 dark:hover:text-rose-400"
+                        >
+                          <Trash2 className="w-3 h-3" />
+                        </button>
+                      )}
+                    </div>
+                  )}
+                  <ExplorerFolderIcon isEmpty={count === 0 && childCount === 0} />
                   <span className="mt-2.5 text-xs font-semibold text-zinc-900 dark:text-[#E6E8EE] text-center leading-snug line-clamp-2 break-words w-full">
-                    {folder}
+                    {folderObj.name}
                   </span>
-                  <span className="mt-0.5 text-[11px] font-medium text-zinc-500 dark:text-[#A0A6B5]">
+                  <span className="mt-0.5 text-[11px] font-medium text-zinc-500 dark:text-[#A0A6B5] text-center">
+                    {childCount > 0 ? `${childCount} sub • ` : ''}
                     {count} {count === 1 ? 'workflow' : 'workflows'}
                   </span>
                 </div>
@@ -520,42 +745,151 @@ export default function DefaultAutomationTemplatesPanel() {
         </div>
       ) : (
         <section
-          aria-label={`${openedFolder} default workflow folder contents`}
+          aria-label={`${openedFolder.name} default workflow folder contents`}
           className="flex-1 flex flex-col bg-white dark:bg-[#161922] border border-zinc-200/80 dark:border-[#2A2F3D] rounded-2xl overflow-hidden"
         >
           <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 bg-zinc-50/90 dark:bg-[#1D212C]/90 border-b border-zinc-200 dark:border-[#2A2F3D]">
             <div className="flex items-center gap-2 min-w-0">
               <button
                 type="button"
-                onClick={() => setOpenedFolder(null)}
+                onClick={() => setOpenedFolderId(openedFolder.parentFolderId || null)}
                 className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium text-zinc-700 dark:text-[#E6E8EE] bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] hover:bg-zinc-100 dark:hover:bg-[#222736] transition-colors cursor-pointer shrink-0"
               >
                 <ArrowLeft className="w-3.5 h-3.5" />
                 <span>Back</span>
               </button>
 
-              <nav aria-label="Folder breadcrumb" className="flex items-center gap-1.5 text-xs min-w-0">
+              <nav aria-label="Folder breadcrumb" className="flex flex-wrap items-center gap-1.5 text-xs min-w-0">
                 <button
                   type="button"
-                  onClick={() => setOpenedFolder(null)}
+                  onClick={() => setOpenedFolderId(null)}
                   className="text-zinc-500 dark:text-[#A0A6B5] hover:text-zinc-900 dark:hover:text-white font-medium cursor-pointer truncate"
                 >
                   All Folders
                 </button>
-                <ChevronRight className="w-3.5 h-3.5 text-zinc-400 dark:text-[#6B7184] shrink-0" />
-                <span className="inline-flex items-center gap-1.5 font-semibold text-zinc-900 dark:text-[#E6E8EE] truncate">
-                  <FolderOpen className="w-4 h-4 text-amber-500 shrink-0" />
-                  <span className="truncate">{openedFolder}</span>
-                </span>
+                {breadcrumbTrail.map((crumb, idx) => {
+                  const isLast = idx === breadcrumbTrail.length - 1;
+                  return (
+                    <React.Fragment key={crumb.id}>
+                      <ChevronRight className="w-3.5 h-3.5 text-zinc-400 dark:text-[#6B7184] shrink-0" />
+                      {isLast ? (
+                        <span className="inline-flex items-center gap-1.5 font-semibold text-zinc-900 dark:text-[#E6E8EE] truncate">
+                          <FolderOpen className="w-4 h-4 text-amber-500 shrink-0" />
+                          <span className="truncate">{crumb.name}</span>
+                        </span>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => setOpenedFolderId(crumb.id)}
+                          className="text-zinc-500 dark:text-[#A0A6B5] hover:text-zinc-900 dark:hover:text-white font-medium cursor-pointer truncate"
+                        >
+                          {crumb.name}
+                        </button>
+                      )}
+                    </React.Fragment>
+                  );
+                })}
                 <span className="inline-flex items-center justify-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-zinc-200/70 text-zinc-700 dark:bg-[#2A2F3D] dark:text-[#E6E8EE] shrink-0">
-                  {(folderGroups.find((g) => g.folder === openedFolder)?.workflows || []).length}
+                  {openedFolderTemplates.length}
                 </span>
               </nav>
             </div>
+
+            {!openedFolder.isVirtual && (
+              <div className="flex items-center gap-1.5 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => openCreateFolderModal(openedFolder.id)}
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-medium border border-zinc-200 dark:border-[#2A2F3D] bg-white dark:bg-[#161922] text-zinc-700 dark:text-[#E6E8EE] hover:bg-zinc-100 dark:hover:bg-[#222736]"
+                >
+                  <FolderPlus className="w-3.5 h-3.5" />
+                  <span>New Subfolder</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={(e) => openRenameFolderModal(openedFolder, e)}
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-medium border border-zinc-200 dark:border-[#2A2F3D] bg-white dark:bg-[#161922] text-zinc-700 dark:text-[#E6E8EE] hover:bg-zinc-100 dark:hover:bg-[#222736]"
+                >
+                  <Edit2 className="w-3.5 h-3.5" />
+                  <span>Rename</span>
+                </button>
+                {!openedFolder.isSystemFolder && (
+                  <button
+                    type="button"
+                    onClick={(e) => handleDeleteFolder(openedFolder, e)}
+                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-medium border border-rose-200 dark:border-rose-900/50 bg-white dark:bg-[#161922] text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/30"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                    <span>Delete</span>
+                  </button>
+                )}
+              </div>
+            )}
           </div>
 
-          <div className="p-4 grid grid-cols-1 md:grid-cols-2 gap-4">
-          {(folderGroups.find((g) => g.folder === openedFolder)?.workflows || []).map((tpl) => {
+          {visibleSubfolders.length > 0 && (
+            <div className="px-4 pt-4 pb-2 border-b border-zinc-100 dark:border-[#2A2F3D]">
+              <p className="text-[11px] font-semibold uppercase tracking-wider text-zinc-400 dark:text-[#6B7184] mb-2">
+                Subfolders ({visibleSubfolders.length})
+              </p>
+              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-2.5">
+                {visibleSubfolders.map((sub) => {
+                  const subCount = getTemplatesInFolder(sub).length;
+                  return (
+                    <div
+                      key={sub.id}
+                      role="button"
+                      tabIndex={0}
+                      onClick={() => setOpenedFolderId(sub.id)}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                          e.preventDefault();
+                          setOpenedFolderId(sub.id);
+                        }
+                      }}
+                      className="group relative flex flex-col items-center p-3 rounded-xl border border-zinc-100 dark:border-[#2A2F3D] hover:border-indigo-300 dark:hover:border-indigo-700 hover:bg-zinc-50 dark:hover:bg-[#1D212C] transition-all cursor-pointer select-none"
+                    >
+                      <div className="absolute top-1.5 right-1.5 flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                        <button
+                          type="button"
+                          onClick={(e) => openRenameFolderModal(sub, e)}
+                          className="p-1 rounded bg-white/90 dark:bg-[#161922]/90 border border-zinc-200 dark:border-[#2A2F3D] text-zinc-500 hover:text-indigo-600"
+                          title={`Rename ${sub.name}`}
+                        >
+                          <Edit2 className="w-2.5 h-2.5" />
+                        </button>
+                        {!sub.isSystemFolder && (
+                          <button
+                            type="button"
+                            onClick={(e) => handleDeleteFolder(sub, e)}
+                            className="p-1 rounded bg-white/90 dark:bg-[#161922]/90 border border-zinc-200 dark:border-[#2A2F3D] text-zinc-500 hover:text-rose-600"
+                            title={`Delete ${sub.name}`}
+                          >
+                            <Trash2 className="w-2.5 h-2.5" />
+                          </button>
+                        )}
+                      </div>
+                      <ExplorerFolderIcon isEmpty={subCount === 0} />
+                      <span className="mt-1.5 text-xs font-semibold text-zinc-900 dark:text-[#E6E8EE] text-center line-clamp-1">
+                        {sub.name}
+                      </span>
+                      <span className="text-[10px] text-zinc-500 dark:text-[#A0A6B5]">
+                        {subCount} {subCount === 1 ? 'workflow' : 'workflows'}
+                      </span>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
+          {openedFolderTemplates.length === 0 ? (
+            <div className="p-8 text-center text-xs text-zinc-500 dark:text-[#A0A6B5]">
+              No workflows directly in <strong>{openedFolder.name}</strong> yet. Move a workflow here or create a new one.
+            </div>
+          ) : (
+            <div className="p-4 grid grid-cols-1 md:grid-cols-2 gap-4">
+            {openedFolderTemplates.map((tpl) => {
             const summary = safeParseGraphSummary(tpl.draftGraph);
             const active = tpl.status === 'ACTIVE';
             return (
@@ -630,13 +964,17 @@ export default function DefaultAutomationTemplatesPanel() {
                       id={`move-folder-${tpl.id}`}
                       aria-label={`Move ${tpl.name} to folder`}
                       disabled={movingTemplateId === tpl.id}
-                      value={inferWorkflowFolder(tpl)}
+                      value={
+                        tpl.folderId && folderById.has(tpl.folderId)
+                          ? tpl.folderId
+                          : resolveSelectedFolder(null, inferWorkflowFolder(tpl)).id || inferWorkflowFolder(tpl)
+                      }
                       onChange={(e) => handleMoveToFolder(tpl, e.target.value)}
                       className="px-2 py-1 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800 text-[11px] font-medium text-zinc-700 dark:text-zinc-200 cursor-pointer disabled:opacity-50"
                     >
-                      {availableFolders.map((f) => (
-                        <option key={f} value={f}>
-                          {f}
+                      {effectiveFolders.map((f) => (
+                        <option key={f.id} value={f.isVirtual ? f.name : f.id}>
+                          {f.fullPath || f.name}
                         </option>
                       ))}
                     </select>
@@ -679,7 +1017,8 @@ export default function DefaultAutomationTemplatesPanel() {
               </div>
             );
           })}
-          </div>
+            </div>
+          )}
         </section>
       )}
 
@@ -765,13 +1104,23 @@ export default function DefaultAutomationTemplatesPanel() {
                     Folder
                   </label>
                   <select
-                    value={folderName}
-                    onChange={(e) => setFolderName(e.target.value)}
+                    value={folderId || folderName}
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      const match = folderById.get(val);
+                      if (match && !match.isVirtual) {
+                        setFolderId(match.id);
+                        setFolderName(match.name);
+                      } else {
+                        setFolderId('');
+                        setFolderName(match?.name || val);
+                      }
+                    }}
                     className="w-full px-3 py-2 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 text-zinc-900 dark:text-white"
                   >
-                    {availableFolders.map((f) => (
-                      <option key={f} value={f}>
-                        {f}
+                    {effectiveFolders.map((f) => (
+                      <option key={f.id} value={f.isVirtual ? f.name : f.id}>
+                        {f.fullPath || f.name}
                       </option>
                     ))}
                   </select>
@@ -850,6 +1199,95 @@ export default function DefaultAutomationTemplatesPanel() {
                     : editingTemplate
                       ? 'Save JSON Changes'
                       : 'Create & Open Canvas'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Create / Rename / Move Folder Modal */}
+      {folderModalMode && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs">
+          <div className="w-full max-w-md bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-2xl shadow-xl overflow-hidden">
+            <div className="px-5 py-4 border-b border-zinc-100 dark:border-[#2A2F3D] flex items-center justify-between">
+              <div>
+                <h3 className="text-sm font-bold text-zinc-900 dark:text-white">
+                  {folderModalMode === 'rename' ? 'Rename / Move Folder' : 'New Workflow Folder'}
+                </h3>
+                <p className="text-[11px] text-zinc-500 dark:text-[#A0A6B5] mt-0.5">
+                  Organize default automation templates into folders and nested subfolders.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setFolderModalMode(null)}
+                className="p-1 text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <form onSubmit={handleSaveFolder} className="p-5 space-y-3.5 text-xs">
+              {folderFormError && (
+                <div className="p-2.5 rounded-lg bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800 text-rose-700 dark:text-rose-300">
+                  {folderFormError}
+                </div>
+              )}
+
+              <div>
+                <label className="block font-semibold text-zinc-700 dark:text-zinc-300 mb-1">
+                  Folder Name <span className="text-rose-500">*</span>
+                </label>
+                <input
+                  type="text"
+                  required
+                  maxLength={100}
+                  value={folderFormName}
+                  onChange={(e) => setFolderFormName(e.target.value)}
+                  placeholder="e.g. Approvals & Controls"
+                  className="w-full px-3 py-2 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 text-zinc-900 dark:text-white"
+                />
+              </div>
+
+              <div>
+                <label className="block font-semibold text-zinc-700 dark:text-zinc-300 mb-1">
+                  Parent Folder (Optional)
+                </label>
+                <select
+                  value={folderFormParentId}
+                  onChange={(e) => setFolderFormParentId(e.target.value)}
+                  className="w-full px-3 py-2 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 text-zinc-900 dark:text-white"
+                >
+                  <option value="">None (Top-level Root Folder)</option>
+                  {effectiveFolders
+                    .filter((f) => !f.isVirtual && f.id !== editingFolder?.id)
+                    .map((f) => (
+                      <option key={f.id} value={f.id}>
+                        {f.fullPath || f.name}
+                      </option>
+                    ))}
+                </select>
+              </div>
+
+              <div className="pt-2 flex justify-end gap-2 border-t border-zinc-100 dark:border-[#2A2F3D]">
+                <button
+                  type="button"
+                  onClick={() => setFolderModalMode(null)}
+                  className="px-4 py-2 rounded-xl border border-zinc-200 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-zinc-800"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={savingFolder}
+                  className="btn-primary px-4 py-2 text-xs disabled:opacity-50"
+                >
+                  {savingFolder
+                    ? 'Saving...'
+                    : folderModalMode === 'rename'
+                      ? 'Save Folder'
+                      : 'Create Folder'}
                 </button>
               </div>
             </form>

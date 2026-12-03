@@ -1,13 +1,17 @@
 package com.erp.workflow.automation.service;
 
 import com.erp.workflow.automation.compiler.DagCompiler;
+import com.erp.workflow.automation.dto.request.SystemAdminTemplateFolderRequest;
 import com.erp.workflow.automation.dto.request.SystemAdminTemplateRequest;
 import com.erp.workflow.automation.dto.response.AutomationWorkflowResponse;
+import com.erp.workflow.automation.dto.response.SystemAdminTemplateFolderResponse;
 import com.erp.workflow.automation.dto.response.SystemTemplateSyncResultResponse;
+import com.erp.workflow.automation.entity.AutomationTemplateFolder;
 import com.erp.workflow.automation.entity.AutomationWorkflow;
 import com.erp.workflow.automation.entity.AutomationWorkflowVersion;
 import com.erp.workflow.automation.enums.AutomationTriggerType;
 import com.erp.workflow.automation.enums.AutomationWorkflowStatus;
+import com.erp.workflow.automation.repository.AutomationTemplateFolderRepository;
 import com.erp.workflow.automation.repository.AutomationWorkflowRepository;
 import com.erp.workflow.automation.repository.AutomationWorkflowVersionRepository;
 import com.erp.workflow.automation.service.impl.SystemAdminAutomationTemplateServiceImpl;
@@ -27,8 +31,10 @@ class SystemAdminAutomationTemplateServiceTest {
 
     private Map<UUID, AutomationWorkflow> workflowStore;
     private Map<UUID, AutomationWorkflowVersion> versionStore;
+    private Map<UUID, AutomationTemplateFolder> folderStore;
     private AutomationWorkflowRepository workflowRepository;
     private AutomationWorkflowVersionRepository versionRepository;
+    private AutomationTemplateFolderRepository folderRepository;
     private SystemAdminAutomationTemplateServiceImpl templateService;
     private List<UUID> ssoCompanyIds;
 
@@ -36,6 +42,7 @@ class SystemAdminAutomationTemplateServiceTest {
     void setUp() {
         workflowStore = new LinkedHashMap<>();
         versionStore = new LinkedHashMap<>();
+        folderStore = new LinkedHashMap<>();
         ssoCompanyIds = new ArrayList<>();
 
         workflowRepository = (AutomationWorkflowRepository) Proxy.newProxyInstance(
@@ -116,6 +123,18 @@ class SystemAdminAutomationTemplateServiceTest {
                                 .distinct()
                                 .toList();
                     }
+                    if ("findByIsSystemTemplateTrueAndFolderIdAndIsDeletedFalse".equals(m)) {
+                        UUID fId = (UUID) args[0];
+                        return workflowStore.values().stream()
+                                .filter(w -> w.isSystemTemplate() && fId.equals(w.getFolderId()) && !Boolean.TRUE.equals(w.getIsDeleted()))
+                                .toList();
+                    }
+                    if ("findByIsSystemTemplateTrueAndFolderNameIgnoreCaseAndIsDeletedFalse".equals(m)) {
+                        String fname = (String) args[0];
+                        return workflowStore.values().stream()
+                                .filter(w -> w.isSystemTemplate() && w.getFolderName() != null && fname.equalsIgnoreCase(w.getFolderName()) && !Boolean.TRUE.equals(w.getIsDeleted()))
+                                .toList();
+                    }
                     return null;
                 }
         );
@@ -150,8 +169,68 @@ class SystemAdminAutomationTemplateServiceTest {
                 }
         );
 
+        folderRepository = (AutomationTemplateFolderRepository) Proxy.newProxyInstance(
+                AutomationTemplateFolderRepository.class.getClassLoader(),
+                new Class<?>[]{AutomationTemplateFolderRepository.class},
+                (proxy, method, args) -> {
+                    String m = method.getName();
+                    if ("save".equals(m)) {
+                        AutomationTemplateFolder f = (AutomationTemplateFolder) args[0];
+                        if (f.getId() == null) f.setId(UUID.randomUUID());
+                        folderStore.put(f.getId(), f);
+                        return f;
+                    }
+                    if ("findByIsDeletedFalseOrderByDisplayOrderAscNameAsc".equals(m)) {
+                        return folderStore.values().stream()
+                                .filter(f -> !Boolean.TRUE.equals(f.getIsDeleted()))
+                                .sorted(Comparator.comparingInt((AutomationTemplateFolder f) -> f.getDisplayOrder() != null ? f.getDisplayOrder() : 0)
+                                        .thenComparing(AutomationTemplateFolder::getName, String.CASE_INSENSITIVE_ORDER))
+                                .toList();
+                    }
+                    if ("findByIdAndIsDeletedFalse".equals(m)) {
+                        UUID id = (UUID) args[0];
+                        AutomationTemplateFolder f = folderStore.get(id);
+                        return (f != null && !Boolean.TRUE.equals(f.getIsDeleted())) ? Optional.of(f) : Optional.empty();
+                    }
+                    if ("findByParentFolderIdAndIsDeletedFalseOrderByDisplayOrderAscNameAsc".equals(m)) {
+                        UUID parentId = (UUID) args[0];
+                        return folderStore.values().stream()
+                                .filter(f -> !Boolean.TRUE.equals(f.getIsDeleted()) && Objects.equals(parentId, f.getParentFolderId()))
+                                .toList();
+                    }
+                    if ("existsByParentFolderIdAndNameIgnoreCaseAndIsDeletedFalse".equals(m)) {
+                        UUID parentId = (UUID) args[0];
+                        String name = (String) args[1];
+                        return folderStore.values().stream()
+                                .anyMatch(f -> !Boolean.TRUE.equals(f.getIsDeleted())
+                                        && Objects.equals(parentId, f.getParentFolderId())
+                                        && name.equalsIgnoreCase(f.getName()));
+                    }
+                    if ("existsByParentFolderIdAndNameIgnoreCaseAndIdNotAndIsDeletedFalse".equals(m)) {
+                        UUID parentId = (UUID) args[0];
+                        String name = (String) args[1];
+                        UUID id = (UUID) args[2];
+                        return folderStore.values().stream()
+                                .anyMatch(f -> !Boolean.TRUE.equals(f.getIsDeleted())
+                                        && !id.equals(f.getId())
+                                        && Objects.equals(parentId, f.getParentFolderId())
+                                        && name.equalsIgnoreCase(f.getName()));
+                    }
+                    if ("findFirstByParentFolderIdIsNullAndNameIgnoreCaseAndIsDeletedFalse".equals(m)) {
+                        String name = (String) args[0];
+                        return folderStore.values().stream()
+                                .filter(f -> !Boolean.TRUE.equals(f.getIsDeleted())
+                                        && f.getParentFolderId() == null
+                                        && name.equalsIgnoreCase(f.getName()))
+                                .findFirst();
+                    }
+                    return null;
+                }
+        );
+
         templateService = new SystemAdminAutomationTemplateServiceImpl(workflowRepository, versionRepository, new ObjectMapper());
         templateService.setSsoService(ssoService);
+        templateService.setTemplateFolderRepository(folderRepository);
     }
 
     @Test
@@ -339,5 +418,98 @@ class SystemAdminAutomationTemplateServiceTest {
 
         templateService.deleteSystemTemplate(created.getId(), adminId, "super_admin");
         assertFalse(workflowRepository.findByIdAndIsSystemTemplateTrueAndIsDeletedFalse(created.getId()).isPresent());
+    }
+
+    @Test
+    void testFolderCrudHierarchyRenamePropagationAndSafeDelete() {
+        UUID adminId = UUID.randomUUID();
+        List<SystemAdminTemplateFolderResponse> initialFolders = templateService.listTemplateFolders();
+        assertTrue(initialFolders.size() >= 6);
+        SystemAdminTemplateFolderResponse salesFolder = initialFolders.stream()
+                .filter(f -> "Sales".equals(f.getName()))
+                .findFirst()
+                .orElseThrow();
+
+        // Create nested child folder under Sales
+        SystemAdminTemplateFolderResponse childFolder = templateService.createTemplateFolder(
+                SystemAdminTemplateFolderRequest.builder()
+                        .name("Sales Approvals")
+                        .parentFolderId(salesFolder.getId())
+                        .build(),
+                adminId,
+                "super_admin"
+        );
+        assertEquals(salesFolder.getId(), childFolder.getParentFolderId());
+        assertEquals("Sales / Sales Approvals", childFolder.getFullPath());
+
+        // Create grandchild folder for cycle-prevention check
+        SystemAdminTemplateFolderResponse grandChildFolder = templateService.createTemplateFolder(
+                SystemAdminTemplateFolderRequest.builder()
+                        .name("Tier 2")
+                        .parentFolderId(childFolder.getId())
+                        .build(),
+                adminId,
+                "super_admin"
+        );
+
+        // Tree endpoint nests child & grandchild properly
+        List<SystemAdminTemplateFolderResponse> tree = templateService.getTemplateFolderTree();
+        SystemAdminTemplateFolderResponse salesNode = tree.stream()
+                .filter(f -> salesFolder.getId().equals(f.getId()))
+                .findFirst()
+                .orElseThrow();
+        assertEquals(1, salesNode.getChildren().size());
+        assertEquals(1, salesNode.getChildren().get(0).getChildren().size());
+
+        // Prevent hierarchy cycle (cannot move childFolder under grandChildFolder)
+        assertThrows(WorkflowValidationException.class, () -> templateService.updateTemplateFolder(
+                childFolder.getId(),
+                SystemAdminTemplateFolderRequest.builder()
+                        .name("Sales Approvals")
+                        .parentFolderId(grandChildFolder.getId())
+                        .build(),
+                adminId,
+                "super_admin"
+        ));
+
+        // Create template inside childFolder
+        AutomationWorkflowResponse tpl = templateService.createSystemTemplate(
+                SystemAdminTemplateRequest.builder()
+                        .name("Nested Sales Approval")
+                        .templateKey("NESTED_SALES_APPROVAL")
+                        .folderId(childFolder.getId())
+                        .build(),
+                adminId,
+                "super_admin"
+        );
+        assertEquals(childFolder.getId(), tpl.getFolderId());
+        assertEquals("Sales Approvals", tpl.getFolderName());
+
+        // Rename childFolder -> propagates folderName to template
+        SystemAdminTemplateFolderResponse renamed = templateService.updateTemplateFolder(
+                childFolder.getId(),
+                SystemAdminTemplateFolderRequest.builder()
+                        .name("Sales Escalations")
+                        .parentFolderId(salesFolder.getId())
+                        .build(),
+                adminId,
+                "super_admin"
+        );
+        assertEquals("Sales Escalations", renamed.getName());
+        assertEquals("Sales / Sales Escalations", renamed.getFullPath());
+        AutomationWorkflowResponse reloadedTpl = templateService.getSystemTemplate(tpl.getId());
+        assertEquals("Sales Escalations", reloadedTpl.getFolderName());
+
+        // Protect built-in system folder from deletion
+        assertThrows(WorkflowValidationException.class, () ->
+                templateService.deleteTemplateFolder(salesFolder.getId(), null, adminId, "super_admin"));
+
+        // Delete custom folder -> reassigns template to parent ("Sales") and promotes grandchild to Sales
+        templateService.deleteTemplateFolder(childFolder.getId(), null, adminId, "super_admin");
+        AutomationWorkflowResponse reassignedTpl = templateService.getSystemTemplate(tpl.getId());
+        assertEquals(salesFolder.getId(), reassignedTpl.getFolderId());
+        assertEquals("Sales", reassignedTpl.getFolderName());
+        AutomationTemplateFolder promotedGrandChild = folderRepository.findByIdAndIsDeletedFalse(grandChildFolder.getId()).orElseThrow();
+        assertEquals(salesFolder.getId(), promotedGrandChild.getParentFolderId());
     }
 }

@@ -81,4 +81,8 @@ public interface AutomationWorkflowRepository extends JpaRepository<AutomationWo
     List<UUID> findDistinctCompanyIds();
 
     List<AutomationWorkflow> findByCompanyIdAndFolderNameIgnoreCaseAndIsDeletedFalse(UUID companyId, String folderName);
+
+    List<AutomationWorkflow> findByIsSystemTemplateTrueAndFolderIdAndIsDeletedFalse(UUID folderId);
+
+    List<AutomationWorkflow> findByIsSystemTemplateTrueAndFolderNameIgnoreCaseAndIsDeletedFalse(String folderName);
 }

@@ -1,12 +1,16 @@
 package com.erp.workflow.automation.service.impl;
 
+import com.erp.workflow.automation.dto.request.SystemAdminTemplateFolderRequest;
 import com.erp.workflow.automation.dto.request.SystemAdminTemplateRequest;
 import com.erp.workflow.automation.dto.response.AutomationWorkflowResponse;
+import com.erp.workflow.automation.dto.response.SystemAdminTemplateFolderResponse;
 import com.erp.workflow.automation.dto.response.SystemTemplateSyncResultResponse;
+import com.erp.workflow.automation.entity.AutomationTemplateFolder;
 import com.erp.workflow.automation.entity.AutomationWorkflow;
 import com.erp.workflow.automation.entity.AutomationWorkflowVersion;
 import com.erp.workflow.automation.enums.AutomationTriggerType;
 import com.erp.workflow.automation.enums.AutomationWorkflowStatus;
+import com.erp.workflow.automation.repository.AutomationTemplateFolderRepository;
 import com.erp.workflow.automation.repository.AutomationWorkflowRepository;
 import com.erp.workflow.automation.repository.AutomationWorkflowVersionRepository;
 import com.erp.workflow.automation.service.SystemAdminAutomationTemplateService;
@@ -75,6 +79,9 @@ public class SystemAdminAutomationTemplateServiceImpl implements SystemAdminAuto
     @Autowired(required = false)
     private WorkflowDefinitionRepository workflowDefinitionRepository;
 
+    @Autowired(required = false)
+    private AutomationTemplateFolderRepository templateFolderRepository;
+
     @Autowired
     public SystemAdminAutomationTemplateServiceImpl(
             AutomationWorkflowRepository workflowRepository,
@@ -91,6 +98,10 @@ public class SystemAdminAutomationTemplateServiceImpl implements SystemAdminAuto
 
     public void setWorkflowDefinitionRepository(WorkflowDefinitionRepository workflowDefinitionRepository) {
         this.workflowDefinitionRepository = workflowDefinitionRepository;
+    }
+
+    public void setTemplateFolderRepository(AutomationTemplateFolderRepository templateFolderRepository) {
+        this.templateFolderRepository = templateFolderRepository;
     }
 
     @EventListener(ApplicationReadyEvent.class)
@@ -355,9 +366,11 @@ public class SystemAdminAutomationTemplateServiceImpl implements SystemAdminAuto
                 ? request.getTriggerType()
                 : AutomationTriggerType.ERP_EVENT;
 
-        String resolvedFolder = StringUtils.hasText(request.getFolderName())
-                ? request.getFolderName().trim()
-                : "General";
+        AutomationTemplateFolder resolvedFolderEntity = resolveFolderForAssignment(request.getFolderId(), request.getFolderName());
+        String resolvedFolder = resolvedFolderEntity != null
+                ? resolvedFolderEntity.getName()
+                : (StringUtils.hasText(request.getFolderName()) ? request.getFolderName().trim() : "General");
+        UUID resolvedFolderId = resolvedFolderEntity != null ? resolvedFolderEntity.getId() : request.getFolderId();
 
         LocalDateTime now = LocalDateTime.now();
         AutomationWorkflow template = AutomationWorkflow.builder()
@@ -375,6 +388,7 @@ public class SystemAdminAutomationTemplateServiceImpl implements SystemAdminAuto
                 .templateKey(key)
                 .sourceTemplateId(null)
                 .folderName(resolvedFolder)
+                .folderId(resolvedFolderId)
                 .version(0L)
                 .build();
         template.setCreatedBy(userId);
@@ -427,10 +441,17 @@ public class SystemAdminAutomationTemplateServiceImpl implements SystemAdminAuto
                     ? AutomationWorkflowStatus.ACTIVE
                     : AutomationWorkflowStatus.INACTIVE);
         }
-        if (request.getFolderName() != null) {
-            template.setFolderName(StringUtils.hasText(request.getFolderName())
-                    ? request.getFolderName().trim()
-                    : "General");
+        if (request.getFolderId() != null || request.getFolderName() != null) {
+            AutomationTemplateFolder resolvedFolderEntity = resolveFolderForAssignment(request.getFolderId(), request.getFolderName());
+            if (resolvedFolderEntity != null) {
+                template.setFolderId(resolvedFolderEntity.getId());
+                template.setFolderName(resolvedFolderEntity.getName());
+            } else if (request.getFolderName() != null) {
+                template.setFolderId(null);
+                template.setFolderName(StringUtils.hasText(request.getFolderName())
+                        ? request.getFolderName().trim()
+                        : "General");
+            }
         }
 
         int currentPub = template.getPublishedVersion() != null ? template.getPublishedVersion() : 0;
@@ -727,6 +748,407 @@ public class SystemAdminAutomationTemplateServiceImpl implements SystemAdminAuto
         return companyIds;
     }
 
+    // ─── SystemAdmin Template Folder Management & Hierarchy ──────────────────
+
+    @Override
+    @Transactional
+    public List<SystemAdminTemplateFolderResponse> listTemplateFolders() {
+        ensureBuiltInSeededOnce();
+        ensureDefaultFoldersSeeded();
+        return buildFolderResponses(false);
+    }
+
+    @Override
+    @Transactional
+    public List<SystemAdminTemplateFolderResponse> getTemplateFolderTree() {
+        ensureBuiltInSeededOnce();
+        ensureDefaultFoldersSeeded();
+        return buildFolderResponses(true);
+    }
+
+    @Override
+    @Transactional
+    public SystemAdminTemplateFolderResponse createTemplateFolder(
+            SystemAdminTemplateFolderRequest request, UUID userId, String username) {
+        if (templateFolderRepository == null) {
+            throw new WorkflowValidationException("Template folder repository is not configured.");
+        }
+        ensureDefaultFoldersSeeded();
+        String trimmedName = validateFolderName(request != null ? request.getName() : null);
+        UUID parentId = request.getParentFolderId();
+        if (parentId != null) {
+            templateFolderRepository.findByIdAndIsDeletedFalse(parentId)
+                    .orElseThrow(() -> new ResourceNotFoundException("Parent folder not found: " + parentId));
+        }
+        if (templateFolderRepository.existsByParentFolderIdAndNameIgnoreCaseAndIsDeletedFalse(parentId, trimmedName)) {
+            throw new WorkflowValidationException("A folder named '" + trimmedName + "' already exists at this level.");
+        }
+
+        LocalDateTime now = LocalDateTime.now();
+        AutomationTemplateFolder folder = AutomationTemplateFolder.builder()
+                .name(trimmedName)
+                .parentFolderId(parentId)
+                .displayOrder(request.getDisplayOrder() != null ? request.getDisplayOrder() : 100)
+                .isSystemFolder(false)
+                .build();
+        folder.setCreatedBy(userId);
+        folder.setCreatedByUsername(username);
+        folder.setUpdatedBy(userId);
+        folder.setUpdatedByUsername(username);
+        folder.setCreatedAt(now);
+        folder.setUpdatedAt(now);
+        folder.setIsDeleted(false);
+
+        AutomationTemplateFolder saved = templateFolderRepository.save(folder);
+        return buildFolderResponses(false).stream()
+                .filter(f -> saved.getId().equals(f.getId()))
+                .findFirst()
+                .orElseGet(() -> SystemAdminTemplateFolderResponse.builder()
+                        .id(saved.getId())
+                        .name(saved.getName())
+                        .parentFolderId(saved.getParentFolderId())
+                        .fullPath(saved.getName())
+                        .displayOrder(saved.getDisplayOrder())
+                        .isSystemFolder(saved.isSystemFolder())
+                        .createdAt(saved.getCreatedAt())
+                        .updatedAt(saved.getUpdatedAt())
+                        .build());
+    }
+
+    @Override
+    @Transactional
+    public SystemAdminTemplateFolderResponse updateTemplateFolder(
+            UUID folderId, SystemAdminTemplateFolderRequest request, UUID userId, String username) {
+        if (templateFolderRepository == null) {
+            throw new WorkflowValidationException("Template folder repository is not configured.");
+        }
+        AutomationTemplateFolder folder = templateFolderRepository.findByIdAndIsDeletedFalse(folderId)
+                .orElseThrow(() -> new ResourceNotFoundException("Template folder not found: " + folderId));
+
+        String oldName = folder.getName();
+        String newName = (request != null && request.getName() != null)
+                ? validateFolderName(request.getName())
+                : oldName;
+
+        final UUID targetParentId = request != null
+                ? request.getParentFolderId()
+                : folder.getParentFolderId();
+
+        if (targetParentId != null) {
+            if (targetParentId.equals(folderId)) {
+                throw new WorkflowValidationException("A folder cannot be its own parent.");
+            }
+            templateFolderRepository.findByIdAndIsDeletedFalse(targetParentId)
+                    .orElseThrow(() -> new ResourceNotFoundException("Parent folder not found: " + targetParentId));
+            validateNoFolderCycle(folderId, targetParentId);
+        }
+
+        if (templateFolderRepository.existsByParentFolderIdAndNameIgnoreCaseAndIdNotAndIsDeletedFalse(
+                targetParentId, newName, folderId)) {
+            throw new WorkflowValidationException("A folder named '" + newName + "' already exists at this level.");
+        }
+
+        folder.setName(newName);
+        folder.setParentFolderId(targetParentId);
+        if (request != null && request.getDisplayOrder() != null) {
+            folder.setDisplayOrder(request.getDisplayOrder());
+        }
+        folder.setUpdatedBy(userId);
+        folder.setUpdatedByUsername(username);
+        folder.setUpdatedAt(LocalDateTime.now());
+        AutomationTemplateFolder saved = templateFolderRepository.save(folder);
+
+        if (!newName.equals(oldName)) {
+            propagateFolderRenameToTemplates(saved, oldName, newName, userId, username);
+        }
+
+        return buildFolderResponses(false).stream()
+                .filter(f -> saved.getId().equals(f.getId()))
+                .findFirst()
+                .orElseThrow(() -> new ResourceNotFoundException("Template folder not found: " + folderId));
+    }
+
+    @Override
+    @Transactional
+    public void deleteTemplateFolder(UUID folderId, UUID reassignFolderId, UUID userId, String username) {
+        if (templateFolderRepository == null) {
+            throw new WorkflowValidationException("Template folder repository is not configured.");
+        }
+        AutomationTemplateFolder folder = templateFolderRepository.findByIdAndIsDeletedFalse(folderId)
+                .orElseThrow(() -> new ResourceNotFoundException("Template folder not found: " + folderId));
+
+        if (folder.isSystemFolder()) {
+            throw new WorkflowValidationException("Built-in system folder '" + folder.getName() + "' cannot be deleted.");
+        }
+
+        AutomationTemplateFolder fallbackFolder = resolveDeleteFallbackFolder(folder, reassignFolderId);
+        String fallbackName = fallbackFolder != null ? fallbackFolder.getName() : "General";
+        UUID fallbackId = fallbackFolder != null ? fallbackFolder.getId() : null;
+
+        LocalDateTime now = LocalDateTime.now();
+
+        // Re-parent direct child folders to the deleted folder's parent (or reassignFolderId if valid)
+        UUID childTargetParentId = (reassignFolderId != null && !reassignFolderId.equals(folderId))
+                ? reassignFolderId
+                : folder.getParentFolderId();
+        List<AutomationTemplateFolder> children = templateFolderRepository
+                .findByParentFolderIdAndIsDeletedFalseOrderByDisplayOrderAscNameAsc(folderId);
+        for (AutomationTemplateFolder child : children) {
+            child.setParentFolderId(childTargetParentId);
+            child.setUpdatedBy(userId);
+            child.setUpdatedByUsername(username);
+            child.setUpdatedAt(now);
+            templateFolderRepository.save(child);
+        }
+
+        // Reassign templates in this folder to fallback folder
+        Set<UUID> touchedIds = new HashSet<>();
+        List<AutomationWorkflow> byId = workflowRepository.findByIsSystemTemplateTrueAndFolderIdAndIsDeletedFalse(folderId);
+        if (byId != null) {
+            for (AutomationWorkflow wf : byId) {
+                wf.setFolderId(fallbackId);
+                wf.setFolderName(fallbackName);
+                wf.setUpdatedBy(userId);
+                wf.setUpdatedByUsername(username);
+                wf.setUpdatedAt(now);
+                workflowRepository.save(wf);
+                touchedIds.add(wf.getId());
+            }
+        }
+        List<AutomationWorkflow> byName = workflowRepository.findByIsSystemTemplateTrueAndFolderNameIgnoreCaseAndIsDeletedFalse(folder.getName());
+        if (byName != null) {
+            for (AutomationWorkflow wf : byName) {
+                if (!touchedIds.contains(wf.getId()) && wf.getFolderId() == null) {
+                    wf.setFolderId(fallbackId);
+                    wf.setFolderName(fallbackName);
+                    wf.setUpdatedBy(userId);
+                    wf.setUpdatedByUsername(username);
+                    wf.setUpdatedAt(now);
+                    workflowRepository.save(wf);
+                }
+            }
+        }
+
+        folder.setIsDeleted(true);
+        folder.setDeletedBy(userId);
+        folder.setDeletedByUsername(username);
+        folder.setDeletedAt(now);
+        folder.setUpdatedBy(userId);
+        folder.setUpdatedByUsername(username);
+        folder.setUpdatedAt(now);
+        templateFolderRepository.save(folder);
+    }
+
+    private void ensureDefaultFoldersSeeded() {
+        if (templateFolderRepository == null) {
+            return;
+        }
+        List<String> defaults = List.of("Sales", "Purchase", "Expenses", "Account", "CRM", "General");
+        for (int i = 0; i < defaults.size(); i++) {
+            String name = defaults.get(i);
+            if (templateFolderRepository.findFirstByParentFolderIdIsNullAndNameIgnoreCaseAndIsDeletedFalse(name).isEmpty()) {
+                LocalDateTime now = LocalDateTime.now();
+                AutomationTemplateFolder folder = AutomationTemplateFolder.builder()
+                        .name(name)
+                        .parentFolderId(null)
+                        .displayOrder((i + 1) * 10)
+                        .isSystemFolder(true)
+                        .build();
+                folder.setCreatedByUsername("system-seed");
+                folder.setUpdatedByUsername("system-seed");
+                folder.setCreatedAt(now);
+                folder.setUpdatedAt(now);
+                folder.setIsDeleted(false);
+                templateFolderRepository.save(folder);
+            }
+        }
+    }
+
+    private AutomationTemplateFolder resolveFolderForAssignment(UUID folderId, String folderName) {
+        if (templateFolderRepository == null) {
+            return null;
+        }
+        ensureDefaultFoldersSeeded();
+        if (folderId != null) {
+            return templateFolderRepository.findByIdAndIsDeletedFalse(folderId)
+                    .orElseThrow(() -> new ResourceNotFoundException("Template folder not found: " + folderId));
+        }
+        if (StringUtils.hasText(folderName)) {
+            String trimmed = folderName.trim();
+            Optional<AutomationTemplateFolder> rootMatch = templateFolderRepository
+                    .findFirstByParentFolderIdIsNullAndNameIgnoreCaseAndIsDeletedFalse(trimmed);
+            if (rootMatch.isPresent()) {
+                return rootMatch.get();
+            }
+            return templateFolderRepository.findByIsDeletedFalseOrderByDisplayOrderAscNameAsc().stream()
+                    .filter(f -> f.getName() != null && f.getName().equalsIgnoreCase(trimmed))
+                    .findFirst()
+                    .orElse(null);
+        }
+        return templateFolderRepository.findFirstByParentFolderIdIsNullAndNameIgnoreCaseAndIsDeletedFalse("General")
+                .orElse(null);
+    }
+
+    private AutomationTemplateFolder resolveDeleteFallbackFolder(AutomationTemplateFolder deleting, UUID reassignFolderId) {
+        if (reassignFolderId != null) {
+            if (reassignFolderId.equals(deleting.getId())) {
+                throw new WorkflowValidationException("Cannot reassign templates to the folder being deleted.");
+            }
+            return templateFolderRepository.findByIdAndIsDeletedFalse(reassignFolderId)
+                    .orElseThrow(() -> new ResourceNotFoundException("Reassignment target folder not found: " + reassignFolderId));
+        }
+        if (deleting.getParentFolderId() != null) {
+            Optional<AutomationTemplateFolder> parent = templateFolderRepository.findByIdAndIsDeletedFalse(deleting.getParentFolderId());
+            if (parent.isPresent()) {
+                return parent.get();
+            }
+        }
+        return templateFolderRepository.findFirstByParentFolderIdIsNullAndNameIgnoreCaseAndIsDeletedFalse("General")
+                .orElse(null);
+    }
+
+    private void validateNoFolderCycle(UUID folderId, UUID candidateParentId) {
+        List<AutomationTemplateFolder> all = templateFolderRepository.findByIsDeletedFalseOrderByDisplayOrderAscNameAsc();
+        Map<UUID, UUID> parentMap = new HashMap<>();
+        for (AutomationTemplateFolder f : all) {
+            parentMap.put(f.getId(), f.getParentFolderId());
+        }
+        UUID cursor = candidateParentId;
+        Set<UUID> visited = new HashSet<>();
+        while (cursor != null) {
+            if (cursor.equals(folderId)) {
+                throw new WorkflowValidationException("Invalid folder hierarchy: moving this folder under a descendant would create a cycle.");
+            }
+            if (!visited.add(cursor)) {
+                break;
+            }
+            cursor = parentMap.get(cursor);
+        }
+    }
+
+    private void propagateFolderRenameToTemplates(
+            AutomationTemplateFolder folder, String oldName, String newName, UUID userId, String username) {
+        LocalDateTime now = LocalDateTime.now();
+        Set<UUID> updatedTemplateIds = new HashSet<>();
+
+        List<AutomationWorkflow> byId = workflowRepository.findByIsSystemTemplateTrueAndFolderIdAndIsDeletedFalse(folder.getId());
+        if (byId != null) {
+            for (AutomationWorkflow wf : byId) {
+                wf.setFolderName(newName);
+                wf.setUpdatedBy(userId);
+                wf.setUpdatedByUsername(username);
+                wf.setUpdatedAt(now);
+                workflowRepository.save(wf);
+                updatedTemplateIds.add(wf.getId());
+            }
+        }
+
+        List<AutomationWorkflow> byOldName = workflowRepository.findByIsSystemTemplateTrueAndFolderNameIgnoreCaseAndIsDeletedFalse(oldName);
+        if (byOldName != null) {
+            for (AutomationWorkflow wf : byOldName) {
+                if (!updatedTemplateIds.contains(wf.getId()) && wf.getFolderId() == null) {
+                    wf.setFolderId(folder.getId());
+                    wf.setFolderName(newName);
+                    wf.setUpdatedBy(userId);
+                    wf.setUpdatedByUsername(username);
+                    wf.setUpdatedAt(now);
+                    workflowRepository.save(wf);
+                    updatedTemplateIds.add(wf.getId());
+                }
+            }
+        }
+    }
+
+    private String validateFolderName(String name) {
+        if (!StringUtils.hasText(name)) {
+            throw new WorkflowValidationException("Folder name is required.");
+        }
+        String trimmed = name.trim();
+        if (trimmed.length() > 100) {
+            throw new WorkflowValidationException("Folder name must not exceed 100 characters.");
+        }
+        return trimmed;
+    }
+
+    private List<SystemAdminTemplateFolderResponse> buildFolderResponses(boolean asTree) {
+        List<AutomationTemplateFolder> folders = templateFolderRepository != null
+                ? templateFolderRepository.findByIsDeletedFalseOrderByDisplayOrderAscNameAsc()
+                : List.of();
+        List<AutomationWorkflow> templates = workflowRepository.findByIsSystemTemplateTrueAndIsDeletedFalseOrderByCreatedAtAsc();
+
+        Map<UUID, AutomationTemplateFolder> folderById = new LinkedHashMap<>();
+        for (AutomationTemplateFolder f : folders) {
+            folderById.put(f.getId(), f);
+        }
+
+        Map<UUID, Integer> templateCountByFolderId = new HashMap<>();
+        Map<String, Integer> unlinkedCountByName = new HashMap<>();
+        for (AutomationWorkflow wf : templates) {
+            if (wf.getFolderId() != null && folderById.containsKey(wf.getFolderId())) {
+                templateCountByFolderId.merge(wf.getFolderId(), 1, Integer::sum);
+            } else {
+                String name = StringUtils.hasText(wf.getFolderName()) ? wf.getFolderName().trim() : "General";
+                unlinkedCountByName.merge(name.toLowerCase(Locale.ROOT), 1, Integer::sum);
+            }
+        }
+
+        Map<UUID, Integer> childCountByParent = new HashMap<>();
+        for (AutomationTemplateFolder f : folders) {
+            if (f.getParentFolderId() != null) {
+                childCountByParent.merge(f.getParentFolderId(), 1, Integer::sum);
+            }
+        }
+
+        Map<UUID, SystemAdminTemplateFolderResponse> dtoById = new LinkedHashMap<>();
+        for (AutomationTemplateFolder f : folders) {
+            AutomationTemplateFolder parent = f.getParentFolderId() != null ? folderById.get(f.getParentFolderId()) : null;
+            int count = templateCountByFolderId.getOrDefault(f.getId(), 0);
+            if (f.getParentFolderId() == null) {
+                count += unlinkedCountByName.getOrDefault(f.getName().toLowerCase(Locale.ROOT), 0);
+            }
+            SystemAdminTemplateFolderResponse dto = SystemAdminTemplateFolderResponse.builder()
+                    .id(f.getId())
+                    .name(f.getName())
+                    .parentFolderId(f.getParentFolderId())
+                    .parentFolderName(parent != null ? parent.getName() : null)
+                    .fullPath(computeFullPath(f, folderById))
+                    .displayOrder(f.getDisplayOrder())
+                    .isSystemFolder(f.isSystemFolder())
+                    .templateCount(count)
+                    .childFolderCount(childCountByParent.getOrDefault(f.getId(), 0))
+                    .children(new ArrayList<>())
+                    .createdAt(f.getCreatedAt())
+                    .updatedAt(f.getUpdatedAt())
+                    .build();
+            dtoById.put(f.getId(), dto);
+        }
+
+        if (!asTree) {
+            return new ArrayList<>(dtoById.values());
+        }
+
+        List<SystemAdminTemplateFolderResponse> roots = new ArrayList<>();
+        for (SystemAdminTemplateFolderResponse dto : dtoById.values()) {
+            if (dto.getParentFolderId() != null && dtoById.containsKey(dto.getParentFolderId())) {
+                dtoById.get(dto.getParentFolderId()).getChildren().add(dto);
+            } else {
+                roots.add(dto);
+            }
+        }
+        return roots;
+    }
+
+    private String computeFullPath(AutomationTemplateFolder folder, Map<UUID, AutomationTemplateFolder> folderById) {
+        LinkedList<String> parts = new LinkedList<>();
+        Set<UUID> visited = new HashSet<>();
+        AutomationTemplateFolder cursor = folder;
+        while (cursor != null && visited.add(cursor.getId())) {
+            parts.addFirst(cursor.getName());
+            cursor = cursor.getParentFolderId() != null ? folderById.get(cursor.getParentFolderId()) : null;
+        }
+        return String.join(" / ", parts);
+    }
+
     private void ensureBuiltInSeededOnce() {
         if (builtInSeeded.get()) {
             return;
@@ -817,6 +1239,7 @@ public class SystemAdminAutomationTemplateServiceImpl implements SystemAdminAuto
                 .templateKey(w.getTemplateKey())
                 .sourceTemplateId(w.getSourceTemplateId())
                 .folderName(w.getFolderName())
+                .folderId(w.getFolderId())
                 .systemDefault(!w.isSystemTemplate() && w.getSourceTemplateId() != null)
                 .createdAt(w.getCreatedAt())
                 .updatedAt(w.getUpdatedAt())

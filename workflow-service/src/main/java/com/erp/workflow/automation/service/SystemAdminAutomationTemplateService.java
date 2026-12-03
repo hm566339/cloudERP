@@ -1,7 +1,9 @@
 package com.erp.workflow.automation.service;
 
+import com.erp.workflow.automation.dto.request.SystemAdminTemplateFolderRequest;
 import com.erp.workflow.automation.dto.request.SystemAdminTemplateRequest;
 import com.erp.workflow.automation.dto.response.AutomationWorkflowResponse;
+import com.erp.workflow.automation.dto.response.SystemAdminTemplateFolderResponse;
 import com.erp.workflow.automation.dto.response.SystemTemplateSyncResultResponse;
 
 import java.util.List;
@@ -30,4 +32,14 @@ public interface SystemAdminAutomationTemplateService {
     }
 
     void seedBuiltInTemplatesIfMissing();
+
+    List<SystemAdminTemplateFolderResponse> listTemplateFolders();
+
+    List<SystemAdminTemplateFolderResponse> getTemplateFolderTree();
+
+    SystemAdminTemplateFolderResponse createTemplateFolder(SystemAdminTemplateFolderRequest request, UUID userId, String username);
+
+    SystemAdminTemplateFolderResponse updateTemplateFolder(UUID folderId, SystemAdminTemplateFolderRequest request, UUID userId, String username);
+
+    void deleteTemplateFolder(UUID folderId, UUID reassignFolderId, UUID userId, String username);
 }

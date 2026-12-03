@@ -28,6 +28,7 @@ public class AutomationWorkflowResponse {
     private String templateKey;
     private UUID sourceTemplateId;
     private String folderName;
+    private UUID folderId;
     private boolean systemDefault;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;

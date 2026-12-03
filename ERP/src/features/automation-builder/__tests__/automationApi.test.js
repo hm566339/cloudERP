@@ -107,5 +107,10 @@ describe('Automation API Client Contract Test Suite', () => {
     assert.equal(typeof automationApi.toggleAdminTemplateActive, 'function');
     assert.equal(typeof automationApi.deleteAdminTemplate, 'function');
     assert.equal(typeof automationApi.syncAllAdminTemplates, 'function');
+    assert.equal(typeof automationApi.getAdminTemplateFolders, 'function');
+    assert.equal(typeof automationApi.getAdminTemplateFolderTree, 'function');
+    assert.equal(typeof automationApi.createAdminTemplateFolder, 'function');
+    assert.equal(typeof automationApi.updateAdminTemplateFolder, 'function');
+    assert.equal(typeof automationApi.deleteAdminTemplateFolder, 'function');
   });
 });
