@@ -241,6 +241,23 @@ public class ProductionOrderServiceImpl implements ProductionOrderService {
             outputRepository.save(output);
         }
 
+        com.erp.manufacturing.workflow.client.ManufacturingDomainEventHelper.publishDocumentEvent(
+                workflowClient,
+                savedOrder.getCompanyId(),
+                "PRODUCTION_ORDER_CREATED",
+                "PRODUCTION_ORDER",
+                savedOrder.getId(),
+                savedOrder.getProductionOrderNo(),
+                savedOrder.getFinishedProductId(),
+                savedOrder.getBom() != null ? savedOrder.getBom().getName() : null,
+                savedOrder.getBom() != null ? savedOrder.getBom().getBomNumber() : null,
+                null,
+                savedOrder.getPlannedQuantity(),
+                null,
+                savedOrder.getStatus() != null ? savedOrder.getStatus().name() : "DRAFT",
+                null
+        );
+
         return savedOrder;
     }
 
@@ -330,7 +347,24 @@ public class ProductionOrderServiceImpl implements ProductionOrderService {
         if (currentUserId != null) {
             order.setApprovedBy(currentUserId);
         }
-        return repository.save(order);
+        ProductionOrder savedApproved = repository.save(order);
+        com.erp.manufacturing.workflow.client.ManufacturingDomainEventHelper.publishDocumentEvent(
+                workflowClient,
+                savedApproved.getCompanyId(),
+                "WIP_STAGE_UPDATED",
+                "PRODUCTION_ORDER",
+                savedApproved.getId(),
+                savedApproved.getProductionOrderNo(),
+                savedApproved.getFinishedProductId(),
+                savedApproved.getBom() != null ? savedApproved.getBom().getName() : null,
+                savedApproved.getBom() != null ? savedApproved.getBom().getBomNumber() : null,
+                null,
+                savedApproved.getPlannedQuantity(),
+                null,
+                savedApproved.getStatus() != null ? savedApproved.getStatus().name() : "CONFIRMED",
+                null
+        );
+        return savedApproved;
     }
 
     @Override
@@ -372,6 +406,23 @@ public class ProductionOrderServiceImpl implements ProductionOrderService {
         if (currentUserId != null) {
             order.setReleasedBy(currentUserId);
         }
-        return repository.save(order);
+        ProductionOrder savedReleased = repository.save(order);
+        com.erp.manufacturing.workflow.client.ManufacturingDomainEventHelper.publishDocumentEvent(
+                workflowClient,
+                savedReleased.getCompanyId(),
+                "PRODUCTION_ORDER_STARTED",
+                "PRODUCTION_ORDER",
+                savedReleased.getId(),
+                savedReleased.getProductionOrderNo(),
+                savedReleased.getFinishedProductId(),
+                savedReleased.getBom() != null ? savedReleased.getBom().getName() : null,
+                savedReleased.getBom() != null ? savedReleased.getBom().getBomNumber() : null,
+                null,
+                savedReleased.getPlannedQuantity(),
+                null,
+                savedReleased.getStatus() != null ? savedReleased.getStatus().name() : "RELEASED",
+                null
+        );
+        return savedReleased;
     }
 }

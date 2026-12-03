@@ -79,6 +79,23 @@ public class BomServiceImpl implements BomService {
             bomRevisionRepository.save(rev);
         }
 
+        com.erp.manufacturing.workflow.client.ManufacturingDomainEventHelper.publishDocumentEvent(
+                workflowClient,
+                saved.getCompanyId(),
+                "BOM_CREATED",
+                "BOM",
+                saved.getId(),
+                saved.getBomNumber(),
+                saved.getFinishedProductId(),
+                saved.getName(),
+                saved.getBomNumber(),
+                null,
+                java.math.BigDecimal.ONE,
+                null,
+                saved.getStatus() != null ? saved.getStatus().name() : "DRAFT",
+                null
+        );
+
         return mapper.toResponse(saved);
     }
 

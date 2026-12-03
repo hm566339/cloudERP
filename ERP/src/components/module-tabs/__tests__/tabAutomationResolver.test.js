@@ -1,7 +1,7 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { resolveTabAutomations, mapEventNameToTabKey } from '../tabAutomationResolver.js';
-import { purchaseTabs, gstMasterTabs, inventoryTabs, crmCoreTabs, detectModuleFromTabs } from '../tabConfig.js';
+import { purchaseTabs, gstMasterTabs, inventoryTabs, crmCoreTabs, manufacturingTabs, detectModuleFromTabs } from '../tabConfig.js';
 
 describe('ModuleTabs Automation-Aware Tab Resolver Test Suite', () => {
   it('1. Returns empty map when no active automations exist (normal fallback)', () => {
@@ -239,5 +239,50 @@ describe('ModuleTabs Automation-Aware Tab Resolver Test Suite', () => {
     assert.equal(resolved.tasks?.count, 1);
     assert.equal(resolved.accounts, undefined);
     assert.equal(resolved.contacts, undefined);
+  });
+
+  it('9. Detects Manufacturing tabs and maps Manufacturing lifecycle events to dynamic badges', () => {
+    assert.equal(detectModuleFromTabs(manufacturingTabs), 'MANUFACTURING');
+    const resolved = resolveTabAutomations([
+      {
+        id: 'wf-mfg-po',
+        name: 'Production Order Created -> Approval & Shop-Floor Notification',
+        status: 'ACTIVE',
+        triggerConfig: JSON.stringify({ eventName: 'PRODUCTION_ORDER_CREATED' }),
+      },
+      {
+        id: 'wf-mfg-bom',
+        name: 'Bill of Materials Approved -> Production & Inventory Notification',
+        status: 'ACTIVE',
+        triggerConfig: JSON.stringify({ eventName: 'BOM_APPROVED' }),
+      },
+      {
+        id: 'wf-mfg-mc',
+        name: 'Material Consumption Posted -> Inventory & Accounts Alert',
+        status: 'ACTIVE',
+        triggerConfig: JSON.stringify({ eventName: 'MATERIAL_CONSUMPTION_POSTED' }),
+      },
+      {
+        id: 'wf-mfg-qc',
+        name: 'Batch Quality Hold -> QC & Production Escalation Alert',
+        status: 'ACTIVE',
+        triggerConfig: JSON.stringify({ eventName: 'BATCH_QUALITY_FAILED' }),
+      },
+      {
+        id: 'wf-mfg-wip',
+        name: 'WIP & Job Card Completed -> Finished Goods Ready Notification',
+        status: 'ACTIVE',
+        triggerConfig: JSON.stringify({ eventName: 'WIP_COMPLETED' }),
+      },
+    ]);
+
+    assert.equal(resolved['mfg-dashboard'], undefined);
+    assert.equal(resolved['production-orders']?.count, 1);
+    assert.equal(resolved['boms']?.count, 1);
+    assert.equal(resolved['material-consumption']?.count, 1);
+    assert.equal(resolved['batches']?.count, 1);
+    assert.equal(resolved['wip']?.count, 1);
+    assert.equal(mapEventNameToTabKey('JOB_CARD_COMPLETED'), 'job-cards');
+    assert.equal(mapEventNameToTabKey('WORK_CENTER_UPDATED'), 'work-centers');
   });
 });

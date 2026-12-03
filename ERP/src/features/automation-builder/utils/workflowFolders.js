@@ -1,4 +1,4 @@
-export const DEFAULT_WORKFLOW_FOLDERS = ['Sales', 'Purchase', 'Expenses', 'Account', 'GST', 'Inventory', 'CRM', 'General'];
+export const DEFAULT_WORKFLOW_FOLDERS = ['Sales', 'Purchase', 'Expenses', 'Account', 'GST', 'Inventory', 'Manufacturing', 'CRM', 'General'];
 
 const memoryStorage = new Map();
 
@@ -221,6 +221,18 @@ const classifyTokenToFolder = (token) => {
     upper === 'INVENTORY'
   ) {
     return 'Inventory';
+  }
+  if (
+    upper.startsWith('PRODUCTION_ORDER') ||
+    upper.startsWith('BOM_') ||
+    upper.startsWith('MATERIAL_CONSUMPTION') ||
+    upper.startsWith('BATCH_QUALITY') ||
+    upper.startsWith('JOB_CARD') ||
+    upper.startsWith('WIP_') ||
+    upper.startsWith('MFG_') ||
+    upper === 'MANUFACTURING'
+  ) {
+    return 'Manufacturing';
   }
   if (
     upper.startsWith('CRM_') ||

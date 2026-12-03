@@ -27,7 +27,7 @@ import java.util.UUID;
 public class AutomationFolderServiceImpl implements AutomationFolderService {
 
     public static final List<String> CORE_FOLDERS = List.of(
-            "Sales", "Purchase", "Expenses", "Account", "GST", "Inventory", "CRM", "General");
+            "Sales", "Purchase", "Expenses", "Account", "GST", "Inventory", "Manufacturing", "CRM", "General");
 
     private final AutomationFolderRepository folderRepository;
     private final AutomationWorkflowRepository workflowRepository;

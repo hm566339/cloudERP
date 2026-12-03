@@ -63,6 +63,9 @@ public class MaterialConsumptionServiceImpl implements MaterialConsumptionServic
     private final ManufacturingAccountingEventRepository accountingEventRepository;
     private final CompanyCurrencyService companyCurrencyService;
     private final ManufacturingOperationRecordRepository operationRecordRepository;
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    private com.erp.manufacturing.workflow.client.WorkflowClient workflowClient;
     @Autowired(required = false)
     private ManufacturingOperationRecordService operationRecordService;
     @Autowired(required = false)
@@ -320,6 +323,23 @@ public class MaterialConsumptionServiceImpl implements MaterialConsumptionServic
             request.getQuantity(), request.getUomId(), inventoryResponse.getInventoryMovementId(),
             request.getReservationId(), request.getBatchId(), request.getSerialId(),
             accountingKey, costResponse.getTotalCost(), companyCurrency);
+
+        com.erp.manufacturing.workflow.client.ManufacturingDomainEventHelper.publishDocumentEvent(
+                workflowClient,
+                companyId,
+                "MATERIAL_CONSUMPTION_POSTED",
+                "MATERIAL_CONSUMPTION",
+                saved.getId(),
+                order.getProductionOrderNo(),
+                material.getComponentProductId(),
+                null,
+                order.getBom() != null ? order.getBom().getBomNumber() : null,
+                null,
+                request.getQuantity(),
+                costResponse.getTotalCost(),
+                material.getStatus() != null ? material.getStatus().name() : "CONSUMED",
+                java.util.Map.of("productionOrderId", order.getId().toString())
+        );
 
         return toResponse(saved, order, material);
     }

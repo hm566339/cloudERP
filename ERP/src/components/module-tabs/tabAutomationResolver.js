@@ -93,6 +93,15 @@ export const mapEventNameToTabKey = (eventName) => {
   if (upper.startsWith('CRM_ACCOUNT_')) return 'accounts';
   if (upper.startsWith('CRM_CONTACT_')) return 'contacts';
 
+  // Manufacturing lifecycle
+  if (upper.startsWith('PRODUCTION_ORDER_')) return 'production-orders';
+  if (upper.startsWith('BOM_')) return 'boms';
+  if (upper.startsWith('MATERIAL_CONSUMPTION_')) return 'material-consumption';
+  if (upper.startsWith('BATCH_QUALITY_') || upper.startsWith('BATCH_')) return 'batches';
+  if (upper.startsWith('WORK_CENTER_')) return 'work-centers';
+  if (upper.startsWith('JOB_CARD_')) return 'job-cards';
+  if (upper.startsWith('WIP_')) return 'wip';
+
   return null;
 };
 

@@ -14,6 +14,9 @@ import org.springframework.http.MediaType;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClient;
 
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.UUID;
 
 @Service
@@ -27,6 +30,9 @@ public class WorkflowClientImpl implements WorkflowClient {
 
     @Value("${manufacturing.service.callback-base-url:http://manufacturing-service:8085}")
     private String callbackBaseUrl;
+
+    @Value("${workflow.service.internal-token:}")
+    private String internalServiceToken;
 
     public WorkflowClientImpl(
             @Value("${workflow.service.url:http://workflow-service:8083}") String workflowServiceUrl,
@@ -129,6 +135,36 @@ public class WorkflowClientImpl implements WorkflowClient {
         } catch (Exception e) {
             log.error("Failed to cancel workflow transaction {}: {}", transactionId, e.getMessage());
             throw new BusinessValidationException("Failed to cancel workflow: " + e.getMessage());
+        }
+    }
+
+    @Override
+    public void publishDomainEvent(UUID companyId, String eventName, String documentType, UUID documentId, String documentNumber, Map<String, Object> payload) {
+        if (companyId == null || eventName == null) {
+            return;
+        }
+        try {
+            Map<String, Object> requestData = new HashMap<>();
+            requestData.put("eventName", eventName);
+            requestData.put("documentType", documentType);
+            requestData.put("documentId", documentId != null ? documentId.toString() : null);
+            requestData.put("documentNumber", documentNumber);
+            requestData.put("sourceService", "manufacturing");
+            requestData.put("payload", payload != null ? payload : Collections.emptyMap());
+
+            RestClient.RequestBodySpec spec = restClient.post()
+                    .uri("/api/v1/workflow/automation/events/publish")
+                    .header("X-Company-Id", companyId.toString())
+                    .contentType(MediaType.APPLICATION_JSON);
+            if (internalServiceToken != null && !internalServiceToken.isBlank()) {
+                spec = spec.header("X-Internal-Service-Token", internalServiceToken);
+            }
+            spec.body(new InventoryApiRequest<>(requestData))
+                    .retrieve()
+                    .toBodilessEntity();
+            log.info("Published Manufacturing domain event '{}' to workflow-service: [doc: {}]", eventName, documentNumber);
+        } catch (Exception e) {
+            log.warn("Could not publish Manufacturing domain event '{}' to workflow-service (non-blocking): {}", eventName, e.getMessage());
         }
     }
 }

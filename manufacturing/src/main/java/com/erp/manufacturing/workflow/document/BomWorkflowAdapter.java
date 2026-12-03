@@ -4,8 +4,11 @@ import com.erp.manufacturing.bom.entity.Bom;
 import com.erp.manufacturing.bom.repository.BomRepository;
 import com.erp.manufacturing.common.enums.BomStatus;
 import com.erp.manufacturing.util.TenantUtils;
+import com.erp.manufacturing.workflow.client.ManufacturingDomainEventHelper;
+import com.erp.manufacturing.workflow.client.WorkflowClient;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -21,6 +24,9 @@ public class BomWorkflowAdapter implements WorkflowDocumentAdapter {
     private static final String DOCUMENT_TYPE = "BOM";
 
     private final BomRepository repository;
+
+    @Autowired(required = false)
+    private WorkflowClient workflowClient;
 
     @Override
     public String getDocumentType() {
@@ -96,6 +102,22 @@ public class BomWorkflowAdapter implements WorkflowDocumentAdapter {
                 bom.setApprovedBy(currentUserId);
             }
             repository.save(bom);
+            ManufacturingDomainEventHelper.publishDocumentEvent(
+                    workflowClient,
+                    bom.getCompanyId(),
+                    "BOM_APPROVED",
+                    DOCUMENT_TYPE,
+                    bom.getId(),
+                    bom.getBomNumber(),
+                    bom.getFinishedProductId(),
+                    bom.getName(),
+                    bom.getBomNumber(),
+                    null,
+                    BigDecimal.ONE,
+                    null,
+                    BomStatus.APPROVED.name(),
+                    null
+            );
         }
 
         @Override

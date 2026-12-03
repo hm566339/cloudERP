@@ -68,6 +68,9 @@ public class ProductionCompletionServiceImpl implements ProductionCompletionServ
     private final CompanyCurrencyService companyCurrencyService;
     private final ProductionCostService productionCostService;
     private final com.erp.manufacturing.integration.inventory.repository.ManufacturingOperationRecordRepository operationRecordRepository;
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    private com.erp.manufacturing.workflow.client.WorkflowClient workflowClient;
     @Autowired(required = false)
     private com.erp.manufacturing.integration.inventory.service.ManufacturingOperationRecordService operationRecordService;
 
@@ -350,6 +353,40 @@ public class ProductionCompletionServiceImpl implements ProductionCompletionServ
             saveAccountingEvent(companyId, order.getId(), accountingKey,
                 request.getQuantity().multiply(cost.getCostPerUnit()), companyCurrency, "PC-" + saved.getId());
             saveOutbox(companyId, order, output, saved, request, inventory, accountingKey, true, companyCurrency);
+
+            java.math.BigDecimal totalCompletionCost = request.getQuantity().multiply(cost.getCostPerUnit());
+            com.erp.manufacturing.workflow.client.ManufacturingDomainEventHelper.publishDocumentEvent(
+                    workflowClient,
+                    companyId,
+                    "PRODUCTION_ORDER_COMPLETED",
+                    "PRODUCTION_ORDER",
+                    order.getId(),
+                    order.getProductionOrderNo(),
+                    output.getProductId(),
+                    order.getBom() != null ? order.getBom().getName() : null,
+                    order.getBom() != null ? order.getBom().getBomNumber() : null,
+                    null,
+                    request.getQuantity(),
+                    totalCompletionCost,
+                    "COMPLETED",
+                    null
+            );
+            com.erp.manufacturing.workflow.client.ManufacturingDomainEventHelper.publishDocumentEvent(
+                    workflowClient,
+                    companyId,
+                    "WIP_COMPLETED",
+                    "WIP",
+                    saved.getId(),
+                    order.getProductionOrderNo(),
+                    output.getProductId(),
+                    order.getBom() != null ? order.getBom().getName() : null,
+                    order.getBom() != null ? order.getBom().getBomNumber() : null,
+                    null,
+                    request.getQuantity(),
+                    totalCompletionCost,
+                    "COMPLETED",
+                    java.util.Map.of("productionOrderId", order.getId().toString())
+            );
         } else {
             saveOutbox(companyId, order, output, saved, request, inventory, completionKey, false, companyCurrency);
         }

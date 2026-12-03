@@ -85,6 +85,13 @@ public class SystemAdminAutomationTemplateServiceImpl implements SystemAdminAuto
     public static final String KEY_CRM_OPPORTUNITY_WON_NOTIFY = "CRM_OPPORTUNITY_WON_NOTIFY";
     public static final String KEY_CRM_TASK_FOLLOWUP_ALERT = "CRM_TASK_FOLLOWUP_ALERT";
 
+    // Manufacturing System Default Workflow Keys
+    public static final String KEY_MFG_PRODUCTION_ORDER_APPROVAL_AND_NOTIFY = "MFG_PRODUCTION_ORDER_APPROVAL_AND_NOTIFY";
+    public static final String KEY_MFG_BOM_APPROVED_NOTIFY = "MFG_BOM_APPROVED_NOTIFY";
+    public static final String KEY_MFG_MATERIAL_CONSUMPTION_ALERT = "MFG_MATERIAL_CONSUMPTION_ALERT";
+    public static final String KEY_MFG_BATCH_QUALITY_HOLD_ALERT = "MFG_BATCH_QUALITY_HOLD_ALERT";
+    public static final String KEY_MFG_JOB_CARD_AND_WIP_COMPLETION_NOTIFY = "MFG_JOB_CARD_AND_WIP_COMPLETION_NOTIFY";
+
     private final AutomationWorkflowRepository workflowRepository;
     private final AutomationWorkflowVersionRepository versionRepository;
     private final ObjectMapper objectMapper;
@@ -440,6 +447,51 @@ public class SystemAdminAutomationTemplateServiceImpl implements SystemAdminAuto
                 AutomationTriggerType.ERP_EVENT,
                 "{\"eventName\":\"CRM_TASK_CREATED\",\"eventType\":\"CRM_TASK_CREATED\",\"filterExpression\":\"\"}",
                 buildCrmTaskFollowupAlertGraph()
+        );
+        seedBuiltInTemplate(
+                KEY_MFG_PRODUCTION_ORDER_APPROVAL_AND_NOTIFY,
+                "Manufacturing",
+                "Production Order Created -> Approval & Shop-Floor Notification",
+                "Evaluates newly created Production Orders, routes high-value (> 100000) or high-quantity (> 500) orders to Production Manager approval, and notifies production & inventory teams.",
+                AutomationTriggerType.ERP_EVENT,
+                "{\"eventName\":\"PRODUCTION_ORDER_CREATED\",\"eventType\":\"PRODUCTION_ORDER_CREATED\",\"filterExpression\":\"\"}",
+                buildMfgProductionOrderApprovalAndNotifyGraph()
+        );
+        seedBuiltInTemplate(
+                KEY_MFG_BOM_APPROVED_NOTIFY,
+                "Manufacturing",
+                "Bill of Materials Approved -> Production & Inventory Notification",
+                "Notifies Production Manager and Inventory Manager when a Bill of Materials (BOM) is approved for manufacturing.",
+                AutomationTriggerType.ERP_EVENT,
+                "{\"eventName\":\"BOM_APPROVED\",\"eventType\":\"BOM_APPROVED\",\"filterExpression\":\"\"}",
+                buildMfgBomApprovedNotifyGraph()
+        );
+        seedBuiltInTemplate(
+                KEY_MFG_MATERIAL_CONSUMPTION_ALERT,
+                "Manufacturing",
+                "Material Consumption Posted -> Inventory & Accounts Alert",
+                "Notifies Inventory Manager and Accounts & Billing when raw materials are consumed against a Production Order.",
+                AutomationTriggerType.ERP_EVENT,
+                "{\"eventName\":\"MATERIAL_CONSUMPTION_POSTED\",\"eventType\":\"MATERIAL_CONSUMPTION_POSTED\",\"filterExpression\":\"\"}",
+                buildMfgMaterialConsumptionAlertGraph()
+        );
+        seedBuiltInTemplate(
+                KEY_MFG_BATCH_QUALITY_HOLD_ALERT,
+                "Manufacturing",
+                "Batch Quality Hold -> QC & Production Escalation Alert",
+                "Alerts Quality Manager and Production Manager when a manufacturing batch fails quality inspection.",
+                AutomationTriggerType.ERP_EVENT,
+                "{\"eventName\":\"BATCH_QUALITY_FAILED\",\"eventType\":\"BATCH_QUALITY_FAILED\",\"filterExpression\":\"\"}",
+                buildMfgBatchQualityHoldAlertGraph()
+        );
+        seedBuiltInTemplate(
+                KEY_MFG_JOB_CARD_AND_WIP_COMPLETION_NOTIFY,
+                "Manufacturing",
+                "WIP & Job Card Completed -> Finished Goods Ready Notification",
+                "Notifies Production Manager and Inventory Manager when WIP / Production completion posts finished goods output.",
+                AutomationTriggerType.ERP_EVENT,
+                "{\"eventName\":\"WIP_COMPLETED\",\"eventType\":\"WIP_COMPLETED\",\"filterExpression\":\"\"}",
+                buildMfgJobCardAndWipCompletionNotifyGraph()
         );
         builtInSeeded.set(true);
     }
@@ -1070,7 +1122,7 @@ public class SystemAdminAutomationTemplateServiceImpl implements SystemAdminAuto
         if (templateFolderRepository == null) {
             return;
         }
-        List<String> defaults = List.of("Sales", "Purchase", "Expenses", "Account", "GST", "Inventory", "CRM", "General");
+        List<String> defaults = List.of("Sales", "Purchase", "Expenses", "Account", "GST", "Inventory", "Manufacturing", "CRM", "General");
         for (int i = 0; i < defaults.size(); i++) {
             String name = defaults.get(i);
             if (templateFolderRepository.findFirstByParentFolderIdIsNullAndNameIgnoreCaseAndIsDeletedFalse(name).isEmpty()) {
@@ -3419,6 +3471,299 @@ public class SystemAdminAutomationTemplateServiceImpl implements SystemAdminAuto
                   ],
                   "edges": [
                     { "id": "e1", "source": "trigger_crm_task_created", "target": "notify_crm_task_created", "sourcePort": "default", "targetPort": "default" }
+                  ]
+                }
+                """;
+    }
+
+    private String buildMfgProductionOrderApprovalAndNotifyGraph() {
+        return """
+                {
+                  "schemaVersion": "1.0",
+                  "nodes": [
+                    {
+                      "id": "trigger_mfg_po_created",
+                      "type": "trigger:event",
+                      "version": 1,
+                      "label": "On Production Order Created",
+                      "position": { "x": 360, "y": 40 },
+                      "configuration": {
+                        "eventName": "PRODUCTION_ORDER_CREATED",
+                        "eventType": "PRODUCTION_ORDER_CREATED"
+                      }
+                    },
+                    {
+                      "id": "set_mfg_po_context",
+                      "type": "transform:set",
+                      "version": 1,
+                      "label": "Normalize Production Context",
+                      "position": { "x": 360, "y": 170 },
+                      "configuration": {
+                        "assignments": {
+                          "mfgModule": "MANUFACTURING",
+                          "docNo": "{{ $trigger.documentNumber }}"
+                        }
+                      }
+                    },
+                    {
+                      "id": "cond_mfg_po_threshold",
+                      "type": "condition:if",
+                      "version": 1,
+                      "label": "High Value or Quantity?",
+                      "position": { "x": 360, "y": 310 },
+                      "configuration": {
+                        "expression": "$trigger.amount > 100000 || $trigger.quantity > 500"
+                      }
+                    },
+                    {
+                      "id": "submit_mfg_po_approval",
+                      "type": "erp:approval:submit",
+                      "version": 1,
+                      "label": "Submit Production Order Approval",
+                      "position": { "x": 580, "y": 480 },
+                      "configuration": {
+                        "moduleName": "MANUFACTURING",
+                        "documentType": "PRODUCTION_ORDER",
+                        "approverRole": "PRODUCTION_MANAGER",
+                        "documentId": "{{ $trigger.documentId }}",
+                        "documentNumber": "{{ $trigger.documentNumber }}",
+                        "amount": "{{ $trigger.amount }}",
+                        "comments": "Production Order {{ $trigger.documentNumber }} exceeds threshold and requires Production Manager approval."
+                      }
+                    },
+                    {
+                      "id": "notify_mfg_po_standard",
+                      "type": "connector:email",
+                      "version": 1,
+                      "label": "Notify Production & Inventory",
+                      "position": { "x": 140, "y": 480 },
+                      "configuration": {
+                        "channelName": "Inventory & Stock",
+                        "recipient": "PRODUCTION_MANAGER",
+                        "subject": "Production Order {{ $trigger.documentNumber }} Scheduled",
+                        "content": "Production Order {{ $trigger.documentNumber }} (Qty: {{ $trigger.quantity }}) has been created for {{ $trigger.productName }}."
+                      }
+                    }
+                  ],
+                  "edges": [
+                    { "id": "e1", "source": "trigger_mfg_po_created", "target": "set_mfg_po_context", "sourcePort": "default", "targetPort": "default" },
+                    { "id": "e2", "source": "set_mfg_po_context", "target": "cond_mfg_po_threshold", "sourcePort": "default", "targetPort": "default" },
+                    { "id": "e3", "source": "cond_mfg_po_threshold", "target": "submit_mfg_po_approval", "sourcePort": "true", "targetPort": "default" },
+                    { "id": "e4", "source": "cond_mfg_po_threshold", "target": "notify_mfg_po_standard", "sourcePort": "false", "targetPort": "default" }
+                  ]
+                }
+                """;
+    }
+
+    private String buildMfgBomApprovedNotifyGraph() {
+        return """
+                {
+                  "schemaVersion": "1.0",
+                  "nodes": [
+                    {
+                      "id": "trigger_mfg_bom_approved",
+                      "type": "trigger:event",
+                      "version": 1,
+                      "label": "On BOM Approved",
+                      "position": { "x": 360, "y": 40 },
+                      "configuration": {
+                        "eventName": "BOM_APPROVED",
+                        "eventType": "BOM_APPROVED"
+                      }
+                    },
+                    {
+                      "id": "set_mfg_bom_context",
+                      "type": "transform:set",
+                      "version": 1,
+                      "label": "Prepare BOM Notification",
+                      "position": { "x": 360, "y": 170 },
+                      "configuration": {
+                        "assignments": {
+                          "bomCode": "{{ $trigger.bomCode }}"
+                        }
+                      }
+                    },
+                    {
+                      "id": "notify_mfg_bom_approved",
+                      "type": "connector:email",
+                      "version": 1,
+                      "label": "Notify Production & Inventory",
+                      "position": { "x": 360, "y": 310 },
+                      "configuration": {
+                        "channelName": "Inventory & Stock",
+                        "recipient": "PRODUCTION_MANAGER",
+                        "subject": "BOM {{ $trigger.documentNumber }} Approved",
+                        "content": "Bill of Materials {{ $trigger.documentNumber }} ({{ $trigger.productName }}) is approved and ready for production orders."
+                      }
+                    }
+                  ],
+                  "edges": [
+                    { "id": "e1", "source": "trigger_mfg_bom_approved", "target": "set_mfg_bom_context", "sourcePort": "default", "targetPort": "default" },
+                    { "id": "e2", "source": "set_mfg_bom_context", "target": "notify_mfg_bom_approved", "sourcePort": "default", "targetPort": "default" }
+                  ]
+                }
+                """;
+    }
+
+    private String buildMfgMaterialConsumptionAlertGraph() {
+        return """
+                {
+                  "schemaVersion": "1.0",
+                  "nodes": [
+                    {
+                      "id": "trigger_mfg_consumption",
+                      "type": "trigger:event",
+                      "version": 1,
+                      "label": "On Material Consumption Posted",
+                      "position": { "x": 360, "y": 40 },
+                      "configuration": {
+                        "eventName": "MATERIAL_CONSUMPTION_POSTED",
+                        "eventType": "MATERIAL_CONSUMPTION_POSTED"
+                      }
+                    },
+                    {
+                      "id": "set_mfg_consumption",
+                      "type": "transform:set",
+                      "version": 1,
+                      "label": "Prepare Consumption Summary",
+                      "position": { "x": 360, "y": 170 },
+                      "configuration": {
+                        "assignments": {
+                          "consumedQty": "{{ $trigger.quantity }}",
+                          "wipAmount": "{{ $trigger.amount }}"
+                        }
+                      }
+                    },
+                    {
+                      "id": "notify_mfg_consumption",
+                      "type": "connector:email",
+                      "version": 1,
+                      "label": "Notify Inventory & Accounts",
+                      "position": { "x": 360, "y": 310 },
+                      "configuration": {
+                        "channelName": "Accounts & Billing",
+                        "recipient": "INVENTORY_MANAGER",
+                        "subject": "Material Consumption Posted for {{ $trigger.documentNumber }}",
+                        "content": "Material consumption (Qty: {{ $trigger.quantity }}, Cost: {{ $trigger.amount }}) has been posted for Production Order {{ $trigger.documentNumber }}."
+                      }
+                    }
+                  ],
+                  "edges": [
+                    { "id": "e1", "source": "trigger_mfg_consumption", "target": "set_mfg_consumption", "sourcePort": "default", "targetPort": "default" },
+                    { "id": "e2", "source": "set_mfg_consumption", "target": "notify_mfg_consumption", "sourcePort": "default", "targetPort": "default" }
+                  ]
+                }
+                """;
+    }
+
+    private String buildMfgBatchQualityHoldAlertGraph() {
+        return """
+                {
+                  "schemaVersion": "1.0",
+                  "nodes": [
+                    {
+                      "id": "trigger_mfg_qc_failed",
+                      "type": "trigger:event",
+                      "version": 1,
+                      "label": "On Batch Quality Failed",
+                      "position": { "x": 360, "y": 40 },
+                      "configuration": {
+                        "eventName": "BATCH_QUALITY_FAILED",
+                        "eventType": "BATCH_QUALITY_FAILED"
+                      }
+                    },
+                    {
+                      "id": "cond_mfg_qc_hold",
+                      "type": "condition:if",
+                      "version": 1,
+                      "label": "Is Quality Hold Required?",
+                      "position": { "x": 360, "y": 190 },
+                      "configuration": {
+                        "expression": "$trigger.status == 'FAILED' || $trigger.status == 'REJECTED'"
+                      }
+                    },
+                    {
+                      "id": "notify_mfg_qc_escalation",
+                      "type": "connector:email",
+                      "version": 1,
+                      "label": "Escalate to Quality & Production",
+                      "position": { "x": 560, "y": 360 },
+                      "configuration": {
+                        "channelName": "Inventory & Stock",
+                        "recipient": "QUALITY_MANAGER",
+                        "subject": "URGENT: Batch {{ $trigger.documentNumber }} Failed QC",
+                        "content": "Batch {{ $trigger.documentNumber }} failed quality inspection and has been placed on hold."
+                      }
+                    },
+                    {
+                      "id": "notify_mfg_qc_review",
+                      "type": "connector:email",
+                      "version": 1,
+                      "label": "Log QC Inspection Notice",
+                      "position": { "x": 160, "y": 360 },
+                      "configuration": {
+                        "channelName": "Inventory & Stock",
+                        "recipient": "PRODUCTION_MANAGER",
+                        "subject": "Batch {{ $trigger.documentNumber }} QC Inspection Recorded",
+                        "content": "Quality inspection status ({{ $trigger.status }}) recorded for batch {{ $trigger.documentNumber }}."
+                      }
+                    }
+                  ],
+                  "edges": [
+                    { "id": "e1", "source": "trigger_mfg_qc_failed", "target": "cond_mfg_qc_hold", "sourcePort": "default", "targetPort": "default" },
+                    { "id": "e2", "source": "cond_mfg_qc_hold", "target": "notify_mfg_qc_escalation", "sourcePort": "true", "targetPort": "default" },
+                    { "id": "e3", "source": "cond_mfg_qc_hold", "target": "notify_mfg_qc_review", "sourcePort": "false", "targetPort": "default" }
+                  ]
+                }
+                """;
+    }
+
+    private String buildMfgJobCardAndWipCompletionNotifyGraph() {
+        return """
+                {
+                  "schemaVersion": "1.0",
+                  "nodes": [
+                    {
+                      "id": "trigger_mfg_wip_completed",
+                      "type": "trigger:event",
+                      "version": 1,
+                      "label": "On WIP Completed",
+                      "position": { "x": 360, "y": 40 },
+                      "configuration": {
+                        "eventName": "WIP_COMPLETED",
+                        "eventType": "WIP_COMPLETED"
+                      }
+                    },
+                    {
+                      "id": "set_mfg_wip_summary",
+                      "type": "transform:set",
+                      "version": 1,
+                      "label": "Prepare Finished Goods Summary",
+                      "position": { "x": 360, "y": 170 },
+                      "configuration": {
+                        "assignments": {
+                          "completedQty": "{{ $trigger.quantity }}",
+                          "productionOrder": "{{ $trigger.documentNumber }}"
+                        }
+                      }
+                    },
+                    {
+                      "id": "notify_mfg_wip_completed",
+                      "type": "connector:email",
+                      "version": 1,
+                      "label": "Notify Production & Inventory",
+                      "position": { "x": 360, "y": 310 },
+                      "configuration": {
+                        "channelName": "Inventory & Stock",
+                        "recipient": "PRODUCTION_MANAGER",
+                        "subject": "Finished Goods Ready: {{ $trigger.documentNumber }}",
+                        "content": "Production & WIP for {{ $trigger.documentNumber }} completed (Output Qty: {{ $trigger.quantity }}). Finished goods are ready in inventory."
+                      }
+                    }
+                  ],
+                  "edges": [
+                    { "id": "e1", "source": "trigger_mfg_wip_completed", "target": "set_mfg_wip_summary", "sourcePort": "default", "targetPort": "default" },
+                    { "id": "e2", "source": "set_mfg_wip_summary", "target": "notify_mfg_wip_completed", "sourcePort": "default", "targetPort": "default" }
                   ]
                 }
                 """;
