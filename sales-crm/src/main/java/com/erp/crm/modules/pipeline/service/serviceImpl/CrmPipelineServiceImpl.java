@@ -34,39 +34,147 @@ public class CrmPipelineServiceImpl implements CrmPipelineService {
         UUID companyId = TenantUtils.resolveCompanyId(requestCompanyId);
         log.info("Creating Sales Pipeline: {} for companyId: {}", request.getPipelineName(), companyId);
 
+        String resolvedCode = (request.getPipelineCode() != null && !request.getPipelineCode().isBlank())
+                ? request.getPipelineCode().trim().toUpperCase()
+                : generatePipelineCode();
+
+        boolean makeDefault = Boolean.TRUE.equals(request.getIsDefault());
         CrmSalesPipeline pipeline = CrmSalesPipeline.builder()
-                .pipelineCode(generatePipelineCode())
+                .pipelineCode(resolvedCode)
                 .pipelineName(request.getPipelineName())
                 .description(request.getDescription())
-                .isDefault(Boolean.TRUE.equals(request.getIsDefault()))
+                .isDefault(makeDefault)
                 .isActive(true)
                 .displayOrder(0)
                 .build();
         pipeline.setCompanyId(companyId);
         CrmSalesPipeline savedPipeline = pipelineRepository.save(pipeline);
 
+        if (makeDefault) {
+            clearDefaultFlagForOtherPipelines(companyId, savedPipeline.getId());
+        }
+
         if (request.getStages() != null) {
             int order = 1;
             for (PipelineRequest.StageRequest stageReq : request.getStages()) {
-                CrmPipelineStage stage = CrmPipelineStage.builder()
-                        .pipelineId(savedPipeline.getId())
-                        .stageCode(stageReq.getStageCode() != null ? stageReq.getStageCode() : "STG_" + order)
-                        .stageName(stageReq.getStageName())
-                        .stageOrder(stageReq.getStageOrder() != null ? stageReq.getStageOrder() : order)
-                        .stageCategory(stageReq.getStageCategory() != null ? stageReq.getStageCategory() : PipelineStageCategory.PROSPECTING)
-                        .winProbabilityPct(stageReq.getWinProbabilityPct() != null ? stageReq.getWinProbabilityPct() : (order * 15))
-                        .rottingDays(stageReq.getRottingDays() != null ? stageReq.getRottingDays() : 14)
-                        .slaDays(stageReq.getSlaDays() != null ? stageReq.getSlaDays() : 7)
-                        .colorCode(stageReq.getColorCode() != null ? stageReq.getColorCode() : "#6366F1")
-                        .isActive(true)
-                        .build();
-                stage.setCompanyId(companyId);
+                CrmPipelineStage stage = buildNewStage(savedPipeline.getId(), companyId, stageReq, order);
                 stageRepository.save(stage);
                 order++;
             }
         }
 
         return getPipelineById(savedPipeline.getId(), companyId);
+    }
+
+    @Override
+    public PipelineResponse updatePipeline(UUID id, PipelineRequest request, UUID requestCompanyId) {
+        UUID companyId = TenantUtils.resolveCompanyId(requestCompanyId);
+        log.info("Updating Sales Pipeline: {} for companyId: {}", id, companyId);
+
+        CrmSalesPipeline pipeline = pipelineRepository.findByCompanyIdAndIdAndIsDeletedFalse(companyId, id)
+                .orElseThrow(() -> new ResourceNotFoundException("Pipeline not found with id: " + id));
+
+        pipeline.setPipelineName(request.getPipelineName().trim());
+        if (request.getPipelineCode() != null && !request.getPipelineCode().isBlank()) {
+            pipeline.setPipelineCode(request.getPipelineCode().trim().toUpperCase());
+        }
+        if (request.getDescription() != null) {
+            pipeline.setDescription(request.getDescription());
+        }
+        boolean makeDefault = Boolean.TRUE.equals(request.getIsDefault());
+        pipeline.setIsDefault(makeDefault);
+        pipelineRepository.save(pipeline);
+
+        if (makeDefault) {
+            clearDefaultFlagForOtherPipelines(companyId, pipeline.getId());
+        }
+
+        if (request.getStages() != null) {
+            if (request.getStages().size() < 2) {
+                throw new IllegalArgumentException("A pipeline requires at least 2 stages.");
+            }
+            List<CrmPipelineStage> existingStages = stageRepository
+                    .findByPipelineIdAndIsDeletedFalseOrderByStageOrderAsc(pipeline.getId());
+            java.util.Map<UUID, CrmPipelineStage> existingById = existingStages.stream()
+                    .collect(java.util.stream.Collectors.toMap(CrmPipelineStage::getId, s -> s));
+
+            java.util.Set<UUID> retainedIds = new java.util.HashSet<>();
+            int order = 1;
+            for (PipelineRequest.StageRequest stageReq : request.getStages()) {
+                if (stageReq.getId() != null && existingById.containsKey(stageReq.getId())) {
+                    CrmPipelineStage existing = existingById.get(stageReq.getId());
+                    applyStageUpdates(existing, stageReq, order);
+                    stageRepository.save(existing);
+                    retainedIds.add(existing.getId());
+                } else {
+                    CrmPipelineStage created = buildNewStage(pipeline.getId(), companyId, stageReq, order);
+                    stageRepository.save(created);
+                }
+                order++;
+            }
+
+            for (CrmPipelineStage oldStage : existingStages) {
+                if (!retainedIds.contains(oldStage.getId())) {
+                    oldStage.setIsDeleted(true);
+                    oldStage.setIsActive(false);
+                    stageRepository.save(oldStage);
+                }
+            }
+        }
+
+        return getPipelineById(pipeline.getId(), companyId);
+    }
+
+    private void clearDefaultFlagForOtherPipelines(UUID companyId, UUID activeDefaultId) {
+        List<CrmSalesPipeline> all = pipelineRepository.findByCompanyIdAndIsDeletedFalseOrderByDisplayOrderAsc(companyId);
+        for (CrmSalesPipeline p : all) {
+            if (!p.getId().equals(activeDefaultId) && Boolean.TRUE.equals(p.getIsDefault())) {
+                p.setIsDefault(false);
+                pipelineRepository.save(p);
+            }
+        }
+    }
+
+    private CrmPipelineStage buildNewStage(UUID pipelineId, UUID companyId, PipelineRequest.StageRequest stageReq, int order) {
+        CrmPipelineStage stage = CrmPipelineStage.builder()
+                .pipelineId(pipelineId)
+                .stageCode(stageReq.getStageCode() != null && !stageReq.getStageCode().isBlank()
+                        ? stageReq.getStageCode().trim().toUpperCase()
+                        : "STG_" + order)
+                .stageName(stageReq.getStageName().trim())
+                .stageOrder(stageReq.getStageOrder() != null ? stageReq.getStageOrder() : order)
+                .stageCategory(stageReq.getStageCategory() != null ? stageReq.getStageCategory() : PipelineStageCategory.PROSPECTING)
+                .winProbabilityPct(stageReq.getWinProbabilityPct() != null ? stageReq.getWinProbabilityPct() : (order * 15))
+                .rottingDays(stageReq.getRottingDays() != null ? stageReq.getRottingDays() : 14)
+                .slaDays(stageReq.getSlaDays() != null ? stageReq.getSlaDays() : 7)
+                .colorCode(stageReq.getColorCode() != null ? stageReq.getColorCode() : "#6366F1")
+                .isActive(true)
+                .build();
+        stage.setCompanyId(companyId);
+        return stage;
+    }
+
+    private void applyStageUpdates(CrmPipelineStage stage, PipelineRequest.StageRequest stageReq, int order) {
+        stage.setStageName(stageReq.getStageName().trim());
+        if (stageReq.getStageCode() != null && !stageReq.getStageCode().isBlank()) {
+            stage.setStageCode(stageReq.getStageCode().trim().toUpperCase());
+        }
+        stage.setStageOrder(stageReq.getStageOrder() != null ? stageReq.getStageOrder() : order);
+        if (stageReq.getStageCategory() != null) {
+            stage.setStageCategory(stageReq.getStageCategory());
+        }
+        if (stageReq.getWinProbabilityPct() != null) {
+            stage.setWinProbabilityPct(stageReq.getWinProbabilityPct());
+        }
+        if (stageReq.getRottingDays() != null) {
+            stage.setRottingDays(stageReq.getRottingDays());
+        }
+        if (stageReq.getSlaDays() != null) {
+            stage.setSlaDays(stageReq.getSlaDays());
+        }
+        if (stageReq.getColorCode() != null) {
+            stage.setColorCode(stageReq.getColorCode());
+        }
     }
 
     @Override

@@ -10,6 +10,8 @@ public interface CrmPipelineService {
 
     PipelineResponse createPipeline(PipelineRequest request, UUID requestCompanyId);
 
+    PipelineResponse updatePipeline(UUID id, PipelineRequest request, UUID requestCompanyId);
+
     PipelineResponse getPipelineById(UUID id, UUID requestCompanyId);
 
     List<PipelineResponse> getAllPipelines(UUID requestCompanyId);

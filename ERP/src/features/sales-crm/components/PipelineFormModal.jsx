@@ -1,30 +1,65 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Modal, FormField, Input, Select, Button } from '../../../components/common';
 import { Plus, Trash2, Layers } from 'lucide-react';
-import { useCreateCrmPipelineMutation } from '../../../api/sales-crm/crm.api';
+import {
+  useCreateCrmPipelineMutation,
+  useUpdateCrmPipelineMutation,
+} from '../../../api/sales-crm/crm.api';
 
 const DEFAULT_STAGES = [
-  { stageName: 'Prospecting', category: 'LEAD', defaultProbability: 10, displayOrder: 1 },
-  { stageName: 'Qualification', category: 'CONTACTED', defaultProbability: 25, displayOrder: 2 },
-  { stageName: 'Proposal / Quote', category: 'PROPOSAL', defaultProbability: 50, displayOrder: 3 },
-  { stageName: 'Negotiation', category: 'NEGOTIATION', defaultProbability: 75, displayOrder: 4 },
-  { stageName: 'Closed Won', category: 'WON', defaultProbability: 100, displayOrder: 5 },
-  { stageName: 'Closed Lost', category: 'LOST', defaultProbability: 0, displayOrder: 6 },
+  { stageName: 'Prospecting', stageCategory: 'PROSPECTING', winProbabilityPct: 10, stageOrder: 1 },
+  { stageName: 'Qualification', stageCategory: 'QUALIFICATION', winProbabilityPct: 25, stageOrder: 2 },
+  { stageName: 'Proposal / Quote', stageCategory: 'PROPOSAL', winProbabilityPct: 50, stageOrder: 3 },
+  { stageName: 'Negotiation', stageCategory: 'NEGOTIATION', winProbabilityPct: 75, stageOrder: 4 },
+  { stageName: 'Closed Won', stageCategory: 'WON', winProbabilityPct: 100, stageOrder: 5 },
+  { stageName: 'Closed Lost', stageCategory: 'LOST', winProbabilityPct: 0, stageOrder: 6 },
 ];
+
+const normalizeStageForForm = (stg, index) => ({
+  id: stg.id || undefined,
+  stageName: stg.stageName || '',
+  stageCode: stg.stageCode || '',
+  stageCategory: stg.stageCategory || stg.category || 'PROSPECTING',
+  winProbabilityPct: Number(stg.winProbabilityPct ?? stg.defaultProbability ?? 0),
+  stageOrder: stg.stageOrder ?? stg.displayOrder ?? index + 1,
+});
 
 export default function PipelineFormModal({
   isOpen,
   onClose,
   companyId,
+  pipeline = null,
   onSuccess,
 }) {
+  const isEditMode = Boolean(pipeline?.id);
   const [pipelineName, setPipelineName] = useState('');
   const [pipelineCode, setPipelineCode] = useState('');
   const [isDefault, setIsDefault] = useState(false);
   const [stages, setStages] = useState(DEFAULT_STAGES);
   const [errorMsg, setErrorMsg] = useState(null);
 
-  const [createPipeline, { isLoading }] = useCreateCrmPipelineMutation();
+  const [createPipeline, { isLoading: isCreating }] = useCreateCrmPipelineMutation();
+  const [updatePipeline, { isLoading: isUpdating }] = useUpdateCrmPipelineMutation();
+  const isLoading = isCreating || isUpdating;
+
+  useEffect(() => {
+    if (!isOpen) return;
+    setErrorMsg(null);
+    if (pipeline) {
+      setPipelineName(pipeline.pipelineName || pipeline.name || '');
+      setPipelineCode(pipeline.pipelineCode || pipeline.code || '');
+      setIsDefault(Boolean(pipeline.isDefault));
+      const existingStages = Array.isArray(pipeline.stages) && pipeline.stages.length > 0
+        ? pipeline.stages.map(normalizeStageForForm)
+        : DEFAULT_STAGES;
+      setStages(existingStages);
+    } else {
+      setPipelineName('');
+      setPipelineCode('');
+      setIsDefault(false);
+      setStages(DEFAULT_STAGES);
+    }
+  }, [isOpen, pipeline]);
 
   const handleStageChange = (index, field, value) => {
     const updated = [...stages];
@@ -37,9 +72,9 @@ export default function PipelineFormModal({
       ...stages,
       {
         stageName: 'New Stage',
-        category: 'PROPOSAL',
-        defaultProbability: 50,
-        displayOrder: stages.length + 1,
+        stageCategory: 'PROPOSAL',
+        winProbabilityPct: 50,
+        stageOrder: stages.length + 1,
       },
     ]);
   };
@@ -49,7 +84,9 @@ export default function PipelineFormModal({
       setErrorMsg('A pipeline requires at least 2 stages.');
       return;
     }
-    const updated = stages.filter((_, i) => i !== index).map((s, i) => ({ ...s, displayOrder: i + 1 }));
+    const updated = stages
+      .filter((_, i) => i !== index)
+      .map((s, i) => ({ ...s, stageOrder: i + 1 }));
     setStages(updated);
   };
 
@@ -60,21 +97,42 @@ export default function PipelineFormModal({
       return;
     }
 
+    const payload = {
+      pipelineName: pipelineName.trim(),
+      pipelineCode: pipelineCode.trim() || pipelineName.trim().toUpperCase().replace(/\s+/g, '_'),
+      isDefault,
+      stages: stages.map((s, idx) => ({
+        id: s.id || undefined,
+        stageName: (s.stageName || '').trim(),
+        stageCode: s.stageCode || undefined,
+        stageCategory: s.stageCategory || 'PROSPECTING',
+        winProbabilityPct: Number(s.winProbabilityPct ?? 0),
+        stageOrder: idx + 1,
+      })),
+    };
+
     try {
       setErrorMsg(null);
-      await createPipeline({
-        companyId,
-        data: {
-          name: pipelineName.trim(),
-          code: pipelineCode.trim() || pipelineName.trim().toUpperCase().replace(/\s+/g, '_'),
-          isDefault,
-          stages,
-        },
-      }).unwrap();
+      if (isEditMode) {
+        await updatePipeline({
+          id: pipeline.id,
+          companyId,
+          data: payload,
+        }).unwrap();
+      } else {
+        await createPipeline({
+          companyId,
+          data: payload,
+        }).unwrap();
+      }
       onSuccess?.();
       onClose();
     } catch (err) {
-      setErrorMsg(err?.data?.message || err.message || 'Failed to create sales pipeline.');
+      setErrorMsg(
+        err?.data?.message ||
+          err.message ||
+          `Failed to ${isEditMode ? 'update' : 'create'} sales pipeline.`
+      );
     }
   };
 
@@ -82,7 +140,7 @@ export default function PipelineFormModal({
     <Modal
       isOpen={isOpen}
       onClose={onClose}
-      title="Create Sales Pipeline"
+      title={isEditMode ? 'Edit Sales Pipeline' : 'Create Sales Pipeline'}
       maxWidth="max-w-2xl"
     >
       <form onSubmit={handleSubmit} className="space-y-4">
@@ -162,11 +220,11 @@ export default function PipelineFormModal({
                 <div className="w-32">
                   <Select
                     size="sm"
-                    value={stg.category}
-                    onChange={(e) => handleStageChange(idx, 'category', e.target.value)}
+                    value={stg.stageCategory}
+                    onChange={(e) => handleStageChange(idx, 'stageCategory', e.target.value)}
                   >
-                    <option value="LEAD">Lead</option>
-                    <option value="CONTACTED">Contacted</option>
+                    <option value="PROSPECTING">Prospecting</option>
+                    <option value="QUALIFICATION">Qualification</option>
                     <option value="PROPOSAL">Proposal</option>
                     <option value="NEGOTIATION">Negotiation</option>
                     <option value="WON">Won (100%)</option>
@@ -179,8 +237,8 @@ export default function PipelineFormModal({
                     type="number"
                     min="0"
                     max="100"
-                    value={stg.defaultProbability}
-                    onChange={(e) => handleStageChange(idx, 'defaultProbability', Number(e.target.value))}
+                    value={stg.winProbabilityPct}
+                    onChange={(e) => handleStageChange(idx, 'winProbabilityPct', Number(e.target.value))}
                     className="text-center"
                   />
                   <span className="text-xs text-zinc-500">%</span>

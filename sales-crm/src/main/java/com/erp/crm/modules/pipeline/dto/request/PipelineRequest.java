@@ -16,6 +16,8 @@ public class PipelineRequest {
     @NotBlank(message = "Pipeline name is required")
     private String pipelineName;
 
+    private String pipelineCode;
+
     private String description;
 
     @Builder.Default
@@ -29,6 +31,7 @@ public class PipelineRequest {
     @AllArgsConstructor
     @Builder
     public static class StageRequest {
+        private java.util.UUID id;
         @NotBlank(message = "Stage name is required")
         private String stageName;
         private String stageCode;

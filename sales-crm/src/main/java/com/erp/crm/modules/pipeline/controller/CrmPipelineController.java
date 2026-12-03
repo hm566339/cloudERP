@@ -34,6 +34,16 @@ public class CrmPipelineController {
                 .body(ApiResponse.success(response, "Pipeline created successfully"));
     }
 
+    @PutMapping("/{id}")
+    @Operation(summary = "Update Sales Pipeline and Stages")
+    public ResponseEntity<ApiResponse<PipelineResponse>> updatePipeline(
+            @PathVariable UUID id,
+            @RequestBody @Valid ApiRequest<PipelineRequest> apiRequest,
+            @RequestParam(required = false) UUID companyId) {
+        PipelineResponse response = pipelineService.updatePipeline(id, apiRequest.getData(), companyId);
+        return ResponseEntity.ok(ApiResponse.success(response, "Pipeline updated successfully"));
+    }
+
     @GetMapping("/{id}")
     @Operation(summary = "Get Pipeline Details by ID")
     public ResponseEntity<ApiResponse<PipelineResponse>> getPipelineById(

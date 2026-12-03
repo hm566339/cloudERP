@@ -304,6 +304,16 @@ export const crmApiSlice = baseApi.injectEndpoints({
       invalidatesTags: ['CRM_OPPORTUNITIES'],
     }),
 
+    updateCrmPipeline: builder.mutation({
+      query: ({ id, data, companyId }) => ({
+        url: `/api/crm/pipelines/${id}`,
+        method: 'PUT',
+        data: { data },
+        headers: companyId ? { 'X-Company-Id': companyId } : undefined,
+      }),
+      invalidatesTags: ['CRM_OPPORTUNITIES'],
+    }),
+
     // -------------------------------------------------------------------------
     // 4. Quotations (/api/crm/quotations)
     // -------------------------------------------------------------------------
@@ -868,6 +878,7 @@ export const {
   useGetCrmPipelinesQuery,
   useGetCrmPipelineByIdQuery,
   useCreateCrmPipelineMutation,
+  useUpdateCrmPipelineMutation,
 
   // Quotations
   useGetCrmQuotationsQuery,

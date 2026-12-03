@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { Layers, Plus, CheckCircle2, ChevronRight, ArrowLeft } from 'lucide-react';
+import { Layers, Plus, ChevronRight, ArrowLeft, Pencil } from 'lucide-react';
 import PageHeader from '../../../components/common/PageHeader';
 import Button from '../../../components/common/Button';
 import { useGetCrmPipelinesQuery } from '../../../api/sales-crm/crm.api';
@@ -11,7 +11,8 @@ export default function PipelinesPage() {
   const navigate = useNavigate();
   const crmBase = companyId ? `/company/${companyId}/sales-crm` : '/sales-crm';
 
-  const [isCreateOpen, setIsCreateOpen] = useState(false);
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [editingPipeline, setEditingPipeline] = useState(null);
   const toArray = (res) => {
     if (Array.isArray(res)) return res;
     if (Array.isArray(res?.data)) return res.data;
@@ -38,7 +39,10 @@ export default function PipelinesPage() {
           </Button>
           <Button
             variant="primary"
-            onClick={() => setIsCreateOpen(true)}
+            onClick={() => {
+              setEditingPipeline(null);
+              setIsModalOpen(true);
+            }}
             icon={Plus}
           >
             New Pipeline
@@ -56,7 +60,10 @@ export default function PipelinesPage() {
             <p className="text-xs text-zinc-500">Create a sales pipeline to structure stages and probabilities for your deals.</p>
             <Button
               variant="primary"
-              onClick={() => setIsCreateOpen(true)}
+              onClick={() => {
+                setEditingPipeline(null);
+                setIsModalOpen(true);
+              }}
               icon={Plus}
             >
               Create First Pipeline
@@ -68,18 +75,33 @@ export default function PipelinesPage() {
               key={pipe.id}
               className="p-5 bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-xl shadow-sm space-y-4"
             >
-              <div className="flex items-center justify-between">
+              <div className="flex items-center justify-between gap-3">
                 <div className="space-y-0.5">
                   <div className="flex items-center gap-2">
-                    <h2 className="text-sm font-bold text-zinc-900 dark:text-white">{pipe.name}</h2>
+                    <h2 className="text-sm font-bold text-zinc-900 dark:text-white">
+                      {pipe.pipelineName || pipe.name}
+                    </h2>
                     {pipe.isDefault && (
                       <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-500/10 text-emerald-600">
                         Default
                       </span>
                     )}
                   </div>
-                  <p className="text-xs text-zinc-500 font-mono">Code: {pipe.code}</p>
+                  <p className="text-xs text-zinc-500 font-mono">
+                    Code: {pipe.pipelineCode || pipe.code || '—'}
+                  </p>
                 </div>
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  icon={Pencil}
+                  onClick={() => {
+                    setEditingPipeline(pipe);
+                    setIsModalOpen(true);
+                  }}
+                >
+                  Edit
+                </Button>
               </div>
 
               {/* Stages Ribbon */}
@@ -88,13 +110,13 @@ export default function PipelinesPage() {
                   <React.Fragment key={stg.id || idx}>
                     <div className="p-2.5 bg-zinc-50 dark:bg-[#1C202B] rounded-lg border border-zinc-200 dark:border-[#2A2F3D] text-xs space-y-0.5 min-w-[130px]">
                       <span className="text-[10px] font-mono font-bold text-zinc-400 block">
-                        #{stg.displayOrder || idx + 1}
+                        #{stg.stageOrder ?? stg.displayOrder ?? idx + 1}
                       </span>
                       <span className="font-semibold text-zinc-800 dark:text-[#E6E8EE] block truncate">
                         {stg.stageName}
                       </span>
                       <span className="text-[11px] font-mono text-primary font-bold">
-                        {stg.defaultProbability}% Prob.
+                        {stg.winProbabilityPct ?? stg.defaultProbability ?? 0}% Prob.
                       </span>
                     </div>
                     {idx < (pipe.stages || []).length - 1 && (
@@ -109,9 +131,13 @@ export default function PipelinesPage() {
       </div>
 
       <PipelineFormModal
-        isOpen={isCreateOpen}
-        onClose={() => setIsCreateOpen(false)}
+        isOpen={isModalOpen}
+        onClose={() => {
+          setIsModalOpen(false);
+          setEditingPipeline(null);
+        }}
         companyId={companyId}
+        pipeline={editingPipeline}
         onSuccess={() => refetch()}
       />
     </div>
