@@ -14,6 +14,7 @@ import { addAlert } from '../../notifications/notificationSlice';
 import { confirmDialog } from '../../../utils/confirmDialog';
 import RequirePermission from '../../../components/common/RequirePermission';
 import PageHeader from '../../../components/common/PageHeader';
+import ModuleTabs, { inventoryTabs } from '../../../components/module-tabs';
 import DataTable, { DataTableStatusBadge } from '../../../components/data-table';
 import AuditLogHover from '../../../components/common/AuditLogHover';
 import ExportModal from '../../../components/common/ExportModal';
@@ -263,6 +264,8 @@ export default function StockTransferManagement() {
           </button>
         </RequirePermission>
       </PageHeader>
+
+      <ModuleTabs tabs={inventoryTabs} />
 
       <div className="flex-1 p-6 overflow-hidden flex flex-col">
         <DataTable

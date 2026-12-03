@@ -75,6 +75,14 @@ export const mapEventNameToTabKey = (eventName) => {
   if (upper.startsWith('CREDIT_NOTE_')) return 'credit-notes';
   if (upper.startsWith('DEBIT_NOTE_')) return 'debit-notes';
 
+  // Inventory
+  if (upper.startsWith('OPENING_STOCK_')) return 'opening-stock';
+  if (upper.startsWith('STOCK_RESERVATION_')) return 'stock-reservations';
+  if (upper.startsWith('STOCK_TRANSFER_')) return 'stock-transfers';
+  if (upper.startsWith('STOCK_ADJUSTMENT_')) return 'stock-adjustments';
+  if (upper.startsWith('STOCK_MOVEMENT_')) return 'stock-movements';
+  if (upper.startsWith('INVENTORY_POSTING_')) return 'inventory-posting';
+
   return null;
 };
 

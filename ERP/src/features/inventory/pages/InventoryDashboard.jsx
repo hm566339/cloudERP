@@ -1,5 +1,5 @@
 import React, { useState, useMemo } from "react";
-import { useParams } from "react-router-dom";
+import { useParams, useLocation } from "react-router-dom";
 import { getSerialNumber } from "../../../utils/serialNumberHelper";
 import {
   Package, AlertTriangle, Barcode, QrCode, Plus,
@@ -10,6 +10,7 @@ import {
 import { useAppDispatch } from "../../../app/hooks";
 import { useRBAC } from "../../../utils/rbac";
 import PageHeader from "../../../components/common/PageHeader";
+import ModuleTabs, { inventoryTabs } from "../../../components/module-tabs";
 import CustomSelect from "../../../components/common/CustomSelect";
 import {
   DataTablePagination,
@@ -231,6 +232,10 @@ export default function InventoryDashboard() {
           <span>Refresh</span>
         </button>
       </PageHeader>
+
+      {(window?.location?.pathname?.includes('/inventory-posting') || window?.location?.pathname?.includes('/integration/')) && (
+        <ModuleTabs tabs={inventoryTabs} />
+      )}
 
       {/* Main Content Area */}
       <div className="flex-1 p-6 overflow-y-auto flex flex-col gap-6">

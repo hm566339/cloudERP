@@ -24,6 +24,7 @@ import {
   userTabs,
   gstTabs,
   gstMasterTabs,
+  inventoryTabs,
   DOC_TYPE_TO_KEY,
   detectModuleFromTabs,
 } from './tabConfig.js';
@@ -39,6 +40,7 @@ export {
     userTabs,
     gstTabs,
     gstMasterTabs,
+    inventoryTabs,
     DOC_TYPE_TO_KEY,
     detectModuleFromTabs,
   };
@@ -70,7 +72,7 @@ export default function ModuleTabs({ tabs = salesTabs, module, activeKey, active
 
     const loadNavigationConfig = async () => {
       try {
-        const supportsAutomationBadges = ['SALES', 'PURCHASE', 'EXPENSES', 'ACCOUNT', 'GST_MASTER'].includes(detectedModule);
+        const supportsAutomationBadges = ['SALES', 'PURCHASE', 'EXPENSES', 'ACCOUNT', 'GST_MASTER', 'INVENTORY'].includes(detectedModule);
         const requests = [documentFlowApi.getTabs(detectedModule, effectiveCompanyId)];
         if (supportsAutomationBadges) {
           requests.push(

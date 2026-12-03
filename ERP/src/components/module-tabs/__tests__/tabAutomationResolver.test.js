@@ -1,7 +1,7 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { resolveTabAutomations, mapEventNameToTabKey } from '../tabAutomationResolver.js';
-import { purchaseTabs, gstMasterTabs, detectModuleFromTabs } from '../tabConfig.js';
+import { purchaseTabs, gstMasterTabs, inventoryTabs, detectModuleFromTabs } from '../tabConfig.js';
 
 describe('ModuleTabs Automation-Aware Tab Resolver Test Suite', () => {
   it('1. Returns empty map when no active automations exist (normal fallback)', () => {
@@ -160,5 +160,54 @@ describe('ModuleTabs Automation-Aware Tab Resolver Test Suite', () => {
       ['registrations', 'states']
     );
     assert.deepEqual(resolveTabAutomations([]), {});
+  });
+
+  it('7. Verifies Inventory top bar tabs order and maps Inventory automations', () => {
+    assert.equal(detectModuleFromTabs(inventoryTabs), 'INVENTORY');
+    assert.deepEqual(
+      inventoryTabs.map((t) => t.label),
+      [
+        'Opening Stock',
+        'Stock Reservations',
+        'Stock Transfers',
+        'Stock Adjustments',
+        'Stock Movements',
+        'Inventory Posting',
+      ]
+    );
+
+    const resolved = resolveTabAutomations([
+      {
+        id: 'wf-inv-res',
+        name: 'Inventory Stock Reservation -> Hold & Shortfall Alert',
+        status: 'ACTIVE',
+        triggerConfig: JSON.stringify({ eventName: 'STOCK_RESERVATION_CREATED' }),
+      },
+      {
+        id: 'wf-inv-trf',
+        name: 'Inventory Stock Transfer -> Warehouse Approval Flow',
+        status: 'ACTIVE',
+        triggerConfig: JSON.stringify({ eventName: 'STOCK_TRANSFER_CREATED' }),
+      },
+      {
+        id: 'wf-inv-adj',
+        name: 'Inventory Stock Adjustment -> Damage/Loss & Value Approval',
+        status: 'ACTIVE',
+        triggerConfig: JSON.stringify({ eventName: 'STOCK_ADJUSTMENT_SUBMITTED' }),
+      },
+      {
+        id: 'wf-inv-post',
+        name: 'Inventory Posting -> Accounting & Audit Notification',
+        status: 'ACTIVE',
+        triggerConfig: JSON.stringify({ eventName: 'INVENTORY_POSTING_COMPLETED' }),
+      },
+    ]);
+
+    assert.equal(resolved['opening-stock'], undefined);
+    assert.equal(resolved['stock-reservations']?.count, 1);
+    assert.equal(resolved['stock-transfers']?.count, 1);
+    assert.equal(resolved['stock-adjustments']?.count, 1);
+    assert.equal(resolved['stock-movements'], undefined);
+    assert.equal(resolved['inventory-posting']?.count, 1);
   });
 });

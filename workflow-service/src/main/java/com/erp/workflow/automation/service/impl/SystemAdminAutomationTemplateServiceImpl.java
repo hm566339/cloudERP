@@ -73,6 +73,12 @@ public class SystemAdminAutomationTemplateServiceImpl implements SystemAdminAuto
     public static final String KEY_GST_GSTR2B_ITC_HSN_RECON_FLOW = "GST_GSTR2B_ITC_HSN_RECON_FLOW";
     public static final String KEY_GST_GSTR2B_DISCREPANCY_ALERT = "GST_GSTR2B_DISCREPANCY_ALERT";
 
+    // Inventory Management System Default Workflow Keys
+    public static final String KEY_INVENTORY_STOCK_RESERVATION_FLOW = "INVENTORY_STOCK_RESERVATION_FLOW";
+    public static final String KEY_INVENTORY_STOCK_TRANSFER_APPROVAL = "INVENTORY_STOCK_TRANSFER_APPROVAL";
+    public static final String KEY_INVENTORY_STOCK_ADJUSTMENT_APPROVAL = "INVENTORY_STOCK_ADJUSTMENT_APPROVAL";
+    public static final String KEY_INVENTORY_POSTING_AUDIT_FLOW = "INVENTORY_POSTING_AUDIT_FLOW";
+
     private final AutomationWorkflowRepository workflowRepository;
     private final AutomationWorkflowVersionRepository versionRepository;
     private final ObjectMapper objectMapper;
@@ -356,6 +362,42 @@ public class SystemAdminAutomationTemplateServiceImpl implements SystemAdminAuto
                 AutomationTriggerType.ERP_EVENT,
                 "{\"eventName\":\"GSTR2B_RECONCILIATION_COMPLETED\",\"eventType\":\"GSTR2B_RECONCILIATION_COMPLETED\",\"filterExpression\":\"\"}",
                 buildGstGstr2bDiscrepancyAlertGraph()
+        );
+        seedBuiltInTemplate(
+                KEY_INVENTORY_STOCK_RESERVATION_FLOW,
+                "Inventory",
+                "Inventory Stock Reservation -> Hold & Shortfall Alert",
+                "Evaluates stock reservations on sales-order holds and alerts Warehouse & Inventory Managers on shortfalls or confirms reservation.",
+                AutomationTriggerType.ERP_EVENT,
+                "{\"eventName\":\"STOCK_RESERVATION_CREATED\",\"eventType\":\"STOCK_RESERVATION_CREATED\",\"filterExpression\":\"\"}",
+                buildInventoryStockReservationFlowGraph()
+        );
+        seedBuiltInTemplate(
+                KEY_INVENTORY_STOCK_TRANSFER_APPROVAL,
+                "Inventory",
+                "Inventory Stock Transfer -> Warehouse Approval Flow",
+                "Routes high-quantity or high-value inter-warehouse stock transfers for Warehouse Manager approval and notifies standard transfers.",
+                AutomationTriggerType.ERP_EVENT,
+                "{\"eventName\":\"STOCK_TRANSFER_CREATED\",\"eventType\":\"STOCK_TRANSFER_CREATED\",\"filterExpression\":\"\"}",
+                buildInventoryStockTransferApprovalGraph()
+        );
+        seedBuiltInTemplate(
+                KEY_INVENTORY_STOCK_ADJUSTMENT_APPROVAL,
+                "Inventory",
+                "Inventory Stock Adjustment -> Damage/Loss & Value Approval",
+                "Routes high-value or damage/loss stock adjustments to Inventory Manager approval and logs standard adjustments.",
+                AutomationTriggerType.ERP_EVENT,
+                "{\"eventName\":\"STOCK_ADJUSTMENT_SUBMITTED\",\"eventType\":\"STOCK_ADJUSTMENT_SUBMITTED\",\"filterExpression\":\"\"}",
+                buildInventoryStockAdjustmentApprovalGraph()
+        );
+        seedBuiltInTemplate(
+                KEY_INVENTORY_POSTING_AUDIT_FLOW,
+                "Inventory",
+                "Inventory Posting -> Accounting & Audit Notification",
+                "Triggered when stock movements or adjustments post to accounting, sending audit notifications to Accounts & Inventory.",
+                AutomationTriggerType.ERP_EVENT,
+                "{\"eventName\":\"INVENTORY_POSTING_COMPLETED\",\"eventType\":\"INVENTORY_POSTING_COMPLETED\",\"filterExpression\":\"\"}",
+                buildInventoryPostingAuditFlowGraph()
         );
         builtInSeeded.set(true);
     }
@@ -975,7 +1017,7 @@ public class SystemAdminAutomationTemplateServiceImpl implements SystemAdminAuto
         if (templateFolderRepository == null) {
             return;
         }
-        List<String> defaults = List.of("Sales", "Purchase", "Expenses", "Account", "GST", "CRM", "General");
+        List<String> defaults = List.of("Sales", "Purchase", "Expenses", "Account", "GST", "Inventory", "CRM", "General");
         for (int i = 0; i < defaults.size(); i++) {
             String name = defaults.get(i);
             if (templateFolderRepository.findFirstByParentFolderIdIsNullAndNameIgnoreCaseAndIsDeletedFalse(name).isEmpty()) {
@@ -2880,6 +2922,249 @@ public class SystemAdminAutomationTemplateServiceImpl implements SystemAdminAuto
                     { "id": "e1", "source": "trigger_gstr2b_recon_completed", "target": "cond_gstr2b_has_discrepancy", "sourcePort": "default", "targetPort": "default" },
                     { "id": "e2", "source": "cond_gstr2b_has_discrepancy", "target": "notify_gstr2b_mismatch", "sourcePort": "true", "targetPort": "default" },
                     { "id": "e3", "source": "cond_gstr2b_has_discrepancy", "target": "notify_gstr2b_clean", "sourcePort": "false", "targetPort": "default" }
+                  ]
+                }
+                """;
+    }
+
+    private String buildInventoryStockReservationFlowGraph() {
+        return """
+                {
+                  "schemaVersion": "1.0",
+                  "nodes": [
+                    {
+                      "id": "trigger_stock_reservation_created",
+                      "type": "trigger:event",
+                      "version": 1,
+                      "label": "On Stock Reservation Created",
+                      "position": { "x": 360, "y": 40 },
+                      "configuration": {
+                        "eventName": "STOCK_RESERVATION_CREATED",
+                        "eventType": "STOCK_RESERVATION_CREATED"
+                      }
+                    },
+                    {
+                      "id": "cond_stock_shortfall",
+                      "type": "condition:if",
+                      "version": 1,
+                      "label": "Insufficient Stock?",
+                      "position": { "x": 360, "y": 200 },
+                      "configuration": {
+                        "expression": "$trigger.shortfallQuantity > 0 || $trigger.insufficientStock == true"
+                      }
+                    },
+                    {
+                      "id": "notify_stock_shortfall",
+                      "type": "connector:email",
+                      "version": 1,
+                      "label": "Alert Shortfall & Hold",
+                      "position": { "x": 580, "y": 380 },
+                      "configuration": {
+                        "channelName": "Inventory & Stock",
+                        "recipient": "INVENTORY_MANAGER,WAREHOUSE_MANAGER",
+                        "subject": "Stock Shortfall Alert for Reservation {{ $trigger.documentNumber }}",
+                        "content": "Insufficient stock detected for reservation {{ $trigger.documentNumber }} (Shortfall: {{ $trigger.shortfallQuantity }}). Sales order hold applied."
+                      }
+                    },
+                    {
+                      "id": "notify_stock_reserved",
+                      "type": "connector:email",
+                      "version": 1,
+                      "label": "Confirm Stock Reserved",
+                      "position": { "x": 140, "y": 380 },
+                      "configuration": {
+                        "channelName": "Inventory & Stock",
+                        "recipient": "WAREHOUSE_MANAGER",
+                        "subject": "Stock Reserved ({{ $trigger.documentNumber }})",
+                        "content": "Stock reservation {{ $trigger.documentNumber }} confirmed cleanly for picking."
+                      }
+                    }
+                  ],
+                  "edges": [
+                    { "id": "e1", "source": "trigger_stock_reservation_created", "target": "cond_stock_shortfall", "sourcePort": "default", "targetPort": "default" },
+                    { "id": "e2", "source": "cond_stock_shortfall", "target": "notify_stock_shortfall", "sourcePort": "true", "targetPort": "default" },
+                    { "id": "e3", "source": "cond_stock_shortfall", "target": "notify_stock_reserved", "sourcePort": "false", "targetPort": "default" }
+                  ]
+                }
+                """;
+    }
+
+    private String buildInventoryStockTransferApprovalGraph() {
+        return """
+                {
+                  "schemaVersion": "1.0",
+                  "nodes": [
+                    {
+                      "id": "trigger_stock_transfer_created",
+                      "type": "trigger:event",
+                      "version": 1,
+                      "label": "On Stock Transfer Created",
+                      "position": { "x": 360, "y": 40 },
+                      "configuration": {
+                        "eventName": "STOCK_TRANSFER_CREATED",
+                        "eventType": "STOCK_TRANSFER_CREATED"
+                      }
+                    },
+                    {
+                      "id": "cond_transfer_approval_needed",
+                      "type": "condition:if",
+                      "version": 1,
+                      "label": "Requires Approval?",
+                      "position": { "x": 360, "y": 200 },
+                      "configuration": {
+                        "expression": "$trigger.totalQuantity > 100 || $trigger.amount > 50000"
+                      }
+                    },
+                    {
+                      "id": "submit_transfer_approval",
+                      "type": "erp:approval:submit",
+                      "version": 1,
+                      "label": "Submit Transfer for Approval",
+                      "position": { "x": 580, "y": 380 },
+                      "configuration": {
+                        "moduleName": "INVENTORY",
+                        "documentType": "STOCK_TRANSFER",
+                        "approverRole": "WAREHOUSE_MANAGER",
+                        "documentId": "{{ $trigger.documentId }}",
+                        "documentNumber": "{{ $trigger.documentNumber }}",
+                        "amount": "{{ $trigger.amount }}",
+                        "comments": "Inter-warehouse stock transfer {{ $trigger.documentNumber }} requires Warehouse Manager approval."
+                      }
+                    },
+                    {
+                      "id": "notify_transfer_standard",
+                      "type": "connector:email",
+                      "version": 1,
+                      "label": "Notify Warehouse Team",
+                      "position": { "x": 140, "y": 380 },
+                      "configuration": {
+                        "channelName": "Inventory & Stock",
+                        "recipient": "WAREHOUSE_MANAGER",
+                        "subject": "Stock Transfer {{ $trigger.documentNumber }} Dispatched",
+                        "content": "Inter-warehouse stock transfer {{ $trigger.documentNumber }} is within standard limits and ready for dispatch."
+                      }
+                    }
+                  ],
+                  "edges": [
+                    { "id": "e1", "source": "trigger_stock_transfer_created", "target": "cond_transfer_approval_needed", "sourcePort": "default", "targetPort": "default" },
+                    { "id": "e2", "source": "cond_transfer_approval_needed", "target": "submit_transfer_approval", "sourcePort": "true", "targetPort": "default" },
+                    { "id": "e3", "source": "cond_transfer_approval_needed", "target": "notify_transfer_standard", "sourcePort": "false", "targetPort": "default" }
+                  ]
+                }
+                """;
+    }
+
+    private String buildInventoryStockAdjustmentApprovalGraph() {
+        return """
+                {
+                  "schemaVersion": "1.0",
+                  "nodes": [
+                    {
+                      "id": "trigger_stock_adjustment_submitted",
+                      "type": "trigger:event",
+                      "version": 1,
+                      "label": "On Stock Adjustment Submitted",
+                      "position": { "x": 360, "y": 40 },
+                      "configuration": {
+                        "eventName": "STOCK_ADJUSTMENT_SUBMITTED",
+                        "eventType": "STOCK_ADJUSTMENT_SUBMITTED"
+                      }
+                    },
+                    {
+                      "id": "cond_adjustment_approval_needed",
+                      "type": "condition:if",
+                      "version": 1,
+                      "label": "High-Value or Damage/Loss?",
+                      "position": { "x": 360, "y": 200 },
+                      "configuration": {
+                        "expression": "$trigger.amount > 25000 || $trigger.adjustmentReason == 'DAMAGE' || $trigger.adjustmentReason == 'LOSS'"
+                      }
+                    },
+                    {
+                      "id": "submit_adjustment_approval",
+                      "type": "erp:approval:submit",
+                      "version": 1,
+                      "label": "Submit Adjustment for Approval",
+                      "position": { "x": 580, "y": 380 },
+                      "configuration": {
+                        "moduleName": "INVENTORY",
+                        "documentType": "STOCK_ADJUSTMENT",
+                        "approverRole": "INVENTORY_MANAGER",
+                        "documentId": "{{ $trigger.documentId }}",
+                        "documentNumber": "{{ $trigger.documentNumber }}",
+                        "amount": "{{ $trigger.amount }}",
+                        "comments": "Stock adjustment {{ $trigger.documentNumber }} ({{ $trigger.adjustmentReason }}) routed for Inventory Manager approval."
+                      }
+                    },
+                    {
+                      "id": "notify_adjustment_standard",
+                      "type": "connector:email",
+                      "version": 1,
+                      "label": "Notify Standard Adjustment",
+                      "position": { "x": 140, "y": 380 },
+                      "configuration": {
+                        "channelName": "Inventory & Stock",
+                        "recipient": "INVENTORY_MANAGER",
+                        "subject": "Stock Adjustment {{ $trigger.documentNumber }} Recorded",
+                        "content": "Stock adjustment {{ $trigger.documentNumber }} (Amount: {{ $trigger.amount }}) has been recorded."
+                      }
+                    }
+                  ],
+                  "edges": [
+                    { "id": "e1", "source": "trigger_stock_adjustment_submitted", "target": "cond_adjustment_approval_needed", "sourcePort": "default", "targetPort": "default" },
+                    { "id": "e2", "source": "cond_adjustment_approval_needed", "target": "submit_adjustment_approval", "sourcePort": "true", "targetPort": "default" },
+                    { "id": "e3", "source": "cond_adjustment_approval_needed", "target": "notify_adjustment_standard", "sourcePort": "false", "targetPort": "default" }
+                  ]
+                }
+                """;
+    }
+
+    private String buildInventoryPostingAuditFlowGraph() {
+        return """
+                {
+                  "schemaVersion": "1.0",
+                  "nodes": [
+                    {
+                      "id": "trigger_inventory_posting_completed",
+                      "type": "trigger:event",
+                      "version": 1,
+                      "label": "On Inventory Posting Completed",
+                      "position": { "x": 360, "y": 40 },
+                      "configuration": {
+                        "eventName": "INVENTORY_POSTING_COMPLETED",
+                        "eventType": "INVENTORY_POSTING_COMPLETED"
+                      }
+                    },
+                    {
+                      "id": "set_inventory_posting_audit",
+                      "type": "transform:set",
+                      "version": 1,
+                      "label": "Prepare Posting Audit Payload",
+                      "position": { "x": 360, "y": 190 },
+                      "configuration": {
+                        "variables": {
+                          "postingStatus": "POSTED",
+                          "auditSummary": "Posted {{ $trigger.documentNumber }} ({{ $trigger.movementType }}) to Inventory & GL."
+                        }
+                      }
+                    },
+                    {
+                      "id": "notify_inventory_posting_audit",
+                      "type": "connector:email",
+                      "version": 1,
+                      "label": "Notify Accounts & Inventory",
+                      "position": { "x": 360, "y": 350 },
+                      "configuration": {
+                        "channelName": "Inventory & Stock",
+                        "recipient": "ACCOUNTANT,INVENTORY_MANAGER",
+                        "subject": "Inventory Posting Completed ({{ $trigger.documentNumber }})",
+                        "content": "Inventory posting for {{ $trigger.documentNumber }} ({{ $trigger.movementType }}) completed and synced with accounting."
+                      }
+                    }
+                  ],
+                  "edges": [
+                    { "id": "e1", "source": "trigger_inventory_posting_completed", "target": "set_inventory_posting_audit", "sourcePort": "default", "targetPort": "default" },
+                    { "id": "e2", "source": "set_inventory_posting_audit", "target": "notify_inventory_posting_audit", "sourcePort": "default", "targetPort": "default" }
                   ]
                 }
                 """;

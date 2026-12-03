@@ -2,7 +2,8 @@ import {
   FileText, Clock, ShoppingCart, Truck, Receipt, ClipboardList, FileSearch,
   CreditCard, BarChart3, Book, BookMarked, FileMinus, FilePlus, FileSpreadsheet,
   Scale, TrendingUp, Wallet, Users, ShieldAlert, Key, Layout, Shield, Download,
-  Globe, Megaphone, PieChart, CheckSquare, Calendar, Building2, MapPin
+  Globe, Megaphone, PieChart, CheckSquare, Calendar, Building2, MapPin,
+  Package, Lock, ArrowLeftRight, SlidersHorizontal, Activity
 } from 'lucide-react';
 
 export const salesTabs = [
@@ -445,6 +446,56 @@ export const gstMasterTabs = [
   }
 ];
 
+export const inventoryTabs = [
+  {
+    key: 'opening-stock',
+    label: 'Opening Stock',
+    icon: Package,
+    path: '/inventory/opening-stock',
+    aliases: ['/inventory/opening-stocks', '/opening-stock', '/opening-stocks']
+  },
+  {
+    key: 'stock-reservations',
+    label: 'Stock Reservations',
+    icon: Lock,
+    path: '/inventory/stock-reservations',
+    aliases: ['/stock-reservations']
+  },
+  {
+    key: 'stock-transfers',
+    label: 'Stock Transfers',
+    icon: ArrowLeftRight,
+    path: '/inventory/stock-transfers',
+    aliases: ['/stock-transfers']
+  },
+  {
+    key: 'stock-adjustments',
+    label: 'Stock Adjustments',
+    icon: SlidersHorizontal,
+    path: '/inventory/stock-adjustments',
+    aliases: ['/stock-adjustments']
+  },
+  {
+    key: 'stock-movements',
+    label: 'Stock Movements',
+    icon: Activity,
+    path: '/inventory/stock-movements',
+    aliases: ['/stock-movements', '/inventory/stock-movement-lines']
+  },
+  {
+    key: 'inventory-posting',
+    label: 'Inventory Posting',
+    icon: CheckSquare,
+    path: '/inventory/inventory-posting',
+    aliases: [
+      '/inventory-posting',
+      '/inventory/integration/sales-invoice',
+      '/inventory/integration/purchase-invoice',
+      '/inventory/integration/stock'
+    ]
+  }
+];
+
 export const DOC_TYPE_TO_KEY = {
   QUOTATION: 'quotations',
   PROFORMA_INVOICE: 'proforma',
@@ -464,7 +515,13 @@ export const DOC_TYPE_TO_KEY = {
   DEBIT_NOTE: 'debit-notes',
   JOURNAL_ENTRY: 'journal',
   EXPENSE_REQUEST: 'requests',
-  EXPENSE: 'expenses'
+  EXPENSE: 'expenses',
+  OPENING_STOCK: 'opening-stock',
+  STOCK_RESERVATION: 'stock-reservations',
+  STOCK_TRANSFER: 'stock-transfers',
+  STOCK_ADJUSTMENT: 'stock-adjustments',
+  STOCK_MOVEMENT: 'stock-movements',
+  INVENTORY_POSTING: 'inventory-posting'
 };
 
 export function detectModuleFromTabs(tabs) {
@@ -474,6 +531,7 @@ export function detectModuleFromTabs(tabs) {
   if (keys.has('requisitions') || keys.has('rfqs') || keys.has('purchase-orders')) return 'PURCHASE';
   if (keys.has('requests') || keys.has('reimbursements')) return 'EXPENSES';
   if (keys.has('journal') || keys.has('credit-notes') || keys.has('debit-notes')) return 'ACCOUNT';
+  if (keys.has('opening-stock') || keys.has('stock-reservations') || keys.has('stock-transfers')) return 'INVENTORY';
   if (keys.has('gstr1') || keys.has('gstr3b') || keys.has('hsn-summary') || keys.has('itc')) return 'GST_REPORTS';
   if (keys.has('registrations') && keys.has('states')) return 'GST_MASTER';
   return null;
