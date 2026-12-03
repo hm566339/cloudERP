@@ -307,34 +307,6 @@ export const crmCoreTabs = [
     icon: CheckSquare,
     path: '/sales-crm/tasks',
     aliases: ['/crm/tasks', '/sales-crm/activities', '/crm/activities']
-  },
-  {
-    key: 'communications',
-    label: 'Communications',
-    icon: Megaphone,
-    path: '/sales-crm/communications',
-    aliases: ['/crm/communications']
-  },
-  {
-    key: 'automation',
-    label: 'Automation',
-    icon: Activity,
-    path: '/sales-crm/automation',
-    aliases: ['/crm/automation']
-  },
-  {
-    key: 'integrations',
-    label: 'Integrations',
-    icon: Globe,
-    path: '/sales-crm/integrations',
-    aliases: ['/crm/integrations', '/sales-crm/campaigns', '/sales-crm/attribution']
-  },
-  {
-    key: 'settings',
-    label: 'Settings',
-    icon: SlidersHorizontal,
-    path: '/sales-crm/settings',
-    aliases: ['/crm/settings']
   }
 ];
 

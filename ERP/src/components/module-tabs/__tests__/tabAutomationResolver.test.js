@@ -213,6 +213,10 @@ describe('ModuleTabs Automation-Aware Tab Resolver Test Suite', () => {
 
   it('8. Detects CRM tabs and maps LEAD_CREATED, LEAD_QUALIFIED (Account & Contact), OPPORTUNITY_WON, and CRM_TASK_CREATED automations', () => {
     assert.equal(detectModuleFromTabs(crmCoreTabs), 'CRM');
+    assert.deepEqual(
+      crmCoreTabs.map((t) => t.label),
+      ['Leads', 'Accounts', 'Contacts', 'Opportunities', 'Tasks & Activities']
+    );
     const resolved = resolveTabAutomations([
       {
         id: 'wf-crm-lead',
