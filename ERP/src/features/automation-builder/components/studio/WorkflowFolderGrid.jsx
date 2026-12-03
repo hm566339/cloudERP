@@ -6,7 +6,7 @@ import WorkflowTemplateCard from './WorkflowTemplateCard.jsx';
 /**
  * Classic Windows "This PC" / File Explorer style folder icon SVG.
  */
-function ExplorerFolderIcon({ isEmpty = false }) {
+export function ExplorerFolderIcon({ isEmpty = false }) {
   return (
     <svg
       viewBox="0 0 64 52"

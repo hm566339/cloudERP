@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   Plus,
@@ -16,10 +16,15 @@ import {
   AlertTriangle,
   Code2,
   ArrowRight,
+  ArrowLeft,
+  ChevronRight,
+  FolderOpen,
 } from 'lucide-react';
 import automationApi from '../../automation-builder/api/automationApi.js';
 import { getNodeMetadata } from '../../automation-builder/registry/nodeRegistry.js';
 import { serializeGraph, extractTriggerMetadata } from '../../automation-builder/utils/graphSerialization.js';
+import { groupWorkflowsByFolder } from '../../automation-builder/utils/workflowFolders.js';
+import { ExplorerFolderIcon } from '../../automation-builder/components/studio/WorkflowFolderGrid.jsx';
 import { useAppDispatch } from '../../../app/hooks.js';
 import { addAlert } from '../../notifications/notificationSlice.js';
 import { confirmDialog } from '../../../utils/confirmDialog.jsx';
@@ -141,6 +146,9 @@ export default function DefaultAutomationTemplatesPanel() {
   const [loading, setLoading] = useState(true);
   const [syncing, setSyncing] = useState(false);
   const [syncSummary, setSyncSummary] = useState(null);
+  const [openedFolder, setOpenedFolder] = useState(null);
+
+  const folderGroups = useMemo(() => groupWorkflowsByFolder(templates), [templates]);
 
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingTemplate, setEditingTemplate] = useState(null);
@@ -351,7 +359,7 @@ export default function DefaultAutomationTemplatesPanel() {
   };
 
   return (
-    <div className="space-y-4">
+    <div className="flex-1 flex flex-col space-y-4">
       {/* Toolbar */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white dark:bg-[#161922] border border-zinc-200/80 dark:border-[#2A2F3D] rounded-2xl p-4">
         <div className="flex items-start gap-3">
@@ -419,13 +427,13 @@ export default function DefaultAutomationTemplatesPanel() {
         </div>
       )}
 
-      {/* Templates Grid */}
+      {/* Templates Explorer / Folder Grid */}
       {loading ? (
-        <div className="p-8 text-center text-xs text-zinc-500 dark:text-[#A0A6B5] bg-white dark:bg-[#161922] rounded-2xl border border-zinc-200/80 dark:border-[#2A2F3D]">
+        <div className="flex-1 p-8 text-center text-xs text-zinc-500 dark:text-[#A0A6B5] bg-white dark:bg-[#161922] rounded-2xl border border-zinc-200/80 dark:border-[#2A2F3D]">
           Loading SystemAdmin default workflow templates...
         </div>
       ) : templates.length === 0 ? (
-        <div className="p-10 text-center bg-white dark:bg-[#161922] rounded-2xl border border-zinc-200/80 dark:border-[#2A2F3D]">
+        <div className="flex-1 p-10 text-center bg-white dark:bg-[#161922] rounded-2xl border border-zinc-200/80 dark:border-[#2A2F3D]">
           <AlertTriangle className="w-8 h-8 text-amber-500 mx-auto mb-2" />
           <p className="text-sm font-semibold text-zinc-800 dark:text-[#E6E8EE]">
             No global default automation templates configured yet
@@ -434,9 +442,79 @@ export default function DefaultAutomationTemplatesPanel() {
             Create a global template to automatically provision it into every company&apos;s Automation Studio.
           </p>
         </div>
+      ) : !openedFolder ? (
+        <div
+          aria-label="Default workflow folders explorer grid"
+          className="flex-1 flex flex-col bg-white dark:bg-[#161922] border border-zinc-200/80 dark:border-[#2A2F3D] rounded-2xl p-5"
+        >
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3">
+            {folderGroups.map(({ folder, workflows: folderTemplates }) => {
+              const count = folderTemplates.length;
+              return (
+                <div
+                  key={folder}
+                  role="button"
+                  tabIndex={0}
+                  onClick={() => setOpenedFolder(folder)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      setOpenedFolder(folder);
+                    }
+                  }}
+                  aria-label={`Open ${folder} folder (${count} ${count === 1 ? 'template' : 'templates'})`}
+                  className="group relative flex flex-col items-center p-4 rounded-xl border border-transparent hover:border-zinc-200 dark:hover:border-[#2A2F3D] hover:bg-zinc-50/90 dark:hover:bg-[#1D212C] hover:shadow-xs transition-all cursor-pointer select-none focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)]/30"
+                >
+                  <ExplorerFolderIcon isEmpty={count === 0} />
+                  <span className="mt-2.5 text-xs font-semibold text-zinc-900 dark:text-[#E6E8EE] text-center leading-snug line-clamp-2 break-words w-full">
+                    {folder}
+                  </span>
+                  <span className="mt-0.5 text-[11px] font-medium text-zinc-500 dark:text-[#A0A6B5]">
+                    {count} {count === 1 ? 'workflow' : 'workflows'}
+                  </span>
+                </div>
+              );
+            })}
+          </div>
+        </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {templates.map((tpl) => {
+        <section
+          aria-label={`${openedFolder} default workflow folder contents`}
+          className="flex-1 flex flex-col bg-white dark:bg-[#161922] border border-zinc-200/80 dark:border-[#2A2F3D] rounded-2xl overflow-hidden"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 bg-zinc-50/90 dark:bg-[#1D212C]/90 border-b border-zinc-200 dark:border-[#2A2F3D]">
+            <div className="flex items-center gap-2 min-w-0">
+              <button
+                type="button"
+                onClick={() => setOpenedFolder(null)}
+                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium text-zinc-700 dark:text-[#E6E8EE] bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] hover:bg-zinc-100 dark:hover:bg-[#222736] transition-colors cursor-pointer shrink-0"
+              >
+                <ArrowLeft className="w-3.5 h-3.5" />
+                <span>Back</span>
+              </button>
+
+              <nav aria-label="Folder breadcrumb" className="flex items-center gap-1.5 text-xs min-w-0">
+                <button
+                  type="button"
+                  onClick={() => setOpenedFolder(null)}
+                  className="text-zinc-500 dark:text-[#A0A6B5] hover:text-zinc-900 dark:hover:text-white font-medium cursor-pointer truncate"
+                >
+                  All Folders
+                </button>
+                <ChevronRight className="w-3.5 h-3.5 text-zinc-400 dark:text-[#6B7184] shrink-0" />
+                <span className="inline-flex items-center gap-1.5 font-semibold text-zinc-900 dark:text-[#E6E8EE] truncate">
+                  <FolderOpen className="w-4 h-4 text-amber-500 shrink-0" />
+                  <span className="truncate">{openedFolder}</span>
+                </span>
+                <span className="inline-flex items-center justify-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-zinc-200/70 text-zinc-700 dark:bg-[#2A2F3D] dark:text-[#E6E8EE] shrink-0">
+                  {(folderGroups.find((g) => g.folder === openedFolder)?.workflows || []).length}
+                </span>
+              </nav>
+            </div>
+          </div>
+
+          <div className="p-4 grid grid-cols-1 md:grid-cols-2 gap-4">
+          {(folderGroups.find((g) => g.folder === openedFolder)?.workflows || []).map((tpl) => {
             const summary = safeParseGraphSummary(tpl.draftGraph);
             const active = tpl.status === 'ACTIVE';
             return (
@@ -538,7 +616,8 @@ export default function DefaultAutomationTemplatesPanel() {
               </div>
             );
           })}
-        </div>
+          </div>
+        </section>
       )}
 
       {/* Create (Metadata -> Visual Canvas) / Edit Raw JSON Modal */}
