@@ -542,6 +542,50 @@ public class CrmLeadServiceImpl implements CrmLeadService {
         lead.setConvertedOpportunityId(oppId);
         leadRepository.save(lead);
 
+        if (workflowClient != null) {
+            java.util.Map<String, Object> convertPayload = new java.util.HashMap<>();
+            convertPayload.put("documentId", lead.getId() != null ? lead.getId().toString() : null);
+            convertPayload.put("documentNumber", lead.getLeadCode());
+            convertPayload.put("leadCode", lead.getLeadCode());
+            convertPayload.put("leadName", lead.getDisplayName());
+            convertPayload.put("email", lead.getEmail());
+            convertPayload.put("accountId", accountId != null ? accountId.toString() : null);
+            convertPayload.put("contactId", savedContact.getId() != null ? savedContact.getId().toString() : null);
+            convertPayload.put("opportunityId", oppId != null ? oppId.toString() : null);
+            convertPayload.put("opportunityCode", oppCode);
+            convertPayload.put("amount", request.getDealValue() != null ? request.getDealValue() : java.math.BigDecimal.ZERO);
+            convertPayload.put("status", "CONVERTED");
+            workflowClient.publishDomainEvent(
+                    companyId,
+                    "LEAD_CONVERTED",
+                    "LEAD",
+                    lead.getId() != null ? lead.getId().toString() : null,
+                    lead.getLeadCode(),
+                    convertPayload
+            );
+
+            if (oppId != null) {
+                java.util.Map<String, Object> oppPayload = new java.util.HashMap<>();
+                oppPayload.put("documentId", oppId.toString());
+                oppPayload.put("documentNumber", oppCode);
+                oppPayload.put("opportunityCode", oppCode);
+                oppPayload.put("opportunityName", request.getOpportunityName() != null ? request.getOpportunityName() : lead.getDisplayName() + " Deal");
+                oppPayload.put("amount", request.getDealValue() != null ? request.getDealValue() : java.math.BigDecimal.ZERO);
+                oppPayload.put("dealValue", request.getDealValue() != null ? request.getDealValue() : java.math.BigDecimal.ZERO);
+                oppPayload.put("accountId", accountId != null ? accountId.toString() : null);
+                oppPayload.put("originLeadId", lead.getId() != null ? lead.getId().toString() : null);
+                oppPayload.put("status", "OPEN");
+                workflowClient.publishDomainEvent(
+                        companyId,
+                        "OPPORTUNITY_CREATED",
+                        "OPPORTUNITY",
+                        oppId.toString(),
+                        oppCode,
+                        oppPayload
+                );
+            }
+        }
+
         return LeadConvertResponse.builder()
                 .leadId(lead.getId())
                 .leadCode(lead.getLeadCode())

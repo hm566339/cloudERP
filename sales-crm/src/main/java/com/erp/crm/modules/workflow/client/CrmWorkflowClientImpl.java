@@ -78,30 +78,45 @@ public class CrmWorkflowClientImpl implements CrmWorkflowClient {
         if (companyId == null || eventName == null) {
             return;
         }
-        try {
-            Map<String, Object> requestData = new java.util.HashMap<>();
-            requestData.put("eventName", eventName);
-            requestData.put("documentType", documentType);
-            requestData.put("documentId", documentId);
-            requestData.put("documentNumber", documentNumber);
-            requestData.put("sourceService", "sales-crm");
-            requestData.put("payload", payload != null ? payload : java.util.Collections.emptyMap());
+        Runnable dispatch = () -> {
+            try {
+                Map<String, Object> requestData = new java.util.HashMap<>();
+                requestData.put("eventName", eventName);
+                requestData.put("documentType", documentType);
+                requestData.put("documentId", documentId);
+                requestData.put("documentNumber", documentNumber);
+                requestData.put("sourceService", "sales-crm");
+                requestData.put("payload", payload != null ? payload : java.util.Collections.emptyMap());
 
-            Map<String, Object> body = Map.of("data", requestData);
+                Map<String, Object> body = Map.of("data", requestData);
 
-            log.info("Publishing CRM domain event '{}' to workflow-service: {} [doc: {}]", eventName, workflowServiceUrl, documentNumber);
-            RestClient.RequestBodySpec reqSpec = restClient.post()
-                    .uri(workflowServiceUrl + "/api/v1/workflow/automation/events/publish")
-                    .header("X-Company-Id", companyId.toString())
-                    .contentType(MediaType.APPLICATION_JSON);
-            if (serviceToken != null && !serviceToken.isBlank()) {
-                reqSpec = reqSpec.header("X-Service-Token", serviceToken.trim());
+                log.info("Publishing CRM domain event '{}' to workflow-service: {} [doc: {}]", eventName, workflowServiceUrl, documentNumber);
+                RestClient.RequestBodySpec reqSpec = restClient.post()
+                        .uri(workflowServiceUrl + "/api/v1/workflow/automation/events/publish")
+                        .header("X-Company-Id", companyId.toString())
+                        .contentType(MediaType.APPLICATION_JSON);
+                if (serviceToken != null && !serviceToken.isBlank()) {
+                    reqSpec = reqSpec.header("X-Service-Token", serviceToken.trim());
+                }
+                reqSpec.body(body)
+                        .retrieve()
+                        .toBodilessEntity();
+            } catch (Exception e) {
+                log.warn("Could not publish CRM domain event to workflow-service (non-blocking): {}", e.getMessage());
             }
-            reqSpec.body(body)
-                    .retrieve()
-                    .toBodilessEntity();
-        } catch (Exception e) {
-            log.warn("Could not publish CRM domain event to workflow-service (non-blocking): {}", e.getMessage());
+        };
+
+        if (org.springframework.transaction.support.TransactionSynchronizationManager.isSynchronizationActive()
+                && org.springframework.transaction.support.TransactionSynchronizationManager.isActualTransactionActive()) {
+            org.springframework.transaction.support.TransactionSynchronizationManager.registerSynchronization(
+                    new org.springframework.transaction.support.TransactionSynchronization() {
+                        @Override
+                        public void afterCommit() {
+                            dispatch.run();
+                        }
+                    });
+        } else {
+            dispatch.run();
         }
     }
 }

@@ -756,6 +756,10 @@
       @apply font-semibold shadow-sm;
     }
 
+    .sidebar-child-inactive {
+      background-color: transparent;
+    }
+
     .sidebar-child-inactive:hover {
       color: var(--color-text-primary);
       background-color: var(--color-sidebar-hover-bg);

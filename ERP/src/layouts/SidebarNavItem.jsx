@@ -60,7 +60,8 @@ function SidebarNavItem({ item, location, level = 0, onLinkClick }) {
       <Link
         to={item.path}
         onClick={onLinkClick}
-        className={`sidebar-item ${level > 0 ? 'sidebar-child-item' : ''} ${isActive ? (level > 0 ? 'sidebar-child-active' : 'sidebar-item-active') : (level > 0 ? 'sidebar-child-inactive' : 'sidebar-item-inactive')}`}
+        aria-current={isActive ? 'page' : undefined}
+        className={`sidebar-item ${level > 0 ? 'sidebar-child-item' : ''} ${isActive ? (level > 0 ? 'sidebar-child-active' : 'sidebar-item-active') : (level > 0 ? 'sidebar-child-inactive bg-transparent' : 'sidebar-item-inactive')}`}
         style={level > 0 ? {} : undefined}
       >
         {Icon && <Icon size={level > 0 ? 16 : 18} className="shrink-0" />}
