@@ -1,5 +1,6 @@
 package com.erp.auth_service.service;
 
+import com.erp.auth_service.dto.platform.CreateSystemPermissionRequest;
 import com.erp.auth_service.dto.platform.SystemRoleTemplateRequest;
 import com.erp.auth_service.dto.platform.SystemRoleTemplateResponse;
 import com.erp.auth_service.dto.platform.SystemRoleTemplateSyncResultResponse;
@@ -22,6 +23,7 @@ class SystemAdminRoleTemplateServiceTest {
     private Map<UUID, Role> roleStore;
     private Map<UUID, RolePermission> rolePermStore;
     private List<Company> companyStore;
+    private List<Feature> featureStore;
     private List<FeaturePermission> featurePermStore;
     private SystemAdminRoleTemplateServiceImpl service;
 
@@ -33,10 +35,13 @@ class SystemAdminRoleTemplateServiceTest {
         roleStore = new LinkedHashMap<>();
         rolePermStore = new LinkedHashMap<>();
         companyStore = new ArrayList<>();
+        featureStore = new ArrayList<>();
         featurePermStore = new ArrayList<>();
 
         Feature salesFeature = Feature.builder().id(UUID.randomUUID()).code("QUOTATIONS").name("Quotations").moduleName("SALES").build();
         Feature dashFeature = Feature.builder().id(UUID.randomUUID()).code("DASHBOARD").name("Dashboard").moduleName("CORE").build();
+        featureStore.add(salesFeature);
+        featureStore.add(dashFeature);
         featurePermStore.add(FeaturePermission.builder().id(UUID.randomUUID()).feature(dashFeature).action("READ").permissionCode("DASHBOARD:READ").active(true).build());
         featurePermStore.add(FeaturePermission.builder().id(UUID.randomUUID()).feature(salesFeature).action("READ").permissionCode("QUOTATIONS:READ").active(true).build());
         featurePermStore.add(FeaturePermission.builder().id(UUID.randomUUID()).feature(salesFeature).action("APPROVE").permissionCode("QUOTATIONS:APPROVE").active(true).build());
@@ -118,6 +123,26 @@ class SystemAdminRoleTemplateServiceTest {
                 new Class<?>[]{FeaturePermissionRepository.class},
                 (proxy, method, args) -> {
                     String m = method.getName();
+                    if ("save".equals(m)) {
+                        FeaturePermission fp = (FeaturePermission) args[0];
+                        if (fp.getId() == null) fp.setId(UUID.randomUUID());
+                        featurePermStore.add(fp);
+                        return fp;
+                    }
+                    if ("findByFeature_CodeIgnoreCaseAndActionIgnoreCase".equals(m)) {
+                        String fc = (String) args[0];
+                        String act = (String) args[1];
+                        return featurePermStore.stream()
+                                .filter(fp -> fp.getFeature() != null && fc.equalsIgnoreCase(fp.getFeature().getCode())
+                                        && act.equalsIgnoreCase(fp.getAction()))
+                                .findFirst();
+                    }
+                    if ("findByPermissionCodeIgnoreCase".equals(m)) {
+                        String pc = (String) args[0];
+                        return featurePermStore.stream()
+                                .filter(fp -> pc.equalsIgnoreCase(fp.getPermissionCode()))
+                                .findFirst();
+                    }
                     if ("findByActiveTrue".equals(m)) {
                         return featurePermStore;
                     }
@@ -175,8 +200,27 @@ class SystemAdminRoleTemplateServiceTest {
                     return null;
                 });
 
+        FeatureRepository featureRepo = (FeatureRepository) Proxy.newProxyInstance(
+                FeatureRepository.class.getClassLoader(),
+                new Class<?>[]{FeatureRepository.class},
+                (proxy, method, args) -> {
+                    String m = method.getName();
+                    if ("save".equals(m)) {
+                        Feature f = (Feature) args[0];
+                        if (f.getId() == null) f.setId(UUID.randomUUID());
+                        featureStore.add(f);
+                        return f;
+                    }
+                    if ("findByCodeIgnoreCase".equals(m)) {
+                        String code = (String) args[0];
+                        return featureStore.stream().filter(f -> code.equalsIgnoreCase(f.getCode())).findFirst();
+                    }
+                    return null;
+                });
+
         service = new SystemAdminRoleTemplateServiceImpl(
                 templateRepo, tplPermRepo, fpRepo, companyRepo, roleRepo, rolePermRepo);
+        service.setFeatureRepository(featureRepo);
     }
 
     @Test
@@ -248,5 +292,41 @@ class SystemAdminRoleTemplateServiceTest {
         assertEquals(0, secondSync.getRolesCreated());
         assertEquals(0, secondSync.getHierarchiesUpdated());
         assertEquals(26, secondSync.getSkippedExisting());
+    }
+
+    @Test
+    void createFeaturePermissionsSupportsBatchAndPreventsDuplicates() {
+        service.seedBuiltInRoleTemplatesIfMissing();
+        int initialCount = featurePermStore.size();
+
+        List<Map<String, Object>> created = service.createFeaturePermissions(
+                CreateSystemPermissionRequest.builder()
+                        .moduleCode("SALES")
+                        .featureCode("proforma invoices")
+                        .actions(List.of("READ", "APPROVE"))
+                        .build());
+
+        assertEquals(2, created.size());
+        assertEquals(initialCount + 2, featurePermStore.size());
+        assertTrue(created.stream().anyMatch(m -> "PROFORMA_INVOICES:READ".equals(m.get("permissionCode"))));
+        assertTrue(created.stream().anyMatch(m -> "PROFORMA_INVOICES:APPROVE".equals(m.get("permissionCode"))));
+
+        // Duplicate call returns existing permissions without creating duplicates
+        List<Map<String, Object>> repeat = service.createFeaturePermissions(
+                CreateSystemPermissionRequest.builder()
+                        .moduleCode("SALES")
+                        .featureCode("PROFORMA_INVOICES")
+                        .action("APPROVE")
+                        .build());
+        assertEquals(1, repeat.size());
+        assertEquals(initialCount + 2, featurePermStore.size());
+
+        // OWNER template automatically includes the new permissions
+        SystemRoleTemplateResponse owner = service.listTemplates().stream()
+                .filter(t -> "OWNER".equals(t.getTemplateKey()))
+                .findFirst()
+                .orElseThrow();
+        assertTrue(owner.getPermissionCodes().contains("PROFORMA_INVOICES:READ"));
+        assertTrue(owner.getPermissionCodes().contains("PROFORMA_INVOICES:APPROVE"));
     }
 }

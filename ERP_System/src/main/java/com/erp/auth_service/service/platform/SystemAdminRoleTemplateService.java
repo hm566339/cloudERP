@@ -1,5 +1,6 @@
 package com.erp.auth_service.service.platform;
 
+import com.erp.auth_service.dto.platform.CreateSystemPermissionRequest;
 import com.erp.auth_service.dto.platform.SystemRoleTemplateRequest;
 import com.erp.auth_service.dto.platform.SystemRoleTemplateResponse;
 import com.erp.auth_service.dto.platform.SystemRoleTemplateSyncResultResponse;
@@ -16,6 +17,8 @@ public interface SystemAdminRoleTemplateService {
     List<SystemRoleTemplateResponse> listTemplates();
 
     List<Map<String, Object>> listAvailablePermissions();
+
+    List<Map<String, Object>> createFeaturePermissions(CreateSystemPermissionRequest request);
 
     SystemRoleTemplateResponse createTemplate(SystemRoleTemplateRequest request, String actingUsername);
 

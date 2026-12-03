@@ -1,5 +1,6 @@
 package com.erp.auth_service.service.platform.impl;
 
+import com.erp.auth_service.dto.platform.CreateSystemPermissionRequest;
 import com.erp.auth_service.dto.platform.SystemRoleTemplateRequest;
 import com.erp.auth_service.dto.platform.SystemRoleTemplateResponse;
 import com.erp.auth_service.dto.platform.SystemRoleTemplateSyncResultResponse;
@@ -7,9 +8,11 @@ import com.erp.auth_service.exception.BadRequestException;
 import com.erp.auth_service.exception.ResourceNotFoundException;
 import com.erp.auth_service.model.*;
 import com.erp.auth_service.repository.*;
+import com.erp.auth_service.service.PermissionService;
 import com.erp.auth_service.service.platform.SystemAdminRoleTemplateService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.context.event.ApplicationReadyEvent;
 import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Service;
@@ -32,6 +35,19 @@ public class SystemAdminRoleTemplateServiceImpl implements SystemAdminRoleTempla
     private final CompanyRepository companyRepository;
     private final RoleRepository roleRepository;
     private final RolePermissionRepository rolePermissionRepository;
+
+    @Autowired(required = false)
+    private FeatureRepository featureRepository;
+
+    @Autowired(required = false)
+    private PermissionService permissionService;
+
+    @Autowired(required = false)
+    private CompanyModuleRepository companyModuleRepository;
+
+    public void setFeatureRepository(FeatureRepository featureRepository) {
+        this.featureRepository = featureRepository;
+    }
 
     private final AtomicBoolean builtInSeeded = new AtomicBoolean(false);
 
@@ -159,17 +175,146 @@ public class SystemAdminRoleTemplateServiceImpl implements SystemAdminRoleTempla
     @Transactional(readOnly = true)
     public List<Map<String, Object>> listAvailablePermissions() {
         return featurePermissionRepository.findByActiveTrue().stream()
-                .map(fp -> {
-                    Map<String, Object> m = new LinkedHashMap<>();
-                    m.put("id", fp.getId());
-                    m.put("permissionCode", fp.getPermissionCode());
-                    m.put("action", fp.getAction());
-                    m.put("featureCode", fp.getFeature() != null ? fp.getFeature().getCode() : null);
-                    m.put("featureName", fp.getFeature() != null ? fp.getFeature().getName() : null);
-                    m.put("moduleName", fp.getFeature() != null ? fp.getFeature().getModuleName() : null);
-                    return m;
-                })
+                .map(this::toPermissionMap)
                 .toList();
+    }
+
+    @Override
+    @Transactional
+    public List<Map<String, Object>> createFeaturePermissions(CreateSystemPermissionRequest request) {
+        if (request == null) {
+            throw new BadRequestException("Permission creation request is required");
+        }
+        if (featureRepository == null) {
+            throw new BadRequestException("Feature repository is not available");
+        }
+
+        String rawFeatureCode = request.getFeatureCode();
+        List<String> requestedActions = new ArrayList<>();
+        if (request.getActions() != null) {
+            requestedActions.addAll(request.getActions());
+        }
+        if (StringUtils.hasText(request.getAction())) {
+            requestedActions.add(request.getAction());
+        }
+
+        // Support permissionCode like "PROFORMA_INVOICES:APPROVE" if featureCode/action were omitted
+        if (StringUtils.hasText(request.getPermissionCode()) && request.getPermissionCode().contains(":")) {
+            String[] parts = request.getPermissionCode().split(":", 2);
+            if (!StringUtils.hasText(rawFeatureCode)) {
+                rawFeatureCode = parts[0];
+            }
+            if (requestedActions.isEmpty() && parts.length > 1 && StringUtils.hasText(parts[1])) {
+                requestedActions.add(parts[1]);
+            }
+        }
+
+        if (!StringUtils.hasText(rawFeatureCode)) {
+            throw new BadRequestException("featureCode is required");
+        }
+        String featureCode = normalizeRoleKey(rawFeatureCode);
+        if (featureCode.length() > 50) {
+            featureCode = featureCode.substring(0, 50);
+        }
+
+        String moduleCode = StringUtils.hasText(request.getModuleCode())
+                ? normalizeRoleKey(request.getModuleCode())
+                : "CORE";
+        if (moduleCode.length() > 50) {
+            moduleCode = moduleCode.substring(0, 50);
+        }
+
+        List<String> normalizedActions = requestedActions.stream()
+                .filter(StringUtils::hasText)
+                .map(this::normalizeRoleKey)
+                .map(a -> a.length() > 20 ? a.substring(0, 20) : a)
+                .distinct()
+                .toList();
+        if (normalizedActions.isEmpty()) {
+            throw new BadRequestException("At least one action (e.g. READ, CREATE, APPROVE) is required");
+        }
+
+        String finalFeatureCode = featureCode;
+        String finalModuleCode = moduleCode;
+        Feature feature = featureRepository.findByCodeIgnoreCase(finalFeatureCode)
+                .orElseGet(() -> {
+                    String displayName = StringUtils.hasText(request.getFeatureName())
+                            ? request.getFeatureName().trim()
+                            : humanizeCode(finalFeatureCode);
+                    return featureRepository.save(Feature.builder()
+                            .code(finalFeatureCode)
+                            .name(displayName.length() > 100 ? displayName.substring(0, 100) : displayName)
+                            .moduleName(finalModuleCode)
+                            .description(StringUtils.hasText(request.getDescription())
+                                    ? request.getDescription().trim()
+                                    : "Custom feature " + finalFeatureCode + " under " + finalModuleCode)
+                            .active(true)
+                            .build());
+                });
+
+        List<FeaturePermission> createdOrExisting = new ArrayList<>();
+        Optional<SystemRoleTemplate> ownerTplOpt = templateRepository.findByTemplateKeyIgnoreCase("OWNER");
+
+        for (String action : normalizedActions) {
+            String permCode = finalFeatureCode + ":" + action;
+            if (permCode.length() > 80) {
+                permCode = permCode.substring(0, 80);
+            }
+            String finalPermCode = permCode;
+
+            FeaturePermission fp = featurePermissionRepository
+                    .findByFeature_CodeIgnoreCaseAndActionIgnoreCase(finalFeatureCode, action)
+                    .or(() -> featurePermissionRepository.findByPermissionCodeIgnoreCase(finalPermCode))
+                    .orElseGet(() -> featurePermissionRepository.save(FeaturePermission.builder()
+                            .feature(feature)
+                            .action(action)
+                            .permissionCode(finalPermCode)
+                            .description(StringUtils.hasText(request.getDescription())
+                                    ? request.getDescription().trim()
+                                    : action + " access for " + feature.getName())
+                            .active(true)
+                            .build()));
+
+            createdOrExisting.add(fp);
+
+            // Keep OWNER SystemRoleTemplate in sync with newly created permissions
+            if (ownerTplOpt.isPresent()) {
+                SystemRoleTemplate ownerTpl = ownerTplOpt.get();
+                List<SystemRoleTemplatePermission> existingOwnerPerms =
+                        templatePermissionRepository.findBySystemRoleTemplate_Id(ownerTpl.getId());
+                boolean alreadyLinked = existingOwnerPerms.stream()
+                        .anyMatch(tp -> tp.getPermission() != null && fp.getId().equals(tp.getPermission().getId()));
+                if (!alreadyLinked) {
+                    templatePermissionRepository.save(SystemRoleTemplatePermission.builder()
+                            .systemRoleTemplate(ownerTpl)
+                            .permission(fp)
+                            .build());
+                }
+            }
+        }
+
+        return createdOrExisting.stream().map(this::toPermissionMap).toList();
+    }
+
+    private Map<String, Object> toPermissionMap(FeaturePermission fp) {
+        Map<String, Object> m = new LinkedHashMap<>();
+        m.put("id", fp.getId());
+        m.put("permissionCode", fp.getPermissionCode());
+        m.put("action", fp.getAction());
+        m.put("featureCode", fp.getFeature() != null ? fp.getFeature().getCode() : null);
+        m.put("featureName", fp.getFeature() != null ? fp.getFeature().getName() : null);
+        m.put("moduleName", fp.getFeature() != null ? fp.getFeature().getModuleName() : null);
+        m.put("moduleCode", fp.getFeature() != null ? fp.getFeature().getModuleName() : null);
+        m.put("code", fp.getPermissionCode());
+        m.put("name", fp.getFeature() != null ? fp.getFeature().getName() : fp.getPermissionCode());
+        return m;
+    }
+
+    private String humanizeCode(String code) {
+        return Arrays.stream(code.split("_"))
+                .filter(StringUtils::hasText)
+                .map(w -> w.charAt(0) + w.substring(1).toLowerCase(Locale.ROOT))
+                .collect(Collectors.joining(" "));
     }
 
     @Override
@@ -326,6 +471,20 @@ public class SystemAdminRoleTemplateServiceImpl implements SystemAdminRoleTempla
                     }
                 }
             }
+
+            // Ensure OWNER role also picks up any newly created permissions for enabled company modules
+            if ("OWNER".equalsIgnoreCase(roleName) && permissionService != null && companyModuleRepository != null) {
+                try {
+                    List<String> enabledModules = companyModuleRepository.findByCompany_IdAndActiveTrue(company.getId())
+                            .stream()
+                            .filter(cm -> cm.getModule() != null && Boolean.TRUE.equals(cm.getModule().getModuleStatus()))
+                            .map(cm -> cm.getModule().getName())
+                            .toList();
+                    permissionService.assignOwnerRolePermissions(companyRole, enabledModules, null);
+                } catch (Exception ex) {
+                    log.warn("Non-blocking OWNER permission refresh failed for company {}: {}", company.getId(), ex.getMessage());
+                }
+            }
         }
 
         // Pass 2: Wire parent_role_id hierarchy if not already set on company role
@@ -392,9 +551,10 @@ public class SystemAdminRoleTemplateServiceImpl implements SystemAdminRoleTempla
     }
 
     private SystemRoleTemplateResponse toResponse(SystemRoleTemplate tpl) {
-        List<SystemRoleTemplatePermission> perms = tpl.getPermissions() != null
-                ? tpl.getPermissions()
-                : templatePermissionRepository.findBySystemRoleTemplate_Id(tpl.getId());
+        List<SystemRoleTemplatePermission> repoPerms = templatePermissionRepository.findBySystemRoleTemplate_Id(tpl.getId());
+        List<SystemRoleTemplatePermission> perms = (repoPerms != null && !repoPerms.isEmpty())
+                ? repoPerms
+                : (tpl.getPermissions() != null ? tpl.getPermissions() : Collections.emptyList());
         List<String> codes = perms.stream()
                 .filter(p -> p.getPermission() != null && p.getPermission().getPermissionCode() != null)
                 .map(p -> p.getPermission().getPermissionCode())

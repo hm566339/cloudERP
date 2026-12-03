@@ -47,6 +47,25 @@ export default function PlatformRoleTemplatesPage() {
   const [selectedPermissionIds, setSelectedPermissionIds] = useState(new Set());
   const [permSearch, setPermSearch] = useState('');
 
+  // Inline "+ New Permission" state inside Role Template modal
+  const [isNewPermOpen, setIsNewPermOpen] = useState(false);
+  const [newPermModule, setNewPermModule] = useState('ACCOUNT');
+  const [newPermFeature, setNewPermFeature] = useState('');
+  const [newPermActions, setNewPermActions] = useState(() => new Set(['READ']));
+  const [newPermDesc, setNewPermDesc] = useState('');
+  const [creatingPerm, setCreatingPerm] = useState(false);
+  const [newPermError, setNewPermError] = useState(null);
+
+  const STANDARD_ACTIONS = ['READ', 'WRITE', 'CREATE', 'UPDATE', 'DELETE', 'APPROVE', 'REJECT', 'EXPORT'];
+
+  const moduleOptions = useMemo(() => {
+    const base = new Set(['CORE', 'SSO', 'ACCOUNT', 'SALES', 'CRM', 'INVENTORY', 'PURCHASE', 'MANUFACTURING', 'HRMS', 'WORKFLOW']);
+    for (const fp of availablePermissions) {
+      if (fp.moduleName) base.add(String(fp.moduleName).toUpperCase());
+    }
+    return Array.from(base).sort().map((m) => ({ value: m, label: m }));
+  }, [availablePermissions]);
+
   const loadData = useCallback(async () => {
     setLoading(true);
     try {
@@ -138,6 +157,8 @@ export default function PlatformRoleTemplatesPage() {
     setIsActive(true);
     setSelectedPermissionIds(new Set());
     setPermSearch('');
+    setIsNewPermOpen(false);
+    setNewPermError(null);
     setFormError(null);
     setIsModalOpen(true);
   };
@@ -150,8 +171,88 @@ export default function PlatformRoleTemplatesPage() {
     setIsActive(Boolean(tpl.isActive));
     setSelectedPermissionIds(new Set(tpl.permissionIds || []));
     setPermSearch('');
+    setIsNewPermOpen(false);
+    setNewPermError(null);
     setFormError(null);
     setIsModalOpen(true);
+  };
+
+  const openInlineNewPerm = (prefillText = '') => {
+    const cleaned = String(prefillText || '').trim().toUpperCase();
+    if (cleaned.includes(':')) {
+      const [feat, act] = cleaned.split(':', 2);
+      setNewPermFeature(feat.replace(/[^A-Z0-9]+/g, '_').replace(/^_+|_+$|(?<=_)_/g, ''));
+      setNewPermActions(new Set(act ? [act.replace(/[^A-Z0-9]+/g, '_')] : ['READ']));
+    } else if (cleaned) {
+      setNewPermFeature(cleaned.replace(/[^A-Z0-9]+/g, '_').replace(/^_+|_+$/g, ''));
+      setNewPermActions(new Set(['READ']));
+    } else {
+      setNewPermFeature('');
+      setNewPermActions(new Set(['READ']));
+    }
+    setNewPermDesc('');
+    setNewPermError(null);
+    setIsNewPermOpen(true);
+  };
+
+  const handleToggleNewPermAction = (action) => {
+    setNewPermActions((prev) => {
+      const next = new Set(prev);
+      if (next.has(action)) next.delete(action);
+      else next.add(action);
+      return next;
+    });
+  };
+
+  const handleCreateNewPermission = async () => {
+    const normalizedFeature = newPermFeature.trim().toUpperCase().replace(/[^A-Z0-9]+/g, '_').replace(/^_+|_+$/g, '');
+    if (!normalizedFeature) {
+      setNewPermError('Feature code is required (e.g. PROFORMA_INVOICES).');
+      return;
+    }
+    if (newPermActions.size === 0) {
+      setNewPermError('Select at least one action.');
+      return;
+    }
+    setCreatingPerm(true);
+    setNewPermError(null);
+    try {
+      const createdList = await roleTemplatesApi.createPermission({
+        moduleCode: newPermModule,
+        featureCode: normalizedFeature,
+        actions: Array.from(newPermActions),
+        description: newPermDesc.trim() || undefined,
+      });
+      const createdItems = Array.isArray(createdList) ? createdList : createdList ? [createdList] : [];
+      if (createdItems.length > 0) {
+        setAvailablePermissions((prev) => {
+          const byId = new Map(prev.map((p) => [p.id, p]));
+          for (const item of createdItems) {
+            if (item?.id) byId.set(item.id, item);
+          }
+          return Array.from(byId.values());
+        });
+        setSelectedPermissionIds((prev) => {
+          const next = new Set(prev);
+          for (const item of createdItems) {
+            if (item?.id) next.add(item.id);
+          }
+          return next;
+        });
+      }
+      setIsNewPermOpen(false);
+      setPermSearch('');
+      dispatch(
+        addAlert({
+          type: 'success',
+          message: `Added ${createdItems.length} permission(s) for ${normalizedFeature} and selected them.`,
+        })
+      );
+    } catch (err) {
+      setNewPermError(err?.response?.data?.message || err?.message || 'Failed to create permission.');
+    } finally {
+      setCreatingPerm(false);
+    }
   };
 
   const handleTogglePermission = (permId) => {
@@ -548,21 +649,142 @@ export default function PlatformRoleTemplatesPage() {
 
               {/* Permissions Matrix */}
               <div className="space-y-2">
-                <div className="flex items-center justify-between gap-2">
+                <div className="flex flex-wrap items-center justify-between gap-2">
                   <label className="text-xs font-semibold text-zinc-800 dark:text-[#E6E8EE]">
                     Default Feature Permissions ({selectedPermissionIds.size} selected)
                   </label>
-                  <input
-                    type="text"
-                    value={permSearch}
-                    onChange={(e) => setPermSearch(e.target.value)}
-                    placeholder="Filter permissions..."
-                    className="h-7 px-2.5 text-[11px] bg-zinc-50 dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] rounded-md text-zinc-800 dark:text-[#E6E8EE]"
-                  />
+                  <div className="flex items-center gap-2">
+                    <input
+                      type="text"
+                      value={permSearch}
+                      onChange={(e) => setPermSearch(e.target.value)}
+                      placeholder="Filter permissions..."
+                      className="h-7 px-2.5 text-[11px] bg-zinc-50 dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] rounded-md text-zinc-800 dark:text-[#E6E8EE]"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => (isNewPermOpen ? setIsNewPermOpen(false) : openInlineNewPerm(permSearch))}
+                      className="inline-flex items-center gap-1 h-7 px-2.5 rounded-md text-[11px] font-semibold bg-zinc-900 text-white dark:bg-[#4C8DFF] dark:text-white hover:opacity-90 transition-opacity cursor-pointer shrink-0"
+                    >
+                      <Plus className="w-3 h-3" />
+                      <span>New Permission</span>
+                    </button>
+                  </div>
                 </div>
 
+                {isNewPermOpen && (
+                  <div className="p-3 bg-zinc-50 dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] rounded-lg space-y-3">
+                    <div className="flex items-center justify-between">
+                      <span className="text-[11px] font-bold uppercase tracking-wider text-zinc-700 dark:text-[#E6E8EE]">
+                        Create New Feature Permission
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => setIsNewPermOpen(false)}
+                        className="text-zinc-400 hover:text-zinc-700 dark:hover:text-white cursor-pointer"
+                      >
+                        <X className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+
+                    {newPermError && (
+                      <div className="p-2 bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900 rounded text-[11px] text-rose-600 dark:text-rose-400">
+                        {newPermError}
+                      </div>
+                    )}
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                      <div className="space-y-1">
+                        <label className="text-[11px] font-medium text-zinc-600 dark:text-[#A0A6B5]">
+                          Module
+                        </label>
+                        <CustomSelect
+                          value={newPermModule}
+                          onChange={(e) => setNewPermModule(e.target.value)}
+                          options={moduleOptions}
+                          buttonClassName="w-full h-8 px-2.5 text-xs rounded-md bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D]"
+                          aria-label="Permission Module"
+                        />
+                      </div>
+
+                      <div className="space-y-1">
+                        <label className="text-[11px] font-medium text-zinc-600 dark:text-[#A0A6B5]">
+                          Feature Code <span className="text-rose-500">*</span>
+                        </label>
+                        <input
+                          type="text"
+                          value={newPermFeature}
+                          onChange={(e) =>
+                            setNewPermFeature(e.target.value.toUpperCase().replace(/[^A-Z0-9_]/g, '_'))
+                          }
+                          placeholder="e.g., PROFORMA_INVOICES"
+                          className="w-full h-8 px-2.5 text-xs font-mono uppercase bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-md text-zinc-900 dark:text-[#E6E8EE] focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)]/20"
+                        />
+                      </div>
+                    </div>
+
+                    <div className="space-y-1">
+                      <label className="text-[11px] font-medium text-zinc-600 dark:text-[#A0A6B5]">
+                        Actions (select one or more)
+                      </label>
+                      <div className="flex flex-wrap gap-1.5">
+                        {STANDARD_ACTIONS.map((act) => {
+                          const active = newPermActions.has(act);
+                          return (
+                            <button
+                              key={act}
+                              type="button"
+                              onClick={() => handleToggleNewPermAction(act)}
+                              className={`px-2 py-1 rounded text-[10px] font-mono font-semibold border transition-colors cursor-pointer ${
+                                active
+                                  ? 'bg-zinc-900 text-white border-zinc-900 dark:bg-[#4C8DFF] dark:border-[#4C8DFF]'
+                                  : 'bg-white dark:bg-[#161922] text-zinc-600 dark:text-[#A0A6B5] border-zinc-200 dark:border-[#2A2F3D] hover:border-zinc-400'
+                              }`}
+                            >
+                              {act}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+
+                    <div className="flex items-center justify-end gap-2 pt-1">
+                      <Button type="button" variant="secondary" size="sm" onClick={() => setIsNewPermOpen(false)}>
+                        Cancel
+                      </Button>
+                      <Button
+                        type="button"
+                        variant="primary"
+                        size="sm"
+                        loading={creatingPerm}
+                        disabled={creatingPerm}
+                        onClick={handleCreateNewPermission}
+                      >
+                        {creatingPerm ? 'Adding...' : 'Save & Select Permission'}
+                      </Button>
+                    </div>
+                  </div>
+                )}
+
                 <div className="max-h-64 overflow-y-auto border border-zinc-200 dark:border-[#2A2F3D] rounded-lg divide-y divide-zinc-100 dark:divide-[#2A2F3D]">
-                  {permissionsByModule.map(([modName, perms]) => {
+                  {permissionsByModule.length === 0 ? (
+                    <div className="p-6 text-center space-y-2">
+                      <p className="text-xs text-zinc-500 dark:text-[#A0A6B5]">
+                        No permissions match &ldquo;{permSearch}&rdquo;.
+                      </p>
+                      {permSearch.trim() && (
+                        <button
+                          type="button"
+                          onClick={() => openInlineNewPerm(permSearch)}
+                          className="inline-flex items-center gap-1 px-3 py-1.5 rounded-md text-xs font-medium bg-zinc-900 text-white dark:bg-[#4C8DFF] hover:opacity-90 cursor-pointer"
+                        >
+                          <Plus className="w-3.5 h-3.5" />
+                          <span>Create permission &ldquo;{permSearch.trim().toUpperCase()}&rdquo;</span>
+                        </button>
+                      )}
+                    </div>
+                  ) : (
+                    permissionsByModule.map(([modName, perms]) => {
                     const allChecked = perms.every((p) => selectedPermissionIds.has(p.id));
                     return (
                       <div key={modName} className="p-3 space-y-2">
@@ -598,7 +820,8 @@ export default function PlatformRoleTemplatesPage() {
                         </div>
                       </div>
                     );
-                  })}
+                  })
+                  )}
                 </div>
               </div>
 

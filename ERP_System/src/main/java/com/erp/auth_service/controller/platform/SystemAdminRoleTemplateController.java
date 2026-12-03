@@ -1,5 +1,6 @@
 package com.erp.auth_service.controller.platform;
 
+import com.erp.auth_service.dto.platform.CreateSystemPermissionRequest;
 import com.erp.auth_service.dto.platform.SystemRoleTemplateRequest;
 import com.erp.auth_service.dto.platform.SystemRoleTemplateResponse;
 import com.erp.auth_service.dto.platform.SystemRoleTemplateSyncResultResponse;
@@ -30,6 +31,13 @@ public class SystemAdminRoleTemplateController {
     @GetMapping("/permissions")
     public ResponseEntity<ResponseWrapper<List<Map<String, Object>>>> listAvailablePermissions() {
         return ResponseEntity.ok(ResponseWrapper.success(roleTemplateService.listAvailablePermissions()));
+    }
+
+    @PostMapping("/permissions")
+    public ResponseEntity<ResponseWrapper<List<Map<String, Object>>>> createFeaturePermissions(
+            @RequestBody CreateSystemPermissionRequest request) {
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(ResponseWrapper.success(roleTemplateService.createFeaturePermissions(request)));
     }
 
     @PostMapping
