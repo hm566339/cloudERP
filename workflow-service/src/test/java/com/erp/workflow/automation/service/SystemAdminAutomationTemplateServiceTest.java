@@ -1,5 +1,6 @@
 package com.erp.workflow.automation.service;
 
+import com.erp.workflow.automation.compiler.DagCompiler;
 import com.erp.workflow.automation.dto.request.SystemAdminTemplateRequest;
 import com.erp.workflow.automation.dto.response.AutomationWorkflowResponse;
 import com.erp.workflow.automation.dto.response.SystemTemplateSyncResultResponse;
@@ -156,31 +157,43 @@ class SystemAdminAutomationTemplateServiceTest {
     @Test
     void testSeedsBuiltInDefaultTemplatesIdempotently() {
         List<AutomationWorkflowResponse> first = templateService.listSystemTemplates();
-        assertEquals(2, first.size());
+        assertEquals(5, first.size());
         assertTrue(first.stream().anyMatch(t -> SystemAdminAutomationTemplateServiceImpl.KEY_QUOTATION_APPROVAL_FLOW.equals(t.getTemplateKey())));
         assertTrue(first.stream().anyMatch(t -> SystemAdminAutomationTemplateServiceImpl.KEY_QUOTATION_APPROVED_AUTO_PI.equals(t.getTemplateKey())));
+        assertTrue(first.stream().anyMatch(t -> SystemAdminAutomationTemplateServiceImpl.KEY_QUOTATION_REJECTED_REVISE_NOTIFY.equals(t.getTemplateKey())));
+        assertTrue(first.stream().anyMatch(t -> SystemAdminAutomationTemplateServiceImpl.KEY_SALES_ORDER_APPROVED_AUTO_INVOICE.equals(t.getTemplateKey())));
+        assertTrue(first.stream().anyMatch(t -> SystemAdminAutomationTemplateServiceImpl.KEY_SALES_ORDER_APPROVAL_AND_STOCK_CHECK.equals(t.getTemplateKey())));
         assertTrue(first.stream().allMatch(t -> t.isSystemTemplate() && t.getCompanyId() == null));
+        assertTrue(workflowStore.values().stream().allMatch(w ->
+                "Sales".equals(w.getFolderName()) && "system-seed".equals(w.getCreatedByUsername())));
+
+        // Verify every seeded template graph compiles cleanly via DagCompiler
+        DagCompiler compiler = new DagCompiler(new ObjectMapper());
+        for (AutomationWorkflowResponse tpl : first) {
+            assertDoesNotThrow(() -> compiler.compile(tpl.getDraftGraph()),
+                    "Template " + tpl.getTemplateKey() + " must compile cleanly via DagCompiler");
+        }
 
         templateService.seedBuiltInTemplatesIfMissing();
-        assertEquals(2, templateService.listSystemTemplates().size());
+        assertEquals(5, templateService.listSystemTemplates().size());
     }
 
     @Test
     void testProvisionDefaultWorkflowsForNewCompany_ClonesActiveTemplatesAndPreventsDuplicates() {
         UUID newCompanyId = UUID.randomUUID();
         int firstCount = templateService.provisionDefaultWorkflowsForCompany(newCompanyId);
-        assertEquals(2, firstCount);
+        assertEquals(5, firstCount);
 
         List<AutomationWorkflow> companyClones = workflowStore.values().stream()
                 .filter(w -> newCompanyId.equals(w.getCompanyId()))
                 .toList();
-        assertEquals(2, companyClones.size());
+        assertEquals(5, companyClones.size());
         assertTrue(companyClones.stream().allMatch(w ->
                 !w.isSystemTemplate()
                         && w.getSourceTemplateId() != null
                         && w.getStatus() == AutomationWorkflowStatus.ACTIVE
                         && Integer.valueOf(1).equals(w.getPublishedVersion())));
-        assertEquals(2, versionStore.size());
+        assertEquals(5, versionStore.size());
 
         // Second run must be completely idempotent (0 new clones)
         int secondCount = templateService.provisionDefaultWorkflowsForCompany(newCompanyId);
@@ -207,9 +220,9 @@ class SystemAdminAutomationTemplateServiceTest {
         workflowStore.put(existingManual.getId(), existingManual);
 
         SystemTemplateSyncResultResponse firstSync = templateService.syncAllCompanies();
-        assertEquals(2, firstSync.getTemplatesEvaluated());
+        assertEquals(5, firstSync.getTemplatesEvaluated());
         assertEquals(2, firstSync.getCompaniesTargeted());
-        assertEquals(4, firstSync.getWorkflowsProvisioned());
+        assertEquals(10, firstSync.getWorkflowsProvisioned());
         assertEquals(0, firstSync.getFailedCompanies());
 
         // Verify safe name disambiguation avoided collision on comp1
@@ -218,11 +231,11 @@ class SystemAdminAutomationTemplateServiceTest {
                         && "ERP Quotation Approval & PI Flow (System Default)".equals(w.getName())
                         && SystemAdminAutomationTemplateServiceImpl.KEY_QUOTATION_APPROVAL_FLOW.equals(w.getTemplateKey())));
 
-        // Second sync skips all 4 existing cloned workflows
+        // Second sync skips all 10 existing cloned workflows
         SystemTemplateSyncResultResponse secondSync = templateService.syncAllCompanies();
         assertEquals(2, secondSync.getCompaniesTargeted());
         assertEquals(0, secondSync.getWorkflowsProvisioned());
-        assertEquals(4, secondSync.getSkippedExisting());
+        assertEquals(10, secondSync.getSkippedExisting());
     }
 
     @Test

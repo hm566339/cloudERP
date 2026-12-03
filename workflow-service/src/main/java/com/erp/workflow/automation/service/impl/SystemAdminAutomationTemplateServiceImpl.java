@@ -35,6 +35,9 @@ public class SystemAdminAutomationTemplateServiceImpl implements SystemAdminAuto
 
     public static final String KEY_QUOTATION_APPROVAL_FLOW = "QUOTATION_APPROVAL_AND_PI_FLOW";
     public static final String KEY_QUOTATION_APPROVED_AUTO_PI = "QUOTATION_APPROVED_AUTO_PI";
+    public static final String KEY_QUOTATION_REJECTED_REVISE_NOTIFY = "QUOTATION_REJECTED_REVISE_NOTIFY";
+    public static final String KEY_SALES_ORDER_APPROVED_AUTO_INVOICE = "SALES_ORDER_APPROVED_AUTO_INVOICE";
+    public static final String KEY_SALES_ORDER_APPROVAL_AND_STOCK_CHECK = "SALES_ORDER_APPROVAL_AND_STOCK_CHECK";
 
     private final AutomationWorkflowRepository workflowRepository;
     private final AutomationWorkflowVersionRepository versionRepository;
@@ -92,6 +95,30 @@ public class SystemAdminAutomationTemplateServiceImpl implements SystemAdminAuto
                 AutomationTriggerType.ERP_EVENT,
                 "{\"eventName\":\"QUOTATION_APPROVED\",\"eventType\":\"QUOTATION_APPROVED\",\"filterExpression\":\"\"}",
                 buildQuotationApprovedAutoPiGraph()
+        );
+        seedBuiltInTemplate(
+                KEY_QUOTATION_REJECTED_REVISE_NOTIFY,
+                "ERP Quotation Rejected -> Sales Rep Alert",
+                "Listens for Quotation Rejection events, captures rejection reason and creator context, and alerts the Sales team to revise the quotation.",
+                AutomationTriggerType.ERP_EVENT,
+                "{\"eventName\":\"QUOTATION_REJECTED\",\"eventType\":\"QUOTATION_REJECTED\",\"filterExpression\":\"\"}",
+                buildQuotationRejectedReviseNotifyGraph()
+        );
+        seedBuiltInTemplate(
+                KEY_SALES_ORDER_APPROVED_AUTO_INVOICE,
+                "ERP Sales Order Approved -> Auto Draft Invoice",
+                "Automatically generates a draft Sales Invoice in Account service when a Sales Order is approved and notifies Accounts & Billing.",
+                AutomationTriggerType.ERP_EVENT,
+                "{\"eventName\":\"SALES_ORDER_APPROVED\",\"eventType\":\"SALES_ORDER_APPROVED\",\"filterExpression\":\"\"}",
+                buildSalesOrderApprovedAutoInvoiceGraph()
+        );
+        seedBuiltInTemplate(
+                KEY_SALES_ORDER_APPROVAL_AND_STOCK_CHECK,
+                "ERP Sales Order -> Stock Check & Approval",
+                "Checks inventory availability for newly created Sales Orders and routes high-value orders (> 100000) to Sales Manager approval.",
+                AutomationTriggerType.ERP_EVENT,
+                "{\"eventName\":\"SALES_ORDER_CREATED\",\"eventType\":\"SALES_ORDER_CREATED\",\"filterExpression\":\"\"}",
+                buildSalesOrderApprovalAndStockCheckGraph()
         );
         builtInSeeded.set(true);
     }
@@ -717,6 +744,208 @@ public class SystemAdminAutomationTemplateServiceImpl implements SystemAdminAuto
                   "edges": [
                     { "id": "e1", "source": "trigger_quote_approved", "target": "set_approved_vars", "sourcePort": "default", "targetPort": "default" },
                     { "id": "e2", "source": "set_approved_vars", "target": "notify_pi_transfer_ready", "sourcePort": "default", "targetPort": "default" }
+                  ]
+                }
+                """;
+    }
+
+    private String buildQuotationRejectedReviseNotifyGraph() {
+        return """
+                {
+                  "schemaVersion": "1.0",
+                  "nodes": [
+                    {
+                      "id": "trigger_quote_rejected",
+                      "type": "trigger:event",
+                      "version": 1,
+                      "label": "ERP Domain Event",
+                      "position": { "x": 360, "y": 40 },
+                      "configuration": {
+                        "eventType": "QUOTATION_REJECTED",
+                        "filterExpression": ""
+                      }
+                    },
+                    {
+                      "id": "set_rejected_vars",
+                      "type": "transform:set",
+                      "version": 1,
+                      "label": "Set Variables",
+                      "position": { "x": 360, "y": 200 },
+                      "configuration": {
+                        "values": {
+                          "quotationId": "{{ $trigger.documentId }}",
+                          "quotationNumber": "{{ $trigger.documentNumber }}",
+                          "createdByName": "{{ $trigger.createdByName }}",
+                          "rejectionReason": "{{ $trigger.rejectionReason }}"
+                        }
+                      }
+                    },
+                    {
+                      "id": "notify_quote_rejected",
+                      "type": "connector:email",
+                      "version": 1,
+                      "label": "Send Email Notification",
+                      "position": { "x": 360, "y": 380 },
+                      "configuration": {
+                        "channelName": "Quotations & Sales",
+                        "recipient": "{{ $trigger.createdByEmail }}",
+                        "subject": "Action Required: Quotation {{ $trigger.documentNumber }} Rejected",
+                        "content": "Quotation {{ $trigger.documentNumber }} (created by {{ $trigger.createdByName }}) was rejected. Reason: {{ $trigger.rejectionReason }}. Please review and revise."
+                      }
+                    }
+                  ],
+                  "edges": [
+                    { "id": "e1", "source": "trigger_quote_rejected", "target": "set_rejected_vars", "sourcePort": "default", "targetPort": "default" },
+                    { "id": "e2", "source": "set_rejected_vars", "target": "notify_quote_rejected", "sourcePort": "default", "targetPort": "default" }
+                  ]
+                }
+                """;
+    }
+
+    private String buildSalesOrderApprovedAutoInvoiceGraph() {
+        return """
+                {
+                  "schemaVersion": "1.0",
+                  "nodes": [
+                    {
+                      "id": "trigger_so_approved",
+                      "type": "trigger:event",
+                      "version": 1,
+                      "label": "ERP Domain Event",
+                      "position": { "x": 360, "y": 40 },
+                      "configuration": {
+                        "eventType": "SALES_ORDER_APPROVED",
+                        "filterExpression": ""
+                      }
+                    },
+                    {
+                      "id": "set_so_invoice_vars",
+                      "type": "transform:set",
+                      "version": 1,
+                      "label": "Set Variables",
+                      "position": { "x": 360, "y": 200 },
+                      "configuration": {
+                        "values": {
+                          "orderId": "{{ $trigger.documentId }}",
+                          "orderNumber": "{{ $trigger.documentNumber }}",
+                          "customerId": "{{ $trigger.customerId }}",
+                          "amount": "{{ $trigger.amount }}",
+                          "quotationNumber": "{{ $trigger.quotationNumber }}"
+                        }
+                      }
+                    },
+                    {
+                      "id": "create_draft_invoice",
+                      "type": "erp:account:invoice:create",
+                      "version": 1,
+                      "label": "Account: Create Sales Invoice",
+                      "position": { "x": 360, "y": 360 },
+                      "configuration": {
+                        "customerId": "{{ $trigger.customerId }}",
+                        "invoiceNumber": "INV-AUTO-{{ $trigger.documentNumber }}",
+                        "amount": "{{ $trigger.amount }}",
+                        "currency": "INR",
+                        "dueDateDays": 30,
+                        "sourceSalesOrderId": "{{ $trigger.documentId }}",
+                        "sourceSalesOrderNumber": "{{ $trigger.documentNumber }}",
+                        "notes": "Auto-generated from approved Sales Order {{ $trigger.documentNumber }} (Quotation: {{ $trigger.quotationNumber }})"
+                      }
+                    },
+                    {
+                      "id": "notify_invoice_generated",
+                      "type": "connector:email",
+                      "version": 1,
+                      "label": "Send Email Notification",
+                      "position": { "x": 360, "y": 540 },
+                      "configuration": {
+                        "channelName": "Accounts & Billing",
+                        "recipient": "{{ $trigger.customerEmail }}",
+                        "subject": "Draft Invoice Generated for Sales Order {{ $trigger.documentNumber }}",
+                        "content": "Sales Order {{ $trigger.documentNumber }} (Amount: {{ $trigger.amount }}) has been approved and a draft Sales Invoice has been created for Accounts & Billing review."
+                      }
+                    }
+                  ],
+                  "edges": [
+                    { "id": "e1", "source": "trigger_so_approved", "target": "set_so_invoice_vars", "sourcePort": "default", "targetPort": "default" },
+                    { "id": "e2", "source": "set_so_invoice_vars", "target": "create_draft_invoice", "sourcePort": "default", "targetPort": "default" },
+                    { "id": "e3", "source": "create_draft_invoice", "target": "notify_invoice_generated", "sourcePort": "default", "targetPort": "default" }
+                  ]
+                }
+                """;
+    }
+
+    private String buildSalesOrderApprovalAndStockCheckGraph() {
+        return """
+                {
+                  "schemaVersion": "1.0",
+                  "nodes": [
+                    {
+                      "id": "trigger_so_created",
+                      "type": "trigger:event",
+                      "version": 1,
+                      "label": "ERP Domain Event",
+                      "position": { "x": 360, "y": 40 },
+                      "configuration": {
+                        "eventType": "SALES_ORDER_CREATED",
+                        "filterExpression": ""
+                      }
+                    },
+                    {
+                      "id": "check_so_stock",
+                      "type": "erp:inventory:stock:check",
+                      "version": 1,
+                      "label": "Inventory: Check Stock",
+                      "position": { "x": 360, "y": 200 },
+                      "configuration": {
+                        "productSku": "{{ $trigger.primarySku }}",
+                        "warehouseId": "{{ $trigger.warehouseId }}"
+                      }
+                    },
+                    {
+                      "id": "if_so_high_value",
+                      "type": "condition:if",
+                      "version": 1,
+                      "label": "If / Else Branch",
+                      "position": { "x": 360, "y": 360 },
+                      "configuration": {
+                        "expression": "$trigger.amount > 100000"
+                      }
+                    },
+                    {
+                      "id": "submit_so_approval",
+                      "type": "erp:approval:submit",
+                      "version": 1,
+                      "label": "Governance: Submit for Approval",
+                      "position": { "x": 580, "y": 540 },
+                      "configuration": {
+                        "moduleName": "SALES",
+                        "documentType": "SALES_ORDER",
+                        "approverRole": "SALES_MANAGER",
+                        "documentId": "{{ $trigger.documentId }}",
+                        "documentNumber": "{{ $trigger.documentNumber }}",
+                        "amount": "{{ $trigger.amount }}",
+                        "comments": "High-value Sales Order (> 100000) submitted for Sales Manager approval (Created by {{ $trigger.createdByName }})"
+                      }
+                    },
+                    {
+                      "id": "notify_so_confirmed",
+                      "type": "connector:email",
+                      "version": 1,
+                      "label": "Send Email Notification",
+                      "position": { "x": 140, "y": 540 },
+                      "configuration": {
+                        "channelName": "Quotations & Sales",
+                        "recipient": "{{ $trigger.customerEmail }}",
+                        "subject": "Sales Order {{ $trigger.documentNumber }} Confirmed",
+                        "content": "Sales Order {{ $trigger.documentNumber }} (Amount: {{ $trigger.amount }}) passed stock & standard value checks and is ready for dispatch."
+                      }
+                    }
+                  ],
+                  "edges": [
+                    { "id": "e1", "source": "trigger_so_created", "target": "check_so_stock", "sourcePort": "default", "targetPort": "default" },
+                    { "id": "e2", "source": "check_so_stock", "target": "if_so_high_value", "sourcePort": "default", "targetPort": "default" },
+                    { "id": "e3", "source": "if_so_high_value", "target": "submit_so_approval", "sourcePort": "true", "targetPort": "default" },
+                    { "id": "e4", "source": "if_so_high_value", "target": "notify_so_confirmed", "sourcePort": "false", "targetPort": "default" }
                   ]
                 }
                 """;
