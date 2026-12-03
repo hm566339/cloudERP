@@ -12,6 +12,7 @@ import {
   Layers
 } from 'lucide-react';
 import PageHeader from '../../../components/common/PageHeader';
+import ModuleTabs from '../../../components/module-tabs';
 import {
   useGetCrmCompanySettingsQuery,
   useUpdateCrmCompanySettingsMutation,
@@ -95,41 +96,17 @@ export default function CrmSettingsPage() {
         description="Operational defaults, SLA thresholds, and lead qualification scoring rules"
       />
 
-      {/* Tabs strip */}
-      <div className="px-6 py-2.5 bg-white dark:bg-[#161922] border-b border-zinc-200 dark:border-[#2A2F3D] flex items-center gap-2 shrink-0">
-        <button
-          onClick={() => setActiveTab('general')}
-          className={`px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-all ${
-            activeTab === 'general'
-              ? 'bg-primary text-white shadow-sm'
-              : 'text-zinc-600 dark:text-[#A0A6B5] hover:bg-zinc-100 dark:hover:bg-[#1C202B]'
-          }`}
-        >
-          <Sliders size={13} /> Operational Defaults & SLAs
-        </button>
-        <button
-          onClick={() => setActiveTab('taxonomy')}
-          className={`px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-all ${
-            activeTab === 'taxonomy'
-              ? 'bg-primary text-white shadow-sm'
-              : 'text-zinc-600 dark:text-[#A0A6B5] hover:bg-zinc-100 dark:hover:bg-[#1C202B]'
-          }`}
-        >
-          <Tag size={13} /> Sources, Statuses & Tags
-        </button>
-        {isSuperAdmin && (
-          <button
-            onClick={() => setActiveTab('providers')}
-            className={`px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-all ${
-              activeTab === 'providers'
-                ? 'bg-primary text-white shadow-sm'
-                : 'text-zinc-600 dark:text-[#A0A6B5] hover:bg-zinc-100 dark:hover:bg-[#1C202B]'
-            }`}
-          >
-            <Shield size={13} /> Global Providers (System Admin)
-          </button>
-        )}
-      </div>
+      <ModuleTabs
+        tabs={[
+          { key: 'general', label: 'Operational Defaults & SLAs', icon: Sliders },
+          { key: 'taxonomy', label: 'Sources, Statuses & Tags', icon: Tag },
+          ...(isSuperAdmin
+            ? [{ key: 'providers', label: 'Global Providers (System Admin)', icon: Shield }]
+            : []),
+        ]}
+        activeKey={activeTab}
+        onTabChange={(tab) => setActiveTab(tab.key)}
+      />
 
       <div className="flex-1 p-6 overflow-auto flex flex-col">
         {activeTab === 'general' && (

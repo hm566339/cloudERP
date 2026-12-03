@@ -35,7 +35,10 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
 import java.util.Arrays;
+import com.erp.inventory.common.security.CurrentUserContext;
 import com.erp.inventory.common.util.TenantUtils;
+import com.erp.inventory.modules.workflow.client.WorkflowClient;
+import org.springframework.beans.factory.annotation.Autowired;
 
 @Service
 @RequiredArgsConstructor
@@ -43,6 +46,9 @@ import com.erp.inventory.common.util.TenantUtils;
 public class StockReservationServiceImpl implements StockReservationService {
 
     private final StockReservationRepository repository;
+
+    @Autowired(required = false)
+    private WorkflowClient workflowClient;
     private final StockReservationMapper mapper;
     private final ProductRepository productRepository;
     private final WarehouseRepository warehouseRepository;
@@ -150,6 +156,32 @@ public class StockReservationServiceImpl implements StockReservationService {
         reservation.setStatus(ReservationStatus.RESERVED.name());
         
         StockReservation saved = repository.save(reservation);
+
+        if (workflowClient != null) {
+            java.util.Map<String, Object> payload = new java.util.HashMap<>();
+            String resNo = saved.getReservationNo() != null ? saved.getReservationNo() : saved.getId().toString();
+            payload.put("documentId", saved.getId() != null ? saved.getId().toString() : null);
+            payload.put("documentNumber", resNo);
+            payload.put("productId", product.getId() != null ? product.getId().toString() : null);
+            payload.put("productSku", product.getSku());
+            payload.put("productName", product.getProductName());
+            payload.put("warehouseId", warehouse.getId() != null ? warehouse.getId().toString() : null);
+            payload.put("quantity", saved.getReservedQuantity());
+            payload.put("amount", BigDecimal.ZERO);
+            payload.put("shortfallQuantity", BigDecimal.ZERO);
+            payload.put("insufficientStock", false);
+            payload.put("status", saved.getStatus());
+            payload.put("createdByName", CurrentUserContext.getUsername());
+            workflowClient.publishDomainEvent(
+                    company,
+                    "STOCK_RESERVATION_CREATED",
+                    "STOCK_RESERVATION",
+                    saved.getId(),
+                    resNo,
+                    payload
+            );
+        }
+
         return mapper.toResponse(saved);
     }
 
@@ -181,8 +213,28 @@ public class StockReservationServiceImpl implements StockReservationService {
         // Release on Reservation
         reservation.setReleasedQuantity(reservation.getReservedQuantity());
         reservation.setStatus(ReservationStatus.RELEASED.name());
-        
-        return mapper.toResponse(repository.save(reservation));
+        StockReservation released = repository.save(reservation);
+
+        if (workflowClient != null) {
+            java.util.Map<String, Object> payload = new java.util.HashMap<>();
+            String resNo = released.getReservationNo() != null ? released.getReservationNo() : released.getId().toString();
+            payload.put("documentId", released.getId() != null ? released.getId().toString() : null);
+            payload.put("documentNumber", resNo);
+            payload.put("warehouseId", released.getWarehouseId() != null ? released.getWarehouseId().toString() : null);
+            payload.put("quantity", activeReservedQuantity);
+            payload.put("status", released.getStatus());
+            payload.put("createdByName", CurrentUserContext.getUsername());
+            workflowClient.publishDomainEvent(
+                    company,
+                    "STOCK_RESERVATION_RELEASED",
+                    "STOCK_RESERVATION",
+                    released.getId(),
+                    resNo,
+                    payload
+            );
+        }
+
+        return mapper.toResponse(released);
     }
 
     @Override

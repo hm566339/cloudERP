@@ -8,8 +8,10 @@ import com.erp.crm.modules.activity.entity.CrmTask;
 import com.erp.crm.modules.activity.enums.TaskStatus;
 import com.erp.crm.modules.activity.repository.CrmTaskRepository;
 import com.erp.crm.modules.activity.service.CrmTaskService;
+import com.erp.crm.modules.workflow.client.CrmWorkflowClient;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -26,6 +28,9 @@ import java.util.UUID;
 public class CrmTaskServiceImpl implements CrmTaskService {
 
     private final CrmTaskRepository taskRepository;
+
+    @Autowired(required = false)
+    private CrmWorkflowClient workflowClient;
 
     @Override
     public TaskResponse createTask(TaskRequest request, UUID requestCompanyId) {
@@ -51,7 +56,27 @@ public class CrmTaskServiceImpl implements CrmTaskService {
                 .build();
         task.setCompanyId(companyId);
 
-        return mapToResponse(taskRepository.save(task));
+        CrmTask saved = taskRepository.save(task);
+        if (workflowClient != null) {
+            java.util.Map<String, Object> payload = new java.util.HashMap<>();
+            String taskIdStr = saved.getId() != null ? saved.getId().toString() : null;
+            payload.put("documentId", taskIdStr);
+            payload.put("documentNumber", saved.getTitle());
+            payload.put("title", saved.getTitle());
+            payload.put("entityType", saved.getEntityType());
+            payload.put("priority", saved.getPriority() != null ? saved.getPriority().name() : null);
+            payload.put("dueDate", saved.getDueDate() != null ? saved.getDueDate().toString() : null);
+            payload.put("assignedToUserId", saved.getAssignedToUserId() != null ? saved.getAssignedToUserId().toString() : null);
+            workflowClient.publishDomainEvent(
+                    companyId,
+                    "CRM_TASK_CREATED",
+                    "CRM_TASK",
+                    taskIdStr,
+                    saved.getTitle(),
+                    payload
+            );
+        }
+        return mapToResponse(saved);
     }
 
     @Override
@@ -87,7 +112,25 @@ public class CrmTaskServiceImpl implements CrmTaskService {
 
         task.setStatus(TaskStatus.COMPLETED);
         task.setCompletedAt(LocalDateTime.now());
-        return mapToResponse(taskRepository.save(task));
+        CrmTask saved = taskRepository.save(task);
+        if (workflowClient != null) {
+            java.util.Map<String, Object> payload = new java.util.HashMap<>();
+            String taskIdStr = saved.getId() != null ? saved.getId().toString() : null;
+            payload.put("documentId", taskIdStr);
+            payload.put("documentNumber", saved.getTitle());
+            payload.put("title", saved.getTitle());
+            payload.put("entityType", saved.getEntityType());
+            payload.put("status", "COMPLETED");
+            workflowClient.publishDomainEvent(
+                    companyId,
+                    "CRM_TASK_COMPLETED",
+                    "CRM_TASK",
+                    taskIdStr,
+                    saved.getTitle(),
+                    payload
+            );
+        }
+        return mapToResponse(saved);
     }
 
     private TaskResponse mapToResponse(CrmTask t) {

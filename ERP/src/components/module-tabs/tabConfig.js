@@ -271,6 +271,72 @@ export const accountingTabs = [
   }
 ];
 
+export const crmCoreTabs = [
+  {
+    key: 'leads',
+    label: 'Leads',
+    icon: Users,
+    path: '/sales-crm/leads',
+    aliases: ['/crm/leads', '/leads']
+  },
+  {
+    key: 'accounts',
+    label: 'Accounts',
+    icon: Building2,
+    path: '/sales-crm/accounts',
+    aliases: ['/crm/accounts']
+  },
+  {
+    key: 'contacts',
+    label: 'Contacts',
+    icon: Users,
+    path: '/sales-crm/contacts',
+    aliases: ['/crm/contacts', '/contacts']
+  },
+  {
+    key: 'opportunities',
+    label: 'Opportunities',
+    icon: TrendingUp,
+    path: '/sales-crm/opportunities',
+    aliases: ['/crm/opportunities', '/opportunities', '/sales-crm/pipelines']
+  },
+  {
+    key: 'tasks',
+    label: 'Tasks & Activities',
+    icon: CheckSquare,
+    path: '/sales-crm/tasks',
+    aliases: ['/crm/tasks', '/sales-crm/activities', '/crm/activities']
+  },
+  {
+    key: 'communications',
+    label: 'Communications',
+    icon: Megaphone,
+    path: '/sales-crm/communications',
+    aliases: ['/crm/communications']
+  },
+  {
+    key: 'automation',
+    label: 'Automation',
+    icon: Activity,
+    path: '/sales-crm/automation',
+    aliases: ['/crm/automation']
+  },
+  {
+    key: 'integrations',
+    label: 'Integrations',
+    icon: Globe,
+    path: '/sales-crm/integrations',
+    aliases: ['/crm/integrations', '/sales-crm/campaigns', '/sales-crm/attribution']
+  },
+  {
+    key: 'settings',
+    label: 'Settings',
+    icon: SlidersHorizontal,
+    path: '/sales-crm/settings',
+    aliases: ['/crm/settings']
+  }
+];
+
 export const crmIntegrationsCampaignsTabs = [
   {
     key: 'integrations',
@@ -521,7 +587,12 @@ export const DOC_TYPE_TO_KEY = {
   STOCK_TRANSFER: 'stock-transfers',
   STOCK_ADJUSTMENT: 'stock-adjustments',
   STOCK_MOVEMENT: 'stock-movements',
-  INVENTORY_POSTING: 'inventory-posting'
+  INVENTORY_POSTING: 'inventory-posting',
+  LEAD: 'leads',
+  CRM_ACCOUNT: 'accounts',
+  CRM_CONTACT: 'contacts',
+  OPPORTUNITY: 'opportunities',
+  CRM_TASK: 'tasks'
 };
 
 export function detectModuleFromTabs(tabs) {
@@ -532,6 +603,7 @@ export function detectModuleFromTabs(tabs) {
   if (keys.has('requests') || keys.has('reimbursements')) return 'EXPENSES';
   if (keys.has('journal') || keys.has('credit-notes') || keys.has('debit-notes')) return 'ACCOUNT';
   if (keys.has('opening-stock') || keys.has('stock-reservations') || keys.has('stock-transfers')) return 'INVENTORY';
+  if (keys.has('leads') || keys.has('opportunities') || keys.has('tasks') || keys.has('integrations')) return 'CRM';
   if (keys.has('gstr1') || keys.has('gstr3b') || keys.has('hsn-summary') || keys.has('itc')) return 'GST_REPORTS';
   if (keys.has('registrations') && keys.has('states')) return 'GST_MASTER';
   return null;

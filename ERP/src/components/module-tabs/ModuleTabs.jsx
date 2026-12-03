@@ -18,6 +18,7 @@ import {
   purchaseTabs,
   expenseTabs,
   accountingTabs,
+  crmCoreTabs,
   crmIntegrationsCampaignsTabs,
   crmTasksActivitiesTabs,
   securityTabs,
@@ -34,6 +35,7 @@ export {
     purchaseTabs,
     expenseTabs,
     accountingTabs,
+    crmCoreTabs,
     crmIntegrationsCampaignsTabs,
     crmTasksActivitiesTabs,
     securityTabs,
@@ -72,7 +74,7 @@ export default function ModuleTabs({ tabs = salesTabs, module, activeKey, active
 
     const loadNavigationConfig = async () => {
       try {
-        const supportsAutomationBadges = ['SALES', 'PURCHASE', 'EXPENSES', 'ACCOUNT', 'GST_MASTER', 'INVENTORY'].includes(detectedModule);
+        const supportsAutomationBadges = ['SALES', 'PURCHASE', 'EXPENSES', 'ACCOUNT', 'GST_MASTER', 'INVENTORY', 'CRM'].includes(detectedModule);
         const requests = [documentFlowApi.getTabs(detectedModule, effectiveCompanyId)];
         if (supportsAutomationBadges) {
           requests.push(

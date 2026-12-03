@@ -83,6 +83,16 @@ export const mapEventNameToTabKey = (eventName) => {
   if (upper.startsWith('STOCK_MOVEMENT_')) return 'stock-movements';
   if (upper.startsWith('INVENTORY_POSTING_')) return 'inventory-posting';
 
+  // Sales & CRM
+  if (upper.startsWith('LEAD_') || upper.startsWith('CUSTOMER_LEAD_')) return 'leads';
+  if (upper.startsWith('OPPORTUNITY_')) return 'opportunities';
+  if (upper.startsWith('CRM_TASK_')) return 'tasks';
+  if (upper.startsWith('CRM_ACTIVITY_')) return 'activities';
+  if (upper.startsWith('CRM_COMMUNICATION_')) return 'communications';
+  if (upper.startsWith('CRM_AUTOMATION_')) return 'automation';
+  if (upper.startsWith('CRM_ACCOUNT_')) return 'accounts';
+  if (upper.startsWith('CRM_CONTACT_')) return 'contacts';
+
   return null;
 };
 

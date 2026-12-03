@@ -13,6 +13,7 @@ import {
   Layers
 } from 'lucide-react';
 import PageHeader from '../../../components/common/PageHeader';
+import ModuleTabs, { crmCoreTabs } from '../../../components/module-tabs';
 import Button from '../../../components/common/Button';
 import ConfirmModal from '../../../components/common/ConfirmModal';
 import { Select } from '../../../components/common';
@@ -344,6 +345,8 @@ return (
         )}
       </div>
     </PageHeader>
+
+    <ModuleTabs tabs={crmCoreTabs} />
 
     {/* Top Filter and Mode Switcher Strip */}
     <div className="px-6 py-2.5 bg-white dark:bg-[#161922] border-b border-zinc-200 dark:border-[#2A2F3D] flex flex-col md:flex-row md:items-center justify-between gap-3 shrink-0">

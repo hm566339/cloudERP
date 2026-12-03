@@ -32,7 +32,10 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.UUID;
 import java.math.BigDecimal;
+import com.erp.inventory.common.security.CurrentUserContext;
 import com.erp.inventory.common.util.TenantUtils;
+import com.erp.inventory.modules.workflow.client.WorkflowClient;
+import org.springframework.beans.factory.annotation.Autowired;
 
 @Service
 @RequiredArgsConstructor
@@ -41,6 +44,9 @@ import com.erp.inventory.common.util.TenantUtils;
 public class OpeningStockServiceImpl implements OpeningStockService {
 
     private final OpeningStockRepository repository;
+
+    @Autowired(required = false)
+    private WorkflowClient workflowClient;
     private final OpeningStockMapper mapper;
     private final WarehouseRepository warehouseRepository;
     private final StockMovementRepository stockMovementRepository;
@@ -189,6 +195,27 @@ public class OpeningStockServiceImpl implements OpeningStockService {
 
         OpeningStockResponse response = mapper.toResponse(entity);
         response.setStockMovementId(movement.getId());
+
+        if (workflowClient != null) {
+            java.util.Map<String, Object> payload = new java.util.HashMap<>();
+            payload.put("documentId", entity.getId() != null ? entity.getId().toString() : null);
+            payload.put("documentNumber", entity.getOpeningStockNo());
+            payload.put("warehouseId", entity.getWarehouseId() != null ? entity.getWarehouseId().toString() : null);
+            payload.put("stockMovementId", movement.getId() != null ? movement.getId().toString() : null);
+            payload.put("quantity", totalQty);
+            payload.put("amount", totalVal);
+            payload.put("status", entity.getStatus());
+            payload.put("createdByName", CurrentUserContext.getUsername());
+            workflowClient.publishDomainEvent(
+                    company,
+                    "OPENING_STOCK_POSTED",
+                    "OPENING_STOCK",
+                    entity.getId(),
+                    entity.getOpeningStockNo(),
+                    payload
+            );
+        }
+
         return response;
     }
 

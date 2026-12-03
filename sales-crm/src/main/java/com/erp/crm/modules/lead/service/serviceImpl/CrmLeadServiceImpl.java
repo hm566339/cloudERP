@@ -32,8 +32,10 @@ import com.erp.crm.modules.setting.entity.CrmLeadSource;
 import com.erp.crm.modules.setting.entity.CrmLeadStatus;
 import com.erp.crm.modules.setting.repository.CrmLeadSourceRepository;
 import com.erp.crm.modules.setting.repository.CrmLeadStatusRepository;
+import com.erp.crm.modules.workflow.client.CrmWorkflowClient;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -68,6 +70,9 @@ public class CrmLeadServiceImpl implements CrmLeadService {
     private final CrmPipelineStageRepository stageRepository;
     private final LeadMapper leadMapper;
     private final com.erp.crm.modules.automation.service.CrmAutomationEvaluatorService automationEvaluatorService;
+
+    @Autowired(required = false)
+    private CrmWorkflowClient workflowClient;
 
     @Override
     public LeadResponse createLead(LeadCreateRequest request, UUID requestCompanyId) {
@@ -169,6 +174,26 @@ public class CrmLeadServiceImpl implements CrmLeadService {
             } catch (Exception e) {
                 log.warn("Automation execution failed for new lead [{}]: {}", savedLead.getId(), e.getMessage());
             }
+        }
+
+        if (workflowClient != null) {
+            java.util.Map<String, Object> payload = new java.util.HashMap<>();
+            payload.put("documentId", savedLead.getId() != null ? savedLead.getId().toString() : null);
+            payload.put("documentNumber", savedLead.getLeadCode());
+            payload.put("leadName", savedLead.getDisplayName());
+            payload.put("customerName", savedLead.getDisplayName());
+            payload.put("email", savedLead.getEmail());
+            payload.put("phone", savedLead.getPhone());
+            payload.put("leadScore", savedLead.getLeadScore());
+            payload.put("ownerUserId", savedLead.getOwnerUserId() != null ? savedLead.getOwnerUserId().toString() : null);
+            workflowClient.publishDomainEvent(
+                    companyId,
+                    "LEAD_CREATED",
+                    "LEAD",
+                    savedLead.getId() != null ? savedLead.getId().toString() : null,
+                    savedLead.getLeadCode(),
+                    payload
+            );
         }
 
         return enrichResponse(savedLead);

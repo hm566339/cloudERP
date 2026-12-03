@@ -1,7 +1,7 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { resolveTabAutomations, mapEventNameToTabKey } from '../tabAutomationResolver.js';
-import { purchaseTabs, gstMasterTabs, inventoryTabs, detectModuleFromTabs } from '../tabConfig.js';
+import { purchaseTabs, gstMasterTabs, inventoryTabs, crmCoreTabs, detectModuleFromTabs } from '../tabConfig.js';
 
 describe('ModuleTabs Automation-Aware Tab Resolver Test Suite', () => {
   it('1. Returns empty map when no active automations exist (normal fallback)', () => {
@@ -209,5 +209,35 @@ describe('ModuleTabs Automation-Aware Tab Resolver Test Suite', () => {
     assert.equal(resolved['stock-adjustments']?.count, 1);
     assert.equal(resolved['stock-movements'], undefined);
     assert.equal(resolved['inventory-posting']?.count, 1);
+  });
+
+  it('8. Detects CRM tabs and maps LEAD_CREATED, OPPORTUNITY_WON, and CRM_TASK_CREATED automations', () => {
+    assert.equal(detectModuleFromTabs(crmCoreTabs), 'CRM');
+    const resolved = resolveTabAutomations([
+      {
+        id: 'wf-crm-lead',
+        name: 'CRM Lead Created -> First-Touch SLA & Sales Manager Alert',
+        status: 'ACTIVE',
+        triggerConfig: JSON.stringify({ eventName: 'LEAD_CREATED' }),
+      },
+      {
+        id: 'wf-crm-opp',
+        name: 'CRM Opportunity Won -> Deal Celebration & Billing Handoff',
+        status: 'ACTIVE',
+        triggerConfig: JSON.stringify({ eventName: 'OPPORTUNITY_WON' }),
+      },
+      {
+        id: 'wf-crm-task',
+        name: 'CRM Task Created -> Assignee Follow-Up Alert',
+        status: 'ACTIVE',
+        triggerConfig: JSON.stringify({ eventName: 'CRM_TASK_CREATED' }),
+      },
+    ]);
+
+    assert.equal(resolved.leads?.count, 1);
+    assert.equal(resolved.opportunities?.count, 1);
+    assert.equal(resolved.tasks?.count, 1);
+    assert.equal(resolved.accounts, undefined);
+    assert.equal(resolved.contacts, undefined);
   });
 });

@@ -1,30 +1,10 @@
-Table unit_f_easure {
+Table product_ategory {
   id uuid [pk]
   code varchar
-  decimal_laces integer
+  description varchar
   is_ctive boolean
   name varchar
-  company_d uuid
-  created_t timestamp
-  created_y uuid
-  is_eleted boolean
-  updated_t timestamp
-  updated_y uuid
-}
-
-Table inventory_ost_ayer {
-  id uuid [pk]
-  version integer
-  batch_d uuid
-  consumed_ost numeric
-  product_d uuid
-  received_uantity numeric
-  remaining_uantity numeric
-  source_ovement_d uuid
-  source_ovement_ine_d uuid
-  total_ost numeric
-  unit_ost numeric
-  warehouse_d uuid
+  parent_ategory_d uuid
   company_d uuid
   created_t timestamp
   created_y uuid
@@ -52,131 +32,17 @@ Table opening_tock_ine {
   updated_y uuid
 }
 
-Table product_om {
-  id uuid [pk]
-  conversion_actor numeric
-  is_urchase_om boolean
-  is_ales_om boolean
-  is_tock_om boolean
-  product_d uuid
-  uom_d uuid
-  company_d uuid
-  created_t timestamp
-  created_y uuid
-  is_eleted boolean
-  updated_t timestamp
-  updated_y uuid
-}
-
-Table stock_djustment_ine {
-  id uuid [pk]
-  adjustment_ype varchar
-  adjustment_alue numeric
-  batch_d uuid
-  product_d uuid
-  quantity numeric
-  serial_d uuid
-  stock_djustment_d uuid
-  unit_ost numeric
-  company_d uuid
-  created_t timestamp
-  created_y uuid
-  is_eleted boolean
-  updated_t timestamp
-  updated_y uuid
-}
-
-Table product {
+Table opening_tock {
   id uuid [pk]
   version bigint
-  alternate_arcode varchar
-  barcode varchar
-  base_om_d uuid
-  category_d uuid
-  cogs_ccount_d uuid
-  description varchar
-  hsn_ac_ode varchar
-  hsn_ac_d uuid
-  hsn_ac_ame varchar
-  inventory_ccount_d uuid
-  product_ode varchar
-  product_ame varchar
-  product_ype varchar
-  purchase_ccount_d uuid
-  sales_ccount_d uuid
-  selling_rice numeric
-  sku varchar
-  standard_ost numeric
-  status varchar
-  tracking_ype varchar
-  valuation_ethod varchar
-  company_d uuid
-  created_t timestamp
-  created_y uuid
-  is_eleted boolean
-  updated_t timestamp
-  updated_y uuid
-}
-
-Table stock_djustment {
-  id uuid [pk]
-  version bigint
-  adjustment_ate timestamp
-  adjustment_o varchar
   approved_t timestamp
   approved_y uuid
-  location_d uuid
-  reason varchar
+  opening_ate timestamp
+  opening_tock_o varchar
   remarks varchar
   status varchar
   stock_ovement_d uuid
   warehouse_d uuid
-  company_d uuid
-  created_t timestamp
-  created_y uuid
-  is_eleted boolean
-  updated_t timestamp
-  updated_y uuid
-}
-
-Table inventory_tock {
-  id uuid [pk]
-  version bigint
-  available_uantity numeric
-  average_ost numeric
-  batch varchar
-  batch_d uuid
-  last_ovement_t timestamp
-  location varchar
-  location_d uuid
-  product varchar
-  product_d uuid
-  quantity numeric
-  reserved_uantity numeric
-  stock_alue numeric
-  warehouse varchar
-  warehouse_d uuid
-  company_d uuid
-  created_t timestamp
-  created_y uuid
-  is_eleted boolean
-  updated_t timestamp
-  updated_y uuid
-}
-
-Table warehouse {
-  id uuid [pk]
-  address_ine1 varchar
-  address_ine2 varchar
-  city varchar
-  country varchar
-  pin_ode varchar
-  state varchar
-  status varchar
-  warehouse_ode varchar
-  warehouse_ame varchar
-  warehouse_ype varchar
-  locations varchar
   company_d uuid
   created_t timestamp
   created_y uuid
@@ -202,17 +68,21 @@ Table warehouse_ocation {
   updated_y uuid
 }
 
-Table opening_tock {
+Table stock_ransfer {
   id uuid [pk]
   version bigint
   approved_t timestamp
   approved_y uuid
-  opening_ate timestamp
-  opening_tock_o varchar
+  destination_arehouse_d uuid
+  dispatched_t timestamp
+  initiated_y uuid
+  received_t timestamp
   remarks varchar
+  source_arehouse_d uuid
   status varchar
   stock_ovement_d uuid
-  warehouse_d uuid
+  transfer_ate timestamp
+  transfer_o varchar
   company_d uuid
   created_t timestamp
   created_y uuid
@@ -221,16 +91,38 @@ Table opening_tock {
   updated_y uuid
 }
 
-Table stock_ransfer_ine {
+Table stock_ovement {
   id uuid [pk]
-  batch_d uuid
-  destination_ocation_d uuid
+  version bigint
+  idempotency_ey uuid
+  movement_ate timestamp
+  movement_o varchar
+  movement_ype varchar
+  posted_t timestamp
+  posted_y uuid
+  reference_d uuid
+  reference_umber varchar
+  reference_ype varchar
+  remarks varchar
+  reversed_ovement_d uuid
+  status varchar
+  total_uantity numeric
+  total_alue numeric
+  company_d uuid
+  created_t timestamp
+  created_y uuid
+  is_eleted boolean
+  updated_t timestamp
+  updated_y uuid
+}
+
+Table product_om {
+  id uuid [pk]
+  conversion_actor numeric
+  is_urchase_om boolean
+  is_ales_om boolean
+  is_tock_om boolean
   product_d uuid
-  quantity numeric
-  serial_d uuid
-  source_ocation_d uuid
-  stock_ransfer_d uuid
-  unit_ost numeric
   uom_d uuid
   company_d uuid
   created_t timestamp
@@ -310,6 +202,200 @@ Table stock_ovement_ine {
   updated_y uuid
 }
 
+Table stock_djustment {
+  id uuid [pk]
+  version bigint
+  adjustment_ate timestamp
+  adjustment_o varchar
+  approved_t timestamp
+  approved_y uuid
+  location_d uuid
+  reason varchar
+  remarks varchar
+  status varchar
+  stock_ovement_d uuid
+  warehouse_d uuid
+  company_d uuid
+  created_t timestamp
+  created_y uuid
+  is_eleted boolean
+  updated_t timestamp
+  updated_y uuid
+}
+
+Table inventory_eriod {
+  id uuid [pk]
+  closed_t timestamp
+  closed_y uuid
+  end_ate timestamp
+  period_ame varchar
+  start_ate timestamp
+  status varchar
+  company_d uuid
+  created_t timestamp
+  created_y uuid
+  is_eleted boolean
+  updated_t timestamp
+  updated_y uuid
+}
+
+Table stock_djustment_ine {
+  id uuid [pk]
+  adjustment_ype varchar
+  adjustment_alue numeric
+  batch_d uuid
+  product_d uuid
+  quantity numeric
+  serial_d uuid
+  stock_djustment_d uuid
+  unit_ost numeric
+  company_d uuid
+  created_t timestamp
+  created_y uuid
+  is_eleted boolean
+  updated_t timestamp
+  updated_y uuid
+}
+
+Table inventory_napshot {
+  id uuid [pk]
+  available_uantity numeric
+  average_ost numeric
+  batch_d uuid
+  location_d uuid
+  product_d uuid
+  quantity numeric
+  reserved_uantity numeric
+  snapshot_ate timestamp
+  snapshot_cope varchar
+  stock_alue numeric
+  warehouse_d uuid
+  company_d uuid
+  created_t timestamp
+  created_y uuid
+  is_eleted boolean
+  updated_t timestamp
+  updated_y uuid
+}
+
+Table warehouse {
+  id uuid [pk]
+  address_ine1 varchar
+  address_ine2 varchar
+  city varchar
+  country varchar
+  pin_ode varchar
+  state varchar
+  status varchar
+  warehouse_ode varchar
+  warehouse_ame varchar
+  warehouse_ype varchar
+  locations varchar
+  company_d uuid
+  created_t timestamp
+  created_y uuid
+  is_eleted boolean
+  updated_t timestamp
+  updated_y uuid
+}
+
+Table inventory_tock {
+  id uuid [pk]
+  version bigint
+  available_uantity numeric
+  average_ost numeric
+  batch varchar
+  batch_d uuid
+  last_ovement_t timestamp
+  location varchar
+  location_d uuid
+  product varchar
+  product_d uuid
+  quantity numeric
+  reserved_uantity numeric
+  stock_alue numeric
+  warehouse varchar
+  warehouse_d uuid
+  company_d uuid
+  created_t timestamp
+  created_y uuid
+  is_eleted boolean
+  updated_t timestamp
+  updated_y uuid
+}
+
+Table stock_ransfer_ine {
+  id uuid [pk]
+  batch_d uuid
+  destination_ocation_d uuid
+  product_d uuid
+  quantity numeric
+  serial_d uuid
+  source_ocation_d uuid
+  stock_ransfer_d uuid
+  unit_ost numeric
+  uom_d uuid
+  company_d uuid
+  created_t timestamp
+  created_y uuid
+  is_eleted boolean
+  updated_t timestamp
+  updated_y uuid
+}
+
+Table unit_f_easure {
+  id uuid [pk]
+  code varchar
+  decimal_laces integer
+  is_ctive boolean
+  name varchar
+  company_d uuid
+  created_t timestamp
+  created_y uuid
+  is_eleted boolean
+  updated_t timestamp
+  updated_y uuid
+}
+
+Table inventory_ost_ayer {
+  id uuid [pk]
+  version integer
+  batch_d uuid
+  consumed_ost numeric
+  product_d uuid
+  received_uantity numeric
+  remaining_uantity numeric
+  source_ovement_d uuid
+  source_ovement_ine_d uuid
+  total_ost numeric
+  unit_ost numeric
+  warehouse_d uuid
+  company_d uuid
+  created_t timestamp
+  created_y uuid
+  is_eleted boolean
+  updated_t timestamp
+  updated_y uuid
+}
+
+Table product_rice {
+  id uuid [pk]
+  currency_ode varchar
+  effective_rom timestamp
+  effective_o timestamp
+  min_uantity numeric
+  price numeric
+  price_ype varchar
+  product_d uuid
+  status varchar
+  company_d uuid
+  created_t timestamp
+  created_y uuid
+  is_eleted boolean
+  updated_t timestamp
+  updated_y uuid
+}
+
 Table inventory_aluation {
   id uuid [pk]
   average_ost numeric
@@ -353,116 +439,30 @@ Table product_atch {
   updated_y uuid
 }
 
-Table inventory_napshot {
+Table product {
   id uuid [pk]
-  available_uantity numeric
-  average_ost numeric
-  batch_d uuid
-  location_d uuid
-  product_d uuid
-  quantity numeric
-  reserved_uantity numeric
-  snapshot_ate timestamp
-  snapshot_cope varchar
-  stock_alue numeric
-  warehouse_d uuid
-  company_d uuid
-  created_t timestamp
-  created_y uuid
-  is_eleted boolean
-  updated_t timestamp
-  updated_y uuid
-}
-
-Table product_ategory {
-  id uuid [pk]
-  code varchar
+  version bigint
+  alternate_arcode varchar
+  barcode varchar
+  base_om_d uuid
+  category_d uuid
+  cogs_ccount_d uuid
   description varchar
-  is_ctive boolean
-  name varchar
-  parent_ategory_d uuid
-  company_d uuid
-  created_t timestamp
-  created_y uuid
-  is_eleted boolean
-  updated_t timestamp
-  updated_y uuid
-}
-
-Table stock_ovement {
-  id uuid [pk]
-  version bigint
-  idempotency_ey uuid
-  movement_ate timestamp
-  movement_o varchar
-  movement_ype varchar
-  posted_t timestamp
-  posted_y uuid
-  reference_d uuid
-  reference_umber varchar
-  reference_ype varchar
-  remarks varchar
-  reversed_ovement_d uuid
+  hsn_ac_ode varchar
+  hsn_ac_d uuid
+  hsn_ac_ame varchar
+  inventory_ccount_d uuid
+  product_ode varchar
+  product_ame varchar
+  product_ype varchar
+  purchase_ccount_d uuid
+  sales_ccount_d uuid
+  selling_rice numeric
+  sku varchar
+  standard_ost numeric
   status varchar
-  total_uantity numeric
-  total_alue numeric
-  company_d uuid
-  created_t timestamp
-  created_y uuid
-  is_eleted boolean
-  updated_t timestamp
-  updated_y uuid
-}
-
-Table product_rice {
-  id uuid [pk]
-  currency_ode varchar
-  effective_rom timestamp
-  effective_o timestamp
-  min_uantity numeric
-  price numeric
-  price_ype varchar
-  product_d uuid
-  status varchar
-  company_d uuid
-  created_t timestamp
-  created_y uuid
-  is_eleted boolean
-  updated_t timestamp
-  updated_y uuid
-}
-
-Table stock_ransfer {
-  id uuid [pk]
-  version bigint
-  approved_t timestamp
-  approved_y uuid
-  destination_arehouse_d uuid
-  dispatched_t timestamp
-  initiated_y uuid
-  received_t timestamp
-  remarks varchar
-  source_arehouse_d uuid
-  status varchar
-  stock_ovement_d uuid
-  transfer_ate timestamp
-  transfer_o varchar
-  company_d uuid
-  created_t timestamp
-  created_y uuid
-  is_eleted boolean
-  updated_t timestamp
-  updated_y uuid
-}
-
-Table inventory_eriod {
-  id uuid [pk]
-  closed_t timestamp
-  closed_y uuid
-  end_ate timestamp
-  period_ame varchar
-  start_ate timestamp
-  status varchar
+  tracking_ype varchar
+  valuation_ethod varchar
   company_d uuid
   created_t timestamp
   created_y uuid

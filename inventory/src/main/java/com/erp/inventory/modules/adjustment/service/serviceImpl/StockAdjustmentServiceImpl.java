@@ -186,6 +186,32 @@ public class StockAdjustmentServiceImpl implements StockAdjustmentService {
             executeAdjustmentMovement(savedAdjustment, savedLines, warehouse, location, company, movementDate);
         }
 
+        if (workflowClient != null) {
+            BigDecimal totalQty = savedLines.stream()
+                    .map(l -> l.getQuantity() != null ? l.getQuantity() : BigDecimal.ZERO)
+                    .reduce(BigDecimal.ZERO, BigDecimal::add);
+            BigDecimal totalVal = savedLines.stream()
+                    .map(l -> l.getAdjustmentValue() != null ? l.getAdjustmentValue() : BigDecimal.ZERO)
+                    .reduce(BigDecimal.ZERO, BigDecimal::add);
+            java.util.Map<String, Object> payload = new java.util.HashMap<>();
+            payload.put("documentId", savedAdjustment.getId() != null ? savedAdjustment.getId().toString() : null);
+            payload.put("documentNumber", savedAdjustment.getAdjustmentNo());
+            payload.put("warehouseId", savedAdjustment.getWarehouseId() != null ? savedAdjustment.getWarehouseId().toString() : null);
+            payload.put("quantity", totalQty);
+            payload.put("amount", totalVal);
+            payload.put("adjustmentReason", savedAdjustment.getReason());
+            payload.put("status", savedAdjustment.getStatus());
+            payload.put("createdByName", CurrentUserContext.getUsername());
+            workflowClient.publishDomainEvent(
+                    company,
+                    "STOCK_ADJUSTMENT_SUBMITTED",
+                    "STOCK_ADJUSTMENT",
+                    savedAdjustment.getId(),
+                    savedAdjustment.getAdjustmentNo(),
+                    payload
+            );
+        }
+
         return mapper.toResponse(savedAdjustment);
     }
 
@@ -414,7 +440,9 @@ public class StockAdjustmentServiceImpl implements StockAdjustmentService {
             payload.put("adjustmentNo", saved.getAdjustmentNo());
             payload.put("status", "APPROVED");
             payload.put("warehouseId", saved.getWarehouseId() != null ? saved.getWarehouseId().toString() : null);
+            payload.put("movementType", "STOCK_ADJUSTMENT");
             workflowClient.publishDomainEvent(company, "stock_adjustment.approved", "STOCK_ADJUSTMENT", saved.getId(), saved.getAdjustmentNo(), payload);
+            workflowClient.publishDomainEvent(company, "INVENTORY_POSTING_COMPLETED", "INVENTORY_POSTING", saved.getId(), saved.getAdjustmentNo(), payload);
         }
 
         return mapper.toResponse(saved);

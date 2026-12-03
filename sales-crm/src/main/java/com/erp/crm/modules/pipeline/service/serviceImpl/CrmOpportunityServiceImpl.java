@@ -17,8 +17,10 @@ import com.erp.crm.modules.pipeline.entity.CrmSalesPipeline;
 import com.erp.crm.modules.pipeline.enums.OpportunityDealStatus;
 import com.erp.crm.modules.pipeline.repository.*;
 import com.erp.crm.modules.pipeline.service.CrmOpportunityService;
+import com.erp.crm.modules.workflow.client.CrmWorkflowClient;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -40,6 +42,9 @@ import java.util.concurrent.ThreadLocalRandom;
 public class CrmOpportunityServiceImpl implements CrmOpportunityService {
 
     private final CrmOpportunityRepository opportunityRepository;
+
+    @Autowired(required = false)
+    private CrmWorkflowClient workflowClient;
     private final CrmOpportunityItemRepository itemRepository;
     private final CrmOpportunityStageHistoryRepository stageHistoryRepository;
     private final CrmSalesPipelineRepository pipelineRepository;
@@ -255,6 +260,24 @@ public class CrmOpportunityServiceImpl implements CrmOpportunityService {
             }
         }
 
+        if (workflowClient != null) {
+            java.util.Map<String, Object> payload = new java.util.HashMap<>();
+            payload.put("documentId", savedOpp.getId() != null ? savedOpp.getId().toString() : null);
+            payload.put("documentNumber", savedOpp.getOpportunityCode());
+            payload.put("opportunityName", savedOpp.getOpportunityName());
+            payload.put("stageName", targetStage.getStageName());
+            payload.put("amount", savedOpp.getDealValue());
+            payload.put("probabilityPct", savedOpp.getProbabilityPct());
+            workflowClient.publishDomainEvent(
+                    companyId,
+                    "OPPORTUNITY_STAGE_CHANGED",
+                    "OPPORTUNITY",
+                    savedOpp.getId() != null ? savedOpp.getId().toString() : null,
+                    savedOpp.getOpportunityCode(),
+                    payload
+            );
+        }
+
         return enrichResponse(savedOpp);
     }
 
@@ -289,6 +312,27 @@ public class CrmOpportunityServiceImpl implements CrmOpportunityService {
             } catch (Exception e) {
                 log.warn("Automation execution failed on opportunity stage change [{}]: {}", savedOpp.getId(), e.getMessage());
             }
+        }
+
+        if (workflowClient != null) {
+            String eventName = request.getStatus() == OpportunityDealStatus.WON
+                    ? "OPPORTUNITY_WON"
+                    : (request.getStatus() == OpportunityDealStatus.LOST ? "OPPORTUNITY_LOST" : "OPPORTUNITY_STAGE_CHANGED");
+            java.util.Map<String, Object> payload = new java.util.HashMap<>();
+            payload.put("documentId", savedOpp.getId() != null ? savedOpp.getId().toString() : null);
+            payload.put("documentNumber", savedOpp.getOpportunityCode());
+            payload.put("opportunityName", savedOpp.getOpportunityName());
+            payload.put("amount", savedOpp.getDealValue());
+            payload.put("status", request.getStatus() != null ? request.getStatus().name() : null);
+            payload.put("probabilityPct", savedOpp.getProbabilityPct());
+            workflowClient.publishDomainEvent(
+                    companyId,
+                    eventName,
+                    "OPPORTUNITY",
+                    savedOpp.getId() != null ? savedOpp.getId().toString() : null,
+                    savedOpp.getOpportunityCode(),
+                    payload
+            );
         }
 
         return enrichResponse(savedOpp);

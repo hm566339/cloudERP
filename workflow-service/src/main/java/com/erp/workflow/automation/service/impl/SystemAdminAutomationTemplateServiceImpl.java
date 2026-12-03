@@ -74,10 +74,16 @@ public class SystemAdminAutomationTemplateServiceImpl implements SystemAdminAuto
     public static final String KEY_GST_GSTR2B_DISCREPANCY_ALERT = "GST_GSTR2B_DISCREPANCY_ALERT";
 
     // Inventory Management System Default Workflow Keys
+    public static final String KEY_OPENING_STOCK_POSTED_NOTIFY = "OPENING_STOCK_POSTED_NOTIFY";
     public static final String KEY_INVENTORY_STOCK_RESERVATION_FLOW = "INVENTORY_STOCK_RESERVATION_FLOW";
     public static final String KEY_INVENTORY_STOCK_TRANSFER_APPROVAL = "INVENTORY_STOCK_TRANSFER_APPROVAL";
     public static final String KEY_INVENTORY_STOCK_ADJUSTMENT_APPROVAL = "INVENTORY_STOCK_ADJUSTMENT_APPROVAL";
     public static final String KEY_INVENTORY_POSTING_AUDIT_FLOW = "INVENTORY_POSTING_AUDIT_FLOW";
+
+    // Sales & CRM System Default Workflow Keys
+    public static final String KEY_CRM_LEAD_CREATED_ASSIGN_ALERT = "CRM_LEAD_CREATED_ASSIGN_ALERT";
+    public static final String KEY_CRM_OPPORTUNITY_WON_NOTIFY = "CRM_OPPORTUNITY_WON_NOTIFY";
+    public static final String KEY_CRM_TASK_FOLLOWUP_ALERT = "CRM_TASK_FOLLOWUP_ALERT";
 
     private final AutomationWorkflowRepository workflowRepository;
     private final AutomationWorkflowVersionRepository versionRepository;
@@ -364,6 +370,15 @@ public class SystemAdminAutomationTemplateServiceImpl implements SystemAdminAuto
                 buildGstGstr2bDiscrepancyAlertGraph()
         );
         seedBuiltInTemplate(
+                KEY_OPENING_STOCK_POSTED_NOTIFY,
+                "Inventory",
+                "Inventory Opening Stock -> Posting & Ledger Alert",
+                "Notifies Inventory Manager and Accounts & Billing when Opening Stock is recorded and posted to inventory.",
+                AutomationTriggerType.ERP_EVENT,
+                "{\"eventName\":\"OPENING_STOCK_POSTED\",\"eventType\":\"OPENING_STOCK_POSTED\",\"filterExpression\":\"\"}",
+                buildOpeningStockPostedNotifyGraph()
+        );
+        seedBuiltInTemplate(
                 KEY_INVENTORY_STOCK_RESERVATION_FLOW,
                 "Inventory",
                 "Inventory Stock Reservation -> Hold & Shortfall Alert",
@@ -398,6 +413,33 @@ public class SystemAdminAutomationTemplateServiceImpl implements SystemAdminAuto
                 AutomationTriggerType.ERP_EVENT,
                 "{\"eventName\":\"INVENTORY_POSTING_COMPLETED\",\"eventType\":\"INVENTORY_POSTING_COMPLETED\",\"filterExpression\":\"\"}",
                 buildInventoryPostingAuditFlowGraph()
+        );
+        seedBuiltInTemplate(
+                KEY_CRM_LEAD_CREATED_ASSIGN_ALERT,
+                "CRM",
+                "CRM Lead Created -> First-Touch SLA & Sales Manager Alert",
+                "Notifies Sales Manager and assigned representative when a new Lead is created for timely first-touch SLA follow-up.",
+                AutomationTriggerType.ERP_EVENT,
+                "{\"eventName\":\"LEAD_CREATED\",\"eventType\":\"LEAD_CREATED\",\"filterExpression\":\"\"}",
+                buildCrmLeadCreatedAssignAlertGraph()
+        );
+        seedBuiltInTemplate(
+                KEY_CRM_OPPORTUNITY_WON_NOTIFY,
+                "CRM",
+                "CRM Opportunity Won -> Deal Celebration & Billing Handoff",
+                "Alerts Sales Manager and Accounts & Billing on high-value (> 100000) won opportunities, or sends standard win confirmation.",
+                AutomationTriggerType.ERP_EVENT,
+                "{\"eventName\":\"OPPORTUNITY_WON\",\"eventType\":\"OPPORTUNITY_WON\",\"filterExpression\":\"\"}",
+                buildCrmOpportunityWonNotifyGraph()
+        );
+        seedBuiltInTemplate(
+                KEY_CRM_TASK_FOLLOWUP_ALERT,
+                "CRM",
+                "CRM Task Created -> Assignee Follow-Up Alert",
+                "Notifies assignee and Sales team when a new CRM Action Task is created.",
+                AutomationTriggerType.ERP_EVENT,
+                "{\"eventName\":\"CRM_TASK_CREATED\",\"eventType\":\"CRM_TASK_CREATED\",\"filterExpression\":\"\"}",
+                buildCrmTaskFollowupAlertGraph()
         );
         builtInSeeded.set(true);
     }
@@ -2927,6 +2969,57 @@ public class SystemAdminAutomationTemplateServiceImpl implements SystemAdminAuto
                 """;
     }
 
+    private String buildOpeningStockPostedNotifyGraph() {
+        return """
+                {
+                  "schemaVersion": "1.0",
+                  "nodes": [
+                    {
+                      "id": "trigger_opening_stock_posted",
+                      "type": "trigger:event",
+                      "version": 1,
+                      "label": "On Opening Stock Posted",
+                      "position": { "x": 360, "y": 40 },
+                      "configuration": {
+                        "eventName": "OPENING_STOCK_POSTED",
+                        "eventType": "OPENING_STOCK_POSTED"
+                      }
+                    },
+                    {
+                      "id": "set_opening_stock_summary",
+                      "type": "transform:set",
+                      "version": 1,
+                      "label": "Prepare Opening Stock Summary",
+                      "position": { "x": 360, "y": 190 },
+                      "configuration": {
+                        "variables": {
+                          "openingStockStatus": "POSTED",
+                          "summary": "Opening Stock {{ $trigger.documentNumber }} posted (Qty: {{ $trigger.quantity }}, Value: {{ $trigger.amount }})."
+                        }
+                      }
+                    },
+                    {
+                      "id": "notify_opening_stock_posted",
+                      "type": "connector:email",
+                      "version": 1,
+                      "label": "Notify Inventory & Accounts",
+                      "position": { "x": 360, "y": 350 },
+                      "configuration": {
+                        "channelName": "Accounts & Billing",
+                        "recipient": "INVENTORY_MANAGER,ACCOUNTANT",
+                        "subject": "Opening Stock Posted ({{ $trigger.documentNumber }})",
+                        "content": "Opening Stock {{ $trigger.documentNumber }} has been posted (Qty: {{ $trigger.quantity }}, Value: {{ $trigger.amount }}) by {{ $trigger.createdByName }}."
+                      }
+                    }
+                  ],
+                  "edges": [
+                    { "id": "e1", "source": "trigger_opening_stock_posted", "target": "set_opening_stock_summary", "sourcePort": "default", "targetPort": "default" },
+                    { "id": "e2", "source": "set_opening_stock_summary", "target": "notify_opening_stock_posted", "sourcePort": "default", "targetPort": "default" }
+                  ]
+                }
+                """;
+    }
+
     private String buildInventoryStockReservationFlowGraph() {
         return """
                 {
@@ -3165,6 +3258,156 @@ public class SystemAdminAutomationTemplateServiceImpl implements SystemAdminAuto
                   "edges": [
                     { "id": "e1", "source": "trigger_inventory_posting_completed", "target": "set_inventory_posting_audit", "sourcePort": "default", "targetPort": "default" },
                     { "id": "e2", "source": "set_inventory_posting_audit", "target": "notify_inventory_posting_audit", "sourcePort": "default", "targetPort": "default" }
+                  ]
+                }
+                """;
+    }
+
+    private String buildCrmLeadCreatedAssignAlertGraph() {
+        return """
+                {
+                  "schemaVersion": "1.0",
+                  "nodes": [
+                    {
+                      "id": "trigger_crm_lead_created",
+                      "type": "trigger:event",
+                      "version": 1,
+                      "label": "On Lead Created",
+                      "position": { "x": 360, "y": 40 },
+                      "configuration": {
+                        "eventName": "LEAD_CREATED",
+                        "eventType": "LEAD_CREATED"
+                      }
+                    },
+                    {
+                      "id": "set_crm_lead_sla",
+                      "type": "transform:set",
+                      "version": 1,
+                      "label": "Set Lead SLA Context",
+                      "position": { "x": 360, "y": 190 },
+                      "configuration": {
+                        "variables": {
+                          "slaStatus": "FIRST_TOUCH_PENDING",
+                          "leadSummary": "Lead {{ $trigger.leadName }} ({{ $trigger.documentNumber }}) — Score: {{ $trigger.leadScore }}"
+                        }
+                      }
+                    },
+                    {
+                      "id": "notify_crm_lead_created",
+                      "type": "connector:email",
+                      "version": 1,
+                      "label": "Notify Sales Manager & Rep",
+                      "position": { "x": 360, "y": 350 },
+                      "configuration": {
+                        "channelName": "Quotations & Sales",
+                        "recipient": "SALES_MANAGER",
+                        "subject": "New Lead Created: {{ $trigger.leadName }} ({{ $trigger.documentNumber }})",
+                        "content": "First-touch SLA alert: New lead {{ $trigger.leadName }} ({{ $trigger.email }}, {{ $trigger.phone }}) has been assigned. Follow up promptly."
+                      }
+                    }
+                  ],
+                  "edges": [
+                    { "id": "e1", "source": "trigger_crm_lead_created", "target": "set_crm_lead_sla", "sourcePort": "default", "targetPort": "default" },
+                    { "id": "e2", "source": "set_crm_lead_sla", "target": "notify_crm_lead_created", "sourcePort": "default", "targetPort": "default" }
+                  ]
+                }
+                """;
+    }
+
+    private String buildCrmOpportunityWonNotifyGraph() {
+        return """
+                {
+                  "schemaVersion": "1.0",
+                  "nodes": [
+                    {
+                      "id": "trigger_crm_opp_won",
+                      "type": "trigger:event",
+                      "version": 1,
+                      "label": "On Opportunity Won",
+                      "position": { "x": 360, "y": 40 },
+                      "configuration": {
+                        "eventName": "OPPORTUNITY_WON",
+                        "eventType": "OPPORTUNITY_WON"
+                      }
+                    },
+                    {
+                      "id": "cond_opp_high_value",
+                      "type": "condition:if",
+                      "version": 1,
+                      "label": "High-Value Deal (> 100000)?",
+                      "position": { "x": 360, "y": 200 },
+                      "configuration": {
+                        "expression": "$trigger.amount > 100000"
+                      }
+                    },
+                    {
+                      "id": "notify_opp_won_high",
+                      "type": "connector:email",
+                      "version": 1,
+                      "label": "Alert Sales & Accounts",
+                      "position": { "x": 580, "y": 380 },
+                      "configuration": {
+                        "channelName": "Accounts & Billing",
+                        "recipient": "SALES_MANAGER,ACCOUNTANT",
+                        "subject": "High-Value Opportunity Won: {{ $trigger.opportunityName }} ({{ $trigger.documentNumber }})",
+                        "content": "High-value deal {{ $trigger.opportunityName }} ({{ $trigger.documentNumber }}) won for {{ $trigger.amount }}. Ready for invoicing & onboarding."
+                      }
+                    },
+                    {
+                      "id": "notify_opp_won_std",
+                      "type": "connector:email",
+                      "version": 1,
+                      "label": "Confirm Opportunity Won",
+                      "position": { "x": 140, "y": 380 },
+                      "configuration": {
+                        "channelName": "Quotations & Sales",
+                        "recipient": "SALES_MANAGER",
+                        "subject": "Opportunity Won: {{ $trigger.opportunityName }}",
+                        "content": "Opportunity {{ $trigger.opportunityName }} ({{ $trigger.documentNumber }}) marked WON (Amount: {{ $trigger.amount }})."
+                      }
+                    }
+                  ],
+                  "edges": [
+                    { "id": "e1", "source": "trigger_crm_opp_won", "target": "cond_opp_high_value", "sourcePort": "default", "targetPort": "default" },
+                    { "id": "e2", "source": "cond_opp_high_value", "target": "notify_opp_won_high", "sourcePort": "true", "targetPort": "default" },
+                    { "id": "e3", "source": "cond_opp_high_value", "target": "notify_opp_won_std", "sourcePort": "false", "targetPort": "default" }
+                  ]
+                }
+                """;
+    }
+
+    private String buildCrmTaskFollowupAlertGraph() {
+        return """
+                {
+                  "schemaVersion": "1.0",
+                  "nodes": [
+                    {
+                      "id": "trigger_crm_task_created",
+                      "type": "trigger:event",
+                      "version": 1,
+                      "label": "On CRM Task Created",
+                      "position": { "x": 360, "y": 40 },
+                      "configuration": {
+                        "eventName": "CRM_TASK_CREATED",
+                        "eventType": "CRM_TASK_CREATED"
+                      }
+                    },
+                    {
+                      "id": "notify_crm_task_created",
+                      "type": "connector:email",
+                      "version": 1,
+                      "label": "Notify Assignee & Manager",
+                      "position": { "x": 360, "y": 210 },
+                      "configuration": {
+                        "channelName": "Quotations & Sales",
+                        "recipient": "SALES_MANAGER",
+                        "subject": "CRM Task Assigned: {{ $trigger.title }}",
+                        "content": "New CRM task '{{ $trigger.title }}' (Priority: {{ $trigger.priority }}, Due: {{ $trigger.dueDate }}) has been scheduled."
+                      }
+                    }
+                  ],
+                  "edges": [
+                    { "id": "e1", "source": "trigger_crm_task_created", "target": "notify_crm_task_created", "sourcePort": "default", "targetPort": "default" }
                   ]
                 }
                 """;

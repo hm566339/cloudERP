@@ -191,6 +191,30 @@ public class StockTransferServiceImpl implements StockTransferService {
             executeTransferMovement(savedTransfer, savedLines, company, request.getInitiatedBy());
         }
 
+        if (workflowClient != null) {
+            BigDecimal totalQty = savedLines.stream()
+                    .map(l -> l.getQuantity() != null ? l.getQuantity() : BigDecimal.ZERO)
+                    .reduce(BigDecimal.ZERO, BigDecimal::add);
+            java.util.Map<String, Object> payload = new java.util.HashMap<>();
+            payload.put("documentId", savedTransfer.getId() != null ? savedTransfer.getId().toString() : null);
+            payload.put("documentNumber", savedTransfer.getTransferNo());
+            payload.put("fromWarehouseId", savedTransfer.getSourceWarehouseId() != null ? savedTransfer.getSourceWarehouseId().toString() : null);
+            payload.put("toWarehouseId", savedTransfer.getDestinationWarehouseId() != null ? savedTransfer.getDestinationWarehouseId().toString() : null);
+            payload.put("quantity", totalQty);
+            payload.put("totalQuantity", totalQty);
+            payload.put("amount", BigDecimal.ZERO);
+            payload.put("status", savedTransfer.getStatus());
+            payload.put("createdByName", CurrentUserContext.getUsername());
+            workflowClient.publishDomainEvent(
+                    company,
+                    "STOCK_TRANSFER_CREATED",
+                    "STOCK_TRANSFER",
+                    savedTransfer.getId(),
+                    savedTransfer.getTransferNo(),
+                    payload
+            );
+        }
+
         return mapper.toResponse(savedTransfer);
     }
 
@@ -364,6 +388,32 @@ public class StockTransferServiceImpl implements StockTransferService {
         transfer.setApprovedAt(LocalDateTime.now());
         transfer.setApprovedBy(CurrentUserContext.getUserId());
         StockTransfer saved = repository.save(transfer);
+        if (workflowClient != null) {
+            java.util.Map<String, Object> payload = new java.util.HashMap<>();
+            payload.put("documentId", saved.getId() != null ? saved.getId().toString() : null);
+            payload.put("documentNumber", saved.getTransferNo());
+            payload.put("fromWarehouseId", saved.getSourceWarehouseId() != null ? saved.getSourceWarehouseId().toString() : null);
+            payload.put("toWarehouseId", saved.getDestinationWarehouseId() != null ? saved.getDestinationWarehouseId().toString() : null);
+            payload.put("status", saved.getStatus());
+            payload.put("movementType", "STOCK_TRANSFER");
+            payload.put("createdByName", CurrentUserContext.getUsername());
+            workflowClient.publishDomainEvent(
+                    company,
+                    "STOCK_TRANSFER_COMPLETED",
+                    "STOCK_TRANSFER",
+                    saved.getId(),
+                    saved.getTransferNo(),
+                    payload
+            );
+            workflowClient.publishDomainEvent(
+                    company,
+                    "INVENTORY_POSTING_COMPLETED",
+                    "INVENTORY_POSTING",
+                    saved.getId(),
+                    saved.getTransferNo(),
+                    payload
+            );
+        }
         return mapper.toResponse(saved);
     }
 
@@ -390,6 +440,24 @@ public class StockTransferServiceImpl implements StockTransferService {
             transfer.setRemarks((transfer.getRemarks() != null ? transfer.getRemarks() + " | " : "") + "Rejected: " + reason);
         }
         StockTransfer saved = repository.save(transfer);
+        if (workflowClient != null) {
+            java.util.Map<String, Object> payload = new java.util.HashMap<>();
+            payload.put("documentId", saved.getId() != null ? saved.getId().toString() : null);
+            payload.put("documentNumber", saved.getTransferNo());
+            payload.put("fromWarehouseId", saved.getSourceWarehouseId() != null ? saved.getSourceWarehouseId().toString() : null);
+            payload.put("toWarehouseId", saved.getDestinationWarehouseId() != null ? saved.getDestinationWarehouseId().toString() : null);
+            payload.put("status", saved.getStatus());
+            payload.put("reason", reason);
+            payload.put("createdByName", CurrentUserContext.getUsername());
+            workflowClient.publishDomainEvent(
+                    company,
+                    "STOCK_TRANSFER_REJECTED",
+                    "STOCK_TRANSFER",
+                    saved.getId(),
+                    saved.getTransferNo(),
+                    payload
+            );
+        }
         return mapper.toResponse(saved);
     }
 
@@ -417,6 +485,21 @@ public class StockTransferServiceImpl implements StockTransferService {
 
         transfer.setStatus("CANCELLED");
         StockTransfer saved = repository.save(transfer);
+        if (workflowClient != null) {
+            java.util.Map<String, Object> payload = new java.util.HashMap<>();
+            payload.put("documentId", saved.getId() != null ? saved.getId().toString() : null);
+            payload.put("documentNumber", saved.getTransferNo());
+            payload.put("status", saved.getStatus());
+            payload.put("createdByName", CurrentUserContext.getUsername());
+            workflowClient.publishDomainEvent(
+                    company,
+                    "STOCK_TRANSFER_CANCELLED",
+                    "STOCK_TRANSFER",
+                    saved.getId(),
+                    saved.getTransferNo(),
+                    payload
+            );
+        }
         return mapper.toResponse(saved);
     }
 

@@ -66,7 +66,7 @@ describe('Company Chat & RFQ Frontend Security & Integration Suite', () => {
     );
   });
 
-  it('4. buildDynamicSidebar includes Company Chat under CRM and Accounts navigation', () => {
+  it('4. buildDynamicSidebar excludes Company Chat from CRM, Accounts, and all sidebar sections', () => {
     const companyId = 'f58637fc-6b45-42f4-8a8f-8b2b7ff9c9e5';
     const authContext = {
       user: { role: 'owner' },
@@ -74,6 +74,8 @@ describe('Company Chat & RFQ Frontend Security & Integration Suite', () => {
       modules: [
         { code: 'crm', name: 'CRM', active: true },
         { code: 'account', name: 'Account', active: true },
+        { code: 'inventory', name: 'Inventory', active: true },
+        { code: 'manufacturing', name: 'Manufacturing', active: true },
       ],
       currentCompany: { id: companyId, code: 'APEXINDIAP' },
     };
@@ -85,22 +87,27 @@ describe('Company Chat & RFQ Frontend Security & Integration Suite', () => {
       permissions: ['ALL_MODULES'],
     });
 
-    // CRM section
+    const flattenItems = (nodes) =>
+      (nodes || []).flatMap((node) => [node, ...flattenItems(node.children)]);
+    const allSidebarNodes = flattenItems(sidebar);
+
+    assert.equal(
+      allSidebarNodes.some(
+        (n) =>
+          n.id === 'crm-chat' ||
+          n.id === 'acc-txn-chat' ||
+          n.featureCode === 'COMMUNICATION_CHAT' ||
+          String(n.label || '').trim().toLowerCase() === 'company chat'
+      ),
+      false,
+      'Sidebar must not include Company Chat in any section'
+    );
+
+    // CRM section still keeps Customer Communication & Automation
     const crmGroup = sidebar.find((item) => item.id === 'sales-crm');
     assert.ok(crmGroup, 'Sidebar must contain Sales & CRM section');
-    const crmChat = crmGroup.children.find((child) => child.id === 'crm-chat');
-    assert.ok(crmChat, 'Sales & CRM section must contain crm-chat');
-    assert.equal(crmChat.path, `/company/${companyId}/sales-crm/chat`);
-    assert.equal(crmChat.featureCode, 'COMMUNICATION_CHAT');
-
-    // Accounts section
-    const accGroup = sidebar.find((item) => item.id === 'accounts');
-    assert.ok(accGroup, 'Sidebar must contain Accounts section');
-    const accTxn = accGroup.children.find((child) => child.id === 'acc-txn');
-    assert.ok(accTxn, 'Accounts section must contain Transactions');
-    const accChat = accTxn.children.find((child) => child.id === 'acc-txn-chat');
-    assert.ok(accChat, 'Accounts Transactions must contain acc-txn-chat');
-    assert.equal(accChat.path, `/company/${companyId}/sales-crm/chat`);
+    assert.ok(crmGroup.children.some((child) => child.id === 'crm-comms'));
+    assert.ok(crmGroup.children.some((child) => child.id === 'crm-automation'));
   });
 
   it('5. STOMP subscription destination adheres to multi-tenant topic pattern', () => {

@@ -19,6 +19,7 @@ import {
   Building2
 } from 'lucide-react';
 import PageHeader from '../../../components/common/PageHeader';
+import ModuleTabs, { crmCoreTabs } from '../../../components/module-tabs';
 import DataTable from '../../../components/data-table';
 import useUrlFilters from '../../../hooks/useUrlFilters';
 import ConfirmModal from '../../../components/common/ConfirmModal';
@@ -363,6 +364,8 @@ export default function LeadsPage() {
           </button>
         )}
       </PageHeader>
+
+      <ModuleTabs tabs={crmCoreTabs} />
 
       {/* Main Content Area */}
       <div className="flex-1 p-6 overflow-hidden flex flex-col">
