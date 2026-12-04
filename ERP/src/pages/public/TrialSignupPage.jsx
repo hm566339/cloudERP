@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
+import { useNavigate, useSearchParams, Link } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import * as yup from 'yup';
@@ -24,9 +24,23 @@ import {
   Check,
   ExternalLink
 } from 'lucide-react';
-import { organizationSignup } from '../../api/sso/auth';
+import {
+  startFreeTrial,
+  createBillingCheckoutOrder,
+  verifyBillingCheckout,
+} from '../../api/billing/billingApi';
 import { getSafeErrorMessage } from '../../utils/apiErrorHelper';
 import MarkLogo from '../../components/common/MarkLogo';
+
+const loadRazorpayScript = () =>
+  new Promise((resolve) => {
+    if (window.Razorpay) return resolve(true);
+    const script = document.createElement('script');
+    script.src = 'https://checkout.razorpay.com/v1/checkout.js';
+    script.onload = () => resolve(true);
+    script.onerror = () => resolve(false);
+    document.body.appendChild(script);
+  });
 
 const signupSchema = yup.object().shape({
   fullName: yup
@@ -89,6 +103,14 @@ const signupSchema = yup.object().shape({
 
 export default function TrialSignupPage() {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const requestedPlan = (searchParams.get('plan') || 'TRIAL').toUpperCase();
+  const isPaidPlan = ['BASIC', 'PRO', 'ENTERPRISE'].includes(requestedPlan);
+  const [billingCycle, setBillingCycle] = useState(
+    requestedPlan === 'ENTERPRISE' || searchParams.get('billing')?.toUpperCase() === 'ANNUAL'
+      ? 'ANNUAL'
+      : 'MONTHLY'
+  );
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [showOptionalDetails, setShowOptionalDetails] = useState(false);
@@ -167,28 +189,81 @@ export default function TrialSignupPage() {
         },
       };
 
-      const response = await organizationSignup(payload);
-      if (response?.success && response?.data) {
-        const sub = response.data.subscription;
-        const orgCode = response.data.organization?.organizationCode;
-        if (sub && orgCode) {
-          try {
-            sessionStorage.setItem(`trial_sub_${orgCode.toLowerCase()}`, JSON.stringify(sub));
-          } catch (e) {}
+      if (!isPaidPlan) {
+        const response = await startFreeTrial(payload);
+        const resData = response?.data || response;
+        if (resData?.organization) {
+          const sub = resData.subscription;
+          const orgCode = resData.organization?.organizationCode || resData.organization?.code;
+          if (sub && orgCode) {
+            try {
+              sessionStorage.setItem(`trial_sub_${orgCode.toLowerCase()}`, JSON.stringify(sub));
+            } catch (e) {}
+          }
+          setSignupSuccessData(resData);
+        } else {
+          setServerError(response?.message || 'Signup completed, but response was unexpected.');
         }
-        setSignupSuccessData(response.data);
-      } else if (response?.data) {
-        const sub = response.data.subscription;
-        const orgCode = response.data.organization?.organizationCode;
-        if (sub && orgCode) {
-          try {
-            sessionStorage.setItem(`trial_sub_${orgCode.toLowerCase()}`, JSON.stringify(sub));
-          } catch (e) {}
-        }
-        setSignupSuccessData(response.data);
-      } else {
-        setServerError(response?.message || 'Signup completed, but response was unexpected.');
+        return;
       }
+
+      // Paid Plan Flow: Create Order on Backend (authoritative server-side amount) -> Razorpay -> Verify
+      const orderRes = await createBillingCheckoutOrder({
+        planCode: requestedPlan,
+        billingCycle,
+        signup: payload,
+      });
+      const orderData = orderRes?.data || orderRes;
+      const scriptOk = await loadRazorpayScript();
+      if (!scriptOk || !window.Razorpay) {
+        setServerError('Unable to load Razorpay Checkout. Please check your network and retry.');
+        return;
+      }
+
+      await new Promise((resolve, reject) => {
+        const rzp = new window.Razorpay({
+          key: orderData.keyId,
+          amount: orderData.amountInPaise,
+          currency: orderData.currency || 'INR',
+          name: 'Mark2 ERP',
+          description: `${orderData.planName} (${orderData.billingCycle})`,
+          order_id: orderData.orderId,
+          prefill: {
+            name: payload.fullName,
+            email: payload.email,
+          },
+          handler: async (rzpResponse) => {
+            try {
+              const verifiedRes = await verifyBillingCheckout({
+                orderId: rzpResponse.razorpay_order_id || orderData.orderId,
+                paymentId: rzpResponse.razorpay_payment_id,
+                signature: rzpResponse.razorpay_signature,
+              });
+              const vData = verifiedRes?.data || verifiedRes;
+              setSignupSuccessData({
+                organization: {
+                  id: vData.organizationId || orderData.organizationId,
+                  organizationCode: vData.organizationCode || orderData.organizationCode,
+                  displayName: payload.organizationName,
+                },
+                company: payload.company,
+                subscription: {
+                  status: vData.status || 'ACTIVE',
+                  planCode: vData.planCode || requestedPlan,
+                  currentPeriodEnd: vData.currentPeriodEnd,
+                },
+              });
+              resolve();
+            } catch (verifyErr) {
+              reject(verifyErr);
+            }
+          },
+          modal: {
+            ondismiss: () => reject(new Error('Payment cancelled before completion.')),
+          },
+        });
+        rzp.open();
+      });
     } catch (err) {
       console.error('Trial signup error:', err);
       const safeMsg = getSafeErrorMessage(err, 'Failed to complete signup. Please verify your details.');
@@ -781,7 +856,9 @@ export default function TrialSignupPage() {
                       </>
                     ) : (
                       <>
-                        <span>Start 30-Day Free Trial</span>
+                        <span>
+                          {isPaidPlan ? `Proceed to ${requestedPlan} Checkout (${billingCycle})` : 'Start 30-Day Free Trial'}
+                        </span>
                         <ArrowRight size={16} />
                       </>
                     )}

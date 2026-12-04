@@ -88,6 +88,43 @@ public class SubscriptionPlan {
     @Builder.Default
     private Boolean isTrial = false;
 
+    @Column(name = "billing_cycle", nullable = false, length = 20)
+    @Builder.Default
+    private String billingCycle = "MONTHLY";
+
+    @Column(name = "annual_discount_pct", precision = 5, scale = 2)
+    @Builder.Default
+    private BigDecimal annualDiscountPct = new BigDecimal("15.00");
+
+    @Column(name = "feature_flags_json", columnDefinition = "TEXT")
+    private String featureFlagsJson;
+
+    @Column(name = "sort_order")
+    @Builder.Default
+    private Integer sortOrder = 0;
+
+    /**
+     * Authoritative server-side price computation for MONTHLY or ANNUAL billing.
+     * Never trust client-supplied prices.
+     */
+    public BigDecimal resolvePriceForCycle(String requestedCycle) {
+        BigDecimal base = price != null ? price : BigDecimal.ZERO;
+        if (Boolean.TRUE.equals(isTrial) || base.compareTo(BigDecimal.ZERO) <= 0) {
+            return BigDecimal.ZERO;
+        }
+        String baseCycle = billingCycle != null ? billingCycle.toUpperCase() : "MONTHLY";
+        String targetCycle = requestedCycle != null ? requestedCycle.toUpperCase() : baseCycle;
+        if ("ANNUAL".equals(targetCycle) && "MONTHLY".equals(baseCycle)) {
+            BigDecimal discountPct = annualDiscountPct != null ? annualDiscountPct : new BigDecimal("15.00");
+            BigDecimal multiplier = BigDecimal.ONE.subtract(
+                    discountPct.divide(BigDecimal.valueOf(100), 4, java.math.RoundingMode.HALF_UP));
+            return base.multiply(BigDecimal.valueOf(12))
+                    .multiply(multiplier)
+                    .setScale(2, java.math.RoundingMode.HALF_UP);
+        }
+        return base.setScale(2, java.math.RoundingMode.HALF_UP);
+    }
+
     @OneToMany(mappedBy = "plan", cascade = CascadeType.ALL, orphanRemoval = true)
     @Builder.Default
     private List<SubscriptionPlanModule> planModules = new ArrayList<>();

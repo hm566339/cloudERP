@@ -106,6 +106,10 @@ public class Subscription {
     @Column(name = "plan_version_code", length = 120)
     private String planVersionCode;
 
+    @Column(name = "billing_cycle", length = 20)
+    @Builder.Default
+    private String billingCycle = "MONTHLY";
+
     @CreationTimestamp
     @Column(name = "created_at", updatable = false)
     private LocalDateTime createdAt;

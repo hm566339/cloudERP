@@ -1,11 +1,47 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, HelpCircle, ChevronDown, Check } from 'lucide-react';
+import { ArrowRight, HelpCircle, ChevronDown, Check, X, CheckCircle2, Loader2 } from 'lucide-react';
 import { FAQ_ITEMS, PRICING_PLANS } from './landingData';
+import { submitEnterpriseInquiry } from '../../../api/billing/billingApi';
 
 export default function LandingPricing() {
   const [openFaqIndex, setOpenFaqIndex] = useState(0);
   const [isAnnual, setIsAnnual] = useState(false);
+  const [enterpriseModalOpen, setEnterpriseModalOpen] = useState(false);
+  const [inquiryForm, setInquiryForm] = useState({
+    fullName: '',
+    email: '',
+    phone: '',
+    companyName: '',
+    companiesCount: '10',
+    usersCount: '50',
+    notes: '',
+  });
+  const [inquirySubmitting, setInquirySubmitting] = useState(false);
+  const [inquirySuccess, setInquirySuccess] = useState(false);
+  const [inquiryError, setInquiryError] = useState('');
+
+  const handleInquirySubmit = async (e) => {
+    e.preventDefault();
+    setInquiryError('');
+    setInquirySubmitting(true);
+    try {
+      await submitEnterpriseInquiry({
+        fullName: inquiryForm.fullName,
+        email: inquiryForm.email,
+        phone: inquiryForm.phone,
+        companyName: inquiryForm.companyName,
+        companiesCount: Number(inquiryForm.companiesCount) || 10,
+        usersCount: Number(inquiryForm.usersCount) || 50,
+        notes: inquiryForm.notes,
+      });
+      setInquirySuccess(true);
+    } catch (err) {
+      setInquiryError(err?.response?.data?.message || err?.message || 'Failed to submit inquiry.');
+    } finally {
+      setInquirySubmitting(false);
+    }
+  };
 
   const toggleFaq = (index) => {
     setOpenFaqIndex(openFaqIndex === index ? null : index);
@@ -161,19 +197,36 @@ export default function LandingPricing() {
 
                 {/* CTA Action */}
                 <div className="mt-7 pt-5 border-t border-[#D5D8CA]/60 dark:border-[#26382B]">
-                  <Link
-                    to={plan.ctaLink}
-                    className={`w-full inline-flex items-center justify-center gap-1.5 py-3 px-4 rounded-xl text-xs font-bold transition-all shadow-xs group ${
-                      isTrial
-                        ? 'bg-[#2E3D28] dark:bg-[#10B981] text-white dark:text-[#051A0E] hover:bg-[#3C4E34] dark:hover:bg-[#34D399]'
-                        : isEnterprise
-                        ? 'bg-[#A9B887] dark:bg-[#10B981] text-[#2E3D28] dark:text-[#051A0E] hover:bg-[#B8C896] dark:hover:bg-[#34D399]'
-                        : 'bg-[#EDEEE4] dark:bg-[#1F2C21] text-[#2E3D28] dark:text-[#ECF2EC] hover:bg-[#DCE2CF] dark:hover:bg-[#28392B] border border-[#D5D8CA] dark:border-[#2E3D31]'
-                    }`}
-                  >
-                    <span>{plan.ctaText}</span>
-                    <ArrowRight size={14} className="group-hover:translate-x-1 transition-transform" />
-                  </Link>
+                  {isEnterprise ? (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setInquirySuccess(false);
+                        setInquiryError('');
+                        setEnterpriseModalOpen(true);
+                      }}
+                      className="w-full inline-flex items-center justify-center gap-1.5 py-3 px-4 rounded-xl text-xs font-bold transition-all shadow-xs group bg-[#A9B887] dark:bg-[#10B981] text-[#2E3D28] dark:text-[#051A0E] hover:bg-[#B8C896] dark:hover:bg-[#34D399] cursor-pointer"
+                    >
+                      <span>{plan.ctaText}</span>
+                      <ArrowRight size={14} className="group-hover:translate-x-1 transition-transform" />
+                    </button>
+                  ) : (
+                    <Link
+                      to={
+                        isTrial
+                          ? '/try-free?plan=TRIAL'
+                          : `/try-free?plan=${encodeURIComponent(plan.code)}&billing=${isAnnual ? 'ANNUAL' : 'MONTHLY'}`
+                      }
+                      className={`w-full inline-flex items-center justify-center gap-1.5 py-3 px-4 rounded-xl text-xs font-bold transition-all shadow-xs group ${
+                        isTrial
+                          ? 'bg-[#2E3D28] dark:bg-[#10B981] text-white dark:text-[#051A0E] hover:bg-[#3C4E34] dark:hover:bg-[#34D399]'
+                          : 'bg-[#EDEEE4] dark:bg-[#1F2C21] text-[#2E3D28] dark:text-[#ECF2EC] hover:bg-[#DCE2CF] dark:hover:bg-[#28392B] border border-[#D5D8CA] dark:border-[#2E3D31]'
+                      }`}
+                    >
+                      <span>{plan.ctaText}</span>
+                      <ArrowRight size={14} className="group-hover:translate-x-1 transition-transform" />
+                    </Link>
+                  )}
                 </div>
               </div>
             );
@@ -237,6 +290,107 @@ export default function LandingPricing() {
           </div>
         </div>
       </div>
+
+      {/* Enterprise Inquiry / Direct Checkout Modal */}
+      {enterpriseModalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4">
+          <div className="w-full max-w-lg rounded-3xl bg-[#F7F7F0] dark:bg-[#161D17] border border-[#D5D8CA] dark:border-[#26382B] p-6 sm:p-7 shadow-2xl space-y-4">
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <h3 className="text-lg font-bold text-[#2E3D28] dark:text-white">Enterprise Plan Inquiry</h3>
+                <p className="text-xs text-[#485942] dark:text-[#A3B5A5] mt-0.5">
+                  Request custom multi-entity onboarding or proceed directly to ₹19,999/yr Enterprise checkout.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setEnterpriseModalOpen(false)}
+                className="p-1.5 rounded-lg text-[#485942] hover:bg-[#DCE2CF] dark:hover:bg-[#1F2C21]"
+              >
+                <X size={16} />
+              </button>
+            </div>
+
+            {inquirySuccess ? (
+              <div className="p-5 rounded-2xl bg-[#DCE2CF]/50 dark:bg-[#1F2C21] border border-[#A9B887] text-center space-y-3">
+                <CheckCircle2 size={32} className="mx-auto text-[#16A34A] dark:text-[#34D399]" />
+                <p className="text-sm font-bold text-[#2E3D28] dark:text-white">Inquiry Received!</p>
+                <p className="text-xs text-[#485942] dark:text-[#A3B5A5]">
+                  Our enterprise solutions team will reach out to {inquiryForm.email} shortly.
+                </p>
+                <Link
+                  to="/try-free?plan=ENTERPRISE&billing=ANNUAL"
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#2E3D28] dark:bg-[#10B981] text-white dark:text-[#051A0E] text-xs font-bold"
+                >
+                  <span>Or Proceed to Direct Checkout (₹19,999/yr)</span>
+                  <ArrowRight size={14} />
+                </Link>
+              </div>
+            ) : (
+              <form onSubmit={handleInquirySubmit} className="space-y-3 text-xs">
+                {inquiryError && (
+                  <div className="p-2.5 rounded-lg bg-rose-50 border border-rose-200 text-rose-700">{inquiryError}</div>
+                )}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <input
+                    required
+                    placeholder="Full Name *"
+                    value={inquiryForm.fullName}
+                    onChange={(e) => setInquiryForm({ ...inquiryForm, fullName: e.target.value })}
+                    className="w-full px-3 py-2 rounded-xl bg-white dark:bg-[#101411] border border-[#D5D8CA] dark:border-[#2E3D31]"
+                  />
+                  <input
+                    required
+                    type="email"
+                    placeholder="Work Email *"
+                    value={inquiryForm.email}
+                    onChange={(e) => setInquiryForm({ ...inquiryForm, email: e.target.value })}
+                    className="w-full px-3 py-2 rounded-xl bg-white dark:bg-[#101411] border border-[#D5D8CA] dark:border-[#2E3D31]"
+                  />
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <input
+                    required
+                    placeholder="Company / Group Name *"
+                    value={inquiryForm.companyName}
+                    onChange={(e) => setInquiryForm({ ...inquiryForm, companyName: e.target.value })}
+                    className="w-full px-3 py-2 rounded-xl bg-white dark:bg-[#101411] border border-[#D5D8CA] dark:border-[#2E3D31]"
+                  />
+                  <input
+                    placeholder="Phone Number"
+                    value={inquiryForm.phone}
+                    onChange={(e) => setInquiryForm({ ...inquiryForm, phone: e.target.value })}
+                    className="w-full px-3 py-2 rounded-xl bg-white dark:bg-[#101411] border border-[#D5D8CA] dark:border-[#2E3D31]"
+                  />
+                </div>
+                <textarea
+                  rows={2}
+                  placeholder="Expected companies, users, or manufacturing requirements..."
+                  value={inquiryForm.notes}
+                  onChange={(e) => setInquiryForm({ ...inquiryForm, notes: e.target.value })}
+                  className="w-full px-3 py-2 rounded-xl bg-white dark:bg-[#101411] border border-[#D5D8CA] dark:border-[#2E3D31]"
+                />
+                <div className="flex flex-col sm:flex-row items-center justify-between gap-2 pt-2">
+                  <Link
+                    to="/try-free?plan=ENTERPRISE&billing=ANNUAL"
+                    className="text-[11px] font-semibold text-[#2E3D28] dark:text-[#34D399] underline"
+                  >
+                    Skip inquiry → Direct Checkout (₹19,999/yr)
+                  </Link>
+                  <button
+                    type="submit"
+                    disabled={inquirySubmitting}
+                    className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-5 py-2.5 rounded-xl bg-[#2E3D28] dark:bg-[#10B981] text-white dark:text-[#051A0E] font-bold disabled:opacity-50"
+                  >
+                    {inquirySubmitting && <Loader2 size={14} className="animate-spin" />}
+                    <span>Submit Inquiry</span>
+                  </button>
+                </div>
+              </form>
+            )}
+          </div>
+        </div>
+      )}
     </section>
   );
 }

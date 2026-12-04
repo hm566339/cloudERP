@@ -27,6 +27,8 @@ public final class SsoPublicEndpoints {
             "/api/admin/auth/login",
             "/api/sso/admin/auth/login",
             "/api/sso/auth/login",
+            "/api/billing/v1/**",
+            "/api/sso/billing/v1/**",
             "/api/billing/webhook/**",
             "/api/sso/billing/webhook/**",
             "/api/webhooks/**",
