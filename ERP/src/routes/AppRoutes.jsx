@@ -52,6 +52,9 @@ const NotFound = lazy(() => import("../pages/NotFound"));
 // ─── Public Landing & SaaS Trial ──────────────────────────────────────────────
 const LandingPage = lazy(() => import("../pages/public/LandingPage"));
 const TrialSignupPage = lazy(() => import("../pages/public/TrialSignupPage"));
+const PrivacyPolicyPage = lazy(() => import("../pages/public/PrivacyPolicyPage"));
+const TermsOfServicePage = lazy(() => import("../pages/public/TermsOfServicePage"));
+const DataDeletionPage = lazy(() => import("../pages/public/DataDeletionPage"));
 const SubscriptionPage = lazy(() => import("../pages/subscription/SubscriptionPage"));
 
 // ─── Company Selection ────────────────────────────────────────────────────────
@@ -531,6 +534,9 @@ export default function AppRoutes() {
     currentPath === '/' ||
     currentPath === '/landing' ||
     currentPath === '/try-free' ||
+    currentPath === '/privacy-policy' ||
+    currentPath === '/terms-of-service' ||
+    currentPath === '/data-deletion' ||
     currentPath === '/modules' ||
     currentPath === '/admin-login' ||
     currentPath === '/403' ||
@@ -617,6 +623,9 @@ export default function AppRoutes() {
           <Route path="/" element={<RootIndexHandler />} />
           <Route path="/landing" element={<LandingPage />} />
           <Route path="/try-free" element={<TrialSignupPage />} />
+          <Route path="/privacy-policy" element={<PrivacyPolicyPage />} />
+          <Route path="/terms-of-service" element={<TermsOfServicePage />} />
+          <Route path="/data-deletion" element={<DataDeletionPage />} />
 
           {/* ── PUBLIC (Auth Layout) ── */}
           <Route element={<AuthLayout />}>
