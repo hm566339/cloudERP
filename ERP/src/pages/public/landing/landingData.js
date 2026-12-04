@@ -32,7 +32,10 @@ import {
   TrendingUp,
   Layers,
   Cpu,
-  FileText
+  FileText,
+  Target,
+  Zap,
+  MessageSquare,
 } from 'lucide-react';
 
 // ==============================================================================
@@ -40,93 +43,138 @@ import {
 // ==============================================================================
 export const ERP_MODULES = [
   {
-    id: 'finance',
-    name: 'Finance & Core Accounting',
-    shortName: 'Accounts',
-    description: 'Double-entry general ledger, customizable chart of accounts, journal entries, bank reconciliations, cash flow, and financial year closing.',
-    icon: Banknote,
-    badge: 'Core Accounting',
-    highlightMetric: '100% Balanced Ledger',
+    id: 'crm',
+    name: 'Sales & CRM',
+    shortName: 'CRM',
+    description: 'Multi-channel lead capture from Meta Lead Ads, IndiaMART, TradeIndia & webhooks with lead scoring, round-robin routing, opportunity Kanban pipelines, and campaigns.',
+    icon: Target,
+    badge: 'Growth & Pipeline',
+    highlightMetric: 'Omnichannel Capture',
     features: [
-      'Multi-tier Chart of Accounts (Assets, Liabilities, Equity, P&L)',
-      'General Ledger & Journal Vouchers (JVs) with auto-balance rules',
-      'Bank Reconciliation, Cash Book & Payment Vouchers',
-      'Real-time Trial Balance, Profit & Loss, and Balance Sheet'
+      'Meta / Facebook Lead Ads OAuth & IndiaMART / TradeIndia sync',
+      'Lead scoring, qualification rules & round-robin auto-routing',
+      'Accounts, Contacts, Opportunity Kanban & configurable Pipelines',
+      'Tasks & Activities timeline, Campaigns & Multi-touch Attribution'
     ],
   },
   {
     id: 'sales',
     name: 'Sales & Revenue Operations',
     shortName: 'Sales',
-    description: 'Streamline the full revenue cycle: customer inquiries, quote approvals, proforma invoices, sales orders, delivery challans, and GST tax invoices.',
+    description: 'End-to-end Order-to-Cash lifecycle from customer quotations and proforma invoices to sales orders, delivery challans, GST tax invoices, and receipt vouchers.',
     icon: ShoppingCart,
     badge: 'Revenue Engine',
-    highlightMetric: 'Zero Re-keying',
+    highlightMetric: 'Quotation to Receipt',
     features: [
-      'Quotation to Sales Order conversion with 1-click generation',
-      'Multi-warehouse Delivery Challan & Dispatch confirmation',
-      'GST Tax Invoicing with HSN/SAC breakdown & payment terms',
-      'Customer Outstanding Ledger, Credit Limits & Credit Notes'
+      'Quotation → Proforma Invoice (PI) → Sales Order 1-click conversion',
+      'Multi-warehouse Delivery Challans & dispatch tracking',
+      'GST Tax Invoices with HSN/SAC breakup & E-Invoice support',
+      'Receipt Vouchers, Credit Notes & Customer Outstanding Ledger'
     ],
   },
   {
     id: 'purchase',
-    name: 'Procurement & Vendor Management',
-    shortName: 'Procurement',
-    description: 'Automate procure-to-pay pipelines: internal purchase requisitions, supplier RFQ tenders, purchase orders, 3-way matching, and AP bills.',
+    name: 'Procurement & Expenses',
+    shortName: 'Purchase',
+    description: 'Automate Procure-to-Pay and employee spend: purchase requisitions, supplier RFQs, quote comparisons, purchase orders, GRN, AP bills, and reimbursements.',
     icon: Briefcase,
     badge: 'Procurement',
     highlightMetric: '3-Way Matching',
     features: [
-      'Purchase Requisitions (PR) with department approval rules',
-      'RFQ Supplier Bidding, Price Quotation & Rate Comparison',
-      'Binding Purchase Orders (PO) & Goods Receipts (GRN)',
-      'Vendor AP Invoices, Tax Deduction at Source & Debit Notes'
+      'Purchase Requisitions (PR) & RFQ supplier rate comparison',
+      'Purchase Orders (PO) & Goods Receipt Notes (GRN)',
+      'Vendor AP Invoices, Payments & Debit Notes',
+      'Employee Expense Requests, Claims & Reimbursements'
     ],
   },
   {
     id: 'inventory',
     name: 'Multi-Warehouse Inventory',
     shortName: 'Inventory',
-    description: 'Real-time stock tracking across regional warehouses and bin locations, batch/lot tracking, serial numbers, transfer orders, and FIFO valuation.',
+    description: 'Real-time stock visibility across warehouses and bin locations with batch/serial tracking, stock reservations, transfers, adjustments, and FIFO cost valuation.',
     icon: Box,
     badge: 'Supply Chain',
-    highlightMetric: 'Live Stock Visibility',
+    highlightMetric: 'Live Stock & FIFO',
     features: [
-      'Multi-Warehouse & Bin Location Visibility across all plants',
-      'Batch Number & Serial Number Tracking with expiry controls',
-      'Inter-Warehouse Stock Transfer Orders with in-transit tracking',
-      'Automated Low Stock Alerts & FIFO Cost Layer Valuation'
+      'Products, Categories, UoMs, Price Lists, Batches & Serials',
+      'Multi-Warehouse & Bin Location stock reservations',
+      'Inter-Warehouse Stock Transfers, Adjustments & Opening Stock',
+      'Inventory Cost Layers, Period Snapshots & Inventory Posting'
     ],
   },
   {
-    id: 'gst',
-    name: 'Statutory GST & Tax Compliance',
-    shortName: 'GST Compliance',
-    description: 'Automated GST computation (CGST, SGST, IGST) based on place of supply, tax slab masters, HSN code lookups, and statutory return filing.',
-    icon: ShieldCheck,
-    badge: 'Tax Compliance',
-    highlightMetric: 'India GST Ready',
+    id: 'manufacturing',
+    name: 'Manufacturing & Shop Floor',
+    shortName: 'Manufacturing',
+    description: 'Manage multi-level Bills of Materials (BOM), production orders, material consumption, work centers, job cards, batch quality holds, and WIP tracking.',
+    icon: Factory,
+    badge: 'Production',
+    highlightMetric: 'BOM to WIP',
     features: [
-      'Automated GSTR-1 Sales Invoices outward supply summary',
-      'GSTR-3B Return Tax Liability & Input Tax Credit calculation',
-      'GSTR-2B Input Tax Credit (ITC) reconciliation log',
-      'Central HSN / SAC Code Master & State Tax Slabs'
+      'Bill of Materials (BOM) & Product Profiles management',
+      'Production Orders with automated Inventory Stock In/Out sync',
+      'Work Centers, Job Cards, Material Consumption & Scrap tracking',
+      'Batches & Quality Holds, Genealogy, WIP & Production Costing'
+    ],
+  },
+  {
+    id: 'finance',
+    name: 'Accounting, Banking & GST',
+    shortName: 'Accounting',
+    description: 'Double-entry Chart of Accounts, GL journals, bank reconciliation, budgets, and statutory Indian GST compliance (GSTR-1, GSTR-3B, GSTR-2B, HSN & ITC).',
+    icon: Banknote,
+    badge: 'Finance & Tax',
+    highlightMetric: 'GST & GL Ready',
+    features: [
+      'Chart of Accounts, Account Groups, Fiscal Years & GL Journals',
+      'Bank Accounts, Bank Transactions & Bank Reconciliation',
+      'Trial Balance, Profit & Loss, Balance Sheet, Cash Flow & Budgets',
+      'GST Master, Tax Slabs, HSN/SAC, GSTR-1, GSTR-3B & GSTR-2B'
     ],
   },
   {
     id: 'workflows',
-    name: 'Workflows & Approval Hierarchy',
-    shortName: 'Governance',
-    description: 'Enterprise governance with multi-level approval hierarchies for high-value purchase orders, sales quotations, credit notes, and budget lines.',
-    icon: GitBranch,
-    badge: 'Governance',
-    highlightMetric: 'Immutable Audit Trail',
+    name: 'Automation Studio & Approvals',
+    shortName: 'Workflows',
+    description: 'Visual DAG workflow builder with domain-event triggers, conditional branching, ERP action nodes, multi-level approval hierarchies, and live execution debugger.',
+    icon: Zap,
+    badge: 'Automation',
+    highlightMetric: 'Visual DAG Engine',
     features: [
-      'Configurable Multi-Stage Approval Rules by document value',
-      'Role-based Task Assignment & Live Approvals Inbox',
-      'Document Rejection Reason Tracking & Return for revision',
-      'Immutable Audit Trail capturing user, timestamp & previous state'
+      'Drag-and-drop Automation Studio with DAG compiler & validator',
+      'Cross-module domain event triggers (CRM, Sales, Mfg, Inventory)',
+      'Multi-stage Approval Requests inbox & document callbacks',
+      'Live WebSocket Execution Debugger & versioned rollouts'
+    ],
+  },
+  {
+    id: 'communication',
+    name: 'Team Chat & Omnichannel Comms',
+    shortName: 'Communication',
+    description: 'Built-in real-time team chat channels, quotation collaboration cards, Email & WhatsApp messaging dispatch, and unified in-app notification center.',
+    icon: MessageSquare,
+    badge: 'Collaboration',
+    highlightMetric: 'Real-Time WebSocket',
+    features: [
+      'WebSocket Team Channels, Direct Messages & Member controls',
+      'Interactive Quotation Request & Ready cards inside chat',
+      'Email & WhatsApp Business webhook messaging dispatch',
+      'Unified In-App Notification Bell with read/unread tracking'
+    ],
+  },
+  {
+    id: 'admin',
+    name: 'Multi-Tenant SSO & System Admin',
+    shortName: 'System Admin',
+    description: 'Enterprise identity and tenant governance with RSA JWT SSO, multi-organization & multi-company isolation, granular RBAC, subscriptions, and dynamic gateway routing.',
+    icon: ShieldCheck,
+    badge: 'Platform & SSO',
+    highlightMetric: 'Tenant Isolated',
+    features: [
+      'Multi-Organization & Multi-Company workspace provisioning',
+      'RSA JWT SSO, Session Management & Support Impersonation',
+      'Role Templates & granular Module/Feature RBAC permissions',
+      'Dynamic API Gateway routing, Subscription Plans & Audit Logs'
     ],
   },
 ];

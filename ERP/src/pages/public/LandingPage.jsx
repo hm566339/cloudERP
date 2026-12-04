@@ -49,12 +49,12 @@ export default function LandingPage() {
 
   // Set document title & meta tags for SEO
   useEffect(() => {
-    document.title = 'Mark2 ERP — Run Your Business Smarter with One Powerful Multi-Company ERP';
+    document.title = 'Mark2 ERP — Complete CRM, Sales, Inventory, Manufacturing, Accounting & Automation Suite';
     const metaDesc = document.querySelector('meta[name="description"]');
     if (metaDesc) {
       metaDesc.setAttribute(
         'content',
-        'Mark2 ERP connects sales, procurement, multi-warehouse inventory, double-entry accounting, and statutory Indian GST in one secure multi-tenant platform. Start your 30-day free trial today.'
+        'Mark2 ERP unifies Sales & CRM, Quotation-to-Invoice, Procurement, Multi-Warehouse Inventory, Manufacturing, Double-Entry Accounting & GST, Visual Workflow Automation, Team Chat, and Multi-Tenant SSO.'
       );
     }
   }, []);
@@ -79,7 +79,7 @@ export default function LandingPage() {
         <LandingDemoPreview />
       </LandingHero>
 
-      {/* 3. Integrated Capabilities & 6-Module Grid (#modules) */}
+      {/* 3. Integrated Capabilities & 9-Module Grid (#modules) */}
       <LandingModules />
 
       {/* 4. Connected Pipelines & Approval Governance Visualizer (#workflows) */}

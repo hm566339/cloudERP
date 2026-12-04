@@ -25,7 +25,7 @@ export default function LandingModules() {
           </p>
         </div>
 
-        {/* 6 Modules Grid with Micro-Interactions */}
+        {/* 9 Modules Grid with Micro-Interactions */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
           {ERP_MODULES.map((mod) => {
             const Icon = mod.icon;
@@ -87,7 +87,7 @@ export default function LandingModules() {
           <div>
             <h4 className="text-base font-bold text-[#2E3D28] dark:text-white flex items-center justify-center sm:justify-start gap-2">
               <Sparkles size={16} className="text-[#A9B887] dark:text-[#34D399]" />
-              <span>All 6 Core Modules Are Included in Your 30-Day Free Trial</span>
+              <span>All 9 Core Modules Are Included in Your 30-Day Free Trial</span>
             </h4>
             <p className="text-xs sm:text-sm text-[#485942] dark:text-[#A3B5A5] mt-0.5">
               No artificial feature gates or hidden add-on fees. Provision your trial workspace and evaluate with your real business operations.
