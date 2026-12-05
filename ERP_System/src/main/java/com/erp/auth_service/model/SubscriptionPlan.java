@@ -88,7 +88,7 @@ public class SubscriptionPlan {
     @Builder.Default
     private Boolean isTrial = false;
 
-    @Column(name = "billing_cycle", nullable = false, length = 20)
+    @Column(name = "billing_cycle", length = 20)
     @Builder.Default
     private String billingCycle = "MONTHLY";
 

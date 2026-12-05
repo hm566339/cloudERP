@@ -33,6 +33,7 @@ public class DatabaseSchemaBootstrap implements CommandLineRunner {
         ensureOrganizationAppearanceTableSafely();
         ensureGeneralSettingsTablesSafely();
         ensureOrganizationSettingsTablesSafely();
+        ensureBillingColumnsAndTablesSafely();
     }
 
     private void dropColumnNotNullSafely(String tableName, String columnName) {
@@ -287,6 +288,35 @@ public class DatabaseSchemaBootstrap implements CommandLineRunner {
             log.info("Successfully verified/created organization_appearance table.");
         } catch (Exception ex) {
             log.warn("Could not ensure organization_appearance table: {}", ex.getMessage());
+        }
+    }
+
+    private void ensureBillingColumnsAndTablesSafely() {
+        try {
+            addColumnIfMissingSafely("subscription_plan", "billing_cycle", "VARCHAR(20) DEFAULT 'MONTHLY'");
+            addColumnIfMissingSafely("subscription_plan", "annual_discount_pct", "NUMERIC(5,2) DEFAULT 15.00");
+            addColumnIfMissingSafely("subscription_plan", "feature_flags_json", "TEXT");
+            addColumnIfMissingSafely("subscription_plan", "sort_order", "INT DEFAULT 0");
+            jdbcTemplate.execute("UPDATE subscription_plan SET billing_cycle = 'MONTHLY' WHERE billing_cycle IS NULL");
+            jdbcTemplate.execute("UPDATE subscription_plan SET annual_discount_pct = 15.00 WHERE annual_discount_pct IS NULL");
+            addColumnIfMissingSafely("subscription", "billing_cycle", "VARCHAR(20) DEFAULT 'MONTHLY'");
+            jdbcTemplate.execute("""
+                CREATE TABLE IF NOT EXISTS enterprise_inquiries (
+                    id UUID PRIMARY KEY,
+                    full_name VARCHAR(255) NOT NULL,
+                    email VARCHAR(255) NOT NULL,
+                    phone VARCHAR(30),
+                    company_name VARCHAR(255) NOT NULL,
+                    companies_count INT,
+                    users_count INT,
+                    notes TEXT,
+                    status VARCHAR(30) NOT NULL DEFAULT 'NEW',
+                    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+                )
+            """);
+            log.info("Successfully verified/added billing columns and enterprise_inquiries table.");
+        } catch (Exception ex) {
+            log.warn("Could not ensure billing columns/tables: {}", ex.getMessage());
         }
     }
 }

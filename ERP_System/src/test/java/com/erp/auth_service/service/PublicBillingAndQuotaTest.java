@@ -7,32 +7,18 @@ import com.erp.auth_service.repository.CompanyRepository;
 import com.erp.auth_service.repository.SubscriptionPlanRepository;
 import com.erp.auth_service.repository.SubscriptionRepository;
 import com.erp.auth_service.repository.UserRepository;
-import com.erp.auth_service.utility.AccountStatus;
 import com.erp.auth_service.utility.SubscriptionStatus;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.Mock;
-import org.mockito.junit.jupiter.MockitoExtension;
 
+import java.lang.reflect.Proxy;
 import java.math.BigDecimal;
 import java.util.Optional;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.Mockito.when;
 
-@ExtendWith(MockitoExtension.class)
 class PublicBillingAndQuotaTest {
-
-    @Mock
-    private SubscriptionRepository subscriptionRepository;
-    @Mock
-    private SubscriptionPlanRepository subscriptionPlanRepository;
-    @Mock
-    private CompanyRepository companyRepository;
-    @Mock
-    private UserRepository userRepository;
 
     @Test
     void resolvePriceForCycle_computesServerSide15PercentAnnualDiscount() {
@@ -71,13 +57,6 @@ class PublicBillingAndQuotaTest {
 
     @Test
     void planQuotaService_enforcesCompanyAndUserLimitsAndFeatureFlags() {
-        PlanQuotaService quotaService = new PlanQuotaService(
-                subscriptionRepository,
-                subscriptionPlanRepository,
-                companyRepository,
-                userRepository,
-                new ObjectMapper());
-
         UUID orgId = UUID.randomUUID();
         UUID companyId = UUID.randomUUID();
 
@@ -95,13 +74,34 @@ class PublicBillingAndQuotaTest {
                 .status(SubscriptionStatus.ACTIVE)
                 .build();
 
-        when(subscriptionRepository.findEffectiveByOrganizationId(orgId)).thenReturn(Optional.of(activeSub));
-        when(companyRepository.countByOrganization_IdAndActiveTrue(orgId)).thenReturn(1L);
-        when(userRepository.countByCompanyIdAndAccountStatus(companyId, AccountStatus.ACTIVE)).thenReturn(5L);
+        SubscriptionRepository subRepo = stub(SubscriptionRepository.class, (m, args) -> {
+            if ("findEffectiveByOrganizationId".equals(m)) return Optional.of(activeSub);
+            return null;
+        });
+        SubscriptionPlanRepository planRepo = stub(SubscriptionPlanRepository.class, (m, args) -> Optional.empty());
+        CompanyRepository companyRepo = stub(CompanyRepository.class, (m, args) -> {
+            if ("countByOrganization_IdAndActiveTrue".equals(m)) return 1L;
+            return 0L;
+        });
+        UserRepository userRepo = stub(UserRepository.class, (m, args) -> {
+            if ("countByCompanyIdAndAccountStatus".equals(m)) return 5L;
+            return 0L;
+        });
+
+        PlanQuotaService quotaService = new PlanQuotaService(
+                subRepo, planRepo, companyRepo, userRepo, new ObjectMapper());
 
         assertThrows(ForbiddenException.class, () -> quotaService.assertCanCreateCompany(orgId));
         assertThrows(ForbiddenException.class, () -> quotaService.assertCanAddUserToCompany(orgId, companyId));
         assertTrue(quotaService.hasFeature(orgId, "ACCOUNT"));
         assertFalse(quotaService.hasFeature(orgId, "manufacturing"));
+    }
+
+    @SuppressWarnings("unchecked")
+    private <T> T stub(Class<T> iface, java.util.function.BiFunction<String, Object[], Object> handler) {
+        return (T) Proxy.newProxyInstance(
+                iface.getClassLoader(),
+                new Class<?>[]{iface},
+                (proxy, method, args) -> handler.apply(method.getName(), args));
     }
 }
