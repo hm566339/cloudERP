@@ -36,20 +36,32 @@ import {
   Target,
   Zap,
   MessageSquare,
+  UserCheck,
+  PieChart,
 } from 'lucide-react';
 
 // ==============================================================================
-// 1. Comprehensive ERP Modules based on actual codebase capabilities
+// 1. Comprehensive ERP Modules based on actual codebase capabilities (11 Modules)
 // ==============================================================================
+export const MODULE_CATEGORIES = [
+  { id: 'all', label: 'All 11 Modules' },
+  { id: 'revenue', label: 'CRM & Sales' },
+  { id: 'operations', label: 'Supply Chain & Mfg' },
+  { id: 'finance', label: 'Finance, GST & HR' },
+  { id: 'platform', label: 'Automation & Platform' },
+];
+
 export const ERP_MODULES = [
   {
     id: 'crm',
+    category: 'revenue',
     name: 'Sales & CRM',
     shortName: 'CRM',
     description: 'Multi-channel lead capture from Meta Lead Ads, IndiaMART, TradeIndia & webhooks with lead scoring, round-robin routing, opportunity Kanban pipelines, and campaigns.',
     icon: Target,
     badge: 'Growth & Pipeline',
     highlightMetric: 'Omnichannel Capture',
+    subScreens: ['Leads & Scoring', 'Meta / IndiaMART Sync', 'Opportunity Kanban', 'Accounts & Contacts', 'Campaign Attribution', 'Tasks & Activities'],
     features: [
       'Meta / Facebook Lead Ads OAuth & IndiaMART / TradeIndia sync',
       'Lead scoring, qualification rules & round-robin auto-routing',
@@ -59,12 +71,14 @@ export const ERP_MODULES = [
   },
   {
     id: 'sales',
+    category: 'revenue',
     name: 'Sales & Revenue Operations',
     shortName: 'Sales',
     description: 'End-to-end Order-to-Cash lifecycle from customer quotations and proforma invoices to sales orders, delivery challans, GST tax invoices, and receipt vouchers.',
     icon: ShoppingCart,
     badge: 'Revenue Engine',
     highlightMetric: 'Quotation to Receipt',
+    subScreens: ['Quotations', 'Proforma Invoices', 'Sales Orders', 'Delivery Challans', 'GST Tax Invoices', 'Receipt Vouchers & Credit Notes'],
     features: [
       'Quotation → Proforma Invoice (PI) → Sales Order 1-click conversion',
       'Multi-warehouse Delivery Challans & dispatch tracking',
@@ -74,12 +88,14 @@ export const ERP_MODULES = [
   },
   {
     id: 'purchase',
+    category: 'operations',
     name: 'Procurement & Expenses',
     shortName: 'Purchase',
     description: 'Automate Procure-to-Pay and employee spend: purchase requisitions, supplier RFQs, quote comparisons, purchase orders, GRN, AP bills, and reimbursements.',
     icon: Briefcase,
     badge: 'Procurement',
     highlightMetric: '3-Way Matching',
+    subScreens: ['Purchase Requisitions', 'RFQ Comparison', 'Purchase Orders', 'Goods Receipt (GRN)', 'Vendor AP Bills & Debit Notes', 'Expense Claims'],
     features: [
       'Purchase Requisitions (PR) & RFQ supplier rate comparison',
       'Purchase Orders (PO) & Goods Receipt Notes (GRN)',
@@ -89,12 +105,14 @@ export const ERP_MODULES = [
   },
   {
     id: 'inventory',
+    category: 'operations',
     name: 'Multi-Warehouse Inventory',
     shortName: 'Inventory',
     description: 'Real-time stock visibility across warehouses and bin locations with batch/serial tracking, stock reservations, transfers, adjustments, and FIFO cost valuation.',
     icon: Box,
     badge: 'Supply Chain',
     highlightMetric: 'Live Stock & FIFO',
+    subScreens: ['Products & Price Lists', 'Warehouses & Bins', 'Stock Reservations', 'Inter-Warehouse Transfers', 'Batches & Serials', 'FIFO Cost Layers'],
     features: [
       'Products, Categories, UoMs, Price Lists, Batches & Serials',
       'Multi-Warehouse & Bin Location stock reservations',
@@ -104,12 +122,14 @@ export const ERP_MODULES = [
   },
   {
     id: 'manufacturing',
+    category: 'operations',
     name: 'Manufacturing & Shop Floor',
     shortName: 'Manufacturing',
     description: 'Manage multi-level Bills of Materials (BOM), production orders, material consumption, work centers, job cards, batch quality holds, and WIP tracking.',
     icon: Factory,
     badge: 'Production',
     highlightMetric: 'BOM to WIP',
+    subScreens: ['Bill of Materials (BOM)', 'Production Orders', 'Material Issue & Scrap', 'Work Centers & Job Cards', 'Batch Quality Holds', 'WIP Costing'],
     features: [
       'Bill of Materials (BOM) & Product Profiles management',
       'Production Orders with automated Inventory Stock In/Out sync',
@@ -119,12 +139,14 @@ export const ERP_MODULES = [
   },
   {
     id: 'finance',
+    category: 'finance',
     name: 'Accounting, Banking & GST',
     shortName: 'Accounting',
     description: 'Double-entry Chart of Accounts, GL journals, bank reconciliation, budgets, and statutory Indian GST compliance (GSTR-1, GSTR-3B, GSTR-2B, HSN & ITC).',
     icon: Banknote,
     badge: 'Finance & Tax',
     highlightMetric: 'GST & GL Ready',
+    subScreens: ['Chart of Accounts', 'GL Journals & Vouchers', 'Bank Reconciliation', 'Budgets & Fiscal Years', 'GSTR-1 / 3B / 2B', 'HSN/SAC & ITC'],
     features: [
       'Chart of Accounts, Account Groups, Fiscal Years & GL Journals',
       'Bank Accounts, Bank Transactions & Bank Reconciliation',
@@ -133,13 +155,49 @@ export const ERP_MODULES = [
     ],
   },
   {
+    id: 'hr',
+    category: 'finance',
+    name: 'HR, Attendance & Payroll',
+    shortName: 'HR & Payroll',
+    description: 'Complete workforce lifecycle management from recruitment and shift scheduling to biometric/daily attendance, leave approvals, payroll runs, and performance reviews.',
+    icon: UserCheck,
+    badge: 'People Ops',
+    highlightMetric: 'Payroll & Shifts',
+    subScreens: ['Employee Directory', 'Attendance & Shifts', 'Leave Management', 'Payroll Processing', 'Performance Reviews', 'Recruitment & Expenses'],
+    features: [
+      'Employee Directory, Profiles, Departments & Onboarding',
+      'Daily Attendance tracking, Shift Scheduling & Leave Management',
+      'Automated Payroll Processing with salary slips & expense balances',
+      'Recruitment pipeline & structured Performance Reviews'
+    ],
+  },
+  {
+    id: 'reports',
+    category: 'finance',
+    name: 'Executive Reports & Audit',
+    shortName: 'Reports',
+    description: 'Real-time financial statements, receivables & payables aging, statutory GST returns, and immutable cross-module audit trails with one-click Excel & PDF export.',
+    icon: PieChart,
+    badge: 'Analytics & Audit',
+    highlightMetric: 'Live Statements',
+    subScreens: ['P&L & Balance Sheet', 'Receivables Aging', 'Payables Aging', 'GST Return Summaries', 'Audit Trail Logs', 'Excel / PDF Export'],
+    features: [
+      'Live Trial Balance, Profit & Loss, Balance Sheet & Cash Flow',
+      'Customer Receivables & Vendor Payables Aging breakdowns',
+      'Statutory GSTR-1, GSTR-3B & HSN summary drill-down reports',
+      'Immutable user & document Audit Logs with Excel/CSV/PDF export'
+    ],
+  },
+  {
     id: 'workflows',
+    category: 'platform',
     name: 'Automation Studio & Approvals',
     shortName: 'Workflows',
     description: 'Visual DAG workflow builder with domain-event triggers, conditional branching, ERP action nodes, multi-level approval hierarchies, and live execution debugger.',
     icon: Zap,
     badge: 'Automation',
     highlightMetric: 'Visual DAG Engine',
+    subScreens: ['Visual DAG Studio', 'Domain Event Triggers', 'Conditional Branching', 'Approval Inbox', 'Execution Debugger', 'Versioned Rollouts'],
     features: [
       'Drag-and-drop Automation Studio with DAG compiler & validator',
       'Cross-module domain event triggers (CRM, Sales, Mfg, Inventory)',
@@ -149,12 +207,14 @@ export const ERP_MODULES = [
   },
   {
     id: 'communication',
+    category: 'platform',
     name: 'Team Chat & Omnichannel Comms',
     shortName: 'Communication',
     description: 'Built-in real-time team chat channels, quotation collaboration cards, Email & WhatsApp messaging dispatch, and unified in-app notification center.',
     icon: MessageSquare,
     badge: 'Collaboration',
     highlightMetric: 'Real-Time WebSocket',
+    subScreens: ['Team Channels', 'Direct Messages', 'Quotation Chat Cards', 'WhatsApp & Email Dispatch', 'Notification Center'],
     features: [
       'WebSocket Team Channels, Direct Messages & Member controls',
       'Interactive Quotation Request & Ready cards inside chat',
@@ -164,17 +224,19 @@ export const ERP_MODULES = [
   },
   {
     id: 'admin',
+    category: 'platform',
     name: 'Multi-Tenant SSO & System Admin',
     shortName: 'System Admin',
     description: 'Enterprise identity and tenant governance with RSA JWT SSO, multi-organization & multi-company isolation, granular RBAC, subscriptions, and dynamic gateway routing.',
     icon: ShieldCheck,
     badge: 'Platform & SSO',
     highlightMetric: 'Tenant Isolated',
+    subScreens: ['Multi-Company Switcher', 'RSA JWT SSO & 2FA', 'Role & RBAC Matrix', 'Subscription & Billing', 'Theme Studio', 'API Gateway Routing'],
     features: [
       'Multi-Organization & Multi-Company workspace provisioning',
       'RSA JWT SSO, Session Management & Support Impersonation',
       'Role Templates & granular Module/Feature RBAC permissions',
-      'Dynamic API Gateway routing, Subscription Plans & Audit Logs'
+      'Dynamic API Gateway routing, Subscription Plans & Theme Studio'
     ],
   },
 ];
@@ -266,6 +328,49 @@ export const BUSINESS_PIPELINES = [
         icon: Banknote,
         detail: 'Vendor AP bill matched against PO and GRN; payment voucher posted to General Ledger.',
         metric: '3-Way Cleared'
+      },
+    ]
+  },
+  {
+    id: 'mfg',
+    title: 'Manufacturing & Automation',
+    subtitle: 'From Bill of Materials to Finished Goods & WIP',
+    description: 'Connect shop-floor production orders directly with raw material reservations, batch quality holds, automated DAG triggers, and WIP ledger costing.',
+    steps: [
+      {
+        name: 'Multi-Level BOM',
+        code: 'BOM',
+        icon: Layers,
+        detail: 'Define raw materials, sub-assemblies, routing work centers, and standard scrap allowances.',
+        metric: 'Recipe Locked'
+      },
+      {
+        name: 'Production Order',
+        code: 'WO',
+        icon: Factory,
+        detail: 'Release work order; visual DAG automation reserves required raw materials in warehouse.',
+        metric: 'Materials Reserved'
+      },
+      {
+        name: 'Material Issue',
+        code: 'MI',
+        icon: Box,
+        detail: 'Components issued from bin locations to shop floor; WIP inventory account debited.',
+        metric: 'WIP Active'
+      },
+      {
+        name: 'Batch & QC Hold',
+        code: 'QC',
+        icon: ShieldCheck,
+        detail: 'Finished lot undergoes quality inspection, batch numbering, and genealogy tracking.',
+        metric: 'QC Passed'
+      },
+      {
+        name: 'Finished Goods & GL',
+        code: 'FG',
+        icon: Banknote,
+        detail: 'Finished goods stock inwarded to warehouse; unit cost & variance posted to General Ledger.',
+        metric: 'Costed to GL'
       },
     ]
   }
@@ -360,7 +465,7 @@ export const PRICING_PLANS = [
       support: 'Standard Community & Email'
     },
     features: [
-      'All 6 Core Modules (Finance, Sales, Purchase, Inventory, GST, Workflows)',
+      'All 11 Enterprise Modules (CRM, Sales, Purchase, Inventory, Mfg, Finance, HR, Reports, Workflows, Chat, SSO)',
       'Manage up to 4 Subsidiaries / Legal Entities',
       '10 Team Members per Company with RBAC',
       'Statutory Indian GST & GSTR-1/2B/3B reports',
@@ -423,7 +528,7 @@ export const PRICING_PLANS = [
     },
     features: [
       'Everything in Basic Plan, plus:',
-      'All 6 Core Modules: Finance, Sales, Purchase, Inventory, GST, Workflows',
+      'All 11 Enterprise Modules including CRM, HR & Payroll, Team Chat & Automation',
       'Manage up to 5 Companies / Subsidiaries',
       '25 Users per Company with Custom Role Matrices',
       'Multi-Warehouse Inventory with Bin Locations',
@@ -484,6 +589,21 @@ export const INDUSTRY_USE_CASES = [
       'State-wise GST tax computation and e-invoice ready printouts',
       'Customer outstanding ledger with aging analysis and credit terms',
       'Fast delivery challan conversion into GST tax invoice'
+    ],
+    flowSteps: [
+      { step: '01', title: 'Sales Order & Credit Check', detail: 'Auto-validates customer credit limit & reserves hub stock' },
+      { step: '02', title: 'Delivery Challan Dispatch', detail: 'Generates bin-level picklist and transit challan' },
+      { step: '03', title: 'GST Tax Invoice & AR Post', detail: 'Computes CGST/SGST/IGST & posts to Customer Ledger' }
+    ],
+    signals: [
+      { label: 'Stock Locking', value: 'Real-Time' },
+      { label: 'GST Scope', value: 'Multi-State' },
+      { label: 'AR Aging', value: 'Automated' }
+    ],
+    connectedModules: [
+      { id: 'sales', label: 'Sales & Revenue' },
+      { id: 'inventory', label: 'Multi-Warehouse' },
+      { id: 'finance', label: 'GST & GL' }
     ]
   },
   {
@@ -497,6 +617,21 @@ export const INDUSTRY_USE_CASES = [
       'Supplier RFQ comparison to secure best raw material rates',
       'Goods Receipt (GRN) with batch and lot tracking for traceability',
       'FIFO cost valuation protecting gross manufacturing margins'
+    ],
+    flowSteps: [
+      { step: '01', title: 'PR Approval & Supplier RFQ', detail: 'Multi-level sign-off and vendor quote comparison' },
+      { step: '02', title: '3-Way GRN & Batch Trace', detail: 'Matches PO, GRN & Bill with lot/batch serialization' },
+      { step: '03', title: 'BOM Issue & FIFO Costing', detail: 'Consumes raw materials into finished goods valuation' }
+    ],
+    signals: [
+      { label: 'Matching', value: '3-Way PO/GRN' },
+      { label: 'Traceability', value: 'Batch & Lot' },
+      { label: 'Costing', value: 'FIFO Layer' }
+    ],
+    connectedModules: [
+      { id: 'manufacturing', label: 'Manufacturing & BOM' },
+      { id: 'procurement', label: 'Procurement' },
+      { id: 'inventory', label: 'Inventory' }
     ]
   },
   {
@@ -510,6 +645,21 @@ export const INDUSTRY_USE_CASES = [
       'Single centralized user login with per-company role assignment',
       'Unified executive visibility across all operational branches',
       'Tenant isolation preventing cross-subsidiary data leakage'
+    ],
+    flowSteps: [
+      { step: '01', title: 'Unified SSO & Org Umbrella', detail: 'One login scoped by per-subsidiary RBAC permissions' },
+      { step: '02', title: 'Instant Entity Context Switch', detail: 'Switch sister companies without re-authenticating' },
+      { step: '03', title: 'Isolated Subsidiary Ledgers', detail: 'Dedicated Chart of Accounts & GSTIN per legal entity' }
+    ],
+    signals: [
+      { label: 'Tenant Isolation', value: 'Strict RBAC' },
+      { label: 'Ledgers', value: 'Per-Entity' },
+      { label: 'Switching', value: '1-Click' }
+    ],
+    connectedModules: [
+      { id: 'admin', label: 'Multi-Tenant Admin' },
+      { id: 'reports', label: 'Executive Reports' },
+      { id: 'finance', label: 'Accounting & GL' }
     ]
   }
 ];
@@ -585,22 +735,40 @@ export function scrollToSection(e, targetId) {
   if (e && typeof e.preventDefault === 'function') {
     e.preventDefault();
   }
-  if (typeof document === 'undefined') return;
+  if (typeof document === 'undefined' || typeof window === 'undefined') return;
   const element = document.getElementById(targetId);
-  if (element) {
-    const prefersReducedMotion =
-      typeof window !== 'undefined' &&
-      window.matchMedia &&
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!element) return;
 
-    element.scrollIntoView({
-      behavior: prefersReducedMotion ? 'auto' : 'smooth',
-      block: 'start'
-    });
+  const navOffset = 76;
+  const startY = window.scrollY || window.pageYOffset || 0;
+  const targetY = Math.max(0, startY + element.getBoundingClientRect().top - navOffset);
+  const distance = targetY - startY;
 
-    if (typeof window !== 'undefined' && window.history && window.history.pushState) {
-      window.history.pushState(null, '', `#${targetId}`);
-    }
+  if (typeof window.requestAnimationFrame === 'function' && Math.abs(distance) > 4) {
+    const duration = Math.min(850, Math.max(420, Math.abs(distance) * 0.35));
+    let startTime = null;
+
+    const easeInOutCubic = (t) =>
+      t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+
+    const step = (timestamp) => {
+      if (startTime === null) startTime = timestamp;
+      const elapsed = timestamp - startTime;
+      const progress = Math.min(1, elapsed / duration);
+      const nextY = startY + distance * easeInOutCubic(progress);
+      window.scrollTo(0, nextY);
+      if (progress < 1) {
+        window.requestAnimationFrame(step);
+      }
+    };
+
+    window.requestAnimationFrame(step);
+  } else {
+    window.scrollTo({ top: targetY, behavior: 'smooth' });
+  }
+
+  if (window.history && window.history.pushState) {
+    window.history.pushState(null, '', `#${targetId}`);
   }
 }
 

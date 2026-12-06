@@ -434,8 +434,26 @@ export function applyLandingSageTheme(overrideMode = 'light') {
   const root = document.documentElement;
   const isDark = overrideMode === 'dark';
 
-  const sagePreset = THEME_PRESETS[0]; // Sage Nature
-  const palette = isDark ? sagePreset.dark : sagePreset.light;
+  const slatePreset = THEME_PRESETS.find((p) => p.id === 'slate') || THEME_PRESETS[0];
+  const palette = isDark
+    ? {
+        ...slatePreset.dark,
+        background: '#17191D',
+        sidebarBg: '#1C1F24',
+        surface: '#22262C',
+        surface2: '#292E35',
+        surface3: '#292E35',
+        primary: '#8B9BB4',
+        primaryHover: '#9EADCA',
+        primaryActive: '#798AA4',
+        textPrimary: '#E5E7EB',
+        textSecondary: '#9CA3AF',
+        textMuted: '#8B9BB4',
+        border: '#343A43',
+        borderHover: '#47505C',
+        sidebarActiveText: '#17191D',
+      }
+    : slatePreset.light;
 
   // 1. Sync Dark Mode class & color scheme on documentElement
   if (isDark) {

@@ -1994,6 +1994,26 @@ html {
   }
 }
 
+@keyframes heroFadeUp {
+  0% {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes heroGradientShimmer {
+  0%, 100% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+}
+
 .animate-float-gentle {
   animation: floatGentle 7s ease-in-out infinite;
 }
@@ -2026,6 +2046,17 @@ html {
 
 .animate-live-ticker {
   animation: liveTickerSlide 0.35s cubic-bezier(0.16, 1, 0.3, 1) both;
+  will-change: transform, opacity;
+}
+
+.animate-hero-stagger {
+  animation: heroFadeUp 0.65s cubic-bezier(0.16, 1, 0.3, 1) both;
+  will-change: transform, opacity;
+}
+
+.animate-hero-gradient {
+  background-size: 200% auto;
+  animation: heroGradientShimmer 7s ease-in-out infinite;
 }
 
 /* Background Subtle Grid Pattern */
@@ -2045,7 +2076,9 @@ html {
   .animate-stream-dashes,
   .animate-stream-dashes-reverse,
   .animate-ambient-glow,
-  .animate-live-ticker {
+  .animate-live-ticker,
+  .animate-hero-stagger,
+  .animate-hero-gradient {
     animation: none !important;
     transition: none !important;
     transform: none !important;

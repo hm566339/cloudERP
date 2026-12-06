@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 
 import {
   ERP_MODULES,
+  MODULE_CATEGORIES,
   BUSINESS_PIPELINES,
   PRICING_PLANS,
   INDUSTRY_USE_CASES,
@@ -17,30 +18,46 @@ import {
 describe('Mark2 ERP Premium Landing Page Component & Data Verification Suite', () => {
 
   describe('1. ERP Core Modules Catalog Data', () => {
-    it('contains all 6 essential enterprise modules', () => {
-      assert.equal(ERP_MODULES.length, 6);
+    it('contains all 11 enterprise modules covering the full ERP suite', () => {
+      assert.equal(ERP_MODULES.length, 11);
       const moduleIds = ERP_MODULES.map(m => m.id);
-      assert.deepEqual(moduleIds, ['finance', 'sales', 'purchase', 'inventory', 'gst', 'workflows']);
+      assert.deepEqual(moduleIds, [
+        'crm',
+        'sales',
+        'purchase',
+        'inventory',
+        'manufacturing',
+        'finance',
+        'hr',
+        'reports',
+        'workflows',
+        'communication',
+        'admin',
+      ]);
+      assert.ok(Array.isArray(MODULE_CATEGORIES) && MODULE_CATEGORIES.length >= 4);
     });
 
-    it('every module has an icon, badge, description, and at least 4 inclusions', () => {
+    it('every module has an icon, badge, description, subScreens, and at least 4 inclusions', () => {
       ERP_MODULES.forEach(mod => {
         assert.ok(mod.id, 'Module must have an id');
         assert.ok(mod.name, `Module ${mod.id} must have a name`);
+        assert.ok(mod.category, `Module ${mod.id} must have a category`);
         assert.ok(mod.description, `Module ${mod.id} must have a description`);
         assert.ok(mod.icon, `Module ${mod.id} must have an icon`);
         assert.ok(mod.badge, `Module ${mod.id} must have a badge`);
+        assert.ok(Array.isArray(mod.subScreens) && mod.subScreens.length >= 4, `Module ${mod.id} must have subScreens`);
         assert.ok(Array.isArray(mod.features), `Module ${mod.id} features must be an array`);
         assert.ok(mod.features.length >= 4, `Module ${mod.id} must have at least 4 features`);
       });
     });
   });
 
-  describe('2. Business Pipelines (Order-to-Cash & Procure-to-Pay)', () => {
-    it('contains Order-to-Cash and Procure-to-Pay pipelines', () => {
-      assert.equal(BUSINESS_PIPELINES.length, 2);
+  describe('2. Business Pipelines (Order-to-Cash, Procure-to-Pay & Manufacturing)', () => {
+    it('contains Order-to-Cash, Procure-to-Pay, and Manufacturing & Automation pipelines', () => {
+      assert.equal(BUSINESS_PIPELINES.length, 3);
       assert.equal(BUSINESS_PIPELINES[0].id, 'o2c');
       assert.equal(BUSINESS_PIPELINES[1].id, 'p2p');
+      assert.equal(BUSINESS_PIPELINES[2].id, 'mfg');
     });
 
     it('Order-to-Cash pipeline contains 5 sequential phases from Quotation to Receipt Voucher', () => {

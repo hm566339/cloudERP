@@ -11,4 +11,6 @@ export { default as LandingPricing } from './LandingPricing';
 export { default as LandingCta } from './LandingCta';
 export { default as LandingFooter } from './LandingFooter';
 export { default as LandingSignInModal } from './LandingSignInModal';
+export { default as RevealOnScroll } from './RevealOnScroll';
+export { default as HorizontalCardRail } from './HorizontalCardRail';
 export * from './landingData';

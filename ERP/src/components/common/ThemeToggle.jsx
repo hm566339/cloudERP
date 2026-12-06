@@ -57,7 +57,7 @@ export default function ThemeToggle({ size = 'default' }) {
         aria-expanded={open}
         aria-haspopup="listbox"
         onClick={() => setOpen(!open)}
-        className={`${btnSize} flex items-center justify-center rounded-xl text-zinc-500 dark:text-[#A0A6B5] hover:bg-zinc-100 dark:hover:bg-[#222736] hover:text-zinc-700 dark:hover:text-[#E6E8EE] transition-colors border border-transparent hover:border-zinc-200 dark:hover:border-[#2A2F3D]`}
+        className={`${btnSize} flex items-center justify-center rounded-xl text-zinc-500 dark:text-[#8B9BB4] hover:bg-zinc-100 dark:hover:bg-[#292E35] hover:text-zinc-700 dark:hover:text-[#E5E7EB] transition-colors border border-transparent hover:border-zinc-200 dark:hover:border-[#343A43] cursor-pointer`}
       >
         <CurrentIcon size={iconSize} className="transition-transform duration-200" />
       </button>
@@ -72,7 +72,7 @@ export default function ThemeToggle({ size = 'default' }) {
           <div
             role="listbox"
             aria-label="Select theme"
-            className="absolute right-0 top-full mt-1.5 w-36 bg-white dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] rounded-xl shadow-xl dark:shadow-2xl py-1.5 z-50 animate-slide-up origin-top-right"
+            className="absolute right-0 top-full mt-1.5 w-36 bg-white dark:bg-[#22262C] border border-zinc-200 dark:border-[#343A43] rounded-xl shadow-xl dark:shadow-2xl py-1.5 z-50 animate-slide-up origin-top-right"
           >
             {THEME_OPTIONS.map(({ value, label, icon: Icon }) => {
               const isActive = mode === value;
@@ -83,16 +83,16 @@ export default function ThemeToggle({ size = 'default' }) {
                   aria-selected={isActive}
                   type="button"
                   onClick={() => handleSelect(value)}
-                  className={`w-full flex items-center gap-2.5 px-3 py-2 text-xs font-semibold transition-colors text-left ${
+                  className={`w-full flex items-center gap-2.5 px-3 py-2 text-xs font-semibold transition-colors text-left cursor-pointer ${
                     isActive
-                      ? 'text-zinc-900 dark:text-[#4C8DFF] bg-zinc-100 dark:bg-[#4C8DFF]/15'
-                      : 'text-zinc-600 dark:text-[#A0A6B5] hover:bg-zinc-50 dark:hover:bg-[#222736] hover:text-zinc-900 dark:hover:text-[#E6E8EE]'
+                      ? 'text-zinc-900 dark:text-[#34B68A] bg-zinc-100 dark:bg-[#292E35]'
+                      : 'text-zinc-600 dark:text-[#8B9BB4] hover:bg-zinc-50 dark:hover:bg-[#292E35]/60 hover:text-zinc-900 dark:hover:text-[#E5E7EB]'
                   }`}
                 >
                   <Icon size={14} className="shrink-0" />
                   {label}
                   {isActive && (
-                    <span className="ml-auto w-1.5 h-1.5 rounded-full bg-zinc-900 dark:bg-[#4C8DFF]" />
+                    <span className="ml-auto w-1.5 h-1.5 rounded-full bg-zinc-900 dark:bg-[#34B68A]" />
                   )}
                 </button>
               );

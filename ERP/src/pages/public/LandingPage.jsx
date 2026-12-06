@@ -25,9 +25,9 @@ import {
 /**
  * Enterprise Mark2 ERP Public Landing Page
  * Permanently locked to the approved Sage Nature brand identity:
- * - 60% Dominant Canvas: #E8E9DF
- * - 30% Secondary Surfaces & Accents: #A9B887
- * - 10% Primary Forest Green Action & Headings: #2E3D28
+ * - 60% Dominant Canvas: #ECEFF2
+ * - 30% Secondary Surfaces & Accents: #8B9BB4
+ * - 10% Primary Forest Green Action & Headings: #344454
  *
  * Fully separated from the ERP application Theme Studio and Dark Mode settings.
  */
@@ -35,6 +35,7 @@ export default function LandingPage() {
   const isAuthenticated = useAppSelector(selectIsAuthenticated);
   const resolvedTheme = useAppSelector((s) => s.theme?.resolvedTheme || 'light');
   const [signInModalOpen, setSignInModalOpen] = useState(false);
+  const [selectedModuleId, setSelectedModuleId] = useState('crm');
 
   // Enforce Sage Nature palette (Light or Dark) on public website & restore ERP theme on exit
   useEffect(() => {
@@ -65,7 +66,7 @@ export default function LandingPage() {
 
   return (
     <div
-      className="landing-page-root min-h-screen bg-[var(--color-bg-base)] dark:bg-[#101411] font-sans text-[var(--color-text-primary)] dark:text-[#ECF2EC] selection:bg-[#A9B887]/30 selection:text-[#2E3D28] overflow-x-hidden transition-colors duration-300"
+      className="landing-page-root min-h-screen bg-[var(--color-bg-base)] dark:bg-[#17191D] font-sans text-[var(--color-text-primary)] dark:text-[#E5E7EB] selection:bg-[#8B9BB4]/30 selection:text-[#344454] overflow-x-clip transition-colors duration-300"
       data-landing-page="true"
     >
       {/* 1. Navigation Header with Announcement & Smooth-scroll Nav links */}
@@ -75,15 +76,18 @@ export default function LandingPage() {
       />
 
       {/* 2. Hero Section with Interactive Live Workspace Demo Preview */}
-      <LandingHero onOpenSignIn={handleOpenSignIn}>
+      <LandingHero onOpenSignIn={handleOpenSignIn} onSelectModule={setSelectedModuleId}>
         <LandingDemoPreview />
       </LandingHero>
 
-      {/* 3. Integrated Capabilities & 9-Module Grid (#modules) */}
-      <LandingModules />
+      {/* 3. Integrated Capabilities & 11-Module Grid (#modules) */}
+      <LandingModules
+        selectedModuleId={selectedModuleId}
+        onSelectModule={setSelectedModuleId}
+      />
 
       {/* 4. Connected Pipelines & Approval Governance Visualizer (#workflows) */}
-      <LandingWorkflows />
+      <LandingWorkflows onSelectModule={setSelectedModuleId} />
 
       {/* 5. Enterprise Benefits & Features Grid (#features) */}
       <LandingFeatures />
@@ -95,7 +99,7 @@ export default function LandingPage() {
       <LandingRoiCalculator />
 
       {/* 8. Targeted Industry Workflows & Verified Integrations (#industries) */}
-      <LandingIndustryUseCases />
+      <LandingIndustryUseCases onSelectModule={setSelectedModuleId} />
 
       {/* 9. Transparent Evaluation Plans & Interactive FAQs (#pricing) */}
       <LandingPricing />
@@ -104,7 +108,7 @@ export default function LandingPage() {
       <LandingCta onOpenSignIn={handleOpenSignIn} />
 
       {/* 11. Enterprise Footer with Smooth Scroll Links */}
-      <LandingFooter onOpenSignIn={handleOpenSignIn} />
+      <LandingFooter onOpenSignIn={handleOpenSignIn} onSelectModule={setSelectedModuleId} />
 
       {/* 12. Accessible Organization Login Portal Finder Modal */}
       <LandingSignInModal
