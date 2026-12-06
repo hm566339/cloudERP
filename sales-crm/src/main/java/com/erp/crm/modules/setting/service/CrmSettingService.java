@@ -1,11 +1,18 @@
 package com.erp.crm.modules.setting.service;
 
+import com.erp.crm.modules.setting.dto.SystemCrmDefaultConfigDto;
 import com.erp.crm.modules.setting.entity.*;
 
 import java.util.List;
 import java.util.UUID;
 
 public interface CrmSettingService {
+
+    void ensureTenantDefaultsInitialized(UUID companyId);
+
+    SystemCrmDefaultConfigDto getSystemDefaults();
+
+    SystemCrmDefaultConfigDto updateSystemDefaults(SystemCrmDefaultConfigDto dto);
 
     CrmCompanySetting getCompanySetting(UUID requestCompanyId);
 

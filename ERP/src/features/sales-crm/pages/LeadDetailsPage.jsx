@@ -210,9 +210,9 @@ export default function LeadDetailsPage() {
     lead.organizationName ||
     'Lead Dossier';
 
-  const score = Number(lead.leadScore) || 50;
-  const isHot = score >= 80;
-  const isWarm = score >= 50 && score < 80;
+  const score = lead.leadScore != null ? Number(lead.leadScore) : 0;
+  const isHot = score >= 75;
+  const isWarm = score >= 40 && score < 75;
   const scoreClass = isHot
     ? 'text-rose-600'
     : isWarm
@@ -225,10 +225,10 @@ export default function LeadDetailsPage() {
 
   /* ── Header Metadata Chips ── */
   const headerMetadata = [
-    { icon: Hash, label: lead.leadCode || lead.id?.slice(0, 8) || 'N/A' },
+    { icon: Hash, label: lead.leadCode || '—' },
     { icon: Building, label: lead.organizationName || 'Individual Contact' },
     { icon: Clock, label: `Updated ${updatedDateStr}` },
-    { icon: User, label: `Owner: ${lead.ownerUsername || 'Unassigned'}` },
+    { icon: User, label: `Owner: ${lead.ownerUsername || (lead.ownerUserId ? 'Assigned Rep' : 'Unassigned')}` },
   ];
 
   /* ── Header Actions ── */
@@ -300,14 +300,20 @@ export default function LeadDetailsPage() {
       />
       <KPICard
         title="Status"
-        value={lead.leadStatus?.statusName || 'New / Open'}
+        value={lead.leadStatusName || lead.leadStatus?.statusName || 'New / Open'}
         valueClass="text-emerald-600"
         icon={CheckCircle}
       />
       <KPICard
         title="Lead Source"
-        value={lead.leadSource?.sourceName || lead.leadSourceId || 'Direct'}
-        subtitle={lead.externalLeadId ? 'External Ad / Portal' : 'Direct Inbound'}
+        value={
+          lead.integrationDisplayName ||
+          lead.leadSourceName ||
+          lead.leadSource?.sourceName ||
+          lead.utmSource ||
+          'Direct / Inbound'
+        }
+        subtitle={lead.externalLeadId ? (lead.integrationProviderCode || 'External Ad / Portal') : 'Direct Inbound'}
         icon={Share2}
       />
       <KPICard
@@ -418,17 +424,26 @@ export default function LeadDetailsPage() {
         iconColor="text-amber-600"
       >
         <div className="space-y-1">
-          <p className="text-sm font-medium text-zinc-900 dark:text-[#E6E8EE]">
-            {lead.addressLine1 || 'No street address recorded'}
-          </p>
+          {lead.addressLine1 && (
+            <p className="text-sm font-medium text-zinc-900 dark:text-[#E6E8EE]">
+              {lead.addressLine1}
+            </p>
+          )}
           {lead.addressLine2 && (
             <p className="text-sm font-medium text-zinc-900 dark:text-[#E6E8EE]">
               {lead.addressLine2}
             </p>
           )}
-          <p className="text-sm font-medium text-zinc-900 dark:text-[#E6E8EE]">
-            {[lead.city, lead.state, lead.postalCode].filter(Boolean).join(', ') || 'City/State not specified'}
-          </p>
+          {[lead.city, lead.state, lead.postalCode].filter(Boolean).length > 0 ? (
+            <p className="text-sm font-medium text-zinc-900 dark:text-[#E6E8EE]">
+              {[lead.city, lead.state, lead.postalCode].filter(Boolean).join(', ')}
+            </p>
+          ) : (
+            !lead.addressLine1 &&
+            !lead.addressLine2 && (
+              <p className="text-sm text-zinc-500 dark:text-[#A0A6B5]">No address provided</p>
+            )
+          )}
           <p className="text-sm font-medium text-zinc-900 dark:text-[#E6E8EE]">
             {lead.country || 'India'}
           </p>

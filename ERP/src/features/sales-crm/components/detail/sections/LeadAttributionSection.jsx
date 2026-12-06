@@ -21,8 +21,20 @@ import { InfoField } from '../../../../../components/common/InfoCard';
 export default function LeadAttributionSection({ lead }) {
   if (!lead) return null;
 
-  const sourceName = lead.leadSource?.sourceName || lead.leadSourceId || 'Direct / Organic';
-  const campaignName = lead.campaign?.campaignName || lead.campaignId || 'Default Organic Campaign';
+  const sourceName =
+    lead.integrationDisplayName ||
+    lead.leadSourceName ||
+    lead.leadSource?.sourceName ||
+    lead.utmSource ||
+    'Direct / Inbound';
+  const channelLabel =
+    lead.integrationProviderCode ||
+    (lead.externalLeadId ? 'External Integration' : 'Native CRM Inbound');
+  const campaignName =
+    lead.campaignName ||
+    lead.campaign?.campaignName ||
+    lead.utmCampaign ||
+    'Organic / No Campaign';
 
   return (
     <div className="space-y-5 animate-fade-in">
@@ -38,7 +50,7 @@ export default function LeadAttributionSection({ lead }) {
               {sourceName}
             </p>
             <p className="text-[11px] text-zinc-500">
-              Provider / Channel ID: <span className="font-mono">{lead.leadSourceId || 'N/A'}</span>
+              Channel: <span className="font-medium">{channelLabel}</span>
             </p>
           </div>
 
@@ -51,7 +63,7 @@ export default function LeadAttributionSection({ lead }) {
               {campaignName}
             </p>
             <p className="text-[11px] text-zinc-500">
-              Campaign ID: <span className="font-mono">{lead.campaignId || 'N/A'}</span>
+              UTM Medium: <span className="font-medium">{lead.utmMedium || '—'}</span>
             </p>
           </div>
 
@@ -61,7 +73,7 @@ export default function LeadAttributionSection({ lead }) {
               External Integration Reference
             </div>
             <p className="text-base font-mono font-bold text-zinc-900 dark:text-[#E6E8EE] truncate">
-              {lead.externalLeadId || 'None'}
+              {lead.externalLeadId || '—'}
             </p>
             {lead.externalLeadUrl ? (
               <a
@@ -73,7 +85,9 @@ export default function LeadAttributionSection({ lead }) {
                 Open External Ad / Lead <ExternalLink size={12} />
               </a>
             ) : (
-              <p className="text-[11px] text-zinc-500">Native CRM Inbound</p>
+              <p className="text-[11px] text-zinc-500">
+                {lead.externalLeadId ? 'Synced via Integration' : 'Native CRM Inbound'}
+              </p>
             )}
           </div>
         </div>

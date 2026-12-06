@@ -35,29 +35,6 @@ import LeadAssignModal from '../components/LeadAssignModal';
 import LeadImportModal from '../components/LeadImportModal';
 import useCrmPermissions from '../hooks/useCrmPermissions';
 
-const DEFAULT_SOURCES = [
-  { id: '1', sourceName: 'Direct / Inbound' },
-  { id: '2', sourceName: 'Company Website' },
-  { id: '3', sourceName: 'IndiaMART Marketplace' },
-  { id: '4', sourceName: 'TradeIndia Marketplace' },
-  { id: '5', sourceName: 'JustDial Portal' },
-  { id: '6', sourceName: 'Facebook / Instagram Ads' },
-  { id: '7', sourceName: 'Google Ads' },
-  { id: '8', sourceName: 'Cold Outreach' },
-  { id: '9', sourceName: 'Customer Referral' },
-];
-
-const DEFAULT_STATUSES = [
-  { id: '1', statusName: 'New / Open' },
-  { id: '2', statusName: 'Contacted' },
-  { id: '3', statusName: 'Qualified' },
-  { id: '4', statusName: 'Proposal Sent' },
-  { id: '5', statusName: 'In Negotiation' },
-  { id: '6', statusName: 'Unqualified' },
-  { id: '7', statusName: 'Converted to Deal' },
-  { id: '8', statusName: 'Lost Lead' },
-];
-
 const DEFAULT_COLUMNS = [
   'displayName',
   'contact',
@@ -113,10 +90,8 @@ export default function LeadsPage() {
 
   const leads = toArray(leadsRes);
   const totalElements = leadsRes?.data?.totalElements || leadsRes?.totalElements || leads.length;
-  const rawSources = toArray(sourcesRes);
-  const rawStatuses = toArray(statusesRes);
-  const sources = rawSources.length > 0 ? rawSources : DEFAULT_SOURCES;
-  const statuses = rawStatuses.length > 0 ? rawStatuses : DEFAULT_STATUSES;
+  const sources = toArray(sourcesRes);
+  const statuses = toArray(statusesRes);
 
   const handleReset = () => {
     resetFilters();
@@ -143,9 +118,9 @@ export default function LeadsPage() {
       `"${l.organizationName || ''}"`,
       `"${l.normalizedPhone || l.phone || ''}"`,
       `"${l.email || ''}"`,
-      `"${l.leadSource?.sourceName || ''}"`,
-      l.leadScore || 50,
-      `"${l.leadStatus?.statusName || 'NEW'}"`,
+      `"${l.integrationDisplayName || l.leadSourceName || l.leadSource?.sourceName || l.utmSource || 'Direct / Inbound'}"`,
+      l.leadScore ?? 0,
+      `"${l.leadStatusName || l.leadStatus?.statusName || 'New / Open'}"`,
     ]);
 
     const csvContent = 'data:text/csv;charset=utf-8,' + [headers.join(','), ...rows.map((r) => r.join(','))].join('\n');
@@ -175,8 +150,8 @@ export default function LeadsPage() {
       options: [
         { label: 'All Scores', value: '' },
         { label: 'Hot Leads (≥ 75)', value: 'HOT' },
-        { label: 'Warm Leads (45 - 74)', value: 'WARM' },
-        { label: 'Cold Leads (< 45)', value: 'COLD' }
+        { label: 'Warm Leads (40 - 74)', value: 'WARM' },
+        { label: 'Cold Leads (< 40)', value: 'COLD' }
       ]
     },
     {
@@ -240,13 +215,13 @@ export default function LeadsPage() {
       label: 'Lead Score',
       sortable: true,
       render: (val, lead) => {
-        const score = lead.leadScore || 50;
+        const score = lead.leadScore != null ? Number(lead.leadScore) : 0;
         let badgeColor = 'bg-zinc-100 dark:bg-[#1C202B] text-zinc-600';
         let label = 'Cold';
         if (score >= 75) {
           badgeColor = 'bg-rose-500/10 text-rose-500 border border-rose-500/20';
           label = 'Hot';
-        } else if (score >= 45) {
+        } else if (score >= 40) {
           badgeColor = 'bg-amber-500/10 text-amber-500 border border-amber-500/20';
           label = 'Warm';
         }
@@ -266,7 +241,7 @@ export default function LeadsPage() {
       sortable: false,
       render: (val, lead) => (
         <span className="text-xs text-zinc-700 dark:text-[#A0A6B5]">
-          {lead.leadSource?.sourceName || lead.utmSource || 'Direct'}
+          {lead.integrationDisplayName || lead.leadSourceName || lead.leadSource?.sourceName || lead.utmSource || 'Direct / Inbound'}
         </span>
       )
     },
@@ -276,7 +251,7 @@ export default function LeadsPage() {
       sortable: true,
       render: (val, lead) => (
         <span className="px-2.5 py-0.5 rounded-md text-[11px] font-semibold bg-primary/10 text-primary dark:text-primary-light">
-          {lead.leadStatus?.statusName || 'NEW'}
+          {lead.leadStatusName || lead.leadStatus?.statusName || 'New / Open'}
         </span>
       )
     }

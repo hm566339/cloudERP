@@ -1,8 +1,8 @@
 import React from 'react';
-import { format } from 'date-fns';
 import { Bot, User, Bell } from 'lucide-react';
 import QuotationRequestCard from './QuotationRequestCard';
 import QuotationReadyCard from './QuotationReadyCard';
+import { formatChatTime } from '../utils/chatTime';
 
 export default function MessageBubble({
   message,
@@ -16,14 +16,7 @@ export default function MessageBubble({
   const isQuotationRequest = message.messageType === 'QUOTATION_REQUEST';
   const isQuotationReady = message.messageType === 'QUOTATION_READY';
 
-  const formatTimestamp = (dateStr) => {
-    if (!dateStr) return '';
-    try {
-      return format(new Date(dateStr), 'hh:mm a');
-    } catch {
-      return '';
-    }
-  };
+  const formatTimestamp = (dateStr) => formatChatTime(dateStr, 'hh:mm a');
 
   // Centered System Notice
   if (isSystem) {

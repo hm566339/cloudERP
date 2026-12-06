@@ -22,10 +22,10 @@ import InfoCard, { InfoField } from '../../../../../components/common/InfoCard';
 export default function LeadOverviewSection({ lead, onEditInquiry }) {
   if (!lead) return null;
 
-  const score = Number(lead.leadScore) || 50;
-  const isHot = score >= 80;
-  const isWarm = score >= 50 && score < 80;
-  const scoreRating = isHot ? 'HOT' : isWarm ? 'WARM' : 'COLD';
+  const score = lead.leadScore != null ? Number(lead.leadScore) : 0;
+  const isHot = score >= 75;
+  const isWarm = score >= 40 && score < 75;
+  const scoreRating = lead.scoreGrade || (isHot ? 'HOT' : isWarm ? 'WARM' : 'COLD');
   const scoreColor = isHot
     ? 'text-rose-600 bg-rose-50 dark:bg-rose-950/40 border-rose-200 dark:border-rose-900/60'
     : isWarm
@@ -60,8 +60,8 @@ export default function LeadOverviewSection({ lead, onEditInquiry }) {
           </div>
           <div className="flex justify-between text-[10px] font-bold text-zinc-400 dark:text-[#6B7184] uppercase tracking-wider mt-1.5">
             <span>0 Cold</span>
-            <span>50 Warm</span>
-            <span>80+ Hot Deal</span>
+            <span>40 Warm</span>
+            <span>75+ Hot Deal</span>
           </div>
         </div>
 
@@ -145,7 +145,8 @@ export default function LeadOverviewSection({ lead, onEditInquiry }) {
               Inquiry / Requirement Notes
             </p>
             <div className="p-4 rounded-xl bg-zinc-50 dark:bg-[#1D212C] border border-zinc-200/70 dark:border-[#2A2F3D] text-sm text-zinc-700 dark:text-[#E6E8EE] whitespace-pre-wrap leading-relaxed font-sans">
-              {lead.notes ||
+              {lead.rawInquiryText ||
+                lead.notes ||
                 lead.inquiryDetails ||
                 'No specific inquiry notes recorded yet. Log an activity or edit the lead to record prospect requirements.'}
             </div>
@@ -171,7 +172,7 @@ export default function LeadOverviewSection({ lead, onEditInquiry }) {
           <InfoField label="PAN Number" value={lead.pan} mono highlight />
           <InfoField
             label="Compliance Status"
-            value={lead.gstin ? 'Verified Business Entity' : 'Unregistered / Individual'}
+            value={lead.gstin ? 'GST Registered' : lead.pan ? 'PAN Recorded' : 'Not Provided'}
           />
         </div>
       </CrmTabCard>

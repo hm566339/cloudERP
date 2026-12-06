@@ -1,15 +1,27 @@
 package com.erp.crm.modules.setting.service.serviceImpl;
 
 import com.erp.crm.common.util.TenantUtils;
+import com.erp.crm.modules.automation.entity.CrmAutomationAction;
+import com.erp.crm.modules.automation.entity.CrmAutomationRule;
+import com.erp.crm.modules.automation.enums.AutomationActionType;
+import com.erp.crm.modules.automation.enums.AutomationTrigger;
+import com.erp.crm.modules.automation.repository.CrmAutomationActionRepository;
+import com.erp.crm.modules.automation.repository.CrmAutomationRuleRepository;
+import com.erp.crm.modules.setting.dto.SystemCrmDefaultConfigDto;
 import com.erp.crm.modules.setting.entity.*;
 import com.erp.crm.modules.setting.enums.LeadStatusCategory;
 import com.erp.crm.modules.setting.repository.*;
 import com.erp.crm.modules.setting.service.CrmSettingService;
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalTime;
+import java.util.Collections;
 import java.util.List;
 import java.util.UUID;
 
@@ -24,6 +36,218 @@ public class CrmSettingServiceImpl implements CrmSettingService {
     private final CrmLeadSourceRepository leadSourceRepository;
     private final CrmLostReasonRepository lostReasonRepository;
     private final CrmTagRepository tagRepository;
+
+    @Autowired(required = false)
+    private SystemCrmDefaultConfigRepository systemDefaultConfigRepository;
+
+    @Autowired(required = false)
+    private CrmAutomationRuleRepository automationRuleRepository;
+
+    @Autowired(required = false)
+    private CrmAutomationActionRepository automationActionRepository;
+
+    @Autowired(required = false)
+    private ObjectMapper objectMapper;
+
+    @Override
+    public void ensureTenantDefaultsInitialized(UUID companyId) {
+        if (companyId == null) {
+            return;
+        }
+        List<CrmLeadStatus> statuses = leadStatusRepository.findByCompanyIdAndIsDeletedFalseOrderByDisplayOrderAsc(companyId);
+        if (statuses.isEmpty()) {
+            seedDefaultLeadStatuses(companyId);
+        }
+        List<CrmLeadSource> sources = leadSourceRepository.findByCompanyIdAndIsDeletedFalseAndIsActiveTrue(companyId);
+        if (sources.isEmpty()) {
+            sources = seedDefaultLeadSources(companyId);
+        }
+        UUID directSourceId = sources.stream()
+                .filter(s -> "DIRECT".equalsIgnoreCase(s.getSourceCode()))
+                .map(CrmLeadSource::getId)
+                .findFirst()
+                .orElse(sources.isEmpty() ? null : sources.get(0).getId());
+
+        SystemCrmDefaultConfig globalDefaults = loadOrCreateGlobalConfig();
+
+        companySettingRepository.findByCompanyIdAndIsDeletedFalse(companyId)
+                .ifPresentOrElse(existing -> {
+                    if (existing.getDefaultLeadSourceId() == null && directSourceId != null) {
+                        existing.setDefaultLeadSourceId(directSourceId);
+                        companySettingRepository.save(existing);
+                    }
+                }, () -> {
+                    CrmCompanySetting setting = CrmCompanySetting.builder()
+                            .defaultLeadSourceId(directSourceId)
+                            .slaFirstResponseHours(globalDefaults.getSlaFirstResponseHours())
+                            .quotationValidityDays(globalDefaults.getQuotationValidityDays())
+                            .leadQualificationScoreThreshold(globalDefaults.getLeadQualificationScoreThreshold())
+                            .baseCurrency(globalDefaults.getBaseCurrency())
+                            .autoAssignLeads(globalDefaults.getAutoAssignLeads())
+                            .autoConvertOnApproval(globalDefaults.getAutoConvertOnApproval())
+                            .enableDeduplication(globalDefaults.getEnableDeduplication())
+                            .businessHoursStart(globalDefaults.getBusinessHoursStart())
+                            .businessHoursEnd(globalDefaults.getBusinessHoursEnd())
+                            .workingDays(globalDefaults.getWorkingDays())
+                            .build();
+                    setting.setCompanyId(companyId);
+                    try {
+                        companySettingRepository.save(setting);
+                    } catch (Exception e) {
+                        log.debug("Concurrent company setting initialization for [{}]: {}", companyId, e.getMessage());
+                    }
+                });
+
+        seedStarterAutomationTemplatesIfEmpty(companyId, globalDefaults);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public SystemCrmDefaultConfigDto getSystemDefaults() {
+        return toSystemDefaultDto(loadOrCreateGlobalConfig());
+    }
+
+    @Override
+    public SystemCrmDefaultConfigDto updateSystemDefaults(SystemCrmDefaultConfigDto dto) {
+        SystemCrmDefaultConfig config = loadOrCreateGlobalConfig();
+        if (dto.getSlaFirstResponseHours() != null) config.setSlaFirstResponseHours(dto.getSlaFirstResponseHours());
+        if (dto.getQuotationValidityDays() != null) config.setQuotationValidityDays(dto.getQuotationValidityDays());
+        if (dto.getLeadQualificationScoreThreshold() != null) {
+            config.setLeadQualificationScoreThreshold(dto.getLeadQualificationScoreThreshold());
+        }
+        if (dto.getBaseCurrency() != null && !dto.getBaseCurrency().isBlank()) {
+            config.setBaseCurrency(dto.getBaseCurrency().trim().toUpperCase());
+        }
+        if (dto.getAutoAssignLeads() != null) config.setAutoAssignLeads(dto.getAutoAssignLeads());
+        if (dto.getAutoConvertOnApproval() != null) config.setAutoConvertOnApproval(dto.getAutoConvertOnApproval());
+        if (dto.getEnableDeduplication() != null) config.setEnableDeduplication(dto.getEnableDeduplication());
+        if (dto.getBusinessHoursStart() != null) config.setBusinessHoursStart(dto.getBusinessHoursStart());
+        if (dto.getBusinessHoursEnd() != null) config.setBusinessHoursEnd(dto.getBusinessHoursEnd());
+        if (dto.getWorkingDays() != null) config.setWorkingDays(dto.getWorkingDays());
+        if (dto.getStarterTemplates() != null && objectMapper != null) {
+            try {
+                config.setStarterTemplatesJson(objectMapper.writeValueAsString(dto.getStarterTemplates()));
+            } catch (Exception e) {
+                log.warn("Failed to serialize starter templates: {}", e.getMessage());
+            }
+        }
+        config.setUpdatedBy(TenantUtils.getCurrentUserId());
+        if (systemDefaultConfigRepository != null) {
+            config = systemDefaultConfigRepository.save(config);
+        }
+        return toSystemDefaultDto(config);
+    }
+
+    private SystemCrmDefaultConfig loadOrCreateGlobalConfig() {
+        if (systemDefaultConfigRepository == null) {
+            return buildFallbackGlobalConfig();
+        }
+        return systemDefaultConfigRepository.findByConfigKey(SystemCrmDefaultConfig.GLOBAL_KEY)
+                .orElseGet(() -> {
+                    SystemCrmDefaultConfig created = buildFallbackGlobalConfig();
+                    try {
+                        return systemDefaultConfigRepository.save(created);
+                    } catch (Exception e) {
+                        return created;
+                    }
+                });
+    }
+
+    private SystemCrmDefaultConfig buildFallbackGlobalConfig() {
+        return SystemCrmDefaultConfig.builder()
+                .configKey(SystemCrmDefaultConfig.GLOBAL_KEY)
+                .slaFirstResponseHours(4)
+                .quotationValidityDays(30)
+                .leadQualificationScoreThreshold(50)
+                .baseCurrency("INR")
+                .autoAssignLeads(true)
+                .autoConvertOnApproval(true)
+                .enableDeduplication(true)
+                .businessHoursStart(LocalTime.of(9, 30))
+                .businessHoursEnd(LocalTime.of(18, 30))
+                .workingDays("MON,TUE,WED,THU,FRI,SAT")
+                .starterTemplatesJson(defaultStarterTemplatesJson())
+                .build();
+    }
+
+    private String defaultStarterTemplatesJson() {
+        return "[{\"templateCode\":\"LEAD_CREATED_FOLLOWUP_TASK\",\"name\":\"First-Touch Follow-Up Task on Lead Created\",\"triggerEvent\":\"LEAD_CREATED\",\"actionType\":\"CREATE_TASK\",\"filterConditionsJson\":\"{}\",\"actionPayloadJson\":\"{\\\"taskTitle\\\":\\\"First-Touch Follow-Up Call\\\",\\\"taskType\\\":\\\"CALL\\\",\\\"priority\\\":\\\"HIGH\\\",\\\"dueOffsetHours\\\":4}\",\"description\":\"Automatically creates a first-touch follow-up call task when a new lead is created.\",\"enabled\":true},{\"templateCode\":\"EXTERNAL_LEAD_INSTANT_ALERT\",\"name\":\"Instant Notification on External Integration Lead\",\"triggerEvent\":\"LEAD_CREATED\",\"actionType\":\"SEND_NOTIFICATION\",\"filterConditionsJson\":\"tenantIntegrationId != null\",\"actionPayloadJson\":\"{\\\"title\\\":\\\"New External Lead Received\\\",\\\"channel\\\":\\\"COMPANY_CHAT\\\",\\\"priority\\\":\\\"HIGH\\\"}\",\"description\":\"Sends an instant alert when a lead is ingested from Meta Lead Ads, IndiaMART, TradeIndia, or Webhooks.\",\"enabled\":true},{\"templateCode\":\"LEAD_QUALIFIED_QUOTE_TASK\",\"name\":\"Prepare Quotation on Lead Qualified\",\"triggerEvent\":\"LEAD_STATUS_CHANGED\",\"actionType\":\"CREATE_TASK\",\"filterConditionsJson\":\"isQualified == true\",\"actionPayloadJson\":\"{\\\"taskTitle\\\":\\\"Prepare & Send Commercial Quotation\\\",\\\"taskType\\\":\\\"PROPOSAL\\\",\\\"priority\\\":\\\"MEDIUM\\\",\\\"dueOffsetHours\\\":24}\",\"description\":\"Creates a quotation preparation task as soon as a lead is marked Qualified.\",\"enabled\":false}]";
+    }
+
+    private List<SystemCrmDefaultConfigDto.StarterTemplateDto> parseStarterTemplates(String json) {
+        if (json == null || json.isBlank() || objectMapper == null) {
+            return Collections.emptyList();
+        }
+        try {
+            return objectMapper.readValue(json, new TypeReference<List<SystemCrmDefaultConfigDto.StarterTemplateDto>>() {});
+        } catch (Exception e) {
+            log.warn("Failed to parse starter templates JSON: {}", e.getMessage());
+            return Collections.emptyList();
+        }
+    }
+
+    private SystemCrmDefaultConfigDto toSystemDefaultDto(SystemCrmDefaultConfig config) {
+        return SystemCrmDefaultConfigDto.builder()
+                .slaFirstResponseHours(config.getSlaFirstResponseHours())
+                .quotationValidityDays(config.getQuotationValidityDays())
+                .leadQualificationScoreThreshold(config.getLeadQualificationScoreThreshold())
+                .baseCurrency(config.getBaseCurrency())
+                .autoAssignLeads(config.getAutoAssignLeads())
+                .autoConvertOnApproval(config.getAutoConvertOnApproval())
+                .enableDeduplication(config.getEnableDeduplication())
+                .businessHoursStart(config.getBusinessHoursStart())
+                .businessHoursEnd(config.getBusinessHoursEnd())
+                .workingDays(config.getWorkingDays())
+                .starterTemplates(parseStarterTemplates(config.getStarterTemplatesJson()))
+                .updatedAt(config.getUpdatedAt())
+                .build();
+    }
+
+    private void seedStarterAutomationTemplatesIfEmpty(UUID companyId, SystemCrmDefaultConfig globalDefaults) {
+        if (automationRuleRepository == null || automationActionRepository == null) {
+            return;
+        }
+        try {
+            if (!automationRuleRepository.findByCompanyIdAndIsDeletedFalse(companyId).isEmpty()) {
+                return;
+            }
+            List<SystemCrmDefaultConfigDto.StarterTemplateDto> templates = parseStarterTemplates(globalDefaults.getStarterTemplatesJson());
+            int order = 1;
+            for (SystemCrmDefaultConfigDto.StarterTemplateDto tpl : templates) {
+                if (!Boolean.TRUE.equals(tpl.getEnabled())) {
+                    continue;
+                }
+                AutomationTrigger trigger = AutomationTrigger.valueOf(tpl.getTriggerEvent());
+                AutomationActionType actionType = AutomationActionType.valueOf(tpl.getActionType());
+
+                CrmAutomationRule rule = CrmAutomationRule.builder()
+                        .ruleCode(tpl.getTemplateCode())
+                        .ruleName(tpl.getName())
+                        .description(tpl.getDescription())
+                        .triggerEvent(trigger)
+                        .entityType("LEAD")
+                        .filterConditionsJson(tpl.getFilterConditionsJson())
+                        .executionOrder(order * 10)
+                        .isActive(true)
+                        .build();
+                rule.setCompanyId(companyId);
+                CrmAutomationRule savedRule = automationRuleRepository.save(rule);
+
+                CrmAutomationAction action = CrmAutomationAction.builder()
+                        .ruleId(savedRule.getId())
+                        .actionOrder(1)
+                        .actionType(actionType)
+                        .actionPayloadJson(tpl.getActionPayloadJson())
+                        .delayMinutes(0)
+                        .build();
+                action.setCompanyId(companyId);
+                automationActionRepository.save(action);
+                order++;
+            }
+        } catch (Exception e) {
+            log.warn("Could not seed starter automation templates for company [{}]: {}", companyId, e.getMessage());
+        }
+    }
 
     @Override
     @Transactional(readOnly = true)
@@ -40,6 +264,7 @@ public class CrmSettingServiceImpl implements CrmSettingService {
     @Override
     public CrmCompanySetting updateCompanySetting(CrmCompanySetting setting, UUID requestCompanyId) {
         UUID companyId = TenantUtils.resolveCompanyId(requestCompanyId);
+        ensureTenantDefaultsInitialized(companyId);
         CrmCompanySetting existing = companySettingRepository.findByCompanyIdAndIsDeletedFalse(companyId)
                 .orElseGet(() -> {
                     CrmCompanySetting s = CrmCompanySetting.builder().build();
@@ -47,12 +272,25 @@ public class CrmSettingServiceImpl implements CrmSettingService {
                     return s;
                 });
 
+        if (setting.getDefaultPipelineId() != null) existing.setDefaultPipelineId(setting.getDefaultPipelineId());
+        if (setting.getDefaultLeadSourceId() != null) existing.setDefaultLeadSourceId(setting.getDefaultLeadSourceId());
         if (setting.getAutoAssignLeads() != null) existing.setAutoAssignLeads(setting.getAutoAssignLeads());
+        if (setting.getRoundRobinStrategy() != null) existing.setRoundRobinStrategy(setting.getRoundRobinStrategy());
         if (setting.getQuotationValidityDays() != null) existing.setQuotationValidityDays(setting.getQuotationValidityDays());
         if (setting.getRequireDiscountApproval() != null) existing.setRequireDiscountApproval(setting.getRequireDiscountApproval());
         if (setting.getDiscountApprovalThreshold() != null) existing.setDiscountApprovalThreshold(setting.getDiscountApprovalThreshold());
         if (setting.getEnableDeduplication() != null) existing.setEnableDeduplication(setting.getEnableDeduplication());
+        if (setting.getDedupMatchFields() != null) existing.setDedupMatchFields(setting.getDedupMatchFields());
         if (setting.getBaseCurrency() != null) existing.setBaseCurrency(setting.getBaseCurrency());
+        if (setting.getBusinessHoursStart() != null) existing.setBusinessHoursStart(setting.getBusinessHoursStart());
+        if (setting.getBusinessHoursEnd() != null) existing.setBusinessHoursEnd(setting.getBusinessHoursEnd());
+        if (setting.getWorkingDays() != null) existing.setWorkingDays(setting.getWorkingDays());
+        if (setting.getSlaFirstResponseHours() != null) existing.setSlaFirstResponseHours(setting.getSlaFirstResponseHours());
+        if (setting.getEnableAiScoring() != null) existing.setEnableAiScoring(setting.getEnableAiScoring());
+        if (setting.getDefaultOwnerUserId() != null) existing.setDefaultOwnerUserId(setting.getDefaultOwnerUserId());
+        if (setting.getDefaultRoundRobinPoolId() != null) existing.setDefaultRoundRobinPoolId(setting.getDefaultRoundRobinPoolId());
+        if (setting.getLeadQualificationScoreThreshold() != null) existing.setLeadQualificationScoreThreshold(setting.getLeadQualificationScoreThreshold());
+        if (setting.getAutoConvertOnApproval() != null) existing.setAutoConvertOnApproval(setting.getAutoConvertOnApproval());
 
         return companySettingRepository.save(existing);
     }

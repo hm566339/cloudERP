@@ -215,6 +215,17 @@ public class CrmPipelineServiceImpl implements CrmPipelineService {
     }
 
     @Override
+    public void ensureDefaultPipelineInitialized(UUID companyId) {
+        if (companyId == null) {
+            return;
+        }
+        List<CrmSalesPipeline> list = pipelineRepository.findByCompanyIdAndIsDeletedFalseOrderByDisplayOrderAsc(companyId);
+        if (list.isEmpty()) {
+            seedDefaultPipeline(companyId);
+        }
+    }
+
+    @Override
     public List<PipelineResponse> getAllPipelines(UUID requestCompanyId) {
         UUID companyId = TenantUtils.resolveCompanyId(requestCompanyId);
         List<CrmSalesPipeline> list = pipelineRepository.findByCompanyIdAndIsDeletedFalseOrderByDisplayOrderAsc(companyId);
