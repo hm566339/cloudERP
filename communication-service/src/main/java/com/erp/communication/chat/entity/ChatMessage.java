@@ -62,7 +62,7 @@ public class ChatMessage {
         if (this.id == null) {
             this.id = UUID.randomUUID();
         }
-        LocalDateTime now = LocalDateTime.now();
+        LocalDateTime now = LocalDateTime.now(java.time.ZoneOffset.UTC);
         if (this.createdAt == null) {
             this.createdAt = now;
         }
@@ -73,6 +73,6 @@ public class ChatMessage {
 
     @PreUpdate
     public void preUpdate() {
-        this.updatedAt = LocalDateTime.now();
+        this.updatedAt = LocalDateTime.now(java.time.ZoneOffset.UTC);
     }
 }

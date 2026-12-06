@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Hash, Users, Plus, Search, Radio, Lock, Bell, MessageSquare, ArrowLeft } from 'lucide-react';
-import { format } from 'date-fns';
+import { formatChatTime } from '../utils/chatTime';
 
 export default function ChannelSidebar({
   channels = [],
@@ -31,14 +31,7 @@ export default function ChannelSidebar({
     }
   };
 
-  const formatLastActive = (dateStr) => {
-    if (!dateStr) return '';
-    try {
-      return format(new Date(dateStr), 'HH:mm');
-    } catch {
-      return '';
-    }
-  };
+  const formatLastActive = (dateStr) => formatChatTime(dateStr, 'HH:mm');
 
   return (
     <div className="w-full md:w-72 shrink-0 flex flex-col h-full bg-white dark:bg-[#161922] border-r border-zinc-200 dark:border-[#2A2F3D] select-none">
