@@ -845,14 +845,14 @@ export const crmApiSlice = baseApi.injectEndpoints({
     // SystemAdmin Global CRM Defaults & Starter Automation Templates
     getAdminCrmDefaults: builder.query({
       query: () => ({
-        url: '/api/admin/crm/defaults',
+        url: '/api/crm/admin/defaults',
       }),
       providesTags: ['CRM_SETTINGS'],
     }),
 
     updateAdminCrmDefaults: builder.mutation({
       query: (data) => ({
-        url: '/api/admin/crm/defaults',
+        url: '/api/crm/admin/defaults',
         method: 'PUT',
         data: { data },
       }),
@@ -861,7 +861,7 @@ export const crmApiSlice = baseApi.injectEndpoints({
 
     syncAdminCrmDefaultsToAll: builder.mutation({
       query: () => ({
-        url: '/api/admin/crm/defaults/sync-all',
+        url: '/api/crm/admin/defaults/sync-all',
         method: 'POST',
       }),
       invalidatesTags: ['CRM_SETTINGS'],

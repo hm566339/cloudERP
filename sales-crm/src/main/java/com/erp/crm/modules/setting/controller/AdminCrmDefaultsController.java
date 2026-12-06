@@ -16,7 +16,7 @@ import org.springframework.web.bind.annotation.*;
  * SystemAdmin Controller for Global CRM Onboarding Defaults & Starter Automation Templates.
  */
 @RestController
-@RequestMapping("/api/admin/crm/defaults")
+@RequestMapping({"/api/crm/admin/defaults", "/api/admin/crm/defaults"})
 @PreAuthorize("hasAnyRole('SYSTEM_ADMIN', 'SYSTEMADMIN', 'SUPER_ADMIN', 'SUPERADMIN', 'PLATFORM_ADMIN', 'ADMIN')")
 @RequiredArgsConstructor
 @Tag(name = "Admin CRM Defaults", description = "SystemAdmin APIs for Global CRM Onboarding Defaults & Starter Automation Templates")
