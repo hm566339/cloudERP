@@ -9,7 +9,9 @@ import {
   EyeOff,
   Building2,
   Sparkles,
-  AlertCircle
+  AlertCircle,
+  User,
+  Lock
 } from 'lucide-react';
 
 import { useLoginMutation, useAdminLoginMutation, useLazyGetMeQuery, useLazySsoGetMeQuery, useGetOrganizationQuery } from '../services/authApi';
@@ -439,31 +441,31 @@ export default function Login() {
   // ── Render: Organization Not Found State ──
   if (isOrgMode && isOrgNotFound) {
     return (
-      <div className="w-full max-w-[368px] mx-auto animate-fade-in-up">
-        <div className="bg-white dark:bg-zinc-900 rounded-[2rem] p-8 sm:p-10 shadow-[0_8px_40px_rgb(0,0,0,0.06)] dark:shadow-none border border-zinc-100 dark:border-zinc-800 text-center space-y-5">
-          <div className="w-14 h-14 rounded-2xl bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 border border-rose-100 dark:border-rose-900/40 flex items-center justify-center mx-auto shadow-sm">
+      <div className="w-full max-w-[400px] mx-auto animate-fade-in-up">
+        <div className="bg-[#F6F8FA] dark:bg-[#22262C] rounded-3xl p-8 sm:p-10 shadow-xl dark:shadow-[0_24px_60px_rgba(0,0,0,0.45)] border border-[#CBD3DC] dark:border-[#343A43] text-center space-y-5">
+          <div className="w-14 h-14 rounded-2xl bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 border border-rose-200 dark:border-rose-900/50 flex items-center justify-center mx-auto shadow-sm">
             <Building2 size={26} />
           </div>
           <div className="space-y-2">
-            <h2 className="text-xl font-display font-black text-zinc-900 dark:text-zinc-100 tracking-tight">
+            <h2 className="text-xl font-display font-black text-[#344454] dark:text-[#E5E7EB] tracking-tight">
               Organization Not Found
             </h2>
-            <p className="text-xs text-zinc-500 dark:text-zinc-400 leading-relaxed max-w-xs mx-auto">
+            <p className="text-xs text-[#475768] dark:text-[#8B9BB4] leading-relaxed max-w-xs mx-auto">
               The organization login link is invalid or the organization is no longer available.
             </p>
           </div>
           <div className="pt-2 space-y-2.5">
             <Link
               to="/"
-              className="w-full h-11 inline-flex items-center justify-center rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 text-xs font-semibold hover:bg-zinc-800 dark:hover:bg-zinc-200 transition-colors shadow-sm"
+              className="w-full h-11 inline-flex items-center justify-center rounded-xl bg-[#344454] dark:bg-[#34B68A] text-white dark:text-[#17191D] text-xs font-bold hover:bg-[#475768] dark:hover:bg-[#2da37b] transition-colors shadow-sm"
             >
               Back to Home
             </Link>
             <Link
               to="/try-free"
-              className="w-full h-10 inline-flex items-center justify-center gap-1.5 rounded-xl bg-zinc-50 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 text-xs font-semibold hover:bg-zinc-100 dark:hover:bg-zinc-700 border border-zinc-200/80 dark:border-zinc-700/80 transition-colors"
+              className="w-full h-10 inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#FFFFFF] dark:bg-[#292E35] text-[#344454] dark:text-[#E5E7EB] text-xs font-semibold hover:bg-[#E2E7EC] dark:hover:bg-[#343A43] border border-[#CBD3DC] dark:border-[#343A43] transition-colors"
             >
-              <Sparkles size={13} className="text-emerald-600 dark:text-emerald-400" />
+              <Sparkles size={13} className="text-[#34B68A]" />
               <span>Start Free Trial</span>
             </Link>
           </div>
@@ -476,108 +478,123 @@ export default function Login() {
   const orgDisplayCode = orgData?.code || organizationCode;
 
   return (
-    <div className="w-full max-w-[368px] mx-auto animate-fade-in-up">
-      <div className="bg-white dark:bg-zinc-900 rounded-[2rem] p-8 sm:p-10 shadow-[0_8px_40px_rgb(0,0,0,0.06)] dark:shadow-none border border-zinc-100 dark:border-zinc-800">
+    <div className="w-full max-w-[410px] mx-auto animate-fade-in-up">
+      <div className="bg-[#F6F8FA] dark:bg-[#22262C] rounded-3xl p-7 sm:p-9 shadow-xl dark:shadow-[0_24px_60px_rgba(0,0,0,0.45)] border border-[#CBD3DC] dark:border-[#343A43] relative overflow-hidden">
+        {/* Subtle Top Emerald Accent Bar */}
+        <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-[#344454] via-[#34B68A] to-[#8B9BB4]" />
 
         {/* Back Link */}
         <Link
           to={isOrgMode ? buildPath('/try-free') : buildPath('/')}
-          title={isOrgMode ? 'Back to Signup' : 'Back to Home'}
-          className="inline-flex items-center justify-center w-10 h-10 rounded-full bg-zinc-50 dark:bg-zinc-800 hover:bg-zinc-100 dark:hover:bg-zinc-700 text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 transition-colors mb-8"
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#E2E7EC] dark:bg-[#292E35] hover:bg-[#D8DFE6] dark:hover:bg-[#343A43] text-[#475768] dark:text-[#8B9BB4] hover:text-[#344454] dark:hover:text-[#E5E7EB] text-xs font-semibold transition-colors mb-6 border border-[#CBD3DC]/70 dark:border-[#343A43]"
         >
-          <ChevronLeft size={20} />
+          <ChevronLeft size={15} />
+          <span>{isOrgMode ? 'Back to Signup' : 'Back to Home'}</span>
         </Link>
 
         {/* Title Header */}
-        <div className="space-y-3 mb-8">
+        <div className="space-y-2.5 mb-7">
           {isOrgMode && (
-            <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 text-[11px] font-semibold border border-emerald-100 dark:border-emerald-800 mb-1">
-              <Building2 size={12} className="text-emerald-600 dark:text-emerald-400" />
+            <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#34B68A]/10 text-[#344454] dark:text-[#34B68A] text-[11px] font-bold border border-[#34B68A]/30">
+              <Building2 size={12} className="text-[#34B68A]" />
               <span>Organization Owner Portal</span>
             </div>
           )}
           {isCompanyMode && (
-            <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-indigo-50 dark:bg-indigo-950/40 text-indigo-700 dark:text-indigo-400 text-[11px] font-semibold border border-indigo-100 dark:border-indigo-800 mb-1">
-              <Building2 size={12} className="text-indigo-600 dark:text-indigo-400" />
+            <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#34B68A]/10 text-[#344454] dark:text-[#34B68A] text-[11px] font-bold border border-[#34B68A]/30">
+              <Building2 size={12} className="text-[#34B68A]" />
               <span>Company Portal: {routeCompanyCode}</span>
             </div>
           )}
-          <h2 className="text-3xl font-display font-black text-zinc-900 dark:text-zinc-100 tracking-tight">
-            {isOrgMode ? 'Owner Sign In' : 'Welcome Back'}
+          <h2 className="text-2xl sm:text-3xl font-display font-black text-[#344454] dark:text-white tracking-tight">
+            {isOrgMode ? 'Organization Owner Sign In' : 'Workspace Sign In'}
           </h2>
-          <p className="text-sm text-zinc-500 dark:text-zinc-400 font-medium">
+          <p className="text-xs sm:text-sm text-[#475768] dark:text-[#8B9BB4] font-medium leading-relaxed">
             {isOrgMode ? (
-              <>Sign in to organization <span className="text-zinc-900 dark:text-zinc-100 font-bold capitalize">{orgDisplayName}</span> control center</>
+              <>Access multi-company administration, billing, and user permissions for <span className="text-[#344454] dark:text-white font-bold capitalize">{orgDisplayName}</span>.</>
             ) : isCompanyMode ? (
-              <>Sign in to your account at <span className="text-zinc-900 dark:text-zinc-100 font-bold uppercase">{routeCompanyCode}</span></>
+              <>Sign in to <span className="text-[#344454] dark:text-white font-bold uppercase">{routeCompanyCode}</span> to access your assigned ERP modules.</>
             ) : (
-              `Please enter your details to sign in to ${moduleName}.`
+              `Enter your credentials to sign in to ${moduleName}.`
             )}
           </p>
         </div>
 
         {/* In-form error display */}
         {formError && (
-          <div className="mb-6 p-3.5 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200/80 dark:border-rose-900/60 text-rose-700 dark:text-rose-400 text-xs font-medium flex items-start gap-2.5 animate-slide-up">
+          <div className="mb-5 p-3.5 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200/80 dark:border-rose-900/60 text-rose-700 dark:text-rose-400 text-xs font-medium flex items-start gap-2.5 animate-slide-up">
             <AlertCircle size={16} className="shrink-0 mt-0.5 text-rose-600 dark:text-rose-400" />
             <span className="leading-relaxed">{formError}</span>
           </div>
         )}
 
-        <form className="space-y-5" onSubmit={handleLogin}>
+        <form className="space-y-4" onSubmit={handleLogin}>
 
           {/* Email or Username */}
           <div className="space-y-1.5">
-            <label className="text-[11.2px] font-bold text-zinc-700 dark:text-zinc-300 block">
+            <label className="text-xs font-bold text-[#344454] dark:text-[#E5E7EB] block">
               {isOrgMode ? 'Email or Username' : 'Username'}
             </label>
-            <input
-              type="text"
-              required
-              value={username}
-              onChange={(e) => setUsername(e.target.value)}
-              className="w-full px-4 py-3.5 bg-white dark:bg-zinc-800/80 border border-zinc-200/80 dark:border-zinc-700 focus:border-primary focus:ring-primary/20 rounded-2xl text-[12px] font-medium text-zinc-800 dark:text-zinc-100 placeholder:text-zinc-400 dark:placeholder:text-zinc-500 shadow-sm transition-all"
-              placeholder={isOrgMode ? 'Enter your email or username' : 'Enter your username'}
-              autoComplete="username"
-            />
+            <div className="relative group">
+              <span className="absolute inset-y-0 left-0 pl-3.5 flex items-center text-[#6D7E8F] dark:text-[#8B9BB4] group-focus-within:text-[#34B68A] transition-colors pointer-events-none">
+                <User size={16} />
+              </span>
+              <input
+                type="text"
+                required
+                value={username}
+                onChange={(e) => setUsername(e.target.value)}
+                className="w-full pl-10 pr-4 py-3 bg-[#FFFFFF] dark:bg-[#1C1F24] border border-[#CBD3DC] dark:border-[#343A43] focus:outline-none focus:border-[#344454] dark:focus:border-[#34B68A] focus:ring-2 focus:ring-[#34B68A]/20 rounded-xl text-xs sm:text-sm font-medium text-[#344454] dark:text-[#E5E7EB] placeholder:text-[#6D7E8F] dark:placeholder:text-[#6B7280] shadow-xs transition-all"
+                placeholder={isOrgMode ? 'owner@company.com or username' : 'Enter your assigned username'}
+                autoComplete="username"
+              />
+            </div>
           </div>
 
           {/* Optional Company Code (for company users on global login) */}
           {!isOrgMode && !isCompanyMode && (
             <div className="space-y-1.5">
-              <label className="text-[11.2px] font-bold text-zinc-700 dark:text-zinc-300 block">
-                Company Code <span className="text-zinc-400 dark:text-zinc-500 font-normal">(Optional for Admin)</span>
+              <label className="text-xs font-bold text-[#344454] dark:text-[#E5E7EB] block">
+                Company Code <span className="text-[#6D7E8F] dark:text-[#8B9BB4] font-normal">(Optional for Admin)</span>
               </label>
-              <input
-                type="text"
-                value={companyCode}
-                onChange={(e) => setCompanyCode(e.target.value.toUpperCase())}
-                className="w-full px-4 py-3.5 bg-white dark:bg-zinc-800/80 border border-zinc-200/80 dark:border-zinc-700 focus:border-primary focus:ring-primary/20 rounded-2xl text-[12px] font-medium text-zinc-800 dark:text-zinc-100 placeholder:text-zinc-400 dark:placeholder:text-zinc-500 shadow-sm transition-all uppercase placeholder:normal-case"
-                placeholder="e.g. MOHIT, KASERA (leave blank for Admin)"
-                autoComplete="organization"
-              />
+              <div className="relative group">
+                <span className="absolute inset-y-0 left-0 pl-3.5 flex items-center text-[#6D7E8F] dark:text-[#8B9BB4] group-focus-within:text-[#34B68A] transition-colors pointer-events-none">
+                  <Building2 size={16} />
+                </span>
+                <input
+                  type="text"
+                  value={companyCode}
+                  onChange={(e) => setCompanyCode(e.target.value.toUpperCase())}
+                  className="w-full pl-10 pr-4 py-3 bg-[#FFFFFF] dark:bg-[#1C1F24] border border-[#CBD3DC] dark:border-[#343A43] focus:outline-none focus:border-[#344454] dark:focus:border-[#34B68A] focus:ring-2 focus:ring-[#34B68A]/20 rounded-xl text-xs sm:text-sm font-medium text-[#344454] dark:text-[#E5E7EB] placeholder:text-[#6D7E8F] dark:placeholder:text-[#6B7280] shadow-xs transition-all uppercase placeholder:normal-case font-mono"
+                  placeholder="e.g. MOHIT, KASERA (leave blank for Admin)"
+                  autoComplete="organization"
+                />
+              </div>
             </div>
           )}
 
           {/* Password with Visibility Toggle */}
           <div className="space-y-1.5">
             <div className="flex items-center justify-between">
-              <label className="text-[11.2px] font-bold text-zinc-700 dark:text-zinc-300 block">Password</label>
+              <label className="text-xs font-bold text-[#344454] dark:text-[#E5E7EB] block">Password</label>
               <Link
                 to={buildPath('/forgot-password')}
-                className="text-[10.4px] font-bold text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 transition-colors"
+                className="text-[11px] font-bold text-[#475768] dark:text-[#34B68A] hover:underline transition-colors"
               >
                 Forgot password?
               </Link>
             </div>
-            <div className="relative">
+            <div className="relative group">
+              <span className="absolute inset-y-0 left-0 pl-3.5 flex items-center text-[#6D7E8F] dark:text-[#8B9BB4] group-focus-within:text-[#34B68A] transition-colors pointer-events-none">
+                <Lock size={16} />
+              </span>
               <input
                 type={showPassword ? 'text' : 'password'}
                 required
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                className="w-full px-4 py-3.5 pr-11 bg-white dark:bg-zinc-800/80 border border-zinc-200/80 dark:border-zinc-700 focus:border-primary focus:ring-primary/20 rounded-2xl text-[12px] font-medium text-zinc-800 dark:text-zinc-100 placeholder:text-zinc-400 dark:placeholder:text-zinc-500 shadow-sm transition-all"
-                placeholder="Enter your password"
+                className="w-full pl-10 pr-11 py-3 bg-[#FFFFFF] dark:bg-[#1C1F24] border border-[#CBD3DC] dark:border-[#343A43] focus:outline-none focus:border-[#344454] dark:focus:border-[#34B68A] focus:ring-2 focus:ring-[#34B68A]/20 rounded-xl text-xs sm:text-sm font-medium text-[#344454] dark:text-[#E5E7EB] placeholder:text-[#6D7E8F] dark:placeholder:text-[#6B7280] shadow-xs transition-all"
+                placeholder="Enter your workspace password"
                 autoComplete="current-password"
               />
               <button
@@ -585,7 +602,7 @@ export default function Login() {
                 onClick={() => setShowPassword(!showPassword)}
                 tabIndex={-1}
                 aria-label={showPassword ? 'Hide password' : 'Show password'}
-                className="absolute right-3.5 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200 transition-colors p-1"
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-[#6D7E8F] dark:text-[#8B9BB4] hover:text-[#344454] dark:hover:text-[#E5E7EB] transition-colors p-1 cursor-pointer"
               >
                 {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
               </button>
@@ -596,14 +613,14 @@ export default function Login() {
           <button
             type="submit"
             disabled={isLoading}
-            className="w-full flex justify-center items-center gap-2 px-4 py-4 bg-zinc-900 dark:bg-zinc-100 hover:bg-zinc-800 dark:hover:bg-zinc-200 text-white dark:text-zinc-900 text-[12.8px] font-bold rounded-2xl transition-all duration-300 active:scale-[0.98] shadow-xl shadow-zinc-900/20 dark:shadow-none disabled:opacity-70 disabled:cursor-not-allowed group mt-7"
+            className="w-full flex justify-center items-center gap-2 px-4 py-3.5 bg-[#344454] dark:bg-[#34B68A] hover:bg-[#475768] dark:hover:bg-[#2da37b] text-white dark:text-[#17191D] text-sm font-bold rounded-xl transition-all duration-200 active:scale-[0.99] shadow-md disabled:opacity-70 disabled:cursor-not-allowed group mt-6 cursor-pointer"
           >
             {isLoading ? (
-              <div className="w-5 h-5 border-2 border-white/40 dark:border-zinc-900/40 border-t-white dark:border-t-zinc-900 rounded-full animate-spin" />
+              <div className="w-5 h-5 border-2 border-white/40 dark:border-[#17191D]/40 border-t-white dark:border-t-[#17191D] rounded-full animate-spin" />
             ) : (
               <>
-                <span>Sign In</span>
-                <ArrowRight size={18} className="group-hover:translate-x-1.5 transition-transform" />
+                <span>{isOrgMode ? 'Sign In to Organization' : 'Sign In to Workspace'}</span>
+                <ArrowRight size={17} className="group-hover:translate-x-1 transition-transform" />
               </>
             )}
           </button>
@@ -611,24 +628,31 @@ export default function Login() {
 
         {/* Organization Information Badge */}
         {isOrgMode && (
-          <div className="mt-8 pt-6 border-t border-zinc-100 dark:border-zinc-800 space-y-2">
+          <div className="mt-6 pt-5 border-t border-[#CBD3DC] dark:border-[#343A43] space-y-2">
             <div className="flex items-center justify-between text-xs">
-              <span className="text-zinc-400 dark:text-zinc-500 font-medium">Organization</span>
-              <span className="text-zinc-900 dark:text-zinc-100 font-bold capitalize">{orgDisplayName}</span>
+              <span className="text-[#6D7E8F] dark:text-[#8B9BB4] font-medium">Organization</span>
+              <span className="text-[#344454] dark:text-[#E5E7EB] font-bold capitalize flex items-center gap-1.5">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#34B68A]" />
+                {orgDisplayName}
+              </span>
             </div>
-            <div className="flex items-center justify-between text-[11px] text-zinc-400 dark:text-zinc-500">
-              <span>Code</span>
-              <span className="font-mono text-zinc-600 dark:text-zinc-300 font-bold uppercase">{orgDisplayCode}</span>
+            <div className="flex items-center justify-between text-[11px] text-[#6D7E8F] dark:text-[#8B9BB4]">
+              <span>Portal Code</span>
+              <span className="font-mono text-[#344454] dark:text-[#34B68A] font-bold uppercase px-2 py-0.5 rounded bg-[#E2E7EC] dark:bg-[#292E35]">
+                {orgDisplayCode}
+              </span>
             </div>
           </div>
         )}
 
         {/* Company Portal Information Badge */}
         {isCompanyMode && (
-          <div className="mt-8 pt-6 border-t border-zinc-100 dark:border-zinc-800 space-y-2">
+          <div className="mt-6 pt-5 border-t border-[#CBD3DC] dark:border-[#343A43] space-y-2">
             <div className="flex items-center justify-between text-xs">
-              <span className="text-zinc-400 dark:text-zinc-500 font-medium">Company Workspace</span>
-              <span className="font-mono text-zinc-900 dark:text-zinc-100 font-bold uppercase">{routeCompanyCode}</span>
+              <span className="text-[#6D7E8F] dark:text-[#8B9BB4] font-medium">Company Workspace</span>
+              <span className="font-mono text-[#344454] dark:text-[#34B68A] font-bold uppercase px-2 py-0.5 rounded bg-[#E2E7EC] dark:bg-[#292E35]">
+                {routeCompanyCode}
+              </span>
             </div>
           </div>
         )}

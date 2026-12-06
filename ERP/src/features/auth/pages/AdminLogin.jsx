@@ -133,83 +133,81 @@ export default function AdminLogin() {
   const loading = isLoading || isGetMeLoading;
 
   return (
-    <div className="bg-white/95 dark:bg-[#161922]/95 backdrop-blur-2xl border border-white dark:border-[#2A2F3D] shadow-[0_8px_30px_rgb(0,0,0,0.04)] rounded-[2rem] p-8 sm:p-12 w-full max-w-lg mx-auto animate-fade-in-up relative overflow-hidden">
+    <div className="bg-[#F6F8FA] dark:bg-[#22262C] border border-[#CBD3DC] dark:border-[#343A43] shadow-xl dark:shadow-[0_24px_60px_rgba(0,0,0,0.45)] rounded-3xl p-7 sm:p-10 w-full max-w-[430px] mx-auto animate-fade-in-up relative overflow-hidden">
+      {/* Subtle Top Accent Bar */}
+      <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-[#344454] via-[#34B68A] to-rose-500" />
 
-      {/* Decorative background elements */}
-      <div className="absolute top-0 right-0 w-64 h-64 bg-rose-500/5 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2 pointer-events-none"></div>
-      <div className="absolute bottom-0 left-0 w-64 h-64 bg-orange-500/5 rounded-full blur-3xl translate-y-1/2 -translate-x-1/2 pointer-events-none"></div>
-
-      <div className="space-y-3 mb-10 text-center relative z-10 mt-2">
-        <div className="inline-flex items-center justify-center p-3 bg-rose-500/10 rounded-2xl mb-2">
+      <div className="space-y-2.5 mb-8 text-center relative z-10 mt-1">
+        <div className="inline-flex items-center justify-center p-3 bg-rose-500/10 border border-rose-500/20 rounded-2xl mb-1">
           <ShieldAlert size={24} className="text-rose-600 dark:text-rose-400" />
         </div>
-        <h2 className="text-3xl sm:text-4xl font-display font-black text-zinc-900 dark:text-[#E6E8EE] tracking-tight leading-tight pt-1">
+        <h2 className="text-2xl sm:text-3xl font-display font-black text-[#344454] dark:text-white tracking-tight leading-tight">
           Super Admin
         </h2>
-        <p className="text-[12px] text-zinc-500 dark:text-[#A0A6B5] font-medium">Sign in to the administration console.</p>
+        <p className="text-xs sm:text-sm text-[#475768] dark:text-[#8B9BB4] font-medium">Sign in to the Mark2 ERP Platform Console to manage tenant organizations, subscriptions, and system health.</p>
       </div>
 
-      <form onSubmit={handleSubmit(onSubmit)} className="space-y-6 relative z-10">
+      <form onSubmit={handleSubmit(onSubmit)} className="space-y-5 relative z-10">
         {/* Username Field */}
-        <div className="space-y-2">
-          <label className="text-[11.2px] font-bold text-zinc-700 dark:text-[#A0A6B5] block">Username</label>
+        <div className="space-y-1.5">
+          <label className="text-xs font-bold text-[#344454] dark:text-[#E5E7EB] block">Username</label>
           <div className="relative group">
-            <span className="absolute inset-y-0 left-0 pl-4 flex items-center text-zinc-400 dark:text-[#6B7184] group-focus-within:text-rose-500 transition-colors pointer-events-none z-10">
-              <Mail size={20} />
+            <span className="absolute inset-y-0 left-0 pl-3.5 flex items-center text-[#6D7E8F] dark:text-[#8B9BB4] group-focus-within:text-[#34B68A] transition-colors pointer-events-none z-10">
+              <Mail size={17} />
             </span>
             <input
               type="text"
               {...register('username')}
               placeholder="superadmin"
-              className={`w-full pl-12 pr-4 py-4 bg-white/50 dark:bg-[#1D212C] hover:bg-white dark:hover:bg-[#1D212C] border ${errors.username ? 'border-rose-300 focus:border-rose-500 focus:ring-rose-500/20' : 'border-zinc-200/80 dark:border-[#2A2F3D] focus:border-rose-500 focus:ring-rose-500/20'} rounded-2xl text-[12px] font-semibold text-zinc-800 dark:text-[#E6E8EE] placeholder:text-zinc-400 dark:placeholder-[#6B7184] focus:outline-none focus:ring-[3.2px] transition-all shadow-sm backdrop-blur-md`}
+              className={`w-full pl-10 pr-4 py-3 bg-[#FFFFFF] dark:bg-[#1C1F24] border ${errors.username ? 'border-rose-400 focus:border-rose-500 focus:ring-rose-500/20' : 'border-[#CBD3DC] dark:border-[#343A43] focus:border-[#344454] dark:focus:border-[#34B68A] focus:ring-[#34B68A]/20'} rounded-xl text-xs sm:text-sm font-medium text-[#344454] dark:text-[#E5E7EB] placeholder:text-[#6D7E8F] dark:placeholder:text-[#6B7280] focus:outline-none focus:ring-2 transition-all shadow-xs`}
             />
           </div>
-          {errors.username && <p className="text-[10.4px] text-rose-500 font-medium mt-1.5 animate-fade-in flex items-center gap-1.5"><ShieldAlert size={14} />{errors.username.message}</p>}
+          {errors.username && <p className="text-[11px] text-rose-500 font-medium mt-1 animate-fade-in flex items-center gap-1.5"><ShieldAlert size={13} />{errors.username.message}</p>}
         </div>
 
         {/* Password Field */}
-        <div className="space-y-2">
+        <div className="space-y-1.5">
           <div className="flex items-center justify-between">
-            <label className="text-[11.2px] font-bold text-zinc-700 dark:text-[#A0A6B5] block">Password</label>
+            <label className="text-xs font-bold text-[#344454] dark:text-[#E5E7EB] block">Password</label>
           </div>
           <div className="relative group">
-            <span className="absolute inset-y-0 left-0 pl-4 flex items-center text-zinc-400 dark:text-[#6B7184] group-focus-within:text-rose-500 transition-colors pointer-events-none z-10">
-              <KeyRound size={20} />
+            <span className="absolute inset-y-0 left-0 pl-3.5 flex items-center text-[#6D7E8F] dark:text-[#8B9BB4] group-focus-within:text-[#34B68A] transition-colors pointer-events-none z-10">
+              <KeyRound size={17} />
             </span>
             <input
               type={showPassword ? 'text' : 'password'}
               {...register('password')}
               placeholder="••••••••"
-              className={`w-full pl-12 pr-12 py-4 bg-white/50 dark:bg-[#1D212C] hover:bg-white dark:hover:bg-[#1D212C] border ${errors.password ? 'border-rose-300 focus:border-rose-500 focus:ring-rose-500/20' : 'border-zinc-200/80 dark:border-[#2A2F3D] focus:border-rose-500 focus:ring-rose-500/20'} rounded-2xl text-[12px] font-semibold text-zinc-800 dark:text-[#E6E8EE] placeholder:text-zinc-400 dark:placeholder-[#6B7184] focus:outline-none focus:ring-[3.2px] transition-all shadow-sm backdrop-blur-md`}
+              className={`w-full pl-10 pr-11 py-3 bg-[#FFFFFF] dark:bg-[#1C1F24] border ${errors.password ? 'border-rose-400 focus:border-rose-500 focus:ring-rose-500/20' : 'border-[#CBD3DC] dark:border-[#343A43] focus:border-[#344454] dark:focus:border-[#34B68A] focus:ring-[#34B68A]/20'} rounded-xl text-xs sm:text-sm font-medium text-[#344454] dark:text-[#E5E7EB] placeholder:text-[#6D7E8F] dark:placeholder:text-[#6B7280] focus:outline-none focus:ring-2 transition-all shadow-xs`}
             />
             <button
               type="button"
               onClick={() => setShowPassword(!showPassword)}
-              className="absolute inset-y-0 right-0 pr-4 flex items-center text-zinc-400 dark:text-[#6B7184] hover:text-zinc-600 dark:hover:text-[#E6E8EE] transition-colors z-10"
+              className="absolute inset-y-0 right-0 pr-3.5 flex items-center text-[#6D7E8F] dark:text-[#8B9BB4] hover:text-[#344454] dark:hover:text-[#E5E7EB] transition-colors z-10 cursor-pointer"
             >
-              {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
+              {showPassword ? <EyeOff size={17} /> : <Eye size={17} />}
             </button>
           </div>
-          {errors.password && <p className="text-[10.4px] text-rose-500 font-medium mt-1.5 animate-fade-in flex items-center gap-1.5"><ShieldAlert size={14} />{errors.password.message}</p>}
+          {errors.password && <p className="text-[11px] text-rose-500 font-medium mt-1 animate-fade-in flex items-center gap-1.5"><ShieldAlert size={13} />{errors.password.message}</p>}
         </div>
 
         <button
           type="submit"
           disabled={loading}
-          className="w-full mt-10 flex justify-center items-center gap-2 px-4 py-4 bg-zinc-900 dark:bg-[#4C8DFF] hover:bg-zinc-800 dark:hover:bg-[#6AA1FF] text-white text-[12.8px] font-bold rounded-2xl transition-all duration-300 active:scale-[0.98] shadow-xl shadow-zinc-900/20 disabled:opacity-70 disabled:cursor-not-allowed group"
+          className="w-full mt-6 flex justify-center items-center gap-2 px-4 py-3.5 bg-[#344454] dark:bg-[#34B68A] hover:bg-[#475768] dark:hover:bg-[#2da37b] text-white dark:text-[#17191D] text-sm font-bold rounded-xl transition-all duration-200 active:scale-[0.99] shadow-md disabled:opacity-70 disabled:cursor-not-allowed group cursor-pointer"
         >
           {loading ? (
-            <div className="w-6 h-6 border-2 border-white/40 border-t-white rounded-full animate-spin"></div>
+            <div className="w-5 h-5 border-2 border-white/40 dark:border-[#17191D]/40 border-t-white dark:border-t-[#17191D] rounded-full animate-spin"></div>
           ) : (
             <>
-              <span>Sign in as Admin</span>
-              <ArrowRight size={20} className="group-hover:translate-x-1.5 transition-transform" />
+              <span>Sign In to Admin Console</span>
+              <ArrowRight size={17} className="group-hover:translate-x-1 transition-transform" />
             </>
           )}
         </button>
 
-        <div className="mt-8 pt-6 border-t border-zinc-100 dark:border-[#2A2F3D] text-center">
-          <Link to={buildPath('/')} className="inline-flex items-center justify-center gap-2 px-4 py-2 text-[11.2px] font-bold text-zinc-500 dark:text-[#A0A6B5] hover:text-zinc-900 dark:hover:text-[#E6E8EE] bg-zinc-50 dark:bg-[#1D212C] hover:bg-zinc-100 dark:hover:bg-[#222736] rounded-xl transition-colors border border-zinc-200/50 dark:border-[#2A2F3D]">
+        <div className="mt-6 pt-5 border-t border-[#CBD3DC] dark:border-[#343A43] text-center">
+          <Link to={buildPath('/')} className="inline-flex items-center justify-center gap-2 px-4 py-2 text-xs font-bold text-[#475768] dark:text-[#8B9BB4] hover:text-[#344454] dark:hover:text-[#E5E7EB] bg-[#E2E7EC] dark:bg-[#292E35] hover:bg-[#D8DFE6] dark:hover:bg-[#343A43] rounded-xl transition-colors border border-[#CBD3DC] dark:border-[#343A43]">
             Return to ERP Home
           </Link>
         </div>

@@ -80,74 +80,72 @@ export default function ResetPassword() {
   };
 
   return (
-    <div className="bg-white/95 dark:bg-card-dark/95 backdrop-blur-2xl border border-white dark:border-border-dark shadow-[0_8px_30px_rgb(0,0,0,0.04)] rounded-[2rem] p-8 sm:p-12 w-full max-w-lg mx-auto animate-fade-in-up relative overflow-hidden">
-      {/* Decorative background elements */}
-      <div className="absolute top-0 right-0 w-64 h-64 bg-primary/5 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2 pointer-events-none"></div>
-      <div className="absolute bottom-0 left-0 w-64 h-64 bg-blue-500/5 rounded-full blur-3xl translate-y-1/2 -translate-x-1/2 pointer-events-none"></div>
+    <div className="bg-[#F6F8FA] dark:bg-[#22262C] border border-[#CBD3DC] dark:border-[#343A43] shadow-xl dark:shadow-[0_24px_60px_rgba(0,0,0,0.45)] rounded-3xl p-7 sm:p-10 w-full max-w-[430px] mx-auto animate-fade-in-up relative overflow-hidden">
+      <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-[#344454] via-[#34B68A] to-[#8B9BB4]" />
 
-      <div className="space-y-3 mb-10 text-center relative z-10 mt-2">
-        <div className="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-indigo-50 dark:bg-indigo-950/40 text-indigo-600 dark:text-indigo-400 mb-2 shadow-inner">
-          <ShieldCheck size={26} />
+      <div className="space-y-2.5 mb-8 text-center relative z-10 mt-1">
+        <div className="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-[#34B68A]/10 border border-[#34B68A]/30 text-[#34B68A] mb-1 shadow-xs">
+          <ShieldCheck size={24} />
         </div>
-        <h2 className="text-3xl sm:text-4xl font-display font-black text-zinc-900 dark:text-zinc-100 tracking-tight leading-tight">
-          {isSetPassword ? "Set Your Password" : "New password"}
+        <h2 className="text-2xl sm:text-3xl font-display font-black text-[#344454] dark:text-white tracking-tight leading-tight">
+          {isSetPassword ? "Activate Your Workspace Account" : "Set New Password"}
         </h2>
-        <p className="text-[12px] text-zinc-500 dark:text-zinc-400 font-medium">
+        <p className="text-xs sm:text-sm text-[#475768] dark:text-[#8B9BB4] font-medium">
           {isSetPassword 
-            ? "Create a secure password to activate your company user account" 
-            : "Please enter and confirm your new credentials"}
+            ? "Create a strong password to access your Mark2 ERP company workspace." 
+            : "Choose a new password for your Mark2 ERP account."}
         </p>
       </div>
 
-      <form onSubmit={handleSubmit(onSubmit)} className="space-y-6 relative z-10">
+      <form onSubmit={handleSubmit(onSubmit)} className="space-y-5 relative z-10">
         {/* New Password */}
-        <div className="space-y-2">
-          <label className="text-[11.2px] font-bold text-zinc-700 dark:text-zinc-300 block">
+        <div className="space-y-1.5">
+          <label className="text-xs font-bold text-[#344454] dark:text-[#E5E7EB] block">
             {isSetPassword ? "New Password" : "New Password"}
           </label>
           <div className="relative group">
-            <span className="absolute inset-y-0 left-0 pl-4 flex items-center text-zinc-400 dark:text-zinc-500 group-focus-within:text-primary transition-colors pointer-events-none z-10">
-              <Lock size={20} />
+            <span className="absolute inset-y-0 left-0 pl-3.5 flex items-center text-[#6D7E8F] dark:text-[#8B9BB4] group-focus-within:text-[#34B68A] transition-colors pointer-events-none z-10">
+              <Lock size={17} />
             </span>
             <input
               type={showPassword ? "text" : "password"}
               {...register("password")}
               placeholder="••••••••"
-              className={`w-full pl-12 pr-12 py-4 bg-white/50 dark:bg-surface-dark/80 hover:bg-white dark:hover:bg-surface-dark border ${errors.password ? 'border-rose-300 focus:border-rose-500 focus:ring-rose-500/20' : 'border-zinc-200/80 dark:border-border-dark focus:border-primary focus:ring-primary/20'} rounded-2xl text-[12px] font-semibold text-zinc-800 dark:text-zinc-100 placeholder:text-zinc-400 dark:placeholder:text-zinc-500 focus:outline-none focus:ring-[3.2px] transition-all shadow-sm backdrop-blur-md`}
+              className={`w-full pl-10 pr-11 py-3 bg-[#FFFFFF] dark:bg-[#1C1F24] border ${errors.password ? 'border-rose-400 focus:border-rose-500 focus:ring-rose-500/20' : 'border-[#CBD3DC] dark:border-[#343A43] focus:border-[#344454] dark:focus:border-[#34B68A] focus:ring-[#34B68A]/20'} rounded-xl text-xs sm:text-sm font-medium text-[#344454] dark:text-[#E5E7EB] placeholder:text-[#6D7E8F] dark:placeholder:text-[#6B7280] focus:outline-none focus:ring-2 transition-all shadow-xs`}
             />
             <button
               type="button"
               onClick={() => setShowPassword(!showPassword)}
-              className="absolute inset-y-0 right-0 pr-4 flex items-center text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-300 transition-colors z-10"
+              className="absolute inset-y-0 right-0 pr-3.5 flex items-center text-[#6D7E8F] dark:text-[#8B9BB4] hover:text-[#344454] dark:hover:text-[#E5E7EB] transition-colors z-10 cursor-pointer"
             >
-              {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
+              {showPassword ? <EyeOff size={17} /> : <Eye size={17} />}
             </button>
           </div>
           {errors.password && (
-            <p className="text-[10.4px] text-rose-500 font-medium mt-1.5 animate-fade-in">
+            <p className="text-[11px] text-rose-500 font-medium mt-1 animate-fade-in">
               {errors.password.message}
             </p>
           )}
         </div>
 
         {/* Confirm Password */}
-        <div className="space-y-2">
-          <label className="text-[11.2px] font-bold text-zinc-700 dark:text-zinc-300 block">
+        <div className="space-y-1.5">
+          <label className="text-xs font-bold text-[#344454] dark:text-[#E5E7EB] block">
             Confirm Password
           </label>
           <div className="relative group">
-            <span className="absolute inset-y-0 left-0 pl-4 flex items-center text-zinc-400 dark:text-zinc-500 group-focus-within:text-primary transition-colors pointer-events-none z-10">
-              <KeyRound size={20} />
+            <span className="absolute inset-y-0 left-0 pl-3.5 flex items-center text-[#6D7E8F] dark:text-[#8B9BB4] group-focus-within:text-[#34B68A] transition-colors pointer-events-none z-10">
+              <KeyRound size={17} />
             </span>
             <input
               type={showPassword ? "text" : "password"}
               {...register("confirmPassword")}
               placeholder="••••••••"
-              className={`w-full pl-12 pr-4 py-4 bg-white/50 dark:bg-surface-dark/80 hover:bg-white dark:hover:bg-surface-dark border ${errors.confirmPassword ? 'border-rose-300 focus:border-rose-500 focus:ring-rose-500/20' : 'border-zinc-200/80 dark:border-border-dark focus:border-primary focus:ring-primary/20'} rounded-2xl text-[12px] font-semibold text-zinc-800 dark:text-zinc-100 placeholder:text-zinc-400 dark:placeholder:text-zinc-500 focus:outline-none focus:ring-[3.2px] transition-all shadow-sm backdrop-blur-md`}
+              className={`w-full pl-10 pr-4 py-3 bg-[#FFFFFF] dark:bg-[#1C1F24] border ${errors.confirmPassword ? 'border-rose-400 focus:border-rose-500 focus:ring-rose-500/20' : 'border-[#CBD3DC] dark:border-[#343A43] focus:border-[#344454] dark:focus:border-[#34B68A] focus:ring-[#34B68A]/20'} rounded-xl text-xs sm:text-sm font-medium text-[#344454] dark:text-[#E5E7EB] placeholder:text-[#6D7E8F] dark:placeholder:text-[#6B7280] focus:outline-none focus:ring-2 transition-all shadow-xs`}
             />
           </div>
           {errors.confirmPassword && (
-            <p className="text-[10.4px] text-rose-500 font-medium mt-1.5 animate-fade-in">
+            <p className="text-[11px] text-rose-500 font-medium mt-1 animate-fade-in">
               {errors.confirmPassword.message}
             </p>
           )}
@@ -156,14 +154,14 @@ export default function ResetPassword() {
         <button
           type="submit"
           disabled={loading}
-          className="w-full mt-10 flex justify-center items-center gap-2 px-4 py-4 bg-zinc-900 hover:bg-zinc-800 dark:bg-primary dark:hover:bg-primary-600 text-white text-[12.8px] font-bold rounded-2xl transition-all duration-300 active:scale-[0.98] shadow-xl shadow-zinc-900/20 disabled:opacity-70 disabled:cursor-not-allowed group"
+          className="w-full mt-6 flex justify-center items-center gap-2 px-4 py-3.5 bg-[#344454] dark:bg-[#34B68A] hover:bg-[#475768] dark:hover:bg-[#2da37b] text-white dark:text-[#17191D] text-sm font-bold rounded-xl transition-all duration-200 active:scale-[0.99] shadow-md disabled:opacity-70 disabled:cursor-not-allowed group cursor-pointer"
         >
           {loading ? (
-            <div className="w-6 h-6 border-2 border-zinc-300 border-t-white rounded-full animate-spin"></div>
+            <div className="w-5 h-5 border-2 border-white/40 dark:border-[#17191D]/40 border-t-white dark:border-t-[#17191D] rounded-full animate-spin"></div>
           ) : (
             <>
               <span>{isSetPassword ? "Set Password & Continue" : "Reset Password"}</span>
-              <ArrowRight size={20} className="group-hover:translate-x-1.5 transition-transform" />
+              <ArrowRight size={17} className="group-hover:translate-x-1 transition-transform" />
             </>
           )}
         </button>
