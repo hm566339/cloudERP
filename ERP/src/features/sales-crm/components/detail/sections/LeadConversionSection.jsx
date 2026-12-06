@@ -90,10 +90,10 @@ export default function LeadConversionSection({ lead, companyId, onOpenConvert }
               )}
             </div>
             <p className="text-sm font-bold text-zinc-900 dark:text-[#E6E8EE]">
-              {lead.convertedAccountName || lead.organizationName || 'No Linked Account'}
+              {lead.convertedAccountName || (lead.convertedAccountId ? lead.organizationName || 'Linked Account' : 'Not Converted')}
             </p>
-            <p className="text-[11px] text-zinc-400 font-mono">
-              ID: {lead.convertedAccountId || 'Not Converted'}
+            <p className="text-[11px] text-zinc-500">
+              {lead.convertedAccountId ? 'Account linked to CRM directory' : 'Pending conversion'}
             </p>
           </div>
 
@@ -113,10 +113,10 @@ export default function LeadConversionSection({ lead, companyId, onOpenConvert }
               )}
             </div>
             <p className="text-sm font-bold text-zinc-900 dark:text-[#E6E8EE]">
-              {lead.convertedContactName || lead.displayName || 'No Linked Contact'}
+              {lead.convertedContactName || (lead.convertedContactId ? lead.displayName || 'Linked Contact' : 'Not Converted')}
             </p>
-            <p className="text-[11px] text-zinc-400 font-mono">
-              ID: {lead.convertedContactId || 'Not Converted'}
+            <p className="text-[11px] text-zinc-500">
+              {lead.convertedContactId ? 'Primary contact created' : 'Pending conversion'}
             </p>
           </div>
 
@@ -136,10 +136,10 @@ export default function LeadConversionSection({ lead, companyId, onOpenConvert }
               )}
             </div>
             <p className="text-sm font-bold text-zinc-900 dark:text-[#E6E8EE]">
-              {lead.convertedOpportunityName || (isConverted ? 'Enterprise Deal' : 'No Active Opportunity')}
+              {lead.convertedOpportunityName || (lead.convertedOpportunityId ? 'Active Deal' : 'No Active Opportunity')}
             </p>
-            <p className="text-[11px] text-zinc-400 font-mono">
-              ID: {lead.convertedOpportunityId || 'Not Converted'}
+            <p className="text-[11px] text-zinc-500">
+              {lead.convertedOpportunityId ? 'Active pipeline deal' : 'Pending conversion'}
             </p>
           </div>
         </div>

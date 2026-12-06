@@ -8,6 +8,8 @@ import java.util.UUID;
 
 public interface CrmPipelineService {
 
+    void ensureDefaultPipelineInitialized(UUID companyId);
+
     PipelineResponse createPipeline(PipelineRequest request, UUID requestCompanyId);
 
     PipelineResponse updatePipeline(UUID id, PipelineRequest request, UUID requestCompanyId);

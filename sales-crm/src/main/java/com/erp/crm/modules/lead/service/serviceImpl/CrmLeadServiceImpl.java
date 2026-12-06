@@ -32,6 +32,18 @@ import com.erp.crm.modules.setting.entity.CrmLeadSource;
 import com.erp.crm.modules.setting.entity.CrmLeadStatus;
 import com.erp.crm.modules.setting.repository.CrmLeadSourceRepository;
 import com.erp.crm.modules.setting.repository.CrmLeadStatusRepository;
+import com.erp.crm.common.security.CurrentUserContext;
+import com.erp.crm.modules.automation.service.RoundRobinAssignmentService;
+import com.erp.crm.modules.campaign.entity.CrmCampaign;
+import com.erp.crm.modules.campaign.repository.CrmCampaignRepository;
+import com.erp.crm.modules.integration.entity.IntegrationProviderEntity;
+import com.erp.crm.modules.integration.entity.TenantIntegrationEntity;
+import com.erp.crm.modules.integration.enums.IntegrationProviderCode;
+import com.erp.crm.modules.integration.repository.IntegrationProviderRepository;
+import com.erp.crm.modules.integration.repository.TenantIntegrationEntityRepository;
+import com.erp.crm.modules.pipeline.service.CrmPipelineService;
+import com.erp.crm.modules.setting.entity.CrmCompanySetting;
+import com.erp.crm.modules.setting.service.CrmSettingService;
 import com.erp.crm.modules.workflow.client.CrmWorkflowClient;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -74,6 +86,24 @@ public class CrmLeadServiceImpl implements CrmLeadService {
     @Autowired(required = false)
     private CrmWorkflowClient workflowClient;
 
+    @Autowired(required = false)
+    private CrmSettingService settingService;
+
+    @Autowired(required = false)
+    private CrmPipelineService pipelineService;
+
+    @Autowired(required = false)
+    private RoundRobinAssignmentService roundRobinAssignmentService;
+
+    @Autowired(required = false)
+    private TenantIntegrationEntityRepository tenantIntegrationRepository;
+
+    @Autowired(required = false)
+    private IntegrationProviderRepository integrationProviderRepository;
+
+    @Autowired(required = false)
+    private CrmCampaignRepository campaignRepository;
+
     @Override
     public LeadResponse createLead(LeadCreateRequest request, UUID requestCompanyId) {
         UUID companyId = TenantUtils.resolveCompanyId(requestCompanyId);
@@ -98,6 +128,19 @@ public class CrmLeadServiceImpl implements CrmLeadService {
                 + (request.getLastName() != null ? request.getLastName() : "")).trim();
         lead.setDisplayName(displayName);
 
+        // Ensure tenant defaults (statuses, sources, company settings) exist before lead creation
+        if (settingService != null) {
+            settingService.ensureTenantDefaultsInitialized(companyId);
+        }
+        CrmCompanySetting companySetting = settingService != null
+                ? settingService.getCompanySetting(companyId)
+                : null;
+
+        // Apply default lead source if omitted
+        if (lead.getLeadSourceId() == null && companySetting != null && companySetting.getDefaultLeadSourceId() != null) {
+            lead.setLeadSourceId(companySetting.getDefaultLeadSourceId());
+        }
+
         // Resolve or default lead status
         if (lead.getLeadStatusId() == null) {
             CrmLeadStatus defaultStatus = statusRepository.findByCompanyIdAndIsDefaultTrueAndIsDeletedFalse(companyId)
@@ -111,12 +154,37 @@ public class CrmLeadServiceImpl implements CrmLeadService {
         int score = calculateLeadScore(lead,
                 request.getInquiredProducts() != null && !request.getInquiredProducts().isEmpty());
         lead.setLeadScore(score);
-        lead.setScoreGrade(score >= 70 ? LeadRating.HOT : (score >= 40 ? LeadRating.WARM : LeadRating.COLD));
+        lead.setScoreGrade(score >= 75 ? LeadRating.HOT : (score >= 40 ? LeadRating.WARM : LeadRating.COLD));
         lead.setLeadStage(LeadStage.RAW);
+
+        // Apply first-touch SLA follow-up date if not specified
+        if (lead.getNextFollowUpDate() == null) {
+            int slaHours = (companySetting != null && companySetting.getSlaFirstResponseHours() != null
+                    && companySetting.getSlaFirstResponseHours() > 0)
+                    ? companySetting.getSlaFirstResponseHours()
+                    : 4;
+            lead.setNextFollowUpDate(LocalDateTime.now().plusHours(slaHours));
+        }
 
         UUID currentUserId = TenantUtils.getCurrentUserId();
         if (lead.getOwnerUserId() == null) {
-            lead.setOwnerUserId(currentUserId);
+            UUID assignedOwner = null;
+            if (companySetting != null
+                    && Boolean.TRUE.equals(companySetting.getAutoAssignLeads())
+                    && companySetting.getDefaultRoundRobinPoolId() != null
+                    && roundRobinAssignmentService != null) {
+                try {
+                    assignedOwner = roundRobinAssignmentService
+                            .getNextAssignee(companyId, companySetting.getDefaultRoundRobinPoolId())
+                            .orElse(null);
+                } catch (Exception e) {
+                    log.warn("Default round-robin pool assignment failed for company [{}]: {}", companyId, e.getMessage());
+                }
+            }
+            if (assignedOwner == null && companySetting != null) {
+                assignedOwner = companySetting.getDefaultOwnerUserId();
+            }
+            lead.setOwnerUserId(assignedOwner != null ? assignedOwner : currentUserId);
         }
 
         sanitizeLead(lead);
@@ -276,7 +344,9 @@ public class CrmLeadServiceImpl implements CrmLeadService {
         UUID companyId = TenantUtils.resolveCompanyId(requestCompanyId);
         Pageable sanitizedPageable = sanitizeLeadPageable(pageable);
         Specification<CrmLead> spec = buildSpecification(companyId, filter);
-        return leadRepository.findAll(spec, sanitizedPageable).map(this::enrichResponse);
+        Page<CrmLead> page = leadRepository.findAll(spec, sanitizedPageable);
+        List<LeadResponse> enriched = enrichResponses(page.getContent());
+        return new org.springframework.data.domain.PageImpl<>(enriched, sanitizedPageable, page.getTotalElements());
     }
 
     @Override
@@ -531,6 +601,9 @@ public class CrmLeadServiceImpl implements CrmLeadService {
         UUID oppId = null;
         String oppCode = null;
         if (Boolean.TRUE.equals(request.getCreateOpportunity())) {
+            if (pipelineService != null) {
+                pipelineService.ensureDefaultPipelineInitialized(companyId);
+            }
             oppCode = "OPP-" + LocalDate.now().getYear() + "-" + ThreadLocalRandom.current().nextInt(10000, 99999);
             UUID pipelineId = request.getPipelineId();
             if (pipelineId == null) {
@@ -663,22 +736,156 @@ public class CrmLeadServiceImpl implements CrmLeadService {
     }
 
     private LeadResponse enrichResponse(CrmLead lead) {
-        LeadResponse response = leadMapper.toResponse(lead);
-        if (lead.getLeadStatusId() != null) {
-            statusRepository.findByCompanyIdAndIdAndIsDeletedFalse(lead.getCompanyId(), lead.getLeadStatusId())
-                    .ifPresent(s -> {
-                        response.setLeadStatusName(s.getStatusName());
-                        response.setLeadStatusColor(s.getColorCode());
-                    });
+        if (lead == null) {
+            return null;
         }
-        if (lead.getLeadSourceId() != null) {
-            sourceRepository.findByCompanyIdAndIdAndIsDeletedFalse(lead.getCompanyId(), lead.getLeadSourceId())
-                    .ifPresent(src -> response.setLeadSourceName(src.getSourceName()));
+        return enrichResponses(List.of(lead)).get(0);
+    }
+
+    private List<LeadResponse> enrichResponses(List<CrmLead> leads) {
+        if (leads == null || leads.isEmpty()) {
+            return Collections.emptyList();
         }
-        List<CrmLeadProductInterest> interests = productInterestRepository
-                .findByCompanyIdAndLeadIdAndIsDeletedFalse(lead.getCompanyId(), lead.getId());
-        response.setInquiredProducts(interests.stream().map(leadMapper::toProductInterestResponse).toList());
-        return response;
+
+        Set<UUID> statusIds = new HashSet<>();
+        Set<UUID> sourceIds = new HashSet<>();
+        Set<UUID> integrationIds = new HashSet<>();
+        Set<UUID> campaignIds = new HashSet<>();
+        Set<UUID> accountIds = new HashSet<>();
+        Set<UUID> contactIds = new HashSet<>();
+        Set<UUID> oppIds = new HashSet<>();
+
+        for (CrmLead l : leads) {
+            if (l.getLeadStatusId() != null) statusIds.add(l.getLeadStatusId());
+            if (l.getLeadSourceId() != null) sourceIds.add(l.getLeadSourceId());
+            if (l.getTenantIntegrationId() != null) integrationIds.add(l.getTenantIntegrationId());
+            if (l.getCampaignId() != null) campaignIds.add(l.getCampaignId());
+            if (l.getConvertedAccountId() != null) accountIds.add(l.getConvertedAccountId());
+            if (l.getConvertedContactId() != null) contactIds.add(l.getConvertedContactId());
+            if (l.getConvertedOpportunityId() != null) oppIds.add(l.getConvertedOpportunityId());
+        }
+
+        Map<UUID, CrmLeadStatus> statusMap = new HashMap<>();
+        if (!statusIds.isEmpty()) {
+            statusRepository.findAllById(statusIds).forEach(s -> statusMap.put(s.getId(), s));
+        }
+
+        Map<UUID, CrmLeadSource> sourceMap = new HashMap<>();
+        if (!sourceIds.isEmpty()) {
+            sourceRepository.findAllById(sourceIds).forEach(s -> sourceMap.put(s.getId(), s));
+        }
+
+        Map<UUID, TenantIntegrationEntity> integrationMap = new HashMap<>();
+        if (!integrationIds.isEmpty() && tenantIntegrationRepository != null) {
+            tenantIntegrationRepository.findAllById(integrationIds).forEach(i -> integrationMap.put(i.getId(), i));
+        }
+
+        Map<IntegrationProviderCode, String> providerDisplayMap = new EnumMap<>(IntegrationProviderCode.class);
+        if (!integrationMap.isEmpty() && integrationProviderRepository != null) {
+            integrationProviderRepository.findAll()
+                    .forEach(p -> providerDisplayMap.put(p.getCode(), p.getDisplayName()));
+        }
+
+        Map<UUID, CrmCampaign> campaignMap = new HashMap<>();
+        if (!campaignIds.isEmpty() && campaignRepository != null) {
+            campaignRepository.findAllById(campaignIds).forEach(c -> campaignMap.put(c.getId(), c));
+        }
+
+        Map<UUID, CrmAccount> accountMap = new HashMap<>();
+        if (!accountIds.isEmpty()) {
+            accountRepository.findAllById(accountIds).forEach(a -> accountMap.put(a.getId(), a));
+        }
+
+        Map<UUID, CrmContact> contactMap = new HashMap<>();
+        if (!contactIds.isEmpty()) {
+            contactRepository.findAllById(contactIds).forEach(c -> contactMap.put(c.getId(), c));
+        }
+
+        Map<UUID, CrmOpportunity> oppMap = new HashMap<>();
+        if (!oppIds.isEmpty()) {
+            opportunityRepository.findAllById(oppIds).forEach(o -> oppMap.put(o.getId(), o));
+        }
+
+        UUID currentUserId = CurrentUserContext.getUserId();
+        String currentUserDisplay = CurrentUserContext.getUserFullName();
+        if (currentUserDisplay == null || currentUserDisplay.isBlank()) {
+            currentUserDisplay = CurrentUserContext.getUsername();
+        }
+
+        List<LeadResponse> responses = new ArrayList<>(leads.size());
+        for (CrmLead lead : leads) {
+            LeadResponse response = leadMapper.toResponse(lead);
+
+            if (lead.getLeadStatusId() != null && statusMap.containsKey(lead.getLeadStatusId())) {
+                CrmLeadStatus s = statusMap.get(lead.getLeadStatusId());
+                response.setLeadStatusName(s.getStatusName());
+                response.setLeadStatusColor(s.getColorCode());
+            }
+
+            if (lead.getLeadSourceId() != null && sourceMap.containsKey(lead.getLeadSourceId())) {
+                response.setLeadSourceName(sourceMap.get(lead.getLeadSourceId()).getSourceName());
+            }
+
+            if (lead.getTenantIntegrationId() != null && integrationMap.containsKey(lead.getTenantIntegrationId())) {
+                TenantIntegrationEntity ti = integrationMap.get(lead.getTenantIntegrationId());
+                IntegrationProviderCode code = ti.getProviderCode();
+                if (code != null) {
+                    response.setIntegrationProviderCode(code.name());
+                    String friendlyName = providerDisplayMap.getOrDefault(code, friendlyProviderName(code));
+                    if (ti.getIntegrationName() != null && !ti.getIntegrationName().isBlank()) {
+                        response.setIntegrationDisplayName(friendlyName + " (" + ti.getIntegrationName() + ")");
+                    } else {
+                        response.setIntegrationDisplayName(friendlyName);
+                    }
+                    if (response.getLeadSourceName() == null || response.getLeadSourceName().isBlank()) {
+                        response.setLeadSourceName(friendlyName);
+                    }
+                }
+            }
+
+            if (lead.getCampaignId() != null && campaignMap.containsKey(lead.getCampaignId())) {
+                response.setCampaignName(campaignMap.get(lead.getCampaignId()).getCampaignName());
+            } else if (lead.getUtmCampaign() != null && !lead.getUtmCampaign().isBlank()) {
+                response.setCampaignName(lead.getUtmCampaign());
+            }
+
+            if (lead.getOwnerUserId() != null && lead.getOwnerUserId().equals(currentUserId)
+                    && currentUserDisplay != null && !currentUserDisplay.isBlank()) {
+                response.setOwnerUsername(currentUserDisplay);
+            }
+
+            if (lead.getConvertedAccountId() != null && accountMap.containsKey(lead.getConvertedAccountId())) {
+                response.setConvertedAccountName(accountMap.get(lead.getConvertedAccountId()).getAccountName());
+            }
+            if (lead.getConvertedContactId() != null && contactMap.containsKey(lead.getConvertedContactId())) {
+                response.setConvertedContactName(contactMap.get(lead.getConvertedContactId()).getDisplayName());
+            }
+            if (lead.getConvertedOpportunityId() != null && oppMap.containsKey(lead.getConvertedOpportunityId())) {
+                response.setConvertedOpportunityName(oppMap.get(lead.getConvertedOpportunityId()).getOpportunityName());
+            }
+
+            List<CrmLeadProductInterest> interests = productInterestRepository
+                    .findByCompanyIdAndLeadIdAndIsDeletedFalse(lead.getCompanyId(), lead.getId());
+            response.setInquiredProducts(interests.stream().map(leadMapper::toProductInterestResponse).toList());
+            responses.add(response);
+        }
+        return responses;
+    }
+
+    private String friendlyProviderName(IntegrationProviderCode code) {
+        if (code == null) return "Direct Inbound";
+        return switch (code) {
+            case FACEBOOK -> "Meta Lead Ads";
+            case INDIAMART -> "IndiaMART Marketplace";
+            case TRADEINDIA -> "TradeIndia Marketplace";
+            case JUSTDIAL -> "JustDial Portal";
+            case LINKEDIN_LEADS -> "LinkedIn Lead Gen";
+            case GOOGLE_ADS -> "Google Ads";
+            case CUSTOM_WEBHOOK -> "Website / Webhook";
+            case ZAPIER -> "Zapier";
+            case MAKE -> "Make (Integromat)";
+            case OTHER -> "Direct Inbound";
+        };
     }
 
     private Specification<CrmLead> buildSpecification(UUID companyId, LeadFilterRequest filter) {

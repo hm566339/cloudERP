@@ -26,6 +26,44 @@ public class CrmSettingServiceImpl implements CrmSettingService {
     private final CrmTagRepository tagRepository;
 
     @Override
+    public void ensureTenantDefaultsInitialized(UUID companyId) {
+        if (companyId == null) {
+            return;
+        }
+        List<CrmLeadStatus> statuses = leadStatusRepository.findByCompanyIdAndIsDeletedFalseOrderByDisplayOrderAsc(companyId);
+        if (statuses.isEmpty()) {
+            seedDefaultLeadStatuses(companyId);
+        }
+        List<CrmLeadSource> sources = leadSourceRepository.findByCompanyIdAndIsDeletedFalseAndIsActiveTrue(companyId);
+        if (sources.isEmpty()) {
+            sources = seedDefaultLeadSources(companyId);
+        }
+        UUID directSourceId = sources.stream()
+                .filter(s -> "DIRECT".equalsIgnoreCase(s.getSourceCode()))
+                .map(CrmLeadSource::getId)
+                .findFirst()
+                .orElse(sources.isEmpty() ? null : sources.get(0).getId());
+
+        companySettingRepository.findByCompanyIdAndIsDeletedFalse(companyId)
+                .ifPresentOrElse(existing -> {
+                    if (existing.getDefaultLeadSourceId() == null && directSourceId != null) {
+                        existing.setDefaultLeadSourceId(directSourceId);
+                        companySettingRepository.save(existing);
+                    }
+                }, () -> {
+                    CrmCompanySetting setting = CrmCompanySetting.builder()
+                            .defaultLeadSourceId(directSourceId)
+                            .build();
+                    setting.setCompanyId(companyId);
+                    try {
+                        companySettingRepository.save(setting);
+                    } catch (Exception e) {
+                        log.debug("Concurrent company setting initialization for [{}]: {}", companyId, e.getMessage());
+                    }
+                });
+    }
+
+    @Override
     @Transactional(readOnly = true)
     public CrmCompanySetting getCompanySetting(UUID requestCompanyId) {
         UUID companyId = TenantUtils.resolveCompanyId(requestCompanyId);
@@ -40,6 +78,7 @@ public class CrmSettingServiceImpl implements CrmSettingService {
     @Override
     public CrmCompanySetting updateCompanySetting(CrmCompanySetting setting, UUID requestCompanyId) {
         UUID companyId = TenantUtils.resolveCompanyId(requestCompanyId);
+        ensureTenantDefaultsInitialized(companyId);
         CrmCompanySetting existing = companySettingRepository.findByCompanyIdAndIsDeletedFalse(companyId)
                 .orElseGet(() -> {
                     CrmCompanySetting s = CrmCompanySetting.builder().build();
@@ -47,12 +86,25 @@ public class CrmSettingServiceImpl implements CrmSettingService {
                     return s;
                 });
 
+        if (setting.getDefaultPipelineId() != null) existing.setDefaultPipelineId(setting.getDefaultPipelineId());
+        if (setting.getDefaultLeadSourceId() != null) existing.setDefaultLeadSourceId(setting.getDefaultLeadSourceId());
         if (setting.getAutoAssignLeads() != null) existing.setAutoAssignLeads(setting.getAutoAssignLeads());
+        if (setting.getRoundRobinStrategy() != null) existing.setRoundRobinStrategy(setting.getRoundRobinStrategy());
         if (setting.getQuotationValidityDays() != null) existing.setQuotationValidityDays(setting.getQuotationValidityDays());
         if (setting.getRequireDiscountApproval() != null) existing.setRequireDiscountApproval(setting.getRequireDiscountApproval());
         if (setting.getDiscountApprovalThreshold() != null) existing.setDiscountApprovalThreshold(setting.getDiscountApprovalThreshold());
         if (setting.getEnableDeduplication() != null) existing.setEnableDeduplication(setting.getEnableDeduplication());
+        if (setting.getDedupMatchFields() != null) existing.setDedupMatchFields(setting.getDedupMatchFields());
         if (setting.getBaseCurrency() != null) existing.setBaseCurrency(setting.getBaseCurrency());
+        if (setting.getBusinessHoursStart() != null) existing.setBusinessHoursStart(setting.getBusinessHoursStart());
+        if (setting.getBusinessHoursEnd() != null) existing.setBusinessHoursEnd(setting.getBusinessHoursEnd());
+        if (setting.getWorkingDays() != null) existing.setWorkingDays(setting.getWorkingDays());
+        if (setting.getSlaFirstResponseHours() != null) existing.setSlaFirstResponseHours(setting.getSlaFirstResponseHours());
+        if (setting.getEnableAiScoring() != null) existing.setEnableAiScoring(setting.getEnableAiScoring());
+        if (setting.getDefaultOwnerUserId() != null) existing.setDefaultOwnerUserId(setting.getDefaultOwnerUserId());
+        if (setting.getDefaultRoundRobinPoolId() != null) existing.setDefaultRoundRobinPoolId(setting.getDefaultRoundRobinPoolId());
+        if (setting.getLeadQualificationScoreThreshold() != null) existing.setLeadQualificationScoreThreshold(setting.getLeadQualificationScoreThreshold());
+        if (setting.getAutoConvertOnApproval() != null) existing.setAutoConvertOnApproval(setting.getAutoConvertOnApproval());
 
         return companySettingRepository.save(existing);
     }

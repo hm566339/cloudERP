@@ -62,11 +62,13 @@ public class CrmCompanySetting extends BaseEntity {
     @Column(name = "base_currency", nullable = false, length = 3)
     private String baseCurrency = "INR";
 
+    @Builder.Default
     @Column(name = "business_hours_start")
-    private LocalTime businessHoursStart;
+    private LocalTime businessHoursStart = LocalTime.of(9, 30);
 
+    @Builder.Default
     @Column(name = "business_hours_end")
-    private LocalTime businessHoursEnd;
+    private LocalTime businessHoursEnd = LocalTime.of(18, 30);
 
     @Builder.Default
     @Column(name = "working_days", length = 50)
@@ -79,4 +81,18 @@ public class CrmCompanySetting extends BaseEntity {
     @Builder.Default
     @Column(name = "enable_ai_scoring", nullable = false)
     private Boolean enableAiScoring = false;
+
+    @Column(name = "default_owner_user_id")
+    private UUID defaultOwnerUserId;
+
+    @Column(name = "default_round_robin_pool_id")
+    private UUID defaultRoundRobinPoolId;
+
+    @Builder.Default
+    @Column(name = "lead_qualification_score_threshold", nullable = false)
+    private Integer leadQualificationScoreThreshold = 50;
+
+    @Builder.Default
+    @Column(name = "auto_convert_on_approval", nullable = false)
+    private Boolean autoConvertOnApproval = true;
 }

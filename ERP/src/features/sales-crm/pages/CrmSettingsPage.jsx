@@ -54,21 +54,22 @@ export default function CrmSettingsPage() {
   const tags = toArray(tagsRes);
 
   const [formData, setFormData] = useState({
-    defaultQuotationValidityDays: 30,
+    quotationValidityDays: 30,
     leadQualificationScoreThreshold: 50,
     autoConvertOnApproval: true,
-    strictSlaHours: 24,
-    enableRoundRobinAutoRouting: true,
+    slaFirstResponseHours: 4,
+    autoAssignLeads: true,
   });
 
   useEffect(() => {
-    if (settingsRes?.data) {
+    const s = settingsRes?.data || (settingsRes?.id ? settingsRes : null);
+    if (s) {
       setFormData({
-        defaultQuotationValidityDays: settingsRes.data.defaultQuotationValidityDays ?? 30,
-        leadQualificationScoreThreshold: settingsRes.data.leadQualificationScoreThreshold ?? 50,
-        autoConvertOnApproval: settingsRes.data.autoConvertOnApproval ?? true,
-        strictSlaHours: settingsRes.data.strictSlaHours ?? 24,
-        enableRoundRobinAutoRouting: settingsRes.data.enableRoundRobinAutoRouting ?? true,
+        quotationValidityDays: s.quotationValidityDays ?? 30,
+        leadQualificationScoreThreshold: s.leadQualificationScoreThreshold ?? 50,
+        autoConvertOnApproval: s.autoConvertOnApproval ?? true,
+        slaFirstResponseHours: s.slaFirstResponseHours ?? 4,
+        autoAssignLeads: s.autoAssignLeads ?? true,
       });
     }
   }, [settingsRes]);
@@ -138,8 +139,8 @@ export default function CrmSettingsPage() {
                     type="number"
                     min="1"
                     max="365"
-                    value={formData.defaultQuotationValidityDays}
-                    onChange={(e) => setFormData({ ...formData, defaultQuotationValidityDays: Number(e.target.value) })}
+                    value={formData.quotationValidityDays}
+                    onChange={(e) => setFormData({ ...formData, quotationValidityDays: Number(e.target.value) })}
                     className="w-full px-3 py-2 text-xs rounded-lg border border-zinc-200 dark:border-[#2A2F3D] bg-white dark:bg-[#161922] text-zinc-900 dark:text-white"
                   />
                 </div>
@@ -185,8 +186,8 @@ export default function CrmSettingsPage() {
                     type="number"
                     min="1"
                     max="168"
-                    value={formData.strictSlaHours}
-                    onChange={(e) => setFormData({ ...formData, strictSlaHours: Number(e.target.value) })}
+                    value={formData.slaFirstResponseHours}
+                    onChange={(e) => setFormData({ ...formData, slaFirstResponseHours: Number(e.target.value) })}
                     className="w-full px-3 py-2 text-xs rounded-lg border border-zinc-200 dark:border-[#2A2F3D] bg-white dark:bg-[#161922] text-zinc-900 dark:text-white"
                   />
                 </div>

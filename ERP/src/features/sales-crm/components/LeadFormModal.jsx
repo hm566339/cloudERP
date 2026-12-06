@@ -7,31 +7,6 @@ import {
   useGetCrmLeadStatusesQuery,
 } from '../../../api/sales-crm/crm.api';
 
-const DEFAULT_SOURCES = [
-  { id: 'DIRECT', sourceName: 'Direct / Inbound' },
-  { id: 'WEBSITE', sourceName: 'Company Website' },
-  { id: 'INDIAMART', sourceName: 'IndiaMART Marketplace' },
-  { id: 'TRADEINDIA', sourceName: 'TradeIndia Marketplace' },
-  { id: 'JUSTDIAL', sourceName: 'JustDial Portal' },
-  { id: 'META_ADS', sourceName: 'Facebook / Instagram Ads' },
-  { id: 'GOOGLE_ADS', sourceName: 'Google Ads' },
-  { id: 'COLD_CALL', sourceName: 'Cold Outreach' },
-  { id: 'REFERRAL', sourceName: 'Customer Referral' },
-  { id: 'EXHIBITION', sourceName: 'Trade Show / Exhibition' },
-  { id: 'OTHER', sourceName: 'Other / General' },
-];
-
-const DEFAULT_STATUSES = [
-  { id: 'NEW', statusName: 'New / Open' },
-  { id: 'CONTACTED', statusName: 'Contacted' },
-  { id: 'QUALIFIED', statusName: 'Qualified' },
-  { id: 'PROPOSAL', statusName: 'Proposal Sent' },
-  { id: 'NEGOTIATION', statusName: 'In Negotiation' },
-  { id: 'UNQUALIFIED', statusName: 'Unqualified' },
-  { id: 'CONVERTED', statusName: 'Converted to Deal' },
-  { id: 'LOST', statusName: 'Lost Lead' },
-];
-
 const EMPTY_ARRAY = [];
 
 const toArray = (res) => {
@@ -71,16 +46,14 @@ export default function LeadFormModal({
     const fromProps = toArray(sources);
     if (fromProps.length > 0) return fromProps;
     const fromApi = toArray(fetchedSourcesRes);
-    if (fromApi.length > 0) return fromApi;
-    return DEFAULT_SOURCES;
+    return fromApi;
   }, [sources, fetchedSourcesRes]);
 
   const availableStatuses = useMemo(() => {
     const fromProps = toArray(statuses);
     if (fromProps.length > 0) return fromProps;
     const fromApi = toArray(fetchedStatusesRes);
-    if (fromApi.length > 0) return fromApi;
-    return DEFAULT_STATUSES;
+    return fromApi;
   }, [statuses, fetchedStatusesRes]);
 
   const [createLead, { isLoading: isCreating }] = useCreateLeadMutation();
@@ -128,10 +101,15 @@ export default function LeadFormModal({
   const handleSubmit = async (e) => {
     e.preventDefault();
     try {
+      const payload = {
+        ...formData,
+        leadSourceId: formData.leadSourceId || undefined,
+        leadStatusId: formData.leadStatusId || undefined,
+      };
       if (initialData?.id) {
-        await updateLead({ id: initialData.id, data: formData, companyId }).unwrap();
+        await updateLead({ id: initialData.id, data: payload, companyId }).unwrap();
       } else {
-        await createLead({ data: formData, companyId }).unwrap();
+        await createLead({ data: payload, companyId }).unwrap();
       }
       onSuccess?.();
       onClose();

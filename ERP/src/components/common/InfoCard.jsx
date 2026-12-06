@@ -84,6 +84,11 @@ export default function InfoCard({
  *   className  string
  */
 export function InfoField({ label, value, mono = false, highlight = false, className = '' }) {
+  const displayValue =
+    value === null || value === undefined || (typeof value === 'string' && value.trim() === '')
+      ? '—'
+      : value;
+
   return (
     <div className={className}>
       <p className="text-[8.5px] font-bold uppercase tracking-wider text-zinc-400 dark:text-[#6B7184] mb-0.5">
@@ -98,7 +103,7 @@ export function InfoField({ label, value, mono = false, highlight = false, class
             : ''
         }`}
       >
-        {value ?? '—'}
+        {displayValue}
       </p>
     </div>
   );

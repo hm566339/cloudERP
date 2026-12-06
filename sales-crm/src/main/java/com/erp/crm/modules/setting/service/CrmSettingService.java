@@ -7,6 +7,8 @@ import java.util.UUID;
 
 public interface CrmSettingService {
 
+    void ensureTenantDefaultsInitialized(UUID companyId);
+
     CrmCompanySetting getCompanySetting(UUID requestCompanyId);
 
     CrmCompanySetting updateCompanySetting(CrmCompanySetting setting, UUID requestCompanyId);

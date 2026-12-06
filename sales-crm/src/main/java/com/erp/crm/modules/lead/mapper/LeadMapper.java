@@ -26,9 +26,16 @@ public interface LeadMapper {
     CrmLead toEntity(LeadCreateRequest request);
 
     @Mapping(target = "leadSourceName", ignore = true)
+    @Mapping(target = "integrationProviderCode", ignore = true)
+    @Mapping(target = "integrationDisplayName", ignore = true)
+    @Mapping(target = "campaignName", ignore = true)
     @Mapping(target = "leadStatusName", ignore = true)
     @Mapping(target = "leadStatusColor", ignore = true)
     @Mapping(target = "ownerUsername", ignore = true)
+    @Mapping(target = "convertedByUserName", ignore = true)
+    @Mapping(target = "convertedAccountName", ignore = true)
+    @Mapping(target = "convertedContactName", ignore = true)
+    @Mapping(target = "convertedOpportunityName", ignore = true)
     @Mapping(target = "inquiredProducts", ignore = true)
     LeadResponse toResponse(CrmLead lead);
 
