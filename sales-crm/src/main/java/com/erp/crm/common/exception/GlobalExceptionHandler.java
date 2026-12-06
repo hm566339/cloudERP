@@ -48,7 +48,7 @@ public class GlobalExceptionHandler {
         );
     }
 
-    @ExceptionHandler({BusinessValidationException.class, InsufficientStockException.class})
+    @ExceptionHandler({BusinessValidationException.class, InsufficientStockException.class, IllegalStateException.class})
     public ResponseEntity<ApiResponse<Object>> handleBusinessExceptions(RuntimeException ex) {
         return new ResponseEntity<>(
                 ApiResponse.error(ex.getMessage(), "Business Validation Failed", HttpStatus.BAD_REQUEST),
