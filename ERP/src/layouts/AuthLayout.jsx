@@ -70,82 +70,123 @@ export function ToastNotification() {
 
 export default function AuthLayout() {
   return (
-    <div className="h-screen w-screen flex font-sans overflow-hidden selection:bg-primary/30 selection:text-white bg-zinc-50 dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100">
+    <div className="min-h-screen w-screen flex font-sans overflow-x-clip selection:bg-[#34B68A]/25 selection:text-[#344454] dark:selection:text-white bg-[#ECEFF2] dark:bg-[#17191D] text-[#344454] dark:text-[#E5E7EB] transition-colors duration-300">
 
-      {/* ── Left Side: Information Panel (Hidden on Mobile) ── */}
-      <div className="hidden lg:flex lg:w-[45%] xl:w-1/2 relative bg-zinc-950 text-white flex-col justify-between p-6 lg:p-10 overflow-hidden">
+      {/* ── Left Side: Mark2 ERP Enterprise Panel (Hidden on Mobile) ── */}
+      <div className="hidden lg:flex lg:w-[46%] xl:w-1/2 relative bg-[#17191D] text-[#E5E7EB] flex-col justify-between p-8 lg:p-11 overflow-hidden border-r border-[#343A43]">
         {/* Dynamic Background */}
-        <div className="absolute inset-0 z-0">
-          <div className="absolute top-[-20%] left-[-10%] w-[70%] h-[70%] rounded-full bg-primary-600/20 blur-[96px] mix-blend-screen animate-blob"></div>
-          <div className="absolute bottom-[-20%] right-[-10%] w-[60%] h-[60%] rounded-full bg-zinc-900/10 blur-[96px] mix-blend-screen animate-blob animation-delay-2000"></div>
-          <div className="absolute inset-0 bg-[url('/noise.svg')] opacity-20 mix-blend-overlay"></div>
-          <div className="absolute inset-0 bg-gradient-to-b from-transparent via-zinc-950/50 to-zinc-950"></div>
+        <div className="absolute inset-0 z-0 pointer-events-none">
+          <div className="absolute inset-0 hero-dot-grid opacity-30 [mask-image:radial-gradient(ellipse_75%_65%_at_40%_40%,black_30%,transparent_100%)]" />
+          <div className="absolute top-[-15%] left-[-10%] w-[65%] h-[65%] rounded-full bg-[#34B68A]/16 blur-[120px] animate-ambient-glow" />
+          <div className="absolute bottom-[-15%] right-[-10%] w-[55%] h-[55%] rounded-full bg-[#8B9BB4]/12 blur-[120px] animate-ambient-glow" style={{ animationDelay: '3s' }} />
         </div>
 
-        {/* Top Logo */}
-        <div className="relative z-10 mb-2 lg:mb-4">
-          <MarkLogo variant="dark" className="w-48 lg:w-[280px] h-auto object-contain object-left" />
+        {/* Top Header: Compact Brand + Status Pill */}
+        <div className="relative z-10 flex items-center justify-between gap-4">
+          <div className="flex items-center gap-3">
+            <MarkLogo variant="dark" className="h-9 w-auto object-contain object-left" />
+            <div className="leading-none">
+              <span className="font-display font-black text-base tracking-tight text-white block">
+                Mark2 ERP
+              </span>
+              <span className="text-[10px] font-semibold tracking-wide text-[#34B68A]">
+                Enterprise Cloud
+              </span>
+            </div>
+          </div>
+          <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#22262C] border border-[#343A43] text-[10px] font-mono font-semibold text-[#8B9BB4]">
+            <span className="w-1.5 h-1.5 rounded-full bg-[#34B68A] animate-pulse" />
+            <span>SSO Protected</span>
+          </div>
         </div>
 
         {/* Middle Content */}
-        <div className="relative z-10 max-w-lg mb-auto mt-auto py-6">
-          <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/10 border border-white/20 text-white text-xs lg:text-sm font-semibold mb-4 shadow-sm">
-            <Sparkles size={14} className="text-white" />
-            <span>Enterprise Resource Planning</span>
+        <div className="relative z-10 max-w-xl my-auto py-6">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#22262C] border border-[#343A43] text-[#E5E7EB] text-[11px] font-semibold mb-4 shadow-sm">
+            <span className="w-2 h-2 rounded-full bg-[#34B68A]" />
+            <span>Mark2 ERP Cloud Suite</span>
           </div>
-          <h1 className="text-2xl lg:text-4xl xl:text-5xl font-display font-bold leading-tight tracking-tight mb-3 text-transparent bg-clip-text bg-gradient-to-r from-white to-zinc-400">
-            The intelligent platform for modern businesses.
+          <h1 className="text-3xl lg:text-4xl xl:text-[42px] font-display font-black leading-[1.12] tracking-tight mb-3.5 text-white">
+            Run your entire enterprise on{' '}
+            <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#34B68A] via-[#6ee7b7] to-[#8B9BB4]">
+              one unified ledger.
+            </span>
           </h1>
-          <p className="text-sm lg:text-base text-zinc-400 leading-relaxed mb-6">
-            Streamline your operations, manage finances, and empower your workforce with our scalable multi-tenant architecture designed for growth.
+          <p className="text-sm text-[#8B9BB4] leading-relaxed mb-6">
+            Sign in to manage CRM pipelines, Quotation-to-Invoice, 3-way procurement, multi-warehouse FIFO stock, shop-floor BOMs, and GSTR-1/2B/3B filings.
           </p>
 
-          <div className="space-y-4">
-            <div className="flex items-start gap-3">
-              <div className="w-8 h-8 lg:w-10 lg:h-10 rounded-lg bg-white/5 flex items-center justify-center shrink-0 border border-white/10">
-                <Shield size={16} className="text-emerald-400" />
+          {/* 3-Metric Architecture Strip */}
+          <div className="grid grid-cols-3 gap-3 mb-5">
+            <div className="p-3 rounded-2xl bg-[#22262C]/90 border border-[#343A43]">
+              <div className="text-lg font-display font-black text-white">11</div>
+              <div className="text-[11px] font-medium text-[#8B9BB4]">ERP Modules</div>
+            </div>
+            <div className="p-3 rounded-2xl bg-[#22262C]/90 border border-[#343A43]">
+              <div className="text-lg font-display font-black text-[#34B68A]">100%</div>
+              <div className="text-[11px] font-medium text-[#8B9BB4]">Double-Entry &amp; GST</div>
+            </div>
+            <div className="p-3 rounded-2xl bg-[#22262C]/90 border border-[#343A43]">
+              <div className="text-lg font-display font-black text-white">Multi-Co.</div>
+              <div className="text-[11px] font-medium text-[#8B9BB4]">Entity Isolation</div>
+            </div>
+          </div>
+
+          <div className="space-y-3">
+            <div className="flex items-start gap-3.5 p-3.5 rounded-2xl bg-[#22262C]/80 border border-[#343A43] hover:border-[#34B68A]/40 transition-colors">
+              <div className="w-9 h-9 rounded-xl bg-[#292E35] border border-[#343A43] flex items-center justify-center shrink-0">
+                <Shield size={17} className="text-[#34B68A]" />
               </div>
               <div>
-                <h3 className="font-semibold text-zinc-200 text-sm lg:text-base mb-0.5">Enterprise-Grade Security</h3>
-                <p className="text-xs text-zinc-500 leading-relaxed">Your data is protected with industry-leading encryption and role-based access controls across all tenants.</p>
+                <h3 className="font-bold text-[#E5E7EB] text-sm mb-0.5">Multi-Company SSO &amp; Role Security</h3>
+                <p className="text-xs text-[#8B9BB4] leading-relaxed">Switch sister companies under one login with isolated Chart of Accounts, GSTINs, and granular RBAC.</p>
               </div>
             </div>
-            <div className="flex items-start gap-3">
-              <div className="w-8 h-8 lg:w-10 lg:h-10 rounded-lg bg-white/5 flex items-center justify-center shrink-0 border border-white/10">
-                <Zap size={16} className="text-amber-400" />
+            <div className="flex items-start gap-3.5 p-3.5 rounded-2xl bg-[#22262C]/80 border border-[#343A43] hover:border-[#34B68A]/40 transition-colors">
+              <div className="w-9 h-9 rounded-xl bg-[#292E35] border border-[#343A43] flex items-center justify-center shrink-0">
+                <Zap size={17} className="text-[#34B68A]" />
               </div>
               <div>
-                <h3 className="font-semibold text-zinc-200 text-sm lg:text-base mb-0.5">Lightning Fast Performance</h3>
-                <p className="text-xs text-zinc-500 leading-relaxed">Built on a modern technology stack to ensure seamless operations and immediate insights even at scale.</p>
+                <h3 className="font-bold text-[#E5E7EB] text-sm mb-0.5">Order-to-Cash &amp; Procure-to-Pay</h3>
+                <p className="text-xs text-[#8B9BB4] leading-relaxed">Automated stock reservation, delivery challans, 3-way PO/GRN matching, and instant General Ledger posting.</p>
+              </div>
+            </div>
+            <div className="flex items-start gap-3.5 p-3.5 rounded-2xl bg-[#22262C]/80 border border-[#343A43] hover:border-[#34B68A]/40 transition-colors">
+              <div className="w-9 h-9 rounded-xl bg-[#292E35] border border-[#343A43] flex items-center justify-center shrink-0">
+                <Blocks size={17} className="text-[#34B68A]" />
+              </div>
+              <div>
+                <h3 className="font-bold text-[#E5E7EB] text-sm mb-0.5">Indian GSTN &amp; Audit Compliance</h3>
+                <p className="text-xs text-[#8B9BB4] leading-relaxed">GSTR-1, GSTR-2B, and GSTR-3B reconciliation with HSN summaries, e-invoice printouts, and immutable audit logs.</p>
               </div>
             </div>
           </div>
         </div>
 
         {/* Bottom Footer */}
-        <div className="relative z-10 text-xs text-zinc-500 font-medium pt-2">
-          © {new Date().getFullYear()} Mark2. All rights reserved.
+        <div className="relative z-10 flex items-center justify-between text-xs text-[#8B9BB4] font-medium pt-4 border-t border-[#343A43]/70">
+          <span>© {new Date().getFullYear()} Mark2 ERP. Enterprise Cloud Suite.</span>
+          <span className="font-mono text-[11px] text-[#34B68A]">GSTR-1/2B/3B • Multi-Tenant</span>
         </div>
       </div>
 
       {/* ── Right Side: Auth Forms ── */}
-      <div className="flex-1 flex flex-col relative overflow-hidden w-full lg:w-[55%] xl:w-1/2 bg-zinc-50 dark:bg-zinc-950">
+      <div className="flex-1 flex flex-col relative overflow-y-auto w-full lg:w-[54%] xl:w-1/2 bg-[#ECEFF2] dark:bg-[#17191D]">
         {/* Top-Right Theme Toggle */}
         <div className="absolute top-4 right-4 z-30">
           <ThemeToggle />
         </div>
 
-        {/* Mobile Background */}
-        <div className="fixed inset-0 overflow-hidden pointer-events-none z-0 lg:hidden">
-          <div className="absolute top-[-20%] left-[-10%] w-[70%] h-[70%] rounded-full bg-primary-400/20 blur-[96px] mix-blend-multiply animate-blob"></div>
-          <div className="absolute inset-0 bg-[url('/noise.svg')] opacity-10 mix-blend-overlay"></div>
-          <div className="absolute inset-0 bg-gradient-to-b from-transparent to-slate-50/90 dark:to-zinc-950/90"></div>
+        {/* Subtle Right-Panel Backdrop */}
+        <div className="absolute inset-0 pointer-events-none z-0 overflow-hidden">
+          <div className="absolute inset-0 hero-dot-grid opacity-25 dark:opacity-20 [mask-image:radial-gradient(ellipse_75%_65%_at_50%_30%,black_30%,transparent_100%)]" />
+          <div className="absolute -top-24 -right-24 w-72 h-72 rounded-full bg-[#34B68A]/10 blur-[100px]" />
         </div>
 
         <div className="flex-1 flex flex-col items-center justify-center p-4 sm:p-8 relative z-10 w-full min-h-full">
           {/* Mobile Logo */}
-          <div className="lg:hidden mb-8 animate-fade-in-up">
-            <MarkLogo variant="auto" className="w-48 h-auto object-contain object-center" />
+          <div className="lg:hidden mb-6 animate-fade-in-up">
+            <MarkLogo variant="auto" className="w-44 h-auto object-contain object-center" />
           </div>
 
           <div className="w-full flex justify-center px-2 sm:px-0 mx-auto">

@@ -60,22 +60,20 @@ export default function ForgotPassword() {
 
   if (success) {
     return (
-      <div className="bg-white/95 dark:bg-card-dark/95 backdrop-blur-2xl border border-white dark:border-border-dark shadow-[0_8px_30px_rgb(0,0,0,0.04)] rounded-[2rem] p-8 sm:p-12 w-full max-w-lg mx-auto animate-fade-in-up text-center relative overflow-hidden">
-        {/* Decorative background elements */}
-        <div className="absolute top-0 right-0 w-64 h-64 bg-emerald-500/5 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2 pointer-events-none"></div>
-        <div className="absolute bottom-0 left-0 w-64 h-64 bg-blue-500/5 rounded-full blur-3xl translate-y-1/2 -translate-x-1/2 pointer-events-none"></div>
+      <div className="bg-[#F6F8FA] dark:bg-[#22262C] border border-[#CBD3DC] dark:border-[#343A43] shadow-xl dark:shadow-[0_24px_60px_rgba(0,0,0,0.45)] rounded-3xl p-8 sm:p-10 w-full max-w-[430px] mx-auto animate-fade-in-up text-center relative overflow-hidden">
+        <div className="absolute top-0 left-0 right-0 h-1 bg-[#34B68A]" />
 
         <div className="relative z-10">
-          <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-emerald-50 dark:bg-emerald-950/40 text-emerald-500 dark:text-emerald-400 mb-6 border border-emerald-100 dark:border-emerald-800/60 shadow-sm">
-            <CheckCircle2 size={32} />
+          <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-[#34B68A]/10 text-[#34B68A] mb-5 border border-[#34B68A]/30 shadow-xs">
+            <CheckCircle2 size={28} />
           </div>
-          <h2 className="text-3xl sm:text-4xl font-display font-black text-zinc-900 dark:text-zinc-100 tracking-tight leading-tight mb-2">Verification Link Sent</h2>
-          <p className="text-[12px] text-zinc-500 dark:text-zinc-400 font-medium mb-8">
-            Check your email box. We have sent recovery instructions to reset your account password.
+          <h2 className="text-2xl sm:text-3xl font-display font-black text-[#344454] dark:text-white tracking-tight leading-tight mb-2">Recovery Email Sent</h2>
+          <p className="text-xs sm:text-sm text-[#475768] dark:text-[#8B9BB4] font-medium mb-7 leading-relaxed">
+            If an account matches that email and company code, we&apos;ve sent password reset instructions to your inbox.
           </p>
           <Link
             to={buildPath('/')}
-            className="w-full flex justify-center items-center gap-2 px-4 py-4 bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-600 hover:to-emerald-700 text-white text-[12.8px] font-bold rounded-2xl transition-all duration-300 active:scale-[0.98] shadow-xl shadow-emerald-500/20 group"
+            className="w-full flex justify-center items-center gap-2 px-4 py-3.5 bg-[#344454] dark:bg-[#34B68A] hover:bg-[#475768] dark:hover:bg-[#2da37b] text-white dark:text-[#17191D] text-sm font-bold rounded-xl transition-all duration-200 active:scale-[0.99] shadow-md group"
           >
             Return to ERP Home
           </Link>
@@ -85,25 +83,23 @@ export default function ForgotPassword() {
   }
 
   return (
-    <div className="bg-white/95 dark:bg-card-dark/95 backdrop-blur-2xl border border-white dark:border-border-dark shadow-[0_8px_30px_rgb(0,0,0,0.04)] rounded-[2rem] p-8 sm:p-12 w-full max-w-lg mx-auto animate-fade-in-up relative overflow-hidden">
-      {/* Decorative background elements */}
-      <div className="absolute top-0 right-0 w-64 h-64 bg-primary/5 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2 pointer-events-none"></div>
-      <div className="absolute bottom-0 left-0 w-64 h-64 bg-blue-500/5 rounded-full blur-3xl translate-y-1/2 -translate-x-1/2 pointer-events-none"></div>
+    <div className="bg-[#F6F8FA] dark:bg-[#22262C] border border-[#CBD3DC] dark:border-[#343A43] shadow-xl dark:shadow-[0_24px_60px_rgba(0,0,0,0.45)] rounded-3xl p-7 sm:p-10 w-full max-w-[430px] mx-auto animate-fade-in-up relative overflow-hidden">
+      <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-[#344454] via-[#34B68A] to-[#8B9BB4]" />
 
-      <div className="space-y-3 mb-10 text-center relative z-10 mt-2">
-        <h2 className="text-3xl sm:text-4xl font-display font-black text-zinc-900 dark:text-zinc-100 tracking-tight leading-tight">Reset password</h2>
-        <p className="text-[12px] text-zinc-500 dark:text-zinc-400 font-medium">We'll email you instructions to reset it.</p>
+      <div className="space-y-2 mb-8 text-center relative z-10 mt-1">
+        <h2 className="text-2xl sm:text-3xl font-display font-black text-[#344454] dark:text-white tracking-tight leading-tight">Forgot Password</h2>
+        <p className="text-xs sm:text-sm text-[#475768] dark:text-[#8B9BB4] font-medium">Select your company code and enter your registered email to receive a password reset link.</p>
       </div>
 
-      <form onSubmit={handleSubmit(onSubmit)} className="space-y-6 relative z-10">
-        <div className="space-y-2">
-          <label className="text-[11.2px] font-bold text-zinc-700 dark:text-zinc-300 block">
+      <form onSubmit={handleSubmit(onSubmit)} className="space-y-5 relative z-10">
+        <div className="space-y-1.5">
+          <label className="text-xs font-bold text-[#344454] dark:text-[#E5E7EB] block">
             Company Code
           </label>
           <div className="relative group">
             <CustomSelect
               {...register("companyCode")}
-              className={`w-full px-4 py-4 bg-white/50 dark:bg-surface-dark/80 hover:bg-white dark:hover:bg-surface-dark border ${errors.companyCode ? 'border-rose-300 focus:border-rose-500 focus:ring-rose-500/20' : 'border-zinc-200/80 dark:border-border-dark focus:border-primary focus:ring-primary/20'} rounded-2xl text-[12px] font-semibold text-zinc-800 dark:text-zinc-100 focus:outline-none focus:ring-[3.2px] transition-all shadow-sm backdrop-blur-md appearance-none`}
+              className={`w-full px-4 py-3 bg-[#FFFFFF] dark:bg-[#1C1F24] border ${errors.companyCode ? 'border-rose-400 focus:border-rose-500 focus:ring-rose-500/20' : 'border-[#CBD3DC] dark:border-[#343A43] focus:border-[#344454] dark:focus:border-[#34B68A] focus:ring-[#34B68A]/20'} rounded-xl text-xs sm:text-sm font-semibold text-[#344454] dark:text-[#E5E7EB] focus:outline-none focus:ring-2 transition-all shadow-xs appearance-none`}
               disabled={loadingCompanies}
             >
               <option value="">{loadingCompanies ? "Loading Companies..." : "Select a Company"}</option>
@@ -115,29 +111,29 @@ export default function ForgotPassword() {
             </CustomSelect>
           </div>
           {errors.companyCode && (
-            <p className="text-[10.4px] text-rose-500 font-medium mt-1.5 animate-fade-in">
+            <p className="text-[11px] text-rose-500 font-medium mt-1 animate-fade-in">
               {errors.companyCode.message}
             </p>
           )}
         </div>
 
-        <div className="space-y-2">
-          <label className="text-[11.2px] font-bold text-zinc-700 dark:text-zinc-300 block">
+        <div className="space-y-1.5">
+          <label className="text-xs font-bold text-[#344454] dark:text-[#E5E7EB] block">
             Your Registered Email
           </label>
           <div className="relative group">
-            <span className="absolute inset-y-0 left-0 pl-4 flex items-center text-zinc-400 dark:text-zinc-500 group-focus-within:text-primary transition-colors pointer-events-none z-10">
-              <Mail size={20} />
+            <span className="absolute inset-y-0 left-0 pl-3.5 flex items-center text-[#6D7E8F] dark:text-[#8B9BB4] group-focus-within:text-[#34B68A] transition-colors pointer-events-none z-10">
+              <Mail size={17} />
             </span>
             <input
               type="email"
               {...register("email")}
               placeholder="e.g. employee@company.com"
-              className={`w-full pl-12 pr-4 py-4 bg-white/50 dark:bg-surface-dark/80 hover:bg-white dark:hover:bg-surface-dark border ${errors.email ? 'border-rose-300 focus:border-rose-500 focus:ring-rose-500/20' : 'border-zinc-200/80 dark:border-border-dark focus:border-primary focus:ring-primary/20'} rounded-2xl text-[12px] font-semibold text-zinc-800 dark:text-zinc-100 placeholder:text-zinc-400 dark:placeholder:text-zinc-500 focus:outline-none focus:ring-[3.2px] transition-all shadow-sm backdrop-blur-md`}
+              className={`w-full pl-10 pr-4 py-3 bg-[#FFFFFF] dark:bg-[#1C1F24] border ${errors.email ? 'border-rose-400 focus:border-rose-500 focus:ring-rose-500/20' : 'border-[#CBD3DC] dark:border-[#343A43] focus:border-[#344454] dark:focus:border-[#34B68A] focus:ring-[#34B68A]/20'} rounded-xl text-xs sm:text-sm font-medium text-[#344454] dark:text-[#E5E7EB] placeholder:text-[#6D7E8F] dark:placeholder:text-[#6B7280] focus:outline-none focus:ring-2 transition-all shadow-xs`}
             />
           </div>
           {errors.email && (
-            <p className="text-[10.4px] text-rose-500 font-medium mt-1.5 animate-fade-in">
+            <p className="text-[11px] text-rose-500 font-medium mt-1 animate-fade-in">
               {errors.email.message}
             </p>
           )}
@@ -146,20 +142,20 @@ export default function ForgotPassword() {
         <button
           type="submit"
           disabled={loading}
-          className="w-full mt-10 flex justify-center items-center gap-2 px-4 py-4 bg-zinc-900 hover:bg-zinc-800 dark:bg-primary dark:hover:bg-primary-600 text-white text-[12.8px] font-bold rounded-2xl transition-all duration-300 active:scale-[0.98] shadow-xl shadow-zinc-900/20 disabled:opacity-70 disabled:cursor-not-allowed group"
+          className="w-full mt-6 flex justify-center items-center gap-2 px-4 py-3.5 bg-[#344454] dark:bg-[#34B68A] hover:bg-[#475768] dark:hover:bg-[#2da37b] text-white dark:text-[#17191D] text-sm font-bold rounded-xl transition-all duration-200 active:scale-[0.99] shadow-md disabled:opacity-70 disabled:cursor-not-allowed group cursor-pointer"
         >
           {loading ? (
-            <div className="w-6 h-6 border-2 border-zinc-300 border-t-white rounded-full animate-spin"></div>
+            <div className="w-5 h-5 border-2 border-white/40 dark:border-[#17191D]/40 border-t-white dark:border-t-[#17191D] rounded-full animate-spin"></div>
           ) : (
             <>
               <span>Send Recovery Link</span>
-              <ArrowRight size={20} className="group-hover:translate-x-1.5 transition-transform" />
+              <ArrowRight size={17} className="group-hover:translate-x-1 transition-transform" />
             </>
           )}
         </button>
 
-        <div className="mt-8 pt-6 border-t border-zinc-100 dark:border-border-dark text-center">
-          <Link to={buildPath('/')} className="inline-flex items-center justify-center gap-2 px-4 py-2 text-[11.2px] font-bold text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 bg-zinc-50 dark:bg-hover-dark hover:bg-zinc-100 dark:hover:bg-zinc-700 rounded-xl transition-colors border border-zinc-200/50 dark:border-border-dark">
+        <div className="mt-6 pt-5 border-t border-[#CBD3DC] dark:border-[#343A43] text-center">
+          <Link to={buildPath('/')} className="inline-flex items-center justify-center gap-2 px-4 py-2 text-xs font-bold text-[#475768] dark:text-[#8B9BB4] hover:text-[#344454] dark:hover:text-[#E5E7EB] bg-[#E2E7EC] dark:bg-[#292E35] hover:bg-[#D8DFE6] dark:hover:bg-[#343A43] rounded-xl transition-colors border border-[#CBD3DC] dark:border-[#343A43]">
             ← Back to ERP Home
           </Link>
         </div>
