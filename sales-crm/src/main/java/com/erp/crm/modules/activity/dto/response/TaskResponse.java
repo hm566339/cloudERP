@@ -21,6 +21,8 @@ public class TaskResponse {
     private UUID companyId;
     private String entityType;
     private UUID entityId;
+    private String relatedEntityName;
+    private String relatedEntityCode;
     private TaskType taskType;
     private String title;
     private String description;
@@ -30,6 +32,7 @@ public class TaskResponse {
     private LocalTime dueTime;
     private LocalDateTime completedAt;
     private UUID assignedToUserId;
+    private String assignedToUsername;
     private UUID createdByUserId;
     private LocalDateTime reminderAt;
     private Boolean reminderSent;

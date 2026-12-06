@@ -50,11 +50,20 @@ public class CrmTaskController {
     public ResponseEntity<ApiResponse<List<TaskResponse>>> getTasks(
             @RequestParam(required = false) String entityType,
             @RequestParam(required = false) UUID entityId,
+            @RequestParam(required = false) String relatedToType,
+            @RequestParam(required = false) UUID relatedToId,
             @RequestParam(required = false) UUID companyId,
             Pageable pageable) {
-        if (entityType != null && entityId != null) {
-            List<TaskResponse> list = taskService.getTasksForEntity(entityType, entityId, companyId);
+        String resolvedType = (entityType != null && !entityType.isBlank()) ? entityType : relatedToType;
+        UUID resolvedId = entityId != null ? entityId : relatedToId;
+
+        if (resolvedType != null && !resolvedType.isBlank() && resolvedId != null) {
+            List<TaskResponse> list = taskService.getTasksForEntity(resolvedType, resolvedId, companyId);
             return ResponseEntity.ok(ApiResponse.success(list));
+        }
+        if (resolvedType != null && !resolvedType.isBlank()) {
+            Page<TaskResponse> page = taskService.getTasksByEntityType(resolvedType, companyId, pageable);
+            return ResponseEntity.ok(ApiResponse.paginated(page, "Tasks fetched successfully"));
         }
         Page<TaskResponse> page = taskService.getAllTasks(companyId, pageable);
         return ResponseEntity.ok(ApiResponse.paginated(page, "Tasks fetched successfully"));

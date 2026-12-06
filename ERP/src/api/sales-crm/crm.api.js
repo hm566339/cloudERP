@@ -247,7 +247,7 @@ export const crmApiSlice = baseApi.injectEndpoints({
         data: { data },
         headers: companyId ? { 'X-Company-Id': companyId } : undefined,
       }),
-      invalidatesTags: ['CRM_OPPORTUNITIES', 'CRM_DASHBOARD'],
+      invalidatesTags: ['CRM_OPPORTUNITIES', 'CRM_TASKS', 'CRM_DASHBOARD'],
     }),
 
     updateOpportunityStage: builder.mutation({
@@ -263,7 +263,7 @@ export const crmApiSlice = baseApi.injectEndpoints({
           headers: companyId ? { 'X-Company-Id': companyId } : undefined,
         };
       },
-      invalidatesTags: ['CRM_OPPORTUNITIES', 'CRM_DASHBOARD'],
+      invalidatesTags: ['CRM_OPPORTUNITIES', 'CRM_TASKS', 'CRM_DASHBOARD'],
     }),
 
     closeOpportunity: builder.mutation({
@@ -273,7 +273,16 @@ export const crmApiSlice = baseApi.injectEndpoints({
         data: { data },
         headers: companyId ? { 'X-Company-Id': companyId } : undefined,
       }),
-      invalidatesTags: ['CRM_OPPORTUNITIES', 'CRM_DASHBOARD'],
+      invalidatesTags: ['CRM_OPPORTUNITIES', 'CRM_TASKS', 'CRM_DASHBOARD'],
+    }),
+
+    getOpportunityTasks: builder.query({
+      query: ({ id, companyId }) => ({
+        url: `/api/crm/opportunities/${id}/tasks`,
+        params: companyId ? { companyId } : undefined,
+        headers: companyId ? { 'X-Company-Id': companyId } : undefined,
+      }),
+      providesTags: ['CRM_TASKS'],
     }),
 
     // Pipelines (/api/crm/pipelines)
@@ -408,7 +417,7 @@ export const crmApiSlice = baseApi.injectEndpoints({
         data: { data },
         headers: companyId ? { 'X-Company-Id': companyId } : undefined,
       }),
-      invalidatesTags: ['CRM_TASKS'],
+      invalidatesTags: ['CRM_TASKS', 'CRM_OPPORTUNITIES'],
     }),
 
     completeCrmTask: builder.mutation({
@@ -417,7 +426,7 @@ export const crmApiSlice = baseApi.injectEndpoints({
         method: 'PATCH',
         headers: companyId ? { 'X-Company-Id': companyId } : undefined,
       }),
-      invalidatesTags: ['CRM_TASKS'],
+      invalidatesTags: ['CRM_TASKS', 'CRM_OPPORTUNITIES'],
     }),
 
     getCrmActivities: builder.query({
@@ -900,6 +909,7 @@ export const {
   useCreateCrmOpportunityMutation,
   useUpdateOpportunityStageMutation,
   useCloseOpportunityMutation,
+  useGetOpportunityTasksQuery,
   useGetCrmPipelinesQuery,
   useGetCrmPipelineByIdQuery,
   useCreateCrmPipelineMutation,

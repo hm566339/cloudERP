@@ -20,6 +20,8 @@ import { Select } from '../../../components/common';
 import DataTable, { DataTableStatusBadge } from '../../../components/data-table';
 import CrmKanbanBoard from '../components/CrmKanbanBoard';
 import OpportunityFormModal from '../components/OpportunityFormModal';
+import OpportunityDetailDrawer from '../components/OpportunityDetailDrawer';
+import TaskFormModal from '../components/TaskFormModal';
 import useUrlFilters from '../../../hooks/useUrlFilters';
 import {
   useGetCrmPipelinesQuery,
@@ -53,6 +55,8 @@ export default function OpportunitiesPage() {
   const [selectedRows, setSelectedRows] = useState([]);
   const [visibleColumns, setVisibleColumns] = useState(DEFAULT_COLUMNS);
   const [stageOverrides, setStageOverrides] = useState({});
+  const [selectedOpportunity, setSelectedOpportunity] = useState(null);
+  const [quickTaskOpp, setQuickTaskOpp] = useState(null);
 
   const dispatch = useAppDispatch();
 
@@ -233,9 +237,13 @@ const tableColumns = useMemo(() => [
     sortable: true,
     render: (val, o) => (
       <div className="space-y-0.5">
-        <span className="font-semibold text-zinc-900 dark:text-white text-xs block">
+        <button
+          type="button"
+          onClick={() => setSelectedOpportunity(o)}
+          className="font-semibold text-zinc-900 dark:text-white hover:text-primary text-xs block text-left transition-colors"
+        >
           {o?.opportunityName || o?.title || val || 'Untitled Opportunity'}
-        </span>
+        </button>
         <div className="flex items-center gap-1.5 text-[11px] text-zinc-500">
           {o?.opportunityCode && <span className="font-mono text-primary font-medium">{o.opportunityCode}</span>}
           {o?.accountName ? <span>• {o.accountName}</span> : (o?.contactName ? <span>• {o.contactName}</span> : null)}
@@ -412,7 +420,8 @@ return (
             columns={kanbanColumns}
             opportunities={effectiveOpportunities}
             onStageChange={handleStageChange}
-            onOpportunityClick={(opp) => console.log('View opp', opp)}
+            onOpportunityClick={(opp) => setSelectedOpportunity(opp)}
+            onQuickAddTask={(opp) => setQuickTaskOpp(opp)}
           />
         </div>
       ) : (
@@ -490,6 +499,35 @@ return (
       }
       confirmText={isClosing ? 'Updating...' : closingDeal?.status === 'WON' ? 'Confirm Closed Won' : 'Confirm Closed Lost'}
       variant={closingDeal?.status === 'WON' ? 'primary' : 'danger'}
+    />
+
+    <OpportunityDetailDrawer
+      isOpen={!!selectedOpportunity}
+      onClose={() => setSelectedOpportunity(null)}
+      opportunity={selectedOpportunity}
+      companyId={companyId}
+      onTasksChanged={() => {
+        refetchKanban();
+        refetchTable();
+      }}
+    />
+
+    <TaskFormModal
+      isOpen={!!quickTaskOpp}
+      onClose={() => setQuickTaskOpp(null)}
+      companyId={companyId}
+      entityType="OPPORTUNITY"
+      entityId={quickTaskOpp?.id || null}
+      onSuccess={() => {
+        refetchKanban();
+        refetchTable();
+        dispatch(
+          addAlert({
+            type: 'success',
+            message: `Follow-up task added to ${quickTaskOpp?.opportunityName || 'opportunity'}.`,
+          })
+        );
+      }}
     />
   </div>
 );

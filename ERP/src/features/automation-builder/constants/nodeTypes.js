@@ -64,6 +64,7 @@ export const NODE_TYPES = Object.freeze({
 
   // ERP Actions
   ERP_CRM_LEAD: 'erp:crm:lead',
+  ERP_CRM_TASK_CREATE: 'erp:crm:task:create',
   ERP_INVENTORY_STOCK: 'erp:inventory:stock',
   ERP_MANUFACTURING_ORDER: 'erp:manufacturing:order',
   ERP_APPROVAL_SUBMIT: 'erp:approval:submit',

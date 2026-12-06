@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Modal, FormField, Input, Select, Textarea, Button } from '../../../components/common';
 import { CheckSquare, AlertCircle } from 'lucide-react';
 import { useCreateCrmTaskMutation } from '../../../api/sales-crm/crm.api';
@@ -11,14 +11,30 @@ export default function TaskFormModal({
   entityId = null,
   onSuccess,
 }) {
+  const defaultDueDate = () => new Date(Date.now() + 86400000 * 2).toISOString().split('T')[0];
+
   const [formData, setFormData] = useState({
     title: '',
     description: '',
     priority: 'MEDIUM',
-    dueDate: new Date(Date.now() + 86400000 * 2).toISOString().split('T')[0],
+    dueDate: defaultDueDate(),
     entityType: entityType || 'LEAD',
     entityId: entityId || '',
   });
+
+  useEffect(() => {
+    if (isOpen) {
+      setFormData({
+        title: '',
+        description: '',
+        priority: 'MEDIUM',
+        dueDate: defaultDueDate(),
+        entityType: entityType || 'LEAD',
+        entityId: entityId || '',
+      });
+      setErrorMsg(null);
+    }
+  }, [isOpen, entityType, entityId]);
 
   const [errorMsg, setErrorMsg] = useState(null);
   const [createTask, { isLoading }] = useCreateCrmTaskMutation();
@@ -38,7 +54,7 @@ export default function TaskFormModal({
           title: formData.title.trim(),
           description: formData.description.trim(),
           priority: formData.priority,
-          dueDate: formData.dueDate ? `${formData.dueDate}T18:00:00Z` : null,
+          dueDate: formData.dueDate || null,
           entityType: formData.entityType,
           entityId: formData.entityId || null,
         },

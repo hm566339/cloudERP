@@ -980,11 +980,20 @@ public class AutomationWorkflowServiceImpl implements AutomationWorkflowService 
         if (!StringUtils.hasText(eventName)) {
             return false;
         }
-        if (pattern.equalsIgnoreCase(eventName)) {
-            return true;
+        String eNorm = eventName.trim().replace('.', '_').replace('-', '_');
+        for (String part : pattern.split(",")) {
+            String trimmed = part.trim();
+            if (!StringUtils.hasText(trimmed)) {
+                continue;
+            }
+            if ("*".equals(trimmed) || trimmed.equalsIgnoreCase(eventName.trim())) {
+                return true;
+            }
+            String pNorm = trimmed.replace('.', '_').replace('-', '_');
+            if (pNorm.equalsIgnoreCase(eNorm)) {
+                return true;
+            }
         }
-        String pNorm = pattern.replace('.', '_').replace('-', '_');
-        String eNorm = eventName.replace('.', '_').replace('-', '_');
-        return pNorm.equalsIgnoreCase(eNorm);
+        return false;
     }
 }

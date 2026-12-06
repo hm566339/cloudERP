@@ -4,6 +4,9 @@ import com.erp.crm.common.exception.ResourceNotFoundException;
 import com.erp.crm.common.util.TenantUtils;
 import com.erp.crm.modules.account.repository.CrmAccountRepository;
 import com.erp.crm.modules.account.repository.CrmContactRepository;
+import com.erp.crm.modules.activity.entity.CrmTask;
+import com.erp.crm.modules.activity.enums.TaskStatus;
+import com.erp.crm.modules.activity.repository.CrmTaskRepository;
 import com.erp.crm.modules.pipeline.dto.request.OpportunityCloseRequest;
 import com.erp.crm.modules.pipeline.dto.request.OpportunityCreateRequest;
 import com.erp.crm.modules.pipeline.dto.request.OpportunityStageUpdateRequest;
@@ -52,6 +55,9 @@ public class CrmOpportunityServiceImpl implements CrmOpportunityService {
     private final CrmAccountRepository accountRepository;
     private final CrmContactRepository contactRepository;
     private final com.erp.crm.modules.automation.service.CrmAutomationEvaluatorService automationEvaluatorService;
+
+    @Autowired(required = false)
+    private CrmTaskRepository taskRepository;
 
     @Override
     public OpportunityResponse createOpportunity(OpportunityCreateRequest request, UUID requestCompanyId) {
@@ -131,6 +137,8 @@ public class CrmOpportunityServiceImpl implements CrmOpportunityService {
                 .changedByUserId(TenantUtils.getCurrentUserId())
                 .reasonForChange("Opportunity created")
                 .build());
+
+        publishOpportunityEvent(companyId, "OPPORTUNITY_CREATED", savedOpp, stage.getStageName(), null);
 
         return enrichResponse(savedOpp);
     }
@@ -232,6 +240,9 @@ public class CrmOpportunityServiceImpl implements CrmOpportunityService {
                 .orElseThrow(() -> new ResourceNotFoundException("Target stage does not belong to pipeline: " + request.getTargetStageId()));
 
         UUID prevStageId = opp.getCurrentStageId();
+        String previousStageName = prevStageId != null
+                ? stageRepository.findById(prevStageId).map(CrmPipelineStage::getStageName).orElse(null)
+                : null;
         opp.setCurrentStageId(targetStage.getId());
         opp.setProbabilityPct(targetStage.getWinProbabilityPct());
         opp.setWeightedValue(opp.getDealValue().multiply(BigDecimal.valueOf(targetStage.getWinProbabilityPct()))
@@ -260,23 +271,7 @@ public class CrmOpportunityServiceImpl implements CrmOpportunityService {
             }
         }
 
-        if (workflowClient != null) {
-            java.util.Map<String, Object> payload = new java.util.HashMap<>();
-            payload.put("documentId", savedOpp.getId() != null ? savedOpp.getId().toString() : null);
-            payload.put("documentNumber", savedOpp.getOpportunityCode());
-            payload.put("opportunityName", savedOpp.getOpportunityName());
-            payload.put("stageName", targetStage.getStageName());
-            payload.put("amount", savedOpp.getDealValue());
-            payload.put("probabilityPct", savedOpp.getProbabilityPct());
-            workflowClient.publishDomainEvent(
-                    companyId,
-                    "OPPORTUNITY_STAGE_CHANGED",
-                    "OPPORTUNITY",
-                    savedOpp.getId() != null ? savedOpp.getId().toString() : null,
-                    savedOpp.getOpportunityCode(),
-                    payload
-            );
-        }
+        publishOpportunityEvent(companyId, "OPPORTUNITY_STAGE_CHANGED", savedOpp, targetStage.getStageName(), previousStageName);
 
         return enrichResponse(savedOpp);
     }
@@ -314,26 +309,13 @@ public class CrmOpportunityServiceImpl implements CrmOpportunityService {
             }
         }
 
-        if (workflowClient != null) {
-            String eventName = request.getStatus() == OpportunityDealStatus.WON
-                    ? "OPPORTUNITY_WON"
-                    : (request.getStatus() == OpportunityDealStatus.LOST ? "OPPORTUNITY_LOST" : "OPPORTUNITY_STAGE_CHANGED");
-            java.util.Map<String, Object> payload = new java.util.HashMap<>();
-            payload.put("documentId", savedOpp.getId() != null ? savedOpp.getId().toString() : null);
-            payload.put("documentNumber", savedOpp.getOpportunityCode());
-            payload.put("opportunityName", savedOpp.getOpportunityName());
-            payload.put("amount", savedOpp.getDealValue());
-            payload.put("status", request.getStatus() != null ? request.getStatus().name() : null);
-            payload.put("probabilityPct", savedOpp.getProbabilityPct());
-            workflowClient.publishDomainEvent(
-                    companyId,
-                    eventName,
-                    "OPPORTUNITY",
-                    savedOpp.getId() != null ? savedOpp.getId().toString() : null,
-                    savedOpp.getOpportunityCode(),
-                    payload
-            );
-        }
+        String eventName = request.getStatus() == OpportunityDealStatus.WON
+                ? "OPPORTUNITY_WON"
+                : (request.getStatus() == OpportunityDealStatus.LOST ? "OPPORTUNITY_LOST" : "OPPORTUNITY_STAGE_CHANGED");
+        String stageLabel = request.getStatus() == OpportunityDealStatus.WON
+                ? "Closed Won"
+                : (request.getStatus() == OpportunityDealStatus.LOST ? "Closed Lost" : null);
+        publishOpportunityEvent(companyId, eventName, savedOpp, stageLabel, null);
 
         return enrichResponse(savedOpp);
     }
@@ -357,6 +339,22 @@ public class CrmOpportunityServiceImpl implements CrmOpportunityService {
 
         List<CrmOpportunityItem> items = itemRepository.findByCompanyIdAndOpportunityIdAndIsDeletedFalse(
                 opp.getCompanyId(), opp.getId());
+
+        int openTasks = 0;
+        int overdueTasks = 0;
+        if (taskRepository != null) {
+            List<CrmTask> oppTasks = taskRepository.findByCompanyIdAndEntityTypeAndEntityIdAndIsDeletedFalse(
+                    opp.getCompanyId(), "OPPORTUNITY", opp.getId());
+            LocalDate today = LocalDate.now();
+            for (CrmTask t : oppTasks) {
+                if (t.getStatus() == TaskStatus.PENDING) {
+                    openTasks++;
+                    if (t.getDueDate() != null && t.getDueDate().isBefore(today)) {
+                        overdueTasks++;
+                    }
+                }
+            }
+        }
 
         List<OpportunityResponse.ItemResponse> itemResponses = items.stream().map(i -> OpportunityResponse.ItemResponse.builder()
                 .id(i.getId())
@@ -393,9 +391,47 @@ public class CrmOpportunityServiceImpl implements CrmOpportunityService {
                 .dealStatus(opp.getDealStatus())
                 .wonAt(opp.getWonAt())
                 .lostAt(opp.getLostAt())
+                .openTaskCount(openTasks)
+                .overdueTaskCount(overdueTasks)
                 .items(itemResponses)
                 .createdAt(opp.getCreatedAt())
                 .updatedAt(opp.getUpdatedAt())
                 .build();
+    }
+
+    private void publishOpportunityEvent(UUID companyId, String eventName, CrmOpportunity opp,
+                                         String stageName, String previousStageName) {
+        if (workflowClient == null || opp == null) {
+            return;
+        }
+        String oppIdStr = opp.getId() != null ? opp.getId().toString() : null;
+        java.util.Map<String, Object> payload = new java.util.HashMap<>();
+        payload.put("documentId", oppIdStr);
+        payload.put("documentNumber", opp.getOpportunityCode());
+        payload.put("opportunityId", oppIdStr);
+        payload.put("opportunityCode", opp.getOpportunityCode());
+        payload.put("opportunityTitle", opp.getOpportunityName());
+        payload.put("opportunityName", opp.getOpportunityName());
+        payload.put("pipelineId", opp.getPipelineId() != null ? opp.getPipelineId().toString() : null);
+        payload.put("stageName", stageName);
+        payload.put("previousStageName", previousStageName);
+        payload.put("probability", opp.getProbabilityPct());
+        payload.put("probabilityPct", opp.getProbabilityPct());
+        payload.put("amount", opp.getDealValue());
+        payload.put("dealValue", opp.getDealValue());
+        payload.put("ownerId", opp.getOwnerUserId() != null ? opp.getOwnerUserId().toString() : null);
+        payload.put("ownerUserId", opp.getOwnerUserId() != null ? opp.getOwnerUserId().toString() : null);
+        payload.put("accountId", opp.getAccountId() != null ? opp.getAccountId().toString() : null);
+        payload.put("contactId", opp.getPrimaryContactId() != null ? opp.getPrimaryContactId().toString() : null);
+        payload.put("companyId", companyId != null ? companyId.toString() : null);
+        payload.put("status", opp.getDealStatus() != null ? opp.getDealStatus().name() : null);
+        workflowClient.publishDomainEvent(
+                companyId,
+                eventName,
+                "OPPORTUNITY",
+                oppIdStr,
+                opp.getOpportunityCode(),
+                payload
+        );
     }
 }

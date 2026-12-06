@@ -85,6 +85,7 @@ public class SystemAdminAutomationTemplateServiceImpl implements SystemAdminAuto
     public static final String KEY_CRM_OPPORTUNITY_WON_NOTIFY = "CRM_OPPORTUNITY_WON_NOTIFY";
     public static final String KEY_CRM_TASK_FOLLOWUP_ALERT = "CRM_TASK_FOLLOWUP_ALERT";
     public static final String KEY_CRM_QUALIFIED_LEAD_TO_ACCOUNT_AND_CONTACT = "CRM_QUALIFIED_LEAD_TO_ACCOUNT_AND_CONTACT";
+    public static final String KEY_CRM_OPPORTUNITY_STAGE_FOLLOWUP = "CRM_OPPORTUNITY_STAGE_FOLLOWUP";
 
     // Manufacturing System Default Workflow Keys
     public static final String KEY_MFG_PRODUCTION_ORDER_APPROVAL_AND_NOTIFY = "MFG_PRODUCTION_ORDER_APPROVAL_AND_NOTIFY";
@@ -457,6 +458,15 @@ public class SystemAdminAutomationTemplateServiceImpl implements SystemAdminAuto
                 AutomationTriggerType.ERP_EVENT,
                 "{\"eventName\":\"LEAD_QUALIFIED\",\"eventType\":\"LEAD_QUALIFIED\",\"filterExpression\":\"\"}",
                 buildCrmQualifiedLeadToAccountAndContactGraph()
+        );
+        seedBuiltInTemplate(
+                KEY_CRM_OPPORTUNITY_STAGE_FOLLOWUP,
+                "CRM",
+                "CRM Opportunity Stage Follow-Up Automation",
+                "Automatically creates stage-specific follow-up tasks in Sales & CRM when an Opportunity is created or moves across pipeline stages.",
+                AutomationTriggerType.ERP_EVENT,
+                "{\"eventName\":\"OPPORTUNITY_CREATED,OPPORTUNITY_STAGE_CHANGED\",\"eventType\":\"OPPORTUNITY_STAGE_CHANGED\",\"filterExpression\":\"\"}",
+                buildCrmOpportunityStageFollowupGraph()
         );
         seedBuiltInTemplate(
                 KEY_MFG_PRODUCTION_ORDER_APPROVAL_AND_NOTIFY,
@@ -3886,6 +3896,175 @@ public class SystemAdminAutomationTemplateServiceImpl implements SystemAdminAuto
                     { "id": "e4", "source": "action_crm_create_b2b_contact", "target": "notify_crm_b2b_converted", "sourcePort": "default", "targetPort": "default" },
                     { "id": "e5", "source": "cond_crm_b2b_lead", "target": "action_crm_create_individual_contact", "sourcePort": "false", "targetPort": "default" },
                     { "id": "e6", "source": "action_crm_create_individual_contact", "target": "notify_crm_individual_converted", "sourcePort": "default", "targetPort": "default" }
+                  ]
+                }
+                """;
+    }
+
+    private String buildCrmOpportunityStageFollowupGraph() {
+        return """
+                {
+                  "nodes": [
+                    {
+                      "id": "trigger_opp_stage_event",
+                      "type": "trigger:event",
+                      "version": 1,
+                      "label": "Opportunity Created or Stage Changed",
+                      "position": { "x": 80, "y": 80 },
+                      "configuration": {
+                        "eventName": "OPPORTUNITY_CREATED,OPPORTUNITY_STAGE_CHANGED",
+                        "eventType": "OPPORTUNITY_STAGE_CHANGED",
+                        "documentType": "OPPORTUNITY",
+                        "filterExpression": ""
+                      }
+                    },
+                    {
+                      "id": "cond_stage_qualification",
+                      "type": "condition:if",
+                      "version": 1,
+                      "label": "Stage: Qualification?",
+                      "position": { "x": 80, "y": 230 },
+                      "configuration": {
+                        "expression": "$trigger.stageName == 'Qualification'"
+                      }
+                    },
+                    {
+                      "id": "task_qualification",
+                      "type": "erp:crm:task:create",
+                      "version": 1,
+                      "label": "Task: Discovery & Qualification Call",
+                      "position": { "x": 420, "y": 230 },
+                      "configuration": {
+                        "title": "Discovery & qualification call",
+                        "description": "Auto-scheduled discovery call for deal {{ $trigger.opportunityTitle }}",
+                        "taskType": "CALL",
+                        "priority": "HIGH",
+                        "dueInDays": 2,
+                        "entityType": "OPPORTUNITY",
+                        "entityId": "{{ $trigger.opportunityId }}",
+                        "assignedTo": "{{ $trigger.ownerId }}"
+                      }
+                    },
+                    {
+                      "id": "cond_stage_needs_analysis",
+                      "type": "condition:if",
+                      "version": 1,
+                      "label": "Stage: Needs Analysis?",
+                      "position": { "x": 80, "y": 380 },
+                      "configuration": {
+                        "expression": "$trigger.stageName == 'Needs Analysis'"
+                      }
+                    },
+                    {
+                      "id": "task_needs_analysis",
+                      "type": "erp:crm:task:create",
+                      "version": 1,
+                      "label": "Task: Requirement Gathering",
+                      "position": { "x": 420, "y": 380 },
+                      "configuration": {
+                        "title": "Requirement gathering & solution mapping",
+                        "description": "Map requirements & solution fit for {{ $trigger.opportunityTitle }}",
+                        "taskType": "MEETING",
+                        "priority": "MEDIUM",
+                        "dueInDays": 2,
+                        "entityType": "OPPORTUNITY",
+                        "entityId": "{{ $trigger.opportunityId }}",
+                        "assignedTo": "{{ $trigger.ownerId }}"
+                      }
+                    },
+                    {
+                      "id": "cond_stage_proposal",
+                      "type": "condition:if",
+                      "version": 1,
+                      "label": "Stage: Proposal / Quote?",
+                      "position": { "x": 80, "y": 530 },
+                      "configuration": {
+                        "expression": "$trigger.stageName == 'Proposal / Quote'"
+                      }
+                    },
+                    {
+                      "id": "task_proposal",
+                      "type": "erp:crm:task:create",
+                      "version": 1,
+                      "label": "Task: Prepare Proposal / Quote",
+                      "position": { "x": 420, "y": 530 },
+                      "configuration": {
+                        "title": "Prepare and send proposal / quotation",
+                        "description": "Draft and share commercial quotation for {{ $trigger.opportunityTitle }}",
+                        "taskType": "TODO",
+                        "priority": "HIGH",
+                        "dueInDays": 3,
+                        "entityType": "OPPORTUNITY",
+                        "entityId": "{{ $trigger.opportunityId }}",
+                        "assignedTo": "{{ $trigger.ownerId }}"
+                      }
+                    },
+                    {
+                      "id": "cond_stage_negotiation",
+                      "type": "condition:if",
+                      "version": 1,
+                      "label": "Stage: Negotiation?",
+                      "position": { "x": 80, "y": 680 },
+                      "configuration": {
+                        "expression": "$trigger.stageName == 'Negotiation'"
+                      }
+                    },
+                    {
+                      "id": "task_negotiation",
+                      "type": "erp:crm:task:create",
+                      "version": 1,
+                      "label": "Task: Follow Up & Close Terms",
+                      "position": { "x": 420, "y": 680 },
+                      "configuration": {
+                        "title": "Follow up on proposal & close terms",
+                        "description": "Negotiate commercial terms and close {{ $trigger.opportunityTitle }}",
+                        "taskType": "FOLLOW_UP",
+                        "priority": "HIGH",
+                        "dueInDays": 2,
+                        "entityType": "OPPORTUNITY",
+                        "entityId": "{{ $trigger.opportunityId }}",
+                        "assignedTo": "{{ $trigger.ownerId }}"
+                      }
+                    },
+                    {
+                      "id": "cond_stage_closed_won",
+                      "type": "condition:if",
+                      "version": 1,
+                      "label": "Stage: Closed Won?",
+                      "position": { "x": 80, "y": 830 },
+                      "configuration": {
+                        "expression": "$trigger.stageName == 'Closed Won'"
+                      }
+                    },
+                    {
+                      "id": "task_closed_won",
+                      "type": "erp:crm:task:create",
+                      "version": 1,
+                      "label": "Task: Sales Order & Onboarding",
+                      "position": { "x": 420, "y": 830 },
+                      "configuration": {
+                        "title": "Handover to Sales Order & onboarding",
+                        "description": "Complete Sales Order handover & customer onboarding for {{ $trigger.opportunityTitle }}",
+                        "taskType": "TODO",
+                        "priority": "HIGH",
+                        "dueInDays": 1,
+                        "entityType": "OPPORTUNITY",
+                        "entityId": "{{ $trigger.opportunityId }}",
+                        "assignedTo": "{{ $trigger.ownerId }}"
+                      }
+                    }
+                  ],
+                  "edges": [
+                    { "id": "e1", "source": "trigger_opp_stage_event", "target": "cond_stage_qualification", "sourcePort": "default", "targetPort": "default" },
+                    { "id": "e2", "source": "cond_stage_qualification", "target": "task_qualification", "sourcePort": "true", "targetPort": "default" },
+                    { "id": "e3", "source": "cond_stage_qualification", "target": "cond_stage_needs_analysis", "sourcePort": "false", "targetPort": "default" },
+                    { "id": "e4", "source": "cond_stage_needs_analysis", "target": "task_needs_analysis", "sourcePort": "true", "targetPort": "default" },
+                    { "id": "e5", "source": "cond_stage_needs_analysis", "target": "cond_stage_proposal", "sourcePort": "false", "targetPort": "default" },
+                    { "id": "e6", "source": "cond_stage_proposal", "target": "task_proposal", "sourcePort": "true", "targetPort": "default" },
+                    { "id": "e7", "source": "cond_stage_proposal", "target": "cond_stage_negotiation", "sourcePort": "false", "targetPort": "default" },
+                    { "id": "e8", "source": "cond_stage_negotiation", "target": "task_negotiation", "sourcePort": "true", "targetPort": "default" },
+                    { "id": "e9", "source": "cond_stage_negotiation", "target": "cond_stage_closed_won", "sourcePort": "false", "targetPort": "default" },
+                    { "id": "e10", "source": "cond_stage_closed_won", "target": "task_closed_won", "sourcePort": "true", "targetPort": "default" }
                   ]
                 }
                 """;

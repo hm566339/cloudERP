@@ -2,6 +2,8 @@ package com.erp.crm.modules.pipeline.controller;
 
 import com.erp.crm.common.dto.request.ApiRequest;
 import com.erp.crm.common.dto.response.ApiResponse;
+import com.erp.crm.modules.activity.dto.response.TaskResponse;
+import com.erp.crm.modules.activity.service.CrmTaskService;
 import com.erp.crm.modules.pipeline.dto.request.OpportunityCloseRequest;
 import com.erp.crm.modules.pipeline.dto.request.OpportunityCreateRequest;
 import com.erp.crm.modules.pipeline.dto.request.OpportunityStageUpdateRequest;
@@ -28,6 +30,7 @@ import java.util.UUID;
 public class CrmOpportunityController {
 
     private final CrmOpportunityService opportunityService;
+    private final CrmTaskService taskService;
 
     @PostMapping
     @Operation(summary = "Create Opportunity Deal")
@@ -84,6 +87,15 @@ public class CrmOpportunityController {
             @RequestParam(required = false) UUID companyId) {
         OpportunityResponse response = opportunityService.closeOpportunity(id, apiRequest.getData(), companyId);
         return ResponseEntity.ok(ApiResponse.success(response, "Opportunity closed successfully"));
+    }
+
+    @GetMapping("/{id}/tasks")
+    @Operation(summary = "List Tasks Linked to an Opportunity")
+    public ResponseEntity<ApiResponse<List<TaskResponse>>> getOpportunityTasks(
+            @PathVariable UUID id,
+            @RequestParam(required = false) UUID companyId) {
+        List<TaskResponse> tasks = taskService.getTasksForEntity("OPPORTUNITY", id, companyId);
+        return ResponseEntity.ok(ApiResponse.success(tasks));
     }
 }
 

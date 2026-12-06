@@ -16,6 +16,8 @@ public interface CrmTaskService {
 
     Page<TaskResponse> getAllTasks(UUID requestCompanyId, Pageable pageable);
 
+    Page<TaskResponse> getTasksByEntityType(String entityType, UUID requestCompanyId, Pageable pageable);
+
     List<TaskResponse> getTasksForEntity(String entityType, UUID entityId, UUID requestCompanyId);
 
     TaskResponse completeTask(UUID id, UUID requestCompanyId);

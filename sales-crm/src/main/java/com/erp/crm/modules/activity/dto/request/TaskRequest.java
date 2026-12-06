@@ -35,13 +35,16 @@ public class TaskRequest {
     @Builder.Default
     private TaskPriority priority = TaskPriority.MEDIUM;
 
-    @NotNull(message = "Due date is required")
     private LocalDate dueDate;
+
+    private Integer dueInDays;
 
     private LocalTime dueTime;
 
     private UUID assignedToUserId;
 
     private LocalDateTime reminderAt;
+
+    private Boolean idempotent;
 }
 

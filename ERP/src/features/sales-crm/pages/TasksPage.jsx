@@ -1,5 +1,5 @@
 import React, { useState, useMemo } from 'react';
-import { useParams } from 'react-router-dom';
+import { useParams, useNavigate } from 'react-router-dom';
 import {
   CheckSquare,
   Plus,
@@ -31,6 +31,8 @@ const DEFAULT_COLUMNS = [
 
 export default function TasksPage() {
   const { companyId } = useParams();
+  const navigate = useNavigate();
+  const crmBase = companyId ? `/company/${companyId}/sales-crm` : '/sales-crm';
   const [isCreateOpen, setIsCreateOpen] = useState(false);
   const [selectedRows, setSelectedRows] = useState([]);
   const [visibleColumns, setVisibleColumns] = useState(DEFAULT_COLUMNS);
@@ -43,6 +45,7 @@ export default function TasksPage() {
 
   const { data: tasksRes, isLoading, refetch, isFetching } = useGetCrmTasksQuery({
     companyId,
+    entityType: filters.entityType || undefined,
     priority: filters.priority || undefined,
     status: filters.status !== undefined ? (filters.status || undefined) : 'PENDING',
   });
@@ -121,6 +124,18 @@ export default function TasksPage() {
       ],
     },
     {
+      key: 'entityType',
+      label: 'Related To',
+      type: 'select',
+      options: [
+        { label: 'All Entities', value: '' },
+        { label: 'Opportunities', value: 'OPPORTUNITY' },
+        { label: 'Leads', value: 'LEAD' },
+        { label: 'Accounts', value: 'ACCOUNT' },
+        { label: 'Contacts', value: 'CONTACT' },
+      ],
+    },
+    {
       key: 'priority',
       label: 'Priority',
       type: 'select',
@@ -167,15 +182,46 @@ export default function TasksPage() {
     },
     {
       id: 'entityType',
-      label: 'TARGET ENTITY',
+      label: 'RELATED RECORD',
       sortable: true,
-      headerClassName: 'w-48',
-      className: 'w-48 whitespace-nowrap',
-      render: (val, t) => (
-        <span className="px-2 py-0.5 rounded text-[11px] font-semibold bg-zinc-100 dark:bg-[#1C202B] text-zinc-700 dark:text-[#E6E8EE]">
-          {t?.entityType || val || 'LEAD'}
-        </span>
-      ),
+      headerClassName: 'w-56',
+      className: 'w-56',
+      render: (val, t) => {
+        const type = (t?.entityType || val || 'LEAD').toUpperCase();
+        const name = t?.relatedEntityName;
+        const targetPath =
+          type === 'OPPORTUNITY'
+            ? `${crmBase}/opportunities`
+            : type === 'LEAD' && t?.entityId
+            ? `${crmBase}/leads/${t.entityId}`
+            : type === 'ACCOUNT' && t?.entityId
+            ? `${crmBase}/accounts/${t.entityId}`
+            : type === 'CONTACT'
+            ? `${crmBase}/contacts`
+            : null;
+
+        return (
+          <div className="flex items-center gap-1.5 min-w-0">
+            <span className="px-1.5 py-0.5 rounded text-[10px] font-bold uppercase bg-zinc-100 dark:bg-[#1C202B] text-zinc-600 dark:text-[#A0A6B5] shrink-0">
+              {type}
+            </span>
+            {name && targetPath ? (
+              <button
+                type="button"
+                onClick={() => navigate(targetPath)}
+                className="text-xs font-semibold text-primary hover:underline truncate text-left"
+                title={name}
+              >
+                {name}
+              </button>
+            ) : (
+              <span className="text-xs text-zinc-600 dark:text-[#A0A6B5] truncate">
+                {name || '—'}
+              </span>
+            )}
+          </div>
+        );
+      },
     },
     {
       id: 'priority',

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Target, DollarSign, Calendar, User, MoreVertical, Plus, ChevronRight } from 'lucide-react';
+import { Target, DollarSign, Calendar, User, MoreVertical, Plus, ChevronRight, CheckSquare, AlertTriangle } from 'lucide-react';
 import { StatusBadge } from '../../../components/common';
 
 /**
@@ -13,6 +13,7 @@ export default function CrmKanbanBoard({
   onStageChange,
   onCreateOpportunity,
   onOpportunityClick,
+  onQuickAddTask,
 }) {
   const [draggingOppId, setDraggingOppId] = useState(null);
 
@@ -149,6 +150,46 @@ export default function CrmKanbanBoard({
                           <Calendar size={11} />
                           {new Date(opp.expectedCloseDate).toLocaleDateString('en-IN', { month: 'short', day: 'numeric' })}
                         </span>
+                      )}
+                    </div>
+
+                    <div className="flex items-center justify-between gap-2 mt-2 pt-2 border-t border-zinc-100/80 dark:border-[#2A2F3D]/60">
+                      {(opp.openTaskCount > 0 || opp.overdueTaskCount > 0) ? (
+                        <span
+                          className={`inline-flex items-center gap-1 text-[10px] font-semibold px-1.5 py-0.5 rounded ${
+                            opp.overdueTaskCount > 0
+                              ? 'bg-rose-50 text-rose-600 dark:bg-rose-950/40 dark:text-rose-400'
+                              : 'bg-blue-50 text-blue-600 dark:bg-blue-950/40 dark:text-blue-400'
+                          }`}
+                        >
+                          {opp.overdueTaskCount > 0 ? (
+                            <>
+                              <AlertTriangle size={10} />
+                              {opp.overdueTaskCount} overdue
+                            </>
+                          ) : (
+                            <>
+                              <CheckSquare size={10} />
+                              {opp.openTaskCount} task{opp.openTaskCount > 1 ? 's' : ''}
+                            </>
+                          )}
+                        </span>
+                      ) : (
+                        <span className="text-[10px] text-zinc-400">No open tasks</span>
+                      )}
+
+                      {onQuickAddTask && (
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            onQuickAddTask(opp);
+                          }}
+                          className="inline-flex items-center gap-0.5 text-[10px] font-semibold text-zinc-500 hover:text-primary dark:text-[#A0A6B5] dark:hover:text-[#4C8DFF] px-1.5 py-0.5 rounded hover:bg-zinc-100 dark:hover:bg-[#222736] transition-colors"
+                          title="Add follow-up task"
+                        >
+                          <Plus size={10} /> Task
+                        </button>
                       )}
                     </div>
                   </div>

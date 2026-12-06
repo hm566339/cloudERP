@@ -41,6 +41,8 @@ public class OpportunityResponse {
     private OpportunityDealStatus dealStatus;
     private LocalDateTime wonAt;
     private LocalDateTime lostAt;
+    private Integer openTaskCount;
+    private Integer overdueTaskCount;
     private List<ItemResponse> items;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;

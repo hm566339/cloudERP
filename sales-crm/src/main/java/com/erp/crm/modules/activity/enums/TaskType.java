@@ -7,6 +7,7 @@ public enum TaskType {
     EMAIL,
     SITE_VISIT,
     QUOTE_PREP,
+    TODO,
     FOLLOW_UP
 }
 
