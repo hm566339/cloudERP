@@ -23,6 +23,7 @@ import {
 } from '../../../api/sales-crm/crm.api';
 import TaxonomyModal from '../components/TaxonomyModal';
 import GlobalIntegrationProvidersPage from './GlobalIntegrationProvidersPage';
+import GlobalCrmDefaultsPage from './GlobalCrmDefaultsPage';
 import { useRBAC } from '../../../utils/rbac';
 
 export default function CrmSettingsPage() {
@@ -102,7 +103,10 @@ export default function CrmSettingsPage() {
           { key: 'general', label: 'Operational Defaults & SLAs', icon: Sliders },
           { key: 'taxonomy', label: 'Sources, Statuses & Tags', icon: Tag },
           ...(isSuperAdmin
-            ? [{ key: 'providers', label: 'Global Providers (System Admin)', icon: Shield }]
+            ? [
+                { key: 'providers', label: 'Global Providers (System Admin)', icon: Shield },
+                { key: 'systemDefaults', label: 'Global CRM Defaults (System Admin)', icon: Layers },
+              ]
             : []),
         ]}
         activeKey={activeTab}
@@ -259,6 +263,12 @@ export default function CrmSettingsPage() {
         {activeTab === 'providers' && (
           <div className="flex-1 -m-6 flex flex-col">
             <GlobalIntegrationProvidersPage />
+          </div>
+        )}
+
+        {activeTab === 'systemDefaults' && (
+          <div className="flex-1 -m-6 flex flex-col">
+            <GlobalCrmDefaultsPage />
           </div>
         )}
       </div>

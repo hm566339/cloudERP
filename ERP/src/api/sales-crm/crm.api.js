@@ -841,6 +841,23 @@ export const crmApiSlice = baseApi.injectEndpoints({
       }),
       invalidatesTags: ['CRM_SETTINGS'],
     }),
+
+    // SystemAdmin Global CRM Defaults & Starter Automation Templates
+    getAdminCrmDefaults: builder.query({
+      query: () => ({
+        url: '/api/admin/crm/defaults',
+      }),
+      providesTags: ['CRM_SETTINGS'],
+    }),
+
+    updateAdminCrmDefaults: builder.mutation({
+      query: (data) => ({
+        url: '/api/admin/crm/defaults',
+        method: 'PUT',
+        data: { data },
+      }),
+      invalidatesTags: ['CRM_SETTINGS'],
+    }),
   }),
 });
 
@@ -946,4 +963,6 @@ export const {
   useGetCrmLostReasonsQuery,
   useGetCrmTagsQuery,
   useCreateCrmTagMutation,
+  useGetAdminCrmDefaultsQuery,
+  useUpdateAdminCrmDefaultsMutation,
 } = crmApiSlice;
