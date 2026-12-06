@@ -95,6 +95,9 @@ const PlatformRoleTemplatesPage = lazy(
 const GlobalIntegrationProvidersPage = lazy(
   () => import("../features/sales-crm/pages/GlobalIntegrationProvidersPage"),
 );
+const GlobalCrmDefaultsPage = lazy(
+  () => import("../features/sales-crm/pages/GlobalCrmDefaultsPage"),
+);
 
 // ─── Dashboard ────────────────────────────────────────────────────────────────
 const Dashboard = lazy(() => import("../features/dashboard/pages/Dashboard"));
@@ -1107,6 +1110,7 @@ export default function AppRoutes() {
             <Route path="modules/:id" element={<ModuleDetails />} />
             <Route path="module-routes" element={<ModuleRoutesList />} />
             <Route path="crm-integrations" element={<GlobalIntegrationProvidersPage />} />
+            <Route path="crm-defaults" element={<GlobalCrmDefaultsPage />} />
             <Route path="integrations" element={<GlobalIntegrationProvidersPage />} />
             <Route path="integrations/providers" element={<GlobalIntegrationProvidersPage />} />
 

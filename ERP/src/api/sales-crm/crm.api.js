@@ -858,6 +858,14 @@ export const crmApiSlice = baseApi.injectEndpoints({
       }),
       invalidatesTags: ['CRM_SETTINGS'],
     }),
+
+    syncAdminCrmDefaultsToAll: builder.mutation({
+      query: () => ({
+        url: '/api/admin/crm/defaults/sync-all',
+        method: 'POST',
+      }),
+      invalidatesTags: ['CRM_SETTINGS'],
+    }),
   }),
 });
 
@@ -965,4 +973,5 @@ export const {
   useCreateCrmTagMutation,
   useGetAdminCrmDefaultsQuery,
   useUpdateAdminCrmDefaultsMutation,
+  useSyncAdminCrmDefaultsToAllMutation,
 } = crmApiSlice;

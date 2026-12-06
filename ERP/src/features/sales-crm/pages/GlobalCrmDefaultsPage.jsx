@@ -9,15 +9,22 @@ import {
   Clock,
   ToggleLeft,
   ToggleRight,
+  RefreshCw,
 } from 'lucide-react';
+import { useAppDispatch } from '../../../app/hooks';
+import { addAlert } from '../../../features/notifications/notificationSlice';
+import { confirmDialog } from '../../../utils/confirmDialog';
 import {
   useGetAdminCrmDefaultsQuery,
   useUpdateAdminCrmDefaultsMutation,
+  useSyncAdminCrmDefaultsToAllMutation,
 } from '../../../api/sales-crm/crm.api';
 
 export default function GlobalCrmDefaultsPage() {
+  const dispatch = useAppDispatch();
   const { data: defaultsRes, isLoading, refetch } = useGetAdminCrmDefaultsQuery();
   const [updateDefaults, { isLoading: isSaving }] = useUpdateAdminCrmDefaultsMutation();
+  const [syncAllCompanies, { isLoading: isSyncing }] = useSyncAdminCrmDefaultsToAllMutation();
 
   const [savedSuccess, setSavedSuccess] = useState(false);
   const [errorMsg, setErrorMsg] = useState(null);
@@ -87,6 +94,38 @@ export default function GlobalCrmDefaultsPage() {
     }
   };
 
+  const handleSyncAll = async () => {
+    const confirmed = await confirmDialog({
+      title: 'Sync Global CRM Defaults to All Companies',
+      message:
+        'This will apply the saved global operational defaults and enabled starter automation templates across all existing organizations without overwriting tenant-specific default owners or round-robin pools. Continue?',
+    });
+    if (!confirmed) return;
+
+    try {
+      setErrorMsg(null);
+      const res = await syncAllCompanies().unwrap();
+      const summary = res?.data || res;
+      const count = summary?.syncedCompaniesCount ?? 0;
+      const rulesCount = summary?.rulesSeededCount ?? 0;
+      dispatch(
+        addAlert({
+          type: 'success',
+          message: `Synced global CRM defaults to ${count} company/companies (${rulesCount} starter rule(s) seeded).`,
+        })
+      );
+    } catch (err) {
+      const msg = err?.data?.message || err?.message || 'Failed to sync defaults to all companies.';
+      setErrorMsg(msg);
+      dispatch(
+        addAlert({
+          type: 'error',
+          message: msg,
+        })
+      );
+    }
+  };
+
   return (
     <div className="p-6 space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -99,6 +138,16 @@ export default function GlobalCrmDefaultsPage() {
             Default settings and automation rules inherited automatically by newly provisioned organizations.
           </p>
         </div>
+
+        <button
+          type="button"
+          disabled={isSyncing || isLoading}
+          onClick={handleSyncAll}
+          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold border border-indigo-200 dark:border-indigo-800/60 bg-indigo-50/70 dark:bg-indigo-950/40 text-indigo-700 dark:text-indigo-300 hover:bg-indigo-100 dark:hover:bg-indigo-900/50 transition-colors disabled:opacity-50 shrink-0 self-start sm:self-auto"
+        >
+          <RefreshCw className={`w-3.5 h-3.5 ${isSyncing ? 'animate-spin' : ''}`} />
+          <span>{isSyncing ? 'Syncing Companies...' : 'Sync to All Companies'}</span>
+        </button>
       </div>
 
       {savedSuccess && (

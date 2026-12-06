@@ -1,6 +1,7 @@
 package com.erp.crm.modules.setting.service;
 
 import com.erp.crm.modules.setting.dto.SystemCrmDefaultConfigDto;
+import com.erp.crm.modules.setting.dto.SystemCrmSyncSummaryDto;
 import com.erp.crm.modules.setting.entity.*;
 
 import java.util.List;
@@ -13,6 +14,8 @@ public interface CrmSettingService {
     SystemCrmDefaultConfigDto getSystemDefaults();
 
     SystemCrmDefaultConfigDto updateSystemDefaults(SystemCrmDefaultConfigDto dto);
+
+    SystemCrmSyncSummaryDto syncGlobalDefaultsToAllCompanies();
 
     CrmCompanySetting getCompanySetting(UUID requestCompanyId);
 

@@ -161,6 +161,12 @@ export function getSystemAdminNavigation() {
           path: '/super-admin/crm-integrations',
           icon: Cable,
         },
+        {
+          id: 'sa-plat-crm-defaults',
+          label: 'CRM Defaults',
+          path: '/super-admin/crm-defaults',
+          icon: Settings,
+        },
       ],
     },
     {

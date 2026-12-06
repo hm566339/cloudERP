@@ -9,6 +9,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -37,5 +38,8 @@ public interface CrmLeadRepository extends JpaRepository<CrmLead, UUID>, JpaSpec
 
     @Query("SELECT COUNT(l) FROM CrmLead l WHERE l.companyId = :companyId AND l.isLost = true AND l.isDeleted = false")
     long countLostLeads(@Param("companyId") UUID companyId);
+
+    @Query("SELECT DISTINCT l.companyId FROM CrmLead l WHERE l.isDeleted = false AND l.companyId IS NOT NULL")
+    List<UUID> findDistinctActiveCompanyIds();
 }
 

@@ -7,7 +7,11 @@ import com.erp.crm.modules.automation.enums.AutomationActionType;
 import com.erp.crm.modules.automation.enums.AutomationTrigger;
 import com.erp.crm.modules.automation.repository.CrmAutomationActionRepository;
 import com.erp.crm.modules.automation.repository.CrmAutomationRuleRepository;
+import com.erp.crm.modules.integration.repository.TenantIntegrationEntityRepository;
+import com.erp.crm.modules.lead.repository.CrmLeadRepository;
+import com.erp.crm.modules.pipeline.service.CrmPipelineService;
 import com.erp.crm.modules.setting.dto.SystemCrmDefaultConfigDto;
+import com.erp.crm.modules.setting.dto.SystemCrmSyncSummaryDto;
 import com.erp.crm.modules.setting.entity.*;
 import com.erp.crm.modules.setting.enums.LeadStatusCategory;
 import com.erp.crm.modules.setting.repository.*;
@@ -22,8 +26,11 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalTime;
 import java.util.Collections;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -48,6 +55,15 @@ public class CrmSettingServiceImpl implements CrmSettingService {
 
     @Autowired(required = false)
     private ObjectMapper objectMapper;
+
+    @Autowired(required = false)
+    private CrmLeadRepository leadRepository;
+
+    @Autowired(required = false)
+    private TenantIntegrationEntityRepository tenantIntegrationRepository;
+
+    @Autowired(required = false)
+    private CrmPipelineService pipelineService;
 
     @Override
     public void ensureTenantDefaultsInitialized(UUID companyId) {
@@ -136,6 +152,135 @@ public class CrmSettingServiceImpl implements CrmSettingService {
             config = systemDefaultConfigRepository.save(config);
         }
         return toSystemDefaultDto(config);
+    }
+
+    @Override
+    public SystemCrmSyncSummaryDto syncGlobalDefaultsToAllCompanies() {
+        SystemCrmDefaultConfig globalDefaults = loadOrCreateGlobalConfig();
+
+        Set<UUID> companyIds = new LinkedHashSet<>();
+        List<UUID> settingCompanies = companySettingRepository.findDistinctActiveCompanyIds();
+        if (settingCompanies != null) {
+            companyIds.addAll(settingCompanies);
+        }
+        if (leadRepository != null) {
+            List<UUID> leadCompanies = leadRepository.findDistinctActiveCompanyIds();
+            if (leadCompanies != null) {
+                companyIds.addAll(leadCompanies);
+            }
+        }
+        if (tenantIntegrationRepository != null) {
+            tenantIntegrationRepository.findAll().stream()
+                    .filter(t -> !Boolean.TRUE.equals(t.getIsDeleted()) && t.getTenantId() != null)
+                    .forEach(t -> companyIds.add(t.getTenantId()));
+        }
+        leadStatusRepository.findAll().stream()
+                .filter(s -> !Boolean.TRUE.equals(s.getIsDeleted()) && s.getCompanyId() != null)
+                .forEach(s -> companyIds.add(s.getCompanyId()));
+
+        int syncedCompanies = 0;
+        int rulesSeeded = 0;
+
+        for (UUID companyId : companyIds) {
+            ensureTenantDefaultsInitialized(companyId);
+
+            companySettingRepository.findByCompanyIdAndIsDeletedFalse(companyId).ifPresent(existing -> {
+                existing.setSlaFirstResponseHours(globalDefaults.getSlaFirstResponseHours());
+                existing.setQuotationValidityDays(globalDefaults.getQuotationValidityDays());
+                existing.setLeadQualificationScoreThreshold(globalDefaults.getLeadQualificationScoreThreshold());
+                existing.setBaseCurrency(globalDefaults.getBaseCurrency());
+                existing.setAutoAssignLeads(globalDefaults.getAutoAssignLeads());
+                existing.setAutoConvertOnApproval(globalDefaults.getAutoConvertOnApproval());
+                existing.setEnableDeduplication(globalDefaults.getEnableDeduplication());
+                existing.setBusinessHoursStart(globalDefaults.getBusinessHoursStart());
+                existing.setBusinessHoursEnd(globalDefaults.getBusinessHoursEnd());
+                existing.setWorkingDays(globalDefaults.getWorkingDays());
+                companySettingRepository.save(existing);
+            });
+
+            if (pipelineService != null) {
+                pipelineService.ensureDefaultPipelineInitialized(companyId);
+            }
+
+            rulesSeeded += seedMissingStarterAutomationTemplates(companyId, globalDefaults);
+            syncedCompanies++;
+        }
+
+        log.info("Synced global CRM defaults to {} company/companies ({} starter rule(s) seeded)",
+                syncedCompanies, rulesSeeded);
+
+        return SystemCrmSyncSummaryDto.builder()
+                .syncedCompaniesCount(syncedCompanies)
+                .rulesSeededCount(rulesSeeded)
+                .build();
+    }
+
+    private int seedMissingStarterAutomationTemplates(UUID companyId, SystemCrmDefaultConfig globalDefaults) {
+        if (automationRuleRepository == null || automationActionRepository == null) {
+            return 0;
+        }
+        int seeded = 0;
+        try {
+            List<CrmAutomationRule> existingRules = automationRuleRepository.findByCompanyIdAndIsDeletedFalse(companyId);
+            Set<String> existingCodes = existingRules.stream()
+                    .map(CrmAutomationRule::getRuleCode)
+                    .filter(c -> c != null && !c.isBlank())
+                    .map(String::toUpperCase)
+                    .collect(Collectors.toSet());
+            Set<String> existingNames = existingRules.stream()
+                    .map(CrmAutomationRule::getRuleName)
+                    .filter(n -> n != null && !n.isBlank())
+                    .map(String::toLowerCase)
+                    .collect(Collectors.toSet());
+
+            List<SystemCrmDefaultConfigDto.StarterTemplateDto> templates = parseStarterTemplates(globalDefaults.getStarterTemplatesJson());
+            int order = existingRules.size() + 1;
+            for (SystemCrmDefaultConfigDto.StarterTemplateDto tpl : templates) {
+                if (!Boolean.TRUE.equals(tpl.getEnabled())) {
+                    continue;
+                }
+                String code = tpl.getTemplateCode() != null ? tpl.getTemplateCode().trim().toUpperCase() : "";
+                String name = tpl.getName() != null ? tpl.getName().trim().toLowerCase() : "";
+                if ((!code.isEmpty() && existingCodes.contains(code))
+                        || (!name.isEmpty() && existingNames.contains(name))) {
+                    continue;
+                }
+
+                AutomationTrigger trigger = AutomationTrigger.valueOf(tpl.getTriggerEvent());
+                AutomationActionType actionType = AutomationActionType.valueOf(tpl.getActionType());
+
+                CrmAutomationRule rule = CrmAutomationRule.builder()
+                        .ruleCode(code)
+                        .ruleName(tpl.getName())
+                        .description(tpl.getDescription())
+                        .triggerEvent(trigger)
+                        .entityType("LEAD")
+                        .filterConditionsJson(tpl.getFilterConditionsJson())
+                        .executionOrder(order * 10)
+                        .isActive(true)
+                        .build();
+                rule.setCompanyId(companyId);
+                CrmAutomationRule savedRule = automationRuleRepository.save(rule);
+
+                CrmAutomationAction action = CrmAutomationAction.builder()
+                        .ruleId(savedRule.getId())
+                        .actionOrder(1)
+                        .actionType(actionType)
+                        .actionPayloadJson(tpl.getActionPayloadJson())
+                        .delayMinutes(0)
+                        .build();
+                action.setCompanyId(companyId);
+                automationActionRepository.save(action);
+
+                if (!code.isEmpty()) existingCodes.add(code);
+                if (!name.isEmpty()) existingNames.add(name);
+                order++;
+                seeded++;
+            }
+        } catch (Exception e) {
+            log.warn("Could not sync starter automation templates for company [{}]: {}", companyId, e.getMessage());
+        }
+        return seeded;
     }
 
     private SystemCrmDefaultConfig loadOrCreateGlobalConfig() {

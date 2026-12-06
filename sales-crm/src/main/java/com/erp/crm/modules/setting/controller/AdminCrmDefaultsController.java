@@ -3,6 +3,7 @@ package com.erp.crm.modules.setting.controller;
 import com.erp.crm.common.dto.request.ApiRequest;
 import com.erp.crm.common.dto.response.ApiResponse;
 import com.erp.crm.modules.setting.dto.SystemCrmDefaultConfigDto;
+import com.erp.crm.modules.setting.dto.SystemCrmSyncSummaryDto;
 import com.erp.crm.modules.setting.service.CrmSettingService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -38,5 +39,12 @@ public class AdminCrmDefaultsController {
                 : new SystemCrmDefaultConfigDto();
         SystemCrmDefaultConfigDto updated = settingService.updateSystemDefaults(data);
         return ResponseEntity.ok(ApiResponse.success(updated, "Global CRM defaults updated successfully"));
+    }
+
+    @PostMapping("/sync-all")
+    @Operation(summary = "SystemAdmin: Sync Global CRM Defaults & Starter Templates to All Companies")
+    public ResponseEntity<ApiResponse<SystemCrmSyncSummaryDto>> syncAllCompanies() {
+        SystemCrmSyncSummaryDto summary = settingService.syncGlobalDefaultsToAllCompanies();
+        return ResponseEntity.ok(ApiResponse.success(summary, "Global CRM defaults synced to all companies"));
     }
 }
