@@ -63,7 +63,7 @@ export default function CrmKanbanBoard({
   };
 
   return (
-    <div className="flex gap-4 overflow-x-auto pb-6 pt-2 hide-scrollbar min-h-[600px] select-none">
+    <div className="flex gap-3 overflow-x-auto pb-4 pt-1 min-h-[560px] select-none">
       {normalizedStages.map((stage) => {
         const stageOpps = oppsByStage[stage.id] || [];
         const totalValue = stageOpps.reduce((acc, curr) => acc + (Number(curr.dealValue) || 0), 0);
@@ -73,20 +73,20 @@ export default function CrmKanbanBoard({
             key={stage.id}
             onDragOver={handleDragOver}
             onDrop={(e) => handleDrop(e, stage.id)}
-            className="flex flex-col w-80 shrink-0 bg-zinc-50/80 dark:bg-[#161922] rounded-xl border border-zinc-200/80 dark:border-[#2A2F3D] overflow-hidden transition-colors"
+            className="flex flex-col flex-1 min-w-[195px] bg-zinc-50/80 dark:bg-[#161922] rounded-xl border border-zinc-200/80 dark:border-[#2A2F3D] overflow-hidden transition-colors"
           >
             {/* Column Header */}
-            <div className="p-3.5 border-b border-zinc-200/70 dark:border-[#2A2F3D] bg-white dark:bg-[#1D212C] flex items-center justify-between">
-              <div>
-                <div className="flex items-center gap-2">
+            <div className="p-3 border-b border-zinc-200/70 dark:border-[#2A2F3D] bg-white dark:bg-[#1D212C] flex items-center justify-between gap-2">
+              <div className="min-w-0">
+                <div className="flex items-center gap-1.5">
                   <span
-                    className="w-2.5 h-2.5 rounded-full"
+                    className="w-2.5 h-2.5 rounded-full shrink-0"
                     style={{ backgroundColor: stage.colorCode || '#4C8DFF' }}
                   />
-                  <h3 className="text-xs font-bold text-zinc-900 dark:text-[#E6E8EE] tracking-tight">
+                  <h3 className="text-xs font-bold text-zinc-900 dark:text-[#E6E8EE] tracking-tight truncate">
                     {stage.stageName}
                   </h3>
-                  <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded-full bg-zinc-100 dark:bg-[#222736] text-zinc-600 dark:text-[#A0A6B5]">
+                  <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded-full bg-zinc-100 dark:bg-[#222736] text-zinc-600 dark:text-[#A0A6B5] shrink-0">
                     {stageOpps.length}
                   </span>
                 </div>

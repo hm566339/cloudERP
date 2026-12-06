@@ -354,7 +354,7 @@ return (
         <Select
           value={currentPipelineId || ''}
           onChange={(e) => setSelectedPipelineId(e.target.value)}
-          className="w-56"
+          className="w-auto min-w-[260px] max-w-xs"
         >
           {pipelines.map((p) => (
             <option key={p.id} value={p.id}>
@@ -404,7 +404,7 @@ return (
     </div>
 
     {/* Main View Area */}
-    <div className="flex-1 p-6 overflow-hidden flex flex-col">
+    <div className="flex-1 p-4 sm:p-5 overflow-hidden flex flex-col">
       {viewMode === 'kanban' ? (
         <div className="flex-1 overflow-x-auto overflow-y-hidden">
           <CrmKanbanBoard
