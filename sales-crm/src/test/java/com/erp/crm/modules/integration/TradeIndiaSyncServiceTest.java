@@ -127,7 +127,6 @@ class TradeIndiaSyncServiceTest {
                 .status(TenantIntegrationStatus.CONNECTED)
                 .webhookSlug("tradeindia-marketplace-lead-inge-186847")
                 .lastSyncedAt(null)
-                .consecutiveFailures(0)
                 .isDeleted(false)
                 .build();
 
@@ -156,8 +155,6 @@ class TradeIndiaSyncServiceTest {
                         .code(IntegrationProviderCode.TRADEINDIA)
                         .isEnabled(true)
                         .build()));
-        when(tenantIntegrationRepository.save(any(TenantIntegrationEntity.class)))
-                .thenAnswer(inv -> inv.getArgument(0));
         when(webhookLogRepository.save(any(CrmIntegrationWebhookLog.class)))
                 .thenAnswer(inv -> inv.getArgument(0));
 
@@ -180,15 +177,14 @@ class TradeIndiaSyncServiceTest {
         assertFalse(ex.getMessage().contains("secret_api_key_123"), "API key must never appear in error messages");
 
         assertNull(tradeIndiaEntity.getLastSyncedAt(), "lastSyncedAt must NOT be updated on failed sync");
-        assertNotNull(tradeIndiaEntity.getLastSyncAttemptAt(), "lastSyncAttemptAt should be recorded");
-        assertEquals(1, tradeIndiaEntity.getConsecutiveFailures());
-        assertTrue(tradeIndiaEntity.getLastSyncError().contains("HTTP 403"));
+        verify(tenantIntegrationRepository, never()).save(any(TenantIntegrationEntity.class));
 
         ArgumentCaptor<CrmIntegrationWebhookLog> logCaptor = ArgumentCaptor.forClass(CrmIntegrationWebhookLog.class);
         verify(webhookLogRepository).save(logCaptor.capture());
         CrmIntegrationWebhookLog savedLog = logCaptor.getValue();
         assertEquals(WebhookProcessingStatus.FAILED, savedLog.getProcessingStatus());
-        assertEquals(integrationId, savedLog.getTenantIntegrationId());
+        assertNull(savedLog.getTenantIntegrationId(), "Must not violate FK when no legacy row exists");
+        assertEquals("TWO_TIER_SYNC:" + integrationId, savedLog.getExternalEventId());
         assertEquals(IntegrationProvider.TRADEINDIA, savedLog.getProviderCode());
         assertEquals(3, savedLog.getRetryCount());
         assertNotNull(savedLog.getNextRetryAt());
@@ -223,9 +219,6 @@ class TradeIndiaSyncServiceTest {
         when(tenantIntegrationRepository.save(any(TenantIntegrationEntity.class)))
                 .thenAnswer(inv -> inv.getArgument(0));
 
-        tradeIndiaEntity.setConsecutiveFailures(2);
-        tradeIndiaEntity.setLastSyncError("Previous 403 maintenance");
-
         int[] attempts = {0};
         service.setHttpHandler(url -> {
             attempts[0]++;
@@ -259,8 +252,6 @@ class TradeIndiaSyncServiceTest {
         assertEquals("TRIGGERED", response.getSyncStatus());
         assertEquals(1, response.getQueuedRecords());
         assertNotNull(tradeIndiaEntity.getLastSyncedAt());
-        assertEquals(0, tradeIndiaEntity.getConsecutiveFailures());
-        assertNull(tradeIndiaEntity.getLastSyncError());
 
         ArgumentCaptor<LeadCreateRequest> leadCaptor = ArgumentCaptor.forClass(LeadCreateRequest.class);
         verify(leadService).createLead(leadCaptor.capture(), eq(tenantId));

@@ -1170,9 +1170,6 @@ public class TwoTierIntegrationServiceImpl implements TwoTierIntegrationService 
     private void recordSyncSuccessInTx(TenantIntegrationEntity entity, LocalDateTime now) {
         Runnable action = () -> {
             entity.setLastSyncedAt(now);
-            entity.setLastSyncAttemptAt(now);
-            entity.setLastSyncError(null);
-            entity.setConsecutiveFailures(0);
             if (entity.getStatus() != TenantIntegrationStatus.CONNECTED) {
                 entity.setStatus(TenantIntegrationStatus.CONNECTED);
             }
@@ -1211,22 +1208,19 @@ public class TwoTierIntegrationServiceImpl implements TwoTierIntegrationService 
         String finalSafeError = safeError;
 
         Runnable action = () -> {
-            int nextFailureCount = (entity.getConsecutiveFailures() != null ? entity.getConsecutiveFailures() : 0) + 1;
-            entity.setLastSyncAttemptAt(attemptTime);
-            entity.setLastSyncError(finalSafeError);
-            entity.setConsecutiveFailures(nextFailureCount);
-            // Do NOT update lastSyncedAt or force status to CONNECTED on sync failure.
-            tenantIntegrationRepository.save(entity);
+            // Do NOT update entity.lastSyncedAt or force status to CONNECTED on sync failure.
+            CrmTenantIntegration legacy = entity.getWebhookSlug() != null
+                    ? legacyTenantIntegrationRepository.findByWebhookSlugAndIsDeletedFalse(entity.getWebhookSlug())
+                            .orElse(null)
+                    : null;
 
-            if (entity.getWebhookSlug() != null) {
-                legacyTenantIntegrationRepository.findByWebhookSlugAndIsDeletedFalse(entity.getWebhookSlug())
-                        .ifPresent(legacy -> {
-                            legacy.setLastErrorMessage(finalSafeError);
-                            legacy.setConsecutiveFailures((legacy.getConsecutiveFailures() != null
-                                    ? legacy.getConsecutiveFailures() : 0) + 1);
-                            legacy.setSyncStatus(IntegrationSyncStatus.ERROR);
-                            legacyTenantIntegrationRepository.save(legacy);
-                        });
+            int nextFailureCount = 1;
+            if (legacy != null) {
+                nextFailureCount = (legacy.getConsecutiveFailures() != null ? legacy.getConsecutiveFailures() : 0) + 1;
+                legacy.setLastErrorMessage(finalSafeError);
+                legacy.setConsecutiveFailures(nextFailureCount);
+                legacy.setSyncStatus(IntegrationSyncStatus.ERROR);
+                legacyTenantIntegrationRepository.save(legacy);
             }
 
             try {
@@ -1243,8 +1237,9 @@ public class TwoTierIntegrationServiceImpl implements TwoTierIntegrationService 
                 long backoffMinutes = Math.min(60L, 5L * (1L << Math.min(nextFailureCount - 1, 3)));
                 CrmIntegrationWebhookLog failureLog = CrmIntegrationWebhookLog.builder()
                         .companyId(tenantId)
-                        .tenantIntegrationId(entity.getId())
+                        .tenantIntegrationId(legacy != null ? legacy.getId() : null)
                         .providerCode(mapToLegacyIntegrationProvider(entity.getProviderCode()))
+                        .externalEventId("TWO_TIER_SYNC:" + entity.getId())
                         .rawPayload(rawDiagnosticJson)
                         .idempotencyHash(computeSha256("SYNC_FAIL:" + entity.getId() + ":" + UUID.randomUUID()))
                         .processingStatus(WebhookProcessingStatus.FAILED)
@@ -2119,6 +2114,33 @@ public class TwoTierIntegrationServiceImpl implements TwoTierIntegrationService 
                 ? publicBaseUrl + "/api/crm/integrations/webhook/" + entity.getWebhookSlug()
                 : null;
 
+        LocalDateTime lastSyncAttemptAt = entity.getLastSyncedAt();
+        String lastSyncError = null;
+        Integer consecutiveFailures = 0;
+
+        if (entity.getWebhookSlug() != null) {
+            CrmTenantIntegration legacy = legacyTenantIntegrationRepository
+                    .findByWebhookSlugAndIsDeletedFalse(entity.getWebhookSlug()).orElse(null);
+            if (legacy != null) {
+                lastSyncError = legacy.getLastErrorMessage();
+                if (legacy.getConsecutiveFailures() != null) {
+                    consecutiveFailures = legacy.getConsecutiveFailures();
+                }
+            }
+        }
+        CrmIntegrationWebhookLog latestFailure = webhookLogRepository
+                .findTopByCompanyIdAndExternalEventIdOrderByCreatedAtDesc(
+                        entity.getTenantId(), "TWO_TIER_SYNC:" + entity.getId())
+                .orElse(null);
+        if (latestFailure != null && (entity.getLastSyncedAt() == null
+                || (latestFailure.getProcessedAt() != null && latestFailure.getProcessedAt().isAfter(entity.getLastSyncedAt())))) {
+            lastSyncAttemptAt = latestFailure.getProcessedAt() != null
+                    ? latestFailure.getProcessedAt() : latestFailure.getCreatedAt();
+            if (lastSyncError == null || lastSyncError.isBlank()) {
+                lastSyncError = latestFailure.getErrorMessage();
+            }
+        }
+
         return TenantIntegrationDetailResponse.builder()
                 .id(entity.getId())
                 .tenantId(entity.getTenantId())
@@ -2128,9 +2150,9 @@ public class TwoTierIntegrationServiceImpl implements TwoTierIntegrationService 
                 .webhookSlug(entity.getWebhookSlug())
                 .webhookUrl(webhookUrl)
                 .lastSyncedAt(entity.getLastSyncedAt())
-                .lastSyncAttemptAt(entity.getLastSyncAttemptAt())
-                .lastSyncError(entity.getLastSyncError())
-                .consecutiveFailures(entity.getConsecutiveFailures())
+                .lastSyncAttemptAt(lastSyncAttemptAt)
+                .lastSyncError(lastSyncError)
+                .consecutiveFailures(consecutiveFailures)
                 .safeCredentials(safeCreds)
                 .routingConfig(routing)
                 .createdBy(entity.getCreatedBy())

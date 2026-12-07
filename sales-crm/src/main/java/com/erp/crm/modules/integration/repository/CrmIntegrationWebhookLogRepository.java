@@ -11,5 +11,7 @@ import java.util.UUID;
 public interface CrmIntegrationWebhookLogRepository extends JpaRepository<CrmIntegrationWebhookLog, UUID> {
     Optional<CrmIntegrationWebhookLog> findByCompanyIdAndIdempotencyHash(UUID companyId, String idempotencyHash);
     boolean existsByCompanyIdAndIdempotencyHash(UUID companyId, String idempotencyHash);
+    Optional<CrmIntegrationWebhookLog> findTopByCompanyIdAndExternalEventIdOrderByCreatedAtDesc(
+            UUID companyId, String externalEventId);
 }
 
