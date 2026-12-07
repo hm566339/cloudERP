@@ -4,7 +4,8 @@ import {
   Bell,
   Boxes,
   ScrollText,
-  Palette
+  Palette,
+  BookOpen
 } from 'lucide-react';
 
 export const SETTINGS_MENU_ITEMS = [
@@ -70,6 +71,14 @@ export const SETTINGS_MENU_ITEMS = [
     description: 'Theme studio, color palettes & display',
     icon: Palette,
     route: '/settings/appearance',
+    category: 'Preferences',
+  },
+  {
+    id: 'guide',
+    title: 'Guide',
+    description: 'Read-only ERP & CRM User Manual',
+    icon: BookOpen,
+    route: '/settings/guide',
     category: 'Preferences',
   },
 ];

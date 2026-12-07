@@ -98,6 +98,9 @@ const GlobalIntegrationProvidersPage = lazy(
 const GlobalCrmDefaultsPage = lazy(
   () => import("../features/sales-crm/pages/GlobalCrmDefaultsPage"),
 );
+const PlatformUserManualPage = lazy(
+  () => import("../features/super-admin/pages/PlatformUserManualPage"),
+);
 
 // ─── Dashboard ────────────────────────────────────────────────────────────────
 const Dashboard = lazy(() => import("../features/dashboard/pages/Dashboard"));
@@ -460,6 +463,7 @@ const IntegrationsSettings = lazy(() => import("../pages/settings/IntegrationsSe
 const AuditLogsSettings = lazy(() => import("../pages/settings/AuditLogsSettings"));
 const PreferencesSettings = lazy(() => import("../pages/settings/PreferencesSettings"));
 const AppearanceSettings = lazy(() => import("../pages/settings/AppearanceSettings"));
+const UserManualGuidePage = lazy(() => import("../features/settings/pages/UserManualGuidePage"));
 const SubscriptionPlansSettings = lazy(() => import("../pages/settings/SubscriptionPlansSettings"));
 const InventorySettingsPage = lazy(() => import("../pages/settings/InventorySettingsPage"));
 const WorkflowSettingsPage = lazy(() => import("../pages/settings/WorkflowSettingsPage"));
@@ -943,6 +947,7 @@ export default function AppRoutes() {
             <Route path="/settings/audit-logs" element={<AuditLogsSettings />} />
             <Route path="/settings/preferences" element={<PreferencesSettings />} />
             <Route path="/settings/appearance" element={<AppearanceSettings />} />
+            <Route path="/settings/guide" element={<UserManualGuidePage />} />
             <Route path="/settings/themes" element={<Navigate to="/settings/appearance" replace />} />
             <Route path="/settings/appearance-themes" element={<Navigate to="/settings/appearance" replace />} />
             <Route path="/settings/plans" element={<SubscriptionPlansSettings />} />
@@ -1056,6 +1061,7 @@ export default function AppRoutes() {
             <Route path="settings/audit-logs" element={<AuditLogsSettings />} />
             <Route path="settings/preferences" element={<PreferencesSettings />} />
             <Route path="settings/appearance" element={<AppearanceSettings />} />
+            <Route path="settings/guide" element={<UserManualGuidePage />} />
             <Route path="settings/themes" element={<Navigate to="settings/appearance" replace />} />
             <Route path="settings/appearance-themes" element={<Navigate to="settings/appearance" replace />} />
             <Route path="settings/plans" element={<SubscriptionPlansSettings />} />
@@ -1111,6 +1117,7 @@ export default function AppRoutes() {
             <Route path="module-routes" element={<ModuleRoutesList />} />
             <Route path="crm-integrations" element={<GlobalIntegrationProvidersPage />} />
             <Route path="crm-defaults" element={<GlobalCrmDefaultsPage />} />
+            <Route path="user-manual" element={<PlatformUserManualPage />} />
             <Route path="integrations" element={<GlobalIntegrationProvidersPage />} />
             <Route path="integrations/providers" element={<GlobalIntegrationProvidersPage />} />
 

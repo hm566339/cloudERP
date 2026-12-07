@@ -84,6 +84,9 @@ public class CompanyServiceImpl implements CompanyService {
         @org.springframework.beans.factory.annotation.Autowired(required = false)
         private com.erp.auth_service.repository.UserRepository userRepository;
 
+        @org.springframework.beans.factory.annotation.Autowired(required = false)
+        private com.erp.auth_service.service.UserManualService userManualService;
+
         @Value("${strapi.server}")
         private String coreServerUrl;
 
@@ -252,6 +255,16 @@ public class CompanyServiceImpl implements CompanyService {
                         } catch (Exception roleEx) {
                                 log.warn("Non-blocking failure provisioning default roles for company {}: {}",
                                                 savedCompany.getId(), roleEx.getMessage());
+                        }
+                }
+
+                // Auto-provision System Default User Manual folders & files
+                if (userManualService != null) {
+                        try {
+                                userManualService.provisionManualForCompany(savedCompany.getId());
+                        } catch (Exception manualEx) {
+                                log.warn("Non-blocking failure provisioning default user manual for company {}: {}",
+                                                savedCompany.getId(), manualEx.getMessage());
                         }
                 }
 

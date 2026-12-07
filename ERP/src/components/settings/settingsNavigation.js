@@ -12,7 +12,8 @@ import {
   Workflow,
   Target,
   Lock,
-  Palette
+  Palette,
+  BookOpen
 } from 'lucide-react';
 import { normalizeModuleKey } from '../../utils/moduleAccess.js';
 
@@ -109,6 +110,16 @@ export const GENERAL_SETTINGS_NAV_ITEMS = [
     aliases: ['/settings/plans', '/subscription', '/owner/subscription'],
     icon: CreditCard,
     description: 'Subscription plan, module entitlements, invoices, and billing rules',
+    category: 'general',
+  },
+  {
+    id: 'guide',
+    label: 'Guide',
+    shortLabel: 'Guide',
+    path: '/settings/guide',
+    aliases: ['/settings/guide'],
+    icon: BookOpen,
+    description: 'Read-only ERP & CRM System Default User Manual',
     category: 'general',
   },
 ];

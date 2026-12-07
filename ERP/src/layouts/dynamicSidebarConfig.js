@@ -167,6 +167,12 @@ export function getSystemAdminNavigation() {
           path: '/super-admin/crm-defaults',
           icon: Settings,
         },
+        {
+          id: 'sa-plat-user-manual',
+          label: 'User Manual',
+          path: '/super-admin/user-manual',
+          icon: BookOpen,
+        },
       ],
     },
     {
