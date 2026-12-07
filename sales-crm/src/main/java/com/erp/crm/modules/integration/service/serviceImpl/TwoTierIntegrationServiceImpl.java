@@ -853,15 +853,7 @@ public class TwoTierIntegrationServiceImpl implements TwoTierIntegrationService 
                 ? request.getIntegrationName().trim()
                 : provider.getDisplayName();
 
-        String slug = request.getWebhookSlug();
-        if (slug == null || slug.isBlank()) {
-            slug = sanitizeSlug(integrationName) + "-" + UUID.randomUUID().toString().substring(0, 8);
-        } else {
-            slug = sanitizeSlug(slug);
-            if (tenantIntegrationRepository.findByWebhookSlugAndIsDeletedFalse(slug).isPresent()) {
-                slug = slug + "-" + UUID.randomUUID().toString().substring(0, 6);
-            }
-        }
+        String slug = resolveUniqueWebhookSlug(request.getWebhookSlug(), integrationName);
 
         // Serialize credentials (will be encrypted at rest via
         // Aes256EncryptionConverter)
@@ -1929,6 +1921,23 @@ public class TwoTierIntegrationServiceImpl implements TwoTierIntegrationService 
         } catch (Exception e) {
             return new HashMap<>();
         }
+    }
+
+    private String resolveUniqueWebhookSlug(String requestedSlug, String fallbackName) {
+        String base = (requestedSlug != null && !requestedSlug.isBlank())
+                ? sanitizeSlug(requestedSlug)
+                : sanitizeSlug(fallbackName);
+        if (base.length() > 100) {
+            base = base.substring(0, 100).replaceAll("-+$", "");
+        }
+        String candidate = (requestedSlug != null && !requestedSlug.isBlank())
+                ? base
+                : base + "-" + UUID.randomUUID().toString().substring(0, 8);
+        while (tenantIntegrationRepository.existsByWebhookSlug(candidate)
+                || legacyTenantIntegrationRepository.existsByWebhookSlug(candidate)) {
+            candidate = base + "-" + UUID.randomUUID().toString().substring(0, 6);
+        }
+        return candidate;
     }
 
     private String sanitizeSlug(String input) {

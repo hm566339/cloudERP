@@ -19,6 +19,8 @@ public interface TenantIntegrationEntityRepository extends JpaRepository<TenantI
 
     Optional<TenantIntegrationEntity> findByWebhookSlugAndIsDeletedFalse(String webhookSlug);
 
+    boolean existsByWebhookSlug(String webhookSlug);
+
     List<TenantIntegrationEntity> findByTenantIdAndProviderCodeAndIsDeletedFalse(UUID tenantId, IntegrationProviderCode providerCode);
 
     List<TenantIntegrationEntity> findByProviderCodeAndStatusAndIsDeletedFalse(IntegrationProviderCode providerCode, TenantIntegrationStatus status);

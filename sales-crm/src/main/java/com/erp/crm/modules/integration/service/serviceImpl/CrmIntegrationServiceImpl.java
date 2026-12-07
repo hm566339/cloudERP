@@ -310,11 +310,16 @@ public class CrmIntegrationServiceImpl implements CrmIntegrationService {
                     .build());
         }
 
-        String slug = request.getWebhookSlug();
-        if (slug == null || slug.isBlank()) {
-            slug = sanitizeSlug(name) + "-" + UUID.randomUUID().toString().substring(0, 8);
-        } else {
-            slug = sanitizeSlug(slug);
+        String rawSlug = request.getWebhookSlug();
+        String baseSlug = (rawSlug != null && !rawSlug.isBlank()) ? sanitizeSlug(rawSlug) : sanitizeSlug(name);
+        if (baseSlug.length() > 100) {
+            baseSlug = baseSlug.substring(0, 100).replaceAll("-+$", "");
+        }
+        String slug = (rawSlug != null && !rawSlug.isBlank())
+                ? baseSlug
+                : baseSlug + "-" + UUID.randomUUID().toString().substring(0, 8);
+        while (tenantIntegrationRepository.existsByWebhookSlug(slug)) {
+            slug = baseSlug + "-" + UUID.randomUUID().toString().substring(0, 6);
         }
 
         // Build settings JSON to preserve apiKey, webhookSecret, autoQualify,

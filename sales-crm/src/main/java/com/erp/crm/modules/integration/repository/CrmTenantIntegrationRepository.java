@@ -11,6 +11,7 @@ import java.util.UUID;
 @Repository
 public interface CrmTenantIntegrationRepository extends JpaRepository<CrmTenantIntegration, UUID> {
     Optional<CrmTenantIntegration> findByWebhookSlugAndIsDeletedFalse(String webhookSlug);
+    boolean existsByWebhookSlug(String webhookSlug);
     Optional<CrmTenantIntegration> findByCompanyIdAndIdAndIsDeletedFalse(UUID companyId, UUID id);
     List<CrmTenantIntegration> findByCompanyIdAndIsDeletedFalse(UUID companyId);
 }
