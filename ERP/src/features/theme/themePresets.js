@@ -562,9 +562,26 @@ export function applyLandingSageTheme(overrideMode = 'light') {
  * Applies all appearance settings (CSS Variables, DOM attributes, HTML classes) globally.
  * Persists settings scoped to the organization for multi-tenant isolation.
  */
+export function normalizeThemeKey(rawTheme) {
+  if (!rawTheme || typeof rawTheme !== 'string') {
+    return DEFAULT_APPEARANCE_SETTINGS.themePreset;
+  }
+  const normalized = rawTheme.trim().toLowerCase().replace(/[_\s]+/g, '-');
+  const aliasMap = {
+    'emerald-cloud': 'emerald',
+    'sage-nature': 'sage',
+    'ocean-blue': 'ocean',
+    'slate-professional': 'slate',
+  };
+  const resolved = aliasMap[normalized] || normalized;
+  return THEME_PRESETS.some((p) => p.id === resolved)
+    ? resolved
+    : DEFAULT_APPEARANCE_SETTINGS.themePreset;
+}
+
 export function applyAppearance(settings = {}, orgId = null) {
   const effectiveOrgId = orgId || settings?.organizationId || getActiveOrgId();
-  const themeId = settings.themePreset || settings.activeTheme || DEFAULT_APPEARANCE_SETTINGS.themePreset;
+  const themeId = normalizeThemeKey(settings.themePreset || settings.activeTheme);
   const modeValue = settings.mode || settings.appearanceMode || DEFAULT_APPEARANCE_SETTINGS.mode;
   const normalizedSettings = {
     ...DEFAULT_APPEARANCE_SETTINGS,

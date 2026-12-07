@@ -38,7 +38,7 @@ public class OrganizationAppearanceServiceImpl implements OrganizationAppearance
     private final AuthorizationService authorizationService;
     private final CloudinaryService cloudinaryService;
 
-    private static final Set<String> ALLOWED_THEMES = Set.of("sage", "ocean", "lavender", "terracotta", "slate");
+    private static final Set<String> ALLOWED_THEMES = Set.of("emerald", "sage", "ocean", "lavender", "terracotta", "slate");
     private static final Set<String> ALLOWED_MODES = Set.of("light", "dark", "system");
     private static final Set<String> ALLOWED_DENSITIES = Set.of("comfortable", "compact", "relaxed");
     private static final Set<String> ALLOWED_SIDEBAR_STATES = Set.of("expanded", "collapsed");
@@ -135,7 +135,7 @@ public class OrganizationAppearanceServiceImpl implements OrganizationAppearance
             // Theme Preset
             String theme = request.resolveActiveTheme();
             if (StringUtils.hasText(theme)) {
-                String normalizedTheme = theme.trim().toLowerCase();
+                String normalizedTheme = normalizeThemeKey(theme);
                 if (ALLOWED_THEMES.contains(normalizedTheme)) {
                     appearance.setActiveTheme(normalizedTheme);
                 }
@@ -456,7 +456,7 @@ public class OrganizationAppearanceServiceImpl implements OrganizationAppearance
         return OrganizationAppearanceResponse.builder()
                 .organizationId(org.getId())
                 .organizationCode(org.getOrganizationCode())
-                .activeTheme(appearance.getActiveTheme())
+                .activeTheme(normalizeThemeKey(appearance.getActiveTheme()))
                 .appearanceMode(appearance.getAppearanceMode())
                 .layoutDensity(appearance.getLayoutDensity())
                 .fontFamily(appearance.getFontFamily())
@@ -476,5 +476,19 @@ public class OrganizationAppearanceServiceImpl implements OrganizationAppearance
                 .accentColor(appearance.getAccentColor())
                 .updatedAt(appearance.getUpdatedAt())
                 .build();
+    }
+
+    private String normalizeThemeKey(String rawTheme) {
+        if (!StringUtils.hasText(rawTheme)) {
+            return "emerald";
+        }
+        String normalized = rawTheme.trim().toLowerCase().replace('_', '-').replace(' ', '-');
+        return switch (normalized) {
+            case "emerald-cloud" -> "emerald";
+            case "sage-nature" -> "sage";
+            case "ocean-blue" -> "ocean";
+            case "slate-professional" -> "slate";
+            default -> normalized;
+        };
     }
 }
