@@ -217,8 +217,8 @@ export function SettingsNavbar({
               onClick={() => setSelectedGroup('all')}
               className={`flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded-lg transition-all cursor-pointer ${
                 selectedGroup === 'all'
-                  ? 'bg-[#2E3D28] text-white dark:bg-[#1D212C] dark:text-[#4C8DFF] shadow-2xs font-semibold'
-                  : 'text-[#485942] dark:text-[#A0A6B5] hover:text-[#2E3D28] dark:hover:text-[#E6E8EE] hover:bg-[#DCE2CF]/50 dark:hover:bg-[#222736]'
+                  ? 'bg-[var(--color-primary)] text-white shadow-2xs font-semibold'
+                  : 'text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] hover:bg-[var(--color-sidebar-hover-bg)]/50'
               }`}
             >
               <span>All</span>
@@ -235,8 +235,8 @@ export function SettingsNavbar({
         </div>
       )}
 
-      {/* ── Sub Navigation Tabs Aligned Toward Right Side with Horizontal Scroll ── */}
-      <div className={`flex items-center ${align === 'right' ? 'justify-end' : 'justify-start'} px-2 py-2 gap-1.5 w-full`}>
+      {/* ── Sub Navigation Tabs (Left-Aligned & Wrapping cleanly without left-edge clipping) ── */}
+      <div className="flex items-center justify-start px-3 py-2 gap-1.5 w-full">
         {/* Scroll Left Button */}
         {canScrollLeft && (
           <button
@@ -249,14 +249,14 @@ export function SettingsNavbar({
           </button>
         )}
 
-        {/* Scrollable Tabs Container - Aligned toward the right */}
+        {/* Tabs Container */}
         <div
           ref={scrollContainerRef}
           onScroll={checkScroll}
           tabIndex={0}
           role="tablist"
           aria-orientation="horizontal"
-          className={`flex-1 flex items-center ${align === 'right' ? 'justify-start sm:justify-end' : 'justify-start'} gap-1.5 overflow-x-auto no-scrollbar scroll-smooth py-1 px-1 min-w-0`}
+          className="flex-1 flex flex-wrap items-center justify-start gap-1.5 py-1 px-1 min-w-0"
         >
           {displayedItems.map((item, index) => {
             const Icon = item.icon;
