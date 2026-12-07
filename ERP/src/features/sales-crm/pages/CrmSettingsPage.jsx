@@ -21,10 +21,6 @@ import {
   useGetCrmCompanySettingsQuery,
   useUpdateCrmCompanySettingsMutation,
   useGetCrmRoundRobinPoolsQuery,
-  useGetCrmLeadSourcesQuery,
-  useGetCrmLeadStatusesQuery,
-  useGetCrmLostReasonsQuery,
-  useGetCrmTagsQuery,
 } from '../../../api/sales-crm/crm.api';
 import {
   DEFAULT_CRM_SETTINGS,
@@ -32,7 +28,7 @@ import {
   validateCrmSettingsForm,
   buildCrmSettingsPayload,
 } from '../utils/crmSettingsHelpers';
-import TaxonomyModal from '../components/TaxonomyModal';
+import MasterTaxonomyTab from '../components/MasterTaxonomyTab';
 import GlobalIntegrationProvidersPage from './GlobalIntegrationProvidersPage';
 import GlobalCrmDefaultsPage from './GlobalCrmDefaultsPage';
 import { useRBAC } from '../../../utils/rbac';
@@ -42,7 +38,6 @@ export default function CrmSettingsPage() {
   const dispatch = useAppDispatch();
   const { isSuperAdmin } = useRBAC();
   const [activeTab, setActiveTab] = useState('general');
-  const [isTagModalOpen, setIsTagModalOpen] = useState(false);
   const [savedSuccess, setSavedSuccess] = useState(false);
   const [errorMsg, setErrorMsg] = useState(null);
 
@@ -57,16 +52,7 @@ export default function CrmSettingsPage() {
     return [];
   };
 
-  const { data: sourcesRes } = useGetCrmLeadSourcesQuery(companyId);
-  const { data: statusesRes } = useGetCrmLeadStatusesQuery(companyId);
-  const { data: reasonsRes } = useGetCrmLostReasonsQuery(companyId);
-  const { data: tagsRes, refetch: refetchTags } = useGetCrmTagsQuery(companyId);
-
   const pools = toArray(poolsRes);
-  const sources = toArray(sourcesRes);
-  const statuses = toArray(statusesRes);
-  const reasons = toArray(reasonsRes);
-  const tags = toArray(tagsRes);
 
   const [formData, setFormData] = useState({ ...DEFAULT_CRM_SETTINGS });
 
@@ -119,8 +105,8 @@ export default function CrmSettingsPage() {
               ]
             : []),
         ]}
-        activeKey={activeTab}
-        onTabChange={(tab) => setActiveTab(tab.key)}
+        activeTab={activeTab}
+        onTabChange={(key) => setActiveTab(key)}
       />
 
       <div className="flex-1 p-6 overflow-auto flex flex-col">
@@ -476,52 +462,7 @@ export default function CrmSettingsPage() {
         )}
 
         {activeTab === 'taxonomy' && (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            {/* Custom Tags */}
-            <div className="bg-white dark:bg-[#161922] p-6 rounded-xl border border-zinc-200 dark:border-[#2A2F3D] shadow-sm space-y-4">
-              <div className="flex items-center justify-between">
-                <div>
-                  <h2 className="text-sm font-bold text-zinc-900 dark:text-white">Custom Lead & Deal Tags</h2>
-                  <p className="text-xs text-zinc-500">Universal classification badges</p>
-                </div>
-                <button
-                  onClick={() => setIsTagModalOpen(true)}
-                  className="flex items-center gap-1 px-3 py-1.5 border border-zinc-300 dark:border-[#2A2F3D] text-zinc-700 dark:text-[#E6E8EE] hover:bg-zinc-100 dark:hover:bg-[#1C202B] text-xs font-semibold rounded-lg shadow-sm transition-all"
-                >
-                  <Plus size={12} /> Add Tag
-                </button>
-              </div>
-
-              <div className="flex flex-wrap gap-2 pt-2">
-                {tags.length === 0 ? (
-                  <p className="text-xs text-zinc-400">No custom tags created yet.</p>
-                ) : (
-                  tags.map((tg) => (
-                    <span
-                      key={tg.id}
-                      className="px-2.5 py-1 rounded-full text-xs font-semibold text-white inline-flex items-center gap-1 shadow-sm"
-                      style={{ backgroundColor: tg.colorCode || '#6366F1' }}
-                    >
-                      <Tag size={11} /> {tg.tagName}
-                    </span>
-                  ))
-                )}
-              </div>
-            </div>
-
-            {/* Lead Statuses */}
-            <div className="bg-white dark:bg-[#161922] p-6 rounded-xl border border-zinc-200 dark:border-[#2A2F3D] shadow-sm space-y-4">
-              <h2 className="text-sm font-bold text-zinc-900 dark:text-white">Active Lead Statuses</h2>
-              <div className="divide-y divide-zinc-200 dark:divide-[#2A2F3D] text-xs">
-                {statuses.map((s) => (
-                  <div key={s.id} className="py-2.5 flex items-center justify-between">
-                    <span className="font-semibold text-zinc-800 dark:text-[#E6E8EE]">{s.statusName}</span>
-                    <span className="text-[11px] font-mono text-zinc-400 uppercase">{s.category}</span>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </div>
+          <MasterTaxonomyTab companyId={companyId} />
         )}
 
         {activeTab === 'providers' && (
@@ -536,13 +477,6 @@ export default function CrmSettingsPage() {
           </div>
         )}
       </div>
-
-      <TaxonomyModal
-        isOpen={isTagModalOpen}
-        onClose={() => setIsTagModalOpen(false)}
-        companyId={companyId}
-        onSuccess={() => refetchTags()}
-      />
     </div>
   );
 }

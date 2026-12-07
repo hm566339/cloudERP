@@ -824,13 +824,84 @@ export const crmApiSlice = baseApi.injectEndpoints({
       providesTags: ['CRM_SETTINGS'],
     }),
 
-    getCrmLeadSources: builder.query({
-      query: (companyId) => ({
-        url: '/api/crm/settings/lead-sources',
+    createCrmLeadStatus: builder.mutation({
+      query: ({ data, companyId }) => ({
+        url: '/api/crm/settings/lead-statuses',
+        method: 'POST',
+        data,
         params: companyId ? { companyId } : undefined,
         headers: companyId ? { 'X-Company-Id': companyId } : undefined,
       }),
+      invalidatesTags: ['CRM_SETTINGS'],
+    }),
+
+    updateCrmLeadStatus: builder.mutation({
+      query: ({ id, data, companyId }) => ({
+        url: `/api/crm/settings/lead-statuses/${id}`,
+        method: 'PUT',
+        data,
+        params: companyId ? { companyId } : undefined,
+        headers: companyId ? { 'X-Company-Id': companyId } : undefined,
+      }),
+      invalidatesTags: ['CRM_SETTINGS'],
+    }),
+
+    deleteCrmLeadStatus: builder.mutation({
+      query: ({ id, companyId }) => ({
+        url: `/api/crm/settings/lead-statuses/${id}`,
+        method: 'DELETE',
+        params: companyId ? { companyId } : undefined,
+        headers: companyId ? { 'X-Company-Id': companyId } : undefined,
+      }),
+      invalidatesTags: ['CRM_SETTINGS'],
+    }),
+
+    getCrmLeadSources: builder.query({
+      query: (arg) => {
+        const companyId = typeof arg === 'object' ? arg?.companyId : arg;
+        const includeInactive = typeof arg === 'object' ? Boolean(arg?.includeInactive) : false;
+        return {
+          url: '/api/crm/settings/lead-sources',
+          params: {
+            ...(companyId ? { companyId } : {}),
+            ...(includeInactive ? { includeInactive: true } : {}),
+          },
+          headers: companyId ? { 'X-Company-Id': companyId } : undefined,
+        };
+      },
       providesTags: ['CRM_SETTINGS'],
+    }),
+
+    createCrmLeadSource: builder.mutation({
+      query: ({ data, companyId }) => ({
+        url: '/api/crm/settings/lead-sources',
+        method: 'POST',
+        data,
+        params: companyId ? { companyId } : undefined,
+        headers: companyId ? { 'X-Company-Id': companyId } : undefined,
+      }),
+      invalidatesTags: ['CRM_SETTINGS'],
+    }),
+
+    updateCrmLeadSource: builder.mutation({
+      query: ({ id, data, companyId }) => ({
+        url: `/api/crm/settings/lead-sources/${id}`,
+        method: 'PUT',
+        data,
+        params: companyId ? { companyId } : undefined,
+        headers: companyId ? { 'X-Company-Id': companyId } : undefined,
+      }),
+      invalidatesTags: ['CRM_SETTINGS'],
+    }),
+
+    deleteCrmLeadSource: builder.mutation({
+      query: ({ id, companyId }) => ({
+        url: `/api/crm/settings/lead-sources/${id}`,
+        method: 'DELETE',
+        params: companyId ? { companyId } : undefined,
+        headers: companyId ? { 'X-Company-Id': companyId } : undefined,
+      }),
+      invalidatesTags: ['CRM_SETTINGS'],
     }),
 
     getCrmLostReasons: builder.query({
@@ -856,6 +927,16 @@ export const crmApiSlice = baseApi.injectEndpoints({
         url: '/api/crm/settings/tags',
         method: 'POST',
         params: { tagName, colorCode, companyId },
+        headers: companyId ? { 'X-Company-Id': companyId } : undefined,
+      }),
+      invalidatesTags: ['CRM_SETTINGS'],
+    }),
+
+    deleteCrmTag: builder.mutation({
+      query: ({ id, companyId }) => ({
+        url: `/api/crm/settings/tags/${id}`,
+        method: 'DELETE',
+        params: companyId ? { companyId } : undefined,
         headers: companyId ? { 'X-Company-Id': companyId } : undefined,
       }),
       invalidatesTags: ['CRM_SETTINGS'],
@@ -988,10 +1069,17 @@ export const {
   useGetCrmCompanySettingsQuery,
   useUpdateCrmCompanySettingsMutation,
   useGetCrmLeadStatusesQuery,
+  useCreateCrmLeadStatusMutation,
+  useUpdateCrmLeadStatusMutation,
+  useDeleteCrmLeadStatusMutation,
   useGetCrmLeadSourcesQuery,
+  useCreateCrmLeadSourceMutation,
+  useUpdateCrmLeadSourceMutation,
+  useDeleteCrmLeadSourceMutation,
   useGetCrmLostReasonsQuery,
   useGetCrmTagsQuery,
   useCreateCrmTagMutation,
+  useDeleteCrmTagMutation,
   useGetAdminCrmDefaultsQuery,
   useUpdateAdminCrmDefaultsMutation,
   useSyncAdminCrmDefaultsToAllMutation,

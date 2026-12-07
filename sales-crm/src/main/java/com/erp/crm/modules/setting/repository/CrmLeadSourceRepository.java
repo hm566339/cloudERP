@@ -12,6 +12,7 @@ import java.util.UUID;
 public interface CrmLeadSourceRepository extends JpaRepository<CrmLeadSource, UUID> {
     Optional<CrmLeadSource> findByCompanyIdAndIdAndIsDeletedFalse(UUID companyId, UUID id);
     List<CrmLeadSource> findByCompanyIdAndIsDeletedFalseAndIsActiveTrue(UUID companyId);
+    List<CrmLeadSource> findByCompanyIdAndIsDeletedFalseOrderBySourceNameAsc(UUID companyId);
     Optional<CrmLeadSource> findByCompanyIdAndSourceCodeAndIsDeletedFalse(UUID companyId, String sourceCode);
 }
 

@@ -11,6 +11,7 @@ import java.util.UUID;
 @Repository
 public interface CrmTagRepository extends JpaRepository<CrmTag, UUID> {
     List<CrmTag> findByCompanyIdAndIsDeletedFalse(UUID companyId);
+    Optional<CrmTag> findByCompanyIdAndIdAndIsDeletedFalse(UUID companyId, UUID id);
     Optional<CrmTag> findByCompanyIdAndTagNameAndIsDeletedFalse(UUID companyId, String tagName);
 }
 

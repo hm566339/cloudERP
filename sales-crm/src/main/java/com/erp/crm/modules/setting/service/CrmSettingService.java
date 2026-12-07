@@ -23,12 +23,28 @@ public interface CrmSettingService {
 
     List<CrmLeadStatus> getLeadStatuses(UUID requestCompanyId);
 
+    CrmLeadStatus createLeadStatus(CrmLeadStatus status, UUID requestCompanyId);
+
+    CrmLeadStatus updateLeadStatus(UUID id, CrmLeadStatus status, UUID requestCompanyId);
+
+    void deleteLeadStatus(UUID id, UUID requestCompanyId);
+
     List<CrmLeadSource> getLeadSources(UUID requestCompanyId);
+
+    List<CrmLeadSource> getLeadSources(UUID requestCompanyId, boolean includeInactive);
+
+    CrmLeadSource createLeadSource(CrmLeadSource source, UUID requestCompanyId);
+
+    CrmLeadSource updateLeadSource(UUID id, CrmLeadSource source, UUID requestCompanyId);
+
+    void deleteLeadSource(UUID id, UUID requestCompanyId);
 
     List<CrmLostReason> getLostReasons(UUID requestCompanyId);
 
     List<CrmTag> getTags(UUID requestCompanyId);
 
     CrmTag createTag(String tagName, String colorCode, UUID requestCompanyId);
+
+    void deleteTag(UUID id, UUID requestCompanyId);
 }
 

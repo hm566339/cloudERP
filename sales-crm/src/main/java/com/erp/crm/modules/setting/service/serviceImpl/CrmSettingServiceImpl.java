@@ -784,6 +784,68 @@ public class CrmSettingServiceImpl implements CrmSettingService {
         return list;
     }
 
+    @Override
+    public CrmLeadStatus createLeadStatus(CrmLeadStatus status, UUID requestCompanyId) {
+        UUID companyId = TenantUtils.resolveCompanyId(requestCompanyId);
+        if (status == null || status.getStatusName() == null || status.getStatusName().isBlank()) {
+            throw new IllegalArgumentException("Status name is required");
+        }
+        String name = status.getStatusName().trim();
+        String code = (status.getStatusCode() != null && !status.getStatusCode().isBlank())
+                ? status.getStatusCode().trim().toUpperCase().replaceAll("[^A-Z0-9]+", "_")
+                : name.toUpperCase().replaceAll("[^A-Z0-9]+", "_");
+        leadStatusRepository.findByCompanyIdAndStatusCodeAndIsDeletedFalse(companyId, code)
+                .ifPresent(existing -> {
+                    throw new IllegalArgumentException("Lead status code already exists: " + code);
+                });
+        List<CrmLeadStatus> existingAll = leadStatusRepository.findByCompanyIdAndIsDeletedFalseOrderByDisplayOrderAsc(companyId);
+        int nextOrder = existingAll.stream().mapToInt(s -> s.getDisplayOrder() != null ? s.getDisplayOrder() : 0).max().orElse(0) + 1;
+
+        CrmLeadStatus entity = CrmLeadStatus.builder()
+                .statusCode(code)
+                .statusName(name)
+                .statusCategory(status.getStatusCategory() != null ? status.getStatusCategory() : LeadStatusCategory.OPEN)
+                .displayOrder(status.getDisplayOrder() != null ? status.getDisplayOrder() : nextOrder)
+                .colorCode(status.getColorCode() != null && !status.getColorCode().isBlank() ? status.getColorCode() : "#3B82F6")
+                .isDefault(Boolean.TRUE.equals(status.getIsDefault()))
+                .isActive(status.getIsActive() != null ? status.getIsActive() : true)
+                .build();
+        entity.setCompanyId(companyId);
+        return leadStatusRepository.save(entity);
+    }
+
+    @Override
+    public CrmLeadStatus updateLeadStatus(UUID id, CrmLeadStatus status, UUID requestCompanyId) {
+        UUID companyId = TenantUtils.resolveCompanyId(requestCompanyId);
+        CrmLeadStatus existing = leadStatusRepository.findByCompanyIdAndIdAndIsDeletedFalse(companyId, id)
+                .orElseThrow(() -> new IllegalArgumentException("Lead status not found: " + id));
+        if (status.getStatusName() != null && !status.getStatusName().isBlank()) {
+            existing.setStatusName(status.getStatusName().trim());
+        }
+        if (status.getStatusCategory() != null) {
+            existing.setStatusCategory(status.getStatusCategory());
+        }
+        if (status.getDisplayOrder() != null) {
+            existing.setDisplayOrder(status.getDisplayOrder());
+        }
+        if (status.getColorCode() != null && !status.getColorCode().isBlank()) {
+            existing.setColorCode(status.getColorCode());
+        }
+        if (status.getIsActive() != null) {
+            existing.setIsActive(status.getIsActive());
+        }
+        return leadStatusRepository.save(existing);
+    }
+
+    @Override
+    public void deleteLeadStatus(UUID id, UUID requestCompanyId) {
+        UUID companyId = TenantUtils.resolveCompanyId(requestCompanyId);
+        CrmLeadStatus existing = leadStatusRepository.findByCompanyIdAndIdAndIsDeletedFalse(companyId, id)
+                .orElseThrow(() -> new IllegalArgumentException("Lead status not found: " + id));
+        existing.setIsDeleted(true);
+        leadStatusRepository.save(existing);
+    }
+
     private List<CrmLeadStatus> seedDefaultLeadStatuses(UUID companyId) {
         log.info("Auto-seeding standard CRM lead statuses for company [{}]", companyId);
         List<CrmLeadStatus> defaults = List.of(
@@ -809,12 +871,72 @@ public class CrmSettingServiceImpl implements CrmSettingService {
 
     @Override
     public List<CrmLeadSource> getLeadSources(UUID requestCompanyId) {
+        return getLeadSources(requestCompanyId, false);
+    }
+
+    @Override
+    public List<CrmLeadSource> getLeadSources(UUID requestCompanyId, boolean includeInactive) {
         UUID companyId = TenantUtils.resolveCompanyId(requestCompanyId);
-        List<CrmLeadSource> list = leadSourceRepository.findByCompanyIdAndIsDeletedFalseAndIsActiveTrue(companyId);
-        if (list.isEmpty()) {
+        List<CrmLeadSource> list = includeInactive
+                ? leadSourceRepository.findByCompanyIdAndIsDeletedFalseOrderBySourceNameAsc(companyId)
+                : leadSourceRepository.findByCompanyIdAndIsDeletedFalseAndIsActiveTrue(companyId);
+        if (list.isEmpty() && leadSourceRepository.findByCompanyIdAndIsDeletedFalseOrderBySourceNameAsc(companyId).isEmpty()) {
             list = seedDefaultLeadSources(companyId);
         }
         return list;
+    }
+
+    @Override
+    public CrmLeadSource createLeadSource(CrmLeadSource source, UUID requestCompanyId) {
+        UUID companyId = TenantUtils.resolveCompanyId(requestCompanyId);
+        if (source == null || source.getSourceName() == null || source.getSourceName().isBlank()) {
+            throw new IllegalArgumentException("Source name is required");
+        }
+        String name = source.getSourceName().trim();
+        String code = (source.getSourceCode() != null && !source.getSourceCode().isBlank())
+                ? source.getSourceCode().trim().toUpperCase().replaceAll("[^A-Z0-9]+", "_")
+                : name.toUpperCase().replaceAll("[^A-Z0-9]+", "_");
+        leadSourceRepository.findByCompanyIdAndSourceCodeAndIsDeletedFalse(companyId, code)
+                .ifPresent(existing -> {
+                    throw new IllegalArgumentException("Lead source code already exists: " + code);
+                });
+        CrmLeadSource entity = CrmLeadSource.builder()
+                .sourceCode(code)
+                .sourceName(name)
+                .sourceCategory(source.getSourceCategory() != null && !source.getSourceCategory().isBlank()
+                        ? source.getSourceCategory().trim().toUpperCase()
+                        : "DIGITAL")
+                .isActive(source.getIsActive() != null ? source.getIsActive() : true)
+                .isSystem(false)
+                .build();
+        entity.setCompanyId(companyId);
+        return leadSourceRepository.save(entity);
+    }
+
+    @Override
+    public CrmLeadSource updateLeadSource(UUID id, CrmLeadSource source, UUID requestCompanyId) {
+        UUID companyId = TenantUtils.resolveCompanyId(requestCompanyId);
+        CrmLeadSource existing = leadSourceRepository.findByCompanyIdAndIdAndIsDeletedFalse(companyId, id)
+                .orElseThrow(() -> new IllegalArgumentException("Lead source not found: " + id));
+        if (source.getSourceName() != null && !source.getSourceName().isBlank()) {
+            existing.setSourceName(source.getSourceName().trim());
+        }
+        if (source.getSourceCategory() != null && !source.getSourceCategory().isBlank()) {
+            existing.setSourceCategory(source.getSourceCategory().trim().toUpperCase());
+        }
+        if (source.getIsActive() != null) {
+            existing.setIsActive(source.getIsActive());
+        }
+        return leadSourceRepository.save(existing);
+    }
+
+    @Override
+    public void deleteLeadSource(UUID id, UUID requestCompanyId) {
+        UUID companyId = TenantUtils.resolveCompanyId(requestCompanyId);
+        CrmLeadSource existing = leadSourceRepository.findByCompanyIdAndIdAndIsDeletedFalse(companyId, id)
+                .orElseThrow(() -> new IllegalArgumentException("Lead source not found: " + id));
+        existing.setIsDeleted(true);
+        leadSourceRepository.save(existing);
     }
 
     private List<CrmLeadSource> seedDefaultLeadSources(UUID companyId) {
@@ -892,6 +1014,15 @@ public class CrmSettingServiceImpl implements CrmSettingService {
                 .build();
         tag.setCompanyId(companyId);
         return tagRepository.save(tag);
+    }
+
+    @Override
+    public void deleteTag(UUID id, UUID requestCompanyId) {
+        UUID companyId = TenantUtils.resolveCompanyId(requestCompanyId);
+        CrmTag existing = tagRepository.findByCompanyIdAndIdAndIsDeletedFalse(companyId, id)
+                .orElseThrow(() -> new IllegalArgumentException("Tag not found: " + id));
+        existing.setIsDeleted(true);
+        tagRepository.save(existing);
     }
 }
 

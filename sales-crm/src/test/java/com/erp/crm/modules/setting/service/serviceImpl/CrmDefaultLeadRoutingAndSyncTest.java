@@ -329,4 +329,55 @@ class CrmDefaultLeadRoutingAndSyncTest {
             CurrentUserContext.clear();
         }
     }
+
+    @Test
+    void taxonomyCrudSupportsCreateToggleAndSoftDeleteScopedByCompanyId() {
+        UUID companyId = UUID.randomUUID();
+        CrmSettingServiceImpl service = new CrmSettingServiceImpl(
+                companySettingRepository,
+                leadStatusRepository,
+                leadSourceRepository,
+                lostReasonRepository,
+                tagRepository
+        );
+
+        UUID srcId = UUID.randomUUID();
+        CrmLeadSource source = CrmLeadSource.builder().id(srcId).sourceCode("LINKEDIN_ADS").sourceName("LinkedIn Ads").isActive(true).build();
+        source.setCompanyId(companyId);
+
+        when(leadSourceRepository.findByCompanyIdAndSourceCodeAndIsDeletedFalse(companyId, "LINKEDIN_ADS"))
+                .thenReturn(Optional.empty());
+        when(leadSourceRepository.save(any(CrmLeadSource.class))).thenAnswer(inv -> {
+            CrmLeadSource s = inv.getArgument(0);
+            if (s.getId() == null) s.setId(srcId);
+            return s;
+        });
+        when(leadSourceRepository.findByCompanyIdAndIdAndIsDeletedFalse(companyId, srcId))
+                .thenReturn(Optional.of(source));
+
+        UUID tagId = UUID.randomUUID();
+        com.erp.crm.modules.setting.entity.CrmTag tag = com.erp.crm.modules.setting.entity.CrmTag.builder()
+                .id(tagId).tagName("VIP").colorCode("#6366F1").build();
+        tag.setCompanyId(companyId);
+        when(tagRepository.findByCompanyIdAndIdAndIsDeletedFalse(companyId, tagId)).thenReturn(Optional.of(tag));
+        when(tagRepository.save(any())).thenAnswer(inv -> inv.getArgument(0));
+
+        CurrentUserContext.setCompanyId(companyId);
+        try {
+            CrmLeadSource created = service.createLeadSource(CrmLeadSource.builder().sourceName("LinkedIn Ads").build(), companyId);
+            assertEquals("LINKEDIN_ADS", created.getSourceCode());
+            assertEquals(companyId, created.getCompanyId());
+
+            CrmLeadSource toggled = service.updateLeadSource(srcId, CrmLeadSource.builder().isActive(false).build(), companyId);
+            assertFalse(toggled.getIsActive());
+
+            service.deleteLeadSource(srcId, companyId);
+            assertTrue(source.getIsDeleted());
+
+            service.deleteTag(tagId, companyId);
+            assertTrue(tag.getIsDeleted());
+        } finally {
+            CurrentUserContext.clear();
+        }
+    }
 }
