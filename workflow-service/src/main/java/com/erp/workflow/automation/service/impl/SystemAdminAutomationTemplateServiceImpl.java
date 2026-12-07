@@ -90,6 +90,8 @@ public class SystemAdminAutomationTemplateServiceImpl implements SystemAdminAuto
     public static final String KEY_CRM_HOT_LEAD_PRIORITY_ALERT = "CRM_HOT_LEAD_PRIORITY_ALERT";
     public static final String KEY_CRM_OPPORTUNITY_PROPOSAL_FOLLOWUP = "CRM_OPPORTUNITY_PROPOSAL_FOLLOWUP";
     public static final String KEY_CRM_LEAD_CONVERTED_KICKOFF = "CRM_LEAD_CONVERTED_KICKOFF";
+    public static final String KEY_CRM_INTEGRATION_SYNC_FAILURE_ALERT = "CRM_INTEGRATION_SYNC_FAILURE_ALERT";
+    public static final String KEY_CRM_INBOUND_CHANNEL_LEAD_INTAKE = "CRM_INBOUND_CHANNEL_LEAD_INTAKE";
 
     // Manufacturing System Default Workflow Keys
     public static final String KEY_MFG_PRODUCTION_ORDER_APPROVAL_AND_NOTIFY = "MFG_PRODUCTION_ORDER_APPROVAL_AND_NOTIFY";
@@ -507,6 +509,24 @@ public class SystemAdminAutomationTemplateServiceImpl implements SystemAdminAuto
                 AutomationTriggerType.ERP_EVENT,
                 "{\"eventName\":\"CRM_LEAD_CONVERTED\",\"eventType\":\"CRM_LEAD_CONVERTED\",\"filterExpression\":\"\"}",
                 buildCrmLeadConvertedKickoffGraph()
+        );
+        seedBuiltInTemplate(
+                KEY_CRM_INTEGRATION_SYNC_FAILURE_ALERT,
+                "CRM",
+                "CRM Integration Sync Failure Alert",
+                "Alerts Sales Manager and Admin via Email & Bell/Chat notification whenever a webhook or marketplace integration sync fails.",
+                AutomationTriggerType.ERP_EVENT,
+                "{\"eventName\":\"CRM_INTEGRATION_SYNC_FAILED\",\"eventType\":\"CRM_INTEGRATION_SYNC_FAILED\",\"filterExpression\":\"\"}",
+                buildCrmIntegrationSyncFailureAlertGraph()
+        );
+        seedBuiltInTemplate(
+                KEY_CRM_INBOUND_CHANNEL_LEAD_INTAKE,
+                "CRM",
+                "CRM Inbound Channel Lead Intake & Welcome",
+                "Logs an automated intake activity on the Lead whenever captured via Facebook Lead Ads, Instagram, IndiaMART, TradeIndia, or Webhooks.",
+                AutomationTriggerType.ERP_EVENT,
+                "{\"eventName\":\"CRM_LEAD_CREATED\",\"eventType\":\"CRM_LEAD_CREATED\",\"filterExpression\":\"\"}",
+                buildCrmInboundChannelLeadIntakeGraph()
         );
         seedBuiltInTemplate(
                 KEY_MFG_PRODUCTION_ORDER_APPROVAL_AND_NOTIFY,
@@ -4327,6 +4347,93 @@ public class SystemAdminAutomationTemplateServiceImpl implements SystemAdminAuto
                   "edges": [
                     { "id": "e1", "source": "trigger_lead_converted", "target": "act_converted_kickoff", "sourcePort": "default", "targetPort": "default" },
                     { "id": "e2", "source": "act_converted_kickoff", "target": "task_converted_qual", "sourcePort": "default", "targetPort": "default" }
+                  ]
+                }
+                """;
+    }
+
+    private String buildCrmIntegrationSyncFailureAlertGraph() {
+        return """
+                {
+                  "nodes": [
+                    {
+                      "id": "trigger_crm_sync_failed",
+                      "type": "trigger:event",
+                      "version": 1,
+                      "label": "On Integration Sync Failed",
+                      "position": { "x": 120, "y": 60 },
+                      "configuration": {
+                        "eventName": "CRM_INTEGRATION_SYNC_FAILED",
+                        "eventType": "CRM_INTEGRATION_SYNC_FAILED",
+                        "documentType": "INTEGRATION",
+                        "filterExpression": ""
+                      }
+                    },
+                    {
+                      "id": "notify_crm_sync_failed",
+                      "type": "connector:email",
+                      "version": 1,
+                      "label": "Notify Sales Manager & Admin",
+                      "position": { "x": 120, "y": 220 },
+                      "configuration": {
+                        "to": "SALES_MANAGER,ADMIN",
+                        "subject": "CRM Integration Sync Failed: {{ $trigger.channelName }} ({{ $trigger.channelType }})",
+                        "body": "Channel {{ $trigger.channelName }} ({{ $trigger.channelType }}) failed to sync at {{ $trigger.timestamp }}. Error: {{ $trigger.errorMessage }}"
+                      }
+                    }
+                  ],
+                  "edges": [
+                    { "id": "e1", "source": "trigger_crm_sync_failed", "target": "notify_crm_sync_failed", "sourcePort": "default", "targetPort": "default" }
+                  ]
+                }
+                """;
+    }
+
+    private String buildCrmInboundChannelLeadIntakeGraph() {
+        return """
+                {
+                  "nodes": [
+                    {
+                      "id": "trigger_inbound_channel_lead",
+                      "type": "trigger:event",
+                      "version": 1,
+                      "label": "On External Channel Lead Created",
+                      "position": { "x": 120, "y": 60 },
+                      "configuration": {
+                        "eventName": "CRM_LEAD_CREATED",
+                        "eventType": "CRM_LEAD_CREATED",
+                        "documentType": "LEAD",
+                        "filterExpression": ""
+                      }
+                    },
+                    {
+                      "id": "cond_external_channel",
+                      "type": "condition:if",
+                      "version": 1,
+                      "label": "External Channel?",
+                      "position": { "x": 120, "y": 210 },
+                      "configuration": {
+                        "expression": "$trigger.sourceName == 'FACEBOOK_LEAD_ADS' || $trigger.sourceName == 'INSTAGRAM' || $trigger.sourceName == 'INDIAMART' || $trigger.sourceName == 'TRADEINDIA' || $trigger.sourceName == 'WEBHOOK'"
+                      }
+                    },
+                    {
+                      "id": "act_log_inbound_intake",
+                      "type": "erp:crm:activity:log",
+                      "version": 1,
+                      "label": "Log Channel Intake Activity",
+                      "position": { "x": 40, "y": 370 },
+                      "configuration": {
+                        "activityType": "NOTE",
+                        "entityType": "LEAD",
+                        "entityId": "{{ $trigger.leadId }}",
+                        "subject": "Lead captured via {{ $trigger.sourceName }}",
+                        "notes": "Lead captured via {{ $trigger.sourceName }} ({{ $trigger.fullName }})"
+                      }
+                    }
+                  ],
+                  "edges": [
+                    { "id": "e1", "source": "trigger_inbound_channel_lead", "target": "cond_external_channel", "sourcePort": "default", "targetPort": "default" },
+                    { "id": "e2", "source": "cond_external_channel", "target": "act_log_inbound_intake", "sourcePort": "true", "targetPort": "default" }
                   ]
                 }
                 """;

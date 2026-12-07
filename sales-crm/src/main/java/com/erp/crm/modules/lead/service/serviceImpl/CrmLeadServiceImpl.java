@@ -433,11 +433,28 @@ public class CrmLeadServiceImpl implements CrmLeadService {
         java.util.Map<String, Object> payload = new java.util.HashMap<>();
         String idStr = lead.getId() != null ? lead.getId().toString() : null;
         String ownerStr = lead.getOwnerUserId() != null ? lead.getOwnerUserId().toString() : null;
-        String sourceVal = lead.getUtmSource();
-        if ((sourceVal == null || sourceVal.isBlank()) && lead.getLeadSourceId() != null) {
+        String sourceVal = null;
+        if (lead.getLeadSourceId() != null) {
             sourceVal = sourceRepository.findByCompanyIdAndIdAndIsDeletedFalse(lead.getCompanyId(), lead.getLeadSourceId())
-                    .map(src -> src.getSourceName())
+                    .map(src -> src.getSourceCode() != null && !src.getSourceCode().isBlank() ? src.getSourceCode() : src.getSourceName())
                     .orElse(null);
+        }
+        if (sourceVal == null || sourceVal.isBlank()) {
+            sourceVal = lead.getUtmSource();
+        }
+        if (sourceVal != null) {
+            String upper = sourceVal.trim().toUpperCase();
+            if ("META_ADS".equals(upper) || "FACEBOOK".equals(upper)) {
+                sourceVal = (lead.getUtmSource() != null && lead.getUtmSource().toLowerCase().contains("instagram"))
+                        ? "INSTAGRAM"
+                        : "FACEBOOK_LEAD_ADS";
+            } else if ("CUSTOM_WEBHOOK".equals(upper)) {
+                sourceVal = "WEBHOOK";
+            } else if ("WEBSITE".equals(upper)) {
+                sourceVal = "WEBSITE_FORM";
+            } else {
+                sourceVal = upper;
+            }
         }
         payload.put("documentId", idStr);
         payload.put("documentNumber", lead.getLeadCode());

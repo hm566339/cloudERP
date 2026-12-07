@@ -229,6 +229,7 @@ export const NODE_REGISTRY = {
           { value: 'CRM_LEAD_CONVERTED', label: 'CRM: Lead Converted (CRM_LEAD_CONVERTED)' },
           { value: 'LEAD_CONVERTED', label: 'CRM: Lead Converted' },
           { value: 'CRM_OPPORTUNITY_STAGE_CHANGED', label: 'CRM: Opportunity Stage Changed (CRM_OPPORTUNITY_STAGE_CHANGED)' },
+          { value: 'CRM_INTEGRATION_SYNC_FAILED', label: 'CRM: Integration Sync Failed (CRM_INTEGRATION_SYNC_FAILED)' },
           { value: 'OPPORTUNITY_STAGE_CHANGED', label: 'CRM: Opportunity Stage Changed' },
           { value: 'OPPORTUNITY_WON', label: 'CRM: Opportunity Won' },
           { value: 'CRM_TASK_CREATED', label: 'CRM: Task Created' },

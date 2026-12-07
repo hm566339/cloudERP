@@ -33,6 +33,7 @@ import {
   useDisconnectCrmTenantIntegrationMutation,
   useBatchDeleteCrmTenantIntegrationsMutation,
   useGetCrmRoundRobinPoolsQuery,
+  useGetCrmAutomationRulesQuery,
 } from '../../../api/sales-crm/crm.api';
 import IntegrationFormModal from '../components/IntegrationFormModal';
 import SystemAdminProvidersModal from '../components/SystemAdminProvidersModal';
@@ -81,6 +82,7 @@ export default function IntegrationsPage() {
   const { data: integrationsRes, isLoading, refetch, isFetching } = useGetCrmTenantIntegrationsQuery(companyId);
   const { data: availableProvidersRes } = useGetCrmAvailableProvidersQuery();
   const { data: poolsRes } = useGetCrmRoundRobinPoolsQuery(companyId);
+  const { data: rulesRes } = useGetCrmAutomationRulesQuery(companyId);
 
   const [triggerSync] = useTriggerCrmIntegrationSyncMutation();
   const [deleteIntegration, { isLoading: isDeleting }] = useDeleteCrmTenantIntegrationMutation();
@@ -125,6 +127,18 @@ export default function IntegrationsPage() {
     if (Array.isArray(availableProvidersRes?.data)) return availableProvidersRes.data;
     return [];
   }, [availableProvidersRes]);
+
+  const pools = useMemo(() => {
+    if (Array.isArray(poolsRes)) return poolsRes;
+    if (Array.isArray(poolsRes?.data)) return poolsRes.data;
+    return [];
+  }, [poolsRes]);
+
+  const automationRules = useMemo(() => {
+    if (Array.isArray(rulesRes)) return rulesRes;
+    if (Array.isArray(rulesRes?.data)) return rulesRes.data;
+    return [];
+  }, [rulesRes]);
 
   const basicFilters = useMemo(() => [
     {
@@ -442,19 +456,37 @@ export default function IntegrationsPage() {
       key: 'routing',
       id: 'routing',
       label: 'ROUTING RULES',
-      className: 'w-36 whitespace-nowrap',
+      className: 'min-w-[220px]',
       render: (val, item) => {
+        const configuredPoolId = item?.routingConfig?.poolId;
+        const matchedPool =
+          pools.find((p) => p.id === configuredPoolId) ||
+          pools.find((p) => p.isDefault || p.isSystemDefault);
+        const poolLabel = matchedPool?.poolName || matchedPool?.name || 'Default Inbound Sales Pool';
+        const hasLeadCreatedRule = automationRules.some(
+          (r) => r?.isActive && String(r?.triggerEvent || '').includes('LEAD_CREATED')
+        );
         const auto = item?.routingConfig?.autoQualify ?? true;
         return (
-          <div className="flex items-center gap-1.5">
-            <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-primary/10 text-primary">
-              {auto ? 'Auto-Qualify Active' : 'Manual Triage'}
+          <div className="flex flex-col gap-1">
+            <span className="text-[11px] font-semibold text-zinc-700 dark:text-[#E6E8EE] truncate">
+              Round-Robin: {poolLabel}
             </span>
+            <div className="flex items-center gap-1.5 flex-wrap">
+              <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-primary/10 text-primary">
+                {hasLeadCreatedRule ? 'CRM_LEAD_CREATED' : 'Default Lead Routing'}
+              </span>
+              {auto && (
+                <span className="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
+                  Auto-Qualify
+                </span>
+              )}
+            </div>
           </div>
         );
       },
     },
-  ], [copiedId]);
+  ], [copiedId, pools, automationRules]);
 
   const rowActions = useMemo(() => [
     {
@@ -571,7 +603,7 @@ export default function IntegrationsPage() {
               pageIndexBase={0}
               onPageChange={(p) => handleFilterChange('page', p)}
               onPageSizeChange={(s) => handleFilterChange('pageSize', s)}
-              itemName="pipelines"
+              itemName="integrations"
               emptyMessage="No active integrations configured"
               emptyDescription="Click '+ Connect Channel' above to configure Facebook Ads, IndiaMART, TradeIndia, or a custom webhook endpoint."
             />

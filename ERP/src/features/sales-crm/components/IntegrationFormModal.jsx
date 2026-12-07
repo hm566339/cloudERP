@@ -32,6 +32,7 @@ import {
   useLazyGetFacebookOAuthAuthorizeUrlQuery,
   useHandleFacebookOAuthCallbackMutation,
   useGetCrmRoundRobinPoolsQuery,
+  useGetCrmLeadSourcesQuery,
 } from '../../../api/sales-crm/crm.api';
 
 export const CATALOG_CHANNELS = [
@@ -314,7 +315,10 @@ export default function IntegrationFormModal({
 
   // API Mutations & Queries
   const { data: poolsRes } = useGetCrmRoundRobinPoolsQuery(companyId);
+  const { data: sourcesRes } = useGetCrmLeadSourcesQuery(companyId);
   const pools = toArray(poolsRes);
+  const leadSources = toArray(sourcesRes);
+  const [targetLeadSourceId, setTargetLeadSourceId] = useState('');
 
   const [connectIntegration, { isLoading: isConnecting }] = useConnectCrmTenantIntegrationMutation();
   const [testConnection] = useTestCrmIntegrationConnectionMutation();
@@ -516,6 +520,7 @@ const handleConnectAndSync = async (e) => {
         credentials,
         routingConfig: {
           poolId: poolId || null,
+          leadSourceId: targetLeadSourceId || null,
           autoQualify: Boolean(autoQualify),
         },
       };
@@ -1132,10 +1137,25 @@ const handleConnectAndSync = async (e) => {
                                     onChange={(e) => setPoolId(e.target.value)}
                                     className="text-xs"
                                   >
-                                    <option value="">-- Direct Lead Inbox (No Pool) --</option>
+                                    <option value="">-- Default Inbound Sales Pool --</option>
                                     {pools.map((p) => (
                                       <option key={p.id} value={p.id}>
                                         {p.name || p.poolName} (Round-Robin)
+                                      </option>
+                                    ))}
+                                  </Select>
+                                </FormField>
+
+                                <FormField label="Target Lead Source">
+                                  <Select
+                                    value={targetLeadSourceId}
+                                    onChange={(e) => setTargetLeadSourceId(e.target.value)}
+                                    className="text-xs"
+                                  >
+                                    <option value="">-- Auto-detect from Channel --</option>
+                                    {leadSources.map((src) => (
+                                      <option key={src.id} value={src.id}>
+                                        {src.sourceName} ({src.sourceCode})
                                       </option>
                                     ))}
                                   </Select>

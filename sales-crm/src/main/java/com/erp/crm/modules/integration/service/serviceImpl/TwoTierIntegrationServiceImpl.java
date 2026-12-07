@@ -28,11 +28,13 @@ import com.erp.crm.modules.lead.repository.CrmLeadRepository;
 import com.erp.crm.modules.lead.service.CrmLeadService;
 import com.erp.crm.modules.setting.entity.CrmLeadSource;
 import com.erp.crm.modules.setting.repository.CrmLeadSourceRepository;
+import com.erp.crm.modules.workflow.client.CrmWorkflowClient;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.core.Authentication;
@@ -59,6 +61,9 @@ public class TwoTierIntegrationServiceImpl implements TwoTierIntegrationService 
     private final CrmLeadRepository leadRepository;
     private final CrmLeadService leadService;
     private final CrmLeadSourceRepository leadSourceRepository;
+
+    @Autowired(required = false)
+    private CrmWorkflowClient workflowClient;
     private final CrmIntegrationWebhookLogRepository webhookLogRepository;
     private final ObjectMapper objectMapper;
 
@@ -1003,32 +1008,42 @@ public class TwoTierIntegrationServiceImpl implements TwoTierIntegrationService 
 
         String syncMessage;
         int queuedRecords = 0;
-        switch (entity.getProviderCode()) {
-            case INDIAMART -> {
-                log.info("[TwoTierIntegration] [Sync] Executing sync for IndiaMART integration [{}]", id);
-                queuedRecords = syncIndiaMartInquiries(entity, tenantId);
-                syncMessage = "IndiaMART inquiry sync completed. " + queuedRecords + " record(s) processed.";
+        try {
+            switch (entity.getProviderCode()) {
+                case INDIAMART -> {
+                    log.info("[TwoTierIntegration] [Sync] Executing sync for IndiaMART integration [{}]", id);
+                    queuedRecords = syncIndiaMartInquiries(entity, tenantId);
+                    syncMessage = "IndiaMART inquiry sync completed. " + queuedRecords + " record(s) processed.";
+                }
+                case TRADEINDIA -> {
+                    log.info("[TwoTierIntegration] [Sync] Executing sync for TradeIndia integration [{}]", id);
+                    queuedRecords = syncTradeIndiaInquiries(entity, tenantId);
+                    syncMessage = "TradeIndia inquiries and RFQ sync completed. " + queuedRecords + " record(s) processed.";
+                }
+                case FACEBOOK -> {
+                    log.info("[TwoTierIntegration] [Sync] Executing sync for Facebook Lead Ads integration [{}]", id);
+                    queuedRecords = syncFacebookLeadAds(entity, tenantId);
+                    syncMessage = "Facebook Lead Ads sync completed. " + queuedRecords + " record(s) processed.";
+                }
+                case CUSTOM_WEBHOOK -> {
+                    log.info("[TwoTierIntegration] [Sync] Refreshing custom webhook listener status for [{}]", id);
+                    syncMessage = "Webhook endpoint listener active and ready to receive payloads.";
+                }
+                default -> {
+                    log.info("[TwoTierIntegration] [Sync] Triggering sync for provider [{}]", entity.getProviderCode());
+                    queuedRecords = syncDynamicPullInquiries(entity, tenantId);
+                    syncMessage = "Integration sync completed for " + entity.getProviderCode() + ". " + queuedRecords
+                            + " record(s) processed.";
+                }
             }
-            case TRADEINDIA -> {
-                log.info("[TwoTierIntegration] [Sync] Executing sync for TradeIndia integration [{}]", id);
-                queuedRecords = syncTradeIndiaInquiries(entity, tenantId);
-                syncMessage = "TradeIndia inquiries and RFQ sync completed. " + queuedRecords + " record(s) processed.";
-            }
-            case FACEBOOK -> {
-                log.info("[TwoTierIntegration] [Sync] Executing sync for Facebook Lead Ads integration [{}]", id);
-                queuedRecords = syncFacebookLeadAds(entity, tenantId);
-                syncMessage = "Facebook Lead Ads sync completed. " + queuedRecords + " record(s) processed.";
-            }
-            case CUSTOM_WEBHOOK -> {
-                log.info("[TwoTierIntegration] [Sync] Refreshing custom webhook listener status for [{}]", id);
-                syncMessage = "Webhook endpoint listener active and ready to receive payloads.";
-            }
-            default -> {
-                log.info("[TwoTierIntegration] [Sync] Triggering sync for provider [{}]", entity.getProviderCode());
-                queuedRecords = syncDynamicPullInquiries(entity, tenantId);
-                syncMessage = "Integration sync completed for " + entity.getProviderCode() + ". " + queuedRecords
-                        + " record(s) processed.";
-            }
+        } catch (Exception e) {
+            publishIntegrationSyncFailedEvent(
+                    tenantId,
+                    entity.getProviderCode() != null ? entity.getProviderCode().name() : "WEBHOOK",
+                    entity.getIntegrationName(),
+                    e.getMessage()
+            );
+            throw e;
         }
 
         LocalDateTime now = LocalDateTime.now();
@@ -1623,6 +1638,30 @@ public class TwoTierIntegrationServiceImpl implements TwoTierIntegrationService 
         }
         String[] parts = fullName.trim().split("\\s+", 2);
         return new String[] { parts[0], parts.length > 1 ? parts[1] : "" };
+    }
+
+    private void publishIntegrationSyncFailedEvent(UUID companyId, String channelType, String channelName, String errorMessage) {
+        if (workflowClient == null || companyId == null) {
+            return;
+        }
+        try {
+            Map<String, Object> payload = new HashMap<>();
+            payload.put("companyId", companyId.toString());
+            payload.put("channelType", channelType != null ? channelType : "WEBHOOK");
+            payload.put("channelName", channelName != null ? channelName : "CRM Integration");
+            payload.put("errorMessage", errorMessage != null ? errorMessage : "Integration sync failed");
+            payload.put("timestamp", LocalDateTime.now().toString());
+            workflowClient.publishDomainEvent(
+                    companyId,
+                    "CRM_INTEGRATION_SYNC_FAILED",
+                    "INTEGRATION",
+                    null,
+                    channelName,
+                    payload
+            );
+        } catch (Exception ex) {
+            log.warn("Failed to publish CRM_INTEGRATION_SYNC_FAILED event for company [{}]: {}", companyId, ex.getMessage());
+        }
     }
 
     private String getFieldIgnoreCase(JsonNode node, String... fieldNames) {

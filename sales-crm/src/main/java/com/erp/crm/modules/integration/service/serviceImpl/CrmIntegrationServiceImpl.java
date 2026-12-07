@@ -27,10 +27,12 @@ import com.erp.crm.modules.lead.repository.CrmLeadRepository;
 import com.erp.crm.modules.lead.service.CrmLeadService;
 import com.erp.crm.modules.setting.entity.CrmLeadSource;
 import com.erp.crm.modules.setting.repository.CrmLeadSourceRepository;
+import com.erp.crm.modules.workflow.client.CrmWorkflowClient;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -54,6 +56,9 @@ public class CrmIntegrationServiceImpl implements CrmIntegrationService {
     private final CrmLeadSourceRepository leadSourceRepository;
     private final CrmLeadService leadService;
     private final ObjectMapper objectMapper;
+
+    @Autowired(required = false)
+    private CrmWorkflowClient workflowClient;
 
     private CrmTenantIntegration bridgeTwoTierEntity(TenantIntegrationEntity twoTier) {
         IntegrationProvider legacyProvider = switch (twoTier.getProviderCode()) {
@@ -238,6 +243,22 @@ public class CrmIntegrationServiceImpl implements CrmIntegrationService {
             savedLog.setErrorMessage(e.getMessage());
             integration.setLastErrorMessage(e.getMessage());
             tenantIntegrationRepository.save(integration);
+            if (workflowClient != null && companyId != null) {
+                Map<String, Object> failPayload = new HashMap<>();
+                failPayload.put("companyId", companyId.toString());
+                failPayload.put("channelType", providerCode != null ? providerCode.name() : "WEBHOOK");
+                failPayload.put("channelName", integration.getConnectionName());
+                failPayload.put("errorMessage", e.getMessage());
+                failPayload.put("timestamp", LocalDateTime.now().toString());
+                workflowClient.publishDomainEvent(
+                        companyId,
+                        "CRM_INTEGRATION_SYNC_FAILED",
+                        "INTEGRATION",
+                        integration.getId() != null ? integration.getId().toString() : null,
+                        integration.getConnectionName(),
+                        failPayload
+                );
+            }
         }
         webhookLogRepository.save(savedLog);
 
