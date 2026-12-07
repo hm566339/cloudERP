@@ -153,9 +153,9 @@ export default function IntegrationsPage() {
 
   useEffect(() => {
     let cancelled = false;
-    if (!companyId) return undefined;
+    if (!companyId || typeof automationApi?.getWorkflows !== 'function') return undefined;
     automationApi
-      .listWorkflows({ companyId, status: 'ACTIVE', size: 100 })
+      .getWorkflows({ companyId, status: 'ACTIVE', size: 100 })
       .then((res) => {
         if (!cancelled) {
           setActiveCrmWorkflows(extractActiveCrmWorkflows(res));
