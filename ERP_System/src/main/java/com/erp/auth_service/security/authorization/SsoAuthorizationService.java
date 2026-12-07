@@ -112,8 +112,16 @@ public class SsoAuthorizationService {
             return AuthorizationDecision.deny(null, null, null, "FEATURE_NOT_FOUND");
         }
 
-        // 3. Resolve action (custom suffix first, then HTTP method)
+        // Read-only Company/Organization User Manual Guide is readable by any authenticated tenant user
         String httpMethod = request.getMethod() != null ? request.getMethod().toUpperCase(Locale.ROOT) : "GET";
+        if ("USER_MANUAL_GUIDE".equalsIgnoreCase(featureCode)) {
+            if ("GET".equals(httpMethod)) {
+                return AuthorizationDecision.allow(featureCode, "READ", null, "COMPANY_GUIDE_READ_ONLY");
+            }
+            return AuthorizationDecision.deny(featureCode, httpMethod, null, "READ_ONLY_GUIDE");
+        }
+
+        // 3. Resolve action (custom suffix first, then HTTP method)
         List<String> candidateActions = resolveCandidateActions(requestPath, httpMethod);
         if (candidateActions.isEmpty()) {
             log.warn("Access denied: No action mapping for path [{}] method [{}]", requestPath, httpMethod);

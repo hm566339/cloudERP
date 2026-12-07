@@ -89,6 +89,10 @@ sso:
         - "/api/organization/appearance/**"
         - "/api/organization/appearance"
 
+      USER_MANUAL_GUIDE:
+        - "/api/sso/user-manual/guide/**"
+        - "/api/sso/user-manual/guide"
+
       ORGANIZATION:
         - "/api/sso/organization/**"
         - "/api/sso/organization"
