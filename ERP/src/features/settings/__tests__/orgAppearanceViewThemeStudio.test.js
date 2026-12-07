@@ -21,16 +21,16 @@ describe('Organization Appearance & Themes - Theme Studio Redesign Test Suite', 
   describe('1. Organization Header & Tenant Isolation Specifications', () => {
     it('verifies default organization appearance settings structure', () => {
       assert.ok(DEFAULT_APPEARANCE_SETTINGS);
-      assert.strictEqual(DEFAULT_APPEARANCE_SETTINGS.themePreset, 'sage');
-      assert.strictEqual(DEFAULT_APPEARANCE_SETTINGS.mode, 'system');
+      assert.strictEqual(DEFAULT_APPEARANCE_SETTINGS.themePreset, 'emerald');
+      assert.strictEqual(DEFAULT_APPEARANCE_SETTINGS.mode, 'light');
       assert.strictEqual(DEFAULT_APPEARANCE_SETTINGS.layout.density, 'comfortable');
       assert.strictEqual(DEFAULT_APPEARANCE_SETTINGS.typography.fontFamily, 'default');
     });
 
-    it('confirms 5 enterprise Theme Studio presets are available for organization theme', () => {
+    it('confirms 6 enterprise Theme Studio presets are available for organization theme', () => {
       const ids = THEME_PRESETS.map((t) => t.id);
-      assert.deepStrictEqual(ids, ['sage', 'ocean', 'lavender', 'terracotta', 'slate']);
-      assert.strictEqual(THEME_PRESETS.length, 5);
+      assert.deepStrictEqual(ids, ['emerald', 'sage', 'ocean', 'lavender', 'terracotta', 'slate']);
+      assert.strictEqual(THEME_PRESETS.length, 6);
     });
   });
 
@@ -181,8 +181,8 @@ describe('Organization Appearance & Themes - Theme Studio Redesign Test Suite', 
       assert.strictEqual(state.mode, 'dark');
 
       state = themeReducer(state, resetAppearanceDefaults({ orgId: 'org-123' }));
-      assert.strictEqual(state.themePreset, 'sage');
-      assert.strictEqual(state.mode, 'system');
+      assert.strictEqual(state.themePreset, 'emerald');
+      assert.strictEqual(state.mode, 'light');
       assert.strictEqual(state.layout.density, 'comfortable');
       assert.strictEqual(state.typography.fontFamily, 'default');
     });

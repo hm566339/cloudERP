@@ -30,10 +30,10 @@ import themeReducer, {
 
 describe('Global Appearance & Themes Theme Studio Test Suite', () => {
   describe('1. Predefined Themes & 60-30-10 Brand Color System', () => {
-    it('contains exactly the 5 approved ERP enterprise themes', () => {
+    it('contains the 6 approved ERP enterprise themes with Emerald Cloud as default', () => {
       const themeIds = THEME_PRESETS.map((t) => t.id);
-      assert.deepStrictEqual(themeIds, ['sage', 'ocean', 'lavender', 'terracotta', 'slate']);
-      assert.strictEqual(THEME_PRESETS.length, 5);
+      assert.deepStrictEqual(themeIds, ['emerald', 'sage', 'ocean', 'lavender', 'terracotta', 'slate']);
+      assert.strictEqual(THEME_PRESETS.length, 6);
     });
 
     it('validates 1. Sage Nature colors (Dominant: #E8E9DF, Secondary: #A9B887, Accent: #2E3D28)', () => {
@@ -269,7 +269,7 @@ describe('Global Appearance & Themes Theme Studio Test Suite', () => {
         customColors: { primary: '#000000' },
       };
       const state = themeReducer(modified, resetAppearanceDefaults());
-      assert.strictEqual(state.themePreset, 'sage');
+      assert.strictEqual(state.themePreset, 'emerald');
       assert.strictEqual(state.customColors, null);
       assert.strictEqual(state.layout.density, 'comfortable');
       assert.strictEqual(state.layout.cardShadows, true);
@@ -394,10 +394,10 @@ describe('Global Appearance & Themes Theme Studio Test Suite', () => {
 
       let state = themeReducer(undefined, { type: '@@INIT' });
 
-      // Switch to Org 1 (unconfigured -> default Sage)
+      // Switch to Org 1 (unconfigured -> default Emerald)
       state = themeReducer(state, setOrganizationId(org1Id));
       assert.strictEqual(state.organizationId, org1Id);
-      assert.strictEqual(state.themePreset, 'sage');
+      assert.strictEqual(state.themePreset, 'emerald');
 
       // Update Org 1 to Ocean
       state = themeReducer(state, setThemePreset('ocean'));

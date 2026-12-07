@@ -6,48 +6,42 @@
 
 @layer base {
   :root {
-    /* Base Colors — Warm Stone / Sage / Forest */
-    --color-bg-base: #E8E9DF;
-    /* Warm Stone – 60% dominant */
-    --color-surface: #F7F7F0;
-    --color-surface-2: #EDEEE4;  /* secondary surface */
-    --color-surface-3: #F2F3EC;  /* tertiary surface */
-    --color-border: #D5D8CA;
-    /* Soft Border */
-    --color-border-hover: #BEC2B0;
-    /* Border hover */
+    /* Base Colors — Emerald Cloud (Light Default) */
+    --color-bg-base: #EEF4F2;
+    --color-surface: #FFFFFF;
+    --color-surface-2: #F4F8F7;
+    --color-surface-3: #E6EFEA;
+    --color-border: #D8E3DF;
+    --color-border-hover: #BACBC5;
 
     /* Standard Semantic Theme Tokens */
-    --bg: #E8E9DF;
-    --surface: #F7F7F0;
-    --surface-2: #EDEEE4;
-    --surface-hover: #F2F3EC;
-    --text: #2E3D28;
-    --text-muted: #7A8A6E;
-    --text-disabled: #B5BBAA;
-    --border: #D5D8CA;
-    --border-strong: #BEC2B0;
-    --primary: #2E3D28;
-    --primary-hover: #3C4E34;
+    --bg: #EEF4F2;
+    --surface: #FFFFFF;
+    --surface-2: #F4F8F7;
+    --surface-hover: #E6EFEA;
+    --text: #172320;
+    --text-muted: #6E827D;
+    --text-disabled: #9FB0AB;
+    --border: #D8E3DF;
+    --border-strong: #BACBC5;
+    --primary: #26996F;
+    --primary-hover: #1E825D;
     --primary-foreground: #FFFFFF;
     --success: #16A34A;
     --warning: #D97706;
     --danger: #DC2626;
     --info: #0284C7;
-    --ring: rgba(46, 61, 40, 0.15);
+    --ring: rgba(38, 153, 111, 0.22);
     --shadow: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
     --overlay: rgba(0, 0, 0, 0.5);
     --input-bg: #FFFFFF;
-    --input-border: #D5D8CA;
-    --placeholder: #8A9A7E;
+    --input-border: #D8E3DF;
+    --placeholder: #7D918C;
 
-    /* Primary & Accents — Deep Forest */
-    --color-primary: #2E3D28;
-    /* Deep Forest – 10% accent */
-    --color-primary-hover: #3C4E34;
-    /* Forest hover */
-    --color-primary-light: rgba(169, 184, 135, 0.2);
-    /* Sage tint */
+    /* Primary & Accents — Emerald */
+    --color-primary: #26996F;
+    --color-primary-hover: #1E825D;
+    --color-primary-light: rgba(38, 153, 111, 0.14);
 
     --color-success: #16A34A;
     /* green-600 */
@@ -56,16 +50,13 @@
     --color-danger: #DC2626;
     /* red-600 */
 
-    /* Typography — Forest tones */
-    --color-text-primary: #2E3D28;
-    /* Deep Forest */
-    --color-text-secondary: #485942;
-    /* Forest secondary */
-    --color-text-muted: #7A8A6E;
-    /* Muted sage */
+    /* Typography */
+    --color-text-primary: #172320;
+    --color-text-secondary: #475B56;
+    --color-text-muted: #6E827D;
 
     /* Focus ring offset color (used in box-shadow outlines) */
-    --color-focus-ring-offset: #F7F7F0;
+    --color-focus-ring-offset: #FFFFFF;
 
     /* ── Type Scale (absolute, px) ── */
     /* Use these CSS vars for consistent sizing throughout the app */
@@ -145,42 +136,42 @@
     color-scheme: dark;
 
     /* Surfaces fallback (dynamically bound on :root by applyAppearance) */
-    --color-bg-base: #101411;
-    --color-surface: #181E19;
-    --color-surface-2: #202922;
-    --color-surface-3: #29342B;
-    --color-border: #2E3D31;
-    --color-border-hover: #3E5242;
+    --color-bg-base: #111617;
+    --color-surface: #182022;
+    --color-surface-2: #1F292C;
+    --color-surface-3: #273437;
+    --color-border: #2B383B;
+    --color-border-hover: #3B4D52;
 
     /* Standard Semantic Theme Tokens */
-    --bg: #101411;
-    --surface: #181E19;
-    --surface-2: #202922;
-    --surface-hover: #29342B;
-    --text: #ECF2EC;
-    --text-muted: #708573;
-    --text-disabled: #546556;
-    --border: #2E3D31;
-    --border-strong: #3E5242;
-    --primary: #8FA87B;
-    --primary-hover: #A2B98F;
-    --primary-foreground: #101411;
+    --bg: #111617;
+    --surface: #182022;
+    --surface-2: #1F292C;
+    --surface-hover: #273437;
+    --text: #F0F5F3;
+    --text-muted: #728580;
+    --text-disabled: #4D5E5A;
+    --border: #2B383B;
+    --border-strong: #3B4D52;
+    --primary: #2DB986;
+    --primary-hover: #3CCB97;
+    --primary-foreground: #0F1614;
     --success: #34C38F;
     --warning: #F5B544;
     --danger: #F0616D;
     --info: #38BDF8;
-    --ring: rgba(143, 168, 123, 0.35);
+    --ring: rgba(45, 185, 134, 0.35);
     --shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.5);
     --overlay: rgba(0, 0, 0, 0.75);
-    --input-bg: #202922;
-    --input-border: #2E3D31;
-    --placeholder: #708573;
+    --input-bg: #1F292C;
+    --input-border: #2B383B;
+    --placeholder: #728580;
 
     /* Primary Accent */
-    --color-primary: #8FA87B;
-    --color-primary-hover: #A2B98F;
-    --color-primary-pressed: #7D966A;
-    --color-primary-light: rgba(143, 168, 123, 0.2);
+    --color-primary: #2DB986;
+    --color-primary-hover: #3CCB97;
+    --color-primary-pressed: #249B70;
+    --color-primary-light: rgba(45, 185, 134, 0.18);
 
     /* Status Tokens (Accessible, balanced contrast in dark mode) */
     --color-success: #34C38F;
@@ -193,11 +184,11 @@
     --color-chart-teal: #2DD4BF;
 
     /* Typography */
-    --color-text-primary: #ECF2EC;
-    --color-text-secondary: #A3B5A5;
-    --color-text-muted: #708573;
+    --color-text-primary: #F0F5F3;
+    --color-text-secondary: #A3B4AF;
+    --color-text-muted: #728580;
 
-    --color-focus-ring-offset: #181E19;
+    --color-focus-ring-offset: #182022;
 
     /* Sidebar */
     --color-sidebar-bg: #141A15;

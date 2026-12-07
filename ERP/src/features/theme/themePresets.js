@@ -5,9 +5,60 @@
 
 export const THEME_PRESETS = [
   {
+    id: 'emerald',
+    name: 'Emerald Cloud',
+    tagline: 'Default Brand Palette',
+    description: 'Crisp mint-slate surfaces with vibrant emerald accents across light and dark modes.',
+    dominantHex: '#EEF4F2',   // 60%
+    secondaryHex: '#A7D7C5',  // 30%
+    accentHex: '#26996F',     // 10%
+    light: {
+      background: '#EEF4F2',
+      surface: '#FFFFFF',
+      surface2: '#F4F8F7',
+      surface3: '#E6EFEA',
+      border: '#D8E3DF',
+      borderHover: '#BACBC5',
+      textPrimary: '#172320',
+      textSecondary: '#475B56',
+      textMuted: '#6E827D',
+      sidebarBg: '#F5F9F8',
+      sidebarHover: '#E7F0ED',
+      sidebarActiveBg: '#26996F',
+      sidebarActiveText: '#FFFFFF',
+      primary: '#26996F',
+      primaryHover: '#1E825D',
+      primaryActive: '#196E4E',
+      primaryLight: 'rgba(38, 153, 111, 0.14)',
+      tableHeaderBg: '#EEF5F2',
+      focusRing: 'rgba(38, 153, 111, 0.22)',
+    },
+    dark: {
+      background: '#111617',
+      surface: '#182022',
+      surface2: '#1F292C',
+      surface3: '#273437',
+      border: '#2B383B',
+      borderHover: '#3B4D52',
+      textPrimary: '#F0F5F3',
+      textSecondary: '#A3B4AF',
+      textMuted: '#728580',
+      sidebarBg: '#141B1C',
+      sidebarHover: '#1F292C',
+      sidebarActiveBg: '#2DB986',
+      sidebarActiveText: '#0F1614',
+      primary: '#2DB986',
+      primaryHover: '#3CCB97',
+      primaryActive: '#249B70',
+      primaryLight: 'rgba(45, 185, 134, 0.18)',
+      tableHeaderBg: '#1B2426',
+      focusRing: 'rgba(45, 185, 134, 0.35)',
+    },
+  },
+  {
     id: 'sage',
     name: 'Sage Nature',
-    tagline: 'Default Brand Palette',
+    tagline: 'Organic Earth Palette',
     description: 'Calming earthy tones with natural sage highlights and deep forest green accents.',
     dominantHex: '#E8E9DF',   // 60%
     secondaryHex: '#A9B887',  // 30%
@@ -262,8 +313,8 @@ export const THEME_PRESETS = [
 ];
 
 export const DEFAULT_APPEARANCE_SETTINGS = {
-  themePreset: 'sage',
-  mode: 'system', // 'light' | 'dark' | 'system'
+  themePreset: 'emerald',
+  mode: 'light', // 'light' | 'dark' | 'system'
   layout: {
     sidebarCollapsed: false,
     sidebarDefaultState: 'expanded', // 'expanded' | 'collapsed'
