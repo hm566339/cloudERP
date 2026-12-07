@@ -993,6 +993,14 @@ public class AutomationWorkflowServiceImpl implements AutomationWorkflowService 
             if (pNorm.equalsIgnoreCase(eNorm)) {
                 return true;
             }
+            String pStripped = pNorm.toUpperCase().startsWith("CRM_") ? pNorm.substring(4) : pNorm;
+            String eStripped = eNorm.toUpperCase().startsWith("CRM_") ? eNorm.substring(4) : eNorm;
+            if (pStripped.equalsIgnoreCase(eStripped)
+                    && ("LEAD_CREATED".equalsIgnoreCase(pStripped)
+                    || "OPPORTUNITY_STAGE_CHANGED".equalsIgnoreCase(pStripped)
+                    || "LEAD_CONVERTED".equalsIgnoreCase(pStripped))) {
+                return true;
+            }
         }
         return false;
     }

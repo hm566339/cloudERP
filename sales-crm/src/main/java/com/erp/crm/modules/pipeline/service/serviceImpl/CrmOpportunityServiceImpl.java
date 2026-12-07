@@ -411,10 +411,14 @@ public class CrmOpportunityServiceImpl implements CrmOpportunityService {
         payload.put("opportunityId", oppIdStr);
         payload.put("opportunityCode", opp.getOpportunityCode());
         payload.put("opportunityTitle", opp.getOpportunityName());
+        payload.put("title", opp.getOpportunityName());
         payload.put("opportunityName", opp.getOpportunityName());
         payload.put("pipelineId", opp.getPipelineId() != null ? opp.getPipelineId().toString() : null);
         payload.put("stageName", stageName);
+        payload.put("newStage", stageName);
         payload.put("previousStageName", previousStageName);
+        payload.put("oldStage", previousStageName);
+        payload.put("leadId", opp.getOriginLeadId() != null ? opp.getOriginLeadId().toString() : null);
         payload.put("probability", opp.getProbabilityPct());
         payload.put("probabilityPct", opp.getProbabilityPct());
         payload.put("amount", opp.getDealValue());

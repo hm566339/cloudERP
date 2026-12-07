@@ -18,11 +18,13 @@ import java.util.UUID;
 @Builder
 public class TaskRequest {
 
-    @NotBlank(message = "Entity type is required")
     private String entityType;
 
-    @NotNull(message = "Entity ID is required")
     private UUID entityId;
+
+    private String relatedEntityType;
+
+    private UUID relatedEntityId;
 
     @Builder.Default
     private TaskType taskType = TaskType.FOLLOW_UP;
@@ -39,9 +41,15 @@ public class TaskRequest {
 
     private Integer dueInDays;
 
+    private String dueOffset;
+
     private LocalTime dueTime;
 
     private UUID assignedToUserId;
+
+    private UUID assignedTo;
+
+    private String createdBySource;
 
     private LocalDateTime reminderAt;
 

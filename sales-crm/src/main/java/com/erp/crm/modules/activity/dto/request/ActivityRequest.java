@@ -14,11 +14,13 @@ import java.util.UUID;
 @Builder
 public class ActivityRequest {
 
-    @NotBlank(message = "Entity type is required (e.g. LEAD, OPPORTUNITY, ACCOUNT)")
     private String entityType;
 
-    @NotNull(message = "Entity ID is required")
     private UUID entityId;
+
+    private String relatedEntityType;
+
+    private UUID relatedEntityId;
 
     @NotBlank(message = "Activity type is required (e.g. CALL, EMAIL, MEETING, NOTE)")
     private String activityType;
@@ -27,6 +29,10 @@ public class ActivityRequest {
     private String subject;
 
     private String description;
+
+    private String notes;
+
+    private Boolean isAutomated;
 
     private LocalDateTime activityAt;
 }

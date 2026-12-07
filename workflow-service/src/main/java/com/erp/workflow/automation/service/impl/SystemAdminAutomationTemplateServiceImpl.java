@@ -86,6 +86,10 @@ public class SystemAdminAutomationTemplateServiceImpl implements SystemAdminAuto
     public static final String KEY_CRM_TASK_FOLLOWUP_ALERT = "CRM_TASK_FOLLOWUP_ALERT";
     public static final String KEY_CRM_QUALIFIED_LEAD_TO_ACCOUNT_AND_CONTACT = "CRM_QUALIFIED_LEAD_TO_ACCOUNT_AND_CONTACT";
     public static final String KEY_CRM_OPPORTUNITY_STAGE_FOLLOWUP = "CRM_OPPORTUNITY_STAGE_FOLLOWUP";
+    public static final String KEY_CRM_NEW_LEAD_INSTANT_FOLLOWUP = "CRM_NEW_LEAD_INSTANT_FOLLOWUP";
+    public static final String KEY_CRM_HOT_LEAD_PRIORITY_ALERT = "CRM_HOT_LEAD_PRIORITY_ALERT";
+    public static final String KEY_CRM_OPPORTUNITY_PROPOSAL_FOLLOWUP = "CRM_OPPORTUNITY_PROPOSAL_FOLLOWUP";
+    public static final String KEY_CRM_LEAD_CONVERTED_KICKOFF = "CRM_LEAD_CONVERTED_KICKOFF";
 
     // Manufacturing System Default Workflow Keys
     public static final String KEY_MFG_PRODUCTION_ORDER_APPROVAL_AND_NOTIFY = "MFG_PRODUCTION_ORDER_APPROVAL_AND_NOTIFY";
@@ -467,6 +471,42 @@ public class SystemAdminAutomationTemplateServiceImpl implements SystemAdminAuto
                 AutomationTriggerType.ERP_EVENT,
                 "{\"eventName\":\"OPPORTUNITY_CREATED,OPPORTUNITY_STAGE_CHANGED\",\"eventType\":\"OPPORTUNITY_STAGE_CHANGED\",\"filterExpression\":\"\"}",
                 buildCrmOpportunityStageFollowupGraph()
+        );
+        seedBuiltInTemplate(
+                KEY_CRM_NEW_LEAD_INSTANT_FOLLOWUP,
+                "CRM",
+                "New Lead Instant Follow-Up Task",
+                "Automatically schedules an immediate first-call task when a new Lead is created.",
+                AutomationTriggerType.ERP_EVENT,
+                "{\"eventName\":\"CRM_LEAD_CREATED\",\"eventType\":\"CRM_LEAD_CREATED\",\"filterExpression\":\"\"}",
+                buildCrmNewLeadInstantFollowupGraph()
+        );
+        seedBuiltInTemplate(
+                KEY_CRM_HOT_LEAD_PRIORITY_ALERT,
+                "CRM",
+                "Hot Lead Priority Alert",
+                "When a new Lead has score >= 70, schedules a priority discovery demo task and logs an automated Hot Lead activity.",
+                AutomationTriggerType.ERP_EVENT,
+                "{\"eventName\":\"CRM_LEAD_CREATED\",\"eventType\":\"CRM_LEAD_CREATED\",\"filterExpression\":\"\"}",
+                buildCrmHotLeadPriorityAlertGraph()
+        );
+        seedBuiltInTemplate(
+                KEY_CRM_OPPORTUNITY_PROPOSAL_FOLLOWUP,
+                "CRM",
+                "Opportunity Proposal Follow-Up",
+                "Creates a high-priority follow-up task when an Opportunity enters Proposal or Negotiation.",
+                AutomationTriggerType.ERP_EVENT,
+                "{\"eventName\":\"CRM_OPPORTUNITY_STAGE_CHANGED\",\"eventType\":\"CRM_OPPORTUNITY_STAGE_CHANGED\",\"filterExpression\":\"\"}",
+                buildCrmOpportunityProposalFollowupGraph()
+        );
+        seedBuiltInTemplate(
+                KEY_CRM_LEAD_CONVERTED_KICKOFF,
+                "CRM",
+                "Lead Converted Kickoff Activity",
+                "Logs a conversion kickoff note and creates a qualification call task when a Lead is converted to an Opportunity.",
+                AutomationTriggerType.ERP_EVENT,
+                "{\"eventName\":\"CRM_LEAD_CONVERTED\",\"eventType\":\"CRM_LEAD_CONVERTED\",\"filterExpression\":\"\"}",
+                buildCrmLeadConvertedKickoffGraph()
         );
         seedBuiltInTemplate(
                 KEY_MFG_PRODUCTION_ORDER_APPROVAL_AND_NOTIFY,
@@ -4065,6 +4105,228 @@ public class SystemAdminAutomationTemplateServiceImpl implements SystemAdminAuto
                     { "id": "e8", "source": "cond_stage_negotiation", "target": "task_negotiation", "sourcePort": "true", "targetPort": "default" },
                     { "id": "e9", "source": "cond_stage_negotiation", "target": "cond_stage_closed_won", "sourcePort": "false", "targetPort": "default" },
                     { "id": "e10", "source": "cond_stage_closed_won", "target": "task_closed_won", "sourcePort": "true", "targetPort": "default" }
+                  ]
+                }
+                """;
+    }
+
+    private String buildCrmNewLeadInstantFollowupGraph() {
+        return """
+                {
+                  "nodes": [
+                    {
+                      "id": "trigger_new_lead",
+                      "type": "trigger:event",
+                      "version": 1,
+                      "label": "CRM Lead Created",
+                      "position": { "x": 120, "y": 80 },
+                      "configuration": {
+                        "eventName": "CRM_LEAD_CREATED",
+                        "eventType": "CRM_LEAD_CREATED",
+                        "documentType": "LEAD",
+                        "filterExpression": ""
+                      }
+                    },
+                    {
+                      "id": "task_first_call",
+                      "type": "erp:crm:task:create",
+                      "version": 1,
+                      "label": "First Call Task (+2h)",
+                      "position": { "x": 120, "y": 240 },
+                      "configuration": {
+                        "title": "First call with {{ $trigger.fullName }}",
+                        "description": "Reach out to {{ $trigger.fullName }} ({{ $trigger.sourceName }}) within 2 hours.",
+                        "taskType": "CALL",
+                        "priority": "HIGH",
+                        "dueOffset": "+2h",
+                        "entityType": "LEAD",
+                        "entityId": "{{ $trigger.leadId }}",
+                        "assignedTo": "{{ $trigger.ownerId }}"
+                      }
+                    }
+                  ],
+                  "edges": [
+                    { "id": "e1", "source": "trigger_new_lead", "target": "task_first_call", "sourcePort": "default", "targetPort": "default" }
+                  ]
+                }
+                """;
+    }
+
+    private String buildCrmHotLeadPriorityAlertGraph() {
+        return """
+                {
+                  "nodes": [
+                    {
+                      "id": "trigger_hot_lead",
+                      "type": "trigger:event",
+                      "version": 1,
+                      "label": "CRM Lead Created",
+                      "position": { "x": 120, "y": 80 },
+                      "configuration": {
+                        "eventName": "CRM_LEAD_CREATED",
+                        "eventType": "CRM_LEAD_CREATED",
+                        "documentType": "LEAD",
+                        "filterExpression": ""
+                      }
+                    },
+                    {
+                      "id": "cond_hot_score",
+                      "type": "condition:if",
+                      "version": 1,
+                      "label": "Score >= 70?",
+                      "position": { "x": 120, "y": 220 },
+                      "configuration": {
+                        "expression": "$trigger.score >= 70"
+                      }
+                    },
+                    {
+                      "id": "task_hot_demo",
+                      "type": "erp:crm:task:create",
+                      "version": 1,
+                      "label": "Schedule Discovery Demo",
+                      "position": { "x": 360, "y": 360 },
+                      "configuration": {
+                        "title": "Hot Lead: Schedule discovery demo with {{ $trigger.fullName }}",
+                        "description": "High-intent lead (Score: {{ $trigger.score }}). Book discovery demo immediately.",
+                        "taskType": "MEETING",
+                        "priority": "HIGH",
+                        "dueOffset": "+1h",
+                        "entityType": "LEAD",
+                        "entityId": "{{ $trigger.leadId }}",
+                        "assignedTo": "{{ $trigger.ownerId }}"
+                      }
+                    },
+                    {
+                      "id": "act_hot_note",
+                      "type": "erp:crm:activity:log",
+                      "version": 1,
+                      "label": "Log Hot Lead Qualification",
+                      "position": { "x": 360, "y": 500 },
+                      "configuration": {
+                        "activityType": "NOTE",
+                        "entityType": "LEAD",
+                        "entityId": "{{ $trigger.leadId }}",
+                        "subject": "Auto-qualified as Hot Lead",
+                        "notes": "Auto-qualified as Hot Lead (Score: {{ $trigger.score }})"
+                      }
+                    }
+                  ],
+                  "edges": [
+                    { "id": "e1", "source": "trigger_hot_lead", "target": "cond_hot_score", "sourcePort": "default", "targetPort": "default" },
+                    { "id": "e2", "source": "cond_hot_score", "target": "task_hot_demo", "sourcePort": "true", "targetPort": "default" },
+                    { "id": "e3", "source": "task_hot_demo", "target": "act_hot_note", "sourcePort": "default", "targetPort": "default" }
+                  ]
+                }
+                """;
+    }
+
+    private String buildCrmOpportunityProposalFollowupGraph() {
+        return """
+                {
+                  "nodes": [
+                    {
+                      "id": "trigger_opp_proposal",
+                      "type": "trigger:event",
+                      "version": 1,
+                      "label": "Opportunity Stage Changed",
+                      "position": { "x": 120, "y": 80 },
+                      "configuration": {
+                        "eventName": "CRM_OPPORTUNITY_STAGE_CHANGED",
+                        "eventType": "CRM_OPPORTUNITY_STAGE_CHANGED",
+                        "documentType": "OPPORTUNITY",
+                        "filterExpression": ""
+                      }
+                    },
+                    {
+                      "id": "cond_proposal_stage",
+                      "type": "condition:if",
+                      "version": 1,
+                      "label": "Proposal or Negotiation?",
+                      "position": { "x": 120, "y": 220 },
+                      "configuration": {
+                        "expression": "$trigger.newStage == 'Proposal / Quote' || $trigger.newStage == 'Negotiation' || $trigger.newStage == 'PROPOSAL' || $trigger.newStage == 'NEGOTIATION'"
+                      }
+                    },
+                    {
+                      "id": "task_proposal_followup",
+                      "type": "erp:crm:task:create",
+                      "version": 1,
+                      "label": "Proposal Follow-Up Task (+2d)",
+                      "position": { "x": 360, "y": 360 },
+                      "configuration": {
+                        "title": "Follow up on proposal & pricing for {{ $trigger.title }}",
+                        "description": "Review commercial proposal and pricing terms with prospect.",
+                        "taskType": "FOLLOW_UP",
+                        "priority": "HIGH",
+                        "dueOffset": "+2d",
+                        "dueInDays": 2,
+                        "entityType": "OPPORTUNITY",
+                        "entityId": "{{ $trigger.opportunityId }}",
+                        "assignedTo": "{{ $trigger.ownerId }}"
+                      }
+                    }
+                  ],
+                  "edges": [
+                    { "id": "e1", "source": "trigger_opp_proposal", "target": "cond_proposal_stage", "sourcePort": "default", "targetPort": "default" },
+                    { "id": "e2", "source": "cond_proposal_stage", "target": "task_proposal_followup", "sourcePort": "true", "targetPort": "default" }
+                  ]
+                }
+                """;
+    }
+
+    private String buildCrmLeadConvertedKickoffGraph() {
+        return """
+                {
+                  "nodes": [
+                    {
+                      "id": "trigger_lead_converted",
+                      "type": "trigger:event",
+                      "version": 1,
+                      "label": "CRM Lead Converted",
+                      "position": { "x": 120, "y": 80 },
+                      "configuration": {
+                        "eventName": "CRM_LEAD_CONVERTED",
+                        "eventType": "CRM_LEAD_CONVERTED",
+                        "documentType": "LEAD",
+                        "filterExpression": ""
+                      }
+                    },
+                    {
+                      "id": "act_converted_kickoff",
+                      "type": "erp:crm:activity:log",
+                      "version": 1,
+                      "label": "Log Conversion Kickoff",
+                      "position": { "x": 120, "y": 230 },
+                      "configuration": {
+                        "activityType": "NOTE",
+                        "entityType": "OPPORTUNITY",
+                        "entityId": "{{ $trigger.opportunityId }}",
+                        "subject": "Lead converted to Opportunity",
+                        "notes": "Lead converted to Opportunity"
+                      }
+                    },
+                    {
+                      "id": "task_converted_qual",
+                      "type": "erp:crm:task:create",
+                      "version": 1,
+                      "label": "Qualification Call (+1d)",
+                      "position": { "x": 120, "y": 380 },
+                      "configuration": {
+                        "title": "Qualification call for {{ $trigger.title }}",
+                        "description": "Initial qualification call after lead conversion.",
+                        "taskType": "CALL",
+                        "priority": "HIGH",
+                        "dueOffset": "+1d",
+                        "dueInDays": 1,
+                        "entityType": "OPPORTUNITY",
+                        "entityId": "{{ $trigger.opportunityId }}",
+                        "assignedTo": "{{ $trigger.ownerId }}"
+                      }
+                    }
+                  ],
+                  "edges": [
+                    { "id": "e1", "source": "trigger_lead_converted", "target": "act_converted_kickoff", "sourcePort": "default", "targetPort": "default" },
+                    { "id": "e2", "source": "act_converted_kickoff", "target": "task_converted_qual", "sourcePort": "default", "targetPort": "default" }
                   ]
                 }
                 """;

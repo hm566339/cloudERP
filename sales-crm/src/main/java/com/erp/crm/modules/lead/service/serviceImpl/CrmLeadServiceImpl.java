@@ -442,7 +442,9 @@ public class CrmLeadServiceImpl implements CrmLeadService {
         payload.put("documentId", idStr);
         payload.put("documentNumber", lead.getLeadCode());
         payload.put("leadId", idStr);
+        payload.put("leadNumber", lead.getLeadCode());
         payload.put("name", lead.getDisplayName());
+        payload.put("fullName", lead.getDisplayName());
         payload.put("firstName", lead.getFirstName());
         payload.put("lastName", lead.getLastName());
         payload.put("leadName", lead.getDisplayName());
@@ -451,8 +453,12 @@ public class CrmLeadServiceImpl implements CrmLeadService {
         payload.put("phone", lead.getPhone());
         payload.put("companyName", lead.getOrganizationName());
         payload.put("leadScore", lead.getLeadScore());
+        payload.put("score", lead.getLeadScore());
+        payload.put("scoreGrade", lead.getScoreGrade() != null ? lead.getScoreGrade().name() : null);
         payload.put("source", sourceVal);
+        payload.put("sourceName", sourceVal);
         payload.put("assignedTo", ownerStr);
+        payload.put("ownerId", ownerStr);
         payload.put("ownerUserId", ownerStr);
         return payload;
     }
@@ -652,8 +658,11 @@ public class CrmLeadServiceImpl implements CrmLeadService {
             java.util.Map<String, Object> convertPayload = new java.util.HashMap<>();
             convertPayload.put("documentId", lead.getId() != null ? lead.getId().toString() : null);
             convertPayload.put("documentNumber", lead.getLeadCode());
+            convertPayload.put("leadId", lead.getId() != null ? lead.getId().toString() : null);
             convertPayload.put("leadCode", lead.getLeadCode());
             convertPayload.put("leadName", lead.getDisplayName());
+            convertPayload.put("title", request.getOpportunityName() != null ? request.getOpportunityName() : lead.getDisplayName() + " Deal");
+            convertPayload.put("ownerId", lead.getOwnerUserId() != null ? lead.getOwnerUserId().toString() : null);
             convertPayload.put("email", lead.getEmail());
             convertPayload.put("accountId", accountId != null ? accountId.toString() : null);
             convertPayload.put("contactId", savedContact.getId() != null ? savedContact.getId().toString() : null);

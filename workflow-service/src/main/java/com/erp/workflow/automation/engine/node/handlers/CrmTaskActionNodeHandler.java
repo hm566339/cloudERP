@@ -81,11 +81,13 @@ public class CrmTaskActionNodeHandler implements NodeExecutionHandler {
         String description = resolveString(configuration, "description", fullCtx, null);
         String taskType = resolveString(configuration, "taskType", fullCtx, "FOLLOW_UP").toUpperCase();
         String priority = resolveString(configuration, "priority", fullCtx, "MEDIUM").toUpperCase();
-        String entityType = resolveString(configuration, "entityType", fullCtx, "OPPORTUNITY").toUpperCase();
+        String entityType = resolveString(configuration, "entityType", fullCtx,
+                resolveString(configuration, "relatedEntityType", fullCtx, "OPPORTUNITY")).toUpperCase();
 
-        String entityIdStr = resolveString(configuration, "entityId", fullCtx, null);
+        String entityIdStr = resolveString(configuration, "entityId", fullCtx,
+                resolveString(configuration, "relatedEntityId", fullCtx, null));
         if (!StringUtils.hasText(entityIdStr)) {
-            entityIdStr = resolveFromTrigger(fullCtx, "opportunityId", "documentId", "leadId");
+            entityIdStr = resolveFromTrigger(fullCtx, "opportunityId", "leadId", "documentId");
         }
         if (!StringUtils.hasText(entityIdStr)) {
             return NodeExecutionOutput.failure("Target entityId (e.g., $trigger.opportunityId) is required for erp:crm:task:create.");
@@ -98,8 +100,11 @@ public class CrmTaskActionNodeHandler implements NodeExecutionHandler {
             return NodeExecutionOutput.failure("Invalid UUID for entityId: " + entityIdStr);
         }
 
+        String dueOffset = resolveString(configuration, "dueOffset", fullCtx, null);
         int dueInDays = resolveInt(configuration, "dueInDays", fullCtx, 2);
-        String dueDateStr = LocalDate.now().plusDays(Math.max(0, dueInDays)).toString();
+        String dueDateStr = StringUtils.hasText(dueOffset)
+                ? computeDueDateFromOffset(dueOffset)
+                : LocalDate.now().plusDays(Math.max(0, dueInDays)).toString();
 
         String assignedToStr = resolveString(configuration, "assignedTo", fullCtx, null);
         if (!StringUtils.hasText(assignedToStr)) {
@@ -115,8 +120,12 @@ public class CrmTaskActionNodeHandler implements NodeExecutionHandler {
         reqBody.put("priority", priority);
         reqBody.put("dueDate", dueDateStr);
         reqBody.put("dueInDays", dueInDays);
+        if (StringUtils.hasText(dueOffset)) {
+            reqBody.put("dueOffset", dueOffset.trim());
+        }
         reqBody.put("entityType", entityType);
         reqBody.put("entityId", entityId);
+        reqBody.put("createdBySource", "AUTOMATION");
         reqBody.put("idempotent", true);
 
         if (StringUtils.hasText(assignedToStr)) {
@@ -226,6 +235,24 @@ public class CrmTaskActionNodeHandler implements NodeExecutionHandler {
             return (Map<String, Object>) map;
         }
         return body;
+    }
+
+    private String computeDueDateFromOffset(String offsetStr) {
+        String trimmed = offsetStr.trim().toLowerCase();
+        if (trimmed.startsWith("+")) trimmed = trimmed.substring(1);
+        try {
+            if (trimmed.endsWith("h")) {
+                long hours = Long.parseLong(trimmed.substring(0, trimmed.length() - 1).trim());
+                return LocalDateTime.now().plusHours(Math.max(0, hours)).toLocalDate().toString();
+            }
+            if (trimmed.endsWith("d")) {
+                long days = Long.parseLong(trimmed.substring(0, trimmed.length() - 1).trim());
+                return LocalDate.now().plusDays(Math.max(0, days)).toString();
+            }
+            return LocalDate.now().plusDays(Math.max(0, Long.parseLong(trimmed))).toString();
+        } catch (NumberFormatException e) {
+            return LocalDate.now().plusDays(2).toString();
+        }
     }
 
     private static final class CollectionsFallback {

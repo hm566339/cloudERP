@@ -60,12 +60,23 @@ public class CrmTaskServiceImpl implements CrmTaskService {
     @Override
     public TaskResponse createTask(TaskRequest request, UUID requestCompanyId) {
         UUID companyId = TenantUtils.resolveCompanyId(requestCompanyId);
-        log.info("Creating Task: {} for {}/{}", request.getTitle(), request.getEntityType(), request.getEntityId());
+        String rawEntityType = (request.getEntityType() != null && !request.getEntityType().isBlank())
+                ? request.getEntityType()
+                : request.getRelatedEntityType();
+        UUID resolvedEntityId = request.getEntityId() != null ? request.getEntityId() : request.getRelatedEntityId();
+        if (rawEntityType == null || rawEntityType.isBlank()) {
+            throw new IllegalArgumentException("Entity type is required");
+        }
+        if (resolvedEntityId == null) {
+            throw new IllegalArgumentException("Entity ID is required");
+        }
 
-        String normalizedEntityType = request.getEntityType().trim().toUpperCase();
-        if (Boolean.TRUE.equals(request.getIdempotent()) && request.getEntityId() != null && request.getTitle() != null) {
+        String normalizedEntityType = rawEntityType.trim().toUpperCase();
+        log.info("Creating Task: {} for {}/{}", request.getTitle(), normalizedEntityType, resolvedEntityId);
+
+        if (Boolean.TRUE.equals(request.getIdempotent()) && request.getTitle() != null) {
             List<CrmTask> existing = taskRepository.findByCompanyIdAndEntityTypeAndEntityIdAndIsDeletedFalse(
-                    companyId, normalizedEntityType, request.getEntityId());
+                    companyId, normalizedEntityType, resolvedEntityId);
             Optional<CrmTask> match = existing.stream()
                     .filter(t -> t.getStatus() == TaskStatus.PENDING
                             && t.getTitle() != null
@@ -77,14 +88,18 @@ public class CrmTaskServiceImpl implements CrmTaskService {
         }
 
         java.time.LocalDate resolvedDueDate = request.getDueDate();
+        if (resolvedDueDate == null && request.getDueOffset() != null && !request.getDueOffset().isBlank()) {
+            resolvedDueDate = parseDueOffsetToDate(request.getDueOffset());
+        }
         if (resolvedDueDate == null) {
             int offset = request.getDueInDays() != null && request.getDueInDays() >= 0 ? request.getDueInDays() : 2;
             resolvedDueDate = java.time.LocalDate.now().plusDays(offset);
         }
 
         UUID currentUser = TenantUtils.getCurrentUserId();
-        UUID assignedUser = request.getAssignedToUserId() != null
-                ? request.getAssignedToUserId()
+        UUID requestedAssignee = request.getAssignedToUserId() != null ? request.getAssignedToUserId() : request.getAssignedTo();
+        UUID assignedUser = requestedAssignee != null
+                ? requestedAssignee
                 : (currentUser != null ? currentUser : SYSTEM_USER_FALLBACK);
         UUID createdByUser = currentUser != null ? currentUser : assignedUser;
 
@@ -93,7 +108,7 @@ public class CrmTaskServiceImpl implements CrmTaskService {
 
         CrmTask task = CrmTask.builder()
                 .entityType(normalizedEntityType)
-                .entityId(request.getEntityId())
+                .entityId(resolvedEntityId)
                 .taskType(resolvedTaskType)
                 .title(request.getTitle())
                 .description(request.getDescription())
@@ -195,6 +210,24 @@ public class CrmTaskServiceImpl implements CrmTaskService {
             );
         }
         return mapToResponse(saved);
+    }
+
+    private java.time.LocalDate parseDueOffsetToDate(String offsetStr) {
+        String trimmed = offsetStr.trim().toLowerCase();
+        if (trimmed.startsWith("+")) trimmed = trimmed.substring(1);
+        try {
+            if (trimmed.endsWith("h")) {
+                long hours = Long.parseLong(trimmed.substring(0, trimmed.length() - 1).trim());
+                return LocalDateTime.now().plusHours(Math.max(0, hours)).toLocalDate();
+            }
+            if (trimmed.endsWith("d")) {
+                long days = Long.parseLong(trimmed.substring(0, trimmed.length() - 1).trim());
+                return java.time.LocalDate.now().plusDays(Math.max(0, days));
+            }
+            return java.time.LocalDate.now().plusDays(Math.max(0, Long.parseLong(trimmed)));
+        } catch (NumberFormatException e) {
+            return java.time.LocalDate.now().plusDays(2);
+        }
     }
 
     private TaskResponse mapToResponse(CrmTask t) {

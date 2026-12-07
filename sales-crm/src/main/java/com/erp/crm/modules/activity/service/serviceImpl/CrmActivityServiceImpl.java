@@ -1,19 +1,27 @@
 package com.erp.crm.modules.activity.service.serviceImpl;
 
 import com.erp.crm.common.util.TenantUtils;
+import com.erp.crm.modules.account.entity.CrmAccount;
+import com.erp.crm.modules.account.entity.CrmContact;
+import com.erp.crm.modules.account.repository.CrmAccountRepository;
+import com.erp.crm.modules.account.repository.CrmContactRepository;
 import com.erp.crm.modules.activity.dto.request.ActivityRequest;
 import com.erp.crm.modules.activity.dto.response.ActivityResponse;
 import com.erp.crm.modules.activity.entity.CrmActivity;
 import com.erp.crm.modules.activity.repository.CrmActivityRepository;
 import com.erp.crm.modules.activity.service.CrmActivityService;
+import com.erp.crm.modules.lead.entity.CrmLead;
+import com.erp.crm.modules.lead.repository.CrmLeadRepository;
+import com.erp.crm.modules.pipeline.entity.CrmOpportunity;
+import com.erp.crm.modules.pipeline.repository.CrmOpportunityRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
-import java.util.List;
-import java.util.UUID;
+import java.util.*;
 
 @Service
 @RequiredArgsConstructor
@@ -23,19 +31,53 @@ public class CrmActivityServiceImpl implements CrmActivityService {
 
     private final CrmActivityRepository activityRepository;
 
+    @Autowired(required = false)
+    private CrmOpportunityRepository opportunityRepository;
+
+    @Autowired(required = false)
+    private CrmLeadRepository leadRepository;
+
+    @Autowired(required = false)
+    private CrmAccountRepository accountRepository;
+
+    @Autowired(required = false)
+    private CrmContactRepository contactRepository;
+
+    private static final UUID SYSTEM_USER_FALLBACK = UUID.fromString("00000000-0000-0000-0000-000000000000");
+
     @Override
     public ActivityResponse logActivity(ActivityRequest request, UUID requestCompanyId) {
         UUID companyId = TenantUtils.resolveCompanyId(requestCompanyId);
-        log.info("Logging CRM Activity: {} for {}/{}", request.getActivityType(), request.getEntityType(), request.getEntityId());
+        String rawEntityType = (request.getEntityType() != null && !request.getEntityType().isBlank())
+                ? request.getEntityType()
+                : request.getRelatedEntityType();
+        UUID resolvedEntityId = request.getEntityId() != null ? request.getEntityId() : request.getRelatedEntityId();
+        if (rawEntityType == null || rawEntityType.isBlank()) {
+            throw new IllegalArgumentException("Entity type is required");
+        }
+        if (resolvedEntityId == null) {
+            throw new IllegalArgumentException("Entity ID is required");
+        }
+
+        String normalizedEntityType = rawEntityType.trim().toUpperCase();
+        String resolvedDesc = (request.getDescription() != null && !request.getDescription().isBlank())
+                ? request.getDescription()
+                : request.getNotes();
+        UUID performedBy = TenantUtils.getCurrentUserId();
+        if (performedBy == null) {
+            performedBy = SYSTEM_USER_FALLBACK;
+        }
+
+        log.info("Logging CRM Activity: {} for {}/{}", request.getActivityType(), normalizedEntityType, resolvedEntityId);
 
         CrmActivity activity = CrmActivity.builder()
-                .entityType(request.getEntityType().toUpperCase())
-                .entityId(request.getEntityId())
-                .activityType(request.getActivityType().toUpperCase())
+                .entityType(normalizedEntityType)
+                .entityId(resolvedEntityId)
+                .activityType(request.getActivityType().trim().toUpperCase())
                 .subject(request.getSubject())
-                .description(request.getDescription())
+                .description(resolvedDesc)
                 .activityAt(request.getActivityAt() != null ? request.getActivityAt() : LocalDateTime.now())
-                .performedByUserId(TenantUtils.getCurrentUserId())
+                .performedByUserId(performedBy)
                 .build();
         activity.setCompanyId(companyId);
 
@@ -78,22 +120,111 @@ public class CrmActivityServiceImpl implements CrmActivityService {
             activities = activityRepository.findByCompanyIdAndIsDeletedFalseOrderByActivityAtDesc(companyId);
         }
 
-        return activities.stream().map(this::mapToResponse).toList();
+        return enrichResponses(activities);
     }
 
     private ActivityResponse mapToResponse(CrmActivity a) {
-        return ActivityResponse.builder()
-                .id(a.getId())
-                .companyId(a.getCompanyId())
-                .entityType(a.getEntityType())
-                .entityId(a.getEntityId())
-                .activityType(a.getActivityType())
-                .subject(a.getSubject())
-                .description(a.getDescription())
-                .activityAt(a.getActivityAt())
-                .performedByUserId(a.getPerformedByUserId())
-                .createdAt(a.getCreatedAt())
-                .build();
+        if (a == null) {
+            return null;
+        }
+        return enrichResponses(List.of(a)).get(0);
+    }
+
+    private List<ActivityResponse> enrichResponses(List<CrmActivity> activities) {
+        if (activities == null || activities.isEmpty()) {
+            return Collections.emptyList();
+        }
+
+        Set<UUID> oppIds = new HashSet<>();
+        Set<UUID> leadIds = new HashSet<>();
+        Set<UUID> accountIds = new HashSet<>();
+        Set<UUID> contactIds = new HashSet<>();
+
+        for (CrmActivity a : activities) {
+            if (a.getEntityId() == null || a.getEntityType() == null) continue;
+            switch (a.getEntityType().trim().toUpperCase()) {
+                case "OPPORTUNITY" -> oppIds.add(a.getEntityId());
+                case "LEAD" -> leadIds.add(a.getEntityId());
+                case "ACCOUNT" -> accountIds.add(a.getEntityId());
+                case "CONTACT" -> contactIds.add(a.getEntityId());
+                default -> { }
+            }
+        }
+
+        Map<UUID, CrmOpportunity> oppMap = new HashMap<>();
+        if (!oppIds.isEmpty() && opportunityRepository != null) {
+            opportunityRepository.findAllById(oppIds).forEach(o -> oppMap.put(o.getId(), o));
+        }
+
+        Map<UUID, CrmLead> leadMap = new HashMap<>();
+        if (!leadIds.isEmpty() && leadRepository != null) {
+            leadRepository.findAllById(leadIds).forEach(l -> leadMap.put(l.getId(), l));
+        }
+
+        Map<UUID, CrmAccount> accountMap = new HashMap<>();
+        if (!accountIds.isEmpty() && accountRepository != null) {
+            accountRepository.findAllById(accountIds).forEach(acc -> accountMap.put(acc.getId(), acc));
+        }
+
+        Map<UUID, CrmContact> contactMap = new HashMap<>();
+        if (!contactIds.isEmpty() && contactRepository != null) {
+            contactRepository.findAllById(contactIds).forEach(c -> contactMap.put(c.getId(), c));
+        }
+
+        List<ActivityResponse> responses = new ArrayList<>(activities.size());
+        for (CrmActivity a : activities) {
+            String relatedName = null;
+            String relatedCode = null;
+            if (a.getEntityId() != null && a.getEntityType() != null) {
+                switch (a.getEntityType().trim().toUpperCase()) {
+                    case "OPPORTUNITY" -> {
+                        CrmOpportunity o = oppMap.get(a.getEntityId());
+                        if (o != null && Objects.equals(o.getCompanyId(), a.getCompanyId())) {
+                            relatedName = o.getOpportunityName();
+                            relatedCode = o.getOpportunityCode();
+                        }
+                    }
+                    case "LEAD" -> {
+                        CrmLead l = leadMap.get(a.getEntityId());
+                        if (l != null && Objects.equals(l.getCompanyId(), a.getCompanyId())) {
+                            relatedName = l.getDisplayName();
+                            relatedCode = l.getLeadCode();
+                        }
+                    }
+                    case "ACCOUNT" -> {
+                        CrmAccount acc = accountMap.get(a.getEntityId());
+                        if (acc != null && Objects.equals(acc.getCompanyId(), a.getCompanyId())) {
+                            relatedName = acc.getAccountName();
+                            relatedCode = acc.getAccountCode();
+                        }
+                    }
+                    case "CONTACT" -> {
+                        CrmContact c = contactMap.get(a.getEntityId());
+                        if (c != null && Objects.equals(c.getCompanyId(), a.getCompanyId())) {
+                            relatedName = c.getDisplayName();
+                            relatedCode = c.getContactCode();
+                        }
+                    }
+                    default -> { }
+                }
+            }
+
+            responses.add(ActivityResponse.builder()
+                    .id(a.getId())
+                    .companyId(a.getCompanyId())
+                    .entityType(a.getEntityType())
+                    .entityId(a.getEntityId())
+                    .relatedEntityName(relatedName)
+                    .relatedEntityCode(relatedCode)
+                    .activityType(a.getActivityType())
+                    .subject(a.getSubject())
+                    .description(a.getDescription())
+                    .activityAt(a.getActivityAt())
+                    .performedByUserId(a.getPerformedByUserId())
+                    .createdAt(a.getCreatedAt())
+                    .build());
+        }
+        return responses;
     }
 }
 
