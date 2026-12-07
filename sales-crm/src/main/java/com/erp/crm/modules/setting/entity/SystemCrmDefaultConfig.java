@@ -5,6 +5,7 @@ import lombok.*;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.util.UUID;
@@ -71,6 +72,58 @@ public class SystemCrmDefaultConfig {
     @Builder.Default
     @Column(name = "working_days", length = 50)
     private String workingDays = "MON,TUE,WED,THU,FRI,SAT";
+
+    @Builder.Default
+    @Column(name = "tax_display_mode", nullable = false, length = 20)
+    private String taxDisplayMode = "EXCLUSIVE";
+
+    @Builder.Default
+    @Column(name = "max_sales_rep_discount_pct", nullable = false, precision = 5, scale = 2)
+    private BigDecimal maxSalesRepDiscountPct = new BigDecimal("10.00");
+
+    @Builder.Default
+    @Column(name = "stale_deal_threshold_days", nullable = false)
+    private Integer staleDealThresholdDays = 7;
+
+    @Builder.Default
+    @Column(name = "require_closed_lost_reason", nullable = false)
+    private Boolean requireClosedLostReason = true;
+
+    @Builder.Default
+    @Column(name = "hot_lead_score_threshold", nullable = false)
+    private Integer hotLeadScoreThreshold = 75;
+
+    @Builder.Default
+    @Column(name = "follow_up_cadence_days", nullable = false)
+    private Integer followUpCadenceDays = 3;
+
+    @Builder.Default
+    @Column(name = "duplicate_lead_handling", nullable = false, length = 30)
+    private String duplicateLeadHandling = "MERGE_BY_CONTACT";
+
+    @Builder.Default
+    @Column(name = "default_lead_assignment_mode", nullable = false, length = 30)
+    private String defaultLeadAssignmentMode = "ROUND_ROBIN_POOL";
+
+    @Builder.Default
+    @Column(name = "auto_create_opportunity_on_conversion", nullable = false)
+    private Boolean autoCreateOpportunityOnConversion = true;
+
+    @Builder.Default
+    @Column(name = "auto_schedule_stage_follow_up_tasks", nullable = false)
+    private Boolean autoScheduleStageFollowUpTasks = true;
+
+    @Builder.Default
+    @Column(name = "working_timezone", nullable = false, length = 64)
+    private String workingTimezone = "Asia/Kolkata";
+
+    @Builder.Default
+    @Column(name = "notify_assignee_on_lead_or_task", nullable = false)
+    private Boolean notifyAssigneeOnLeadOrTask = true;
+
+    @Builder.Default
+    @Column(name = "activity_reminder_minutes_before", nullable = false)
+    private Integer activityReminderMinutesBefore = 30;
 
     @Column(name = "starter_templates_json", columnDefinition = "text")
     private String starterTemplatesJson;

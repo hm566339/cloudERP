@@ -104,15 +104,26 @@ public class CrmSettingServiceImpl implements CrmSettingService {
 
         SystemCrmDefaultConfig globalDefaults = loadOrCreateGlobalConfig();
 
+        CrmRoundRobinPool defaultPool = ensureDefaultRoundRobinPoolInitialized(companyId);
+
         companySettingRepository.findByCompanyIdAndIsDeletedFalse(companyId)
                 .ifPresentOrElse(existing -> {
+                    boolean changed = false;
                     if (existing.getDefaultLeadSourceId() == null && directSourceId != null) {
                         existing.setDefaultLeadSourceId(directSourceId);
+                        changed = true;
+                    }
+                    if (existing.getDefaultRoundRobinPoolId() == null && defaultPool != null) {
+                        existing.setDefaultRoundRobinPoolId(defaultPool.getId());
+                        changed = true;
+                    }
+                    if (changed) {
                         companySettingRepository.save(existing);
                     }
                 }, () -> {
                     CrmCompanySetting setting = CrmCompanySetting.builder()
                             .defaultLeadSourceId(directSourceId)
+                            .defaultRoundRobinPoolId(defaultPool != null ? defaultPool.getId() : null)
                             .slaFirstResponseHours(globalDefaults.getSlaFirstResponseHours())
                             .quotationValidityDays(globalDefaults.getQuotationValidityDays())
                             .leadQualificationScoreThreshold(globalDefaults.getLeadQualificationScoreThreshold())
@@ -123,6 +134,19 @@ public class CrmSettingServiceImpl implements CrmSettingService {
                             .businessHoursStart(globalDefaults.getBusinessHoursStart())
                             .businessHoursEnd(globalDefaults.getBusinessHoursEnd())
                             .workingDays(globalDefaults.getWorkingDays())
+                            .taxDisplayMode(globalDefaults.getTaxDisplayMode())
+                            .maxSalesRepDiscountPct(globalDefaults.getMaxSalesRepDiscountPct())
+                            .staleDealThresholdDays(globalDefaults.getStaleDealThresholdDays())
+                            .requireClosedLostReason(globalDefaults.getRequireClosedLostReason())
+                            .hotLeadScoreThreshold(globalDefaults.getHotLeadScoreThreshold())
+                            .followUpCadenceDays(globalDefaults.getFollowUpCadenceDays())
+                            .duplicateLeadHandling(globalDefaults.getDuplicateLeadHandling())
+                            .defaultLeadAssignmentMode(globalDefaults.getDefaultLeadAssignmentMode())
+                            .autoCreateOpportunityOnConversion(globalDefaults.getAutoCreateOpportunityOnConversion())
+                            .autoScheduleStageFollowUpTasks(globalDefaults.getAutoScheduleStageFollowUpTasks())
+                            .workingTimezone(globalDefaults.getWorkingTimezone())
+                            .notifyAssigneeOnLeadOrTask(globalDefaults.getNotifyAssigneeOnLeadOrTask())
+                            .activityReminderMinutesBefore(globalDefaults.getActivityReminderMinutesBefore())
                             .build();
                     setting.setCompanyId(companyId);
                     try {
@@ -132,7 +156,6 @@ public class CrmSettingServiceImpl implements CrmSettingService {
                     }
                 });
 
-        CrmRoundRobinPool defaultPool = ensureDefaultRoundRobinPoolInitialized(companyId);
         if (seedRules) {
             return seedMissingStarterAutomationTemplates(companyId, globalDefaults, defaultPool);
         }
@@ -162,6 +185,35 @@ public class CrmSettingServiceImpl implements CrmSettingService {
         if (dto.getBusinessHoursStart() != null) config.setBusinessHoursStart(dto.getBusinessHoursStart());
         if (dto.getBusinessHoursEnd() != null) config.setBusinessHoursEnd(dto.getBusinessHoursEnd());
         if (dto.getWorkingDays() != null) config.setWorkingDays(dto.getWorkingDays());
+        if (dto.getTaxDisplayMode() != null && !dto.getTaxDisplayMode().isBlank()) {
+            config.setTaxDisplayMode(dto.getTaxDisplayMode().trim().toUpperCase());
+        }
+        if (dto.getMaxSalesRepDiscountPct() != null) config.setMaxSalesRepDiscountPct(dto.getMaxSalesRepDiscountPct());
+        if (dto.getStaleDealThresholdDays() != null) config.setStaleDealThresholdDays(dto.getStaleDealThresholdDays());
+        if (dto.getRequireClosedLostReason() != null) config.setRequireClosedLostReason(dto.getRequireClosedLostReason());
+        if (dto.getHotLeadScoreThreshold() != null) config.setHotLeadScoreThreshold(dto.getHotLeadScoreThreshold());
+        if (dto.getFollowUpCadenceDays() != null) config.setFollowUpCadenceDays(dto.getFollowUpCadenceDays());
+        if (dto.getDuplicateLeadHandling() != null && !dto.getDuplicateLeadHandling().isBlank()) {
+            config.setDuplicateLeadHandling(dto.getDuplicateLeadHandling().trim().toUpperCase());
+        }
+        if (dto.getDefaultLeadAssignmentMode() != null && !dto.getDefaultLeadAssignmentMode().isBlank()) {
+            config.setDefaultLeadAssignmentMode(dto.getDefaultLeadAssignmentMode().trim().toUpperCase());
+        }
+        if (dto.getAutoCreateOpportunityOnConversion() != null) {
+            config.setAutoCreateOpportunityOnConversion(dto.getAutoCreateOpportunityOnConversion());
+        }
+        if (dto.getAutoScheduleStageFollowUpTasks() != null) {
+            config.setAutoScheduleStageFollowUpTasks(dto.getAutoScheduleStageFollowUpTasks());
+        }
+        if (dto.getWorkingTimezone() != null && !dto.getWorkingTimezone().isBlank()) {
+            config.setWorkingTimezone(dto.getWorkingTimezone().trim());
+        }
+        if (dto.getNotifyAssigneeOnLeadOrTask() != null) {
+            config.setNotifyAssigneeOnLeadOrTask(dto.getNotifyAssigneeOnLeadOrTask());
+        }
+        if (dto.getActivityReminderMinutesBefore() != null) {
+            config.setActivityReminderMinutesBefore(dto.getActivityReminderMinutesBefore());
+        }
         if (dto.getStarterTemplates() != null && objectMapper != null) {
             try {
                 config.setStarterTemplatesJson(objectMapper.writeValueAsString(dto.getStarterTemplates()));
@@ -207,17 +259,102 @@ public class CrmSettingServiceImpl implements CrmSettingService {
             ensureTenantDefaultsInitializedInternal(companyId, false);
 
             companySettingRepository.findByCompanyIdAndIsDeletedFalse(companyId).ifPresent(existing -> {
-                existing.setSlaFirstResponseHours(globalDefaults.getSlaFirstResponseHours());
-                existing.setQuotationValidityDays(globalDefaults.getQuotationValidityDays());
-                existing.setLeadQualificationScoreThreshold(globalDefaults.getLeadQualificationScoreThreshold());
-                existing.setBaseCurrency(globalDefaults.getBaseCurrency());
-                existing.setAutoAssignLeads(globalDefaults.getAutoAssignLeads());
-                existing.setAutoConvertOnApproval(globalDefaults.getAutoConvertOnApproval());
-                existing.setEnableDeduplication(globalDefaults.getEnableDeduplication());
-                existing.setBusinessHoursStart(globalDefaults.getBusinessHoursStart());
-                existing.setBusinessHoursEnd(globalDefaults.getBusinessHoursEnd());
-                existing.setWorkingDays(globalDefaults.getWorkingDays());
-                companySettingRepository.save(existing);
+                boolean changed = false;
+                if (existing.getSlaFirstResponseHours() == null) {
+                    existing.setSlaFirstResponseHours(globalDefaults.getSlaFirstResponseHours());
+                    changed = true;
+                }
+                if (existing.getQuotationValidityDays() == null) {
+                    existing.setQuotationValidityDays(globalDefaults.getQuotationValidityDays());
+                    changed = true;
+                }
+                if (existing.getLeadQualificationScoreThreshold() == null) {
+                    existing.setLeadQualificationScoreThreshold(globalDefaults.getLeadQualificationScoreThreshold());
+                    changed = true;
+                }
+                if (existing.getBaseCurrency() == null || existing.getBaseCurrency().isBlank()) {
+                    existing.setBaseCurrency(globalDefaults.getBaseCurrency());
+                    changed = true;
+                }
+                if (existing.getAutoAssignLeads() == null) {
+                    existing.setAutoAssignLeads(globalDefaults.getAutoAssignLeads());
+                    changed = true;
+                }
+                if (existing.getAutoConvertOnApproval() == null) {
+                    existing.setAutoConvertOnApproval(globalDefaults.getAutoConvertOnApproval());
+                    changed = true;
+                }
+                if (existing.getEnableDeduplication() == null) {
+                    existing.setEnableDeduplication(globalDefaults.getEnableDeduplication());
+                    changed = true;
+                }
+                if (existing.getBusinessHoursStart() == null) {
+                    existing.setBusinessHoursStart(globalDefaults.getBusinessHoursStart());
+                    changed = true;
+                }
+                if (existing.getBusinessHoursEnd() == null) {
+                    existing.setBusinessHoursEnd(globalDefaults.getBusinessHoursEnd());
+                    changed = true;
+                }
+                if (existing.getWorkingDays() == null || existing.getWorkingDays().isBlank()) {
+                    existing.setWorkingDays(globalDefaults.getWorkingDays());
+                    changed = true;
+                }
+                if (existing.getTaxDisplayMode() == null || existing.getTaxDisplayMode().isBlank()) {
+                    existing.setTaxDisplayMode(globalDefaults.getTaxDisplayMode());
+                    changed = true;
+                }
+                if (existing.getMaxSalesRepDiscountPct() == null) {
+                    existing.setMaxSalesRepDiscountPct(globalDefaults.getMaxSalesRepDiscountPct());
+                    changed = true;
+                }
+                if (existing.getStaleDealThresholdDays() == null) {
+                    existing.setStaleDealThresholdDays(globalDefaults.getStaleDealThresholdDays());
+                    changed = true;
+                }
+                if (existing.getRequireClosedLostReason() == null) {
+                    existing.setRequireClosedLostReason(globalDefaults.getRequireClosedLostReason());
+                    changed = true;
+                }
+                if (existing.getHotLeadScoreThreshold() == null) {
+                    existing.setHotLeadScoreThreshold(globalDefaults.getHotLeadScoreThreshold());
+                    changed = true;
+                }
+                if (existing.getFollowUpCadenceDays() == null) {
+                    existing.setFollowUpCadenceDays(globalDefaults.getFollowUpCadenceDays());
+                    changed = true;
+                }
+                if (existing.getDuplicateLeadHandling() == null || existing.getDuplicateLeadHandling().isBlank()) {
+                    existing.setDuplicateLeadHandling(globalDefaults.getDuplicateLeadHandling());
+                    changed = true;
+                }
+                if (existing.getDefaultLeadAssignmentMode() == null || existing.getDefaultLeadAssignmentMode().isBlank()) {
+                    existing.setDefaultLeadAssignmentMode(globalDefaults.getDefaultLeadAssignmentMode());
+                    changed = true;
+                }
+                if (existing.getAutoCreateOpportunityOnConversion() == null) {
+                    existing.setAutoCreateOpportunityOnConversion(globalDefaults.getAutoCreateOpportunityOnConversion());
+                    changed = true;
+                }
+                if (existing.getAutoScheduleStageFollowUpTasks() == null) {
+                    existing.setAutoScheduleStageFollowUpTasks(globalDefaults.getAutoScheduleStageFollowUpTasks());
+                    changed = true;
+                }
+                if (existing.getWorkingTimezone() == null || existing.getWorkingTimezone().isBlank()) {
+                    existing.setWorkingTimezone(globalDefaults.getWorkingTimezone());
+                    changed = true;
+                }
+                if (existing.getNotifyAssigneeOnLeadOrTask() == null) {
+                    existing.setNotifyAssigneeOnLeadOrTask(globalDefaults.getNotifyAssigneeOnLeadOrTask());
+                    changed = true;
+                }
+                if (existing.getActivityReminderMinutesBefore() == null) {
+                    existing.setActivityReminderMinutesBefore(globalDefaults.getActivityReminderMinutesBefore());
+                    changed = true;
+                }
+                if (changed) {
+                    companySettingRepository.save(existing);
+                }
             });
 
             if (pipelineService != null) {
@@ -498,6 +635,19 @@ public class CrmSettingServiceImpl implements CrmSettingService {
                 .businessHoursStart(config.getBusinessHoursStart())
                 .businessHoursEnd(config.getBusinessHoursEnd())
                 .workingDays(config.getWorkingDays())
+                .taxDisplayMode(config.getTaxDisplayMode())
+                .maxSalesRepDiscountPct(config.getMaxSalesRepDiscountPct())
+                .staleDealThresholdDays(config.getStaleDealThresholdDays())
+                .requireClosedLostReason(config.getRequireClosedLostReason())
+                .hotLeadScoreThreshold(config.getHotLeadScoreThreshold())
+                .followUpCadenceDays(config.getFollowUpCadenceDays())
+                .duplicateLeadHandling(config.getDuplicateLeadHandling())
+                .defaultLeadAssignmentMode(config.getDefaultLeadAssignmentMode())
+                .autoCreateOpportunityOnConversion(config.getAutoCreateOpportunityOnConversion())
+                .autoScheduleStageFollowUpTasks(config.getAutoScheduleStageFollowUpTasks())
+                .workingTimezone(config.getWorkingTimezone())
+                .notifyAssigneeOnLeadOrTask(config.getNotifyAssigneeOnLeadOrTask())
+                .activityReminderMinutesBefore(config.getActivityReminderMinutesBefore())
                 .defaultRoundRobinPool(SystemCrmDefaultConfigDto.DefaultRoundRobinPoolDto.builder()
                         .poolCode(DEFAULT_POOL_CODE)
                         .poolName(DEFAULT_POOL_NAME)
@@ -536,6 +686,7 @@ public class CrmSettingServiceImpl implements CrmSettingService {
                     return s;
                 });
 
+        validateCompanySettingInputs(setting);
         if (setting.getDefaultPipelineId() != null) existing.setDefaultPipelineId(setting.getDefaultPipelineId());
         if (setting.getDefaultLeadSourceId() != null) existing.setDefaultLeadSourceId(setting.getDefaultLeadSourceId());
         if (setting.getAutoAssignLeads() != null) existing.setAutoAssignLeads(setting.getAutoAssignLeads());
@@ -545,7 +696,9 @@ public class CrmSettingServiceImpl implements CrmSettingService {
         if (setting.getDiscountApprovalThreshold() != null) existing.setDiscountApprovalThreshold(setting.getDiscountApprovalThreshold());
         if (setting.getEnableDeduplication() != null) existing.setEnableDeduplication(setting.getEnableDeduplication());
         if (setting.getDedupMatchFields() != null) existing.setDedupMatchFields(setting.getDedupMatchFields());
-        if (setting.getBaseCurrency() != null) existing.setBaseCurrency(setting.getBaseCurrency());
+        if (setting.getBaseCurrency() != null && !setting.getBaseCurrency().isBlank()) {
+            existing.setBaseCurrency(setting.getBaseCurrency().trim().toUpperCase());
+        }
         if (setting.getBusinessHoursStart() != null) existing.setBusinessHoursStart(setting.getBusinessHoursStart());
         if (setting.getBusinessHoursEnd() != null) existing.setBusinessHoursEnd(setting.getBusinessHoursEnd());
         if (setting.getWorkingDays() != null) existing.setWorkingDays(setting.getWorkingDays());
@@ -555,8 +708,70 @@ public class CrmSettingServiceImpl implements CrmSettingService {
         if (setting.getDefaultRoundRobinPoolId() != null) existing.setDefaultRoundRobinPoolId(setting.getDefaultRoundRobinPoolId());
         if (setting.getLeadQualificationScoreThreshold() != null) existing.setLeadQualificationScoreThreshold(setting.getLeadQualificationScoreThreshold());
         if (setting.getAutoConvertOnApproval() != null) existing.setAutoConvertOnApproval(setting.getAutoConvertOnApproval());
+        if (setting.getTaxDisplayMode() != null && !setting.getTaxDisplayMode().isBlank()) {
+            existing.setTaxDisplayMode(setting.getTaxDisplayMode().trim().toUpperCase());
+        }
+        if (setting.getMaxSalesRepDiscountPct() != null) existing.setMaxSalesRepDiscountPct(setting.getMaxSalesRepDiscountPct());
+        if (setting.getStaleDealThresholdDays() != null) existing.setStaleDealThresholdDays(setting.getStaleDealThresholdDays());
+        if (setting.getRequireClosedLostReason() != null) existing.setRequireClosedLostReason(setting.getRequireClosedLostReason());
+        if (setting.getHotLeadScoreThreshold() != null) existing.setHotLeadScoreThreshold(setting.getHotLeadScoreThreshold());
+        if (setting.getFollowUpCadenceDays() != null) existing.setFollowUpCadenceDays(setting.getFollowUpCadenceDays());
+        if (setting.getDuplicateLeadHandling() != null && !setting.getDuplicateLeadHandling().isBlank()) {
+            existing.setDuplicateLeadHandling(setting.getDuplicateLeadHandling().trim().toUpperCase());
+        }
+        if (setting.getDefaultLeadAssignmentMode() != null && !setting.getDefaultLeadAssignmentMode().isBlank()) {
+            existing.setDefaultLeadAssignmentMode(setting.getDefaultLeadAssignmentMode().trim().toUpperCase());
+        }
+        if (setting.getAutoCreateOpportunityOnConversion() != null) {
+            existing.setAutoCreateOpportunityOnConversion(setting.getAutoCreateOpportunityOnConversion());
+        }
+        if (setting.getAutoScheduleStageFollowUpTasks() != null) {
+            existing.setAutoScheduleStageFollowUpTasks(setting.getAutoScheduleStageFollowUpTasks());
+        }
+        if (setting.getWorkingTimezone() != null && !setting.getWorkingTimezone().isBlank()) {
+            existing.setWorkingTimezone(setting.getWorkingTimezone().trim());
+        }
+        if (setting.getNotifyAssigneeOnLeadOrTask() != null) {
+            existing.setNotifyAssigneeOnLeadOrTask(setting.getNotifyAssigneeOnLeadOrTask());
+        }
+        if (setting.getActivityReminderMinutesBefore() != null) {
+            existing.setActivityReminderMinutesBefore(setting.getActivityReminderMinutesBefore());
+        }
 
         return companySettingRepository.save(existing);
+    }
+
+    private void validateCompanySettingInputs(CrmCompanySetting setting) {
+        if (setting == null) {
+            return;
+        }
+        if (setting.getQuotationValidityDays() != null && setting.getQuotationValidityDays() <= 0) {
+            throw new IllegalArgumentException("Default quotation validity days must be greater than 0");
+        }
+        if (setting.getStaleDealThresholdDays() != null && setting.getStaleDealThresholdDays() <= 0) {
+            throw new IllegalArgumentException("Stale deal threshold days must be greater than 0");
+        }
+        if (setting.getSlaFirstResponseHours() != null && setting.getSlaFirstResponseHours() <= 0) {
+            throw new IllegalArgumentException("First touch SLA hours must be greater than 0");
+        }
+        if (setting.getFollowUpCadenceDays() != null && setting.getFollowUpCadenceDays() <= 0) {
+            throw new IllegalArgumentException("Follow-up cadence days must be greater than 0");
+        }
+        if (setting.getLeadQualificationScoreThreshold() != null
+                && (setting.getLeadQualificationScoreThreshold() < 0 || setting.getLeadQualificationScoreThreshold() > 100)) {
+            throw new IllegalArgumentException("Lead qualification score threshold must be between 0 and 100");
+        }
+        if (setting.getHotLeadScoreThreshold() != null
+                && (setting.getHotLeadScoreThreshold() < 0 || setting.getHotLeadScoreThreshold() > 100)) {
+            throw new IllegalArgumentException("Hot lead score threshold must be between 0 and 100");
+        }
+        if (setting.getMaxSalesRepDiscountPct() != null
+                && (setting.getMaxSalesRepDiscountPct().doubleValue() < 0 || setting.getMaxSalesRepDiscountPct().doubleValue() > 100)) {
+            throw new IllegalArgumentException("Max sales rep discount percentage must be between 0 and 100");
+        }
+        if (setting.getActivityReminderMinutesBefore() != null && setting.getActivityReminderMinutesBefore() < 0) {
+            throw new IllegalArgumentException("Activity reminder minutes before cannot be negative");
+        }
     }
 
     @Override

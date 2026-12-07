@@ -9,18 +9,29 @@ import {
   AlertCircle,
   Sliders,
   Shield,
-  Layers
+  Layers,
+  Users,
+  Bell
 } from 'lucide-react';
 import PageHeader from '../../../components/common/PageHeader';
 import ModuleTabs from '../../../components/module-tabs';
+import { useAppDispatch } from '../../../app/hooks';
+import { addAlert } from '../../../features/notifications/notificationSlice';
 import {
   useGetCrmCompanySettingsQuery,
   useUpdateCrmCompanySettingsMutation,
+  useGetCrmRoundRobinPoolsQuery,
   useGetCrmLeadSourcesQuery,
   useGetCrmLeadStatusesQuery,
   useGetCrmLostReasonsQuery,
   useGetCrmTagsQuery,
 } from '../../../api/sales-crm/crm.api';
+import {
+  DEFAULT_CRM_SETTINGS,
+  normalizeCrmSettingsForm,
+  validateCrmSettingsForm,
+  buildCrmSettingsPayload,
+} from '../utils/crmSettingsHelpers';
 import TaxonomyModal from '../components/TaxonomyModal';
 import GlobalIntegrationProvidersPage from './GlobalIntegrationProvidersPage';
 import GlobalCrmDefaultsPage from './GlobalCrmDefaultsPage';
@@ -28,6 +39,7 @@ import { useRBAC } from '../../../utils/rbac';
 
 export default function CrmSettingsPage() {
   const { companyId } = useParams();
+  const dispatch = useAppDispatch();
   const { isSuperAdmin } = useRBAC();
   const [activeTab, setActiveTab] = useState('general');
   const [isTagModalOpen, setIsTagModalOpen] = useState(false);
@@ -35,6 +47,7 @@ export default function CrmSettingsPage() {
   const [errorMsg, setErrorMsg] = useState(null);
 
   const { data: settingsRes, refetch: refetchSettings } = useGetCrmCompanySettingsQuery(companyId);
+  const { data: poolsRes } = useGetCrmRoundRobinPoolsQuery(companyId);
   const [updateSettings, { isLoading: isSaving }] = useUpdateCrmCompanySettingsMutation();
 
   const toArray = (res) => {
@@ -49,45 +62,42 @@ export default function CrmSettingsPage() {
   const { data: reasonsRes } = useGetCrmLostReasonsQuery(companyId);
   const { data: tagsRes, refetch: refetchTags } = useGetCrmTagsQuery(companyId);
 
+  const pools = toArray(poolsRes);
   const sources = toArray(sourcesRes);
   const statuses = toArray(statusesRes);
   const reasons = toArray(reasonsRes);
   const tags = toArray(tagsRes);
 
-  const [formData, setFormData] = useState({
-    quotationValidityDays: 30,
-    leadQualificationScoreThreshold: 50,
-    autoConvertOnApproval: true,
-    slaFirstResponseHours: 4,
-    autoAssignLeads: true,
-  });
+  const [formData, setFormData] = useState({ ...DEFAULT_CRM_SETTINGS });
 
   useEffect(() => {
     const s = settingsRes?.data || (settingsRes?.id ? settingsRes : null);
     if (s) {
-      setFormData({
-        quotationValidityDays: s.quotationValidityDays ?? 30,
-        leadQualificationScoreThreshold: s.leadQualificationScoreThreshold ?? 50,
-        autoConvertOnApproval: s.autoConvertOnApproval ?? true,
-        slaFirstResponseHours: s.slaFirstResponseHours ?? 4,
-        autoAssignLeads: s.autoAssignLeads ?? true,
-      });
+      setFormData(normalizeCrmSettingsForm(s));
     }
   }, [settingsRes]);
 
   const handleSaveSettings = async (e) => {
     e.preventDefault();
+    const validationError = validateCrmSettingsForm(formData);
+    if (validationError) {
+      setErrorMsg(validationError);
+      return;
+    }
     try {
       setErrorMsg(null);
       await updateSettings({
         companyId,
-        data: formData,
+        data: buildCrmSettingsPayload(formData),
       }).unwrap();
       setSavedSuccess(true);
       setTimeout(() => setSavedSuccess(false), 3000);
+      dispatch(addAlert({ type: 'success', message: 'CRM operational settings updated successfully!' }));
       refetchSettings();
     } catch (err) {
-      setErrorMsg(err?.data?.message || err.message || 'Failed to save settings');
+      const msg = err?.data?.message || err.message || 'Failed to save settings';
+      setErrorMsg(msg);
+      dispatch(addAlert({ type: 'error', message: msg }));
     }
   };
 
@@ -131,69 +141,323 @@ export default function CrmSettingsPage() {
             )}
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              {/* 1. Quotation & Deal Rules */}
               <div className="p-5 bg-zinc-50 dark:bg-[#1C202B] rounded-xl border border-zinc-200 dark:border-[#2A2F3D] space-y-4">
                 <h2 className="text-xs font-bold uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5] flex items-center gap-1.5">
-                  <Sliders size={13} /> Quotation & Deal Rules
+                  <Sliders size={13} /> Quotation &amp; Deal Rules
                 </h2>
-                <div>
-                  <label className="block text-xs font-semibold text-zinc-700 dark:text-[#E6E8EE] mb-1">
-                    Default Quotation Validity (Days)
-                  </label>
-                  <input
-                    type="number"
-                    min="1"
-                    max="365"
-                    value={formData.quotationValidityDays}
-                    onChange={(e) => setFormData({ ...formData, quotationValidityDays: Number(e.target.value) })}
-                    className="w-full px-3 py-2 text-xs rounded-lg border border-zinc-200 dark:border-[#2A2F3D] bg-white dark:bg-[#161922] text-zinc-900 dark:text-white"
-                  />
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-xs font-semibold text-zinc-700 dark:text-[#E6E8EE] mb-1">
+                      Default Quotation Validity (Days)
+                    </label>
+                    <input
+                      type="number"
+                      min="1"
+                      max="365"
+                      value={formData.quotationValidityDays}
+                      onChange={(e) => setFormData({ ...formData, quotationValidityDays: Number(e.target.value) })}
+                      className="w-full px-3 py-2 text-xs rounded-lg border border-zinc-200 dark:border-[#2A2F3D] bg-white dark:bg-[#161922] text-zinc-900 dark:text-white"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-semibold text-zinc-700 dark:text-[#E6E8EE] mb-1">
+                      Default Currency
+                    </label>
+                    <input
+                      type="text"
+                      maxLength={3}
+                      value={formData.baseCurrency}
+                      onChange={(e) => setFormData({ ...formData, baseCurrency: e.target.value.toUpperCase() })}
+                      className="w-full px-3 py-2 text-xs rounded-lg border border-zinc-200 dark:border-[#2A2F3D] bg-white dark:bg-[#161922] text-zinc-900 dark:text-white font-mono"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-semibold text-zinc-700 dark:text-[#E6E8EE] mb-1">
+                      Tax Mode
+                    </label>
+                    <select
+                      value={formData.taxDisplayMode}
+                      onChange={(e) => setFormData({ ...formData, taxDisplayMode: e.target.value })}
+                      className="w-full px-3 py-2 text-xs rounded-lg border border-zinc-200 dark:border-[#2A2F3D] bg-white dark:bg-[#161922] text-zinc-900 dark:text-white"
+                    >
+                      <option value="EXCLUSIVE">Exclusive of Tax</option>
+                      <option value="INCLUSIVE">Inclusive of Tax</option>
+                    </select>
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-semibold text-zinc-700 dark:text-[#E6E8EE] mb-1">
+                      Max Sales Rep Discount Limit (%)
+                    </label>
+                    <input
+                      type="number"
+                      min="0"
+                      max="100"
+                      step="0.5"
+                      value={formData.maxSalesRepDiscountPct}
+                      onChange={(e) => setFormData({ ...formData, maxSalesRepDiscountPct: Number(e.target.value) })}
+                      className="w-full px-3 py-2 text-xs rounded-lg border border-zinc-200 dark:border-[#2A2F3D] bg-white dark:bg-[#161922] text-zinc-900 dark:text-white"
+                    />
+                  </div>
+
+                  <div className="sm:col-span-2">
+                    <label className="block text-xs font-semibold text-zinc-700 dark:text-[#E6E8EE] mb-1">
+                      Stale Deal Threshold (Days)
+                    </label>
+                    <input
+                      type="number"
+                      min="1"
+                      max="365"
+                      value={formData.staleDealThresholdDays}
+                      onChange={(e) => setFormData({ ...formData, staleDealThresholdDays: Number(e.target.value) })}
+                      className="w-full px-3 py-2 text-xs rounded-lg border border-zinc-200 dark:border-[#2A2F3D] bg-white dark:bg-[#161922] text-zinc-900 dark:text-white"
+                    />
+                  </div>
                 </div>
 
-                <div className="flex items-center gap-2 pt-2">
-                  <input
-                    type="checkbox"
-                    id="autoConvert"
-                    checked={formData.autoConvertOnApproval}
-                    onChange={(e) => setFormData({ ...formData, autoConvertOnApproval: e.target.checked })}
-                    className="rounded border-zinc-300 dark:border-[#2A2F3D] text-primary"
-                  />
-                  <label htmlFor="autoConvert" className="text-xs text-zinc-700 dark:text-[#A0A6B5] cursor-pointer">
+                <div className="space-y-2.5 pt-2 border-t border-zinc-200/70 dark:border-[#2A2F3D]">
+                  <label className="flex items-center gap-2 text-xs text-zinc-700 dark:text-[#A0A6B5] cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={Boolean(formData.autoConvertOnApproval)}
+                      onChange={(e) => setFormData({ ...formData, autoConvertOnApproval: e.target.checked })}
+                      className="rounded border-zinc-300 dark:border-[#2A2F3D] text-primary"
+                    />
                     Auto-convert approved quotations into booked Sales Orders
+                  </label>
+
+                  <label className="flex items-center gap-2 text-xs text-zinc-700 dark:text-[#A0A6B5] cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={Boolean(formData.requireClosedLostReason)}
+                      onChange={(e) => setFormData({ ...formData, requireClosedLostReason: e.target.checked })}
+                      className="rounded border-zinc-300 dark:border-[#2A2F3D] text-primary"
+                    />
+                    Require Reason on Closed-Lost Opportunity
                   </label>
                 </div>
               </div>
 
+              {/* 2. SLA, Scoring & Lead Deduplication */}
               <div className="p-5 bg-zinc-50 dark:bg-[#1C202B] rounded-xl border border-zinc-200 dark:border-[#2A2F3D] space-y-4">
                 <h2 className="text-xs font-bold uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5] flex items-center gap-1.5">
-                  <Shield size={13} /> SLA & Lead Qualification
+                  <Shield size={13} /> SLA, Scoring &amp; Lead Deduplication
                 </h2>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-xs font-semibold text-zinc-700 dark:text-[#E6E8EE] mb-1">
+                      Lead Qualification Score Threshold (0 - 100)
+                    </label>
+                    <input
+                      type="number"
+                      min="0"
+                      max="100"
+                      value={formData.leadQualificationScoreThreshold}
+                      onChange={(e) => setFormData({ ...formData, leadQualificationScoreThreshold: Number(e.target.value) })}
+                      className="w-full px-3 py-2 text-xs rounded-lg border border-zinc-200 dark:border-[#2A2F3D] bg-white dark:bg-[#161922] text-zinc-900 dark:text-white"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-semibold text-zinc-700 dark:text-[#E6E8EE] mb-1">
+                      Hot Lead Score Threshold (0 - 100)
+                    </label>
+                    <input
+                      type="number"
+                      min="0"
+                      max="100"
+                      value={formData.hotLeadScoreThreshold}
+                      onChange={(e) => setFormData({ ...formData, hotLeadScoreThreshold: Number(e.target.value) })}
+                      className="w-full px-3 py-2 text-xs rounded-lg border border-zinc-200 dark:border-[#2A2F3D] bg-white dark:bg-[#161922] text-zinc-900 dark:text-white"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-semibold text-zinc-700 dark:text-[#E6E8EE] mb-1">
+                      First Touch SLA Deadline (Hours)
+                    </label>
+                    <input
+                      type="number"
+                      min="1"
+                      max="168"
+                      value={formData.slaFirstResponseHours}
+                      onChange={(e) => setFormData({ ...formData, slaFirstResponseHours: Number(e.target.value) })}
+                      className="w-full px-3 py-2 text-xs rounded-lg border border-zinc-200 dark:border-[#2A2F3D] bg-white dark:bg-[#161922] text-zinc-900 dark:text-white"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-semibold text-zinc-700 dark:text-[#E6E8EE] mb-1">
+                      Follow-Up Cadence (Days)
+                    </label>
+                    <input
+                      type="number"
+                      min="1"
+                      max="90"
+                      value={formData.followUpCadenceDays}
+                      onChange={(e) => setFormData({ ...formData, followUpCadenceDays: Number(e.target.value) })}
+                      className="w-full px-3 py-2 text-xs rounded-lg border border-zinc-200 dark:border-[#2A2F3D] bg-white dark:bg-[#161922] text-zinc-900 dark:text-white"
+                    />
+                  </div>
+
+                  <div className="sm:col-span-2">
+                    <label className="block text-xs font-semibold text-zinc-700 dark:text-[#E6E8EE] mb-1">
+                      Duplicate Lead Handling
+                    </label>
+                    <select
+                      value={formData.duplicateLeadHandling}
+                      onChange={(e) => setFormData({ ...formData, duplicateLeadHandling: e.target.value })}
+                      className="w-full px-3 py-2 text-xs rounded-lg border border-zinc-200 dark:border-[#2A2F3D] bg-white dark:bg-[#161922] text-zinc-900 dark:text-white"
+                    >
+                      <option value="MERGE_BY_CONTACT">Merge by Email / Phone</option>
+                      <option value="BLOCK">Block Duplicate</option>
+                      <option value="ALLOW_WITH_WARNING">Allow with Warning</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+
+              {/* 3. Lead Routing, Automation & SLA Working Hours */}
+              <div className="p-5 bg-zinc-50 dark:bg-[#1C202B] rounded-xl border border-zinc-200 dark:border-[#2A2F3D] space-y-4">
+                <h2 className="text-xs font-bold uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5] flex items-center gap-1.5">
+                  <Users size={13} /> Lead Routing, Automation &amp; SLA Working Hours
+                </h2>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-xs font-semibold text-zinc-700 dark:text-[#E6E8EE] mb-1">
+                      Default Lead Assignment Mode
+                    </label>
+                    <select
+                      value={formData.defaultLeadAssignmentMode}
+                      onChange={(e) => setFormData({ ...formData, defaultLeadAssignmentMode: e.target.value })}
+                      className="w-full px-3 py-2 text-xs rounded-lg border border-zinc-200 dark:border-[#2A2F3D] bg-white dark:bg-[#161922] text-zinc-900 dark:text-white"
+                    >
+                      <option value="ROUND_ROBIN_POOL">Round-Robin Pool</option>
+                      <option value="SALES_MANAGER">Sales Manager</option>
+                      <option value="UNASSIGNED">Unassigned</option>
+                    </select>
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-semibold text-zinc-700 dark:text-[#E6E8EE] mb-1">
+                      Default Round-Robin Pool
+                    </label>
+                    <select
+                      value={formData.defaultRoundRobinPoolId}
+                      disabled={formData.defaultLeadAssignmentMode !== 'ROUND_ROBIN_POOL'}
+                      onChange={(e) => setFormData({ ...formData, defaultRoundRobinPoolId: e.target.value })}
+                      className="w-full px-3 py-2 text-xs rounded-lg border border-zinc-200 dark:border-[#2A2F3D] bg-white dark:bg-[#161922] text-zinc-900 dark:text-white disabled:opacity-50"
+                    >
+                      <option value="">Default Inbound Sales Pool</option>
+                      {pools.map((p) => (
+                        <option key={p.id} value={p.id}>
+                          {p.poolName}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <div className="sm:col-span-2">
+                    <label className="block text-xs font-semibold text-zinc-700 dark:text-[#E6E8EE] mb-1">
+                      Working Timezone
+                    </label>
+                    <select
+                      value={formData.workingTimezone}
+                      onChange={(e) => setFormData({ ...formData, workingTimezone: e.target.value })}
+                      className="w-full px-3 py-2 text-xs rounded-lg border border-zinc-200 dark:border-[#2A2F3D] bg-white dark:bg-[#161922] text-zinc-900 dark:text-white"
+                    >
+                      <option value="Asia/Kolkata">Asia/Kolkata (IST)</option>
+                      <option value="UTC">UTC</option>
+                      <option value="America/New_York">America/New_York (EST)</option>
+                      <option value="Europe/London">Europe/London (GMT)</option>
+                      <option value="Asia/Singapore">Asia/Singapore (SGT)</option>
+                    </select>
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-semibold text-zinc-700 dark:text-[#E6E8EE] mb-1">
+                      Business Hours Start
+                    </label>
+                    <input
+                      type="time"
+                      value={formData.businessHoursStart}
+                      onChange={(e) => setFormData({ ...formData, businessHoursStart: e.target.value })}
+                      className="w-full px-3 py-2 text-xs rounded-lg border border-zinc-200 dark:border-[#2A2F3D] bg-white dark:bg-[#161922] text-zinc-900 dark:text-white"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-semibold text-zinc-700 dark:text-[#E6E8EE] mb-1">
+                      Business Hours End
+                    </label>
+                    <input
+                      type="time"
+                      value={formData.businessHoursEnd}
+                      onChange={(e) => setFormData({ ...formData, businessHoursEnd: e.target.value })}
+                      className="w-full px-3 py-2 text-xs rounded-lg border border-zinc-200 dark:border-[#2A2F3D] bg-white dark:bg-[#161922] text-zinc-900 dark:text-white"
+                    />
+                  </div>
+                </div>
+
+                <div className="space-y-2.5 pt-2 border-t border-zinc-200/70 dark:border-[#2A2F3D]">
+                  <label className="flex items-center gap-2 text-xs text-zinc-700 dark:text-[#A0A6B5] cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={Boolean(formData.autoCreateOpportunityOnConversion)}
+                      onChange={(e) => setFormData({ ...formData, autoCreateOpportunityOnConversion: e.target.checked })}
+                      className="rounded border-zinc-300 dark:border-[#2A2F3D] text-primary"
+                    />
+                    Auto-create Opportunity on Lead conversion
+                  </label>
+
+                  <label className="flex items-center gap-2 text-xs text-zinc-700 dark:text-[#A0A6B5] cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={Boolean(formData.autoScheduleStageFollowUpTasks)}
+                      onChange={(e) => setFormData({ ...formData, autoScheduleStageFollowUpTasks: e.target.checked })}
+                      className="rounded border-zinc-300 dark:border-[#2A2F3D] text-primary"
+                    />
+                    Auto-schedule Stage Follow-Up tasks
+                  </label>
+                </div>
+              </div>
+
+              {/* 4. Reminders & Notifications */}
+              <div className="p-5 bg-zinc-50 dark:bg-[#1C202B] rounded-xl border border-zinc-200 dark:border-[#2A2F3D] space-y-4">
+                <h2 className="text-xs font-bold uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5] flex items-center gap-1.5">
+                  <Bell size={13} /> Reminders &amp; Notifications
+                </h2>
+
                 <div>
                   <label className="block text-xs font-semibold text-zinc-700 dark:text-[#E6E8EE] mb-1">
-                    Lead Qualification Score Threshold (0 - 100)
+                    Activity Reminder Lead Time (Minutes Before)
                   </label>
                   <input
                     type="number"
                     min="0"
-                    max="100"
-                    value={formData.leadQualificationScoreThreshold}
-                    onChange={(e) => setFormData({ ...formData, leadQualificationScoreThreshold: Number(e.target.value) })}
+                    max="1440"
+                    value={formData.activityReminderMinutesBefore}
+                    onChange={(e) => setFormData({ ...formData, activityReminderMinutesBefore: Number(e.target.value) })}
                     className="w-full px-3 py-2 text-xs rounded-lg border border-zinc-200 dark:border-[#2A2F3D] bg-white dark:bg-[#161922] text-zinc-900 dark:text-white"
                   />
-                  <span className="text-[10px] text-zinc-400 mt-1 block">Leads with scores at or above this threshold qualify automatically</span>
                 </div>
 
-                <div>
-                  <label className="block text-xs font-semibold text-zinc-700 dark:text-[#E6E8EE] mb-1">
-                    First Touch SLA Deadline (Hours)
+                <div className="space-y-2.5 pt-2 border-t border-zinc-200/70 dark:border-[#2A2F3D]">
+                  <label className="flex items-center gap-2 text-xs text-zinc-700 dark:text-[#A0A6B5] cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={Boolean(formData.notifyAssigneeOnLeadOrTask)}
+                      onChange={(e) => setFormData({ ...formData, notifyAssigneeOnLeadOrTask: e.target.checked })}
+                      className="rounded border-zinc-300 dark:border-[#2A2F3D] text-primary"
+                    />
+                    Notify assignee on new lead or task assignment
                   </label>
-                  <input
-                    type="number"
-                    min="1"
-                    max="168"
-                    value={formData.slaFirstResponseHours}
-                    onChange={(e) => setFormData({ ...formData, slaFirstResponseHours: Number(e.target.value) })}
-                    className="w-full px-3 py-2 text-xs rounded-lg border border-zinc-200 dark:border-[#2A2F3D] bg-white dark:bg-[#161922] text-zinc-900 dark:text-white"
-                  />
                 </div>
               </div>
             </div>

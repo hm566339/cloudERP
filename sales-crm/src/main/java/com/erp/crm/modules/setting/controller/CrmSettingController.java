@@ -29,6 +29,7 @@ public class CrmSettingController {
     }
 
     @PutMapping("/company")
+    @PatchMapping("/company")
     @Operation(summary = "Update Company CRM Operational Settings")
     public ResponseEntity<ApiResponse<CrmCompanySetting>> updateCompanySetting(
             @RequestBody CrmCompanySetting setting,

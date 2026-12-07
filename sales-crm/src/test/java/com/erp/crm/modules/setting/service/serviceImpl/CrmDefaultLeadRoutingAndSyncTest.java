@@ -1,5 +1,6 @@
 package com.erp.crm.modules.setting.service.serviceImpl;
 
+import com.erp.crm.common.security.CurrentUserContext;
 import com.erp.crm.modules.activity.repository.CrmTaskRepository;
 import com.erp.crm.modules.automation.entity.CrmAutomationAction;
 import com.erp.crm.modules.automation.entity.CrmAutomationExecutionLog;
@@ -252,5 +253,80 @@ class CrmDefaultLeadRoutingAndSyncTest {
         assertEquals(0, secondSync.getRulesSeededCount());
         assertEquals(1, storedPools.size());
         assertEquals(3, storedRules.size());
+    }
+
+    @Test
+    void updateCompanySettingValidatesRangesAndSyncPreservesCustomizedTenantValues() {
+        UUID companyId = UUID.randomUUID();
+        CrmSettingServiceImpl service = new CrmSettingServiceImpl(
+                companySettingRepository,
+                leadStatusRepository,
+                leadSourceRepository,
+                lostReasonRepository,
+                tagRepository
+        );
+        ReflectionTestUtils.setField(service, "systemDefaultConfigRepository", systemDefaultConfigRepository);
+        ReflectionTestUtils.setField(service, "objectMapper", objectMapper);
+
+        CrmCompanySetting existing = CrmCompanySetting.builder()
+                .defaultLeadSourceId(UUID.randomUUID())
+                .quotationValidityDays(45)
+                .hotLeadScoreThreshold(85)
+                .taxDisplayMode("INCLUSIVE")
+                .build();
+        existing.setCompanyId(companyId);
+
+        when(leadStatusRepository.findByCompanyIdAndIsDeletedFalseOrderByDisplayOrderAsc(companyId))
+                .thenReturn(List.of(CrmLeadStatus.builder().id(UUID.randomUUID()).statusCode("NEW").build()));
+        when(leadSourceRepository.findByCompanyIdAndIsDeletedFalseAndIsActiveTrue(companyId))
+                .thenReturn(List.of(CrmLeadSource.builder().id(UUID.randomUUID()).sourceCode("DIRECT").build()));
+        when(companySettingRepository.findByCompanyIdAndIsDeletedFalse(companyId))
+                .thenReturn(Optional.of(existing));
+        when(companySettingRepository.findDistinctActiveCompanyIds()).thenReturn(List.of(companyId));
+        when(systemDefaultConfigRepository.findByConfigKey(SystemCrmDefaultConfig.GLOBAL_KEY))
+                .thenReturn(Optional.empty());
+        when(systemDefaultConfigRepository.save(any(SystemCrmDefaultConfig.class)))
+                .thenAnswer(inv -> inv.getArgument(0));
+        when(companySettingRepository.save(any(CrmCompanySetting.class)))
+                .thenAnswer(inv -> inv.getArgument(0));
+
+        CurrentUserContext.setCompanyId(companyId);
+        try {
+            // Validation range checks
+            CrmCompanySetting invalidScore = CrmCompanySetting.builder().hotLeadScoreThreshold(120).build();
+            assertThrows(IllegalArgumentException.class, () -> service.updateCompanySetting(invalidScore, companyId));
+
+            CrmCompanySetting invalidDays = CrmCompanySetting.builder().staleDealThresholdDays(0).build();
+            assertThrows(IllegalArgumentException.class, () -> service.updateCompanySetting(invalidDays, companyId));
+
+            // Valid update persists expanded operational fields scoped to companyId
+            CrmCompanySetting validUpdate = CrmCompanySetting.builder()
+                    .quotationValidityDays(45)
+                    .taxDisplayMode("INCLUSIVE")
+                    .hotLeadScoreThreshold(85)
+                    .staleDealThresholdDays(14)
+                    .duplicateLeadHandling("BLOCK")
+                    .defaultLeadAssignmentMode("SALES_MANAGER")
+                    .workingTimezone("UTC")
+                    .activityReminderMinutesBefore(15)
+                    .build();
+            CrmCompanySetting saved = service.updateCompanySetting(validUpdate, companyId);
+            assertEquals(companyId, saved.getCompanyId());
+            assertEquals("INCLUSIVE", saved.getTaxDisplayMode());
+            assertEquals(85, saved.getHotLeadScoreThreshold());
+            assertEquals(14, saved.getStaleDealThresholdDays());
+            assertEquals("BLOCK", saved.getDuplicateLeadHandling());
+            assertEquals("SALES_MANAGER", saved.getDefaultLeadAssignmentMode());
+            assertEquals("UTC", saved.getWorkingTimezone());
+            assertEquals(15, saved.getActivityReminderMinutesBefore());
+
+            // Sync to All Companies does not overwrite customized tenant values
+            service.syncGlobalDefaultsToAllCompanies();
+            assertEquals(45, existing.getQuotationValidityDays());
+            assertEquals(85, existing.getHotLeadScoreThreshold());
+            assertEquals("INCLUSIVE", existing.getTaxDisplayMode());
+        } finally {
+            CurrentUserContext.clear();
+        }
     }
 }
