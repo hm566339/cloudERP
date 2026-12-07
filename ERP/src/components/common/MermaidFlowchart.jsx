@@ -305,16 +305,16 @@ export default function MermaidFlowchart({ code }) {
       </div>
 
       {showSource ? (
-        <pre className="p-3.5 overflow-x-auto text-xs font-mono text-[var(--color-text-primary)] bg-[var(--color-surface-2)]/40">
+        <pre className="p-3.5 overflow-x-auto max-w-full text-xs font-mono text-[var(--color-text-primary)] bg-[var(--color-surface-2)]/40">
           <code>{code}</code>
         </pre>
       ) : (
-        <div className="overflow-x-auto p-3 bg-[var(--color-bg-base)]/35">
+        <div className="w-full max-w-full overflow-x-auto p-3 bg-[var(--color-bg-base)]/35">
           <svg
             width={layout.width}
             height={layout.height}
             viewBox={`0 0 ${layout.width} ${layout.height}`}
-            className="mx-auto block"
+            className="mx-auto block max-w-none shrink-0"
           >
             <defs>
               <marker

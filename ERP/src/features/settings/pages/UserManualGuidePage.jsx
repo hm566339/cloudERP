@@ -173,10 +173,10 @@ export default function UserManualGuidePage() {
         </div>
       )}
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 min-h-[620px]">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 min-h-[520px] lg:h-[calc(100vh-15.5rem)] min-w-0">
         {/* Read-Only Folder Tree */}
-        <aside className="lg:col-span-4 xl:col-span-3 bg-[var(--color-surface)] border border-[var(--color-border)] rounded-2xl p-3 flex flex-col">
-          <div className="relative mb-3">
+        <aside className="lg:col-span-4 xl:col-span-3 bg-[var(--color-surface)] border border-[var(--color-border)] rounded-2xl p-3 flex flex-col min-h-0 min-w-0 max-h-[340px] lg:max-h-none lg:h-full overflow-hidden">
+          <div className="relative mb-3 shrink-0">
             <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--color-text-muted)]" />
             <input
               type="text"
@@ -187,7 +187,7 @@ export default function UserManualGuidePage() {
             />
           </div>
 
-          <div className="flex-1 overflow-y-auto space-y-1 pr-1">
+          <div className="flex-1 min-h-0 overflow-y-auto space-y-1 pr-1">
             {loading ? (
               <div className="p-4 text-xs text-[var(--color-text-muted)]">Loading guide...</div>
             ) : filteredFolders.length === 0 ? (
@@ -199,7 +199,7 @@ export default function UserManualGuidePage() {
         </aside>
 
         {/* Read-Only Document Viewer */}
-        <article className="lg:col-span-8 xl:col-span-9 bg-[var(--color-surface)] border border-[var(--color-border)] rounded-2xl p-5 sm:p-6 overflow-y-auto">
+        <article className="lg:col-span-8 xl:col-span-9 bg-[var(--color-surface)] border border-[var(--color-border)] rounded-2xl p-5 sm:p-6 min-h-0 min-w-0 max-w-full lg:h-full overflow-y-auto overflow-x-hidden">
           {!selectedFile ? (
             <div className="h-full flex flex-col items-center justify-center text-center p-8 text-[var(--color-text-muted)]">
               <BookOpen size={36} className="mb-3 opacity-40" />
@@ -209,7 +209,7 @@ export default function UserManualGuidePage() {
               </p>
             </div>
           ) : (
-            <div className="space-y-4">
+            <div className="space-y-4 min-w-0 max-w-full">
               <div className="pb-4 border-b border-[var(--color-border)]">
                 <div className="flex flex-wrap items-center gap-2 text-[11px] text-[var(--color-text-muted)] mb-1.5">
                   <span className="font-semibold text-[var(--color-primary)]">
@@ -224,7 +224,9 @@ export default function UserManualGuidePage() {
                 )}
               </div>
 
-              <MarkdownRenderer content={selectedFile.contentMarkdown || ''} />
+              <div className="min-w-0 max-w-full">
+                <MarkdownRenderer content={selectedFile.contentMarkdown || ''} />
+              </div>
             </div>
           )}
         </article>
