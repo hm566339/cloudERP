@@ -68,6 +68,16 @@ public class TenantIntegrationEntity {
     @Column(name = "last_synced_at")
     private LocalDateTime lastSyncedAt;
 
+    @Column(name = "last_sync_attempt_at")
+    private LocalDateTime lastSyncAttemptAt;
+
+    @Column(name = "last_sync_error", columnDefinition = "text")
+    private String lastSyncError;
+
+    @Builder.Default
+    @Column(name = "consecutive_failures", nullable = false)
+    private Integer consecutiveFailures = 0;
+
     @Column(name = "created_by")
     private UUID createdBy;
 

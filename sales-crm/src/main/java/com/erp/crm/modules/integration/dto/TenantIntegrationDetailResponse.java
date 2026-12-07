@@ -25,6 +25,9 @@ public class TenantIntegrationDetailResponse {
     private String webhookSlug;
     private String webhookUrl;
     private LocalDateTime lastSyncedAt;
+    private LocalDateTime lastSyncAttemptAt;
+    private String lastSyncError;
+    private Integer consecutiveFailures;
     private Map<String, Object> safeCredentials;
     private Map<String, Object> routingConfig;
     private UUID createdBy;

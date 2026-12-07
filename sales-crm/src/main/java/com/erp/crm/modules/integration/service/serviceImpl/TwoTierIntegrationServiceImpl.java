@@ -40,7 +40,10 @@ import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.TransactionDefinition;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionTemplate;
 
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
@@ -64,11 +67,44 @@ public class TwoTierIntegrationServiceImpl implements TwoTierIntegrationService 
 
     @Autowired(required = false)
     private CrmWorkflowClient workflowClient;
+    @Autowired(required = false)
+    private PlatformTransactionManager transactionManager;
     private final CrmIntegrationWebhookLogRepository webhookLogRepository;
     private final ObjectMapper objectMapper;
 
     @Value("${PUBLIC_BASE_URL:https://www.mark2.in}")
     private String publicBaseUrl;
+
+    @Value("${crm.integrations.tradeindia.max-retry-attempts:3}")
+    private int tradeIndiaMaxRetryAttempts = 3;
+
+    @Value("${crm.integrations.tradeindia.retry-base-delay-ms:1000}")
+    private long tradeIndiaRetryBaseDelayMs = 1000L;
+
+    public static class TradeIndiaSyncException extends BusinessValidationException {
+        private final int httpStatus;
+        private final boolean retryable;
+        private final int attemptsMade;
+
+        public TradeIndiaSyncException(int httpStatus, boolean retryable, int attemptsMade, String message) {
+            super(message);
+            this.httpStatus = httpStatus;
+            this.retryable = retryable;
+            this.attemptsMade = attemptsMade;
+        }
+
+        public int getHttpStatus() {
+            return httpStatus;
+        }
+
+        public boolean isRetryable() {
+            return retryable;
+        }
+
+        public int getAttemptsMade() {
+            return attemptsMade;
+        }
+    }
 
     public record HttpResponseData(int statusCode, String body, String errorBody) {
         public boolean isSuccess() {
@@ -78,7 +114,7 @@ public class TwoTierIntegrationServiceImpl implements TwoTierIntegrationService 
 
     // Helper HTTP methods using standard HttpURLConnection (avoids loopback
     // selector issues)
-    private String httpGet(String urlString, int timeoutSeconds) {
+    protected HttpResponseData httpGetDetailed(String urlString, int timeoutSeconds) {
         try {
             java.net.URL url = java.net.URI.create(urlString).toURL();
             java.net.HttpURLConnection conn = (java.net.HttpURLConnection) url.openConnection();
@@ -86,23 +122,35 @@ public class TwoTierIntegrationServiceImpl implements TwoTierIntegrationService 
             conn.setConnectTimeout(timeoutSeconds * 1000);
             conn.setReadTimeout(timeoutSeconds * 1000);
             conn.setRequestProperty("User-Agent", "Mark2-CRM-Connector/1.0");
+            conn.setRequestProperty("Accept", "application/json, text/plain, */*");
+            conn.setRequestProperty("Accept-Language", "en-US,en;q=0.9");
             conn.connect();
             int status = conn.getResponseCode();
             if (status >= 200 && status < 300) {
                 try (java.io.InputStream is = conn.getInputStream()) {
-                    return new String(is.readAllBytes(), StandardCharsets.UTF_8);
+                    String body = new String(is.readAllBytes(), StandardCharsets.UTF_8);
+                    return new HttpResponseData(status, body, null);
                 }
             } else {
+                String err = "";
                 try (java.io.InputStream es = conn.getErrorStream()) {
-                    String err = es != null ? new String(es.readAllBytes(), StandardCharsets.UTF_8) : "";
-                    log.warn("HTTP GET [{}] returned non-success status [{}]: {}",
-                            sanitizeUrlForLog(urlString), status, err);
+                    if (es != null) {
+                        err = new String(es.readAllBytes(), StandardCharsets.UTF_8);
+                    }
                 }
+                log.warn("HTTP GET [{}] returned non-success status [{}]: {}",
+                        sanitizeUrlForLog(urlString), status, sanitizeProviderErrorBody(err));
+                return new HttpResponseData(status, null, err);
             }
         } catch (Exception e) {
             log.warn("HTTP GET [{}] failed: {}", sanitizeUrlForLog(urlString), e.getMessage());
+            return new HttpResponseData(-1, null, e.getMessage());
         }
-        return null;
+    }
+
+    private String httpGet(String urlString, int timeoutSeconds) {
+        HttpResponseData response = httpGetDetailed(urlString, timeoutSeconds);
+        return response.isSuccess() ? response.body() : null;
     }
 
     private String sanitizeUrlForLog(String urlString) {
@@ -835,6 +883,68 @@ public class TwoTierIntegrationServiceImpl implements TwoTierIntegrationService 
                     .build();
         }
 
+        if (code == IntegrationProviderCode.TRADEINDIA) {
+            Map<String, Object> creds = request.getCredentials() != null ? request.getCredentials() : Collections.emptyMap();
+            String userid = creds.get("userid") != null ? String.valueOf(creds.get("userid")).trim() : "";
+            String profileId = creds.get("profile_id") != null ? String.valueOf(creds.get("profile_id")).trim() : "";
+            String key = creds.get("key") != null ? String.valueOf(creds.get("key")).trim() : "";
+
+            if (userid.isBlank() || profileId.isBlank() || key.isBlank()
+                    || key.startsWith("mock_") || key.contains("••••")) {
+                return ConnectionTestResponse.builder()
+                        .success(false)
+                        .verified(false)
+                        .message("TradeIndia requires valid userid, profile_id, and API key.")
+                        .build();
+            }
+
+            String pullUrl = resolveTradeIndiaPullUrl();
+            String today = java.time.LocalDate.now().format(java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd"));
+            String probeUrl = String.format("%s?userid=%s&profile_id=%s&key=%s&from_date=%s&to_date=%s",
+                    pullUrl,
+                    URLEncoder.encode(userid, StandardCharsets.UTF_8),
+                    URLEncoder.encode(profileId, StandardCharsets.UTF_8),
+                    URLEncoder.encode(key, StandardCharsets.UTF_8),
+                    today,
+                    today);
+
+            HttpResponseData response = httpGetDetailed(probeUrl, 8);
+            if (!response.isSuccess()) {
+                String msg = buildTradeIndiaErrorMessage(response.statusCode(), response.errorBody(), 1);
+                return ConnectionTestResponse.builder()
+                        .success(false)
+                        .verified(false)
+                        .message(msg)
+                        .build();
+            }
+
+            if (response.body() != null && !response.body().isBlank()) {
+                try {
+                    JsonNode root = objectMapper.readTree(response.body());
+                    if (root.isObject() && (root.has("error") || "error".equalsIgnoreCase(root.path("status").asText()))) {
+                        return ConnectionTestResponse.builder()
+                                .success(false)
+                                .verified(false)
+                                .message("TradeIndia API rejected credentials/request: " + root.toString())
+                                .build();
+                    }
+                } catch (Exception e) {
+                    return ConnectionTestResponse.builder()
+                            .success(false)
+                            .verified(false)
+                            .message("TradeIndia API returned an unexpected non-JSON response: "
+                                    + sanitizeProviderErrorBody(response.body()))
+                            .build();
+                }
+            }
+
+            return ConnectionTestResponse.builder()
+                    .success(true)
+                    .verified(true)
+                    .message("TradeIndia API credentials and endpoint verified successfully.")
+                    .build();
+        }
+
         return ConnectionTestResponse.builder()
                 .success(true)
                 .verified(true)
@@ -993,7 +1103,6 @@ public class TwoTierIntegrationServiceImpl implements TwoTierIntegrationService 
     }
 
     @Override
-    @Transactional
     public SyncTriggerResponse triggerSync(UUID id, UUID companyId) {
         UUID tenantId = CurrentUserContext.resolveCompanyId(companyId);
 
@@ -1001,11 +1110,11 @@ public class TwoTierIntegrationServiceImpl implements TwoTierIntegrationService 
                 .or(() -> tenantIntegrationRepository.findById(id).filter(e -> !Boolean.TRUE.equals(e.getIsDeleted())))
                 .orElseThrow(() -> new ResourceNotFoundException("Tenant integration not found: " + id));
 
-        if (entity.getStatus() == TenantIntegrationStatus.DISCONNECTED
-                || entity.getStatus() == TenantIntegrationStatus.ERROR) {
-            throw new BusinessValidationException("Cannot sync a disconnected or error integration.");
+        if (entity.getStatus() == TenantIntegrationStatus.DISCONNECTED) {
+            throw new BusinessValidationException("Cannot sync a disconnected integration.");
         }
 
+        LocalDateTime attemptTime = LocalDateTime.now();
         String syncMessage;
         int queuedRecords = 0;
         try {
@@ -1037,6 +1146,7 @@ public class TwoTierIntegrationServiceImpl implements TwoTierIntegrationService 
                 }
             }
         } catch (Exception e) {
+            recordSyncFailureInNewTx(entity, tenantId, attemptTime, e);
             publishIntegrationSyncFailedEvent(
                     tenantId,
                     entity.getProviderCode() != null ? entity.getProviderCode().name() : "WEBHOOK",
@@ -1047,21 +1157,7 @@ public class TwoTierIntegrationServiceImpl implements TwoTierIntegrationService 
         }
 
         LocalDateTime now = LocalDateTime.now();
-        entity.setLastSyncedAt(now);
-        if (entity.getStatus() != TenantIntegrationStatus.CONNECTED) {
-            entity.setStatus(TenantIntegrationStatus.CONNECTED);
-        }
-        tenantIntegrationRepository.save(entity);
-
-        // Also update legacy table if present
-        if (entity.getWebhookSlug() != null) {
-            legacyTenantIntegrationRepository.findByWebhookSlugAndIsDeletedFalse(entity.getWebhookSlug())
-                    .ifPresent(legacy -> {
-                        legacy.setLastSyncAt(now);
-                        legacy.setSyncStatus(IntegrationSyncStatus.ACTIVE);
-                        legacyTenantIntegrationRepository.save(legacy);
-                    });
-        }
+        recordSyncSuccessInTx(entity, now);
 
         return SyncTriggerResponse.builder()
                 .integrationId(id)
@@ -1069,6 +1165,121 @@ public class TwoTierIntegrationServiceImpl implements TwoTierIntegrationService 
                 .queuedRecords(queuedRecords)
                 .message(syncMessage)
                 .build();
+    }
+
+    private void recordSyncSuccessInTx(TenantIntegrationEntity entity, LocalDateTime now) {
+        Runnable action = () -> {
+            entity.setLastSyncedAt(now);
+            entity.setLastSyncAttemptAt(now);
+            entity.setLastSyncError(null);
+            entity.setConsecutiveFailures(0);
+            if (entity.getStatus() != TenantIntegrationStatus.CONNECTED) {
+                entity.setStatus(TenantIntegrationStatus.CONNECTED);
+            }
+            tenantIntegrationRepository.save(entity);
+
+            if (entity.getWebhookSlug() != null) {
+                legacyTenantIntegrationRepository.findByWebhookSlugAndIsDeletedFalse(entity.getWebhookSlug())
+                        .ifPresent(legacy -> {
+                            legacy.setLastSyncAt(now);
+                            legacy.setLastErrorMessage(null);
+                            legacy.setConsecutiveFailures(0);
+                            legacy.setSyncStatus(IntegrationSyncStatus.ACTIVE);
+                            legacyTenantIntegrationRepository.save(legacy);
+                        });
+            }
+        };
+
+        if (transactionManager != null) {
+            TransactionTemplate template = new TransactionTemplate(transactionManager);
+            template.setPropagationBehavior(TransactionDefinition.PROPAGATION_REQUIRED);
+            template.executeWithoutResult(status -> action.run());
+        } else {
+            action.run();
+        }
+    }
+
+    private void recordSyncFailureInNewTx(TenantIntegrationEntity entity, UUID tenantId, LocalDateTime attemptTime,
+            Exception error) {
+        String safeError = sanitizeProviderErrorBody(error.getMessage());
+        if (safeError.isBlank()) {
+            safeError = "Integration sync failed: " + error.getClass().getSimpleName();
+        }
+        int httpStatus = error instanceof TradeIndiaSyncException tie ? tie.getHttpStatus() : 500;
+        boolean retryable = error instanceof TradeIndiaSyncException tie && tie.isRetryable();
+        int attemptsMade = error instanceof TradeIndiaSyncException tie ? tie.getAttemptsMade() : 1;
+        String finalSafeError = safeError;
+
+        Runnable action = () -> {
+            int nextFailureCount = (entity.getConsecutiveFailures() != null ? entity.getConsecutiveFailures() : 0) + 1;
+            entity.setLastSyncAttemptAt(attemptTime);
+            entity.setLastSyncError(finalSafeError);
+            entity.setConsecutiveFailures(nextFailureCount);
+            // Do NOT update lastSyncedAt or force status to CONNECTED on sync failure.
+            tenantIntegrationRepository.save(entity);
+
+            if (entity.getWebhookSlug() != null) {
+                legacyTenantIntegrationRepository.findByWebhookSlugAndIsDeletedFalse(entity.getWebhookSlug())
+                        .ifPresent(legacy -> {
+                            legacy.setLastErrorMessage(finalSafeError);
+                            legacy.setConsecutiveFailures((legacy.getConsecutiveFailures() != null
+                                    ? legacy.getConsecutiveFailures() : 0) + 1);
+                            legacy.setSyncStatus(IntegrationSyncStatus.ERROR);
+                            legacyTenantIntegrationRepository.save(legacy);
+                        });
+            }
+
+            try {
+                Map<String, Object> diagnosticPayload = new LinkedHashMap<>();
+                diagnosticPayload.put("eventType", "PULL_SYNC_FAILURE");
+                diagnosticPayload.put("integrationId", entity.getId().toString());
+                diagnosticPayload.put("provider", entity.getProviderCode() != null ? entity.getProviderCode().name() : "UNKNOWN");
+                diagnosticPayload.put("httpStatus", httpStatus);
+                diagnosticPayload.put("retryable", retryable);
+                diagnosticPayload.put("attemptsMade", attemptsMade);
+                diagnosticPayload.put("attemptedAt", attemptTime.toString());
+                String rawDiagnosticJson = objectMapper.writeValueAsString(diagnosticPayload);
+
+                long backoffMinutes = Math.min(60L, 5L * (1L << Math.min(nextFailureCount - 1, 3)));
+                CrmIntegrationWebhookLog failureLog = CrmIntegrationWebhookLog.builder()
+                        .companyId(tenantId)
+                        .tenantIntegrationId(entity.getId())
+                        .providerCode(mapToLegacyIntegrationProvider(entity.getProviderCode()))
+                        .rawPayload(rawDiagnosticJson)
+                        .idempotencyHash(computeSha256("SYNC_FAIL:" + entity.getId() + ":" + UUID.randomUUID()))
+                        .processingStatus(WebhookProcessingStatus.FAILED)
+                        .retryCount(attemptsMade)
+                        .maxRetries(Math.max(1, tradeIndiaMaxRetryAttempts))
+                        .nextRetryAt(retryable ? attemptTime.plusMinutes(backoffMinutes) : null)
+                        .errorMessage(finalSafeError)
+                        .processedAt(attemptTime)
+                        .build();
+                webhookLogRepository.save(failureLog);
+            } catch (Exception logEx) {
+                log.warn("Failed to persist sync failure troubleshooting log for integration [{}]: {}",
+                        entity.getId(), logEx.getMessage());
+            }
+        };
+
+        if (transactionManager != null) {
+            TransactionTemplate template = new TransactionTemplate(transactionManager);
+            template.setPropagationBehavior(TransactionDefinition.PROPAGATION_REQUIRES_NEW);
+            template.executeWithoutResult(status -> action.run());
+        } else {
+            action.run();
+        }
+    }
+
+    private IntegrationProvider mapToLegacyIntegrationProvider(IntegrationProviderCode code) {
+        if (code == null) {
+            return IntegrationProvider.WEBHOOK;
+        }
+        return switch (code) {
+            case FACEBOOK -> IntegrationProvider.META_LEAD_ADS;
+            case INDIAMART -> IntegrationProvider.INDIAMART;
+            case TRADEINDIA -> IntegrationProvider.TRADEINDIA;
+            default -> IntegrationProvider.WEBHOOK;
+        };
     }
 
     // =========================================================================
@@ -1232,30 +1443,79 @@ public class TwoTierIntegrationServiceImpl implements TwoTierIntegrationService 
         return count;
     }
 
-    private int syncTradeIndiaInquiries(TenantIntegrationEntity entity, UUID tenantId) {
-        Map<String, Object> creds = parseJsonToMap(entity.getCredentialsJson());
-        String userid = String.valueOf(creds.getOrDefault("userid", ""));
-
-        String profileId = String.valueOf(creds.getOrDefault("profile_id", ""));
-        String key = String.valueOf(creds.getOrDefault("key", ""));
-
-        if (userid.isBlank() || profileId.isBlank() || key.isBlank() || key.startsWith("mock_")
-                || key.contains("••••")) {
-            log.info("TradeIndia pull sync skipped: missing or mock credentials");
-            return 0;
-        }
-
-        // Check pullApiUrl from provider globalConfig if present
+    private String resolveTradeIndiaPullUrl() {
         String pullUrl = "https://www.tradeindia.com/utils/my_inquiry.html";
-        IntegrationProviderEntity provider = providerRepository.findByCode(entity.getProviderCode()).orElse(null);
+        IntegrationProviderEntity provider = providerRepository.findByCode(IntegrationProviderCode.TRADEINDIA).orElse(null);
         if (provider != null) {
             Map<String, Object> globalCfg = parseJsonToMap(provider.getGlobalConfigJson());
             if (globalCfg.get("pullApiUrl") != null && !String.valueOf(globalCfg.get("pullApiUrl")).isBlank()) {
-                pullUrl = String.valueOf(globalCfg.get("pullApiUrl"));
+                pullUrl = String.valueOf(globalCfg.get("pullApiUrl")).trim();
             } else if (globalCfg.get("apiBaseUrl") != null && !String.valueOf(globalCfg.get("apiBaseUrl")).isBlank()) {
-                pullUrl = String.valueOf(globalCfg.get("apiBaseUrl"));
+                pullUrl = String.valueOf(globalCfg.get("apiBaseUrl")).trim();
             }
         }
+        return pullUrl;
+    }
+
+    private boolean isRetryableTradeIndiaStatus(int statusCode) {
+        return statusCode <= 0
+                || statusCode == 403
+                || statusCode == 408
+                || statusCode == 429
+                || statusCode >= 500;
+    }
+
+    private String sanitizeProviderErrorBody(String raw) {
+        if (raw == null || raw.isBlank()) {
+            return "";
+        }
+        String noHtml = raw.replaceAll("<[^>]+>", " ").replaceAll("\\s+", " ").trim();
+        String masked = sanitizeUrlForLog(noHtml);
+        return masked.length() > 300 ? masked.substring(0, 300) + "..." : masked;
+    }
+
+    private String buildTradeIndiaErrorMessage(int statusCode, String errorBody, int attemptsMade) {
+        String snippet = sanitizeProviderErrorBody(errorBody);
+        String suffix = snippet.isBlank() ? "" : " Provider response: " + snippet;
+        if (statusCode == 403) {
+            return "TradeIndia API returned HTTP 403 (Access Restricted / Service Under Maintenance) after "
+                    + attemptsMade + " attempt(s). Verify TradeIndia API availability, account/IP permissions in Seller Panel (Inquiries & Contacts -> My Inquiry API), and credentials."
+                    + suffix;
+        }
+        if (statusCode == 401) {
+            return "TradeIndia API authentication failed (HTTP 401). Verify User ID, Profile ID, and API Key." + suffix;
+        }
+        if (statusCode <= 0) {
+            return "TradeIndia API connection failed after " + attemptsMade + " attempt(s)." + suffix;
+        }
+        return "TradeIndia API request failed with HTTP " + statusCode + " after " + attemptsMade + " attempt(s)." + suffix;
+    }
+
+    private void sleepWithBackoff(int attemptIndex) {
+        if (tradeIndiaRetryBaseDelayMs <= 0) {
+            return;
+        }
+        long delayMs = Math.min(30_000L, tradeIndiaRetryBaseDelayMs * (1L << Math.max(0, attemptIndex - 1)));
+        try {
+            Thread.sleep(delayMs);
+        } catch (InterruptedException ie) {
+            Thread.currentThread().interrupt();
+        }
+    }
+
+    private int syncTradeIndiaInquiries(TenantIntegrationEntity entity, UUID tenantId) {
+        Map<String, Object> creds = parseJsonToMap(entity.getCredentialsJson());
+        String userid = creds.get("userid") != null ? String.valueOf(creds.get("userid")).trim() : "";
+        String profileId = creds.get("profile_id") != null ? String.valueOf(creds.get("profile_id")).trim() : "";
+        String key = creds.get("key") != null ? String.valueOf(creds.get("key")).trim() : "";
+
+        if (userid.isBlank() || profileId.isBlank() || key.isBlank() || key.startsWith("mock_")
+                || key.contains("••••")) {
+            throw new TradeIndiaSyncException(400, false, 1,
+                    "TradeIndia pull sync cannot run: missing or masked credentials (userid, profile_id, key).");
+        }
+
+        String pullUrl = resolveTradeIndiaPullUrl();
 
         LocalDateTime end = LocalDateTime.now();
         LocalDateTime start = entity.getLastSyncedAt() != null
@@ -1274,10 +1534,33 @@ public class TwoTierIntegrationServiceImpl implements TwoTierIntegrationService 
                 URLEncoder.encode(fromDate, StandardCharsets.UTF_8),
                 URLEncoder.encode(toDate, StandardCharsets.UTF_8));
 
-        String body = httpGet(fullUrl, 15);
+        int maxAttempts = Math.max(1, tradeIndiaMaxRetryAttempts);
+        HttpResponseData response = null;
+        int attemptsMade = 0;
+
+        for (int attempt = 1; attempt <= maxAttempts; attempt++) {
+            attemptsMade = attempt;
+            response = httpGetDetailed(fullUrl, 15);
+            if (response.isSuccess()) {
+                break;
+            }
+            boolean retryable = isRetryableTradeIndiaStatus(response.statusCode());
+            if (!retryable || attempt == maxAttempts) {
+                throw new TradeIndiaSyncException(
+                        response.statusCode(),
+                        retryable,
+                        attemptsMade,
+                        buildTradeIndiaErrorMessage(response.statusCode(), response.errorBody(), attemptsMade));
+            }
+            log.warn("TradeIndia Pull API attempt {}/{} returned HTTP [{}]; retrying with exponential backoff...",
+                    attempt, maxAttempts, response.statusCode());
+            sleepWithBackoff(attempt);
+        }
+
+        String body = response != null ? response.body() : null;
         if (body == null || body.isBlank()) {
-            throw new BusinessValidationException(
-                    "TradeIndia Pull API returned an empty or failed HTTP response. Verify User ID, Profile ID, and API Key.");
+            throw new TradeIndiaSyncException(200, false, attemptsMade,
+                    "TradeIndia Pull API returned an empty response body. Verify User ID, Profile ID, and API Key.");
         }
 
         Map<String, Object> routingCfg = parseJsonToMap(entity.getRoutingConfigJson());
@@ -1823,7 +2106,7 @@ public class TwoTierIntegrationServiceImpl implements TwoTierIntegrationService 
             if (key.toLowerCase().contains("secret") || key.toLowerCase().contains("token")) {
                 String str = String.valueOf(val);
                 safeCreds.put(key, str.length() > 4 ? "••••••••" + str.substring(str.length() - 4) : "••••••••");
-            } else if (key.equalsIgnoreCase("crmKey")) {
+            } else if (key.equalsIgnoreCase("crmKey") || key.equalsIgnoreCase("key") || key.equalsIgnoreCase("apiKey")) {
                 String str = String.valueOf(val);
                 safeCreds.put(key,
                         str.length() > 4 ? str.substring(0, 3) + "••••" + str.substring(str.length() - 2) : "••••");
@@ -1845,6 +2128,9 @@ public class TwoTierIntegrationServiceImpl implements TwoTierIntegrationService 
                 .webhookSlug(entity.getWebhookSlug())
                 .webhookUrl(webhookUrl)
                 .lastSyncedAt(entity.getLastSyncedAt())
+                .lastSyncAttemptAt(entity.getLastSyncAttemptAt())
+                .lastSyncError(entity.getLastSyncError())
+                .consecutiveFailures(entity.getConsecutiveFailures())
                 .safeCredentials(safeCreds)
                 .routingConfig(routing)
                 .createdBy(entity.getCreatedBy())
