@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { useParams } from 'react-router-dom';
+import { Link, useParams } from 'react-router-dom';
 import {
   BookOpen,
   ChevronDown,
@@ -14,6 +14,7 @@ import {
 import { useAppSelector } from '../../../app/hooks';
 import { selectCurrentCompany } from '../../auth/authSlice';
 import { SettingsLayout, SettingsPageHeader } from '../../../components/settings/shared';
+import SettingsNavbar from '../../../components/settings/SettingsNavbar';
 import MarkdownRenderer from '../../../components/common/MarkdownRenderer';
 import userManualApi from '../../super-admin/api/userManualApi';
 
@@ -154,26 +155,55 @@ export default function UserManualGuidePage() {
   };
 
   return (
-    <SettingsLayout activeTab="guide">
-      <SettingsPageHeader
-        title="ERP & CRM User Guide"
-        description="Read-only module-by-module System Default User Manual synced for your company workspace."
-        actions={
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-[var(--color-surface-2)] text-[var(--color-text-secondary)] border border-[var(--color-border)]">
-            <Lock size={12} />
-            Read-Only Guide
-          </span>
-        }
-      />
+    <SettingsLayout activeTab="guide" showNavbar={false}>
+      <div className="md:hidden">
+        <div className="max-w-lg mx-auto rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-5 shadow-sm">
+          <div className="w-10 h-10 mb-3 rounded-xl bg-[var(--color-surface-2)] text-[var(--color-primary)] flex items-center justify-center">
+            <BookOpen size={20} />
+          </div>
+          <h1 className="text-base font-bold text-[var(--color-text-primary)]">User Guide &amp; Flowcharts</h1>
+          <p className="mt-2 text-sm text-[var(--color-text-secondary)]">
+            The ERP &amp; CRM User Guide and flowcharts are designed for desktop screens. Open this page on a larger screen to view the full documentation.
+          </p>
+          <div className="mt-4 flex flex-wrap gap-2">
+            <Link
+              to={companyId ? `/company/${companyId}/settings` : '/settings/general'}
+              className="inline-flex items-center justify-center rounded-lg bg-[var(--color-primary)] px-3 py-2 text-xs font-semibold text-white hover:opacity-90"
+            >
+              Company Settings
+            </Link>
+            <Link
+              to={companyId ? `/company/${companyId}/dashboard` : '/dashboard'}
+              className="inline-flex items-center justify-center rounded-lg border border-[var(--color-border)] px-3 py-2 text-xs font-semibold text-[var(--color-text-primary)] hover:bg-[var(--color-surface-2)]"
+            >
+              Dashboard
+            </Link>
+          </div>
+        </div>
+      </div>
+
+      <SettingsNavbar activeTab="guide" className="hidden md:block" />
+      <div className="hidden md:block">
+        <SettingsPageHeader
+          title="ERP & CRM User Guide"
+          description="Read-only module-by-module System Default User Manual synced for your company workspace."
+          actions={
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-[var(--color-surface-2)] text-[var(--color-text-secondary)] border border-[var(--color-border)]">
+              <Lock size={12} />
+              Read-Only Guide
+            </span>
+          }
+        />
+      </div>
 
       {error && (
-        <div className="mb-4 p-3 rounded-xl border border-red-500/30 bg-red-500/10 text-red-600 dark:text-red-400 text-xs flex items-center gap-2">
+        <div className="hidden md:flex mb-4 p-3 rounded-xl border border-red-500/30 bg-red-500/10 text-red-600 dark:text-red-400 text-xs items-center gap-2">
           <AlertCircle size={15} />
           <span>{error}</span>
         </div>
       )}
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 min-h-[520px] lg:h-[calc(100vh-15.5rem)] min-w-0">
+      <div className="hidden md:grid grid-cols-1 lg:grid-cols-12 gap-4 min-h-[520px] lg:h-[calc(100vh-15.5rem)] min-w-0">
         {/* Read-Only Folder Tree */}
         <aside className="lg:col-span-4 xl:col-span-3 bg-[var(--color-surface)] border border-[var(--color-border)] rounded-2xl p-3 flex flex-col min-h-0 min-w-0 max-h-[340px] lg:max-h-none lg:h-full overflow-hidden">
           <div className="relative mb-3 shrink-0">
