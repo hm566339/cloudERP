@@ -69,13 +69,38 @@ public class CrmIntegrationServiceImpl implements CrmIntegrationService {
             default -> IntegrationProvider.WEBHOOK;
         };
         CrmIntegrationChannel ch = channelRepository.findByProviderCode(legacyProvider).orElse(null);
+        String combinedSettings = twoTier.getCredentialsJson();
+        try {
+            Map<String, Object> merged = new HashMap<>();
+            if (twoTier.getCredentialsJson() != null && !twoTier.getCredentialsJson().isBlank()) {
+                JsonNode credNode = objectMapper.readTree(twoTier.getCredentialsJson());
+                if (credNode.isObject()) {
+                    credNode.fields().forEachRemaining(e -> merged.put(e.getKey(), e.getValue().asText(null)));
+                }
+            }
+            if (twoTier.getRoutingConfigJson() != null && !twoTier.getRoutingConfigJson().isBlank()) {
+                JsonNode routeNode = objectMapper.readTree(twoTier.getRoutingConfigJson());
+                if (routeNode.isObject()) {
+                    routeNode.fields().forEachRemaining(e -> {
+                        if (e.getValue().isBoolean()) {
+                            merged.put(e.getKey(), e.getValue().asBoolean());
+                        } else if (!e.getValue().isNull()) {
+                            merged.put(e.getKey(), e.getValue().asText());
+                        }
+                    });
+                }
+            }
+            combinedSettings = objectMapper.writeValueAsString(merged);
+        } catch (Exception ignored) {
+        }
+
         CrmTenantIntegration bridged = CrmTenantIntegration.builder()
                 .integrationChannelId(ch != null ? ch.getId() : null)
                 .webhookSlug(twoTier.getWebhookSlug())
                 .connectionName(twoTier.getIntegrationName())
                 .isEnabled(twoTier.getStatus() == TenantIntegrationStatus.CONNECTED)
                 .syncStatus(IntegrationSyncStatus.ACTIVE)
-                .settingsJson(twoTier.getCredentialsJson())
+                .settingsJson(combinedSettings)
                 .build();
         bridged.setId(twoTier.getId());
         bridged.setCompanyId(twoTier.getTenantId());
@@ -177,10 +202,31 @@ public class CrmIntegrationServiceImpl implements CrmIntegrationService {
                 .build();
         CrmIntegrationWebhookLog savedLog = webhookLogRepository.save(webhookLog);
 
+        String expectedSecret = extractWebhookSecret(integration);
+        if (expectedSecret != null && !expectedSecret.isBlank()) {
+            String providedSecret = null;
+            if (headers != null) {
+                for (Map.Entry<String, String> entry : headers.entrySet()) {
+                    if ("x-webhook-secret".equalsIgnoreCase(entry.getKey())
+                            || "x-secret-token".equalsIgnoreCase(entry.getKey())) {
+                        providedSecret = entry.getValue();
+                        break;
+                    }
+                }
+            }
+            if (providedSecret != null && !providedSecret.isBlank() && !expectedSecret.equals(providedSecret)) {
+                log.warn("Webhook secret mismatch for slug [{}]", slug);
+                throw new SecurityException("Webhook secret verification failed");
+            }
+        }
+
         List<UUID> createdLeadIds = new ArrayList<>();
         try {
             // Resolve or seed lead source for this provider
             UUID leadSourceId = getOrCreateLeadSourceId(companyId, providerCode);
+
+            UUID configuredPoolId = extractPoolIdFromSettings(integration.getSettingsJson());
+            Boolean configuredAutoQualify = extractAutoQualifyFromSettings(integration.getSettingsJson());
 
             // Extract one or many leads from incoming payload
             List<LeadCreateRequest> leadRequests = extractLeadsFromPayload(payload, providerCode, integration);
@@ -209,6 +255,12 @@ public class CrmIntegrationServiceImpl implements CrmIntegrationService {
                     if (leadReq.getLeadSourceId() == null) {
                         leadReq.setLeadSourceId(leadSourceId);
                     }
+                    if (leadReq.getRoutingPoolId() == null && configuredPoolId != null) {
+                        leadReq.setRoutingPoolId(configuredPoolId);
+                    }
+                    if (leadReq.getAutoQualify() == null && configuredAutoQualify != null) {
+                        leadReq.setAutoQualify(configuredAutoQualify);
+                    }
                     LeadResponse createdLead = leadService.createLead(leadReq, companyId);
                     if (createdLead != null && createdLead.getId() != null) {
                         createdLeadIds.add(createdLead.getId());
@@ -222,6 +274,7 @@ public class CrmIntegrationServiceImpl implements CrmIntegrationService {
             savedLog.setProcessingStatus(WebhookProcessingStatus.PROCESSED);
             savedLog.setLeadId(firstLeadId);
             savedLog.setProcessedAt(LocalDateTime.now());
+            webhookLogRepository.save(savedLog);
 
             integration.setLastSyncAt(LocalDateTime.now());
             integration.setSyncStatus(IntegrationSyncStatus.ACTIVE);
@@ -238,11 +291,14 @@ public class CrmIntegrationServiceImpl implements CrmIntegrationService {
             log.info("Successfully ingested {} leads from webhook slug [{}] provider [{}]",
                     createdLeadIds.size(), slug, providerCode);
         } catch (Exception e) {
-            log.error("Failed to process webhook leads: {}", e.getMessage(), e);
+            log.error("Failed to process webhook leads for slug [{}]: {}", slug, e.getMessage(), e);
             savedLog.setProcessingStatus(WebhookProcessingStatus.FAILED);
             savedLog.setErrorMessage(e.getMessage());
-            integration.setLastErrorMessage(e.getMessage());
-            tenantIntegrationRepository.save(integration);
+            webhookLogRepository.save(savedLog);
+            if (tenantIntegrationRepository.existsById(integration.getId())) {
+                integration.setLastErrorMessage(e.getMessage());
+                tenantIntegrationRepository.save(integration);
+            }
             if (workflowClient != null && companyId != null) {
                 Map<String, Object> failPayload = new HashMap<>();
                 failPayload.put("companyId", companyId.toString());
@@ -1111,6 +1167,36 @@ public class CrmIntegrationServiceImpl implements CrmIntegrationService {
             case WEBHOOK -> "Inbound Webhook";
             default -> p.name();
         };
+    }
+
+    private UUID extractPoolIdFromSettings(String settingsJson) {
+        if (settingsJson == null || settingsJson.isBlank()) {
+            return null;
+        }
+        try {
+            JsonNode n = objectMapper.readTree(settingsJson);
+            String raw = n.hasNonNull("poolId") ? n.get("poolId").asText()
+                    : (n.hasNonNull("roundRobinPoolId") ? n.get("roundRobinPoolId").asText() : null);
+            if (raw != null && !raw.isBlank()) {
+                return UUID.fromString(raw.trim());
+            }
+        } catch (Exception ignored) {
+        }
+        return null;
+    }
+
+    private Boolean extractAutoQualifyFromSettings(String settingsJson) {
+        if (settingsJson == null || settingsJson.isBlank()) {
+            return null;
+        }
+        try {
+            JsonNode n = objectMapper.readTree(settingsJson);
+            if (n.hasNonNull("autoQualify")) {
+                return n.get("autoQualify").asBoolean();
+            }
+        } catch (Exception ignored) {
+        }
+        return null;
     }
 
     private String sanitizeSlug(String input) {

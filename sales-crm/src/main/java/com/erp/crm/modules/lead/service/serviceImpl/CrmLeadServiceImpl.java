@@ -155,7 +155,12 @@ public class CrmLeadServiceImpl implements CrmLeadService {
                 request.getInquiredProducts() != null && !request.getInquiredProducts().isEmpty());
         lead.setLeadScore(score);
         lead.setScoreGrade(score >= 75 ? LeadRating.HOT : (score >= 40 ? LeadRating.WARM : LeadRating.COLD));
-        lead.setLeadStage(LeadStage.RAW);
+        if (Boolean.TRUE.equals(request.getAutoQualify())) {
+            lead.setIsQualified(true);
+            lead.setLeadStage(LeadStage.SQL);
+        } else {
+            lead.setLeadStage(LeadStage.RAW);
+        }
 
         // Apply first-touch SLA follow-up date if not specified
         if (lead.getNextFollowUpDate() == null) {
@@ -169,16 +174,19 @@ public class CrmLeadServiceImpl implements CrmLeadService {
         UUID currentUserId = TenantUtils.getCurrentUserId();
         if (lead.getOwnerUserId() == null) {
             UUID assignedOwner = null;
-            if (companySetting != null
-                    && Boolean.TRUE.equals(companySetting.getAutoAssignLeads())
-                    && companySetting.getDefaultRoundRobinPoolId() != null
-                    && roundRobinAssignmentService != null) {
+            UUID targetPoolId = request.getRoutingPoolId() != null
+                    ? request.getRoutingPoolId()
+                    : (companySetting != null && Boolean.TRUE.equals(companySetting.getAutoAssignLeads())
+                            ? companySetting.getDefaultRoundRobinPoolId()
+                            : null);
+            if (targetPoolId != null && roundRobinAssignmentService != null) {
                 try {
                     assignedOwner = roundRobinAssignmentService
-                            .getNextAssignee(companyId, companySetting.getDefaultRoundRobinPoolId())
+                            .getNextAssignee(companyId, targetPoolId)
                             .orElse(null);
                 } catch (Exception e) {
-                    log.warn("Default round-robin pool assignment failed for company [{}]: {}", companyId, e.getMessage());
+                    log.warn("Round-robin pool [{}] assignment failed for company [{}]: {}",
+                            targetPoolId, companyId, e.getMessage());
                 }
             }
             if (assignedOwner == null && companySetting != null) {

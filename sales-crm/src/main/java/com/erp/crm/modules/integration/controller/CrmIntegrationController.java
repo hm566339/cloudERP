@@ -294,49 +294,132 @@ public class CrmIntegrationController {
         return ResponseEntity.ok(ack);
     }
 
-    @GetMapping(value = "/webhook/{slug}", produces = org.springframework.http.MediaType.TEXT_PLAIN_VALUE)
-    @Operation(summary = "Meta Ads / Webhook Verification Handshake (hub.challenge)")
-    public ResponseEntity<String> verifyWebhook(
+    @GetMapping(value = "/webhook/{slug}")
+    @Operation(summary = "Meta Ads / Webhook Verification Handshake & GET Lead Push Receiver")
+    public ResponseEntity<?> verifyWebhook(
             @PathVariable String slug,
             @RequestParam(name = "hub.mode", required = false) String hubMode,
             @RequestParam(name = "hub.challenge", required = false) String hubChallenge,
             @RequestParam(name = "hub.verify_token", required = false) String hubVerifyToken,
             @RequestParam(name = "hub_mode", required = false) String altMode,
             @RequestParam(name = "hub_challenge", required = false) String altChallenge,
-            @RequestParam(name = "hub_verify_token", required = false) String altVerifyToken) {
+            @RequestParam(name = "hub_verify_token", required = false) String altVerifyToken,
+            HttpServletRequest request) {
         String mode = hubMode != null ? hubMode : altMode;
         String challenge = hubChallenge != null ? hubChallenge : altChallenge;
         String verifyToken = hubVerifyToken != null ? hubVerifyToken : altVerifyToken;
 
         if ("facebook".equalsIgnoreCase(slug) || "meta".equalsIgnoreCase(slug)) {
             String result = twoTierIntegrationService.verifyFacebookWebhook(mode, challenge, verifyToken);
-            return ResponseEntity.ok(result);
+            return ResponseEntity.ok()
+                    .contentType(org.springframework.http.MediaType.TEXT_PLAIN)
+                    .body(result);
+        }
+
+        // If TradeIndia or another provider pushes lead data via GET query params (no hub.challenge)
+        if (mode == null && challenge == null && hasLeadQueryParams(request)) {
+            String jsonPayload = buildJsonPayloadFromParams(request);
+            WebhookAckResponse ack = integrationService.handleWebhook(
+                    slug, jsonPayload, request.getRemoteAddr(), extractHeaders(request));
+            return ResponseEntity.ok(ack);
         }
 
         String result = integrationService.verifyWebhook(slug, mode, challenge, verifyToken);
-        return ResponseEntity.ok(result);
+        return ResponseEntity.ok()
+                .contentType(org.springframework.http.MediaType.TEXT_PLAIN)
+                .body(result);
     }
 
     @PostMapping("/webhook/{slug}")
-    @Operation(summary = "Public Inbound Webhook Listener (IndiaMART, Meta, Google, etc.)")
+    @Operation(summary = "Public Inbound Webhook Listener (IndiaMART, TradeIndia, Meta, Google, etc.)")
     public ResponseEntity<WebhookAckResponse> handleWebhook(
             @PathVariable String slug,
-            @RequestBody String rawPayload,
+            @RequestBody(required = false) String rawPayload,
             HttpServletRequest request) {
+        Map<String, String> headers = extractHeaders(request);
+
+        if ("facebook".equalsIgnoreCase(slug) || "meta".equalsIgnoreCase(slug)) {
+            WebhookAckResponse ack = twoTierIntegrationService.handleFacebookWebhook(
+                    rawPayload != null ? rawPayload : "", request.getRemoteAddr(), headers);
+            return ResponseEntity.ok(ack);
+        }
+
+        String effectivePayload = resolveWebhookPayload(rawPayload, request);
+        WebhookAckResponse ack = integrationService.handleWebhook(slug, effectivePayload, request.getRemoteAddr(), headers);
+        return ResponseEntity.ok(ack);
+    }
+
+    private Map<String, String> extractHeaders(HttpServletRequest request) {
         Map<String, String> headers = new HashMap<>();
         Enumeration<String> headerNames = request.getHeaderNames();
         while (headerNames != null && headerNames.hasMoreElements()) {
             String name = headerNames.nextElement();
             headers.put(name, request.getHeader(name));
         }
+        return headers;
+    }
 
-        if ("facebook".equalsIgnoreCase(slug) || "meta".equalsIgnoreCase(slug)) {
-            WebhookAckResponse ack = twoTierIntegrationService.handleFacebookWebhook(rawPayload, request.getRemoteAddr(), headers);
-            return ResponseEntity.ok(ack);
+    private boolean hasLeadQueryParams(HttpServletRequest request) {
+        Map<String, String[]> params = request.getParameterMap();
+        if (params == null || params.isEmpty()) {
+            return false;
         }
+        for (String key : params.keySet()) {
+            if (!key.startsWith("hub.") && !key.startsWith("hub_")) {
+                return true;
+            }
+        }
+        return false;
+    }
 
-        WebhookAckResponse ack = integrationService.handleWebhook(slug, rawPayload, request.getRemoteAddr(), headers);
-        return ResponseEntity.ok(ack);
+    private String resolveWebhookPayload(String rawPayload, HttpServletRequest request) {
+        String contentType = request.getContentType();
+        boolean isFormEncoded = contentType != null
+                && contentType.toLowerCase().contains("application/x-www-form-urlencoded");
+
+        if (rawPayload == null || rawPayload.isBlank()) {
+            return buildJsonPayloadFromParams(request);
+        }
+        String trimmed = rawPayload.trim();
+        if (isFormEncoded && !trimmed.startsWith("{") && !trimmed.startsWith("[")) {
+            String fromParams = buildJsonPayloadFromParams(request);
+            if (!"{}".equals(fromParams)) {
+                return fromParams;
+            }
+            return parseFormUrlEncodedString(trimmed);
+        }
+        return rawPayload;
+    }
+
+    private String buildJsonPayloadFromParams(HttpServletRequest request) {
+        Map<String, String> flat = new HashMap<>();
+        request.getParameterMap().forEach((k, v) -> {
+            if (v != null && v.length > 0 && v[0] != null) {
+                flat.put(k, v[0]);
+            }
+        });
+        try {
+            return new com.fasterxml.jackson.databind.ObjectMapper().writeValueAsString(flat);
+        } catch (Exception e) {
+            return "{}";
+        }
+    }
+
+    private String parseFormUrlEncodedString(String body) {
+        Map<String, String> flat = new HashMap<>();
+        for (String pair : body.split("&")) {
+            int idx = pair.indexOf('=');
+            if (idx > 0) {
+                String k = java.net.URLDecoder.decode(pair.substring(0, idx), java.nio.charset.StandardCharsets.UTF_8);
+                String v = java.net.URLDecoder.decode(pair.substring(idx + 1), java.nio.charset.StandardCharsets.UTF_8);
+                flat.put(k, v);
+            }
+        }
+        try {
+            return new com.fasterxml.jackson.databind.ObjectMapper().writeValueAsString(flat);
+        } catch (Exception e) {
+            return body;
+        }
     }
 
     @GetMapping("/channels")

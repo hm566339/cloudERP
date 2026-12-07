@@ -95,13 +95,21 @@ public class TwoTierIntegrationServiceImpl implements TwoTierIntegrationService 
             } else {
                 try (java.io.InputStream es = conn.getErrorStream()) {
                     String err = es != null ? new String(es.readAllBytes(), StandardCharsets.UTF_8) : "";
-                    log.warn("HTTP GET [{}] returned non-success status [{}]: {}", urlString, status, err);
+                    log.warn("HTTP GET [{}] returned non-success status [{}]: {}",
+                            sanitizeUrlForLog(urlString), status, err);
                 }
             }
         } catch (Exception e) {
-            log.warn("HTTP GET [{}] failed: {}", urlString, e.getMessage());
+            log.warn("HTTP GET [{}] failed: {}", sanitizeUrlForLog(urlString), e.getMessage());
         }
         return null;
+    }
+
+    private String sanitizeUrlForLog(String urlString) {
+        if (urlString == null) {
+            return "";
+        }
+        return urlString.replaceAll("(?i)(key|crmKey|access_token|secret)=[^&]+", "$1=***");
     }
 
     private HttpResponseData httpPostForm(String urlString, Map<String, String> formData, int timeoutSeconds) {
@@ -1268,8 +1276,20 @@ public class TwoTierIntegrationServiceImpl implements TwoTierIntegrationService 
 
         String body = httpGet(fullUrl, 15);
         if (body == null || body.isBlank()) {
-            return 0;
+            throw new BusinessValidationException(
+                    "TradeIndia Pull API returned an empty or failed HTTP response. Verify User ID, Profile ID, and API Key.");
         }
+
+        Map<String, Object> routingCfg = parseJsonToMap(entity.getRoutingConfigJson());
+        UUID poolId = null;
+        Object rawPoolId = routingCfg.get("poolId") != null ? routingCfg.get("poolId") : routingCfg.get("roundRobinPoolId");
+        if (rawPoolId != null && !String.valueOf(rawPoolId).isBlank()) {
+            try {
+                poolId = UUID.fromString(String.valueOf(rawPoolId).trim());
+            } catch (IllegalArgumentException ignored) {
+            }
+        }
+        Boolean autoQualify = routingCfg.get("autoQualify") instanceof Boolean b ? b : null;
 
         int count = 0;
         try {
@@ -1280,6 +1300,9 @@ public class TwoTierIntegrationServiceImpl implements TwoTierIntegrationService 
             } else if (root.isArray()) {
                 root.forEach(inquiryNodes::add);
             } else if (root.isObject()) {
+                if (root.has("error") || "error".equalsIgnoreCase(root.path("status").asText())) {
+                    throw new BusinessValidationException("TradeIndia Pull API error: " + root.toString());
+                }
                 inquiryNodes.add(root);
             }
 
@@ -1300,10 +1323,18 @@ public class TwoTierIntegrationServiceImpl implements TwoTierIntegrationService 
                     String company = getFieldIgnoreCase(item, "sender_co", "sender_company", "company_name", "company");
                     String city = getFieldIgnoreCase(item, "sender_city", "city");
                     String state = getFieldIgnoreCase(item, "sender_state", "state");
+                    String address = getFieldIgnoreCase(item, "sender_address", "address");
                     String subject = getFieldIgnoreCase(item, "product_name", "subject", "product", "item_name");
                     String msg = getFieldIgnoreCase(item, "message", "query", "description", "details");
 
                     String[] names = splitFullName(name != null ? name : "TradeIndia Buyer");
+                    List<LeadCreateRequest.ProductInterestRequest> products = null;
+                    if (subject != null && !subject.isBlank()) {
+                        products = List.of(LeadCreateRequest.ProductInterestRequest.builder()
+                                .productName(subject.trim())
+                                .specifications(msg)
+                                .build());
+                    }
                     LeadCreateRequest leadReq = LeadCreateRequest.builder()
                             .firstName(names[0])
                             .lastName(names[1])
@@ -1313,12 +1344,16 @@ public class TwoTierIntegrationServiceImpl implements TwoTierIntegrationService 
                             .city(city)
                             .state(state)
                             .country("India")
+                            .addressLine1(address)
                             .rawInquiryText(msg != null ? msg : subject)
                             .externalLeadId(rfiId)
                             .utmSource("TradeIndia")
                             .utmMedium("b2b_marketplace")
                             .tenantIntegrationId(entity.getId())
                             .leadSourceId(sourceId)
+                            .routingPoolId(poolId)
+                            .autoQualify(autoQualify)
+                            .inquiredProducts(products)
                             .build();
 
                     leadService.createLead(leadReq, tenantId);
@@ -1327,8 +1362,11 @@ public class TwoTierIntegrationServiceImpl implements TwoTierIntegrationService 
             } finally {
                 CurrentUserContext.clearCompanyId();
             }
+        } catch (BusinessValidationException bve) {
+            throw bve;
         } catch (Exception e) {
             log.warn("Error parsing TradeIndia inquiries: {}", e.getMessage());
+            throw new BusinessValidationException("Failed to parse TradeIndia Pull API response: " + e.getMessage());
         }
         return count;
     }

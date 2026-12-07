@@ -83,6 +83,10 @@ public class LeadCreateRequest {
 
     private UUID ownerUserId;
 
+    private UUID routingPoolId;
+
+    private Boolean autoQualify;
+
     private UUID assignedTeamId;
 
     private List<ProductInterestRequest> inquiredProducts;
