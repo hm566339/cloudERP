@@ -1,4 +1,5 @@
 import React from 'react';
+import MermaidFlowchart from './MermaidFlowchart';
 
 function renderInline(text) {
   if (!text) return null;
@@ -48,6 +49,7 @@ export default function MarkdownRenderer({ content = '' }) {
     }
 
     if (trimmed.startsWith('```')) {
+      const lang = trimmed.slice(3).trim().toLowerCase();
       const codeLines = [];
       i++;
       while (i < lines.length && !lines[i].trim().startsWith('```')) {
@@ -55,14 +57,19 @@ export default function MarkdownRenderer({ content = '' }) {
         i++;
       }
       i++;
-      blocks.push(
-        <pre
-          key={`code-${i}`}
-          className="p-3.5 rounded-xl bg-[var(--color-surface-2)] border border-[var(--color-border)] overflow-x-auto text-xs font-mono text-[var(--color-text-primary)] my-3"
-        >
-          <code>{codeLines.join('\n')}</code>
-        </pre>
-      );
+      const blockContent = codeLines.join('\n');
+      if (lang === 'mermaid') {
+        blocks.push(<MermaidFlowchart key={`mermaid-${i}`} code={blockContent} />);
+      } else {
+        blocks.push(
+          <pre
+            key={`code-${i}`}
+            className="p-3.5 rounded-xl bg-[var(--color-surface-2)] border border-[var(--color-border)] overflow-x-auto text-xs font-mono text-[var(--color-text-primary)] my-3"
+          >
+            <code>{blockContent}</code>
+          </pre>
+        );
+      }
       continue;
     }
 
