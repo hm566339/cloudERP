@@ -1170,6 +1170,15 @@ const handleConnectAndSync = async (e) => {
                                   />
                                   <span className="font-medium">Auto-mark incoming inquiries as Qualified</span>
                                 </label>
+
+                                <div className="p-2.5 rounded-lg bg-emerald-50/70 dark:bg-emerald-950/20 border border-emerald-200/80 dark:border-emerald-800/40 text-[11px] text-emerald-800 dark:text-emerald-300 flex items-start gap-2">
+                                  <Zap className="w-3.5 h-3.5 text-emerald-600 shrink-0 mt-0.5" />
+                                  <span>
+                                    Inbound leads from this channel will automatically trigger active{' '}
+                                    <code className="font-mono font-semibold">CRM_LEAD_CREATED</code> System Default
+                                    workflows (Instant Follow-Up Task, Hot Lead Alert, and Channel Intake Activity).
+                                  </span>
+                                </div>
                               </div>
                             )}
                           </div>

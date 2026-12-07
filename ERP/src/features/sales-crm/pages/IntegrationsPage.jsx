@@ -17,7 +17,10 @@ import {
   Lock,
   Trash2,
   Sliders,
-  Shield
+  Shield,
+  ChevronDown,
+  ChevronRight,
+  Workflow
 } from 'lucide-react';
 import PageHeader from '../../../components/common/PageHeader';
 import DataTable, { DataTableStatusBadge } from '../../../components/data-table';
@@ -39,6 +42,12 @@ import IntegrationFormModal from '../components/IntegrationFormModal';
 import SystemAdminProvidersModal from '../components/SystemAdminProvidersModal';
 import IntegrationProviderLogo from '../components/IntegrationProviderLogo';
 import IntegrationsCampaignsHeader from '../components/IntegrationsCampaignsHeader';
+import automationApi from '../../automation-builder/api/automationApi';
+import {
+  DEFAULT_CRM_SYSTEM_WORKFLOWS,
+  extractActiveCrmWorkflows,
+  buildIntegrationRoutingSummary,
+} from '../utils/crmIntegrationPipelineHelpers';
 
 export default function IntegrationsPage() {
   const { companyId } = useParams();
@@ -67,6 +76,8 @@ export default function IntegrationsPage() {
   const [deleteItem, setDeleteItem] = useState(null);
   const [isBatchDeleteOpen, setIsBatchDeleteOpen] = useState(false);
   const [selectedRows, setSelectedRows] = useState([]);
+  const [isPipelineOpen, setIsPipelineOpen] = useState(true);
+  const [activeCrmWorkflows, setActiveCrmWorkflows] = useState([]);
 
   // Enterprise DataTable Toolbar State (Matches Trial Balance standards)
   const initialFilters = {
@@ -139,6 +150,24 @@ export default function IntegrationsPage() {
     if (Array.isArray(rulesRes?.data)) return rulesRes.data;
     return [];
   }, [rulesRes]);
+
+  useEffect(() => {
+    let cancelled = false;
+    if (!companyId) return undefined;
+    automationApi
+      .listWorkflows({ companyId, status: 'ACTIVE', size: 100 })
+      .then((res) => {
+        if (!cancelled) {
+          setActiveCrmWorkflows(extractActiveCrmWorkflows(res));
+        }
+      })
+      .catch(() => {
+        if (!cancelled) setActiveCrmWorkflows([]);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [companyId]);
 
   const basicFilters = useMemo(() => [
     {
@@ -456,17 +485,14 @@ export default function IntegrationsPage() {
       key: 'routing',
       id: 'routing',
       label: 'ROUTING RULES',
-      className: 'min-w-[220px]',
+      className: 'min-w-[240px]',
       render: (val, item) => {
-        const configuredPoolId = item?.routingConfig?.poolId;
-        const matchedPool =
-          pools.find((p) => p.id === configuredPoolId) ||
-          pools.find((p) => p.isDefault || p.isSystemDefault);
-        const poolLabel = matchedPool?.poolName || matchedPool?.name || 'Default Inbound Sales Pool';
-        const hasLeadCreatedRule = automationRules.some(
-          (r) => r?.isActive && String(r?.triggerEvent || '').includes('LEAD_CREATED')
+        const { poolLabel, workflowBadge, autoQualify } = buildIntegrationRoutingSummary(
+          item,
+          pools,
+          automationRules,
+          activeCrmWorkflows
         );
-        const auto = item?.routingConfig?.autoQualify ?? true;
         return (
           <div className="flex flex-col gap-1">
             <span className="text-[11px] font-semibold text-zinc-700 dark:text-[#E6E8EE] truncate">
@@ -474,9 +500,9 @@ export default function IntegrationsPage() {
             </span>
             <div className="flex items-center gap-1.5 flex-wrap">
               <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-primary/10 text-primary">
-                {hasLeadCreatedRule ? 'CRM_LEAD_CREATED' : 'Default Lead Routing'}
+                {workflowBadge}
               </span>
-              {auto && (
+              {autoQualify && (
                 <span className="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
                   Auto-Qualify
                 </span>
@@ -486,7 +512,7 @@ export default function IntegrationsPage() {
         );
       },
     },
-  ], [copiedId, pools, automationRules]);
+  ], [copiedId, pools, automationRules, activeCrmWorkflows]);
 
   const rowActions = useMemo(() => [
     {
@@ -569,6 +595,92 @@ export default function IntegrationsPage() {
 
       {/* Main Content Area: Focused Clean Table & Pagination (Matches Trial Balance) */}
       <div className="flex-1 p-6 overflow-y-auto flex flex-col gap-5 min-h-0">
+        {/* Active CRM Automation Pipeline Strip */}
+        <div className="bg-white dark:bg-[#161922] rounded-xl border border-zinc-200 dark:border-[#2A2F3D] shadow-2xs shrink-0">
+          <div className="px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+            <button
+              type="button"
+              onClick={() => setIsPipelineOpen((prev) => !prev)}
+              className="flex items-center gap-2 text-left cursor-pointer"
+            >
+              {isPipelineOpen ? (
+                <ChevronDown size={15} className="text-zinc-400" />
+              ) : (
+                <ChevronRight size={15} className="text-zinc-400" />
+              )}
+              <Workflow size={15} className="text-primary" />
+              <span className="text-xs font-bold text-zinc-900 dark:text-white">
+                Active CRM Automation Pipeline
+              </span>
+              <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
+                {activeCrmWorkflows.length > 0
+                  ? `${activeCrmWorkflows.length} Active CRM Workflow(s)`
+                  : 'System Defaults Ready'}
+              </span>
+            </button>
+
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => navigate(`/company/${companyId}/sales-crm/automation`)}
+                className="text-[11px] font-semibold text-primary hover:underline cursor-pointer"
+              >
+                Manage Routing Rules
+              </button>
+              <span className="text-zinc-300 dark:text-zinc-700">|</span>
+              <button
+                type="button"
+                onClick={() => navigate(`/company/${companyId}/automation`)}
+                className="text-[11px] font-semibold text-primary hover:underline cursor-pointer"
+              >
+                View Workflows
+              </button>
+              {Boolean(isSuperAdmin) && (
+                <>
+                  <span className="text-zinc-300 dark:text-zinc-700">|</span>
+                  <button
+                    type="button"
+                    onClick={() => navigate(`/company/${companyId}/sales-crm/settings`)}
+                    className="text-[11px] font-semibold text-indigo-600 dark:text-indigo-400 hover:underline cursor-pointer"
+                  >
+                    Global Defaults
+                  </button>
+                </>
+              )}
+            </div>
+          </div>
+
+          {isPipelineOpen && (
+            <div className="px-4 pb-3.5 pt-1 border-t border-zinc-100 dark:border-[#2A2F3D] grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+              {DEFAULT_CRM_SYSTEM_WORKFLOWS.map((tpl) => {
+                const liveMatch = activeCrmWorkflows.find(
+                  (w) => w?.templateKey === tpl.templateKey || w?.name === tpl.name
+                );
+                return (
+                  <div
+                    key={tpl.templateKey}
+                    className="p-2.5 rounded-lg bg-zinc-50 dark:bg-[#1C202B] border border-zinc-200/80 dark:border-[#2A2F3D] space-y-1"
+                  >
+                    <div className="flex items-center justify-between gap-1.5">
+                      <span className="text-[11px] font-bold text-zinc-900 dark:text-white truncate" title={tpl.name}>
+                        {tpl.name}
+                      </span>
+                      <span className="w-2 h-2 rounded-full bg-emerald-500 shrink-0" title={liveMatch ? 'Active' : 'System Default'} />
+                    </div>
+                    <div className="flex items-center gap-1 flex-wrap text-[10px] font-mono text-zinc-500 dark:text-[#A0A6B5]">
+                      <span className="px-1.5 py-0.5 rounded bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D]">
+                        {tpl.triggerLabel}
+                      </span>
+                      <span>→</span>
+                      <span className="text-primary font-semibold">{tpl.actionSummary}</span>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
+
         <div className="flex-1 flex flex-col min-h-[300px]">
           <div className="flex-1 min-h-[300px]">
             <DataTable
