@@ -20,6 +20,7 @@ import {
 } from 'lucide-react';
 import PageHeader from '../../../components/common/PageHeader';
 import MarkdownRenderer from '../../../components/common/MarkdownRenderer';
+import confirmDialog from '../../../utils/confirmDialog';
 import userManualApi from '../api/userManualApi';
 
 function findFileInTree(folders, fileId) {
@@ -198,10 +199,17 @@ export default function PlatformUserManualPage() {
 
   const handleDeleteFolder = async (folder) => {
     const hasContents = (folder.children?.length || 0) > 0 || (folder.files?.length || 0) > 0;
-    const msg = hasContents
-      ? `Folder "${folder.name}" contains sub-folders or manual files. Delete folder and all its contents?`
-      : `Delete empty folder "${folder.name}"?`;
-    if (!window.confirm(msg)) return;
+    const confirmed = await confirmDialog({
+      title: 'Delete Manual Folder',
+      message: hasContents
+        ? `Folder "${folder.name}" contains sub-folders or manual files. Delete folder and all its contents?`
+        : `Delete empty folder "${folder.name}"?`,
+      info: hasContents ? 'All nested sub-folders and manual pages inside this folder will also be removed.' : null,
+      isDestructive: true,
+      confirmLabel: 'Yes, Delete',
+      cancelLabel: 'Cancel',
+    });
+    if (!confirmed) return;
     setError(null);
     try {
       await userManualApi.deleteFolder(folder.id, hasContents);
@@ -270,7 +278,14 @@ export default function PlatformUserManualPage() {
 
   const handleDeleteFile = async () => {
     if (!draftFile?.id) return;
-    if (!window.confirm(`Delete manual file "${draftFile.title}"?`)) return;
+    const confirmed = await confirmDialog({
+      title: 'Delete Manual File',
+      message: `Are you sure you want to delete "${draftFile.title}"?`,
+      isDestructive: true,
+      confirmLabel: 'Yes, Delete',
+      cancelLabel: 'Cancel',
+    });
+    if (!confirmed) return;
     setError(null);
     try {
       await userManualApi.deleteFile(draftFile.id);
