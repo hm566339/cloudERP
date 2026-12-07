@@ -10,7 +10,9 @@ import {
   Play,
   RotateCw,
   Clock,
-  Layers
+  Layers,
+  Shield,
+  RotateCcw
 } from 'lucide-react';
 import PageHeader from '../../../components/common/PageHeader';
 import ModuleTabs from '../../../components/module-tabs';
@@ -22,6 +24,7 @@ import {
   useGetCrmAutomationLogsQuery,
   useDeleteCrmAutomationRuleMutation,
   useUpdateCrmAutomationRuleMutation,
+  useRestoreCrmAutomationDefaultsMutation,
 } from '../../../api/sales-crm/crm.api';
 import AutomationRuleModal from '../components/AutomationRuleModal';
 import RoundRobinPoolModal from '../components/RoundRobinPoolModal';
@@ -42,6 +45,7 @@ export default function AutomationPage() {
 
   const [deleteRule, { isLoading: isDeletingRule }] = useDeleteCrmAutomationRuleMutation();
   const [updateRule] = useUpdateCrmAutomationRuleMutation();
+  const [restoreDefaults, { isLoading: isRestoringDefaults }] = useRestoreCrmAutomationDefaultsMutation();
 
   const toArray = (res) => {
     if (Array.isArray(res)) return res;
@@ -105,6 +109,16 @@ export default function AutomationPage() {
     }
   };
 
+  const handleRestoreDefaults = async () => {
+    try {
+      await restoreDefaults(companyId).unwrap();
+      refetchRules();
+      refetchPools();
+    } catch (err) {
+      console.error('Failed to restore system default rules & pool', err);
+    }
+  };
+
   const ruleColumns = useMemo(() => [
     {
       id: 'ruleName',
@@ -114,20 +128,28 @@ export default function AutomationPage() {
       className: 'min-w-[220px]',
       render: (val, r) => (
         <div className="space-y-0.5">
-          <span className="font-semibold text-xs text-zinc-900 dark:text-white block">{r?.ruleName || val}</span>
-          <span className="text-[11px] font-mono text-zinc-500 uppercase">{r?.triggerEvent}</span>
+          <div className="flex items-center gap-1.5 flex-wrap">
+            <span className="font-semibold text-xs text-zinc-900 dark:text-white">{r?.ruleName || val}</span>
+            {r?.isSystemDefault && (
+              <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-semibold bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border border-indigo-200/70 dark:border-indigo-800/50">
+                <Shield size={10} />
+                System Default
+              </span>
+            )}
+          </div>
+          <span className="text-[11px] font-mono text-zinc-500 uppercase block">{r?.triggerEvent}</span>
         </div>
       ),
     },
     {
-      id: 'conditionExpression',
+      id: 'filterConditionsJson',
       label: 'CONDITION EXPRESSION (SPEL)',
       sortable: true,
       headerClassName: 'min-w-[240px]',
       className: 'min-w-[240px]',
       render: (val, r) => (
         <span className="font-mono text-xs text-zinc-700 dark:text-[#A0A6B5] bg-zinc-100 dark:bg-[#1C202B] px-2 py-0.5 rounded border border-zinc-200 dark:border-[#2A2F3D]">
-          {r?.conditionExpression || val || 'Always True (Default)'}
+          {r?.filterConditionsJson || r?.conditionExpression || val || 'Always True (Default)'}
         </span>
       ),
     },
@@ -137,11 +159,14 @@ export default function AutomationPage() {
       sortable: true,
       headerClassName: 'w-44',
       className: 'w-44 whitespace-nowrap',
-      render: (val, r) => (
-        <span className="px-2 py-0.5 rounded text-[11px] font-semibold bg-primary/10 text-primary">
-          {(r?.actionType || val)?.replace(/_/g, ' ')}
-        </span>
-      ),
+      render: (val, r) => {
+        const resolvedAction = r?.actions?.[0]?.actionType || r?.actionType || val;
+        return (
+          <span className="px-2 py-0.5 rounded text-[11px] font-semibold bg-primary/10 text-primary">
+            {resolvedAction?.replace(/_/g, ' ') || '—'}
+          </span>
+        );
+      },
     },
     {
       id: 'isActive',
@@ -186,9 +211,17 @@ export default function AutomationPage() {
       headerClassName: 'min-w-[220px]',
       className: 'min-w-[220px]',
       render: (val, r) => (
-        <span className="font-semibold text-xs text-zinc-900 dark:text-white">
-          {r?.poolName || val}
-        </span>
+        <div className="flex items-center gap-1.5 flex-wrap">
+          <span className="font-semibold text-xs text-zinc-900 dark:text-white">
+            {r?.poolName || val}
+          </span>
+          {(r?.isSystemDefault || r?.isDefault) && (
+            <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-semibold bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border border-indigo-200/70 dark:border-indigo-800/50">
+              <Shield size={10} />
+              System Default
+            </span>
+          )}
+        </div>
       ),
     },
     {
@@ -327,6 +360,17 @@ export default function AutomationPage() {
         icon={Cpu}
         actions={
           <div className="flex items-center gap-2">
+            {(rules.length === 0 || pools.length === 0) && (
+              <button
+                type="button"
+                disabled={isRestoringDefaults}
+                onClick={handleRestoreDefaults}
+                className="btn-secondary flex items-center gap-1.5 text-xs font-semibold h-8 px-3 rounded-lg border border-indigo-200 dark:border-indigo-800/60 bg-indigo-50/70 dark:bg-indigo-950/40 text-indigo-700 dark:text-indigo-300 hover:bg-indigo-100 dark:hover:bg-indigo-900/50 transition-colors disabled:opacity-50"
+              >
+                <RotateCcw className={`w-3.5 h-3.5 ${isRestoringDefaults ? 'animate-spin' : ''}`} />
+                <span>{isRestoringDefaults ? 'Restoring...' : 'Restore Defaults'}</span>
+              </button>
+            )}
             <button
               type="button"
               onClick={() => setIsPoolModalOpen(true)}

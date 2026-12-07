@@ -37,4 +37,12 @@ public class CrmRoundRobinPool extends BaseEntity {
     @Builder.Default
     @Column(name = "is_active", nullable = false)
     private Boolean isActive = true;
+
+    @Builder.Default
+    @Column(name = "is_default", nullable = false)
+    private Boolean isDefault = false;
+
+    @Builder.Default
+    @Column(name = "is_system_default", nullable = false)
+    private Boolean isSystemDefault = false;
 }

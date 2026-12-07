@@ -19,6 +19,8 @@ public class RoundRobinPoolResponse {
     private String poolCode;
     private RoundRobinStrategy routingStrategy;
     private Boolean isActive;
+    private Boolean isDefault;
+    private Boolean isSystemDefault;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
     private List<RoundRobinMemberResponse> members;

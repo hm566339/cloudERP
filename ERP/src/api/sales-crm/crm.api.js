@@ -571,6 +571,16 @@ export const crmApiSlice = baseApi.injectEndpoints({
       providesTags: ['CRM_AUTOMATION_LOGS'],
     }),
 
+    restoreCrmAutomationDefaults: builder.mutation({
+      query: (companyId) => ({
+        url: '/api/crm/automation/restore-defaults',
+        method: 'POST',
+        params: companyId ? { companyId } : undefined,
+        headers: companyId ? { 'X-Company-Id': companyId } : undefined,
+      }),
+      invalidatesTags: ['CRM_AUTOMATION_RULES', 'CRM_ROUND_ROBIN'],
+    }),
+
     // -------------------------------------------------------------------------
     // 7. Campaigns & Attribution (/api/crm/campaigns)
     // -------------------------------------------------------------------------
@@ -945,6 +955,7 @@ export const {
   useGetCrmRoundRobinPoolsQuery,
   useCreateCrmRoundRobinPoolMutation,
   useGetCrmAutomationLogsQuery,
+  useRestoreCrmAutomationDefaultsMutation,
 
   // Campaigns
   useGetCrmCampaignsQuery,

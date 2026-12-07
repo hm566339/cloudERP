@@ -49,4 +49,11 @@ public class CrmAutomationRule extends BaseEntity {
     @Builder.Default
     @Column(name = "is_active", nullable = false)
     private Boolean isActive = true;
+
+    @Builder.Default
+    @Column(name = "is_system_default", nullable = false)
+    private Boolean isSystemDefault = false;
+
+    @Column(name = "template_key", length = 100)
+    private String templateKey;
 }

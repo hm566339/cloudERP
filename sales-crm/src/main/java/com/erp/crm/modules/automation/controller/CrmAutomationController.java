@@ -6,12 +6,15 @@ import com.erp.crm.modules.automation.dto.AutomationRuleRequest;
 import com.erp.crm.modules.automation.dto.AutomationRuleResponse;
 import com.erp.crm.modules.automation.dto.RoundRobinPoolRequest;
 import com.erp.crm.modules.automation.dto.RoundRobinPoolResponse;
+import com.erp.crm.common.security.CurrentUserContext;
 import com.erp.crm.modules.automation.entity.CrmAutomationExecutionLog;
 import com.erp.crm.modules.automation.service.CrmAutomationService;
+import com.erp.crm.modules.setting.service.CrmSettingService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
@@ -28,6 +31,19 @@ import java.util.UUID;
 public class CrmAutomationController {
 
     private final CrmAutomationService automationService;
+
+    @Autowired(required = false)
+    private CrmSettingService settingService;
+
+    @PostMapping("/restore-defaults")
+    @Operation(summary = "Restore System Default Round-Robin Pool and Lead Routing Rules")
+    public ResponseEntity<ApiResponse<Void>> restoreDefaults(
+            @RequestParam(required = false) UUID companyId) {
+        if (settingService != null) {
+            settingService.ensureTenantDefaultsInitialized(CurrentUserContext.resolveCompanyId(companyId));
+        }
+        return ResponseEntity.ok(ApiResponse.success("System default rules and round-robin pool restored"));
+    }
 
     // --- Automation Rules ---
 

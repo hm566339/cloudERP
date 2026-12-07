@@ -23,6 +23,8 @@ public class AutomationRuleResponse {
     private String filterConditionsJson;
     private Integer executionOrder;
     private Boolean isActive;
+    private Boolean isSystemDefault;
+    private String templateKey;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
     private List<AutomationActionResponse> actions;

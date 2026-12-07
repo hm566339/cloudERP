@@ -3,10 +3,15 @@ package com.erp.crm.modules.setting.service.serviceImpl;
 import com.erp.crm.common.util.TenantUtils;
 import com.erp.crm.modules.automation.entity.CrmAutomationAction;
 import com.erp.crm.modules.automation.entity.CrmAutomationRule;
+import com.erp.crm.modules.automation.entity.CrmRoundRobinMember;
+import com.erp.crm.modules.automation.entity.CrmRoundRobinPool;
 import com.erp.crm.modules.automation.enums.AutomationActionType;
 import com.erp.crm.modules.automation.enums.AutomationTrigger;
+import com.erp.crm.modules.automation.enums.RoundRobinStrategy;
 import com.erp.crm.modules.automation.repository.CrmAutomationActionRepository;
 import com.erp.crm.modules.automation.repository.CrmAutomationRuleRepository;
+import com.erp.crm.modules.automation.repository.CrmRoundRobinMemberRepository;
+import com.erp.crm.modules.automation.repository.CrmRoundRobinPoolRepository;
 import com.erp.crm.modules.integration.repository.TenantIntegrationEntityRepository;
 import com.erp.crm.modules.lead.repository.CrmLeadRepository;
 import com.erp.crm.modules.pipeline.service.CrmPipelineService;
@@ -54,6 +59,15 @@ public class CrmSettingServiceImpl implements CrmSettingService {
     private CrmAutomationActionRepository automationActionRepository;
 
     @Autowired(required = false)
+    private CrmRoundRobinPoolRepository roundRobinPoolRepository;
+
+    @Autowired(required = false)
+    private CrmRoundRobinMemberRepository roundRobinMemberRepository;
+
+    public static final String DEFAULT_POOL_CODE = "DEFAULT_INBOUND_SALES_POOL";
+    public static final String DEFAULT_POOL_NAME = "Default Inbound Sales Pool";
+
+    @Autowired(required = false)
     private ObjectMapper objectMapper;
 
     @Autowired(required = false)
@@ -67,8 +81,12 @@ public class CrmSettingServiceImpl implements CrmSettingService {
 
     @Override
     public void ensureTenantDefaultsInitialized(UUID companyId) {
+        ensureTenantDefaultsInitializedInternal(companyId, true);
+    }
+
+    private int ensureTenantDefaultsInitializedInternal(UUID companyId, boolean seedRules) {
         if (companyId == null) {
-            return;
+            return 0;
         }
         List<CrmLeadStatus> statuses = leadStatusRepository.findByCompanyIdAndIsDeletedFalseOrderByDisplayOrderAsc(companyId);
         if (statuses.isEmpty()) {
@@ -114,7 +132,11 @@ public class CrmSettingServiceImpl implements CrmSettingService {
                     }
                 });
 
-        seedStarterAutomationTemplatesIfEmpty(companyId, globalDefaults);
+        CrmRoundRobinPool defaultPool = ensureDefaultRoundRobinPoolInitialized(companyId);
+        if (seedRules) {
+            return seedMissingStarterAutomationTemplates(companyId, globalDefaults, defaultPool);
+        }
+        return 0;
     }
 
     @Override
@@ -182,7 +204,7 @@ public class CrmSettingServiceImpl implements CrmSettingService {
         int rulesSeeded = 0;
 
         for (UUID companyId : companyIds) {
-            ensureTenantDefaultsInitialized(companyId);
+            ensureTenantDefaultsInitializedInternal(companyId, false);
 
             companySettingRepository.findByCompanyIdAndIsDeletedFalse(companyId).ifPresent(existing -> {
                 existing.setSlaFirstResponseHours(globalDefaults.getSlaFirstResponseHours());
@@ -202,7 +224,8 @@ public class CrmSettingServiceImpl implements CrmSettingService {
                 pipelineService.ensureDefaultPipelineInitialized(companyId);
             }
 
-            rulesSeeded += seedMissingStarterAutomationTemplates(companyId, globalDefaults);
+            CrmRoundRobinPool defaultPool = ensureDefaultRoundRobinPoolInitialized(companyId);
+            rulesSeeded += seedMissingStarterAutomationTemplates(companyId, globalDefaults, defaultPool);
             syncedCompanies++;
         }
 
@@ -215,7 +238,60 @@ public class CrmSettingServiceImpl implements CrmSettingService {
                 .build();
     }
 
-    private int seedMissingStarterAutomationTemplates(UUID companyId, SystemCrmDefaultConfig globalDefaults) {
+    private CrmRoundRobinPool ensureDefaultRoundRobinPoolInitialized(UUID companyId) {
+        if (roundRobinPoolRepository == null || companyId == null) {
+            return null;
+        }
+        try {
+            CrmRoundRobinPool pool = roundRobinPoolRepository
+                    .findByCompanyIdAndPoolCodeAndIsDeletedFalse(companyId, DEFAULT_POOL_CODE)
+                    .orElseGet(() -> {
+                        CrmRoundRobinPool created = CrmRoundRobinPool.builder()
+                                .poolName(DEFAULT_POOL_NAME)
+                                .poolCode(DEFAULT_POOL_CODE)
+                                .routingStrategy(RoundRobinStrategy.ROUND_ROBIN)
+                                .isActive(true)
+                                .isDefault(true)
+                                .isSystemDefault(true)
+                                .build();
+                        created.setCompanyId(companyId);
+                        return roundRobinPoolRepository.save(created);
+                    });
+
+            if (roundRobinMemberRepository != null) {
+                List<CrmRoundRobinMember> existingMembers = roundRobinMemberRepository
+                        .findByCompanyIdAndPoolIdAndIsActiveTrueAndIsDeletedFalse(companyId, pool.getId());
+                if (existingMembers.isEmpty()) {
+                    Set<UUID> candidateUsers = new LinkedHashSet<>();
+                    companySettingRepository.findByCompanyIdAndIsDeletedFalse(companyId)
+                            .map(CrmCompanySetting::getCreatedBy)
+                            .ifPresent(candidateUsers::add);
+                    UUID currentUserId = TenantUtils.getCurrentUserId();
+                    if (currentUserId != null) {
+                        candidateUsers.add(currentUserId);
+                    }
+                    for (UUID userId : candidateUsers) {
+                        CrmRoundRobinMember member = CrmRoundRobinMember.builder()
+                                .poolId(pool.getId())
+                                .userId(userId)
+                                .weight(1)
+                                .maxDailyLeads(100)
+                                .currentLeadsToday(0)
+                                .isActive(true)
+                                .build();
+                        member.setCompanyId(companyId);
+                        roundRobinMemberRepository.save(member);
+                    }
+                }
+            }
+            return pool;
+        } catch (Exception e) {
+            log.warn("Could not initialize default round-robin pool for company [{}]: {}", companyId, e.getMessage());
+            return null;
+        }
+    }
+
+    private int seedMissingStarterAutomationTemplates(UUID companyId, SystemCrmDefaultConfig globalDefaults, CrmRoundRobinPool defaultPool) {
         if (automationRuleRepository == null || automationActionRepository == null) {
             return 0;
         }
@@ -225,6 +301,11 @@ public class CrmSettingServiceImpl implements CrmSettingService {
             Set<String> existingCodes = existingRules.stream()
                     .map(CrmAutomationRule::getRuleCode)
                     .filter(c -> c != null && !c.isBlank())
+                    .map(String::toUpperCase)
+                    .collect(Collectors.toSet());
+            Set<String> existingTemplateKeys = existingRules.stream()
+                    .map(CrmAutomationRule::getTemplateKey)
+                    .filter(k -> k != null && !k.isBlank())
                     .map(String::toUpperCase)
                     .collect(Collectors.toSet());
             Set<String> existingNames = existingRules.stream()
@@ -239,18 +320,26 @@ public class CrmSettingServiceImpl implements CrmSettingService {
                 if (!Boolean.TRUE.equals(tpl.getEnabled())) {
                     continue;
                 }
+                String rawActionType = tpl.getActionType() != null ? tpl.getActionType().trim().toUpperCase() : "";
+                // Avoid duplicating task/activity rules handled by workflow-service
+                if ("CREATE_TASK".equals(rawActionType) || "LOG_ACTIVITY".equals(rawActionType)) {
+                    continue;
+                }
+
                 String code = tpl.getTemplateCode() != null ? tpl.getTemplateCode().trim().toUpperCase() : "";
                 String name = tpl.getName() != null ? tpl.getName().trim().toLowerCase() : "";
-                if ((!code.isEmpty() && existingCodes.contains(code))
+                if ((!code.isEmpty() && (existingCodes.contains(code) || existingTemplateKeys.contains(code)))
                         || (!name.isEmpty() && existingNames.contains(name))) {
                     continue;
                 }
 
                 AutomationTrigger trigger = AutomationTrigger.valueOf(tpl.getTriggerEvent());
-                AutomationActionType actionType = AutomationActionType.valueOf(tpl.getActionType());
+                AutomationActionType actionType = resolveActionType(rawActionType);
+                String payloadJson = enrichActionPayload(actionType, tpl.getActionPayloadJson(), defaultPool);
 
                 CrmAutomationRule rule = CrmAutomationRule.builder()
                         .ruleCode(code)
+                        .templateKey(code)
                         .ruleName(tpl.getName())
                         .description(tpl.getDescription())
                         .triggerEvent(trigger)
@@ -258,6 +347,7 @@ public class CrmSettingServiceImpl implements CrmSettingService {
                         .filterConditionsJson(tpl.getFilterConditionsJson())
                         .executionOrder(order * 10)
                         .isActive(true)
+                        .isSystemDefault(true)
                         .build();
                 rule.setCompanyId(companyId);
                 CrmAutomationRule savedRule = automationRuleRepository.save(rule);
@@ -266,13 +356,16 @@ public class CrmSettingServiceImpl implements CrmSettingService {
                         .ruleId(savedRule.getId())
                         .actionOrder(1)
                         .actionType(actionType)
-                        .actionPayloadJson(tpl.getActionPayloadJson())
+                        .actionPayloadJson(payloadJson)
                         .delayMinutes(0)
                         .build();
                 action.setCompanyId(companyId);
                 automationActionRepository.save(action);
 
-                if (!code.isEmpty()) existingCodes.add(code);
+                if (!code.isEmpty()) {
+                    existingCodes.add(code);
+                    existingTemplateKeys.add(code);
+                }
                 if (!name.isEmpty()) existingNames.add(name);
                 order++;
                 seeded++;
@@ -281,6 +374,24 @@ public class CrmSettingServiceImpl implements CrmSettingService {
             log.warn("Could not sync starter automation templates for company [{}]: {}", companyId, e.getMessage());
         }
         return seeded;
+    }
+
+    private AutomationActionType resolveActionType(String rawActionType) {
+        if ("ASSIGN_ROUND_ROBIN".equals(rawActionType)) {
+            return AutomationActionType.AUTO_ASSIGN_ROUND_ROBIN;
+        }
+        if ("UPDATE_STATUS".equals(rawActionType)) {
+            return AutomationActionType.UPDATE_FIELD;
+        }
+        return AutomationActionType.valueOf(rawActionType);
+    }
+
+    private String enrichActionPayload(AutomationActionType actionType, String rawPayload, CrmRoundRobinPool defaultPool) {
+        String payload = (rawPayload != null && !rawPayload.isBlank()) ? rawPayload : "{}";
+        if (actionType == AutomationActionType.AUTO_ASSIGN_ROUND_ROBIN && defaultPool != null && !payload.contains("poolId")) {
+            return "{\"poolId\":\"" + defaultPool.getId() + "\",\"poolCode\":\"" + DEFAULT_POOL_CODE + "\",\"poolName\":\"" + DEFAULT_POOL_NAME + "\"}";
+        }
+        return payload;
     }
 
     private SystemCrmDefaultConfig loadOrCreateGlobalConfig() {
@@ -316,19 +427,63 @@ public class CrmSettingServiceImpl implements CrmSettingService {
     }
 
     private String defaultStarterTemplatesJson() {
-        return "[{\"templateCode\":\"LEAD_CREATED_FOLLOWUP_TASK\",\"name\":\"First-Touch Follow-Up Task on Lead Created\",\"triggerEvent\":\"LEAD_CREATED\",\"actionType\":\"CREATE_TASK\",\"filterConditionsJson\":\"{}\",\"actionPayloadJson\":\"{\\\"taskTitle\\\":\\\"First-Touch Follow-Up Call\\\",\\\"taskType\\\":\\\"CALL\\\",\\\"priority\\\":\\\"HIGH\\\",\\\"dueOffsetHours\\\":4}\",\"description\":\"Automatically creates a first-touch follow-up call task when a new lead is created.\",\"enabled\":true},{\"templateCode\":\"EXTERNAL_LEAD_INSTANT_ALERT\",\"name\":\"Instant Notification on External Integration Lead\",\"triggerEvent\":\"LEAD_CREATED\",\"actionType\":\"SEND_NOTIFICATION\",\"filterConditionsJson\":\"tenantIntegrationId != null\",\"actionPayloadJson\":\"{\\\"title\\\":\\\"New External Lead Received\\\",\\\"channel\\\":\\\"COMPANY_CHAT\\\",\\\"priority\\\":\\\"HIGH\\\"}\",\"description\":\"Sends an instant alert when a lead is ingested from Meta Lead Ads, IndiaMART, TradeIndia, or Webhooks.\",\"enabled\":true},{\"templateCode\":\"LEAD_QUALIFIED_QUOTE_TASK\",\"name\":\"Prepare Quotation on Lead Qualified\",\"triggerEvent\":\"LEAD_STATUS_CHANGED\",\"actionType\":\"CREATE_TASK\",\"filterConditionsJson\":\"isQualified == true\",\"actionPayloadJson\":\"{\\\"taskTitle\\\":\\\"Prepare & Send Commercial Quotation\\\",\\\"taskType\\\":\\\"PROPOSAL\\\",\\\"priority\\\":\\\"MEDIUM\\\",\\\"dueOffsetHours\\\":24}\",\"description\":\"Creates a quotation preparation task as soon as a lead is marked Qualified.\",\"enabled\":false}]";
+        return "[{\"templateCode\":\"DEFAULT_INBOUND_LEAD_ROUND_ROBIN\",\"name\":\"Inbound Website & Social Lead Round-Robin\",\"triggerEvent\":\"LEAD_CREATED\",\"actionType\":\"AUTO_ASSIGN_ROUND_ROBIN\",\"filterConditionsJson\":\"source == 'WEBSITE_FORM' || source == 'FACEBOOK_LEAD_ADS' || source == 'INSTAGRAM' || source == null\",\"actionPayloadJson\":\"{\\\"poolCode\\\":\\\"DEFAULT_INBOUND_SALES_POOL\\\",\\\"poolName\\\":\\\"Default Inbound Sales Pool\\\"}\",\"description\":\"Distributes inbound website, Meta/Facebook, Instagram, and direct leads via Default Inbound Sales Pool.\",\"enabled\":true},{\"templateCode\":\"DEFAULT_MARKETPLACE_LEAD_ROUND_ROBIN\",\"name\":\"Marketplace Lead Round-Robin (IndiaMART / TradeIndia)\",\"triggerEvent\":\"LEAD_CREATED\",\"actionType\":\"AUTO_ASSIGN_ROUND_ROBIN\",\"filterConditionsJson\":\"source == 'INDIAMART' || source == 'TRADEINDIA'\",\"actionPayloadJson\":\"{\\\"poolCode\\\":\\\"DEFAULT_INBOUND_SALES_POOL\\\",\\\"poolName\\\":\\\"Default Inbound Sales Pool\\\"}\",\"description\":\"Routes IndiaMART and TradeIndia marketplace inquiries to the Default Inbound Sales Pool.\",\"enabled\":true},{\"templateCode\":\"DEFAULT_HOT_LEAD_AUTO_QUALIFY\",\"name\":\"Hot Lead Auto-Qualify (Score >= 70)\",\"triggerEvent\":\"LEAD_CREATED\",\"actionType\":\"UPDATE_FIELD\",\"filterConditionsJson\":\"score >= 70 && status == 'NEW'\",\"actionPayloadJson\":\"{\\\"status\\\":\\\"QUALIFIED\\\"}\",\"description\":\"Automatically moves high-scoring new leads (score >= 70) to QUALIFIED status.\",\"enabled\":true}]";
     }
 
     private List<SystemCrmDefaultConfigDto.StarterTemplateDto> parseStarterTemplates(String json) {
         if (json == null || json.isBlank() || objectMapper == null) {
-            return Collections.emptyList();
+            return defaultStarterTemplatesList();
         }
         try {
-            return objectMapper.readValue(json, new TypeReference<List<SystemCrmDefaultConfigDto.StarterTemplateDto>>() {});
+            List<SystemCrmDefaultConfigDto.StarterTemplateDto> parsed = objectMapper.readValue(
+                    json, new TypeReference<List<SystemCrmDefaultConfigDto.StarterTemplateDto>>() {});
+            List<SystemCrmDefaultConfigDto.StarterTemplateDto> filtered = parsed.stream()
+                    .filter(t -> t.getActionType() == null
+                            || (!"CREATE_TASK".equalsIgnoreCase(t.getActionType())
+                                && !"LOG_ACTIVITY".equalsIgnoreCase(t.getActionType())))
+                    .collect(Collectors.toList());
+            boolean hasLeadRoutingDefaults = filtered.stream()
+                    .anyMatch(t -> t.getTemplateCode() != null && t.getTemplateCode().startsWith("DEFAULT_"));
+            return hasLeadRoutingDefaults ? filtered : defaultStarterTemplatesList();
         } catch (Exception e) {
             log.warn("Failed to parse starter templates JSON: {}", e.getMessage());
-            return Collections.emptyList();
+            return defaultStarterTemplatesList();
         }
+    }
+
+    private List<SystemCrmDefaultConfigDto.StarterTemplateDto> defaultStarterTemplatesList() {
+        return List.of(
+                SystemCrmDefaultConfigDto.StarterTemplateDto.builder()
+                        .templateCode("DEFAULT_INBOUND_LEAD_ROUND_ROBIN")
+                        .name("Inbound Website & Social Lead Round-Robin")
+                        .triggerEvent("LEAD_CREATED")
+                        .actionType("AUTO_ASSIGN_ROUND_ROBIN")
+                        .filterConditionsJson("source == 'WEBSITE_FORM' || source == 'FACEBOOK_LEAD_ADS' || source == 'INSTAGRAM' || source == null")
+                        .actionPayloadJson("{\"poolCode\":\"DEFAULT_INBOUND_SALES_POOL\",\"poolName\":\"Default Inbound Sales Pool\"}")
+                        .description("Distributes inbound website, Meta/Facebook, Instagram, and direct leads via Default Inbound Sales Pool.")
+                        .enabled(true)
+                        .build(),
+                SystemCrmDefaultConfigDto.StarterTemplateDto.builder()
+                        .templateCode("DEFAULT_MARKETPLACE_LEAD_ROUND_ROBIN")
+                        .name("Marketplace Lead Round-Robin (IndiaMART / TradeIndia)")
+                        .triggerEvent("LEAD_CREATED")
+                        .actionType("AUTO_ASSIGN_ROUND_ROBIN")
+                        .filterConditionsJson("source == 'INDIAMART' || source == 'TRADEINDIA'")
+                        .actionPayloadJson("{\"poolCode\":\"DEFAULT_INBOUND_SALES_POOL\",\"poolName\":\"Default Inbound Sales Pool\"}")
+                        .description("Routes IndiaMART and TradeIndia marketplace inquiries to the Default Inbound Sales Pool.")
+                        .enabled(true)
+                        .build(),
+                SystemCrmDefaultConfigDto.StarterTemplateDto.builder()
+                        .templateCode("DEFAULT_HOT_LEAD_AUTO_QUALIFY")
+                        .name("Hot Lead Auto-Qualify (Score >= 70)")
+                        .triggerEvent("LEAD_CREATED")
+                        .actionType("UPDATE_FIELD")
+                        .filterConditionsJson("score >= 70 && status == 'NEW'")
+                        .actionPayloadJson("{\"status\":\"QUALIFIED\"}")
+                        .description("Automatically moves high-scoring new leads (score >= 70) to QUALIFIED status.")
+                        .enabled(true)
+                        .build()
+        );
     }
 
     private SystemCrmDefaultConfigDto toSystemDefaultDto(SystemCrmDefaultConfig config) {
@@ -343,56 +498,20 @@ public class CrmSettingServiceImpl implements CrmSettingService {
                 .businessHoursStart(config.getBusinessHoursStart())
                 .businessHoursEnd(config.getBusinessHoursEnd())
                 .workingDays(config.getWorkingDays())
+                .defaultRoundRobinPool(SystemCrmDefaultConfigDto.DefaultRoundRobinPoolDto.builder()
+                        .poolCode(DEFAULT_POOL_CODE)
+                        .poolName(DEFAULT_POOL_NAME)
+                        .routingStrategy(RoundRobinStrategy.ROUND_ROBIN.name())
+                        .isActive(true)
+                        .isDefault(true)
+                        .isSystemDefault(true)
+                        .build())
                 .starterTemplates(parseStarterTemplates(config.getStarterTemplatesJson()))
                 .updatedAt(config.getUpdatedAt())
                 .build();
     }
 
-    private void seedStarterAutomationTemplatesIfEmpty(UUID companyId, SystemCrmDefaultConfig globalDefaults) {
-        if (automationRuleRepository == null || automationActionRepository == null) {
-            return;
-        }
-        try {
-            if (!automationRuleRepository.findByCompanyIdAndIsDeletedFalse(companyId).isEmpty()) {
-                return;
-            }
-            List<SystemCrmDefaultConfigDto.StarterTemplateDto> templates = parseStarterTemplates(globalDefaults.getStarterTemplatesJson());
-            int order = 1;
-            for (SystemCrmDefaultConfigDto.StarterTemplateDto tpl : templates) {
-                if (!Boolean.TRUE.equals(tpl.getEnabled())) {
-                    continue;
-                }
-                AutomationTrigger trigger = AutomationTrigger.valueOf(tpl.getTriggerEvent());
-                AutomationActionType actionType = AutomationActionType.valueOf(tpl.getActionType());
-
-                CrmAutomationRule rule = CrmAutomationRule.builder()
-                        .ruleCode(tpl.getTemplateCode())
-                        .ruleName(tpl.getName())
-                        .description(tpl.getDescription())
-                        .triggerEvent(trigger)
-                        .entityType("LEAD")
-                        .filterConditionsJson(tpl.getFilterConditionsJson())
-                        .executionOrder(order * 10)
-                        .isActive(true)
-                        .build();
-                rule.setCompanyId(companyId);
-                CrmAutomationRule savedRule = automationRuleRepository.save(rule);
-
-                CrmAutomationAction action = CrmAutomationAction.builder()
-                        .ruleId(savedRule.getId())
-                        .actionOrder(1)
-                        .actionType(actionType)
-                        .actionPayloadJson(tpl.getActionPayloadJson())
-                        .delayMinutes(0)
-                        .build();
-                action.setCompanyId(companyId);
-                automationActionRepository.save(action);
-                order++;
-            }
-        } catch (Exception e) {
-            log.warn("Could not seed starter automation templates for company [{}]: {}", companyId, e.getMessage());
-        }
-    }
+    // Legacy method removed: seedMissingStarterAutomationTemplates handles idempotent seeding.
 
     @Override
     @Transactional(readOnly = true)

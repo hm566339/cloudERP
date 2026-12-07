@@ -10,6 +10,7 @@ import {
   ToggleLeft,
   ToggleRight,
   RefreshCw,
+  Users,
 } from 'lucide-react';
 import { useAppDispatch } from '../../../app/hooks';
 import { addAlert } from '../../../features/notifications/notificationSlice';
@@ -40,6 +41,14 @@ export default function GlobalCrmDefaultsPage() {
     businessHoursStart: '09:30',
     businessHoursEnd: '18:30',
     workingDays: 'MON,TUE,WED,THU,FRI,SAT',
+    defaultRoundRobinPool: {
+      poolCode: 'DEFAULT_INBOUND_SALES_POOL',
+      poolName: 'Default Inbound Sales Pool',
+      routingStrategy: 'ROUND_ROBIN',
+      isActive: true,
+      isDefault: true,
+      isSystemDefault: true,
+    },
     starterTemplates: [],
   });
 
@@ -57,6 +66,14 @@ export default function GlobalCrmDefaultsPage() {
         businessHoursStart: (payload.businessHoursStart || '09:30').slice(0, 5),
         businessHoursEnd: (payload.businessHoursEnd || '18:30').slice(0, 5),
         workingDays: payload.workingDays || 'MON,TUE,WED,THU,FRI,SAT',
+        defaultRoundRobinPool: payload.defaultRoundRobinPool || {
+          poolCode: 'DEFAULT_INBOUND_SALES_POOL',
+          poolName: 'Default Inbound Sales Pool',
+          routingStrategy: 'ROUND_ROBIN',
+          isActive: true,
+          isDefault: true,
+          isSystemDefault: true,
+        },
         starterTemplates: Array.isArray(payload.starterTemplates) ? payload.starterTemplates : [],
       });
     }
@@ -313,14 +330,44 @@ export default function GlobalCrmDefaultsPage() {
             </div>
           </div>
 
+          {/* Default Round-Robin Sales Pool */}
+          <div className="bg-white dark:bg-[#161922] p-5 rounded-xl border border-zinc-200 dark:border-[#2A2F3D] space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h3 className="text-xs font-bold uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5] flex items-center gap-1.5">
+                <Users size={13} className="text-primary" /> Default Round-Robin Sales Pool
+              </h3>
+              <div className="flex items-center gap-1.5">
+                <span className="px-2 py-0.5 rounded text-[10px] font-semibold bg-indigo-500/10 text-indigo-600 dark:text-indigo-400">
+                  System Default
+                </span>
+                <span className="px-2 py-0.5 rounded text-[10px] font-semibold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
+                  Active
+                </span>
+              </div>
+            </div>
+            <div className="flex flex-wrap items-center justify-between gap-3 p-3 rounded-lg bg-zinc-50 dark:bg-[#1C202B] border border-zinc-200 dark:border-[#2A2F3D]">
+              <div>
+                <div className="text-xs font-bold text-zinc-900 dark:text-white">
+                  {formData.defaultRoundRobinPool?.poolName || 'Default Inbound Sales Pool'}
+                </div>
+                <div className="text-[11px] text-zinc-500 dark:text-[#A0A6B5]">
+                  Provisioned per organization with active sales/admin members (or tenant admin fallback).
+                </div>
+              </div>
+              <span className="px-2 py-0.5 rounded text-[10px] font-mono bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] text-zinc-700 dark:text-[#E6E8EE]">
+                {formData.defaultRoundRobinPool?.routingStrategy || 'ROUND_ROBIN'}
+              </span>
+            </div>
+          </div>
+
           {/* Starter Automation Templates */}
           <div className="bg-white dark:bg-[#161922] p-5 rounded-xl border border-zinc-200 dark:border-[#2A2F3D] space-y-4">
             <div>
               <h3 className="text-xs font-bold uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5] flex items-center gap-1.5">
-                <Sparkles size={13} className="text-amber-500" /> Starter Automation Rule Templates
+                <Sparkles size={13} className="text-amber-500" /> Starter Lead-Routing Rules
               </h3>
               <p className="text-xs text-zinc-500 dark:text-[#A0A6B5] mt-1">
-                Enabled templates are automatically provisioned into new organizations when their CRM workspace initializes.
+                Enabled lead-routing rules are provisioned idempotently per organization (follow-up tasks &amp; activities are managed in Workflow Automation Studio).
               </p>
             </div>
 
@@ -336,6 +383,11 @@ export default function GlobalCrmDefaultsPage() {
                         {tpl.triggerEvent} → {tpl.actionType}
                       </span>
                     </div>
+                    {tpl.filterConditionsJson && (
+                      <div className="text-[11px] font-mono text-zinc-600 dark:text-[#A0A6B5] bg-zinc-50 dark:bg-[#1C202B] px-2 py-0.5 rounded inline-block border border-zinc-200/70 dark:border-[#2A2F3D]">
+                        {tpl.filterConditionsJson}
+                      </div>
+                    )}
                     <p className="text-xs text-zinc-500 dark:text-[#A0A6B5]">{tpl.description}</p>
                   </div>
 
