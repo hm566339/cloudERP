@@ -108,9 +108,17 @@ export default function AppearanceSettings() {
 
   const sidebarContext = useSidebar();
 
+  // Fetch organization appearance (deduplicated via RTK Query cache)
+  const { data: orgAppearance } = useGetOrganizationAppearanceQuery(
+    activeOrg?.id ? { organizationId: activeOrg.id } : undefined,
+    { skip: !activeOrg?.id }
+  );
+
   // Local draft state for real-time live preview before final apply
-  const [draftMode, setDraftMode] = useState(themeState?.mode || 'system');
-  const [draftPreset, setDraftPreset] = useState(themeState?.themePreset || 'sage');
+  const [draftMode, setDraftMode] = useState(themeState?.mode || DEFAULT_APPEARANCE_SETTINGS.mode);
+  const [draftPreset, setDraftPreset] = useState(
+    themeState?.themePreset || DEFAULT_APPEARANCE_SETTINGS.themePreset
+  );
   const [draftLayout, setDraftLayout] = useState(
     themeState?.layout || DEFAULT_APPEARANCE_SETTINGS.layout
   );
@@ -160,6 +168,13 @@ export default function AppearanceSettings() {
   const lightLogoInputRef = useRef(null);
   const darkLogoInputRef = useRef(null);
   const faviconInputRef = useRef(null);
+
+  // Sync with API response if organization appearance loads
+  useEffect(() => {
+    if (orgAppearance && activeOrg?.id) {
+      dispatch(applyAllAppearanceSettings({ ...orgAppearance, orgId: activeOrg.id }));
+    }
+  }, [orgAppearance, activeOrg?.id, dispatch]);
 
   // Sync with Redux if external updates happen
   useEffect(() => {
@@ -348,7 +363,10 @@ export default function AppearanceSettings() {
 
     if (activeOrg?.id && isOrgAdminOrOwner) {
       try {
-        await updateAppearanceMutation(fullPayload).unwrap();
+        const savedResponse = await updateAppearanceMutation(fullPayload).unwrap();
+        if (savedResponse) {
+          dispatch(applyAllAppearanceSettings({ ...savedResponse, orgId: activeOrg.id }));
+        }
       } catch (err) {
         console.warn('Could not persist appearance settings to organization backend:', err);
       }
@@ -532,11 +550,14 @@ export default function AppearanceSettings() {
           {/* ── 2. Theme Studio (5 Predefined Brand Themes) ── */}
           <SettingsCard
             title="Theme Studio"
-            description="Select from 5 predefined ERP enterprise palettes. Every theme follows the 60-30-10 color rule."
+            description="Select from 6 predefined ERP enterprise palettes. Every theme follows the 60-30-10 color rule."
           >
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
               {THEME_PRESETS.map((preset) => {
                 const isSelected = draftPreset === preset.id && !showAdvancedColors;
+                const savedActiveTheme = themeState?.themePreset || DEFAULT_APPEARANCE_SETTINGS.themePreset;
+                const isSavedActive = savedActiveTheme === preset.id && !themeState?.customOverridesEnabled;
+                const isPlatformDefault = preset.id === DEFAULT_APPEARANCE_SETTINGS.themePreset;
                 return (
                   <div
                     key={preset.id}
@@ -550,13 +571,18 @@ export default function AppearanceSettings() {
                       {/* Top Header of Theme Card */}
                       <div className="flex items-center justify-between mb-2">
                         <div>
-                          <div className="flex items-center gap-1.5">
+                          <div className="flex items-center gap-1.5 flex-wrap">
                             <span className="text-xs font-bold text-[var(--color-text-primary)]">
                               {preset.name}
                             </span>
-                            {preset.id === 'sage' && (
-                              <span className="text-[9px] font-bold px-1.5 py-0.2 rounded bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300">
+                            {isPlatformDefault && (
+                              <span className="text-[9px] font-bold px-1.5 py-0.2 rounded bg-[var(--color-surface-3)] text-[var(--color-text-secondary)] border border-[var(--color-border)]">
                                 Default
+                              </span>
+                            )}
+                            {isSavedActive && (
+                              <span className="text-[9px] font-bold px-1.5 py-0.2 rounded bg-[var(--color-primary-light)] text-[var(--color-primary)]">
+                                Active
                               </span>
                             )}
                           </div>

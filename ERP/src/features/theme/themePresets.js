@@ -562,22 +562,33 @@ export function applyLandingSageTheme(overrideMode = 'light') {
  * Applies all appearance settings (CSS Variables, DOM attributes, HTML classes) globally.
  * Persists settings scoped to the organization for multi-tenant isolation.
  */
-export function applyAppearance(settings, orgId = null) {
+export function applyAppearance(settings = {}, orgId = null) {
   const effectiveOrgId = orgId || settings?.organizationId || getActiveOrgId();
+  const themeId = settings.themePreset || settings.activeTheme || DEFAULT_APPEARANCE_SETTINGS.themePreset;
+  const modeValue = settings.mode || settings.appearanceMode || DEFAULT_APPEARANCE_SETTINGS.mode;
+  const normalizedSettings = {
+    ...DEFAULT_APPEARANCE_SETTINGS,
+    ...settings,
+    organizationId: effectiveOrgId || settings.organizationId || null,
+    themePreset: themeId,
+    activeTheme: themeId,
+    mode: modeValue,
+    appearanceMode: modeValue,
+  };
 
   // Always persist appearance settings for the ERP application
       if (typeof localStorage !== 'undefined') {
         try {
-          const serialized = JSON.stringify(settings);
+          const serialized = JSON.stringify(normalizedSettings);
           if (effectiveOrgId) {
             localStorage.setItem(getStorageKey(effectiveOrgId), serialized);
             setActiveOrgId(effectiveOrgId);
           }
           localStorage.setItem(STORAGE_KEY, serialized);
-          localStorage.setItem('theme_mode', settings.mode);
-          if (settings.layout?.sidebarCollapsed !== undefined) {
-            localStorage.setItem('erp_sidebar_collapsed', String(settings.layout.sidebarCollapsed));
-            localStorage.setItem('owner_sidebar_collapsed', String(settings.layout.sidebarCollapsed));
+          localStorage.setItem('theme_mode', modeValue);
+          if (normalizedSettings.layout?.sidebarCollapsed !== undefined) {
+            localStorage.setItem('erp_sidebar_collapsed', String(normalizedSettings.layout.sidebarCollapsed));
+            localStorage.setItem('owner_sidebar_collapsed', String(normalizedSettings.layout.sidebarCollapsed));
           }
         } catch (err) {
           console.warn('Failed to persist appearance settings:', err);
@@ -588,13 +599,13 @@ export function applyAppearance(settings, orgId = null) {
 
       // If the browser is currently viewing the public Landing Page, apply Sage Nature with selected mode
       if (isPublicLandingPath()) {
-        const effectiveMode = resolveEffectiveMode(settings.mode);
+        const effectiveMode = resolveEffectiveMode(modeValue);
         applyLandingSageTheme(effectiveMode);
         return;
       }
 
       const root = document.documentElement;
-      const effectiveMode = resolveEffectiveMode(settings.mode);
+      const effectiveMode = resolveEffectiveMode(modeValue);
       const isDark = effectiveMode === 'dark';
 
       // 1. Sync Dark Mode class & color scheme
@@ -607,7 +618,7 @@ export function applyAppearance(settings, orgId = null) {
       }
 
       // 2. Resolve Color Palette from preset or custom
-      const preset = THEME_PRESETS.find((p) => p.id === settings.themePreset) || THEME_PRESETS[0];
+      const preset = THEME_PRESETS.find((p) => p.id === themeId) || THEME_PRESETS[0];
       const palette = isDark ? preset.dark : preset.light;
 
       // CSS variables mapped globally across all components
@@ -627,11 +638,16 @@ export function applyAppearance(settings, orgId = null) {
       root.style.setProperty('--primary-hover', palette.primaryHover);
       root.style.setProperty('--color-primary-active', palette.primaryActive);
       root.style.setProperty('--color-primary-light', palette.primaryLight);
+      root.style.setProperty('--color-secondary', preset.secondaryHex || palette.surface2);
+      root.style.setProperty('--secondary', preset.secondaryHex || palette.surface2);
+      root.style.setProperty('--color-accent', palette.primaryHover || preset.accentHex);
+      root.style.setProperty('--accent', palette.primaryHover || preset.accentHex);
       root.style.setProperty('--color-text-primary', palette.textPrimary);
       root.style.setProperty('--text', palette.textPrimary);
       root.style.setProperty('--color-text-secondary', palette.textSecondary);
       root.style.setProperty('--color-text-muted', palette.textMuted);
       root.style.setProperty('--color-sidebar-bg', palette.sidebarBg);
+      root.style.setProperty('--sidebar-bg', palette.sidebarBg);
       root.style.setProperty('--color-sidebar-hover-bg', palette.sidebarHover || palette.sidebarHoverBg);
       root.style.setProperty('--color-sidebar-active-bg', palette.sidebarActiveBg);
       root.style.setProperty('--color-sidebar-active-text', palette.sidebarActiveText);
@@ -743,7 +759,8 @@ export function applyAppearance(settings, orgId = null) {
               }
 
               // 3. Set Global Data Attributes for Layout & Typography
-              root.setAttribute('data-theme', settings.themePreset || 'sage');
+              root.setAttribute('data-theme', themeId);
+              root.setAttribute('data-mode', effectiveMode);
               if (effectiveOrgId) {
                 root.setAttribute('data-org-id', effectiveOrgId);
               } else {
@@ -784,16 +801,16 @@ export function applyAppearance(settings, orgId = null) {
 
               // 7. Save to localStorage (scoped to organization)
               try {
-                const serialized = JSON.stringify(settings);
+                const serialized = JSON.stringify(normalizedSettings);
                 if (effectiveOrgId) {
                   localStorage.setItem(getStorageKey(effectiveOrgId), serialized);
                   setActiveOrgId(effectiveOrgId);
                 }
                 localStorage.setItem(STORAGE_KEY, serialized);
-                localStorage.setItem('theme_mode', settings.mode);
-                if (settings.layout?.sidebarCollapsed !== undefined) {
-                  localStorage.setItem('erp_sidebar_collapsed', String(settings.layout.sidebarCollapsed));
-                  localStorage.setItem('owner_sidebar_collapsed', String(settings.layout.sidebarCollapsed));
+                localStorage.setItem('theme_mode', modeValue);
+                if (normalizedSettings.layout?.sidebarCollapsed !== undefined) {
+                  localStorage.setItem('erp_sidebar_collapsed', String(normalizedSettings.layout.sidebarCollapsed));
+                  localStorage.setItem('owner_sidebar_collapsed', String(normalizedSettings.layout.sidebarCollapsed));
                 }
               } catch (err) {
                 console.warn('Failed to persist appearance settings:', err);

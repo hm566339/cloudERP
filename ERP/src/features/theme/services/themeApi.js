@@ -34,11 +34,15 @@ export const themeApi = baseApi.enhanceEndpoints({
      * Enforces organization OWNER, ADMIN, or SYSTEM_ADMIN privileges on the server.
      */
     updateOrganizationAppearance: builder.mutation({
-      query: (settings) => ({
-        url: '/api/sso/organization/appearance',
-        method: 'PUT',
-        data: settings,
-      }),
+      query: (settings) => {
+        const orgId = settings?.organizationId || settings?.orgId;
+        return {
+          url: '/api/sso/organization/appearance',
+          method: 'PUT',
+          data: settings,
+          headers: orgId ? { 'X-Organization-Id': orgId } : undefined,
+        };
+      },
       invalidatesTags: ['OrganizationAppearance'],
       transformResponse: (response) => response?.data || response,
     }),

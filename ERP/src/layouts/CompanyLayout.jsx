@@ -341,7 +341,7 @@ export default function CompanyLayout() {
 
       {/* Company context footer */}
       {selectedCompany && !isSuperAdminGlobal && (
-        <div className="shrink-0 px-3 py-3 border-t border-[var(--color-border)] dark:border-[#2A2F3D] bg-[var(--color-surface-2)]/50 dark:bg-[#161922] backdrop-blur-sm">
+        <div className="shrink-0 px-3 py-3 border-t border-[var(--color-border)] bg-[var(--color-surface-2)]/60 backdrop-blur-sm">
           <div className="relative" ref={workspaceRef}>
             <WorkspaceCard onClick={() => { setSwitchTenantPopupOpen(false); setWorkspacePopupOpen(prev => !prev); }} isOpen={workspacePopupOpen} />
             <CompanyDetailsPopup open={workspacePopupOpen} />
@@ -390,7 +390,7 @@ export default function CompanyLayout() {
 
       {/* ── Desktop Sidebar ── */}
       <aside
-        className={`hidden lg:flex flex-col bg-[var(--color-sidebar-bg)] border-r border-black/[0.06] dark:border-[#2A2F3D] fixed top-0 bottom-0 left-0 z-20 transition-transform duration-large ease-move overscroll-contain ${desktopSidebarOpen ? 'translate-x-0' : '-translate-x-full'}`}
+        className={`hidden lg:flex flex-col bg-[var(--color-sidebar-bg)] border-r border-[var(--color-border)] fixed top-0 bottom-0 left-0 z-20 transition-transform duration-large ease-move overscroll-contain ${desktopSidebarOpen ? 'translate-x-0' : '-translate-x-full'}`}
         style={{ width: 'var(--sidebar-width)' }}
       >
         {sidebarContent}
@@ -426,7 +426,7 @@ export default function CompanyLayout() {
         <div className="flex flex-col flex-1 h-full min-h-0 min-w-0 overflow-hidden">
 
           {/* Top Header */}
-          <header className="h-[56px] flex-none bg-[var(--color-surface)] dark:bg-[#161922]/90 backdrop-blur-md border-b border-[var(--color-border)] dark:border-[#2A2F3D] flex items-center justify-between px-3 sm:px-6 sticky top-0 z-50 shadow-[0_4px_20px_-10px_rgba(0,0,0,0.05)]">
+          <header className="h-[56px] flex-none bg-[var(--color-surface)]/95 backdrop-blur-md border-b border-[var(--color-border)] flex items-center justify-between px-3 sm:px-6 sticky top-0 z-50 shadow-[0_4px_20px_-10px_rgba(0,0,0,0.05)]">
             <div className="flex items-center gap-4">
               <button
                 onClick={handleToggleSidebar}
@@ -679,7 +679,7 @@ export default function CompanyLayout() {
 
       <SubscriptionNoticeBanner />
 
-      <main className={`flex-1 min-h-0 min-w-0 flex flex-col bg-background dark:bg-[#0F1117] overscroll-contain touch-scroll ${isFullHeightPage ? 'overflow-hidden p-0' : 'overflow-x-hidden overflow-y-auto'}`} >
+      <main className={`flex-1 min-h-0 min-w-0 flex flex-col bg-[var(--color-bg-base)] overscroll-contain touch-scroll ${isFullHeightPage ? 'overflow-hidden p-0' : 'overflow-x-hidden overflow-y-auto'}`} >
         <div className={`w-full flex-1 flex flex-col min-w-0 ${isFullHeightPage ? 'h-full min-h-0' : 'min-h-full max-w-[2560px] 5xl:max-w-[3200px] mx-auto'}`}>
           <div className={`flex-1 flex flex-col min-w-0 ${isFullHeightPage ? 'min-h-0' : ''}`}>
             <ErrorBoundary>

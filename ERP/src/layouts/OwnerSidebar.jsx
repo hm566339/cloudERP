@@ -471,7 +471,7 @@ export default function OwnerSidebar({
    */
   const renderFooter = (collapsedMode = false) => {
     return (
-      <div className="shrink-0 p-3 border-t border-[var(--color-border)] bg-transparent dark:bg-[#161922] backdrop-blur-sm">
+      <div className="shrink-0 p-3 border-t border-[var(--color-border)] bg-[var(--color-surface-2)]/40 backdrop-blur-sm">
         {onToggleCollapse && (
           <button
             type="button"

@@ -58,8 +58,8 @@ const themeSlice = createSlice({
     resolvedTheme: initialResolved,
     // Legacy boolean for backward compatibility
     darkMode: initialResolved === 'dark',
-    // Active theme preset: 'sage' | 'ocean' | 'lavender' | 'terracotta' | 'slate'
-    themePreset: initialSettings.themePreset || 'sage',
+    // Active theme preset: 'emerald' | 'sage' | 'ocean' | 'lavender' | 'terracotta' | 'slate'
+    themePreset: initialSettings.themePreset || initialSettings.activeTheme || DEFAULT_APPEARANCE_SETTINGS.themePreset,
     // Layout customization options
     layout: initialSettings.layout || DEFAULT_APPEARANCE_SETTINGS.layout,
     // Typography customization options
@@ -78,8 +78,8 @@ const themeSlice = createSlice({
 
       if (orgId) {
         const saved = loadSavedAppearance(orgId);
-        state.themePreset = saved.themePreset || 'sage';
-        state.mode = saved.mode || 'system';
+        state.themePreset = saved.themePreset || saved.activeTheme || DEFAULT_APPEARANCE_SETTINGS.themePreset;
+        state.mode = saved.mode || saved.appearanceMode || DEFAULT_APPEARANCE_SETTINGS.mode;
         const resolved = resolveEffectiveMode(state.mode);
         state.resolvedTheme = resolved;
         state.darkMode = resolved === 'dark';

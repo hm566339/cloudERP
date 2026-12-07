@@ -13,34 +13,46 @@
   <link
     href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap"
     rel="stylesheet" />
-  <!-- FOUC prevention: apply dark class before first paint -->
+  <!-- FOUC prevention: apply tenant theme, mode, and dark class before first paint -->
   <script>
     (function () {
       try {
-        var mode = localStorage.getItem('theme_mode');
-        // Legacy fallback for old boolean key
+        var path = (window.location.pathname || '').replace(/\/$/, '') || '/';
+        var isLanding = path === '/' || path === '/landing' || path === '/erp' || path === '/erp/landing';
+        var orgId = localStorage.getItem('erp_active_org_id');
+        var raw = (orgId ? localStorage.getItem('erp_appearance_settings_' + orgId.trim()) : null)
+          || localStorage.getItem('erp_appearance_settings');
+        var parsed = raw ? JSON.parse(raw) : null;
+
+        var mode = (parsed && (parsed.mode || parsed.appearanceMode)) || localStorage.getItem('theme_mode');
         if (!mode) {
           var legacy = localStorage.getItem('theme_dark');
           if (legacy === 'true') mode = 'dark';
           else if (legacy === 'false') mode = 'light';
-          else mode = 'system';
+          else mode = 'light';
         }
-        var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+        var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
         var isDark = mode === 'dark' || (mode === 'system' && prefersDark);
+        var effectiveMode = isDark ? 'dark' : 'light';
+        var activeTheme = isLanding ? 'sage' : ((parsed && (parsed.themePreset || parsed.activeTheme)) || 'emerald');
+
+        var root = document.documentElement;
+        root.setAttribute('data-theme', activeTheme);
+        root.setAttribute('data-mode', effectiveMode);
         if (isDark) {
-          document.documentElement.classList.add('dark');
-          document.documentElement.style.colorScheme = 'dark';
+          root.classList.add('dark');
+          root.style.colorScheme = 'dark';
         } else {
-          document.documentElement.classList.remove('dark');
-          document.documentElement.style.colorScheme = 'light';
+          root.classList.remove('dark');
+          root.style.colorScheme = 'light';
         }
       } catch (e) {}
     })();
   </script>
   <style>
     html.dark, html.dark body {
-      background-color: #0F1117 !important;
-      color: #E6E8EE;
+      background-color: var(--color-bg-base, #111617);
+      color: var(--color-text-primary, #F0F5F3);
     }
   </style>
 </head>
