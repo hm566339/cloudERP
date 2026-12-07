@@ -568,13 +568,13 @@ export default function CompanyLayout() {
             {/* Theme Toggle */}
             <ThemeToggle />
 
-            {/* Settings Drawer Trigger (Desktop/Tablet) */}
+            {/* Settings Drawer Trigger (mobile access is available in the profile menu) */}
             <button
               type="button"
               aria-label="Settings"
               title="Settings"
               onClick={() => setSettingsDrawerOpen(true)}
-              className="hidden sm:flex relative w-9 h-9 items-center justify-center rounded-xl hover:bg-zinc-100 dark:hover:bg-[#222736] text-zinc-500 dark:text-[#A0A6B5] hover:text-zinc-700 dark:hover:text-[#E6E8EE] transition-colors group border border-transparent hover:border-zinc-200 dark:border-[#2A2F3D]"
+              className="hidden sm:flex relative w-9 h-9 shrink-0 items-center justify-center rounded-xl hover:bg-zinc-100 dark:hover:bg-[#222736] text-zinc-500 dark:text-[#A0A6B5] hover:text-zinc-700 dark:hover:text-[#E6E8EE] transition-colors group border border-transparent hover:border-zinc-200 dark:border-[#2A2F3D]"
             >
               <Settings size={18} className="transition-transform duration-300 group-hover:rotate-45" />
             </button>
@@ -640,6 +640,18 @@ export default function CompanyLayout() {
                         My Profile
                       </Link>
                     )}
+
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setProfileOpen(false)
+                        setSettingsDrawerOpen(true)
+                      }}
+                      className="w-[calc(100%-8px)] flex items-center gap-3 px-4 py-2 text-[10.4px] font-semibold text-zinc-700 dark:text-[#E6E8EE] hover:bg-zinc-50 dark:hover:bg-[#222736] hover:text-primary transition-colors text-left mx-1 rounded-lg"
+                    >
+                      <Settings size={15} />
+                      Settings
+                    </button>
 
                     {selectedCompany && canSwitchTenant && (
                       <button
