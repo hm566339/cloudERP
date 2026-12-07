@@ -45,7 +45,6 @@ import CompanyDetailsPopup from '../features/account/components/CompanyDetailsPo
 import SwitchTenantPopup from '../features/account/components/SwitchTenantPopup'
 import { fetchAccountCompanies, selectAccountCompanies, clearAccountCompany } from '../features/account/store/accountCompanySlice'
 import SearchAccount from '../components/common/SearchAccount'
-import { SettingsSidebar } from '../components/settings'
 import SubscriptionNoticeBanner from '../components/common/SubscriptionNoticeBanner'
 import ErrorBoundary from '../components/common/ErrorBoundary'
 import ThemeToggle from '../components/common/ThemeToggle'
@@ -88,8 +87,6 @@ export default function CompanyLayout() {
   const [workspacePopupOpen, setWorkspacePopupOpen] = useState(false)
   const [switchTenantPopupOpen, setSwitchTenantPopupOpen] = useState(false)
   const [headerCompanySwitchOpen, setHeaderCompanySwitchOpen] = useState(false)
-  const [settingsDrawerOpen, setSettingsDrawerOpen] = useState(false)
-  const [activeSetting, setActiveSetting] = useState('general')
   const workspaceRef = useRef(null)
   const headerCompanyTriggerRef = useRef(null)
   const { isChatActive, toggleChat } = useChatNavigation(companyId)
@@ -150,6 +147,7 @@ export default function CompanyLayout() {
   )
   const accessLoading = !skipCompanyModules && !companyModulesData && (companyModulesLoading || companyModulesFetching)
   const { buildPath } = useRoutePath()
+  const companySettingsPath = companyId ? `/company/${companyId}/settings` : '/settings'
 
   const effectiveCompanyId = companyId || selectedCompany?.id || authContext?.activeCompanyId || authContext?.currentCompany?.id || null;
 
@@ -337,6 +335,11 @@ export default function CompanyLayout() {
         {sidebarLinks.map((item) => (
           <SidebarNavItem key={item.id} item={item} location={location} onLinkClick={closeMobileSidebar} />
         ))}
+        <SidebarNavItem
+          item={{ id: 'company-settings', label: 'Settings', path: companySettingsPath, icon: Settings }}
+          location={location}
+          onLinkClick={closeMobileSidebar}
+        />
       </nav>
 
       {/* Company context footer */}
@@ -383,7 +386,7 @@ export default function CompanyLayout() {
         </div>
       )}
     </>
-  ), [selectedCompany, isSuperAdminGlobal, sidebarLinks, location, closeMobileSidebar, workspacePopupOpen, switchTenantPopupOpen, canSwitchTenant, effectiveUser, handleSwitchCompany, userRole, isOwnerUser]);
+  ), [selectedCompany, isSuperAdminGlobal, sidebarLinks, location, closeMobileSidebar, workspacePopupOpen, switchTenantPopupOpen, canSwitchTenant, effectiveUser, handleSwitchCompany, userRole, isOwnerUser, companySettingsPath]);
 
   return (
     <div className="min-h-screen min-h-dvh h-screen h-dvh bg-transparent flex font-sans selection:bg-zinc-200 selection:text-zinc-900 dark:selection:bg-[#4C8DFF]/30 dark:selection:text-white overflow-hidden">
@@ -430,7 +433,7 @@ export default function CompanyLayout() {
             <div className="flex items-center gap-4">
               <button
                 onClick={handleToggleSidebar}
-                className="p-2 hover:bg-zinc-100 dark:hover:bg-[#222736] rounded-xl text-zinc-500 dark:text-[#A0A6B5] transition-colors"
+                className="p-1.5 sm:p-2 hover:bg-zinc-100 dark:hover:bg-[#222736] rounded-xl text-zinc-500 dark:text-[#A0A6B5] transition-colors"
                 title="Toggle Sidebar"
               >
                 <Menu size={20} />
@@ -503,7 +506,7 @@ export default function CompanyLayout() {
               <SearchAccount className="w-full" />
             </div>
 
-            <div className="flex items-center gap-2 sm:gap-3">
+            <div className="flex items-center gap-0.5 sm:gap-3">
               {/* Subtle Trial / Subscription Status Indicator Badge */}
               {isTrial && (
                 <Link
@@ -554,7 +557,7 @@ export default function CompanyLayout() {
                 onClick={toggleChat}
                 aria-label={isChatActive ? "Back to previous page" : "Internal Chat & RFQ"}
                 title={isChatActive ? "Back to previous page" : "Internal Company Chat & Quotation Requests"}
-                className={`relative w-9 h-9 flex items-center justify-center rounded-xl transition-colors border ${isChatActive
+                className={`relative w-8 h-8 sm:w-9 sm:h-9 shrink-0 flex items-center justify-center rounded-xl transition-colors border ${isChatActive
                     ? 'bg-zinc-100 dark:bg-[#222736] text-zinc-900 dark:text-[#E6E8EE] border-zinc-300 dark:border-[#2A2F3D] shadow-xs'
                     : 'hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-500 dark:text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 border-transparent hover:border-zinc-200 dark:hover:border-zinc-700'
                   }`}
@@ -568,16 +571,15 @@ export default function CompanyLayout() {
             {/* Theme Toggle */}
             <ThemeToggle />
 
-            {/* Settings Drawer Trigger (mobile access is available in the profile menu) */}
-            <button
-              type="button"
+            {/* Company-scoped Settings */}
+            <Link
+              to={companySettingsPath}
               aria-label="Settings"
               title="Settings"
-              onClick={() => setSettingsDrawerOpen(true)}
-              className="hidden sm:flex relative w-9 h-9 shrink-0 items-center justify-center rounded-xl hover:bg-zinc-100 dark:hover:bg-[#222736] text-zinc-500 dark:text-[#A0A6B5] hover:text-zinc-700 dark:hover:text-[#E6E8EE] transition-colors group border border-transparent hover:border-zinc-200 dark:border-[#2A2F3D]"
+              className="relative w-8 h-8 sm:w-9 sm:h-9 shrink-0 flex items-center justify-center rounded-xl hover:bg-zinc-100 dark:hover:bg-[#222736] text-zinc-500 dark:text-[#A0A6B5] hover:text-zinc-700 dark:hover:text-[#E6E8EE] transition-colors group border border-transparent hover:border-zinc-200 dark:border-[#2A2F3D]"
             >
               <Settings size={18} className="transition-transform duration-300 group-hover:rotate-45" />
-            </button>
+            </Link>
 
             {/* Profile Dropdown */}
             <div className="relative">
@@ -585,7 +587,7 @@ export default function CompanyLayout() {
                 aria-label="User menu"
                 aria-expanded={profileOpen}
                 onClick={() => setProfileOpen(!profileOpen)}
-                className="flex items-center gap-2.5 px-2 py-1.5 hover:bg-zinc-50 dark:hover:bg-[#222736] rounded-xl transition-all duration-200 border border-transparent hover:border-zinc-200 dark:hover:border-[#2A2F3D] hover:shadow-sm group"
+                className="flex shrink-0 items-center gap-2.5 px-1.5 sm:px-2 py-1.5 hover:bg-zinc-50 dark:hover:bg-[#222736] rounded-xl transition-all duration-200 border border-transparent hover:border-zinc-200 dark:hover:border-[#2A2F3D] hover:shadow-sm group"
               >
                 <div className="w-8 h-8 rounded-xl bg-[var(--color-primary)] text-white font-bold flex items-center justify-center text-[10.4px] shadow-sm group-hover:shadow transition-all">
                   {effectiveUser?.name?.charAt(0)?.toUpperCase() || 'U'}
@@ -641,17 +643,14 @@ export default function CompanyLayout() {
                       </Link>
                     )}
 
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setProfileOpen(false)
-                        setSettingsDrawerOpen(true)
-                      }}
-                      className="w-[calc(100%-8px)] flex items-center gap-3 px-4 py-2 text-[10.4px] font-semibold text-zinc-700 dark:text-[#E6E8EE] hover:bg-zinc-50 dark:hover:bg-[#222736] hover:text-primary transition-colors text-left mx-1 rounded-lg"
+                    <Link
+                      to={companySettingsPath}
+                      onClick={() => setProfileOpen(false)}
+                      className="flex items-center gap-3 px-4 py-2 text-[10.4px] font-semibold text-zinc-700 dark:text-[#E6E8EE] hover:bg-zinc-50 dark:hover:bg-[#222736] hover:text-primary transition-colors mx-1 rounded-lg"
                     >
                       <Settings size={15} />
                       Settings
-                    </button>
+                    </Link>
 
                     {selectedCompany && canSwitchTenant && (
                       <button
@@ -710,15 +709,6 @@ export default function CompanyLayout() {
 
     <ToastNotification />
 
-  {/* ── Right-Side Settings Sidebar Drawer ── */ }
-  <SettingsSidebar
-    isOpen={settingsDrawerOpen}
-    onClose={() => setSettingsDrawerOpen(false)}
-    activeSetting={activeSetting}
-    onSettingSelect={(settingId) => {
-      setActiveSetting(settingId)
-    }}
-  />
     </div >
   )
 }
