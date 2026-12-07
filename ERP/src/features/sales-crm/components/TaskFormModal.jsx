@@ -53,6 +53,7 @@ export default function TaskFormModal({
         data: {
           title: formData.title.trim(),
           description: formData.description.trim(),
+          taskType: 'FOLLOW_UP',
           priority: formData.priority,
           dueDate: formData.dueDate || null,
           entityType: formData.entityType,

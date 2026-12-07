@@ -10,7 +10,9 @@ import com.erp.crm.modules.account.repository.CrmContactRepository;
 import com.erp.crm.modules.activity.dto.request.TaskRequest;
 import com.erp.crm.modules.activity.dto.response.TaskResponse;
 import com.erp.crm.modules.activity.entity.CrmTask;
+import com.erp.crm.modules.activity.enums.TaskPriority;
 import com.erp.crm.modules.activity.enums.TaskStatus;
+import com.erp.crm.modules.activity.enums.TaskType;
 import com.erp.crm.modules.activity.repository.CrmTaskRepository;
 import com.erp.crm.modules.activity.service.CrmTaskService;
 import com.erp.crm.modules.lead.entity.CrmLead;
@@ -86,13 +88,16 @@ public class CrmTaskServiceImpl implements CrmTaskService {
                 : (currentUser != null ? currentUser : SYSTEM_USER_FALLBACK);
         UUID createdByUser = currentUser != null ? currentUser : assignedUser;
 
+        TaskType resolvedTaskType = request.getTaskType() != null ? request.getTaskType() : TaskType.FOLLOW_UP;
+        TaskPriority resolvedPriority = request.getPriority() != null ? request.getPriority() : TaskPriority.MEDIUM;
+
         CrmTask task = CrmTask.builder()
                 .entityType(normalizedEntityType)
                 .entityId(request.getEntityId())
-                .taskType(request.getTaskType())
+                .taskType(resolvedTaskType)
                 .title(request.getTitle())
                 .description(request.getDescription())
-                .priority(request.getPriority())
+                .priority(resolvedPriority)
                 .status(TaskStatus.PENDING)
                 .dueDate(resolvedDueDate)
                 .dueTime(request.getDueTime())

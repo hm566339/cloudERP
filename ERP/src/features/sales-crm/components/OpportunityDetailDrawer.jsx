@@ -71,6 +71,7 @@ export default function OpportunityDetailDrawer({
         data: {
           entityType: 'OPPORTUNITY',
           entityId: oppId,
+          taskType: 'FOLLOW_UP',
           title: title.trim(),
           priority,
           dueDate: dueDate || null,
