@@ -6,7 +6,6 @@ import {
   LogOut, Menu, X, ChevronDown, ChevronRight, User, Bell,
   ArrowLeftRight, BadgeCheck, Settings, Clock, AlertTriangle, ShieldAlert, Sparkles, CreditCard, ShieldCheck, MessageSquare
 } from 'lucide-react'
-import { SettingsSidebar } from '../components/settings'
 import { useAppDispatch, useAppSelector } from '../app/hooks'
 import { clearSelectedCompany, setSelectedCompany } from '../features/company-management/companySlice'
 import { persistor, resetStore } from '../app/store'
@@ -60,6 +59,7 @@ export default function AccountantLayout() {
 
   const authContext = useAppSelector(selectAuthContext);
   const effectiveCompanyId = companyId || selectedCompany?.id || authContext?.activeCompanyId || authContext?.currentCompany?.id || currentUser?.companyCode || null;
+  const companySettingsPath = companyId ? `/company/${companyId}/settings` : '/settings';
   const isOwner =
     authContext?.membership?.memberType === 'OWNER' ||
     authContext?.user?.role === 'owner' ||
@@ -86,8 +86,6 @@ export default function AccountantLayout() {
   const [switchTenantPopupOpen, setSwitchTenantPopupOpen] = useState(false)
   const [headerCompanySwitchOpen, setHeaderCompanySwitchOpen] = useState(false)
   const [profileOpen, setProfileOpen] = useState(false)
-  const [settingsDrawerOpen, setSettingsDrawerOpen] = useState(false)
-  const [activeSetting, setActiveSetting] = useState('general')
   const workspaceRef = useRef(null)
   const { isChatActive, toggleChat } = useChatNavigation(companyId)
 
@@ -241,6 +239,11 @@ export default function AccountantLayout() {
         {sidebarLinks.map((item) => (
           <SidebarNavItem key={item.id} item={item} location={location} onLinkClick={closeMobileSidebar} />
         ))}
+        <SidebarNavItem
+          item={{ id: 'company-settings', label: 'Settings', path: companySettingsPath, icon: Settings }}
+          location={location}
+          onLinkClick={closeMobileSidebar}
+        />
       </nav>
 
       {/* Workspace context footer */}
@@ -267,7 +270,7 @@ export default function AccountantLayout() {
         </div>
       )}
     </>
-  ), [sidebarLinks, location, closeMobileSidebar, selectedCompany, workspacePopupOpen, switchTenantPopupOpen, currentUser, handleSwitchCompany]);
+  ), [sidebarLinks, location, closeMobileSidebar, selectedCompany, workspacePopupOpen, switchTenantPopupOpen, currentUser, handleSwitchCompany, companySettingsPath]);
 
   const isOwnerWorkspace = location.pathname.startsWith('/owner') || location.pathname.startsWith('/organization');
   if (isOwner && isOwnerWorkspace) {
@@ -319,11 +322,11 @@ export default function AccountantLayout() {
         <div className="flex flex-col flex-1 h-full min-h-0 min-w-0 overflow-hidden">
 
           {/* Top Header */}
-          <header className="h-[56px] flex-none bg-white/80 dark:bg-zinc-900/80 backdrop-blur-md border-b border-zinc-200/80 dark:border-zinc-800/80 flex items-center justify-between px-6 sticky top-0 z-50 shadow-[0_4px_20px_-10px_rgba(0,0,0,0.05)]">
+          <header className="h-[56px] flex-none bg-white/80 dark:bg-zinc-900/80 backdrop-blur-md border-b border-zinc-200/80 dark:border-zinc-800/80 flex items-center justify-between px-3 sm:px-6 sticky top-0 z-50 shadow-[0_4px_20px_-10px_rgba(0,0,0,0.05)]">
             <div className="flex items-center gap-4">
               <button
                 onClick={handleToggleSidebar}
-                className="p-2 hover:bg-zinc-100 dark:hover:bg-zinc-800 rounded-xl text-zinc-500 dark:text-zinc-400 transition-colors"
+                className="p-1.5 sm:p-2 hover:bg-zinc-100 dark:hover:bg-zinc-800 rounded-xl text-zinc-500 dark:text-zinc-400 transition-colors"
               >
                 <Menu size={20} />
               </button>
@@ -376,7 +379,7 @@ export default function AccountantLayout() {
               <SearchAccount className="w-full" />
             </div>
 
-            <div className="flex items-center gap-2 sm:gap-3">
+            <div className="flex items-center gap-0.5 sm:gap-3">
               {/* Subtle Trial / Subscription Status Indicator Badge */}
               {isTrial && (
                 <Link
@@ -427,7 +430,7 @@ export default function AccountantLayout() {
                 onClick={toggleChat}
                 aria-label={isChatActive ? "Back to previous page" : "Internal Chat & RFQ"}
                 title={isChatActive ? "Back to previous page" : "Internal Company Chat & Quotation Requests"}
-                className={`relative w-9 h-9 flex items-center justify-center rounded-xl transition-colors border ${isChatActive
+                className={`relative w-8 h-8 sm:w-9 sm:h-9 shrink-0 flex items-center justify-center rounded-xl transition-colors border ${isChatActive
                     ? 'bg-zinc-100 dark:bg-[#222736] text-zinc-900 dark:text-[#E6E8EE] border-zinc-300 dark:border-[#2A2F3D] shadow-xs'
                     : 'hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-500 dark:text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 border-transparent hover:border-zinc-200 dark:hover:border-zinc-700'
                   }`}
@@ -442,21 +445,20 @@ export default function AccountantLayout() {
               <ThemeToggle />
 
               {/* Settings Drawer Trigger */}
-              <button
-                type="button"
+              <Link
+                to={companySettingsPath}
                 aria-label="Settings"
                 title="Settings"
-                onClick={() => setSettingsDrawerOpen(true)}
-                className="relative w-9 h-9 flex items-center justify-center rounded-xl hover:bg-zinc-100 dark:hover:bg-[#222736] text-zinc-500 dark:text-[#A0A6B5] hover:text-zinc-700 dark:hover:text-[#E6E8EE] transition-colors group border border-transparent hover:border-zinc-200 dark:hover:border-[#2A2F3D]"
+                className="relative w-8 h-8 sm:w-9 sm:h-9 shrink-0 flex items-center justify-center rounded-xl hover:bg-zinc-100 dark:hover:bg-[#222736] text-zinc-500 dark:text-[#A0A6B5] hover:text-zinc-700 dark:hover:text-[#E6E8EE] transition-colors group border border-transparent hover:border-zinc-200 dark:hover:border-[#2A2F3D]"
               >
                 <Settings size={18} className="transition-transform duration-300 group-hover:rotate-45" />
-              </button>
+              </Link>
 
               {/* Profile Dropdown */}
               <div className="relative">
                 <button
                   onClick={() => setProfileOpen(!profileOpen)}
-                  className="flex items-center gap-2.5 px-2 py-1.5 hover:bg-zinc-50 dark:hover:bg-[#222736] rounded-xl transition-all duration-200 border border-transparent hover:border-zinc-200 dark:hover:border-[#2A2F3D] hover:shadow-sm group"
+                  className="flex shrink-0 items-center gap-2.5 px-1.5 sm:px-2 py-1.5 hover:bg-zinc-50 dark:hover:bg-[#222736] rounded-xl transition-all duration-200 border border-transparent hover:border-zinc-200 dark:hover:border-[#2A2F3D] hover:shadow-sm group"
                 >
                   <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-zinc-900 to-zinc-700 dark:from-blue-600 dark:to-indigo-600 text-white font-bold flex items-center justify-center text-[10.4px] shadow-sm group-hover:shadow transition-all">
                     {currentUser?.fullName?.charAt(0)?.toUpperCase() || currentUser?.username?.charAt(0)?.toUpperCase() || 'U'}
@@ -502,6 +504,15 @@ export default function AccountantLayout() {
                           </span>
                         </div>
                       </div>
+
+                      <Link
+                        to={companySettingsPath}
+                        onClick={() => setProfileOpen(false)}
+                        className="flex items-center gap-3 px-4 py-2 text-[10.4px] font-semibold text-zinc-700 dark:text-[#E6E8EE] hover:bg-zinc-50 dark:hover:bg-[#222736] hover:text-primary transition-colors mx-1 rounded-lg"
+                      >
+                        <Settings size={15} />
+                        Settings
+                      </Link>
 
                       <Link
                         to="/subscription"
@@ -560,15 +571,6 @@ export default function AccountantLayout() {
 
       <ToastNotification />
 
-      {/* ── Right-Side Settings Sidebar Drawer ── */}
-      <SettingsSidebar
-        isOpen={settingsDrawerOpen}
-        onClose={() => setSettingsDrawerOpen(false)}
-        activeSetting={activeSetting}
-        onSettingSelect={(settingId) => {
-          setActiveSetting(settingId)
-        }}
-      />
     </div >
   )
 }
