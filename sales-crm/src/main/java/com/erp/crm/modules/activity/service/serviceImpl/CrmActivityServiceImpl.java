@@ -64,7 +64,7 @@ public class CrmActivityServiceImpl implements CrmActivityService {
                 ? request.getDescription()
                 : request.getNotes();
         UUID performedBy = TenantUtils.getCurrentUserId();
-        if (performedBy == null) {
+        if (performedBy == null || Boolean.TRUE.equals(request.getIsAutomated())) {
             performedBy = SYSTEM_USER_FALLBACK;
         }
 
@@ -214,8 +214,11 @@ public class CrmActivityServiceImpl implements CrmActivityService {
                     .companyId(a.getCompanyId())
                     .entityType(a.getEntityType())
                     .entityId(a.getEntityId())
+                    .relatedEntityType(a.getEntityType())
+                    .relatedEntityId(a.getEntityId())
                     .relatedEntityName(relatedName)
                     .relatedEntityCode(relatedCode)
+                    .isAutomated(SYSTEM_USER_FALLBACK.equals(a.getPerformedByUserId()))
                     .activityType(a.getActivityType())
                     .subject(a.getSubject())
                     .description(a.getDescription())

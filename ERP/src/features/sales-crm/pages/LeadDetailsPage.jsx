@@ -502,8 +502,16 @@ export default function LeadDetailsPage() {
       <ActivityFormModal
         isOpen={isActivityOpen}
         onClose={() => setIsActivityOpen(false)}
-        entityType="LEAD"
-        entityId={lead.id}
+        defaultEntityType="LEAD"
+        defaultEntityId={lead.id}
+        defaultEntityLabel={
+          lead.fullName ||
+          lead.displayName ||
+          [lead.firstName, lead.lastName].filter(Boolean).join(' ') ||
+          lead.companyName ||
+          lead.email ||
+          ''
+        }
         companyId={companyId}
         onSuccess={() => {
           refetchActivities();

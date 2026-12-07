@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { useParams } from 'react-router-dom';
+import { useParams, useNavigate } from 'react-router-dom';
 import {
   Phone,
   Users,
@@ -7,10 +7,8 @@ import {
   FileText,
   Plus,
   Clock,
-  CheckCircle2,
-  Calendar,
-  Filter,
-  RefreshCw
+  RefreshCw,
+  Bot
 } from 'lucide-react';
 import TasksActivitiesHeader from '../components/TasksActivitiesHeader';
 import { Select } from '../../../components/common';
@@ -20,12 +18,17 @@ import useCrmPermissions from '../hooks/useCrmPermissions';
 
 export default function ActivitiesPage() {
   const { companyId } = useParams();
+  const navigate = useNavigate();
   const [selectedType, setSelectedType] = useState('');
+  const [selectedEntityType, setSelectedEntityType] = useState('');
   const [isLogOpen, setIsLogOpen] = useState(false);
+
+  const crmBase = companyId ? `/company/${companyId}/crm` : '/crm';
 
   const { data: activitiesRes, isLoading, refetch, isFetching } = useGetCrmActivitiesQuery({
     companyId,
     activityType: selectedType || undefined,
+    entityType: selectedEntityType || undefined,
   });
 
   const toArray = (res) => {
@@ -60,19 +63,36 @@ export default function ActivitiesPage() {
       <div className="flex-1 p-6 overflow-y-auto flex flex-col gap-5 min-h-0">
         {/* Filter toolbar */}
         <div className="bg-white dark:bg-[#161922] p-4 rounded-xl border border-zinc-200 dark:border-[#2A2F3D] shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-3 shrink-0">
-          <div className="flex items-center gap-2">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5]">Activity Type</span>
-            <Select
-              value={selectedType}
-              onChange={(e) => setSelectedType(e.target.value)}
-              className="w-56"
-            >
-              <option value="">All Activity Types</option>
-              <option value="CALL">Phone Calls</option>
-              <option value="MEETING">Client Meetings</option>
-              <option value="EMAIL">Email Threads</option>
-              <option value="NOTE">Internal Notes</option>
-            </Select>
+          <div className="flex flex-wrap items-center gap-3">
+            <div className="flex items-center gap-2">
+              <span className="text-[10px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5]">Activity Type</span>
+              <Select
+                value={selectedType}
+                onChange={(e) => setSelectedType(e.target.value)}
+                className="w-48"
+              >
+                <option value="">All Activity Types</option>
+                <option value="CALL">Phone Calls</option>
+                <option value="MEETING">Client Meetings</option>
+                <option value="EMAIL">Email Threads</option>
+                <option value="NOTE">Internal Notes</option>
+              </Select>
+            </div>
+
+            <div className="flex items-center gap-2">
+              <span className="text-[10px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5]">Related To</span>
+              <Select
+                value={selectedEntityType}
+                onChange={(e) => setSelectedEntityType(e.target.value)}
+                className="w-44"
+              >
+                <option value="">All Records</option>
+                <option value="LEAD">Leads</option>
+                <option value="CONTACT">Contacts</option>
+                <option value="OPPORTUNITY">Opportunities</option>
+                <option value="ACCOUNT">Accounts</option>
+              </Select>
+            </div>
           </div>
 
           <button
@@ -119,15 +139,61 @@ export default function ActivitiesPage() {
                   iconBg = 'bg-purple-500/10 text-purple-500';
                 }
 
+                const linkedType = (a.relatedEntityType || a.entityType || '').toUpperCase();
+                const linkedId = a.relatedEntityId || a.entityId;
+                const linkedName = a.relatedEntityName;
+                const targetPath =
+                  linkedType === 'OPPORTUNITY'
+                    ? `${crmBase}/opportunities`
+                    : linkedType === 'LEAD' && linkedId
+                    ? `${crmBase}/leads/${linkedId}`
+                    : linkedType === 'ACCOUNT' && linkedId
+                    ? `${crmBase}/accounts/${linkedId}`
+                    : linkedType === 'CONTACT'
+                    ? `${crmBase}/contacts`
+                    : null;
+
                 return (
                   <div key={a.id} className="relative group">
                     <div className={`absolute -left-6 top-1 p-1 rounded-full ring-4 ring-white dark:ring-[#161922] ${iconBg}`}>
                       <Icon size={12} />
                     </div>
                     <div className="p-4 bg-zinc-50 dark:bg-[#1C202B] rounded-xl border border-zinc-200 dark:border-[#2A2F3D] space-y-1.5">
-                      <div className="flex items-center justify-between">
-                        <span className="font-bold text-xs text-zinc-900 dark:text-white">{a.subject}</span>
-                        <span className="text-[11px] font-mono text-zinc-400">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <div className="flex flex-wrap items-center gap-2 min-w-0">
+                          <span className="font-bold text-xs text-zinc-900 dark:text-white">{a.subject}</span>
+                          {a.isAutomated && (
+                            <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-semibold bg-amber-500/10 text-amber-600 dark:text-amber-400">
+                              <Bot size={11} />
+                              <span>Automated</span>
+                            </span>
+                          )}
+                          {linkedType && (
+                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-semibold bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] text-zinc-600 dark:text-[#A0A6B5]">
+                              <span className="font-bold uppercase text-zinc-700 dark:text-[#E6E8EE]">{linkedType}</span>
+                              {linkedName && (
+                                <>
+                                  <span>•</span>
+                                  {targetPath ? (
+                                    <button
+                                      type="button"
+                                      onClick={() => navigate(targetPath)}
+                                      className="text-primary hover:underline font-semibold truncate max-w-[200px]"
+                                      title={linkedName}
+                                    >
+                                      {linkedName}
+                                    </button>
+                                  ) : (
+                                    <span className="font-semibold text-zinc-800 dark:text-zinc-200 truncate max-w-[200px]">
+                                      {linkedName}
+                                    </span>
+                                  )}
+                                </>
+                              )}
+                            </span>
+                          )}
+                        </div>
+                        <span className="text-[11px] font-mono text-zinc-400 shrink-0">
                           {new Date(a.createdAt || Date.now()).toLocaleString()}
                         </span>
                       </div>

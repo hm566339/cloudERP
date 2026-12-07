@@ -16,8 +16,11 @@ public class ActivityResponse {
     private UUID companyId;
     private String entityType;
     private UUID entityId;
+    private String relatedEntityType;
+    private UUID relatedEntityId;
     private String relatedEntityName;
     private String relatedEntityCode;
+    private Boolean isAutomated;
     private String activityType;
     private String subject;
     private String description;

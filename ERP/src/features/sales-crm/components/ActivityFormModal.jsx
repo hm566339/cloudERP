@@ -1,16 +1,78 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { Modal, FormField, Input, Select, Textarea, Button } from '../../../components/common';
-import { Phone, Users, FileText, Mail, AlertCircle, Plus } from 'lucide-react';
-import { useLogCrmActivityMutation } from '../../../api/sales-crm/crm.api';
+import ComboBox from '../../../components/common/ComboBox';
+import { Phone, Users, FileText, Mail, AlertCircle, Plus, Link2 } from 'lucide-react';
+import {
+  useLogCrmActivityMutation,
+  useGetLeadsQuery,
+  useGetCrmContactsQuery,
+  useGetCrmOpportunitiesQuery,
+} from '../../../api/sales-crm/crm.api';
+
+const ENTITY_TYPE_OPTIONS = [
+  { value: 'LEAD', label: 'Lead' },
+  { value: 'CONTACT', label: 'Contact' },
+  { value: 'OPPORTUNITY', label: 'Opportunity' },
+];
+
+const toArray = (res) => {
+  if (Array.isArray(res)) return res;
+  if (Array.isArray(res?.data)) return res.data;
+  if (Array.isArray(res?.data?.content)) return res.data.content;
+  if (Array.isArray(res?.content)) return res.content;
+  return [];
+};
+
+const buildRecordOption = (type, item) => {
+  if (!item?.id) return null;
+  if (type === 'LEAD') {
+    const label =
+      item.fullName ||
+      item.displayName ||
+      [item.firstName, item.lastName].filter(Boolean).join(' ') ||
+      item.companyName ||
+      item.email ||
+      'Unnamed Lead';
+    const subLabel = [item.companyName, item.leadNumber, item.email].filter(Boolean).join(' • ');
+    return { value: item.id, label, subLabel };
+  }
+  if (type === 'CONTACT') {
+    const label =
+      item.fullName ||
+      item.displayName ||
+      [item.firstName, item.lastName].filter(Boolean).join(' ') ||
+      item.email ||
+      'Unnamed Contact';
+    const subLabel = [item.accountName, item.email, item.phone].filter(Boolean).join(' • ');
+    return { value: item.id, label, subLabel };
+  }
+  if (type === 'OPPORTUNITY') {
+    const label = item.opportunityName || item.title || item.name || 'Unnamed Opportunity';
+    const subLabel = [item.accountName, item.stage, item.opportunityCode].filter(Boolean).join(' • ');
+    return { value: item.id, label, subLabel };
+  }
+  return null;
+};
 
 export default function ActivityFormModal({
   isOpen,
   onClose,
   companyId,
-  entityType = 'LEAD',
+  defaultEntityType = null,
+  defaultEntityId = '',
+  defaultEntityLabel = '',
+  entityType = null,
   entityId = '',
+  entityLabel = '',
   onSuccess,
 }) {
+  const resolvedDefaultType = (defaultEntityType || entityType || '').toUpperCase();
+  const resolvedDefaultId = defaultEntityId || entityId || '';
+  const resolvedDefaultLabel = defaultEntityLabel || entityLabel || '';
+  const isPrelinked = Boolean(resolvedDefaultType && resolvedDefaultId);
+
+  const [relatedEntityType, setRelatedEntityType] = useState(resolvedDefaultType || 'LEAD');
+  const [relatedEntityId, setRelatedEntityId] = useState(resolvedDefaultId || '');
   const [formData, setFormData] = useState({
     activityType: 'CALL',
     subject: '',
@@ -22,8 +84,75 @@ export default function ActivityFormModal({
   const [errorMsg, setErrorMsg] = useState(null);
   const [logActivity, { isLoading }] = useLogCrmActivityMutation();
 
+  useEffect(() => {
+    if (isOpen) {
+      setRelatedEntityType(resolvedDefaultType || 'LEAD');
+      setRelatedEntityId(resolvedDefaultId || '');
+      setFormData({
+        activityType: 'CALL',
+        subject: '',
+        description: '',
+        outcome: 'CONNECTED',
+        durationMinutes: 10,
+      });
+      setErrorMsg(null);
+    }
+  }, [isOpen, resolvedDefaultType, resolvedDefaultId]);
+
+  const activeType = isPrelinked ? resolvedDefaultType : relatedEntityType;
+  const needLookupForLabel = !isPrelinked || !resolvedDefaultLabel;
+
+  const { data: leadsRes, isFetching: isFetchingLeads } = useGetLeadsQuery(
+    { companyId, size: 100 },
+    { skip: !isOpen || !companyId || !needLookupForLabel || activeType !== 'LEAD' }
+  );
+
+  const { data: contactsRes, isFetching: isFetchingContacts } = useGetCrmContactsQuery(
+    { companyId, size: 100 },
+    { skip: !isOpen || !companyId || !needLookupForLabel || activeType !== 'CONTACT' }
+  );
+
+  const { data: oppsRes, isFetching: isFetchingOpps } = useGetCrmOpportunitiesQuery(
+    { companyId, size: 100 },
+    { skip: !isOpen || !companyId || !needLookupForLabel || activeType !== 'OPPORTUNITY' }
+  );
+
+  const isFetchingRecords =
+    (activeType === 'LEAD' && isFetchingLeads) ||
+    (activeType === 'CONTACT' && isFetchingContacts) ||
+    (activeType === 'OPPORTUNITY' && isFetchingOpps);
+
+  const recordOptions = useMemo(() => {
+    const raw =
+      activeType === 'LEAD'
+        ? toArray(leadsRes)
+        : activeType === 'CONTACT'
+        ? toArray(contactsRes)
+        : activeType === 'OPPORTUNITY'
+        ? toArray(oppsRes)
+        : [];
+    return raw.map((item) => buildRecordOption(activeType, item)).filter(Boolean);
+  }, [activeType, leadsRes, contactsRes, oppsRes]);
+
+  const prelinkedDisplayLabel = useMemo(() => {
+    if (resolvedDefaultLabel) return resolvedDefaultLabel;
+    const matched = recordOptions.find((o) => o.value === resolvedDefaultId);
+    return matched?.label || 'Selected Record';
+  }, [resolvedDefaultLabel, recordOptions, resolvedDefaultId]);
+
+  const selectedEntityTypeLabel =
+    ENTITY_TYPE_OPTIONS.find((opt) => opt.value === activeType)?.label || activeType;
+
   const handleSubmit = async (e) => {
     e.preventDefault();
+    const targetEntityType = isPrelinked ? resolvedDefaultType : relatedEntityType;
+    const targetEntityId = isPrelinked ? resolvedDefaultId : relatedEntityId;
+
+    if (!targetEntityType || !targetEntityId) {
+      setErrorMsg('Please select a related Lead, Contact, or Opportunity.');
+      return;
+    }
+
     if (!formData.subject.trim()) {
       setErrorMsg('Activity subject is required.');
       return;
@@ -34,8 +163,10 @@ export default function ActivityFormModal({
       await logActivity({
         companyId,
         data: {
-          entityType,
-          entityId,
+          entityType: targetEntityType,
+          entityId: targetEntityId,
+          relatedEntityType: targetEntityType,
+          relatedEntityId: targetEntityId,
           activityType: formData.activityType,
           subject: formData.subject.trim(),
           description: formData.description.trim(),
@@ -91,6 +222,61 @@ export default function ActivityFormModal({
             );
           })}
         </div>
+
+        {isPrelinked ? (
+          <div className="flex items-center justify-between gap-2 px-3 py-2 rounded-lg bg-zinc-50 dark:bg-[#1C202B] border border-zinc-200 dark:border-[#2A2F3D]">
+            <div className="flex items-center gap-2 min-w-0">
+              <Link2 size={14} className="text-primary shrink-0" />
+              <span className="text-[11px] font-medium text-zinc-500 dark:text-[#A0A6B5] shrink-0">
+                Linked To:
+              </span>
+              <span className="px-1.5 py-0.5 rounded text-[10px] font-bold uppercase bg-primary/10 text-primary shrink-0">
+                {resolvedDefaultType}
+              </span>
+              <span className="text-xs font-semibold text-zinc-900 dark:text-white truncate" title={prelinkedDisplayLabel}>
+                {prelinkedDisplayLabel}
+              </span>
+            </div>
+          </div>
+        ) : (
+          <div className="space-y-2">
+            <FormField label="Related To" required>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                <Select
+                  aria-label="Related Entity Type"
+                  value={relatedEntityType}
+                  onChange={(e) => {
+                    setRelatedEntityType(e.target.value);
+                    setRelatedEntityId('');
+                    setErrorMsg(null);
+                  }}
+                >
+                  {ENTITY_TYPE_OPTIONS.map((opt) => (
+                    <option key={opt.value} value={opt.value}>
+                      {opt.label}
+                    </option>
+                  ))}
+                </Select>
+                <div className="sm:col-span-2">
+                  <ComboBox
+                    value={relatedEntityId}
+                    onChange={(val) => {
+                      setRelatedEntityId(val);
+                      if (val) setErrorMsg(null);
+                    }}
+                    options={recordOptions}
+                    required
+                    placeholder={
+                      isFetchingRecords
+                        ? `Loading ${selectedEntityTypeLabel.toLowerCase()}s...`
+                        : `Search ${selectedEntityTypeLabel.toLowerCase()} by name...`
+                    }
+                  />
+                </div>
+              </div>
+            </FormField>
+          </div>
+        )}
 
         <FormField label="Subject" required>
           <Input
@@ -159,4 +345,3 @@ export default function ActivityFormModal({
     </Modal>
   );
 }
-
