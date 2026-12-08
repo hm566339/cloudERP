@@ -355,6 +355,7 @@ const axiosBaseQuery =
             }
           } else if (status === 404) {
             const isOptionalConfigProbe =
+              reqUrl.includes("/api/hr/company-settings") ||
               reqUrl.includes("/api/hr/settings") ||
               axiosError.config?.suppressNotFoundToast === true;
             if (!isOptionalConfigProbe) {

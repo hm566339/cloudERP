@@ -13,6 +13,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
 import java.util.UUID;
 
 @Service
@@ -28,9 +29,18 @@ public class HrCompanySettingsService {
     public HrCompanySettingsResponse getCurrent() {
         UUID companyId = CompanyContextHolder.requireCompanyId();
         log.debug("Fetching HR company settings companyId={}", companyId);
-        HrCompanySettings entity = repository.findByCompanyId(companyId)
-                .orElseThrow(() -> new ResourceNotFoundException("Company settings not found for company: " + companyId));
-        return mapper.toResponse(entity);
+        return repository.findByCompanyId(companyId)
+                .map(mapper::toResponse)
+                .orElseGet(() -> HrCompanySettingsResponse.builder()
+                        .companyId(companyId)
+                        .employeeIdPrefix("EMP-")
+                        .employeeIdSeq(1)
+                        .workingDaysPerMonth(26)
+                        .payrollCutoffDay(25)
+                        .faceRecognitionThreshold(new BigDecimal("0.85"))
+                        .livenessRequired(true)
+                        .duplicatePunchWindowMinutes(5)
+                        .build());
     }
 
     @Transactional
@@ -61,7 +71,11 @@ public class HrCompanySettingsService {
         shiftRepository.findByIdAndCompanyIdAndIsDeletedFalse(shiftId, companyId)
                 .orElseThrow(() -> new ResourceNotFoundException("Shift not found: " + shiftId));
         HrCompanySettings entity = repository.findByCompanyId(companyId)
-                .orElseThrow(() -> new ResourceNotFoundException("Company settings not found for company: " + companyId));
+                .orElseGet(() -> {
+                    HrCompanySettings created = new HrCompanySettings();
+                    created.setCompanyId(companyId);
+                    return created;
+                });
         entity.setDefaultShiftId(shiftId);
         HrCompanySettings saved = repository.save(entity);
         log.info("Assigned primary shiftId={} to companyId={}", shiftId, companyId);

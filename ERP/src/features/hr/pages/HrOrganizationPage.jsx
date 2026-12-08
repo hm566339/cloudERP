@@ -1,8 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { useParams } from 'react-router-dom';
 import { Building2, CheckCircle2, Plus, GitBranch, Layers, Award, Clock, Settings, Info } from 'lucide-react';
-import { useAppDispatch } from '../../../app/hooks';
+import { useAppDispatch, useAppSelector } from '../../../app/hooks';
 import { addAlert } from '../../notifications/notificationSlice';
+import { selectAuthContext } from '../../auth/authSlice';
 import PageHeader from '../../../components/common/PageHeader';
 import ModuleTabs from '../../../components/module-tabs';
 import { Button, FormField, Input } from '../../../components/common';
@@ -36,17 +37,23 @@ const TAB_CREATE_LABELS = {
 export default function HrOrganizationPage({ initialTab = 'branches' }) {
   const { companyId } = useParams();
   const dispatch = useAppDispatch();
+  const { currentCompany, companies, organization } = useAppSelector(selectAuthContext);
+  const activeCompany = currentCompany || companies?.[0] || null;
   const { org: perms, settings: settingsPerms } = useHrPermissions();
   const [activeTab, setActiveTab] = useState(initialTab);
   const [createTrigger, setCreateTrigger] = useState(0);
 
   const { data: settingsRes, error: settingsError, refetch: refetchSettings } = useGetHrCompanySettingsQuery({ companyId });
-  const isSettingsUninitialized = settingsError?.status === 404;
+  const isSettingsUninitialized = settingsError?.status === 404 || (!settingsRes?.data?.id && !settingsRes?.id);
   const [upsertSettings, { isLoading: isSavingSettings }] = useUpsertHrCompanySettingsMutation();
   const [assignPrimaryShift] = useAssignPrimaryShiftMutation();
 
+  const defaultPrefix = activeCompany?.code
+    ? `${String(activeCompany.code).toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6) || 'EMP'}-`
+    : 'EMP-';
+
   const [settingsForm, setSettingsForm] = useState({
-    employeeIdPrefix: 'EMP-',
+    employeeIdPrefix: defaultPrefix,
     employeeIdSeq: 1,
     defaultShiftId: '',
     workingDaysPerMonth: 26,
@@ -58,9 +65,9 @@ export default function HrOrganizationPage({ initialTab = 'branches' }) {
 
   useEffect(() => {
     const s = settingsRes?.data || settingsRes;
-    if (s && typeof s === 'object' && !Array.isArray(s)) {
+    if (s && typeof s === 'object' && !Array.isArray(s) && s.id) {
       setSettingsForm({
-        employeeIdPrefix: s.employeeIdPrefix ?? 'EMP-',
+        employeeIdPrefix: s.employeeIdPrefix ?? defaultPrefix,
         employeeIdSeq: s.employeeIdSeq ?? 1,
         defaultShiftId: s.defaultShiftId ?? '',
         workingDaysPerMonth: s.workingDaysPerMonth ?? 26,
@@ -69,8 +76,13 @@ export default function HrOrganizationPage({ initialTab = 'branches' }) {
         livenessRequired: s.livenessRequired ?? true,
         duplicatePunchWindowMinutes: s.duplicatePunchWindowMinutes ?? 5,
       });
+    } else if (isSettingsUninitialized) {
+      setSettingsForm((prev) => ({
+        ...prev,
+        employeeIdPrefix: prev.employeeIdPrefix === 'EMP-' ? defaultPrefix : prev.employeeIdPrefix,
+      }));
     }
-  }, [settingsRes]);
+  }, [settingsRes, isSettingsUninitialized, defaultPrefix]);
 
   const handleSaveSettings = async (e) => {
     e.preventDefault();
@@ -290,11 +302,21 @@ export default function HrOrganizationPage({ initialTab = 'branches' }) {
         {activeTab === 'settings' && (
           <div className="flex-1 overflow-y-auto min-h-0">
             <form onSubmit={handleSaveSettings} className="rounded-xl border border-zinc-200 dark:border-[#2A2F3D] bg-white dark:bg-[#161922] p-5 space-y-4 max-w-3xl">
-            <h2 className="text-sm font-bold text-zinc-900 dark:text-[#E6E8EE]">HR Company Settings</h2>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h2 className="text-sm font-bold text-zinc-900 dark:text-[#E6E8EE]">HR Company Settings</h2>
+              {activeCompany && (
+                <span className="text-[11px] font-medium px-2.5 py-1 rounded-full bg-zinc-100 dark:bg-[#1D212C] text-zinc-600 dark:text-[#A0A6B5]">
+                  {activeCompany.name || activeCompany.legalName}{activeCompany.code ? ` (${activeCompany.code})` : ''}
+                  {organization?.timezone ? ` · ${organization.timezone}` : ''}
+                </span>
+              )}
+            </div>
             {isSettingsUninitialized && (
               <div className="p-3 rounded-lg bg-indigo-50 dark:bg-indigo-950/30 border border-indigo-200 dark:border-indigo-900/50 flex items-start gap-2.5 text-xs text-indigo-800 dark:text-indigo-300">
                 <Info size={15} className="shrink-0 mt-0.5" />
-                <span>HR company settings have not been configured for this company yet. Review the defaults below and click Save Settings to initialize.</span>
+                <span>
+                  HR company settings have not been configured for {activeCompany?.name || 'this company'} yet. Review the pre-filled defaults below and click Save Settings to initialize.
+                </span>
               </div>
             )}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
