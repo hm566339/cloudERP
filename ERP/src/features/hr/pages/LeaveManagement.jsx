@@ -1,144 +1,283 @@
-import { TableRowSkeleton, TableSkeleton, ListSkeleton } from '../../../components/common/SkeletonLoader';
-import React, { useState } from 'react'
-import { Check, X, Search } from 'lucide-react'
-import { useParams } from 'react-router-dom'
-import { useGetLeaveRequestsQuery } from '../../../api/hr'
-import ApiFilterBar from '../../../components/common/ApiFilterBar'
-import SortableHeader from '../../../components/common/SortableHeader'
-import Pagination from '../../../components/common/Pagination'
-import useApiFilters from '../../../hooks/useApiFilters'
-import FILTER_CONFIGS from '../../../constants/filterConfigs'
-import { getSerialNumber } from '../../../utils/serialNumberHelper'
+import React, { useState } from 'react';
+import { useParams } from 'react-router-dom';
+import { Calendar, Send } from 'lucide-react';
+import { useAppDispatch } from '../../../app/hooks';
+import { addAlert } from '../../notifications/notificationSlice';
+import PageHeader from '../../../components/common/PageHeader';
+import ModuleTabs, { hrTabs } from '../../../components/module-tabs';
+import HrResourceTab from '../components/HrResourceTab';
+import HrStatusBadge from '../components/HrStatusBadge';
+import { extractHrApiError } from '../components/HrCrudModal';
+import useHrPermissions from '../hooks/useHrPermissions';
+import {
+  useGetLeaveApplicationsQuery, useCreateLeaveApplicationMutation, useUpdateLeaveApplicationMutation, useDeleteLeaveApplicationMutation, useSubmitLeaveApplicationMutation,
+  useGetLeaveBalancesQuery, useCreateLeaveBalanceMutation, useUpdateLeaveBalanceMutation, useDeleteLeaveBalanceMutation,
+  useGetLeaveLedgerEntriesQuery, useCreateLeaveLedgerEntryMutation,
+  useGetLeaveTypesQuery, useCreateLeaveTypeMutation, useUpdateLeaveTypeMutation, useDeleteLeaveTypeMutation,
+  useGetLeavePoliciesQuery, useCreateLeavePolicyMutation, useUpdateLeavePolicyMutation, useDeleteLeavePolicyMutation,
+  useGetHolidaysQuery, useCreateHolidayMutation, useUpdateHolidayMutation, useDeleteHolidayMutation,
+} from '../../../api/hr';
 
-export default function LeavePage() {
- const companyId = useParams().companyId || JSON.parse(localStorage.getItem("selected_company"))?.id || JSON.parse(localStorage.getItem("auth_user"))?.companyCode;
-  const { filterBarProps, paginationProps, sortBy, setSortBy, sortOrder, setSortOrder, filters, page, pageSize, handleColumnSort } = useApiFilters(FILTER_CONFIGS.leaveRequests, { defaultPageSize: 10, defaultSortBy: 'employee-asc' });
+const SUB_TABS = [
+  { key: 'applications', label: 'Leave Applications' },
+  { key: 'balances', label: 'Leave Balances' },
+  { key: 'ledger', label: 'Leave Ledger' },
+  { key: 'types', label: 'Leave Types' },
+  { key: 'policies', label: 'Leave Policies' },
+  { key: 'holidays', label: 'Holidays' },
+];
 
-  const search = filterBarProps.searchTerm || '';
-  const statusFilter = filters.status || '';
-  const typeFilter = filters.type || '';
-  
-  
+export default function LeaveManagement() {
+  const { companyId } = useParams();
+  const dispatch = useAppDispatch();
+  const { leave: perms } = useHrPermissions();
+  const [activeTab, setActiveTab] = useState('applications');
 
- const { data: requests = [], isLoading, refetch } = useGetLeaveRequestsQuery(companyId)
+  const [submitLeave] = useSubmitLeaveApplicationMutation();
 
- const filtered = requests.filter(l => {
-   const matchesSearch = l.employee?.toLowerCase().includes(search.toLowerCase());
-   const matchesStatus = statusFilter ? l.status === statusFilter : true;
-   const matchesType = typeFilter ? l.type === typeFilter : true;
-   return matchesSearch && matchesStatus && matchesType;
- });
-
-  const sorted = [...filtered].sort((a, b) => {
-    const valA = sortBy === 'employee' ? a.employee : (sortBy === 'days' ? parseFloat(a.days || 0) : a.from);
-    const valB = sortBy === 'employee' ? b.employee : (sortBy === 'days' ? parseFloat(b.days || 0) : b.from);
-    if (valA < valB) return sortOrder === 'asc' ? -1 : 1;
-    if (valA > valB) return sortOrder === 'asc' ? 1 : -1;
-    return 0;
-  });
-
-  const handleSort = (field) => {
-    if (sortBy === field) {
-      setSortOrder(sortOrder === 'asc' ? 'desc' : 'asc');
-    } else {
-      setSortBy(field);
-      setSortOrder('asc');
+  const handleSubmitLeave = async (row, refetch) => {
+    try {
+      await submitLeave({ id: row.id, data: {}, companyId }).unwrap();
+      dispatch(addAlert({ type: 'success', message: 'Leave application submitted to approval workflow.' }));
+      refetch?.();
+    } catch (err) {
+      dispatch(addAlert({ type: 'error', message: extractHrApiError(err, 'Failed to submit leave application.') }));
     }
   };
 
- const totalPages = Math.max(1, Math.ceil(sorted.length / pageSize));
- const paginated = sorted.slice(page * pageSize, (page + 1) * pageSize);
-
- return (
- <div className="animate-fade-in">
- <div className="page-header">
- <div>
- <h1 className="page-title">Leave Requests</h1>
- <p className="page-subtitle">Manage employee leave applications</p>
- </div>
- </div>
-
- <div className="erp-table-container">
- <ApiFilterBar 
-    {...filterBarProps}
-    onRefresh={refetch}
-    isLoading={isLoading}
-  />
- {isLoading ? (
- <div className="p-6 w-full"><TableSkeleton columns={5} rows={3} /></div>
- ) : (
- <div className="overflow-x-auto">
- <table className="erp-table">
- <thead>
- <tr>
-                <th className="w-12 text-center">S.No.</th>
- <SortableHeader field="employee" label="Employee" sortBy={sortBy} sortOrder={sortOrder} onSort={handleColumnSort} />
- <th>Leave Type</th>
- <th>Duration</th>
- <SortableHeader field="days" label="Days" sortBy={sortBy} sortOrder={sortOrder} onSort={handleColumnSort} />
- <th>Reason</th>
- <th>Status</th>
- <th className="text-right">Actions</th>
- </tr>
- </thead>
- <tbody className="staggered-list">
- {paginated.length === 0 && (
-   <tr>
-     <td colSpan={8}>
-       <div className="p-8 text-center border-2 border-dashed border-zinc-200 dark:border-border-dark m-4 rounded-xl">
-         <Check className="mx-auto text-zinc-300 dark:text-zinc-600 mb-3" size={28} />
-         <p className="text-sm font-medium text-zinc-600 dark:text-zinc-300">No leave requests found</p>
-         <p className="text-xs text-zinc-400 dark:text-zinc-500 mt-1">Adjust your filters to see more results.</p>
-       </div>
-     </td>
-   </tr>
- )}
- {paginated.map((l, index) => (
- <tr key={l.id}>
-                    <td className="text-center font-medium text-zinc-500 dark:text-zinc-400 tabular-nums">{getSerialNumber({ page, pageSize, rowIndex: index, pageBase: 0 })}</td>
- <td className="font-medium text-zinc-800 dark:text-zinc-200">{l.employee}</td>
- <td className="text-zinc-600 dark:text-zinc-300">{l.type}</td>
- <td className="text-zinc-500 dark:text-zinc-400 text-xs">
- {l.from} <br />to {l.to}
- </td>
- <td className="font-medium text-zinc-900 dark:text-zinc-100">{l.days}</td>
- <td className="text-zinc-500 dark:text-zinc-400 truncate max-w-[120px]" title={l.reason}>{l.reason}</td>
- <td>
- <span className={`badge ${
- l.status === 'Approved' ? 'badge-success' :
- l.status === 'Rejected' ? 'badge-danger' : 'badge-warning'
- }`}>{l.status}</span>
- </td>
- <td className="text-right">
- {l.status === 'Pending' && (
- <div className="flex items-center justify-end gap-2">
- <button className="p-1.5 text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/40 hover:bg-emerald-100 dark:hover:bg-emerald-900/50 rounded-md transition-colors" title="Approve">
- <Check size={16} />
- </button>
- <button className="p-1.5 text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-950/40 hover:bg-red-100 dark:hover:bg-red-900/50 rounded-md transition-colors" title="Reject">
- <X size={16} />
- </button>
- </div>
- )}
- </td>
- </tr>
- ))}
- </tbody>
- </table>
- </div>
- )}
- {!isLoading && (
-   <div className="p-4 border-t border-zinc-100 dark:border-border-dark bg-white dark:bg-card-dark rounded-b-xl">
-      <Pagination
-        {...paginationProps}
-        totalPages={totalPages}
-        totalElements={filtered.length}
-        itemName="leave requests"
+  return (
+    <div className="space-y-4">
+      <PageHeader
+        title="Leave & Holidays"
+        description="Apply for leave, submit to approval workflow, inspect balances and immutable ledger entries, and manage holiday calendars."
+        icon={Calendar}
       />
-   </div>
- )}
- </div>
- </div>
- )
 
+      <ModuleTabs tabs={hrTabs} module="HR" />
+
+      <div className="px-3 sm:px-5 space-y-4 pb-6">
+        <div className="flex flex-wrap gap-2 border-b border-zinc-200 dark:border-[#2A2F3D] pb-2">
+          {SUB_TABS.map((t) => (
+            <button
+              key={t.key}
+              type="button"
+              onClick={() => setActiveTab(t.key)}
+              className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
+                activeTab === t.key
+                  ? 'bg-primary text-white'
+                  : 'bg-zinc-100 text-zinc-700 hover:bg-zinc-200 dark:bg-[#1D212C] dark:text-[#A0A6B5] dark:hover:bg-[#252A38]'
+              }`}
+            >
+              {t.label}
+            </button>
+          ))}
+        </div>
+
+        {activeTab === 'applications' && (
+          <HrResourceTab
+            title="Leave Applications"
+            entityName="Leave Application"
+            companyId={companyId}
+            useListQuery={useGetLeaveApplicationsQuery}
+            useCreateMutation={useCreateLeaveApplicationMutation}
+            useUpdateMutation={useUpdateLeaveApplicationMutation}
+            useDeleteMutation={useDeleteLeaveApplicationMutation}
+            canCreate={perms.canCreate}
+            canUpdate={perms.canUpdate}
+            canDelete={perms.canDelete}
+            isRowLocked={(r) => r?.status === 'APPROVED' || r?.status === 'CANCELLED'}
+            extraRowActions={[
+              {
+                key: 'submit',
+                label: 'Submit to Workflow',
+                icon: Send,
+                when: (r) => perms.canSubmit && !r?.workflowTransactionId && (r?.status === 'DRAFT' || r?.status === 'PENDING' || !r?.status),
+                onClick: handleSubmitLeave,
+                tooltip: 'Submit Leave Application for Workflow Approval',
+                className: 'hover:text-emerald-600 hover:bg-emerald-50 dark:hover:bg-emerald-950/40',
+              },
+            ]}
+            columns={[
+              { id: 'employeeId', label: 'Employee ID', render: (v) => <span className="font-mono text-xs">{String(v || '').slice(0, 8)}</span> },
+              { id: 'fromDate', label: 'From', sortable: true },
+              { id: 'toDate', label: 'To', sortable: true },
+              { id: 'totalDays', label: 'Days' },
+              { id: 'reason', label: 'Reason' },
+              { id: 'status', label: 'Status', render: (v) => <HrStatusBadge status={v || 'DRAFT'} /> },
+              { id: 'workflowStatus', label: 'Workflow', render: (v) => (v ? <HrStatusBadge status={v} /> : '-') },
+            ]}
+            fields={[
+              { name: 'employeeId', label: 'Employee ID (UUID)', required: true },
+              { name: 'leaveTypeId', label: 'Leave Type ID (UUID)', required: true },
+              { name: 'fromDate', label: 'From Date', type: 'date', required: true },
+              { name: 'toDate', label: 'To Date', type: 'date', required: true },
+              { name: 'totalDays', label: 'Total Days', type: 'number', step: '0.5', required: true },
+              { name: 'isHalfDay', label: 'Half Day', type: 'checkbox', defaultValue: false },
+              { name: 'halfDaySession', label: 'Half Day Session (FIRST_HALF / SECOND_HALF)' },
+              { name: 'reason', label: 'Reason', type: 'textarea', required: true },
+            ]}
+          />
+        )}
+
+        {activeTab === 'balances' && (
+          <HrResourceTab
+            title="Leave Balances"
+            entityName="Leave Balance"
+            companyId={companyId}
+            useListQuery={useGetLeaveBalancesQuery}
+            useCreateMutation={useCreateLeaveBalanceMutation}
+            useUpdateMutation={useUpdateLeaveBalanceMutation}
+            useDeleteMutation={useDeleteLeaveBalanceMutation}
+            canCreate={perms.canCreate}
+            canUpdate={perms.canUpdate}
+            canDelete={perms.canDelete}
+            columns={[
+              { id: 'employeeId', label: 'Employee ID', render: (v) => <span className="font-mono text-xs">{String(v || '').slice(0, 8)}</span> },
+              { id: 'year', label: 'Year', sortable: true },
+              { id: 'allocatedDays', label: 'Allocated' },
+              { id: 'accruedDays', label: 'Accrued' },
+              { id: 'pendingDays', label: 'Pending' },
+              { id: 'usedDays', label: 'Used' },
+              { id: 'carriedForwardDays', label: 'Carried Forward' },
+            ]}
+            fields={[
+              { name: 'employeeId', label: 'Employee ID (UUID)', required: true },
+              { name: 'leaveTypeId', label: 'Leave Type ID (UUID)', required: true },
+              { name: 'year', label: 'Year', type: 'number', required: true, defaultValue: new Date().getFullYear() },
+              { name: 'allocatedDays', label: 'Allocated Days', type: 'number', step: '0.5', defaultValue: 0 },
+              { name: 'accruedDays', label: 'Accrued Days', type: 'number', step: '0.5', defaultValue: 0 },
+              { name: 'usedDays', label: 'Used Days', type: 'number', step: '0.5', defaultValue: 0 },
+              { name: 'pendingDays', label: 'Pending Days', type: 'number', step: '0.5', defaultValue: 0 },
+              { name: 'carriedForwardDays', label: 'Carried Forward Days', type: 'number', step: '0.5', defaultValue: 0 },
+            ]}
+          />
+        )}
+
+        {activeTab === 'ledger' && (
+          <HrResourceTab
+            title="Leave Ledger Entries"
+            entityName="Ledger Entry"
+            companyId={companyId}
+            useListQuery={useGetLeaveLedgerEntriesQuery}
+            useCreateMutation={useCreateLeaveLedgerEntryMutation}
+            canCreate={perms.canCreate}
+            columns={[
+              { id: 'txDate', label: 'Date', sortable: true },
+              { id: 'txType', label: 'Type', render: (v) => <HrStatusBadge status={v} /> },
+              { id: 'daysDelta', label: 'Delta' },
+              { id: 'balanceAfter', label: 'Balance After' },
+              { id: 'reason', label: 'Reason' },
+              { id: 'idempotencyKey', label: 'Idempotency Key', render: (v) => <span className="font-mono text-[11px]">{v || '-'}</span> },
+            ]}
+            fields={[
+              { name: 'leaveBalanceId', label: 'Leave Balance ID (UUID)', required: true },
+              { name: 'leaveApplicationId', label: 'Leave Application ID (UUID)' },
+              { name: 'txType', label: 'Transaction Type (ACCRUAL / USAGE / REVERSAL)', required: true, defaultValue: 'USAGE' },
+              { name: 'txDate', label: 'Date', type: 'date', required: true },
+              { name: 'daysDelta', label: 'Days Delta', type: 'number', step: '0.5', required: true },
+              { name: 'balanceAfter', label: 'Balance After', type: 'number', step: '0.5', required: true },
+              { name: 'reason', label: 'Reason' },
+              { name: 'idempotencyKey', label: 'Idempotency Key', required: true },
+            ]}
+          />
+        )}
+
+        {activeTab === 'types' && (
+          <HrResourceTab
+            title="Leave Types"
+            entityName="Leave Type"
+            companyId={companyId}
+            useListQuery={useGetLeaveTypesQuery}
+            useCreateMutation={useCreateLeaveTypeMutation}
+            useUpdateMutation={useUpdateLeaveTypeMutation}
+            useDeleteMutation={useDeleteLeaveTypeMutation}
+            canCreate={perms.canCreate}
+            canUpdate={perms.canUpdate}
+            canDelete={perms.canDelete}
+            columns={[
+              { id: 'code', label: 'Code', sortable: true },
+              { id: 'name', label: 'Leave Type', sortable: true },
+              { id: 'annualQuota', label: 'Annual Quota' },
+              { id: 'isPaid', label: 'Paid', render: (v) => (v !== false ? 'Yes' : 'No') },
+              { id: 'requiresApproval', label: 'Approval', render: (v) => (v !== false ? 'Required' : 'Auto') },
+              { id: 'isActive', label: 'Status', render: (v) => <HrStatusBadge status={v !== false ? 'ACTIVE' : 'INACTIVE'} /> },
+            ]}
+            fields={[
+              { name: 'leavePolicyId', label: 'Leave Policy ID (UUID)' },
+              { name: 'code', label: 'Code', required: true },
+              { name: 'name', label: 'Name', required: true },
+              { name: 'annualQuota', label: 'Annual Quota (days)', type: 'number', step: '0.5', required: true, defaultValue: 12 },
+              { name: 'carryForwardLimit', label: 'Carry Forward Limit', type: 'number', step: '0.5', defaultValue: 0 },
+              { name: 'maxConsecutiveDays', label: 'Max Consecutive Days', type: 'number' },
+              { name: 'isPaid', label: 'Paid Leave', type: 'checkbox', defaultValue: true },
+              { name: 'requiresApproval', label: 'Requires Approval', type: 'checkbox', defaultValue: true },
+              { name: 'encashmentAllowed', label: 'Encashment Allowed', type: 'checkbox', defaultValue: false },
+              { name: 'isActive', label: 'Active', type: 'checkbox', defaultValue: true },
+            ]}
+          />
+        )}
+
+        {activeTab === 'policies' && (
+          <HrResourceTab
+            title="Leave Policies"
+            entityName="Leave Policy"
+            companyId={companyId}
+            useListQuery={useGetLeavePoliciesQuery}
+            useCreateMutation={useCreateLeavePolicyMutation}
+            useUpdateMutation={useUpdateLeavePolicyMutation}
+            useDeleteMutation={useDeleteLeavePolicyMutation}
+            canCreate={perms.canCreate}
+            canUpdate={perms.canUpdate}
+            canDelete={perms.canDelete}
+            columns={[
+              { id: 'code', label: 'Code', sortable: true },
+              { id: 'name', label: 'Policy Name', sortable: true },
+              { id: 'accrualFrequency', label: 'Accrual' },
+              { id: 'sandwichRuleEnabled', label: 'Sandwich Rule', render: (v) => (v ? 'Yes' : 'No') },
+              { id: 'isDefault', label: 'Default', render: (v) => (v ? 'Yes' : 'No') },
+              { id: 'isActive', label: 'Status', render: (v) => <HrStatusBadge status={v !== false ? 'ACTIVE' : 'INACTIVE'} /> },
+            ]}
+            fields={[
+              { name: 'code', label: 'Code', required: true },
+              { name: 'name', label: 'Policy Name', required: true },
+              { name: 'accrualFrequency', label: 'Accrual Frequency', required: true, defaultValue: 'MONTHLY' },
+              { name: 'allowNegativeBalance', label: 'Allow Negative Balance', type: 'checkbox', defaultValue: false },
+              { name: 'sandwichRuleEnabled', label: 'Sandwich Rule Enabled', type: 'checkbox', defaultValue: false },
+              { name: 'isDefault', label: 'Default Policy', type: 'checkbox', defaultValue: false },
+              { name: 'isActive', label: 'Active', type: 'checkbox', defaultValue: true },
+            ]}
+          />
+        )}
+
+        {activeTab === 'holidays' && (
+          <HrResourceTab
+            title="Holidays"
+            entityName="Holiday"
+            companyId={companyId}
+            useListQuery={useGetHolidaysQuery}
+            useCreateMutation={useCreateHolidayMutation}
+            useUpdateMutation={useUpdateHolidayMutation}
+            useDeleteMutation={useDeleteHolidayMutation}
+            canCreate={perms.canCreate}
+            canUpdate={perms.canUpdate}
+            canDelete={perms.canDelete}
+            columns={[
+              { id: 'holidayDate', label: 'Date', sortable: true },
+              { id: 'name', label: 'Holiday Name', sortable: true },
+              { id: 'holidayType', label: 'Type' },
+              { id: 'isActive', label: 'Status', render: (v) => <HrStatusBadge status={v !== false ? 'ACTIVE' : 'INACTIVE'} /> },
+            ]}
+            fields={[
+              { name: 'branchId', label: 'Branch ID (UUID)' },
+              { name: 'holidayDate', label: 'Holiday Date', type: 'date', required: true },
+              { name: 'name', label: 'Holiday Name', required: true },
+              { name: 'holidayType', label: 'Holiday Type', defaultValue: 'PUBLIC' },
+              { name: 'description', label: 'Description', type: 'textarea' },
+              { name: 'isActive', label: 'Active', type: 'checkbox', defaultValue: true },
+            ]}
+          />
+        )}
+      </div>
+    </div>
+  );
 }

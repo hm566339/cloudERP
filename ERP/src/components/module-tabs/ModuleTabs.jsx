@@ -27,6 +27,7 @@ import {
   gstMasterTabs,
   inventoryTabs,
   manufacturingTabs,
+  hrTabs,
   DOC_TYPE_TO_KEY,
   detectModuleFromTabs,
 } from './tabConfig.js';
@@ -45,6 +46,7 @@ export {
     gstMasterTabs,
     inventoryTabs,
     manufacturingTabs,
+    hrTabs,
     DOC_TYPE_TO_KEY,
     detectModuleFromTabs,
   };

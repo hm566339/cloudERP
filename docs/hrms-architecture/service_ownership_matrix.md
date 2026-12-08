@@ -1,0 +1,19 @@
+# Service Ownership & Responsibility Matrix
+
+This matrix defines the **Single Source of Truth (Owner)** vs **Consumers (Reference by External UUID / API / Event)** across all existing services and the proposed independent **HR & Payroll Service (`hrms-service`)**.
+
+| Business Entity / Domain | Authoritative Owner (DB) | Consuming Services (External ID Reference Only) | Integration Mechanism |
+|---|---|---|---|
+| **Organizations & Companies** | `ERP_System` (`sso.organization`, `sso.company`) | All services (`company_id`, `organization_id`) | JWT claims (`X-COMPANY-ID`, `X-ORGANIZATION-ID`), `/api/sso/company/company-verify` |
+| **Users, Credentials, Roles, Permissions, Sessions** | `ERP_System` (`sso."user"`, `sso.role`, `sso.feature_permission`) | `hrms-service` (`auth_user_id`), `sales-crm`, `account-main`, `workflow-service` | RS256 JWT + `POST /api/sso/token/verify` + `GET /api/sso/users/{id}` |
+| **Employees, Profiles, Documents, Lifecycle** | **`hrms-service`** (`hrms_db.employees`, etc.) | `account-main` (expenses/reimbursements), `sales-crm` (sales reps), `manufacturing` (operators) | REST APIs + Outbox events (`HR_EMPLOYEE_*`) |
+| **Branches, Departments, Designations** | **`hrms-service`** (`hrms_db.branches`, `departments`, `designations`) | `account-main` (`gl_journal_line.branch_id`, `department_id`, `budget_line.department_id`), `inventory` (optional branch mapping) | REST APIs + Outbox events (`HR_ORG_*`) |
+| **Attendance, Shifts, Face & Biometric Devices** | **`hrms-service`** (`hrms_db.attendance_records`, `face_verification_logs`, `biometric_device_logs`) | `manufacturing` (shift/workforce availability), `workflow-service` (correction approvals) | REST APIs + Outbox events |
+| **Leave Types, Balances, Applications, Holidays** | **`hrms-service`** (`hrms_db.leave_*`, `holidays`) | `workflow-service` (leave approval workflow), `communication-service` (leave alerts) | Workflow `/submit` + callback, Communication API |
+| **Salary Structures, Payroll Runs, Payslips, Loans** | **`hrms-service`** (`hrms_db.payroll_*`, `payslips`) | `account-main` (GL payroll journal posting), `workflow-service` (payroll approval), `communication-service` (payslip emails) | Outbox -> `POST /api/account/integration/.../journals`, Workflow, Communication |
+| **Financial Accounts, GL Journals, Cost Centers, Expenses, AR/AP, GST** | `account-main` (`account.chart_of_account`, `gl_journal_entry`, `expense_claim`, `reimbursement`) | `hrms-service` (references `account_cost_center_id`, `account_expense_account_id`, `account_journal_entry_id`), `manufacturing` | `POST /api/account/integration/...` (Feign/RestClient + Outbox idempotency) |
+| **Approval Workflows & Automation Studio** | `workflow-service` (`workflow_db.workflow_transaction`, `workflow_task`) | `hrms-service` (`workflow_transaction_id` on leave/correction/payroll/expense), `account-main`, `inventory`, `manufacturing`, `sales-crm` | `POST /api/v1/workflow/transactions/submit` + signed `X-Workflow-Secret` callback |
+| **Notifications, Email, WhatsApp, Internal Chat** | `communication-service` (`communication_db.notification_request`, `user_notification`, `chat_*`) | `hrms-service` (`communication_notification_id`), `account-main`, `sales-crm`, `ERP_System` | `POST /api/communication/v1/messages` (`X-Service-Token`) or RabbitMQ `erp.notification.exchange` |
+| **Leads, Opportunities, Quotations, Campaigns** | `sales-crm` (`crm_db.*`) | `hrms-service` (optional sales incentive feed for payroll) | Domain events / REST API (`sales-crm` -> `hrms-service`) |
+| **Products, Warehouses, Stock, Batches** | `inventory` (`inventory.*`) | `account-main`, `manufacturing`, `hrms-service` (optional `inventory_warehouse_id` on branch) | REST API |
+| **BOMs, Production Orders, Operations, WIP** | `manufacturing` (`manufacturing.*`) | `hrms-service` (workforce/shift attendance sync) | REST API / Events |

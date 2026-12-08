@@ -83,6 +83,14 @@ export const ENDPOINT_CONTRACT_MAP = [
     responseShape: 'API_PAGINATED',
     domainKey: 'content',
   },
+  // 10. HRMS Service (1-based, size, Strapi-style ApiResponse.paginated envelope)
+  {
+    prefix: '/api/hr',
+    pageBase: 1,
+    sizeParam: 'size',
+    responseShape: 'API_PAGINATED',
+    domainKey: 'content',
+  },
 ];
 
 export const getEndpointContract = (url = '') => {
@@ -397,6 +405,13 @@ export const baseApi = createApi({
     "Budgeting",
     "Periods",
     "HR",
+    "HR_ORG",
+    "HR_EMPLOYEES",
+    "HR_ATTENDANCE",
+    "HR_LEAVE",
+    "HR_PAYROLL",
+    "HR_WORKFORCE",
+    "HR_ESS",
     "Inventory",
     "Sales",
     "Purchase",

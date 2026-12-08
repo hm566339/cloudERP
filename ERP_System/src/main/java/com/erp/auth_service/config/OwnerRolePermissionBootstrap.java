@@ -86,6 +86,30 @@ public class OwnerRolePermissionBootstrap implements CommandLineRunner {
                     log.warn("Failed to bootstrap workflow permissions for role [{}]: {}", role.getName(), ex.getMessage());
                 }
             }
+
+            // Ensure ADMIN / HR_ADMIN / HR_MANAGER roles receive HR permissions if HR module is enabled
+            List<Role> hrRoles = roleRepository.findAll().stream()
+                    .filter(r -> r.getName() != null && (
+                            r.getName().equalsIgnoreCase("ADMIN")
+                            || r.getName().equalsIgnoreCase("HR_ADMIN")
+                            || r.getName().equalsIgnoreCase("HR_MANAGER")
+                    ))
+                    .toList();
+            for (Role role : hrRoles) {
+                try {
+                    Company company = role.getCompany();
+                    if (company != null) {
+                        List<CompanyModule> companyModules = companyModuleRepository.findByCompany_IdAndActiveTrue(company.getId());
+                        boolean hasHrModule = companyModules.stream()
+                                .anyMatch(cm -> cm.getModule() != null && "HR".equalsIgnoreCase(cm.getModule().getName()));
+                        if (hasHrModule) {
+                            permissionService.assignOwnerRolePermissions(role, List.of("HR"), null);
+                        }
+                    }
+                } catch (Exception ex) {
+                    log.warn("Failed to bootstrap HR permissions for role [{}]: {}", role.getName(), ex.getMessage());
+                }
+            }
             // Ensure all existing roles across all companies have baseline DASHBOARD:READ and ORGANIZATION_APPEARANCE:READ
             bootstrapDefaultPermissionsForAllRoles();
         } catch (Exception e) {

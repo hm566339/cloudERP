@@ -1,0 +1,102 @@
+package com.mark2.hrms.employee.service;
+
+import com.mark2.hrms.common.security.HrmsCryptoService;
+import com.mark2.hrms.common.tenant.CompanyContextHolder;
+import com.mark2.hrms.common.web.ConflictException;
+import com.mark2.hrms.common.web.PaginationMeta;
+import com.mark2.hrms.common.web.ResourceNotFoundException;
+import com.mark2.hrms.employee.dto.request.EmployeeRequest;
+import com.mark2.hrms.employee.dto.response.EmployeeResponse;
+import com.mark2.hrms.employee.entity.Employee;
+import com.mark2.hrms.employee.mapper.EmployeeMapper;
+import com.mark2.hrms.employee.repository.EmployeeRepository;
+import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.StringUtils;
+
+import java.util.UUID;
+
+@Service
+@RequiredArgsConstructor
+public class EmployeeService {
+
+    private final EmployeeRepository repository;
+    private final EmployeeMapper mapper;
+    private final HrmsCryptoService cryptoService;
+
+    @Transactional(readOnly = true)
+    public Page<EmployeeResponse> list(int page, int size) {
+        UUID companyId = CompanyContextHolder.requireCompanyId();
+        return repository.findAllByCompanyIdAndIsDeletedFalse(companyId, PaginationMeta.toPageable(page, size))
+                .map(this::toMaskedResponse);
+    }
+
+    @Transactional(readOnly = true)
+    public EmployeeResponse getById(UUID id) {
+        UUID companyId = CompanyContextHolder.requireCompanyId();
+        Employee entity = repository.findByIdAndCompanyIdAndIsDeletedFalse(id, companyId)
+                .orElseThrow(() -> new ResourceNotFoundException("Employee not found: " + id));
+        return toMaskedResponse(entity);
+    }
+
+    @Transactional
+    public EmployeeResponse create(EmployeeRequest request) {
+        UUID companyId = CompanyContextHolder.requireCompanyId();
+        if (StringUtils.hasText(request.getEmployeeCode())
+                && repository.existsByCompanyIdAndEmployeeCodeAndIsDeletedFalse(companyId, request.getEmployeeCode())) {
+            throw new ConflictException("Employee code already exists: " + request.getEmployeeCode());
+        }
+        Employee entity = mapper.toEntity(request);
+        entity.setCompanyId(companyId);
+        if (!StringUtils.hasText(entity.getFullName())) {
+            entity.setFullName(StringUtils.hasText(request.getLastName())
+                    ? request.getFirstName() + " " + request.getLastName()
+                    : request.getFirstName());
+        }
+        applyEncryptedFields(request, entity);
+        return toMaskedResponse(repository.save(entity));
+    }
+
+    @Transactional
+    public EmployeeResponse update(UUID id, EmployeeRequest request) {
+        UUID companyId = CompanyContextHolder.requireCompanyId();
+        Employee entity = repository.findByIdAndCompanyIdAndIsDeletedFalse(id, companyId)
+                .orElseThrow(() -> new ResourceNotFoundException("Employee not found: " + id));
+        mapper.updateEntity(request, entity);
+        applyEncryptedFields(request, entity);
+        return toMaskedResponse(repository.save(entity));
+    }
+
+    @Transactional
+    public void delete(UUID id) {
+        UUID companyId = CompanyContextHolder.requireCompanyId();
+        Employee entity = repository.findByIdAndCompanyIdAndIsDeletedFalse(id, companyId)
+                .orElseThrow(() -> new ResourceNotFoundException("Employee not found: " + id));
+        entity.setIsDeleted(true);
+        repository.save(entity);
+    }
+
+    private void applyEncryptedFields(EmployeeRequest request, Employee entity) {
+        if (StringUtils.hasText(request.getPan())) {
+            entity.setPanEncrypted(cryptoService.encrypt(request.getPan()));
+        }
+        if (StringUtils.hasText(request.getBankAccount())) {
+            entity.setBankAccountEncrypted(cryptoService.encrypt(request.getBankAccount()));
+        }
+    }
+
+    private EmployeeResponse toMaskedResponse(Employee entity) {
+        EmployeeResponse resp = mapper.toResponse(entity);
+        resp.setPanMasked(maskTail(cryptoService.decrypt(entity.getPanEncrypted()), 4));
+        resp.setBankAccountMasked(maskTail(cryptoService.decrypt(entity.getBankAccountEncrypted()), 4));
+        return resp;
+    }
+
+    private String maskTail(String value, int visibleChars) {
+        if (!StringUtils.hasText(value)) return null;
+        if (value.length() <= visibleChars) return "*".repeat(value.length());
+        return "*".repeat(value.length() - visibleChars) + value.substring(value.length() - visibleChars);
+    }
+}

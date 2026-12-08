@@ -127,6 +127,26 @@ export const PATHS = {
     SETTINGS: '/sales-crm/settings',
   },
 
+  // HR & Payroll
+  HR: {
+    ROOT: '/hr',
+    DASHBOARD: '/hr/dashboard',
+    ORGANIZATION: '/hr/organization',
+    EMPLOYEES: '/hr/employees',
+    EMPLOYEE_PROFILE: (id = ':id') => `/hr/employees/${id}`,
+    ESS: '/hr/ess',
+    ATTENDANCE: '/hr/attendance',
+    BIOMETRICS: '/hr/biometrics',
+    LEAVE: '/hr/leave',
+    PAYROLL: '/hr/payroll',
+    LOANS_FNF: '/hr/loans-fnf',
+    SHIFTS: '/hr/shifts',
+    WORKFORCE: '/hr/workforce',
+    REPORTS: '/hr/reports',
+    AUDIT_LOGS: '/hr/audit-logs',
+    AUDIT: '/hr/audit',
+  },
+
   // Company / Settings / System Admin
   COMPANY: (companyId = ':companyId') => `/company/${companyId}`,
   COMPANY_DASHBOARD: (companyId = ':companyId') => `/company/${companyId}/dashboard`,

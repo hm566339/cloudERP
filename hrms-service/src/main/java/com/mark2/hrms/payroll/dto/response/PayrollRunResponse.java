@@ -1,0 +1,42 @@
+package com.mark2.hrms.payroll.dto.response;
+
+import com.mark2.hrms.common.enums.IntegrationSyncStatus;
+import com.mark2.hrms.common.enums.PayrollRunStatus;
+import com.mark2.hrms.common.enums.PayrollRunType;
+import lombok.*;
+
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.time.OffsetDateTime;
+import java.util.UUID;
+
+@Getter @Setter @NoArgsConstructor @AllArgsConstructor @Builder
+public class PayrollRunResponse {
+    private UUID id;
+    private UUID companyId;
+    private Integer payrollMonth;
+    private Integer payrollYear;
+    private PayrollRunType runType;
+    private Integer runNumber;
+    private Integer calculationVersion;
+    private LocalDate periodStart;
+    private LocalDate periodEnd;
+    private Integer totalEmployees;
+    private BigDecimal totalGross;
+    private BigDecimal totalEmployerContributions;
+    private BigDecimal totalDeductions;
+    private BigDecimal totalNet;
+    private PayrollRunStatus status;
+    private UUID workflowTransactionId;
+    private String workflowStatus;
+    private OffsetDateTime workflowLastSyncedAt;
+    private IntegrationSyncStatus accountingStatus;
+    private String correlationId;
+    private UUID processedBy;
+    private OffsetDateTime processedAt;
+    private UUID approvedBy;
+    private OffsetDateTime approvedAt;
+    private String notes;
+    private OffsetDateTime createdAt;
+    private OffsetDateTime updatedAt;
+}

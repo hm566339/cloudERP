@@ -1,0 +1,198 @@
+sso:
+  authorization:
+    modules:
+      HR_ORG:
+        - "/api/hr/branches"
+        - "/api/hr/branches/**"
+        - "/api/hr/departments"
+        - "/api/hr/departments/**"
+        - "/api/hr/designations"
+        - "/api/hr/designations/**"
+        - "/api/hr/shifts"
+        - "/api/hr/shifts/**"
+        - "/api/hr/company-settings"
+        - "/api/hr/company-settings/**"
+      EMPLOYEES:
+        - "/api/hr/employees"
+        - "/api/hr/employees/**"
+        - "/api/hr/employee-profiles"
+        - "/api/hr/employee-profiles/**"
+        - "/api/hr/emergency-contacts"
+        - "/api/hr/emergency-contacts/**"
+        - "/api/hr/employee-documents"
+        - "/api/hr/employee-documents/**"
+        - "/api/hr/employment-history"
+        - "/api/hr/employment-history/**"
+      ATTENDANCE:
+        - "/api/hr/attendance-records"
+        - "/api/hr/attendance-records/**"
+        - "/api/hr/attendance-punches"
+        - "/api/hr/attendance-punches/**"
+        - "/api/hr/attendance-corrections"
+        - "/api/hr/attendance-corrections/**"
+      FACE_BIOMETRIC:
+        - "/api/hr/face-cameras"
+        - "/api/hr/face-cameras/**"
+        - "/api/hr/face-profiles"
+        - "/api/hr/face-profiles/**"
+        - "/api/hr/face-verification-logs"
+        - "/api/hr/face-verification-logs/**"
+        - "/api/hr/biometric-devices"
+        - "/api/hr/biometric-devices/**"
+        - "/api/hr/biometric-mappings"
+        - "/api/hr/biometric-mappings/**"
+        - "/api/hr/biometric-sync-history"
+        - "/api/hr/biometric-sync-history/**"
+        - "/api/hr/biometric-device-logs"
+        - "/api/hr/biometric-device-logs/**"
+      LEAVE:
+        - "/api/hr/leave-policies"
+        - "/api/hr/leave-policies/**"
+        - "/api/hr/leave-types"
+        - "/api/hr/leave-types/**"
+        - "/api/hr/leave-balances"
+        - "/api/hr/leave-balances/**"
+        - "/api/hr/leave-applications"
+        - "/api/hr/leave-applications/**"
+        - "/api/hr/leave-ledger-entries"
+        - "/api/hr/leave-ledger-entries/**"
+      HOLIDAYS:
+        - "/api/hr/holidays"
+        - "/api/hr/holidays/**"
+      PAYROLL:
+        - "/api/hr/statutory-rules"
+        - "/api/hr/statutory-rules/**"
+        - "/api/hr/salary-components"
+        - "/api/hr/salary-components/**"
+        - "/api/hr/salary-structures"
+        - "/api/hr/salary-structures/**"
+        - "/api/hr/salary-structure-components"
+        - "/api/hr/salary-structure-components/**"
+        - "/api/hr/employee-salaries"
+        - "/api/hr/employee-salaries/**"
+        - "/api/hr/employee-salary-components"
+        - "/api/hr/employee-salary-components/**"
+        - "/api/hr/overtime-records"
+        - "/api/hr/overtime-records/**"
+        - "/api/hr/salary-advances"
+        - "/api/hr/salary-advances/**"
+        - "/api/hr/employee-loans"
+        - "/api/hr/employee-loans/**"
+        - "/api/hr/loan-repayments"
+        - "/api/hr/loan-repayments/**"
+        - "/api/hr/payroll-runs"
+        - "/api/hr/payroll-runs/**"
+        - "/api/hr/payroll-items"
+        - "/api/hr/payroll-items/**"
+        - "/api/hr/payroll-item-components"
+        - "/api/hr/payroll-item-components/**"
+        - "/api/hr/payroll-arrears"
+        - "/api/hr/payroll-arrears/**"
+        - "/api/hr/accounting-postings"
+        - "/api/hr/accounting-postings/**"
+      FNF_SETTLEMENTS:
+        - "/api/hr/fnf-settlements"
+        - "/api/hr/fnf-settlements/**"
+      PAYSLIPS:
+        - "/api/hr/payslips"
+        - "/api/hr/payslips/**"
+      ESS:
+        - "/api/hr/announcements"
+        - "/api/hr/announcements/**"
+        - "/api/hr/requests"
+        - "/api/hr/requests/**"
+      WORKFORCE:
+        - "/api/hr/workforce-allocations"
+        - "/api/hr/workforce-allocations/**"
+      HR_REPORTS:
+        - "/api/hr/reports"
+        - "/api/hr/reports/**"
+      HR_AUDIT_LOGS:
+        - "/api/hr/audit-logs"
+        - "/api/hr/audit-logs/**"
+
+    method-actions:
+      GET:
+        - "READ"
+      POST:
+        - "CREATE"
+        - "WRITE"
+      PUT:
+        - "UPDATE"
+        - "WRITE"
+      PATCH:
+        - "UPDATE"
+        - "WRITE"
+      DELETE:
+        - "DELETE"
+
+    custom-action-suffixes:
+      "/submit": "SUBMIT_APPROVAL"
+      "/post-run": "POST"
+      "/calculate": "UPDATE"
+      "/rollup": "UPDATE"
+      "/approve": "APPROVE"
+      "/reject": "REJECT"
+      "/cancel": "CANCEL"
+      "/finalize": "APPROVE"
+      "/post": "POST"
+      "/reverse": "REVERSE"
+      "/close": "CLOSE"
+      "/confirm": "CONFIRM"
+      "/verify": "UPDATE"
+      "/withdraw-consent": "UPDATE"
+      "/export": "EXPORT"
+      "/summary": "READ"
+
+    feature-groups:
+      HRMS_CORE:
+        HR_ORG:
+          - READ
+          - CREATE
+          - UPDATE
+          - DELETE
+        EMPLOYEES:
+          - READ
+          - CREATE
+          - UPDATE
+          - DELETE
+        HOLIDAYS:
+          - READ
+      ATTENDANCE_BIOMETRIC:
+        ATTENDANCE:
+          - READ
+          - CREATE
+          - UPDATE
+        FACE_BIOMETRIC:
+          - READ
+          - CREATE
+          - UPDATE
+      PAYROLL_SUITE:
+        PAYROLL:
+          - READ
+          - CREATE
+          - UPDATE
+          - APPROVE
+          - POST
+        FNF_SETTLEMENTS:
+          - READ
+          - CREATE
+          - UPDATE
+          - APPROVE
+        PAYSLIPS:
+          - READ
+          - CREATE
+      ESS_SELF_SERVICE:
+        ESS:
+          - READ
+          - CREATE
+          - UPDATE
+        LEAVE:
+          - READ
+          - CREATE
+        PAYSLIPS:
+          - READ
+        HOLIDAYS:
+          - READ
+
+    write-implies-create-update: false

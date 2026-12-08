@@ -1,163 +1,483 @@
-import { TableRowSkeleton, TableSkeleton, ListSkeleton } from '../../../components/common/SkeletonLoader';
-import React, { useState } from 'react'
-import { Calendar as CalendarIcon, Download, Search, CheckCircle, XCircle } from 'lucide-react'
-import { useParams } from 'react-router-dom'
-import { useGetAttendanceQuery } from '../../../api/hr'
-import ApiFilterBar from '../../../components/common/ApiFilterBar'
-import ExportModal from '../../../components/common/ExportModal'
-import SortableHeader from '../../../components/common/SortableHeader'
-import Pagination from '../../../components/common/Pagination'
-import useApiFilters from '../../../hooks/useApiFilters'
-import FILTER_CONFIGS from '../../../constants/filterConfigs'
-import { getSerialNumber } from '../../../utils/serialNumberHelper'
+import React, { useState } from 'react';
+import { useParams } from 'react-router-dom';
+import { Clock, Send, ShieldOff, RefreshCw } from 'lucide-react';
+import { useAppDispatch } from '../../../app/hooks';
+import { addAlert } from '../../notifications/notificationSlice';
+import PageHeader from '../../../components/common/PageHeader';
+import ModuleTabs, { hrTabs } from '../../../components/module-tabs';
+import { Button } from '../../../components/common';
+import HrResourceTab from '../components/HrResourceTab';
+import HrStatusBadge from '../components/HrStatusBadge';
+import HrCrudModal, { extractHrApiError } from '../components/HrCrudModal';
+import useHrPermissions from '../hooks/useHrPermissions';
+import {
+  useGetAttendanceRecordsQuery, useCreateAttendanceRecordMutation, useUpdateAttendanceRecordMutation, useDeleteAttendanceRecordMutation, useRollupAttendanceMutation,
+  useGetAttendancePunchesQuery, useCreateAttendancePunchMutation,
+  useGetAttendanceCorrectionsQuery, useCreateAttendanceCorrectionMutation, useUpdateAttendanceCorrectionMutation, useDeleteAttendanceCorrectionMutation, useSubmitAttendanceCorrectionMutation,
+  useGetFaceCamerasQuery, useCreateFaceCameraMutation, useUpdateFaceCameraMutation, useDeleteFaceCameraMutation,
+  useGetFaceProfilesQuery, useCreateFaceProfileMutation, useWithdrawFaceConsentMutation, useDeleteFaceProfileMutation,
+  useGetFaceVerificationLogsQuery, useCreateFaceVerificationLogMutation,
+  useGetBiometricDevicesQuery, useCreateBiometricDeviceMutation, useUpdateBiometricDeviceMutation, useDeleteBiometricDeviceMutation,
+  useGetBiometricMappingsQuery, useCreateBiometricMappingMutation, useUpdateBiometricMappingMutation, useDeleteBiometricMappingMutation,
+  useGetBiometricSyncHistoriesQuery, useCreateBiometricSyncHistoryMutation,
+  useGetBiometricDeviceLogsQuery, useCreateBiometricDeviceLogMutation,
+} from '../../../api/hr';
 
-export default function AttendancePage() {
- const companyId = useParams().companyId || JSON.parse(localStorage.getItem("selected_company"))?.id || JSON.parse(localStorage.getItem("auth_user"))?.companyCode;
-  const { filterBarProps, paginationProps, sortBy, setSortBy, sortOrder, setSortOrder, filters, page, pageSize, handleColumnSort } = useApiFilters(FILTER_CONFIGS.attendance, { defaultPageSize: 10, defaultSortBy: 'name-asc' });
+const SUB_TABS = [
+  { key: 'records', label: 'Attendance Records' },
+  { key: 'punches', label: 'Punch Logs' },
+  { key: 'corrections', label: 'Corrections' },
+  { key: 'face-cameras', label: 'Face Cameras' },
+  { key: 'face-profiles', label: 'Face Profiles' },
+  { key: 'face-logs', label: 'Face Verification Logs' },
+  { key: 'bio-devices', label: 'Biometric Devices' },
+  { key: 'bio-mappings', label: 'Biometric Mappings' },
+  { key: 'bio-sync', label: 'Sync History' },
+  { key: 'bio-logs', label: 'Device Logs' },
+];
 
-  const search = filterBarProps.searchTerm || '';
-  const statusFilter = filters.status || '';
-  const [isExportModalOpen, setIsExportModalOpen] = useState(false);
-  
-  
- const { data: attendance = [], isLoading, refetch } = useGetAttendanceQuery(companyId)
+export default function AttendancePage({ initialTab = 'records' }) {
+  const { companyId } = useParams();
+  const dispatch = useAppDispatch();
+  const { attendance: perms } = useHrPermissions();
+  const [activeTab, setActiveTab] = useState(initialTab);
+  const [isRollupOpen, setIsRollupOpen] = useState(false);
 
- const filtered = attendance.filter(a => {
-   const matchesSearch = a.name?.toLowerCase().includes(search.toLowerCase()) || a.id?.toLowerCase().includes(search.toLowerCase());
-   const matchesStatus = statusFilter ? a.status === statusFilter : true;
-   return matchesSearch && matchesStatus;
- });
+  const [rollupAttendance, { isLoading: isRollingUp }] = useRollupAttendanceMutation();
+  const [submitCorrection] = useSubmitAttendanceCorrectionMutation();
+  const [withdrawConsent] = useWithdrawFaceConsentMutation();
 
-  const sorted = [...filtered].sort((a, b) => {
-    const valA = sortBy === 'name' ? a.name : (sortBy === 'hours' ? parseFloat(a.hours || 0) : a.checkIn);
-    const valB = sortBy === 'name' ? b.name : (sortBy === 'hours' ? parseFloat(b.hours || 0) : b.checkIn);
-    if (valA < valB) return sortOrder === 'asc' ? -1 : 1;
-    if (valA > valB) return sortOrder === 'asc' ? 1 : -1;
-    return 0;
-  });
+  const handleRollupSubmit = async (payload) => {
+    await rollupAttendance({
+      employeeId: payload.employeeId,
+      workDate: payload.workDate,
+      companyId,
+    }).unwrap();
+    dispatch(addAlert({ type: 'success', message: 'Daily attendance rolled up from punches.' }));
+    setIsRollupOpen(false);
+  };
 
-  const handleSort = (field) => {
-    if (sortBy === field) {
-      setSortOrder(sortOrder === 'asc' ? 'desc' : 'asc');
-    } else {
-      setSortBy(field);
-      setSortOrder('asc');
+  const handleSubmitCorrection = async (row, refetch) => {
+    try {
+      await submitCorrection({ id: row.id, data: {}, companyId }).unwrap();
+      dispatch(addAlert({ type: 'success', message: 'Attendance correction submitted to workflow.' }));
+      refetch?.();
+    } catch (err) {
+      dispatch(addAlert({ type: 'error', message: extractHrApiError(err, 'Failed to submit attendance correction.') }));
     }
   };
 
- const totalPages = Math.max(1, Math.ceil(sorted.length / pageSize));
- const paginated = sorted.slice(page * pageSize, (page + 1) * pageSize);
+  const handleWithdrawConsent = async (row, refetch) => {
+    try {
+      await withdrawConsent({ id: row.id, reason: 'Consent withdrawn by user/admin', companyId }).unwrap();
+      dispatch(addAlert({ type: 'success', message: 'Biometric face consent withdrawn.' }));
+      refetch?.();
+    } catch (err) {
+      dispatch(addAlert({ type: 'error', message: extractHrApiError(err, 'Failed to withdraw biometric consent.') }));
+    }
+  };
 
- return (
- <div className="animate-fade-in">
- <div className="page-header">
- <div>
- <h1 className="page-title">Daily Attendance</h1>
- <p className="page-subtitle">Track employee check-ins and check-outs</p>
- </div>
- <div className="flex items-center gap-2">
- <button className="btn-secondary"><CalendarIcon size={15} /> Select Date</button>
- <button onClick={() => setIsExportModalOpen(true)} className="btn-secondary"><Download size={15} /> Export</button>
- </div>
- </div>
-
- <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-6">
- <div className="kpi-card">
- <p className="kpi-label mb-1">Total Employees</p>
- <p className="kpi-value">124</p>
- </div>
- <div className="kpi-card">
- <p className="kpi-label mb-1">Present</p>
- <p className="kpi-value text-emerald-600 dark:text-emerald-400">112</p>
- </div>
- <div className="kpi-card">
- <p className="kpi-label mb-1">Absent</p>
- <p className="kpi-value text-red-600 dark:text-red-400">8</p>
- </div>
- <div className="kpi-card">
- <p className="kpi-label mb-1">On Leave</p>
- <p className="kpi-value text-amber-600 dark:text-amber-400">4</p>
- </div>
- </div>
-
- <div className="erp-table-container">
- <ApiFilterBar 
-    {...filterBarProps}
-    onRefresh={refetch}
-    isLoading={isLoading}
-  />
- {isLoading ? (
- <div className="p-6 w-full"><TableSkeleton columns={5} rows={3} /></div>
- ) : (
- <div className="overflow-x-auto">
- <table className="erp-table">
- <thead>
- <tr>
-                <th className="w-12 text-center">S.No.</th>
- <SortableHeader field="name" label="Employee" sortBy={sortBy} sortOrder={sortOrder} onSort={handleColumnSort} />
- <th>Status</th>
- <SortableHeader field="checkIn" label="Check In" sortBy={sortBy} sortOrder={sortOrder} onSort={handleColumnSort} />
- <th>Check Out</th>
- <SortableHeader field="hours" label="Total Hours" sortBy={sortBy} sortOrder={sortOrder} onSort={handleColumnSort} />
- </tr>
- </thead>
- <tbody className="staggered-list">
- {paginated.length === 0 && (
-   <tr>
-     <td colSpan={6}>
-       <div className="p-8 text-center border-2 border-dashed border-zinc-200 dark:border-border-dark m-4 rounded-xl">
-         <CalendarIcon className="mx-auto text-zinc-300 dark:text-zinc-600 mb-3" size={28} />
-         <p className="text-sm font-medium text-zinc-600 dark:text-zinc-300">No attendance records found</p>
-         <p className="text-xs text-zinc-400 dark:text-zinc-500 mt-1">Adjust your filters or select a different date.</p>
-       </div>
-     </td>
-   </tr>
- )}
- {paginated.map((a, index) => (
- <tr key={a.id}>
-                    <td className="text-center font-medium text-zinc-500 dark:text-zinc-400 tabular-nums">{getSerialNumber({ page, pageSize, rowIndex: index, pageBase: 0 })}</td>
- <td className="font-medium">
- <div className="flex items-center gap-2">
- <span className="text-zinc-800 dark:text-zinc-200">{a.name}</span>
- <span className="text-xs text-zinc-400 dark:text-zinc-500 font-mono">({a.id})</span>
- </div>
- </td>
- <td>
- <span className={`badge ${
- a.status === 'Present' ? 'badge-success' :
- a.status === 'Absent' ? 'badge-danger' : 'badge-warning'
- }`}>
- {a.status === 'Present' ? <CheckCircle size={12} className="mr-1" /> : null}
- {a.status === 'Absent' ? <XCircle size={12} className="mr-1" /> : null}
- {a.status}
- </span>
- </td>
- <td className="text-zinc-500 dark:text-zinc-400">{a.checkIn}</td>
- <td className="text-zinc-500 dark:text-zinc-400">{a.checkOut}</td>
- <td className="font-medium text-zinc-700 dark:text-zinc-300">{a.hours}</td>
- </tr>
- ))}
- </tbody>
- </table>
- </div>
- )}
- {!isLoading && (
-   <div className="p-4 border-t border-zinc-100 dark:border-border-dark bg-white dark:bg-card-dark rounded-b-xl">
-      <Pagination
-        {...paginationProps}
-        totalPages={totalPages}
-        totalElements={filtered.length}
-        itemName="attendance records"
+  return (
+    <div className="space-y-4">
+      <PageHeader
+        title="Attendance, Face & Biometrics"
+        description="Track daily attendance, punch logs, workflow corrections, face recognition consent, and biometric device sync."
+        icon={Clock}
+        actions={
+          perms.canUpdate ? (
+            <Button size="sm" variant="secondary" onClick={() => setIsRollupOpen(true)}>
+              <RefreshCw size={14} className="mr-1.5" /> Rollup Punches
+            </Button>
+          ) : null
+        }
       />
-   </div>
- )}
- </div>
-  <ExportModal
-    isOpen={isExportModalOpen}
-    onClose={() => setIsExportModalOpen(false)}
-    reportName="attendance-report"
-  />
- </div>
- )
 
+      <ModuleTabs tabs={hrTabs} module="HR" />
+
+      <div className="px-3 sm:px-5 space-y-4 pb-6">
+        <div className="flex flex-wrap gap-2 border-b border-zinc-200 dark:border-[#2A2F3D] pb-2">
+          {SUB_TABS.map((t) => (
+            <button
+              key={t.key}
+              type="button"
+              onClick={() => setActiveTab(t.key)}
+              className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
+                activeTab === t.key
+                  ? 'bg-primary text-white'
+                  : 'bg-zinc-100 text-zinc-700 hover:bg-zinc-200 dark:bg-[#1D212C] dark:text-[#A0A6B5] dark:hover:bg-[#252A38]'
+              }`}
+            >
+              {t.label}
+            </button>
+          ))}
+        </div>
+
+        {activeTab === 'records' && (
+          <HrResourceTab
+            title="Attendance Records"
+            entityName="Attendance Record"
+            companyId={companyId}
+            useListQuery={useGetAttendanceRecordsQuery}
+            useCreateMutation={useCreateAttendanceRecordMutation}
+            useUpdateMutation={useUpdateAttendanceRecordMutation}
+            useDeleteMutation={useDeleteAttendanceRecordMutation}
+            canCreate={perms.canCreate}
+            canUpdate={perms.canUpdate}
+            canDelete={perms.canDelete}
+            columns={[
+              { id: 'attendanceDate', label: 'Date', sortable: true },
+              { id: 'employeeId', label: 'Employee ID', render: (v) => <span className="font-mono text-xs">{String(v || '').slice(0, 8)}</span> },
+              { id: 'status', label: 'Status', render: (v) => <HrStatusBadge status={v} /> },
+              { id: 'workingHours', label: 'Work Hrs' },
+              { id: 'overtimeHours', label: 'OT Hrs' },
+              { id: 'checkInSource', label: 'Check-In Source' },
+            ]}
+            fields={[
+              { name: 'employeeId', label: 'Employee ID (UUID)', required: true },
+              { name: 'attendanceDate', label: 'Attendance Date', type: 'date', required: true },
+              { name: 'branchId', label: 'Branch ID (UUID)' },
+              { name: 'shiftId', label: 'Shift ID (UUID)' },
+              {
+                name: 'status',
+                label: 'Status',
+                type: 'select',
+                required: true,
+                defaultValue: 'PRESENT',
+                options: [
+                  { label: 'Present', value: 'PRESENT' },
+                  { label: 'Absent', value: 'ABSENT' },
+                  { label: 'Half Day', value: 'HALF_DAY' },
+                  { label: 'On Leave', value: 'ON_LEAVE' },
+                  { label: 'Holiday', value: 'HOLIDAY' },
+                ],
+              },
+              { name: 'workingHours', label: 'Working Hours', type: 'number', step: '0.25' },
+              { name: 'overtimeHours', label: 'Overtime Hours', type: 'number', step: '0.25' },
+              { name: 'remarks', label: 'Remarks', type: 'textarea' },
+            ]}
+          />
+        )}
+
+        {activeTab === 'punches' && (
+          <HrResourceTab
+            title="Attendance Punch Logs"
+            entityName="Attendance Punch"
+            companyId={companyId}
+            useListQuery={useGetAttendancePunchesQuery}
+            useCreateMutation={useCreateAttendancePunchMutation}
+            canCreate={perms.canCreate}
+            columns={[
+              { id: 'punchTime', label: 'Punch Time', sortable: true },
+              { id: 'employeeId', label: 'Employee ID', render: (v) => <span className="font-mono text-xs">{String(v || '').slice(0, 8)}</span> },
+              { id: 'punchType', label: 'Type' },
+              { id: 'source', label: 'Source' },
+              { id: 'idempotencyKey', label: 'Idempotency Key', render: (v) => <span className="font-mono text-[11px]">{v || '-'}</span> },
+            ]}
+            fields={[
+              { name: 'employeeId', label: 'Employee ID (UUID)', required: true },
+              { name: 'branchId', label: 'Branch ID (UUID)' },
+              { name: 'punchTime', label: 'Punch Time (ISO-8601)', required: true, placeholder: '2026-12-08T09:00:00+05:30' },
+              {
+                name: 'punchType',
+                label: 'Punch Type',
+                type: 'select',
+                defaultValue: 'IN',
+                options: [
+                  { label: 'Check In', value: 'IN' },
+                  { label: 'Check Out', value: 'OUT' },
+                ],
+              },
+              {
+                name: 'source',
+                label: 'Source',
+                type: 'select',
+                required: true,
+                defaultValue: 'WEB',
+                options: [
+                  { label: 'Web', value: 'WEB' },
+                  { label: 'Mobile', value: 'MOBILE' },
+                  { label: 'Biometric', value: 'BIOMETRIC' },
+                  { label: 'Face Camera', value: 'FACE_CAMERA' },
+                ],
+              },
+              { name: 'idempotencyKey', label: 'Idempotency Key', required: true },
+            ]}
+          />
+        )}
+
+        {activeTab === 'corrections' && (
+          <HrResourceTab
+            title="Attendance Corrections"
+            entityName="Correction"
+            companyId={companyId}
+            useListQuery={useGetAttendanceCorrectionsQuery}
+            useCreateMutation={useCreateAttendanceCorrectionMutation}
+            useUpdateMutation={useUpdateAttendanceCorrectionMutation}
+            useDeleteMutation={useDeleteAttendanceCorrectionMutation}
+            canCreate={perms.canCreate}
+            canUpdate={perms.canUpdate}
+            canDelete={perms.canDelete}
+            extraRowActions={[
+              {
+                key: 'submit',
+                label: 'Submit to Workflow',
+                icon: Send,
+                when: (r) => perms.canSubmit && !r?.workflowTransactionId && (r?.status === 'DRAFT' || r?.status === 'PENDING' || !r?.status),
+                onClick: handleSubmitCorrection,
+                tooltip: 'Submit Correction for Workflow Approval',
+                className: 'hover:text-emerald-600 hover:bg-emerald-50 dark:hover:bg-emerald-950/40',
+              },
+            ]}
+            columns={[
+              { id: 'attendanceDate', label: 'Date', sortable: true },
+              { id: 'employeeId', label: 'Employee ID', render: (v) => <span className="font-mono text-xs">{String(v || '').slice(0, 8)}</span> },
+              { id: 'requestedStatus', label: 'Requested Status' },
+              { id: 'reason', label: 'Reason' },
+              { id: 'status', label: 'Status', render: (v) => <HrStatusBadge status={v || 'DRAFT'} /> },
+              { id: 'workflowStatus', label: 'Workflow', render: (v) => (v ? <HrStatusBadge status={v} /> : '-') },
+            ]}
+            fields={[
+              { name: 'employeeId', label: 'Employee ID (UUID)', required: true },
+              { name: 'attendanceRecordId', label: 'Attendance Record ID (UUID)' },
+              { name: 'attendanceDate', label: 'Attendance Date', type: 'date', required: true },
+              { name: 'requestedStatus', label: 'Requested Status', defaultValue: 'PRESENT' },
+              { name: 'reason', label: 'Reason', type: 'textarea', required: true },
+            ]}
+          />
+        )}
+
+        {activeTab === 'face-cameras' && (
+          <HrResourceTab
+            title="Face Recognition Cameras"
+            entityName="Face Camera"
+            companyId={companyId}
+            useListQuery={useGetFaceCamerasQuery}
+            useCreateMutation={useCreateFaceCameraMutation}
+            useUpdateMutation={useUpdateFaceCameraMutation}
+            useDeleteMutation={useDeleteFaceCameraMutation}
+            canCreate={perms.canCreate}
+            canUpdate={perms.canUpdate}
+            canDelete={perms.canDelete}
+            getRowLabel={(r) => r?.cameraName || r?.cameraCode}
+            columns={[
+              { id: 'cameraCode', label: 'Code', sortable: true },
+              { id: 'cameraName', label: 'Camera Name', sortable: true },
+              { id: 'locationLabel', label: 'Location' },
+              { id: 'cameraType', label: 'Type' },
+              { id: 'status', label: 'Status', render: (v) => <HrStatusBadge status={v || 'ACTIVE'} /> },
+            ]}
+            fields={[
+              { name: 'branchId', label: 'Branch ID (UUID)', required: true },
+              { name: 'cameraCode', label: 'Camera Code', required: true },
+              { name: 'cameraName', label: 'Camera Name', required: true },
+              { name: 'locationLabel', label: 'Location Label' },
+              { name: 'cameraType', label: 'Camera Type', defaultValue: 'RTSP_KIOSK' },
+              { name: 'deviceSecret', label: 'Device Secret (Encrypted on save)', helperText: 'Stored encrypted; never displayed in UI.' },
+              { name: 'isActive', label: 'Active', type: 'checkbox', defaultValue: true },
+            ]}
+          />
+        )}
+
+        {activeTab === 'face-profiles' && (
+          <HrResourceTab
+            title="Employee Face Profiles (Consent Managed)"
+            entityName="Face Profile"
+            companyId={companyId}
+            useListQuery={useGetFaceProfilesQuery}
+            useCreateMutation={useCreateFaceProfileMutation}
+            useDeleteMutation={useDeleteFaceProfileMutation}
+            canCreate={perms.canCreate}
+            canDelete={perms.canDelete}
+            extraRowActions={[
+              {
+                key: 'withdraw-consent',
+                label: 'Withdraw Consent',
+                icon: ShieldOff,
+                when: (r) => perms.canUpdate && r?.consentGiven !== false,
+                onClick: handleWithdrawConsent,
+                tooltip: 'Withdraw Biometric Consent & Deactivate Profile',
+                className: 'hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40',
+              },
+            ]}
+            columns={[
+              { id: 'employeeId', label: 'Employee ID', render: (v) => <span className="font-mono text-xs">{String(v || '').slice(0, 8)}</span> },
+              { id: 'embeddingVersion', label: 'Version' },
+              { id: 'consentGiven', label: 'Consent', render: (v) => <HrStatusBadge status={v ? 'ACTIVE' : 'INACTIVE'} label={v ? 'GIVEN' : 'WITHDRAWN'} /> },
+              { id: 'livenessVerified', label: 'Liveness', render: (v) => (v ? 'Verified' : 'No') },
+              { id: 'isActive', label: 'Status', render: (v) => <HrStatusBadge status={v !== false ? 'ACTIVE' : 'INACTIVE'} /> },
+            ]}
+            fields={[
+              { name: 'employeeId', label: 'Employee ID (UUID)', required: true },
+              { name: 'embedding', label: 'Embedding Vector (comma-separated floats)', type: 'csv-numbers', required: true, placeholder: '0.12, -0.45, 0.88' },
+              { name: 'embeddingVersion', label: 'Embedding Version', required: true, defaultValue: 'v1' },
+              { name: 'qualityScore', label: 'Quality Score', type: 'number', step: '0.01', defaultValue: 0.95 },
+              { name: 'livenessVerified', label: 'Liveness Verified', type: 'checkbox', defaultValue: true },
+              { name: 'consentGiven', label: 'Explicit Biometric Consent Given', type: 'checkbox', defaultValue: true },
+            ]}
+          />
+        )}
+
+        {activeTab === 'face-logs' && (
+          <HrResourceTab
+            title="Face Verification Logs"
+            entityName="Verification Log"
+            companyId={companyId}
+            useListQuery={useGetFaceVerificationLogsQuery}
+            useCreateMutation={useCreateFaceVerificationLogMutation}
+            canCreate={perms.canCreate}
+            columns={[
+              { id: 'attemptedAt', label: 'Attempted At', sortable: true },
+              { id: 'employeeId', label: 'Employee ID', render: (v) => v ? <span className="font-mono text-xs">{String(v).slice(0, 8)}</span> : '-' },
+              { id: 'confidenceScore', label: 'Confidence' },
+              { id: 'livenessPassed', label: 'Liveness', render: (v) => (v ? 'Pass' : 'Fail') },
+              { id: 'verificationStatus', label: 'Status', render: (v) => <HrStatusBadge status={v} /> },
+            ]}
+            fields={[
+              { name: 'cameraId', label: 'Camera ID (UUID)', required: true },
+              { name: 'branchId', label: 'Branch ID (UUID)' },
+              { name: 'employeeId', label: 'Employee ID (UUID)' },
+              { name: 'attemptedAt', label: 'Attempted At (ISO-8601)', required: true },
+              { name: 'confidenceScore', label: 'Confidence Score', type: 'number', step: '0.01' },
+              { name: 'livenessPassed', label: 'Liveness Passed', type: 'checkbox', defaultValue: true },
+              { name: 'verificationStatus', label: 'Verification Status', required: true, defaultValue: 'VERIFIED' },
+              { name: 'failureReason', label: 'Failure Reason' },
+            ]}
+          />
+        )}
+
+        {activeTab === 'bio-devices' && (
+          <HrResourceTab
+            title="Biometric Devices"
+            entityName="Biometric Device"
+            companyId={companyId}
+            useListQuery={useGetBiometricDevicesQuery}
+            useCreateMutation={useCreateBiometricDeviceMutation}
+            useUpdateMutation={useUpdateBiometricDeviceMutation}
+            useDeleteMutation={useDeleteBiometricDeviceMutation}
+            canCreate={perms.canCreate}
+            canUpdate={perms.canUpdate}
+            canDelete={perms.canDelete}
+            getRowLabel={(r) => r?.deviceName || r?.deviceCode}
+            columns={[
+              { id: 'deviceCode', label: 'Code', sortable: true },
+              { id: 'deviceName', label: 'Device Name', sortable: true },
+              { id: 'manufacturer', label: 'Manufacturer' },
+              { id: 'connectionMode', label: 'Mode' },
+              { id: 'ipAddress', label: 'IP Address' },
+              { id: 'isActive', label: 'Status', render: (v) => <HrStatusBadge status={v !== false ? 'ACTIVE' : 'INACTIVE'} /> },
+            ]}
+            fields={[
+              { name: 'branchId', label: 'Branch ID (UUID)', required: true },
+              { name: 'deviceCode', label: 'Device Code', required: true },
+              { name: 'deviceName', label: 'Device Name', required: true },
+              { name: 'manufacturer', label: 'Manufacturer' },
+              { name: 'model', label: 'Model' },
+              { name: 'serialNumber', label: 'Serial Number' },
+              { name: 'connectionMode', label: 'Connection Mode', defaultValue: 'PUSH_API' },
+              { name: 'ipAddress', label: 'IP Address' },
+              { name: 'port', label: 'Port', type: 'number' },
+              { name: 'apiEndpoint', label: 'API Endpoint' },
+              { name: 'apiKey', label: 'API Key (Encrypted on save)', helperText: 'Stored encrypted; never displayed in UI.' },
+              { name: 'isActive', label: 'Active', type: 'checkbox', defaultValue: true },
+            ]}
+          />
+        )}
+
+        {activeTab === 'bio-mappings' && (
+          <HrResourceTab
+            title="Employee Biometric Mappings"
+            entityName="Biometric Mapping"
+            companyId={companyId}
+            useListQuery={useGetBiometricMappingsQuery}
+            useCreateMutation={useCreateBiometricMappingMutation}
+            useUpdateMutation={useUpdateBiometricMappingMutation}
+            useDeleteMutation={useDeleteBiometricMappingMutation}
+            canCreate={perms.canCreate}
+            canUpdate={perms.canUpdate}
+            canDelete={perms.canDelete}
+            columns={[
+              { id: 'employeeId', label: 'Employee ID', render: (v) => <span className="font-mono text-xs">{String(v || '').slice(0, 8)}</span> },
+              { id: 'deviceId', label: 'Device ID', render: (v) => <span className="font-mono text-xs">{String(v || '').slice(0, 8)}</span> },
+              { id: 'biometricUserId', label: 'Biometric User ID' },
+              { id: 'cardNumber', label: 'Card Number' },
+              { id: 'isActive', label: 'Status', render: (v) => <HrStatusBadge status={v !== false ? 'ACTIVE' : 'INACTIVE'} /> },
+            ]}
+            fields={[
+              { name: 'employeeId', label: 'Employee ID (UUID)', required: true },
+              { name: 'deviceId', label: 'Device ID (UUID)', required: true },
+              { name: 'biometricUserId', label: 'Biometric User ID', required: true },
+              { name: 'cardNumber', label: 'Card Number' },
+              { name: 'isActive', label: 'Active', type: 'checkbox', defaultValue: true },
+            ]}
+          />
+        )}
+
+        {activeTab === 'bio-sync' && (
+          <HrResourceTab
+            title="Biometric Sync History"
+            entityName="Sync Record"
+            companyId={companyId}
+            useListQuery={useGetBiometricSyncHistoriesQuery}
+            useCreateMutation={useCreateBiometricSyncHistoryMutation}
+            canCreate={perms.canCreate}
+            columns={[
+              { id: 'deviceId', label: 'Device ID', render: (v) => <span className="font-mono text-xs">{String(v || '').slice(0, 8)}</span> },
+              { id: 'syncMode', label: 'Mode' },
+              { id: 'recordsReceived', label: 'Received' },
+              { id: 'recordsProcessed', label: 'Processed' },
+              { id: 'duplicatesIgnored', label: 'Duplicates' },
+              { id: 'status', label: 'Status', render: (v) => <HrStatusBadge status={v} /> },
+            ]}
+            fields={[
+              { name: 'deviceId', label: 'Device ID (UUID)', required: true },
+              { name: 'syncMode', label: 'Sync Mode', required: true, defaultValue: 'PULL' },
+              { name: 'recordsReceived', label: 'Records Received', type: 'number', defaultValue: 0 },
+              { name: 'recordsProcessed', label: 'Records Processed', type: 'number', defaultValue: 0 },
+              { name: 'duplicatesIgnored', label: 'Duplicates Ignored', type: 'number', defaultValue: 0 },
+              { name: 'recordsFailed', label: 'Records Failed', type: 'number', defaultValue: 0 },
+              { name: 'status', label: 'Status', required: true, defaultValue: 'COMPLETED' },
+            ]}
+          />
+        )}
+
+        {activeTab === 'bio-logs' && (
+          <HrResourceTab
+            title="Biometric Device Logs"
+            entityName="Device Log"
+            companyId={companyId}
+            useListQuery={useGetBiometricDeviceLogsQuery}
+            useCreateMutation={useCreateBiometricDeviceLogMutation}
+            canCreate={perms.canCreate}
+            columns={[
+              { id: 'punchTime', label: 'Punch Time', sortable: true },
+              { id: 'biometricUserId', label: 'Bio User ID' },
+              { id: 'punchType', label: 'Type' },
+              { id: 'processingStatus', label: 'Processing', render: (v) => <HrStatusBadge status={v} /> },
+              { id: 'idempotencyKey', label: 'Idempotency Key', render: (v) => <span className="font-mono text-[11px]">{v || '-'}</span> },
+            ]}
+            fields={[
+              { name: 'deviceId', label: 'Device ID (UUID)', required: true },
+              { name: 'biometricUserId', label: 'Biometric User ID', required: true },
+              { name: 'punchTime', label: 'Punch Time (ISO-8601)', required: true },
+              { name: 'punchType', label: 'Punch Type', defaultValue: 'IN' },
+              { name: 'idempotencyKey', label: 'Idempotency Key', required: true },
+              { name: 'processingStatus', label: 'Processing Status', defaultValue: 'PROCESSED' },
+            ]}
+          />
+        )}
+      </div>
+
+      <HrCrudModal
+        isOpen={isRollupOpen}
+        onClose={() => setIsRollupOpen(false)}
+        title="Rollup Daily Attendance from Punches"
+        onSubmit={handleRollupSubmit}
+        isSubmitting={isRollingUp}
+        fields={[
+          { name: 'employeeId', label: 'Employee ID (UUID)', required: true },
+          { name: 'workDate', label: 'Work Date', type: 'date', required: true, defaultValue: new Date().toISOString().slice(0, 10) },
+        ]}
+      />
+    </div>
+  );
 }

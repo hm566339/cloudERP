@@ -1,120 +1,209 @@
-import { TableRowSkeleton, TableSkeleton, ListSkeleton } from '../../../components/common/SkeletonLoader';
-import React from 'react';
-import { User, Mail, Phone, MapPin, Briefcase, Calendar, Edit, FileText, CheckCircle2 } from 'lucide-react';
-import { useGetEmployeesQuery } from '../../../api/hr';
-import EmployeeExpenseBalance from '../components/EmployeeExpenseBalance';
+import React, { useState } from 'react';
+import { useParams, useNavigate } from 'react-router-dom';
+import { UserCheck, ArrowLeft } from 'lucide-react';
+import PageHeader from '../../../components/common/PageHeader';
+import ModuleTabs, { hrTabs } from '../../../components/module-tabs';
+import { Button } from '../../../components/common';
+import HrResourceTab from '../components/HrResourceTab';
+import HrStatusBadge from '../components/HrStatusBadge';
+import useHrPermissions from '../hooks/useHrPermissions';
+import {
+  useGetEmployeeByIdQuery,
+  useGetEmployeeProfilesQuery, useCreateEmployeeProfileMutation, useUpdateEmployeeProfileMutation, useDeleteEmployeeProfileMutation,
+  useGetEmergencyContactsQuery, useCreateEmergencyContactMutation, useUpdateEmergencyContactMutation, useDeleteEmergencyContactMutation,
+  useGetEmployeeDocumentsQuery, useCreateEmployeeDocumentMutation, useUpdateEmployeeDocumentMutation, useDeleteEmployeeDocumentMutation,
+  useGetEmploymentHistoriesQuery, useCreateEmploymentHistoryMutation, useUpdateEmploymentHistoryMutation, useDeleteEmploymentHistoryMutation,
+} from '../../../api/hr';
+
+const SUB_TABS = [
+  { key: 'profiles', label: 'Personal Profiles' },
+  { key: 'contacts', label: 'Emergency Contacts' },
+  { key: 'documents', label: 'Documents' },
+  { key: 'history', label: 'Employment History' },
+];
 
 export default function EmployeeProfile() {
-  const { data: empData, isLoading } = useGetEmployeesQuery({ page: 1, limit: 1 });
-  
-  const empList = empData?.items || [];
-  const employee = empList.length > 0 ? empList[0] : null;
+  const { companyId, id } = useParams();
+  const navigate = useNavigate();
+  const { employees: perms } = useHrPermissions();
+  const hrBase = companyId ? `/company/${companyId}/hr` : '/hr';
+  const [activeTab, setActiveTab] = useState('profiles');
 
-  if (isLoading) {
-    return (
-      <div className="space-y-6 animate-fade-in p-2 flex flex-col items-center justify-center min-h-[320px]">
-        <div className="w-8 h-8 border-4 border-indigo-200 border-t-indigo-600 rounded-full animate-spin"></div>
-        <div className="w-full"><ListSkeleton items={3} /></div>
-      </div>
-    );
-  }
-
-  if (!employee) {
-    return (
-      <div className="space-y-6 animate-fade-in p-2 flex flex-col items-center justify-center min-h-[320px] bg-zinc-50 dark:bg-[#161922] rounded-xl border border-dashed border-zinc-200 dark:border-[#2A2F3D]">
-        <User size={48} className="text-zinc-300 dark:text-[#6B7184] mb-4" />
-        <h2 className="text-lg font-bold text-zinc-700 dark:text-[#E6E8EE]">No Employee Found</h2>
-        <p className="text-sm text-zinc-500 dark:text-[#A0A6B5]">No active employees exist in the database.</p>
-      </div>
-    );
-  }
+  const { data: empRes } = useGetEmployeeByIdQuery({ id, companyId }, { skip: !id });
+  const employee = empRes?.data || empRes;
 
   return (
-    <div className="space-y-6 animate-fade-in p-2">
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <h1 className="text-2xl font-bold text-zinc-900">Employee Profile</h1>
-        <button className="btn-secondary"><Edit size={16} /> Edit Profile</button>
-      </div>
+    <div className="space-y-4">
+      <PageHeader
+        title={employee?.fullName ? `Employee: ${employee.fullName}` : 'Employee Profiles & Records'}
+        description="View masked statutory details and manage personal profiles, emergency contacts, documents, and employment history."
+        icon={UserCheck}
+        actions={
+          <Button variant="secondary" size="sm" onClick={() => navigate(`${hrBase}/employees`)}>
+            <ArrowLeft size={14} className="mr-1" /> Back to Directory
+          </Button>
+        }
+      />
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Left Column: ID Card & Contact */}
-        <div className="space-y-6">
-          <div className="card p-4 flex flex-col items-center text-center relative overflow-hidden">
-            <div className="absolute top-0 left-0 right-0 h-24 bg-gradient-to-r from-primary-500 to-indigo-500"></div>
-            <div className="w-24 h-24 rounded-full border-4 border-white bg-zinc-100 flex items-center justify-center text-3xl font-bold text-primary shadow-md relative z-10 mt-6">
-              {employee.firstName?.charAt(0) || ''}{employee.lastName?.charAt(0) || ''}
-            </div>
-            <h2 className="text-xl font-bold text-zinc-900 mt-4">{employee.firstName} {employee.lastName}</h2>
-            <p className="text-sm text-zinc-500 font-medium">{employee.designation || employee.role || 'Employee'}</p>
-            <span className="badge badge-success border-emerald-200 mt-3 font-bold">
-              <CheckCircle2 size={12} className="mr-1" /> {employee.status || 'Active'}
-            </span>
-          </div>
+      <ModuleTabs tabs={hrTabs} module="HR" />
 
-          <div className="card p-4 space-y-4">
-            <h3 className="text-sm font-bold text-zinc-800 border-b border-zinc-100 dark:border-[#2A2F3D] pb-2">Contact Info</h3>
-            <div className="flex items-center gap-3 text-sm">
-              <Mail size={16} className="text-zinc-400" />
-              <span className="text-zinc-700">{employee.email || employee.workEmail || 'N/A'}</span>
-            </div>
-            <div className="flex items-center gap-3 text-sm">
-              <Phone size={16} className="text-zinc-400" />
-              <span className="text-zinc-700">{employee.phone || employee.contactNumber || 'N/A'}</span>
-            </div>
-            <div className="flex items-center gap-3 text-sm">
-              <MapPin size={16} className="text-zinc-400" />
-              <span className="text-zinc-700">{employee.location || employee.address?.city || 'N/A'}</span>
-            </div>
+      <div className="px-3 sm:px-5 space-y-4 pb-6">
+        {employee && (
+          <div className="rounded-xl border border-zinc-200 dark:border-[#2A2F3D] bg-white dark:bg-[#161922] p-4 grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+            <div><span className="text-zinc-500 block">Employee Code</span><span className="font-mono font-bold">{employee.employeeCode}</span></div>
+            <div><span className="text-zinc-500 block">Work Email</span><span className="font-semibold">{employee.workEmail || '-'}</span></div>
+            <div><span className="text-zinc-500 block">PAN (Masked)</span><span className="font-mono">{employee.panMasked || '-'}</span></div>
+            <div><span className="text-zinc-500 block">Bank A/C (Masked)</span><span className="font-mono">{employee.bankAccountMasked || '-'}</span></div>
+            <div><span className="text-zinc-500 block">Status</span><HrStatusBadge status={employee.status || 'ACTIVE'} /></div>
+            <div><span className="text-zinc-500 block">Joining Date</span><span>{employee.joiningDate || '-'}</span></div>
           </div>
+        )}
+
+        <div className="flex flex-wrap gap-2 border-b border-zinc-200 dark:border-[#2A2F3D] pb-2">
+          {SUB_TABS.map((t) => (
+            <button
+              key={t.key}
+              type="button"
+              onClick={() => setActiveTab(t.key)}
+              className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
+                activeTab === t.key
+                  ? 'bg-primary text-white'
+                  : 'bg-zinc-100 text-zinc-700 hover:bg-zinc-200 dark:bg-[#1D212C] dark:text-[#A0A6B5] dark:hover:bg-[#252A38]'
+              }`}
+            >
+              {t.label}
+            </button>
+          ))}
         </div>
 
-        {/* Right Column: Work Details & Activity */}
-        <div className="lg:col-span-2 space-y-6">
-          <div className="card p-4">
-            <h3 className="text-sm font-bold text-zinc-800 mb-4">Work Information</h3>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-              <div>
-                <p className="text-[8px] font-bold text-zinc-400 uppercase tracking-wider mb-1">Department</p>
-                <div className="flex items-center gap-2 text-sm font-semibold text-zinc-800">
-                  <Briefcase size={16} className="text-primary" />
-                  {employee.department?.name || employee.department || 'Unassigned'}
-                </div>
-              </div>
-              <div>
-                <p className="text-[8px] font-bold text-zinc-400 uppercase tracking-wider mb-1">Direct Manager</p>
-                <div className="flex items-center gap-2 text-sm font-semibold text-zinc-800">
-                  <User size={16} className="text-indigo-500" />
-                  {employee.manager?.name || employee.reportingTo?.name || 'N/A'}
-                </div>
-              </div>
-              <div>
-                <p className="text-[8px] font-bold text-zinc-400 uppercase tracking-wider mb-1">Date Joined</p>
-                <div className="flex items-center gap-2 text-sm font-semibold text-zinc-800">
-                  <Calendar size={16} className="text-amber-500" />
-                  {employee.joiningDate ? new Date(employee.joiningDate).toLocaleDateString() : 'N/A'}
-                </div>
-              </div>
-              <div>
-                <p className="text-[8px] font-bold text-zinc-400 uppercase tracking-wider mb-1">Employee ID</p>
-                <div className="flex items-center gap-2 text-sm font-mono font-bold text-zinc-800">
-                  <FileText size={16} className="text-emerald-500" />
-                  {employee.employeeId || employee.code || 'N/A'}
-                </div>
-              </div>
-            </div>
-          </div>
+        {activeTab === 'profiles' && (
+          <HrResourceTab
+            title="Employee Profiles"
+            entityName="Profile"
+            companyId={companyId}
+            useListQuery={useGetEmployeeProfilesQuery}
+            useCreateMutation={useCreateEmployeeProfileMutation}
+            useUpdateMutation={useUpdateEmployeeProfileMutation}
+            useDeleteMutation={useDeleteEmployeeProfileMutation}
+            canCreate={perms.canCreate}
+            canUpdate={perms.canUpdate}
+            canDelete={perms.canDelete}
+            columns={[
+              { id: 'employeeId', label: 'Employee ID', render: (v) => <span className="font-mono text-xs">{String(v || '').slice(0, 8)}</span> },
+              { id: 'personalEmail', label: 'Personal Email' },
+              { id: 'dateOfBirth', label: 'DOB' },
+              { id: 'gender', label: 'Gender' },
+              { id: 'bloodGroup', label: 'Blood Group' },
+              { id: 'nationality', label: 'Nationality' },
+            ]}
+            fields={[
+              { name: 'employeeId', label: 'Employee ID (UUID)', required: true, defaultValue: id || '' },
+              { name: 'personalEmail', label: 'Personal Email', type: 'email' },
+              { name: 'dateOfBirth', label: 'Date of Birth', type: 'date' },
+              { name: 'gender', label: 'Gender' },
+              { name: 'maritalStatus', label: 'Marital Status' },
+              { name: 'bloodGroup', label: 'Blood Group' },
+              { name: 'nationality', label: 'Nationality' },
+            ]}
+          />
+        )}
 
-          <EmployeeExpenseBalance employeeId={employee?.id || employee?.employeeId || employee?._id || 'EMP-001'} />
+        {activeTab === 'contacts' && (
+          <HrResourceTab
+            title="Emergency Contacts"
+            entityName="Emergency Contact"
+            companyId={companyId}
+            useListQuery={useGetEmergencyContactsQuery}
+            useCreateMutation={useCreateEmergencyContactMutation}
+            useUpdateMutation={useUpdateEmergencyContactMutation}
+            useDeleteMutation={useDeleteEmergencyContactMutation}
+            canCreate={perms.canCreate}
+            canUpdate={perms.canUpdate}
+            canDelete={perms.canDelete}
+            getRowLabel={(r) => r?.contactName}
+            columns={[
+              { id: 'employeeId', label: 'Employee ID', render: (v) => <span className="font-mono text-xs">{String(v || '').slice(0, 8)}</span> },
+              { id: 'contactName', label: 'Contact Name', sortable: true },
+              { id: 'relationship', label: 'Relationship' },
+              { id: 'phone', label: 'Phone' },
+              { id: 'isPrimary', label: 'Primary', render: (v) => (v ? 'Yes' : 'No') },
+            ]}
+            fields={[
+              { name: 'employeeId', label: 'Employee ID (UUID)', required: true, defaultValue: id || '' },
+              { name: 'contactName', label: 'Contact Name', required: true },
+              { name: 'relationship', label: 'Relationship', required: true },
+              { name: 'phone', label: 'Phone', required: true },
+              { name: 'alternatePhone', label: 'Alternate Phone' },
+              { name: 'isPrimary', label: 'Primary Contact', type: 'checkbox', defaultValue: false },
+            ]}
+          />
+        )}
 
-          <div className="card p-4 min-h-[200px]">
-            <h3 className="text-sm font-bold text-zinc-800 mb-4">Recent Documents & Assets</h3>
-            <ul className="space-y-3">
-              <li className="flex items-center justify-between p-3 border border-zinc-100 rounded-lg bg-zinc-50">
-                 <p className="text-xs text-zinc-400 italic">No documents attached yet.</p>
-              </li>
-            </ul>
-          </div>
-        </div>
+        {activeTab === 'documents' && (
+          <HrResourceTab
+            title="Employee Documents"
+            entityName="Document"
+            companyId={companyId}
+            useListQuery={useGetEmployeeDocumentsQuery}
+            useCreateMutation={useCreateEmployeeDocumentMutation}
+            useUpdateMutation={useUpdateEmployeeDocumentMutation}
+            useDeleteMutation={useDeleteEmployeeDocumentMutation}
+            canCreate={perms.canCreate}
+            canUpdate={perms.canUpdate}
+            canDelete={perms.canDelete}
+            getRowLabel={(r) => r?.title || r?.fileName}
+            columns={[
+              { id: 'employeeId', label: 'Employee ID', render: (v) => <span className="font-mono text-xs">{String(v || '').slice(0, 8)}</span> },
+              { id: 'documentType', label: 'Type' },
+              { id: 'title', label: 'Title', sortable: true },
+              { id: 'fileName', label: 'File Name' },
+              { id: 'expiryDate', label: 'Expiry Date' },
+            ]}
+            fields={[
+              { name: 'employeeId', label: 'Employee ID (UUID)', required: true, defaultValue: id || '' },
+              { name: 'documentType', label: 'Document Type', required: true },
+              { name: 'title', label: 'Title', required: true },
+              { name: 'fileName', label: 'File Name', required: true },
+              { name: 'storageKey', label: 'Storage Key', required: true },
+              { name: 'contentType', label: 'Content Type', defaultValue: 'application/pdf' },
+              { name: 'expiryDate', label: 'Expiry Date', type: 'date' },
+              { name: 'notes', label: 'Notes', type: 'textarea' },
+            ]}
+          />
+        )}
+
+        {activeTab === 'history' && (
+          <HrResourceTab
+            title="Employment History"
+            entityName="History Entry"
+            companyId={companyId}
+            useListQuery={useGetEmploymentHistoriesQuery}
+            useCreateMutation={useCreateEmploymentHistoryMutation}
+            useUpdateMutation={useUpdateEmploymentHistoryMutation}
+            useDeleteMutation={useDeleteEmploymentHistoryMutation}
+            canCreate={perms.canCreate}
+            canUpdate={perms.canUpdate}
+            canDelete={perms.canDelete}
+            columns={[
+              { id: 'employeeId', label: 'Employee ID', render: (v) => <span className="font-mono text-xs">{String(v || '').slice(0, 8)}</span> },
+              { id: 'eventType', label: 'Event Type' },
+              { id: 'effectiveDate', label: 'Effective Date' },
+              { id: 'remarks', label: 'Remarks' },
+            ]}
+            fields={[
+              { name: 'employeeId', label: 'Employee ID (UUID)', required: true, defaultValue: id || '' },
+              { name: 'eventType', label: 'Event Type', required: true, placeholder: 'PROMOTION / TRANSFER / CONFIRMATION' },
+              { name: 'effectiveDate', label: 'Effective Date', type: 'date', required: true },
+              { name: 'fromBranchId', label: 'From Branch ID (UUID)' },
+              { name: 'toBranchId', label: 'To Branch ID (UUID)' },
+              { name: 'fromDepartmentId', label: 'From Department ID (UUID)' },
+              { name: 'toDepartmentId', label: 'To Department ID (UUID)' },
+              { name: 'fromDesignationId', label: 'From Designation ID (UUID)' },
+              { name: 'toDesignationId', label: 'To Designation ID (UUID)' },
+              { name: 'remarks', label: 'Remarks', type: 'textarea' },
+            ]}
+          />
+        )}
       </div>
     </div>
   );

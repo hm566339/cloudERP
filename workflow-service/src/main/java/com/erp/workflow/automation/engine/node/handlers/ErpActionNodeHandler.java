@@ -288,8 +288,8 @@ public class ErpActionNodeHandler implements NodeExecutionHandler {
             output.put("notes", notes);
             output.put("status", "DRAFT");
             log.info("Account invoice action generated: invoiceId={}, invoiceNumber={}", invoiceId, effectiveInvoiceNumber);
-        } else if (nodeType.contains("email") || nodeType.contains("notification") || nodeType.contains("communication")) {
-            // Communication / Chat / Bell Notification Dispatch
+        } else if (nodeType.contains("email") || nodeType.contains("chat") || nodeType.contains("notification") || nodeType.contains("communication")) {
+            // Communication / Email / Company Chat / Bell Notification Dispatch
             UUID creatorId = resolveCreatorId(configuration, fullCtx);
             String creatorName = resolveCreatorName(configuration, fullCtx);
             String recipient = resolveString(configuration, "recipient", fullCtx, "admin@mark2erp.internal");
@@ -301,7 +301,10 @@ public class ErpActionNodeHandler implements NodeExecutionHandler {
                     ? "Purchase & Procurement"
                     : ("EXPENSES".equalsIgnoreCase(notifModule) || "EXPENSE".equalsIgnoreCase(notifModule))
                             ? "Expenses & Finance"
-                            : "Quotations & Sales";
+                            : ("HR".equalsIgnoreCase(notifModule) || "HRMS".equalsIgnoreCase(notifModule)
+                                    || "LEAVE".equalsIgnoreCase(notifModule) || "PAYROLL".equalsIgnoreCase(notifModule))
+                                    ? "HR & Payroll"
+                                    : "Quotations & Sales";
             String channelName = resolveString(configuration, "channelName", fullCtx, defaultChannel);
             String subject = resolveString(configuration, "subject", fullCtx, "Automated Notification");
             String content = resolveString(configuration, "content", fullCtx, "Notification body");
@@ -356,6 +359,21 @@ public class ErpActionNodeHandler implements NodeExecutionHandler {
                 );
             }
 
+            boolean emailDispatched = false;
+            if (communicationServiceClient != null
+                    && (nodeType.contains("email") || (StringUtils.hasText(recipient) && !"admin@mark2erp.internal".equalsIgnoreCase(recipient)))) {
+                String templateCode = resolveString(configuration, "templateCode", fullCtx, "CUSTOM");
+                emailDispatched = communicationServiceClient.sendEmail(
+                        context.getCompanyId(),
+                        recipient,
+                        templateCode,
+                        subject,
+                        content,
+                        fullCtx,
+                        "wf-auto-" + UUID.randomUUID()
+                );
+            }
+
             output.put("messageId", "MSG-" + UUID.randomUUID());
             output.put("recipient", recipient);
             output.put("channelName", channelName);
@@ -364,6 +382,7 @@ public class ErpActionNodeHandler implements NodeExecutionHandler {
             output.put("createdByName", creatorName);
             output.put("createdByUserId", creatorId != null ? creatorId.toString() : null);
             output.put("chatDispatched", chatDispatched);
+            output.put("emailDispatched", emailDispatched);
             output.put("dispatched", true);
             log.info("Communication dispatched via automation: recipient={}, channel={}, subject={}, sender={}, chatDispatched={}",
                     recipient, channelName, subject, creatorName, chatDispatched);

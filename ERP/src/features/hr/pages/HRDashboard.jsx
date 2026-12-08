@@ -1,274 +1,178 @@
-import { TableSkeleton } from '../../../components/common/SkeletonLoader';
-import CustomSelect from '../../../components/common/CustomSelect';
-import React, { useState } from 'react'
-import { Users, UserPlus, Clock, Calendar, Heart, Plus } from 'lucide-react'
-import { useParams } from 'react-router-dom'
-import { useAppDispatch } from '../../../app/hooks'
-import { addAlert } from '../../notifications/notificationSlice'
-import { useGetEmployeesQuery, useCreateEmployeeMutation } from '../../../api/hr'
-import { useRBAC } from '../../../utils/rbac'
+import React from 'react';
+import { useNavigate, useParams } from 'react-router-dom';
+import { Users, Calendar, Clock, Wallet, Building2, Factory, Megaphone, ArrowRight } from 'lucide-react';
+import PageHeader from '../../../components/common/PageHeader';
+import ModuleTabs, { hrTabs } from '../../../components/module-tabs';
+import HrStatusBadge from '../components/HrStatusBadge';
+import {
+  useGetEmployeesQuery,
+  useGetLeaveApplicationsQuery,
+  useGetAttendanceRecordsQuery,
+  useGetPayrollRunsQuery,
+  useGetHrAnnouncementsQuery,
+} from '../../../api/hr';
+
+function toList(res) {
+  if (Array.isArray(res)) return res;
+  if (Array.isArray(res?.data)) return res.data;
+  if (Array.isArray(res?.content)) return res.content;
+  return [];
+}
 
 export default function HRDashboard() {
-  const companyId = useParams().companyId
-    || JSON.parse(localStorage.getItem('selected_company'))?.id
-    || JSON.parse(localStorage.getItem('auth_user'))?.companyCode;
+  const { companyId } = useParams();
+  const navigate = useNavigate();
+  const hrBase = companyId ? `/company/${companyId}/hr` : '/hr';
 
-  const dispatch = useAppDispatch()
-  const { canViewModule, canCreate } = useRBAC()
+  const { data: empRes } = useGetEmployeesQuery({ companyId, page: 1, size: 5 });
+  const { data: leaveRes } = useGetLeaveApplicationsQuery({ companyId, page: 1, size: 5 });
+  const { data: attRes } = useGetAttendanceRecordsQuery({ companyId, page: 1, size: 5 });
+  const { data: runRes } = useGetPayrollRunsQuery({ companyId, page: 1, size: 5 });
+  const { data: annRes } = useGetHrAnnouncementsQuery({ companyId, page: 1, size: 5 });
 
-  const [showAdd, setShowAdd] = useState(false)
-  const [activeSubTab, setActiveSubTab] = useState('directory') // 'directory' | 'roster' | 'payroll'
+  const employees = toList(empRes);
+  const leaves = toList(leaveRes);
+  const runs = toList(runRes);
+  const announcements = toList(annRes);
 
-  // Form state for the Register Employee modal
-  const [name, setName] = useState('')
-  const [email, setEmail] = useState('')
-  const [role, setRole] = useState('')
-  const [dept, setDept] = useState('Engineering')
+  const empTotal = empRes?._pageInfo?.totalElements ?? empRes?.pagination?.totalElements ?? employees.length;
+  const leaveTotal = leaveRes?._pageInfo?.totalElements ?? leaveRes?.pagination?.totalElements ?? leaves.length;
+  const attTotal = attRes?._pageInfo?.totalElements ?? attRes?.pagination?.totalElements ?? toList(attRes).length;
+  const runTotal = runRes?._pageInfo?.totalElements ?? runRes?.pagination?.totalElements ?? runs.length;
 
-  const { data: apiStaff = [], isLoading } = useGetEmployeesQuery(companyId)
-  const [createEmployee, { isLoading: isCreating }] = useCreateEmployeeMutation()
+  const cards = [
+    { label: 'Total Employees', value: empTotal, icon: Users, path: `${hrBase}/employees`, accent: 'text-blue-600 bg-blue-50 dark:bg-blue-950/30 dark:text-blue-400' },
+    { label: 'Attendance Records', value: attTotal, icon: Clock, path: `${hrBase}/attendance`, accent: 'text-emerald-600 bg-emerald-50 dark:bg-emerald-950/30 dark:text-emerald-400' },
+    { label: 'Leave Applications', value: leaveTotal, icon: Calendar, path: `${hrBase}/leave`, accent: 'text-amber-600 bg-amber-50 dark:bg-amber-950/30 dark:text-amber-400' },
+    { label: 'Payroll Runs', value: runTotal, icon: Wallet, path: `${hrBase}/payroll`, accent: 'text-purple-600 bg-purple-50 dark:bg-purple-950/30 dark:text-purple-400' },
+  ];
 
-  const staff = apiStaff.map(s => ({ ...s, dept: s.department, shift: s.shift || '09:00 - 17:00' }))
-  const clockedIn = false
-  const clockTime = ''
-
-  const handleCreate = async (e) => {
-    e.preventDefault()
-    if (!name || !email || !role) {
-      dispatch(addAlert({ type: 'warning', message: 'Name, email, and designation are required.' }))
-      return
-    }
-    try {
-      await createEmployee({ companyId, name, email, role, department: dept }).unwrap()
-      dispatch(addAlert({ type: 'success', message: `Employee "${name}" registered successfully.` }))
-      // Reset form
-      setName('')
-      setEmail('')
-      setRole('')
-      setDept('Engineering')
-      setShowAdd(false)
-    } catch (error) {
-      console.error('Failed to register employee:', error)
-      dispatch(addAlert({ type: 'error', message: error?.data?.message || 'Failed to register employee.' }))
-    }
-  }
+  const quickLinks = [
+    { label: 'Organization & Shifts', desc: 'Branches, departments, designations & shifts', icon: Building2, path: `${hrBase}/organization` },
+    { label: 'Loans, Advances & F&F', desc: 'Overtime, advances, loans, arrears & settlements', icon: Wallet, path: `${hrBase}/loans-fnf` },
+    { label: 'Workforce Allocations', desc: 'Assign staff to manufacturing orders & operations', icon: Factory, path: `${hrBase}/workforce` },
+    { label: 'ESS & Announcements', desc: 'Company notices & employee HR requests', icon: Megaphone, path: `${hrBase}/ess` },
+  ];
 
   return (
-    <div className="space-y-6 animate-fade-in">
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold text-zinc-900 dark:text-[#E6E8EE]">
-            HR &amp; Employees
-          </h1>
-          <p className="text-xs text-zinc-500 dark:text-[#A0A6B5] font-medium">
-            Manage staff listings, attendance punch sheets, rosters and performance reviews
-          </p>
-        </div>
+    <div className="space-y-4">
+      <PageHeader
+        title="HR & Payroll"
+        description="Manage organization masters, employees, attendance, leave, payroll runs, statutory compliance, and workforce allocations."
+        icon={Users}
+      />
 
-        {canCreate() && (
-          <button onClick={() => setShowAdd(true)} className="btn-primary">
-            <UserPlus size={16} />
-            Register Employee
-          </button>
-        )}
-      </div>
+      <ModuleTabs tabs={hrTabs} module="HR" />
 
-      {/* Attendance punch card */}
-      {(canViewModule('hr_attendance') || canViewModule('hr')) && (
-        <div className="card p-4 bg-gradient-to-r from-primary-50 to-indigo-50 dark:from-[#1D212C] dark:to-[#161922] dark:border-[#2A2F3D] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div className="space-y-1">
-            <h3 className="text-sm font-bold text-zinc-900 dark:text-[#E6E8EE]">Attendance Punch Station</h3>
-            <p className="text-xs text-zinc-500 dark:text-[#A0A6B5]">
-              {clockedIn ? `Clocked in since ${clockTime}` : 'You are currently off-duty'}
-            </p>
-          </div>
-
-          <button
-            disabled={true}
-            className={`btn-primary shadow-md active:scale-95 ${
-              clockedIn
-                ? 'bg-danger hover:bg-danger/90 border-danger'
-                : 'bg-success hover:bg-success/90 border-success'
-            }`}
-          >
-            {clockedIn ? 'Clock Out' : 'Clock In'}
-          </button>
-        </div>
-      )}
-
-      {/* Sub tabs navigation */}
-      <div className="border-b border-zinc-200 dark:border-[#2A2F3D]">
-        <nav className="flex gap-6 -mb-px">
-          {['directory', 'roster', 'payroll']
-                    .filter(tab => {
-              if (tab === 'directory') return canViewModule('hr_profile') || canViewModule('hr');
-              if (tab === 'roster') return canViewModule('hr_shifts') || canViewModule('hr');
-              if (tab === 'payroll') return canViewModule('hr_payroll') || canViewModule('hr');
-              return false;
-            })
-            .map(tab => (
+      <div className="px-3 sm:px-5 space-y-5 pb-6">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          {cards.map((c) => {
+            const Icon = c.icon;
+            return (
               <button
-                key={tab}
-                onClick={() => setActiveSubTab(tab)}
-                className={`pb-3 text-xs font-bold uppercase tracking-wider border-b-2 transition-all ${
-                  activeSubTab === tab
-                    ? 'border-primary text-primary dark:text-[#4C8DFF] dark:border-[#4C8DFF]'
-                    : 'border-transparent text-zinc-400 dark:text-[#6B7184] hover:text-zinc-600 dark:hover:text-[#E6E8EE]'
-                }`}
+                key={c.label}
+                type="button"
+                onClick={() => navigate(c.path)}
+                className="text-left p-4 rounded-xl border border-zinc-200 dark:border-[#2A2F3D] bg-white dark:bg-[#161922] hover:border-primary/50 transition-colors shadow-sm"
               >
-                {tab}
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-semibold text-zinc-500 dark:text-[#A0A6B5]">{c.label}</span>
+                  <span className={`p-2 rounded-lg ${c.accent}`}>
+                    <Icon size={16} />
+                  </span>
+                </div>
+                <div className="mt-2 text-2xl font-bold text-zinc-900 dark:text-[#E6E8EE]">{c.value}</div>
               </button>
-            ))}
-        </nav>
-      </div>
-
-      {/* Directory Content */}
-      {activeSubTab === 'directory' && (
-        <div className="card overflow-hidden relative dark:bg-[#161922] dark:border-[#2A2F3D]">
-          {isLoading && <div className="p-6 w-full"><TableSkeleton columns={5} rows={3} /></div>}
-          <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse text-sm">
-              <thead>
-                <tr className="bg-zinc-50 dark:bg-[#1D212C] text-[8px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5] border-b border-zinc-200 dark:border-[#2A2F3D]">
-                <th className="w-12 text-center">S.No.</th>
-                  <th className="py-4 px-6">Name</th>
-                  <th className="py-4 px-6">Department</th>
-                  <th className="py-4 px-6">Designation</th>
-                  <th className="py-4 px-6">Roster Shift</th>
-                  <th className="py-4 px-6">State</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-zinc-100 dark:divide-[#2A2F3D] text-zinc-700 dark:text-[#E6E8EE] staggered-list">
-                {staff.map((emp, index) => (
-                  <tr key={emp.id} className="hover:bg-zinc-50/50 dark:hover:bg-[#222736]">
-                    <td className="text-center font-medium text-zinc-500 dark:text-[#A0A6B5]">{index + 1}</td>
-                    <td className="py-4 px-6 font-semibold text-zinc-900 dark:text-[#E6E8EE]">
-                      {emp.name}
-                      <span className="block text-[8px] text-zinc-400 dark:text-[#6B7184] font-normal">{emp.email}</span>
-                    </td>
-                    <td className="py-4 px-6 font-medium text-zinc-500 dark:text-[#A0A6B5]">{emp.dept}</td>
-                    <td className="py-4 px-6 font-mono text-xs text-zinc-700 dark:text-[#E6E8EE]">{emp.role}</td>
-                    <td className="py-4 px-6 text-xs text-zinc-500 dark:text-[#A0A6B5]">{emp.shift}</td>
-                    <td className="py-4 px-6">
-                      <span
-                        className={`badge ${
-                          emp.status === 'present'
-                            ? 'badge-success'
-                            : 'badge-danger'
-                        }`}
-                      >
-                        {emp.status}
-                      </span>
-                    </td>
-                  </tr>
-                ))}
-                {!isLoading && staff.length === 0 && (
-                  <tr>
-                    <td colSpan={6} className="py-10 text-center text-zinc-400 dark:text-[#6B7184] text-sm">
-                      No employees found. Register one to get started.
-                    </td>
-                  </tr>
-                )}
-              </tbody>
-            </table>
-          </div>
+            );
+          })}
         </div>
-      )}
 
-      {/* Roster & Payroll placeholder states */}
-      {activeSubTab !== 'directory' && (
-        <div className="card p-4 text-center py-12 space-y-3 dark:bg-[#161922] dark:border-[#2A2F3D]">
-          <div className="w-12 h-12 rounded-2xl bg-indigo-50 dark:bg-indigo-950/40 text-indigo-500 dark:text-indigo-400 flex items-center justify-center mx-auto">
-            {activeSubTab === 'roster' ? <Calendar size={24} /> : <Heart size={24} />}
-          </div>
-          <div>
-            <h3 className="font-bold text-zinc-900 dark:text-[#E6E8EE] capitalize">{activeSubTab} Dashboard</h3>
-            <p className="text-xs text-zinc-500 dark:text-[#A0A6B5] max-w-sm mx-auto mt-1">
-              Roster allocations, shift planning, payouts processing and salary slips are managed here.
-            </p>
-          </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          {quickLinks.map((q) => {
+            const Icon = q.icon;
+            return (
+              <button
+                key={q.label}
+                type="button"
+                onClick={() => navigate(q.path)}
+                className="flex items-center justify-between p-3.5 rounded-xl border border-zinc-200 dark:border-[#2A2F3D] bg-white dark:bg-[#161922] hover:bg-zinc-50 dark:hover:bg-[#1D212C] transition-colors text-left"
+              >
+                <div className="flex items-center gap-3 min-w-0">
+                  <Icon size={18} className="text-primary shrink-0" />
+                  <div className="min-w-0">
+                    <div className="text-xs font-bold text-zinc-900 dark:text-[#E6E8EE] truncate">{q.label}</div>
+                    <div className="text-[11px] text-zinc-500 dark:text-[#A0A6B5] truncate">{q.desc}</div>
+                  </div>
+                </div>
+                <ArrowRight size={14} className="text-zinc-400 shrink-0 ml-2" />
+              </button>
+            );
+          })}
         </div>
-      )}
 
-      {/* Register Staff Modal */}
-      {showAdd && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-zinc-950/60 backdrop-blur-sm">
-          <div className="card max-w-md w-full p-4 space-y-4 animate-slide-up bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D]">
-            <div className="flex justify-between items-center">
-              <h3 className="text-lg font-bold text-zinc-900 dark:text-[#E6E8EE]">
-                Register New Employee
-              </h3>
-              <button onClick={() => setShowAdd(false)} className="text-zinc-400 dark:text-[#6B7184] hover:text-zinc-600 dark:hover:text-[#E6E8EE]">✕</button>
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <div className="rounded-xl border border-zinc-200 dark:border-[#2A2F3D] bg-white dark:bg-[#161922] p-4 space-y-3">
+            <div className="flex items-center justify-between">
+              <h2 className="text-sm font-bold text-zinc-900 dark:text-[#E6E8EE]">Recent Leave Applications</h2>
+              <button type="button" onClick={() => navigate(`${hrBase}/leave`)} className="text-xs font-semibold text-primary hover:underline">
+                View all
+              </button>
             </div>
-
-            <form onSubmit={handleCreate} className="space-y-4">
-              <div className="space-y-1">
-                <label className="text-xs font-bold text-zinc-500 dark:text-[#A0A6B5] block">Staff Name *</label>
-                <input
-                  type="text"
-                  placeholder="e.g. Liam Johnson"
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  className="input-field"
-                  required
-                />
+            {leaves.length === 0 ? (
+              <p className="text-xs text-zinc-500 dark:text-[#A0A6B5]">No leave applications yet.</p>
+            ) : (
+              <div className="divide-y divide-zinc-100 dark:divide-[#2A2F3D]">
+                {leaves.map((l) => (
+                  <div key={l.id} className="py-2 flex items-center justify-between gap-2 text-xs">
+                    <div className="min-w-0">
+                      <div className="font-semibold text-zinc-800 dark:text-[#E6E8EE] truncate">
+                        {l.fromDate} → {l.toDate} ({l.totalDays}d)
+                      </div>
+                      <div className="text-[11px] text-zinc-500 truncate">{l.reason || 'Leave request'}</div>
+                    </div>
+                    <HrStatusBadge status={l.status} />
+                  </div>
+                ))}
               </div>
+            )}
+          </div>
 
-              <div className="space-y-1">
-                <label className="text-xs font-bold text-zinc-500 dark:text-[#A0A6B5] block">Workspace Email *</label>
-                <input
-                  type="email"
-                  placeholder="liam@company.com"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  className="input-field"
-                  required
-                />
-              </div>
-
-              <div className="grid grid-cols-2 gap-3">
-                <div className="space-y-1">
-                  <label className="text-xs font-bold text-zinc-500 dark:text-[#A0A6B5] block">Designation *</label>
-                  <input
-                    type="text"
-                    placeholder="HR Assistant"
-                    value={role}
-                    onChange={(e) => setRole(e.target.value)}
-                    className="input-field"
-                    required
-                  />
-                </div>
-
-                <div className="space-y-1">
-                  <label className="text-xs font-bold text-zinc-500 dark:text-[#A0A6B5] block">Department</label>
-                  <CustomSelect
-                    value={dept}
-                    onChange={(e) => setDept(e.target.value)}
-                    className="input-field appearance-none"
-                  >
-                    <option value="Engineering">Engineering</option>
-                    <option value="Finance">Finance</option>
-                    <option value="Human Resources">HR</option>
-                    <option value="Sales">Sales</option>
-                  </CustomSelect>
-                </div>
-              </div>
-
-              <button
-                type="submit"
-                disabled={isCreating}
-                className="w-full btn-primary justify-center disabled:opacity-70"
-              >
-                {isCreating ? (
-                  <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                ) : (
-                  'Add to Registry'
-                )}
+          <div className="rounded-xl border border-zinc-200 dark:border-[#2A2F3D] bg-white dark:bg-[#161922] p-4 space-y-3">
+            <div className="flex items-center justify-between">
+              <h2 className="text-sm font-bold text-zinc-900 dark:text-[#E6E8EE]">Recent Payroll Runs & Announcements</h2>
+              <button type="button" onClick={() => navigate(`${hrBase}/payroll`)} className="text-xs font-semibold text-primary hover:underline">
+                Open Payroll
               </button>
-            </form>
+            </div>
+            {runs.length === 0 && announcements.length === 0 ? (
+              <p className="text-xs text-zinc-500 dark:text-[#A0A6B5]">No recent payroll runs or announcements.</p>
+            ) : (
+              <div className="divide-y divide-zinc-100 dark:divide-[#2A2F3D]">
+                {runs.slice(0, 3).map((r) => (
+                  <div key={r.id} className="py-2 flex items-center justify-between gap-2 text-xs">
+                    <div>
+                      <div className="font-semibold text-zinc-800 dark:text-[#E6E8EE]">
+                        Payroll {r.payrollMonth}/{r.payrollYear} ({r.runType || 'REGULAR'})
+                      </div>
+                      <div className="text-[11px] text-zinc-500">{r.periodStart} to {r.periodEnd}</div>
+                    </div>
+                    <HrStatusBadge status={r.status} />
+                  </div>
+                ))}
+                {announcements.slice(0, 2).map((a) => (
+                  <div key={a.id} className="py-2 flex items-center justify-between gap-2 text-xs">
+                    <div className="min-w-0">
+                      <div className="font-semibold text-zinc-800 dark:text-[#E6E8EE] truncate">{a.title}</div>
+                      <div className="text-[11px] text-zinc-500 truncate">{a.content}</div>
+                    </div>
+                    <HrStatusBadge status={a.priority || 'INFO'} />
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
         </div>
-      )}
+      </div>
     </div>
-  )
+  );
 }

@@ -51,6 +51,12 @@ public class WorkflowExecutionServiceImpl implements WorkflowExecutionService {
     @Lazy
     private com.erp.workflow.automation.service.AutomationWorkflowService automationWorkflowService;
 
+    @org.springframework.beans.factory.annotation.Value("${services.hrms.url:http://localhost:8087}")
+    private String hrmsServiceUrl;
+
+    @org.springframework.beans.factory.annotation.Value("${services.hrms.callback-path:/api/hr/workflow/callback}")
+    private String hrmsCallbackPath;
+
     public void setAutomationWorkflowService(com.erp.workflow.automation.service.AutomationWorkflowService automationWorkflowService) {
         this.automationWorkflowService = automationWorkflowService;
     }
@@ -220,17 +226,21 @@ public class WorkflowExecutionServiceImpl implements WorkflowExecutionService {
         }
 
         LocalDateTime now = LocalDateTime.now();
+        String effectiveModule = request.getModuleName() != null ? request.getModuleName() : definition.getModuleName();
+        String effectiveCallbackUrl = StringUtils.hasText(request.getCallbackUrl())
+                ? request.getCallbackUrl()
+                : ("HR".equalsIgnoreCase(effectiveModule) ? hrmsServiceUrl + hrmsCallbackPath : null);
 
         WorkflowTransaction transaction = WorkflowTransaction.builder()
                 .companyId(request.getCompanyId())
                 .workflowDefinition(definition)
-                .moduleName(request.getModuleName() != null ? request.getModuleName() : definition.getModuleName())
+                .moduleName(effectiveModule)
                 .entityType(request.getEntityType())
                 .entityId(request.getEntityId())
                 .documentType(request.getDocumentType())
                 .documentId(request.getDocumentId())
                 .documentNumber(request.getDocumentNumber())
-                .callbackUrl(request.getCallbackUrl())
+                .callbackUrl(effectiveCallbackUrl)
                 .currentStage(firstStage)
                 .status(approvalRequired ? "PENDING" : "APPROVED")
                 .initiatedBy(request.getInitiatedBy())

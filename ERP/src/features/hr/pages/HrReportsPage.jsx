@@ -1,0 +1,269 @@
+import React, { useState } from 'react';
+import { useParams } from 'react-router-dom';
+import { BarChart3 } from 'lucide-react';
+import PageHeader from '../../../components/common/PageHeader';
+import ModuleTabs, { hrTabs } from '../../../components/module-tabs';
+import DataTable from '../../../components/data-table';
+import { FormField, Input, Select } from '../../../components/common';
+import HrStatusBadge from '../components/HrStatusBadge';
+import {
+  useGetHrAttendanceSummaryReportQuery,
+  useGetHrLeaveRegisterReportQuery,
+  useGetHrPayrollRegisterReportQuery,
+  useGetHrStatutorySummaryReportQuery,
+} from '../../../api/hr';
+
+const REPORT_TABS = [
+  { key: 'attendance', label: 'Attendance Summary' },
+  { key: 'leave', label: 'Leave Register' },
+  { key: 'payroll', label: 'Payroll Register' },
+  { key: 'statutory', label: 'Statutory Summary' },
+];
+
+export default function HrReportsPage() {
+  const { companyId } = useParams();
+  const [activeTab, setActiveTab] = useState('attendance');
+
+  const today = new Date();
+  const [fromDate, setFromDate] = useState(new Date(today.getFullYear(), today.getMonth(), 1).toISOString().slice(0, 10));
+  const [toDate, setToDate] = useState(today.toISOString().slice(0, 10));
+  const [year, setYear] = useState(String(today.getFullYear()));
+  const [month, setMonth] = useState(String(today.getMonth() + 1));
+  const [employeeId, setEmployeeId] = useState('');
+  const [departmentId, setDepartmentId] = useState('');
+  const [payrollRunId, setPayrollRunId] = useState('');
+  const [statutoryType, setStatutoryType] = useState('statutory');
+
+  const { data: attRes, isLoading: attLoading, isFetching: attFetching, refetch: refetchAtt } =
+    useGetHrAttendanceSummaryReportQuery(
+      { fromDate, toDate, employeeId: employeeId || undefined, departmentId: departmentId || undefined, companyId },
+      { skip: activeTab !== 'attendance' }
+    );
+
+  const { data: leaveRes, isLoading: leaveLoading, isFetching: leaveFetching, refetch: refetchLeave } =
+    useGetHrLeaveRegisterReportQuery(
+      { year: Number(year) || undefined, employeeId: employeeId || undefined, companyId },
+      { skip: activeTab !== 'leave' }
+    );
+
+  const { data: payrollRes, isLoading: payrollLoading, isFetching: payrollFetching, refetch: refetchPayroll } =
+    useGetHrPayrollRegisterReportQuery(
+      { month: Number(month) || undefined, year: Number(year) || undefined, payrollRunId: payrollRunId || undefined, employeeId: employeeId || undefined, companyId },
+      { skip: activeTab !== 'payroll' }
+    );
+
+  const { data: statRes, isFetching: statFetching, refetch: refetchStat } =
+    useGetHrStatutorySummaryReportQuery(
+      { type: statutoryType, month: Number(month) || undefined, year: Number(year) || undefined, payrollRunId: payrollRunId || undefined, companyId },
+      { skip: activeTab !== 'statutory' }
+    );
+
+  const attReport = attRes?.data || attRes || {};
+  const leaveReport = leaveRes?.data || leaveRes || {};
+  const payrollReport = payrollRes?.data || payrollRes || {};
+  const statReport = statRes?.data || statRes || {};
+
+  return (
+    <div className="space-y-4">
+      <PageHeader
+        title="HR & Payroll Reports"
+        description="View attendance summaries, leave registers, payroll registers, and statutory compliance summaries (PF, ESI, PT, TDS, LWF, Gratuity)."
+        icon={BarChart3}
+      />
+
+      <ModuleTabs tabs={hrTabs} module="HR" />
+
+      <div className="px-3 sm:px-5 space-y-4 pb-6">
+        <div className="flex flex-wrap gap-2 border-b border-zinc-200 dark:border-[#2A2F3D] pb-2">
+          {REPORT_TABS.map((t) => (
+            <button
+              key={t.key}
+              type="button"
+              onClick={() => setActiveTab(t.key)}
+              className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
+                activeTab === t.key
+                  ? 'bg-primary text-white'
+                  : 'bg-zinc-100 text-zinc-700 hover:bg-zinc-200 dark:bg-[#1D212C] dark:text-[#A0A6B5] dark:hover:bg-[#252A38]'
+              }`}
+            >
+              {t.label}
+            </button>
+          ))}
+        </div>
+
+        {/* Filter Bar */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 p-4 rounded-xl border border-zinc-200 dark:border-[#2A2F3D] bg-white dark:bg-[#161922]">
+          {activeTab === 'attendance' && (
+            <>
+              <FormField label="From Date"><Input type="date" value={fromDate} onChange={(e) => setFromDate(e.target.value)} /></FormField>
+              <FormField label="To Date"><Input type="date" value={toDate} onChange={(e) => setToDate(e.target.value)} /></FormField>
+              <FormField label="Department ID (UUID)"><Input value={departmentId} onChange={(e) => setDepartmentId(e.target.value)} placeholder="Optional UUID" /></FormField>
+            </>
+          )}
+          {(activeTab === 'leave' || activeTab === 'payroll' || activeTab === 'statutory') && (
+            <FormField label="Year"><Input type="number" value={year} onChange={(e) => setYear(e.target.value)} /></FormField>
+          )}
+          {(activeTab === 'payroll' || activeTab === 'statutory') && (
+            <>
+              <FormField label="Month (1-12)"><Input type="number" value={month} onChange={(e) => setMonth(e.target.value)} /></FormField>
+              <FormField label="Payroll Run ID (UUID)"><Input value={payrollRunId} onChange={(e) => setPayrollRunId(e.target.value)} placeholder="Optional UUID" /></FormField>
+            </>
+          )}
+          {activeTab === 'statutory' && (
+            <FormField label="Statutory Summary">
+              <Select value={statutoryType} onChange={(e) => setStatutoryType(e.target.value)}>
+                <option value="statutory">All Statutory (PF, ESI, PT, TDS, LWF, Gratuity)</option>
+                <option value="pf">PF Summary</option>
+                <option value="esi">ESI Summary</option>
+                <option value="pt">Professional Tax (PT) Summary</option>
+                <option value="tds">TDS Summary</option>
+              </Select>
+            </FormField>
+          )}
+          {activeTab !== 'statutory' && (
+            <FormField label="Employee ID (UUID)"><Input value={employeeId} onChange={(e) => setEmployeeId(e.target.value)} placeholder="Optional UUID" /></FormField>
+          )}
+        </div>
+
+        {activeTab === 'attendance' && (
+          <div className="space-y-4">
+            <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
+              {[
+                ['Present', attReport.presentCount ?? 0],
+                ['Absent', attReport.absentCount ?? 0],
+                ['Half Day', attReport.halfDayCount ?? 0],
+                ['Late', attReport.lateCount ?? 0],
+                ['OT Hours', attReport.totalOvertimeHours ?? 0],
+              ].map(([lbl, val]) => (
+                <div key={lbl} className="p-3 rounded-xl border border-zinc-200 dark:border-[#2A2F3D] bg-white dark:bg-[#161922]">
+                  <div className="text-[11px] text-zinc-500">{lbl}</div>
+                  <div className="text-lg font-bold text-zinc-900 dark:text-[#E6E8EE]">{val}</div>
+                </div>
+              ))}
+            </div>
+            <DataTable
+              title="Employee Attendance Breakdown"
+              loading={attLoading}
+              isRefreshing={attFetching}
+              onRefresh={refetchAtt}
+              data={attReport.employees || []}
+              columns={[
+                { id: 'employeeCode', label: 'Code' },
+                { id: 'employeeName', label: 'Employee' },
+                { id: 'presentDays', label: 'Present' },
+                { id: 'absentDays', label: 'Absent' },
+                { id: 'halfDays', label: 'Half Days' },
+                { id: 'lateDays', label: 'Late' },
+                { id: 'workingHours', label: 'Working Hrs' },
+                { id: 'overtimeHours', label: 'OT Hrs' },
+              ]}
+            />
+          </div>
+        )}
+
+        {activeTab === 'leave' && (
+          <div className="space-y-4">
+            <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
+              {[
+                ['Applications', leaveReport.totalApplications ?? 0],
+                ['Approved', leaveReport.approvedCount ?? 0],
+                ['Pending', leaveReport.pendingCount ?? 0],
+                ['Approved Days', leaveReport.totalApprovedDays ?? 0],
+                ['LWP Days', leaveReport.totalLwpDays ?? 0],
+              ].map(([lbl, val]) => (
+                <div key={lbl} className="p-3 rounded-xl border border-zinc-200 dark:border-[#2A2F3D] bg-white dark:bg-[#161922]">
+                  <div className="text-[11px] text-zinc-500">{lbl}</div>
+                  <div className="text-lg font-bold text-zinc-900 dark:text-[#E6E8EE]">{val}</div>
+                </div>
+              ))}
+            </div>
+            <DataTable
+              title="Employee Leave Balances"
+              loading={leaveLoading}
+              isRefreshing={leaveFetching}
+              onRefresh={refetchLeave}
+              data={leaveReport.balances || []}
+              columns={[
+                { id: 'employeeCode', label: 'Code' },
+                { id: 'employeeName', label: 'Employee' },
+                { id: 'leaveTypeCode', label: 'Leave Type' },
+                { id: 'isPaid', label: 'Paid', render: (v) => (v !== false ? 'Yes' : 'LWP') },
+                { id: 'allocatedDays', label: 'Allocated' },
+                { id: 'usedDays', label: 'Used' },
+                { id: 'pendingDays', label: 'Pending' },
+              ]}
+            />
+          </div>
+        )}
+
+        {activeTab === 'payroll' && (
+          <div className="space-y-4">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              {[
+                ['Employees', payrollReport.employeeCount ?? 0],
+                ['Total Gross', payrollReport.totalGrossEarnings ?? 0],
+                ['Total Deductions', payrollReport.totalDeductions ?? 0],
+                ['Total Net Pay', payrollReport.totalNetPay ?? 0],
+              ].map(([lbl, val]) => (
+                <div key={lbl} className="p-3 rounded-xl border border-zinc-200 dark:border-[#2A2F3D] bg-white dark:bg-[#161922]">
+                  <div className="text-[11px] text-zinc-500">{lbl}</div>
+                  <div className="text-lg font-bold text-zinc-900 dark:text-[#E6E8EE]">{val}</div>
+                </div>
+              ))}
+            </div>
+            <DataTable
+              title="Payroll Register"
+              loading={payrollLoading}
+              isRefreshing={payrollFetching}
+              onRefresh={refetchPayroll}
+              data={payrollReport.items || []}
+              columns={[
+                { id: 'employeeCode', label: 'Code' },
+                { id: 'employeeName', label: 'Employee' },
+                { id: 'grossEarnings', label: 'Gross' },
+                { id: 'lwpDeduction', label: 'LWP Ded.' },
+                { id: 'advanceDeduction', label: 'Advance' },
+                { id: 'loanDeduction', label: 'Loan EMI' },
+                { id: 'totalDeductions', label: 'Total Ded.' },
+                { id: 'netPay', label: 'Net Pay' },
+                { id: 'paymentStatus', label: 'Status', render: (v) => <HrStatusBadge status={v || 'PENDING'} /> },
+              ]}
+            />
+          </div>
+        )}
+
+        {activeTab === 'statutory' && (
+          <div className="rounded-xl border border-zinc-200 dark:border-[#2A2F3D] bg-white dark:bg-[#161922] p-5 space-y-4">
+            <div className="flex items-center justify-between">
+              <h2 className="text-sm font-bold text-zinc-900 dark:text-[#E6E8EE]">
+                Statutory Summary ({statReport.ruleType || statutoryType.toUpperCase()})
+              </h2>
+              <button type="button" onClick={refetchStat} className="text-xs font-semibold text-primary hover:underline">
+                {statFetching ? 'Refreshing...' : 'Refresh'}
+              </button>
+            </div>
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+              {[
+                ['Employees', statReport.employeeCount ?? 0],
+                ['PF (Employee)', statReport.pfEmployeeTotal ?? 0],
+                ['PF (Employer)', statReport.pfEmployerTotal ?? 0],
+                ['ESI (Employee)', statReport.esiEmployeeTotal ?? 0],
+                ['ESI (Employer)', statReport.esiEmployerTotal ?? 0],
+                ['Professional Tax', statReport.ptTotal ?? 0],
+                ['TDS', statReport.tdsTotal ?? 0],
+                ['LWF (Employee)', statReport.lwfEmployeeTotal ?? 0],
+                ['LWF (Employer)', statReport.lwfEmployerTotal ?? 0],
+                ['Gratuity Accrual', statReport.gratuityAccrualTotal ?? 0],
+              ].map(([lbl, val]) => (
+                <div key={lbl} className="p-3 rounded-lg border border-zinc-200 dark:border-[#2A2F3D] bg-zinc-50 dark:bg-[#1D212C]">
+                  <div className="text-[11px] text-zinc-500">{lbl}</div>
+                  <div className="text-base font-bold text-zinc-900 dark:text-[#E6E8EE]">{val}</div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}

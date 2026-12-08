@@ -414,7 +414,8 @@ public class AuthenticationFilter extends OncePerRequestFilter {
                 PermissionResponse.builder().moduleName("SALES").featureCode("PROFORMA_INVOICES").action("WRITE").permissionCode("PROFORMA_INVOICES:WRITE").active(true).allowed(true).build(),
                 PermissionResponse.builder().moduleName("PURCHASE").featureCode("PURCHASE_ORDERS").action("WRITE").permissionCode("PURCHASE_ORDERS:WRITE").active(true).allowed(true).build(),
                 PermissionResponse.builder().moduleName("PURCHASE").featureCode("AP_INVOICES").action("WRITE").permissionCode("AP_INVOICES:WRITE").active(true).allowed(true).build(),
-                PermissionResponse.builder().moduleName("EXPENSES").featureCode("EXPENSE_REQUESTS").action("WRITE").permissionCode("EXPENSE_REQUESTS:WRITE").active(true).allowed(true).build()
+                PermissionResponse.builder().moduleName("EXPENSES").featureCode("EXPENSE_REQUESTS").action("WRITE").permissionCode("EXPENSE_REQUESTS:WRITE").active(true).allowed(true).build(),
+                PermissionResponse.builder().moduleName("ACCOUNT").featureCode("GL_JOURNALS").action("WRITE").permissionCode("GL_JOURNALS:WRITE").active(true).allowed(true).build()
         );
         List<RoleResponse> svcRoles = List.of(RoleResponse.builder().name("SYSTEM_SERVICE").build());
 

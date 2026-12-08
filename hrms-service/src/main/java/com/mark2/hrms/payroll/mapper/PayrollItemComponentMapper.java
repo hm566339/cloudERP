@@ -1,0 +1,26 @@
+package com.mark2.hrms.payroll.mapper;
+
+import com.mark2.hrms.payroll.dto.request.PayrollItemComponentRequest;
+import com.mark2.hrms.payroll.dto.response.PayrollItemComponentResponse;
+import com.mark2.hrms.payroll.entity.PayrollItemComponent;
+import org.mapstruct.Mapper;
+import org.mapstruct.Mapping;
+import org.mapstruct.MappingTarget;
+import org.mapstruct.Builder;
+import org.mapstruct.ReportingPolicy;
+
+@Mapper(componentModel = "spring", unmappedTargetPolicy = ReportingPolicy.IGNORE, builder = @Builder(disableBuilder = true))
+public interface PayrollItemComponentMapper {
+
+    @Mapping(target = "id", ignore = true)
+    @Mapping(target = "companyId", ignore = true)
+    @Mapping(target = "createdAt", ignore = true)
+    PayrollItemComponent toEntity(PayrollItemComponentRequest request);
+
+    @Mapping(target = "id", ignore = true)
+    @Mapping(target = "companyId", ignore = true)
+    @Mapping(target = "createdAt", ignore = true)
+    void updateEntity(PayrollItemComponentRequest request, @MappingTarget PayrollItemComponent entity);
+
+    PayrollItemComponentResponse toResponse(PayrollItemComponent entity);
+}

@@ -1,0 +1,1252 @@
+// ==============================================================================
+// Mark2 Cloud ERP - Independent HR & Payroll Microservice Database Schema (DBML)
+// Target Database: hrms_db (PostgreSQL 16)
+// Microservice Isolation: Zero cross-database FKs; external service IDs are
+// documented via [note: ...] comments.
+// ==============================================================================
+
+Project hrms_payroll_db {
+  database_type: 'PostgreSQL'
+  Note: 'Independent HR, Attendance (Face + Biometric), Leave & Payroll Microservice Database (hrms_db)'
+}
+
+// ------------------------------------------------------------------------------
+// ENUMS
+// ------------------------------------------------------------------------------
+
+Enum employment_type_enum {
+  FULL_TIME
+  PART_TIME
+  CONTRACT
+  INTERN
+  CONSULTANT
+}
+
+Enum employee_status_enum {
+  ACTIVE
+  PROBATION
+  NOTICE_PERIOD
+  RESIGNED
+  TERMINATED
+  INACTIVE
+}
+
+Enum attendance_status_enum {
+  PRESENT
+  ABSENT
+  HALF_DAY
+  LATE
+  LEAVE
+  WEEKLY_OFF
+  HOLIDAY
+  WORK_FROM_HOME
+}
+
+Enum punch_type_enum {
+  IN
+  OUT
+  AUTO
+}
+
+Enum punch_source_enum {
+  FACE_CAMERA
+  BIOMETRIC
+  WEB_ESS
+  MOBILE_ESS
+  MANUAL
+}
+
+Enum face_verification_status_enum {
+  MATCHED
+  UNREGISTERED
+  SPOOF_REJECTED
+  LOW_QUALITY
+  DUPLICATE_IGNORED
+  ERROR
+}
+
+Enum biometric_connection_mode_enum {
+  API_POLL
+  PUSH_WEBHOOK
+  SDK_BRIDGE
+  CSV_IMPORT
+}
+
+Enum device_status_enum {
+  ONLINE
+  OFFLINE
+  ERROR
+  MAINTENANCE
+}
+
+Enum approval_status_enum {
+  PENDING
+  APPROVED
+  REJECTED
+  CANCELLED
+}
+
+Enum holiday_type_enum {
+  NATIONAL
+  REGIONAL
+  COMPANY
+  OPTIONAL
+}
+
+Enum salary_component_type_enum {
+  EARNING
+  DEDUCTION
+  EMPLOYER_CONTRIBUTION
+}
+
+Enum statutory_rule_type_enum {
+  PF
+  ESI
+  PROFESSIONAL_TAX
+  TDS
+  LWF
+  GRATUITY
+}
+
+Enum payroll_run_status_enum {
+  DRAFT
+  PROCESSING
+  PENDING_APPROVAL
+  APPROVED
+  PAID
+  CANCELLED
+}
+
+Enum payment_status_enum {
+  PENDING
+  PAID
+  ON_HOLD
+  FAILED
+}
+
+Enum outbox_status_enum {
+  PENDING
+  PROCESSED
+  FAILED
+  DEAD_LETTER
+}
+
+Enum integration_sync_status_enum {
+  NOT_STARTED
+  PENDING
+  SYNCED
+  FAILED
+  REVERSED
+}
+
+// ------------------------------------------------------------------------------
+// A. ORGANIZATION & EMPLOYEE MANAGEMENT
+// ------------------------------------------------------------------------------
+
+Table branches {
+  id uuid [pk, default: `gen_random_uuid()`]
+  company_id uuid [not null, note: 'External ref -> ERP_System (sso.company.id)']
+  organization_id uuid [note: 'External ref -> ERP_System (sso.organization.id)']
+  inventory_warehouse_id uuid [note: 'External ref -> inventory (inventory.warehouse.id) optional branch warehouse link']
+  code varchar(30) [not null]
+  name varchar(150) [not null]
+  address_line1 varchar(255)
+  address_line2 varchar(255)
+  city varchar(100)
+  state varchar(100)
+  country varchar(100) [default: 'India']
+  postal_code varchar(20)
+  phone varchar(30)
+  email varchar(150)
+  timezone varchar(64) [not null, default: 'Asia/Kolkata']
+  is_head_office boolean [not null, default: false]
+  is_active boolean [not null, default: true]
+  created_at timestamp [not null, default: `CURRENT_TIMESTAMP`]
+  updated_at timestamp [not null, default: `CURRENT_TIMESTAMP`]
+  created_by uuid
+  updated_by uuid
+  is_deleted boolean [not null, default: false]
+
+  indexes {
+    (company_id, code) [unique, name: 'uq_hrms_branch_company_code']
+    (company_id, is_deleted) [name: 'idx_hrms_branches_company']
+  }
+  Note: 'Authoritative branch master owned by hrms-service.'
+}
+
+Table departments {
+  id uuid [pk, default: `gen_random_uuid()`]
+  company_id uuid [not null, note: 'External ref -> ERP_System (sso.company.id)']
+  branch_id uuid [ref: > branches.id]
+  parent_department_id uuid [ref: > departments.id]
+  head_employee_id uuid
+  account_cost_center_id uuid [note: 'External ref -> account-main (gl_journal_line.cost_center_id)']
+  code varchar(30) [not null]
+  name varchar(150) [not null]
+  description text
+  is_active boolean [not null, default: true]
+  created_at timestamp [not null, default: `CURRENT_TIMESTAMP`]
+  updated_at timestamp [not null, default: `CURRENT_TIMESTAMP`]
+  created_by uuid
+  updated_by uuid
+  is_deleted boolean [not null, default: false]
+
+  indexes {
+    (company_id, code) [unique, name: 'uq_hrms_dept_company_code']
+    (company_id, is_deleted) [name: 'idx_hrms_departments_company']
+  }
+  Note: 'Authoritative department master; consumed by account-main budgets & GL dimensions.'
+}
+
+Table designations {
+  id uuid [pk, default: `gen_random_uuid()`]
+  company_id uuid [not null, note: 'External ref -> ERP_System (sso.company.id)']
+  department_id uuid [ref: > departments.id]
+  code varchar(30) [not null]
+  title varchar(150) [not null]
+  grade_level integer [not null, default: 1]
+  description text
+  is_active boolean [not null, default: true]
+  created_at timestamp [not null, default: `CURRENT_TIMESTAMP`]
+  updated_at timestamp [not null, default: `CURRENT_TIMESTAMP`]
+  created_by uuid
+  updated_by uuid
+  is_deleted boolean [not null, default: false]
+
+  indexes {
+    (company_id, code) [unique, name: 'uq_hrms_desig_company_code']
+    (company_id, is_deleted) [name: 'idx_hrms_designations_company']
+  }
+}
+
+Table employees {
+  id uuid [pk, default: `gen_random_uuid()`]
+  company_id uuid [not null, note: 'External ref -> ERP_System (sso.company.id)']
+  organization_id uuid [note: 'External ref -> ERP_System (sso.organization.id)']
+  auth_user_id uuid [note: 'External ref -> ERP_System (sso."user".id) for login/ESS; no password/role duplication']
+  employee_code varchar(40) [not null]
+  first_name varchar(100) [not null]
+  last_name varchar(100)
+  full_name varchar(200) [not null]
+  work_email varchar(150) [not null]
+  phone varchar(30)
+  employment_type employment_type_enum [not null, default: 'FULL_TIME']
+  status employee_status_enum [not null, default: 'ACTIVE']
+  joining_date date [not null]
+  confirmation_date date
+  resignation_date date
+  termination_date date
+  last_working_date date
+  exit_reason text
+  branch_id uuid [ref: > branches.id]
+  department_id uuid [ref: > departments.id]
+  designation_id uuid [ref: > designations.id]
+  reporting_manager_id uuid [ref: > employees.id]
+  default_shift_id uuid [ref: > shifts.id]
+  pan_encrypted text [note: 'AES-256-GCM encrypted PAN']
+  aadhaar_last4 varchar(4)
+  uan_number varchar(30)
+  esic_number varchar(30)
+  bank_name varchar(120)
+  bank_account_encrypted text [note: 'AES-256-GCM encrypted bank account number']
+  bank_ifsc varchar(20)
+  created_at timestamp [not null, default: `CURRENT_TIMESTAMP`]
+  updated_at timestamp [not null, default: `CURRENT_TIMESTAMP`]
+  created_by uuid
+  updated_by uuid
+  is_deleted boolean [not null, default: false]
+
+  indexes {
+    (company_id, employee_code) [unique, name: 'uq_hrms_emp_company_code']
+    (company_id, work_email) [unique, name: 'uq_hrms_emp_company_email']
+    (auth_user_id) [name: 'idx_hrms_emp_auth_user']
+    (company_id, department_id) [name: 'idx_hrms_emp_dept']
+    (company_id, branch_id) [name: 'idx_hrms_emp_branch']
+    (company_id, status, is_deleted) [name: 'idx_hrms_emp_status']
+  }
+  Note: 'Authoritative employee master. References ERP_System sso."user".id via auth_user_id.'
+}
+
+Table employee_profiles {
+  id uuid [pk, default: `gen_random_uuid()`]
+  company_id uuid [not null]
+  employee_id uuid [not null, unique, ref: - employees.id]
+  personal_email varchar(150)
+  date_of_birth date
+  gender varchar(20)
+  marital_status varchar(30)
+  blood_group varchar(10)
+  nationality varchar(60) [default: 'Indian']
+  current_address_json jsonb
+  permanent_address_json jsonb
+  profile_photo_url text
+  updated_at timestamp [not null, default: `CURRENT_TIMESTAMP`]
+}
+
+Table employee_emergency_contacts {
+  id uuid [pk, default: `gen_random_uuid()`]
+  company_id uuid [not null]
+  employee_id uuid [not null, ref: > employees.id]
+  contact_name varchar(120) [not null]
+  relationship varchar(60) [not null]
+  phone varchar(30) [not null]
+  alternate_phone varchar(30)
+  is_primary boolean [not null, default: false]
+  created_at timestamp [not null, default: `CURRENT_TIMESTAMP`]
+  updated_at timestamp [not null, default: `CURRENT_TIMESTAMP`]
+  is_deleted boolean [not null, default: false]
+
+  indexes {
+    (employee_id, is_deleted) [name: 'idx_hrms_emp_emergency']
+  }
+}
+
+Table employee_documents {
+  id uuid [pk, default: `gen_random_uuid()`]
+  company_id uuid [not null]
+  employee_id uuid [not null, ref: > employees.id]
+  document_type varchar(60) [not null]
+  title varchar(150) [not null]
+  file_name varchar(255) [not null]
+  storage_key varchar(255) [not null]
+  content_type varchar(120)
+  file_size bigint
+  expiry_date date
+  is_verified boolean [not null, default: false]
+  verified_by uuid
+  verified_at timestamp
+  notes text
+  created_at timestamp [not null, default: `CURRENT_TIMESTAMP`]
+  updated_at timestamp [not null, default: `CURRENT_TIMESTAMP`]
+  created_by uuid
+  is_deleted boolean [not null, default: false]
+
+  indexes {
+    (company_id, employee_id, is_deleted) [name: 'idx_hrms_emp_docs']
+  }
+}
+
+Table employee_employment_history {
+  id uuid [pk, default: `gen_random_uuid()`]
+  company_id uuid [not null]
+  employee_id uuid [not null, ref: > employees.id]
+  event_type varchar(50) [not null, note: 'JOINED | PROMOTED | TRANSFERRED | RESIGNED | TERMINATED']
+  effective_date date [not null]
+  from_branch_id uuid [ref: > branches.id]
+  to_branch_id uuid [ref: > branches.id]
+  from_department_id uuid [ref: > departments.id]
+  to_department_id uuid [ref: > departments.id]
+  from_designation_id uuid [ref: > designations.id]
+  to_designation_id uuid [ref: > designations.id]
+  remarks text
+  created_at timestamp [not null, default: `CURRENT_TIMESTAMP`]
+  created_by uuid
+
+  indexes {
+    (employee_id, effective_date) [name: 'idx_hrms_emp_history']
+  }
+}
+
+// ------------------------------------------------------------------------------
+// B. SHIFTS & ATTENDANCE MANAGEMENT
+// ------------------------------------------------------------------------------
+
+Table shifts {
+  id uuid [pk, default: `gen_random_uuid()`]
+  company_id uuid [not null]
+  code varchar(30) [not null]
+  name varchar(120) [not null]
+  start_time time [not null]
+  end_time time [not null]
+  grace_minutes integer [not null, default: 15]
+  half_day_hours decimal(5,2) [not null, default: 4.00]
+  full_day_hours decimal(5,2) [not null, default: 8.00]
+  break_minutes integer [not null, default: 60]
+  weekly_off_days varchar(60) [not null, default: 'SUNDAY']
+  is_night_shift boolean [not null, default: false]
+  is_active boolean [not null, default: true]
+  created_at timestamp [not null, default: `CURRENT_TIMESTAMP`]
+  updated_at timestamp [not null, default: `CURRENT_TIMESTAMP`]
+  is_deleted boolean [not null, default: false]
+
+  indexes {
+    (company_id, code) [unique, name: 'uq_hrms_shift_company_code']
+  }
+}
+
+Table employee_shifts {
+  id uuid [pk, default: `gen_random_uuid()`]
+  company_id uuid [not null]
+  employee_id uuid [not null, ref: > employees.id]
+  shift_id uuid [not null, ref: > shifts.id]
+  effective_from date [not null]
+  effective_to date
+  is_primary boolean [not null, default: true]
+  created_at timestamp [not null, default: `CURRENT_TIMESTAMP`]
+  updated_at timestamp [not null, default: `CURRENT_TIMESTAMP`]
+  is_deleted boolean [not null, default: false]
+
+  indexes {
+    (employee_id, effective_from) [name: 'idx_hrms_emp_shifts']
+  }
+}
+
+Table attendance_records {
+  id uuid [pk, default: `gen_random_uuid()`]
+  company_id uuid [not null]
+  employee_id uuid [not null, ref: > employees.id]
+  attendance_date date [not null]
+  branch_id uuid [ref: > branches.id]
+  shift_id uuid [ref: > shifts.id]
+  status attendance_status_enum [not null, default: 'PRESENT']
+  check_in_time timestamp
+  check_out_time timestamp
+  working_hours decimal(6,2) [not null, default: 0.00]
+  overtime_hours decimal(6,2) [not null, default: 0.00]
+  late_minutes integer [not null, default: 0]
+  early_departure_minutes integer [not null, default: 0]
+  check_in_source punch_source_enum
+  check_out_source punch_source_enum
+  is_locked boolean [not null, default: false, note: 'Locked once payroll is approved']
+  remarks text
+  created_at timestamp [not null, default: `CURRENT_TIMESTAMP`]
+  updated_at timestamp [not null, default: `CURRENT_TIMESTAMP`]
+  created_by uuid
+  updated_by uuid
+  is_deleted boolean [not null, default: false]
+
+  indexes {
+    (company_id, employee_id, attendance_date) [unique, name: 'uq_hrms_att_emp_date']
+    (company_id, attendance_date, status) [name: 'idx_hrms_att_company_date_status']
+  }
+}
+
+Table attendance_punches {
+  id uuid [pk, default: `gen_random_uuid()`]
+  company_id uuid [not null]
+  employee_id uuid [not null, ref: > employees.id]
+  attendance_record_id uuid [ref: > attendance_records.id]
+  branch_id uuid [ref: > branches.id]
+  punch_time timestamp [not null]
+  punch_type punch_type_enum [not null, default: 'AUTO']
+  source punch_source_enum [not null]
+  idempotency_key varchar(128) [not null]
+  is_duplicate_ignored boolean [not null, default: false]
+  created_at timestamp [not null, default: `CURRENT_TIMESTAMP`]
+
+  indexes {
+    (company_id, idempotency_key) [unique, name: 'uq_hrms_punch_idempotency']
+    (company_id, employee_id, punch_time) [name: 'idx_hrms_punch_emp_time']
+  }
+}
+
+Table attendance_corrections {
+  id uuid [pk, default: `gen_random_uuid()`]
+  company_id uuid [not null]
+  employee_id uuid [not null, ref: > employees.id]
+  attendance_record_id uuid [ref: > attendance_records.id]
+  workflow_transaction_id uuid [note: 'External ref -> workflow-service (workflow_db.workflow_transaction.id)']
+  attendance_date date [not null]
+  requested_check_in timestamp
+  requested_check_out timestamp
+  requested_status attendance_status_enum
+  reason text [not null]
+  status approval_status_enum [not null, default: 'PENDING']
+  workflow_status varchar(40) [note: 'Last synced Workflow Service status']
+  workflow_last_synced_at timestamp
+  approved_by uuid
+  approved_at timestamp
+  rejection_reason text
+  created_at timestamp [not null, default: `CURRENT_TIMESTAMP`]
+  updated_at timestamp [not null, default: `CURRENT_TIMESTAMP`]
+  is_deleted boolean [not null, default: false]
+
+  indexes {
+    (company_id, status) [name: 'idx_hrms_att_corr_status']
+    (employee_id, attendance_date) [name: 'idx_hrms_att_corr_emp']
+  }
+}
+
+// ------------------------------------------------------------------------------
+// C. FACE RECOGNITION ATTENDANCE
+// ------------------------------------------------------------------------------
+
+Table face_recognition_cameras {
+  id uuid [pk, default: `gen_random_uuid()`]
+  company_id uuid [not null]
+  branch_id uuid [not null, ref: > branches.id]
+  camera_code varchar(60) [not null]
+  camera_name varchar(150) [not null]
+  location_label varchar(150)
+  camera_type varchar(40) [not null, default: 'ENTRY_KIOSK', note: 'ENTRY_KIOSK | EXIT_KIOSK | TABLET_WEBCAM | IP_CAM']
+  device_secret_encrypted text [note: 'AES-256-GCM encrypted camera auth secret']
+  status device_status_enum [not null, default: 'ONLINE']
+  last_heartbeat_at timestamp
+  is_active boolean [not null, default: true]
+  created_at timestamp [not null, default: `CURRENT_TIMESTAMP`]
+  updated_at timestamp [not null, default: `CURRENT_TIMESTAMP`]
+  is_deleted boolean [not null, default: false]
+
+  indexes {
+    (company_id, camera_code) [unique, name: 'uq_hrms_face_cam_code']
+  }
+}
+
+Table employee_face_profiles {
+  id uuid [pk, default: `gen_random_uuid()`]
+  company_id uuid [not null]
+  employee_id uuid [not null, ref: > employees.id]
+  embedding_encrypted text [not null, note: 'AES-256-GCM encrypted numeric face embedding; no raw face image stored']
+  embedding_version varchar(30) [not null, default: 'v1']
+  template_hash varchar(64) [not null]
+  quality_score decimal(5,4)
+  liveness_verified boolean [not null, default: false]
+  consent_given boolean [not null, default: false]
+  consent_timestamp timestamp
+  enrolled_by uuid
+  enrolled_at timestamp [not null, default: `CURRENT_TIMESTAMP`]
+  is_active boolean [not null, default: true]
+  created_at timestamp [not null, default: `CURRENT_TIMESTAMP`]
+  updated_at timestamp [not null, default: `CURRENT_TIMESTAMP`]
+  is_deleted boolean [not null, default: false]
+
+  indexes {
+    (company_id, employee_id, is_active) [name: 'idx_hrms_face_profile_emp']
+  }
+}
+
+Table face_verification_logs {
+  id uuid [pk, default: `gen_random_uuid()`]
+  company_id uuid [not null]
+  camera_id uuid [ref: > face_recognition_cameras.id]
+  branch_id uuid [ref: > branches.id]
+  employee_id uuid [ref: > employees.id]
+  punch_id uuid [ref: > attendance_punches.id]
+  attempted_at timestamp [not null, default: `CURRENT_TIMESTAMP`]
+  liveness_passed boolean [not null, default: false]
+  confidence_score decimal(6,4)
+  verification_status face_verification_status_enum [not null]
+  failure_reason text
+  created_at timestamp [not null, default: `CURRENT_TIMESTAMP`]
+
+  indexes {
+    (company_id, attempted_at) [name: 'idx_hrms_face_logs_time']
+    (employee_id, attempted_at) [name: 'idx_hrms_face_logs_emp']
+  }
+}
+
+// ------------------------------------------------------------------------------
+// D. FINGERPRINT BIOMETRIC ATTENDANCE
+// ------------------------------------------------------------------------------
+
+Table biometric_devices {
+  id uuid [pk, default: `gen_random_uuid()`]
+  company_id uuid [not null]
+  branch_id uuid [ref: > branches.id]
+  device_code varchar(60) [not null]
+  device_name varchar(150) [not null]
+  manufacturer varchar(80) [note: 'e.g. ZKTeco, eSSL, Realtime, Generic']
+  model varchar(80)
+  serial_number varchar(100)
+  connection_mode biometric_connection_mode_enum [not null, default: 'PUSH_WEBHOOK']
+  ip_address varchar(64)
+  port integer
+  api_endpoint text
+  api_key_encrypted text [note: 'AES-256-GCM encrypted device API key / webhook secret']
+  status device_status_enum [not null, default: 'OFFLINE']
+  last_sync_at timestamp
+  last_error_message text
+  is_active boolean [not null, default: true]
+  created_at timestamp [not null, default: `CURRENT_TIMESTAMP`]
+  updated_at timestamp [not null, default: `CURRENT_TIMESTAMP`]
+  is_deleted boolean [not null, default: false]
+
+  indexes {
+    (company_id, device_code) [unique, name: 'uq_hrms_bio_device_code']
+    (company_id, serial_number) [name: 'idx_hrms_bio_device_serial']
+  }
+}
+
+Table employee_biometric_mappings {
+  id uuid [pk, default: `gen_random_uuid()`]
+  company_id uuid [not null]
+  employee_id uuid [not null, ref: > employees.id]
+  device_id uuid [ref: > biometric_devices.id]
+  biometric_user_id varchar(80) [not null]
+  card_number varchar(80)
+  is_active boolean [not null, default: true]
+  created_at timestamp [not null, default: `CURRENT_TIMESTAMP`]
+  updated_at timestamp [not null, default: `CURRENT_TIMESTAMP`]
+  is_deleted boolean [not null, default: false]
+
+  indexes {
+    (company_id, device_id, biometric_user_id) [unique, name: 'uq_hrms_bio_mapping']
+    (employee_id) [name: 'idx_hrms_bio_map_emp']
+  }
+  Note: 'Maps device-side biometric user IDs only; no raw fingerprint images stored.'
+}
+
+Table biometric_sync_history {
+  id uuid [pk, default: `gen_random_uuid()`]
+  company_id uuid [not null]
+  device_id uuid [not null, ref: > biometric_devices.id]
+  sync_mode varchar(30) [not null, note: 'AUTO_POLL | PUSH_WEBHOOK | MANUAL_SYNC | OFFLINE_BATCH | CSV_IMPORT']
+  started_at timestamp [not null, default: `CURRENT_TIMESTAMP`]
+  completed_at timestamp
+  records_received integer [not null, default: 0]
+  records_processed integer [not null, default: 0]
+  duplicates_ignored integer [not null, default: 0]
+  records_failed integer [not null, default: 0]
+  status varchar(30) [not null, default: 'SUCCESS']
+  error_summary text
+}
+
+Table biometric_device_logs {
+  id uuid [pk, default: `gen_random_uuid()`]
+  company_id uuid [not null]
+  device_id uuid [not null, ref: > biometric_devices.id]
+  sync_history_id uuid [ref: > biometric_sync_history.id]
+  employee_id uuid [ref: > employees.id]
+  punch_id uuid [ref: > attendance_punches.id]
+  biometric_user_id varchar(80) [not null]
+  punch_time timestamp [not null]
+  punch_type punch_type_enum [not null, default: 'AUTO']
+  offline_batch_id varchar(80)
+  idempotency_key varchar(128) [not null]
+  processing_status varchar(30) [not null, default: 'PROCESSED']
+  raw_payload jsonb
+  error_message text
+  created_at timestamp [not null, default: `CURRENT_TIMESTAMP`]
+
+  indexes {
+    (company_id, idempotency_key) [unique, name: 'uq_hrms_bio_log_idempotency']
+    (device_id, punch_time) [name: 'idx_hrms_bio_log_device_time']
+  }
+}
+
+// ------------------------------------------------------------------------------
+// E. LEAVE & HOLIDAY MANAGEMENT
+// ------------------------------------------------------------------------------
+
+Table leave_policies {
+  id uuid [pk, default: `gen_random_uuid()`]
+  company_id uuid [not null]
+  code varchar(30) [not null]
+  name varchar(120) [not null]
+  accrual_frequency varchar(30) [not null, default: 'ANNUAL', note: 'MONTHLY | QUARTERLY | ANNUAL']
+  allow_negative_balance boolean [not null, default: false]
+  sandwich_rule_enabled boolean [not null, default: false]
+  is_default boolean [not null, default: false]
+  is_active boolean [not null, default: true]
+  created_at timestamp [not null, default: `CURRENT_TIMESTAMP`]
+  updated_at timestamp [not null, default: `CURRENT_TIMESTAMP`]
+  is_deleted boolean [not null, default: false]
+
+  indexes {
+    (company_id, code) [unique, name: 'uq_hrms_leave_policy_code']
+  }
+}
+
+Table leave_types {
+  id uuid [pk, default: `gen_random_uuid()`]
+  company_id uuid [not null]
+  leave_policy_id uuid [ref: > leave_policies.id]
+  code varchar(30) [not null]
+  name varchar(100) [not null]
+  annual_quota decimal(5,2) [not null, default: 12.00]
+  carry_forward_limit decimal(5,2) [not null, default: 0.00]
+  encashment_allowed boolean [not null, default: false]
+  is_paid boolean [not null, default: true]
+  requires_approval boolean [not null, default: true]
+  max_consecutive_days integer [default: 30]
+  is_active boolean [not null, default: true]
+  created_at timestamp [not null, default: `CURRENT_TIMESTAMP`]
+  updated_at timestamp [not null, default: `CURRENT_TIMESTAMP`]
+  is_deleted boolean [not null, default: false]
+
+  indexes {
+    (company_id, code) [unique, name: 'uq_hrms_leave_type_code']
+  }
+}
+
+Table leave_balances {
+  id uuid [pk, default: `gen_random_uuid()`]
+  company_id uuid [not null]
+  employee_id uuid [not null, ref: > employees.id]
+  leave_type_id uuid [not null, ref: > leave_types.id]
+  year integer [not null]
+  allocated_days decimal(6,2) [not null, default: 0.00]
+  accrued_days decimal(6,2) [not null, default: 0.00]
+  used_days decimal(6,2) [not null, default: 0.00]
+  pending_days decimal(6,2) [not null, default: 0.00]
+  carried_forward_days decimal(6,2) [not null, default: 0.00]
+  created_at timestamp [not null, default: `CURRENT_TIMESTAMP`]
+  updated_at timestamp [not null, default: `CURRENT_TIMESTAMP`]
+
+  indexes {
+    (company_id, employee_id, leave_type_id, year) [unique, name: 'uq_hrms_leave_balance']
+  }
+}
+
+Table leave_accrual_logs {
+  id uuid [pk, default: `gen_random_uuid()`]
+  company_id uuid [not null]
+  leave_balance_id uuid [not null, ref: > leave_balances.id]
+  accrual_date date [not null]
+  days_delta decimal(6,2) [not null]
+  reason varchar(150) [not null]
+  created_at timestamp [not null, default: `CURRENT_TIMESTAMP`]
+}
+
+Table leave_applications {
+  id uuid [pk, default: `gen_random_uuid()`]
+  company_id uuid [not null]
+  employee_id uuid [not null, ref: > employees.id]
+  leave_type_id uuid [not null, ref: > leave_types.id]
+  workflow_transaction_id uuid [note: 'External ref -> workflow-service (workflow_db.workflow_transaction.id)']
+  from_date date [not null]
+  to_date date [not null]
+  total_days decimal(5,2) [not null]
+  is_half_day boolean [not null, default: false]
+  half_day_session varchar(20)
+  reason text [not null]
+  status approval_status_enum [not null, default: 'PENDING']
+  workflow_status varchar(40) [note: 'Last synced Workflow Service status']
+  workflow_last_synced_at timestamp
+  approved_by uuid
+  approved_at timestamp
+  rejection_reason text
+  created_at timestamp [not null, default: `CURRENT_TIMESTAMP`]
+  updated_at timestamp [not null, default: `CURRENT_TIMESTAMP`]
+  created_by uuid
+  is_deleted boolean [not null, default: false]
+
+  indexes {
+    (company_id, status, is_deleted) [name: 'idx_hrms_leave_app_status']
+    (employee_id, from_date, to_date) [name: 'idx_hrms_leave_app_emp_dates']
+  }
+}
+
+Table holidays {
+  id uuid [pk, default: `gen_random_uuid()`]
+  company_id uuid [not null]
+  branch_id uuid [ref: > branches.id, note: 'NULL indicates company-wide holiday']
+  holiday_date date [not null]
+  name varchar(150) [not null]
+  holiday_type holiday_type_enum [not null, default: 'COMPANY']
+  description text
+  is_active boolean [not null, default: true]
+  created_at timestamp [not null, default: `CURRENT_TIMESTAMP`]
+  updated_at timestamp [not null, default: `CURRENT_TIMESTAMP`]
+  is_deleted boolean [not null, default: false]
+
+  indexes {
+    (company_id, holiday_date) [name: 'idx_hrms_holidays_date']
+  }
+}
+
+// ------------------------------------------------------------------------------
+// F. PAYROLL & INDIA STATUTORY ENGINE
+// ------------------------------------------------------------------------------
+
+Table statutory_rule_configs {
+  id uuid [pk, default: `gen_random_uuid()`]
+  company_id uuid [not null]
+  rule_type statutory_rule_type_enum [not null]
+  state_code varchar(10) [note: 'For state-specific Professional Tax slabs']
+  effective_from date [not null]
+  effective_to date
+  rule_config_json jsonb [not null, note: 'Configurable PF/ESI ceilings & rates, PT slabs, TDS tax slabs']
+  is_active boolean [not null, default: true]
+  created_at timestamp [not null, default: `CURRENT_TIMESTAMP`]
+  updated_at timestamp [not null, default: `CURRENT_TIMESTAMP`]
+  is_deleted boolean [not null, default: false]
+
+  indexes {
+    (company_id, rule_type, effective_from) [name: 'idx_hrms_statutory_effective']
+  }
+}
+
+Table salary_components {
+  id uuid [pk, default: `gen_random_uuid()`]
+  company_id uuid [not null]
+  code varchar(40) [not null]
+  name varchar(120) [not null]
+  component_type salary_component_type_enum [not null]
+  is_taxable boolean [not null, default: true]
+  is_pro_rata boolean [not null, default: true]
+  account_gl_code_id uuid [note: 'External ref -> account-main (chart_of_account.id)']
+  is_active boolean [not null, default: true]
+  created_at timestamp [not null, default: `CURRENT_TIMESTAMP`]
+  updated_at timestamp [not null, default: `CURRENT_TIMESTAMP`]
+  is_deleted boolean [not null, default: false]
+
+  indexes {
+    (company_id, code) [unique, name: 'uq_hrms_sal_comp_code']
+  }
+}
+
+Table salary_structures {
+  id uuid [pk, default: `gen_random_uuid()`]
+  company_id uuid [not null]
+  code varchar(40) [not null]
+  name varchar(150) [not null]
+  description text
+  overtime_multiplier decimal(5,2) [not null, default: 2.00]
+  is_default boolean [not null, default: false]
+  is_active boolean [not null, default: true]
+  created_at timestamp [not null, default: `CURRENT_TIMESTAMP`]
+  updated_at timestamp [not null, default: `CURRENT_TIMESTAMP`]
+  is_deleted boolean [not null, default: false]
+
+  indexes {
+    (company_id, code) [unique, name: 'uq_hrms_sal_struct_code']
+  }
+}
+
+Table salary_structure_components {
+  id uuid [pk, default: `gen_random_uuid()`]
+  company_id uuid [not null]
+  salary_structure_id uuid [not null, ref: > salary_structures.id]
+  salary_component_id uuid [not null, ref: > salary_components.id]
+  calculation_mode varchar(30) [not null, default: 'PCT_OF_CTC', note: 'FIXED | PCT_OF_CTC | PCT_OF_BASIC | FORMULA']
+  percentage decimal(6,2) [not null, default: 0.00]
+  fixed_amount decimal(14,2) [not null, default: 0.00]
+  sort_order integer [not null, default: 1]
+
+  indexes {
+    (salary_structure_id, salary_component_id) [unique, name: 'uq_hrms_struct_comp']
+  }
+}
+
+Table employee_salaries {
+  id uuid [pk, default: `gen_random_uuid()`]
+  company_id uuid [not null]
+  employee_id uuid [not null, ref: > employees.id]
+  salary_structure_id uuid [ref: > salary_structures.id]
+  effective_from date [not null]
+  effective_to date
+  ctc_monthly decimal(14,2) [not null]
+  basic_salary decimal(14,2) [not null, default: 0.00]
+  hra decimal(14,2) [not null, default: 0.00]
+  da decimal(14,2) [not null, default: 0.00]
+  conveyance_allowance decimal(14,2) [not null, default: 0.00]
+  medical_allowance decimal(14,2) [not null, default: 0.00]
+  special_allowance decimal(14,2) [not null, default: 0.00]
+  other_allowances decimal(14,2) [not null, default: 0.00]
+  pf_applicable boolean [not null, default: true]
+  esi_applicable boolean [not null, default: true]
+  pt_applicable boolean [not null, default: true]
+  tds_monthly_override decimal(14,2) [not null, default: 0.00]
+  is_current boolean [not null, default: true]
+  revision_reason text
+  created_at timestamp [not null, default: `CURRENT_TIMESTAMP`]
+  updated_at timestamp [not null, default: `CURRENT_TIMESTAMP`]
+  created_by uuid
+  is_deleted boolean [not null, default: false]
+
+  indexes {
+    (employee_id, is_current) [name: 'idx_hrms_emp_salary_current']
+    (employee_id, effective_from) [name: 'idx_hrms_emp_salary_effective']
+  }
+}
+
+Table employee_salary_components {
+  id uuid [pk, default: `gen_random_uuid()`]
+  company_id uuid [not null]
+  employee_salary_id uuid [not null, ref: > employee_salaries.id]
+  salary_component_id uuid [not null, ref: > salary_components.id]
+  monthly_amount decimal(14,2) [not null, default: 0.00]
+}
+
+Table overtime_records {
+  id uuid [pk, default: `gen_random_uuid()`]
+  company_id uuid [not null]
+  employee_id uuid [not null, ref: > employees.id]
+  overtime_date date [not null]
+  hours decimal(6,2) [not null]
+  rate_multiplier decimal(5,2) [not null, default: 2.00]
+  amount decimal(12,2) [not null, default: 0.00]
+  status approval_status_enum [not null, default: 'PENDING']
+  approved_by uuid
+  remarks text
+  created_at timestamp [not null, default: `CURRENT_TIMESTAMP`]
+  updated_at timestamp [not null, default: `CURRENT_TIMESTAMP`]
+  is_deleted boolean [not null, default: false]
+}
+
+Table salary_advances {
+  id uuid [pk, default: `gen_random_uuid()`]
+  company_id uuid [not null]
+  employee_id uuid [not null, ref: > employees.id]
+  workflow_transaction_id uuid [note: 'External ref -> workflow-service (workflow_db.workflow_transaction.id)']
+  request_date date [not null]
+  amount decimal(14,2) [not null]
+  recovered_amount decimal(14,2) [not null, default: 0.00]
+  deduction_month integer
+  deduction_year integer
+  reason text
+  status approval_status_enum [not null, default: 'PENDING']
+  approved_by uuid
+  created_at timestamp [not null, default: `CURRENT_TIMESTAMP`]
+  updated_at timestamp [not null, default: `CURRENT_TIMESTAMP`]
+  is_deleted boolean [not null, default: false]
+}
+
+Table employee_loans {
+  id uuid [pk, default: `gen_random_uuid()`]
+  company_id uuid [not null]
+  employee_id uuid [not null, ref: > employees.id]
+  loan_code varchar(40) [not null]
+  principal_amount decimal(14,2) [not null]
+  interest_rate decimal(5,2) [not null, default: 0.00]
+  tenure_months integer [not null, default: 12]
+  emi_amount decimal(14,2) [not null]
+  outstanding_amount decimal(14,2) [not null]
+  start_month integer [not null]
+  start_year integer [not null]
+  status varchar(30) [not null, default: 'ACTIVE', note: 'ACTIVE | CLOSED | HOLD']
+  created_at timestamp [not null, default: `CURRENT_TIMESTAMP`]
+  updated_at timestamp [not null, default: `CURRENT_TIMESTAMP`]
+  is_deleted boolean [not null, default: false]
+
+  indexes {
+    (company_id, loan_code) [unique, name: 'uq_hrms_loan_code']
+  }
+}
+
+Table loan_repayments {
+  id uuid [pk, default: `gen_random_uuid()`]
+  company_id uuid [not null]
+  loan_id uuid [not null, ref: > employee_loans.id]
+  payroll_item_id uuid [ref: > payroll_items.id]
+  repayment_date date [not null]
+  amount decimal(14,2) [not null]
+  balance_after decimal(14,2) [not null]
+  created_at timestamp [not null, default: `CURRENT_TIMESTAMP`]
+}
+
+Table payroll_runs {
+  id uuid [pk, default: `gen_random_uuid()`]
+  company_id uuid [not null]
+  payroll_month integer [not null]
+  payroll_year integer [not null]
+  period_start date [not null]
+  period_end date [not null]
+  total_employees integer [not null, default: 0]
+  total_gross decimal(16,2) [not null, default: 0.00]
+  total_deductions decimal(16,2) [not null, default: 0.00]
+  total_net decimal(16,2) [not null, default: 0.00]
+  status payroll_run_status_enum [not null, default: 'DRAFT']
+  workflow_transaction_id uuid [note: 'External ref -> workflow-service (workflow_db.workflow_transaction.id)']
+  workflow_status varchar(40)
+  workflow_last_synced_at timestamp
+  account_journal_entry_id uuid [note: 'External ref -> account-main (gl_journal_entry.id)']
+  accounting_status integration_sync_status_enum [not null, default: 'NOT_STARTED']
+  accounting_idempotency_key varchar(128)
+  accounting_retry_count integer [not null, default: 0]
+  accounting_last_synced_at timestamp
+  accounting_last_error text
+  correlation_id varchar(64)
+  processed_by uuid
+  processed_at timestamp
+  approved_by uuid
+  approved_at timestamp
+  notes text
+  created_at timestamp [not null, default: `CURRENT_TIMESTAMP`]
+  updated_at timestamp [not null, default: `CURRENT_TIMESTAMP`]
+  is_deleted boolean [not null, default: false]
+
+  indexes {
+    (company_id, payroll_month, payroll_year) [unique, name: 'uq_hrms_payroll_period']
+  }
+}
+
+Table payroll_items {
+  id uuid [pk, default: `gen_random_uuid()`]
+  company_id uuid [not null]
+  payroll_run_id uuid [not null, ref: > payroll_runs.id]
+  employee_id uuid [not null, ref: > employees.id]
+  employee_salary_id uuid [ref: > employee_salaries.id]
+  working_days decimal(6,2) [not null, default: 30.00]
+  present_days decimal(6,2) [not null, default: 0.00]
+  absent_days decimal(6,2) [not null, default: 0.00]
+  paid_leave_days decimal(6,2) [not null, default: 0.00]
+  lwp_days decimal(6,2) [not null, default: 0.00]
+  overtime_hours decimal(6,2) [not null, default: 0.00]
+  gross_earnings decimal(14,2) [not null, default: 0.00]
+  pf_deduction decimal(14,2) [not null, default: 0.00]
+  esi_deduction decimal(14,2) [not null, default: 0.00]
+  pt_deduction decimal(14,2) [not null, default: 0.00]
+  tds_deduction decimal(14,2) [not null, default: 0.00]
+  lwp_deduction decimal(14,2) [not null, default: 0.00]
+  advance_deduction decimal(14,2) [not null, default: 0.00]
+  loan_deduction decimal(14,2) [not null, default: 0.00]
+  other_deductions decimal(14,2) [not null, default: 0.00]
+  total_deductions decimal(14,2) [not null, default: 0.00]
+  net_pay decimal(14,2) [not null, default: 0.00]
+  is_on_hold boolean [not null, default: false]
+  hold_reason text
+  payment_status payment_status_enum [not null, default: 'PENDING']
+  bank_reference varchar(120)
+  created_at timestamp [not null, default: `CURRENT_TIMESTAMP`]
+  updated_at timestamp [not null, default: `CURRENT_TIMESTAMP`]
+  is_deleted boolean [not null, default: false]
+
+  indexes {
+    (payroll_run_id, employee_id) [unique, name: 'uq_hrms_payroll_item_emp']
+    (employee_id) [name: 'idx_hrms_payroll_items_emp']
+  }
+}
+
+Table payroll_item_components {
+  id uuid [pk, default: `gen_random_uuid()`]
+  company_id uuid [not null]
+  payroll_item_id uuid [not null, ref: > payroll_items.id]
+  salary_component_id uuid [ref: > salary_components.id]
+  component_code varchar(40) [not null]
+  component_name varchar(120) [not null]
+  component_type salary_component_type_enum [not null]
+  amount decimal(14,2) [not null, default: 0.00]
+}
+
+Table payslips {
+  id uuid [pk, default: `gen_random_uuid()`]
+  company_id uuid [not null]
+  payroll_item_id uuid [not null, unique, ref: - payroll_items.id]
+  employee_id uuid [not null, ref: > employees.id]
+  payslip_number varchar(60) [not null]
+  payroll_month integer [not null]
+  payroll_year integer [not null]
+  pdf_storage_key varchar(255)
+  communication_notification_id uuid [note: 'External ref -> communication-service (communication_db.notification_request.id)']
+  generated_at timestamp [not null, default: `CURRENT_TIMESTAMP`]
+  emailed_at timestamp
+
+  indexes {
+    (company_id, payslip_number) [unique, name: 'uq_hrms_payslip_number']
+    (employee_id, payroll_year, payroll_month) [name: 'idx_hrms_payslip_emp_period']
+  }
+}
+
+// ------------------------------------------------------------------------------
+// G. ESS, SETTINGS, AUDIT & INTEGRATION RELIABILITY
+// ------------------------------------------------------------------------------
+
+Table hr_company_settings {
+  id uuid [pk, default: `gen_random_uuid()`]
+  company_id uuid [not null, unique, note: 'External ref -> ERP_System (sso.company.id)']
+  employee_id_prefix varchar(20) [not null, default: 'EMP']
+  employee_id_seq integer [not null, default: 1]
+  default_shift_id uuid [ref: > shifts.id]
+  working_days_per_month integer [not null, default: 30]
+  payroll_cutoff_day integer [not null, default: 25]
+  face_recognition_threshold decimal(5,4) [not null, default: 0.6200]
+  liveness_required boolean [not null, default: true]
+  duplicate_punch_window_minutes integer [not null, default: 5]
+  created_at timestamp [not null, default: `CURRENT_TIMESTAMP`]
+  updated_at timestamp [not null, default: `CURRENT_TIMESTAMP`]
+}
+
+Table hr_announcements {
+  id uuid [pk, default: `gen_random_uuid()`]
+  company_id uuid [not null]
+  branch_id uuid [ref: > branches.id]
+  department_id uuid [ref: > departments.id]
+  title varchar(200) [not null]
+  content text [not null]
+  priority varchar(20) [not null, default: 'NORMAL']
+  published_at timestamp [not null, default: `CURRENT_TIMESTAMP`]
+  expires_at timestamp
+  is_active boolean [not null, default: true]
+  created_by uuid
+  created_at timestamp [not null, default: `CURRENT_TIMESTAMP`]
+  is_deleted boolean [not null, default: false]
+}
+
+Table hr_requests {
+  id uuid [pk, default: `gen_random_uuid()`]
+  company_id uuid [not null]
+  employee_id uuid [not null, ref: > employees.id]
+  workflow_transaction_id uuid [note: 'External ref -> workflow-service (workflow_db.workflow_transaction.id)']
+  request_type varchar(50) [not null, note: 'PROFILE_UPDATE | NOC | BONAFIDE | ASSET | GRIEVANCE']
+  subject varchar(200) [not null]
+  description text [not null]
+  status approval_status_enum [not null, default: 'PENDING']
+  resolved_by uuid
+  resolved_at timestamp
+  resolution_notes text
+  created_at timestamp [not null, default: `CURRENT_TIMESTAMP`]
+  updated_at timestamp [not null, default: `CURRENT_TIMESTAMP`]
+}
+
+Table hrms_outbox_events {
+  id uuid [pk, default: `gen_random_uuid()`]
+  company_id uuid [not null]
+  aggregate_type varchar(60) [not null]
+  aggregate_id uuid [not null]
+  event_type varchar(80) [not null]
+  idempotency_key varchar(128) [not null]
+  correlation_id varchar(64)
+  payload jsonb [not null]
+  status outbox_status_enum [not null, default: 'PENDING']
+  retry_count integer [not null, default: 0]
+  next_retry_at timestamp
+  error_message text
+  created_at timestamp [not null, default: `CURRENT_TIMESTAMP`]
+  processed_at timestamp
+
+  indexes {
+    (company_id, idempotency_key) [unique, name: 'uq_hrms_outbox_idempotency']
+    (status, next_retry_at) [name: 'idx_hrms_outbox_poll']
+  }
+}
+
+Table hrms_inbox_events {
+  id uuid [pk, default: `gen_random_uuid()`]
+  company_id uuid [not null]
+  source_service varchar(60) [not null]
+  event_type varchar(80) [not null]
+  idempotency_key varchar(128) [not null]
+  correlation_id varchar(64)
+  payload jsonb [not null]
+  processing_status outbox_status_enum [not null, default: 'PROCESSED']
+  error_message text
+  processed_at timestamp [not null, default: `CURRENT_TIMESTAMP`]
+
+  indexes {
+    (source_service, idempotency_key) [unique, name: 'uq_hrms_inbox_idempotency']
+  }
+}
+
+Table workforce_allocations {
+  id uuid [pk, default: `gen_random_uuid()`]
+  company_id uuid [not null]
+  employee_id uuid [not null, ref: > employees.id]
+  branch_id uuid [ref: > branches.id]
+  shift_id uuid [ref: > shifts.id]
+  work_center_id uuid [note: 'External ref -> manufacturing (planned work_center.id; gap documented)']
+  manufacturing_operation_id uuid [note: 'External ref -> manufacturing (manufacturing_operation_record.id)']
+  manufacturing_order_id uuid [note: 'External ref -> manufacturing (production_order.id)']
+  effective_from date [not null]
+  effective_to date
+  sync_status integration_sync_status_enum [not null, default: 'SYNCED']
+  last_synced_at timestamp
+  last_error_message text
+  is_active boolean [not null, default: true]
+  created_at timestamp [not null, default: `CURRENT_TIMESTAMP`]
+  updated_at timestamp [not null, default: `CURRENT_TIMESTAMP`]
+
+  indexes {
+    (company_id, employee_id, effective_from) [name: 'idx_hrms_workforce_alloc_emp']
+    (company_id, work_center_id) [name: 'idx_hrms_workforce_alloc_wc']
+  }
+}
+
+Table notification_dispatch_logs {
+  id uuid [pk, default: `gen_random_uuid()`]
+  company_id uuid [not null]
+  employee_id uuid [ref: > employees.id]
+  communication_request_id uuid [note: 'External ref -> communication-service (communication_db.notification_request.id)']
+  event_type varchar(80) [not null]
+  channel varchar(30) [not null, default: 'EMAIL']
+  idempotency_key varchar(128) [not null]
+  correlation_id varchar(64)
+  dispatch_status integration_sync_status_enum [not null, default: 'PENDING']
+  retry_count integer [not null, default: 0]
+  last_error_message text
+  dispatched_at timestamp
+  created_at timestamp [not null, default: `CURRENT_TIMESTAMP`]
+
+  indexes {
+    (company_id, idempotency_key) [unique, name: 'uq_hrms_notif_idempotency']
+  }
+}
+
+Table hrms_audit_logs {
+  id uuid [pk, default: `gen_random_uuid()`]
+  company_id uuid [not null]
+  actor_user_id uuid [note: 'External ref -> ERP_System (sso."user".id)']
+  module_name varchar(60) [not null]
+  entity_name varchar(80) [not null]
+  entity_id uuid [not null]
+  action_type varchar(40) [not null]
+  old_value jsonb
+  new_value jsonb
+  ip_address varchar(64)
+  performed_at timestamp [not null, default: `CURRENT_TIMESTAMP`]
+
+  indexes {
+    (company_id, entity_name, entity_id) [name: 'idx_hrms_audit_entity']
+    (company_id, performed_at) [name: 'idx_hrms_audit_time']
+  }
+}
+
+TableGroup org_and_employees {
+  branches
+  departments
+  designations
+  employees
+  employee_profiles
+  employee_emergency_contacts
+  employee_documents
+  employee_employment_history
+}
+
+TableGroup attendance_and_shifts {
+  shifts
+  employee_shifts
+  attendance_records
+  attendance_punches
+  attendance_corrections
+}
+
+TableGroup face_recognition {
+  face_recognition_cameras
+  employee_face_profiles
+  face_verification_logs
+}
+
+TableGroup biometric_devices_group {
+  biometric_devices
+  employee_biometric_mappings
+  biometric_sync_history
+  biometric_device_logs
+}
+
+TableGroup leave_and_holidays {
+  leave_policies
+  leave_types
+  leave_balances
+  leave_accrual_logs
+  leave_applications
+  holidays
+}
+
+TableGroup payroll_and_statutory {
+  statutory_rule_configs
+  salary_components
+  salary_structures
+  salary_structure_components
+  employee_salaries
+  employee_salary_components
+  overtime_records
+  salary_advances
+  employee_loans
+  loan_repayments
+  payroll_runs
+  payroll_items
+  payroll_item_components
+  payslips
+}
+
+TableGroup ess_and_integration {
+  hr_company_settings
+  hr_announcements
+  hr_requests
+  workforce_allocations
+  notification_dispatch_logs
+  hrms_outbox_events
+  hrms_inbox_events
+  hrms_audit_logs
+}

@@ -6,7 +6,7 @@ import {
   Tag, User, Target, Warehouse, ScanLine, Factory, PackageOpen, ClipboardList, Boxes,
   ArrowDownCircle, ArrowUpCircle, Calculator, BarChart3, Shield, Database, Box,
   Receipt, FileSpreadsheet, Landmark, Download, Scale3d, ArrowRightLeft, BoxSelect, Lock,
-  UserCog, Workflow, FolderTree, MessageSquare, Cable, CheckSquare, Zap
+  UserCog, Workflow, FolderTree, MessageSquare, Cable, CheckSquare, Zap, Wallet
 } from 'lucide-react';
 
 import {
@@ -631,6 +631,21 @@ function getRawModuleNavigationBlueprint(moduleName, base, authContext) {
         { id: 'mfg-work-centers', label: 'Work Centers', path: `${base}/manufacturing/work-centers`, icon: Factory, featureCode: 'WORK_CENTERS', action: 'READ' },
         { id: 'mfg-job-cards', label: 'Job Cards', path: `${base}/manufacturing/job-cards`, icon: CheckSquare, featureCode: 'JOB_CARDS', action: 'READ' },
         { id: 'mfg-wip', label: 'WIP Tracking', path: `${base}/manufacturing/wip`, icon: Activity, featureCode: 'WIP_TRACKING', action: 'READ' },
+      ];
+
+    case CANONICAL_MODULES.HR:
+      return [
+        { id: 'hr-dash', label: 'HR Dashboard', path: `${base}/hr/dashboard`, icon: LayoutDashboard, featureCode: 'DASHBOARD', action: 'READ' },
+        { id: 'hr-org', label: 'Organization & Shifts', path: `${base}/hr/organization`, icon: Building2, featureCode: 'HR_ORG', action: 'READ' },
+        { id: 'hr-employees', label: 'Employees', path: `${base}/hr/employees`, icon: Users, featureCode: 'EMPLOYEES', action: 'READ' },
+        { id: 'hr-ess', label: 'ESS & Requests', path: `${base}/hr/ess`, icon: FileText, featureCode: 'ESS', action: 'READ' },
+        { id: 'hr-attendance', label: 'Attendance & Biometrics', path: `${base}/hr/attendance`, icon: Clock, featureCode: 'ATTENDANCE', action: 'READ' },
+        { id: 'hr-leave', label: 'Leave & Holidays', path: `${base}/hr/leave`, icon: Calendar, featureCode: 'LEAVE', action: 'READ' },
+        { id: 'hr-payroll', label: 'Payroll & Statutory', path: `${base}/hr/payroll`, icon: Wallet, featureCode: 'PAYROLL', action: 'READ' },
+        { id: 'hr-loans-fnf', label: 'Loans, Advances & F&F', path: `${base}/hr/loans-fnf`, icon: Activity, featureCode: 'PAYROLL', action: 'READ' },
+        { id: 'hr-workforce', label: 'Workforce Allocations', path: `${base}/hr/workforce`, icon: Factory, featureCode: 'WORKFORCE', action: 'READ' },
+        { id: 'hr-reports', label: 'HR Reports', path: `${base}/hr/reports`, icon: BarChart3, featureCode: 'HR_REPORTS', action: 'READ' },
+        { id: 'hr-audit', label: 'HR Audit Logs', path: `${base}/hr/audit-logs`, icon: ShieldCheck, featureCode: 'HR_AUDIT_LOGS', action: 'READ' },
       ];
 
     case CANONICAL_MODULES.CORE:

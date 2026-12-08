@@ -32,6 +32,12 @@ const PayrollPage = lazy(() => import('../features/hr/pages/PayrollPage'));
 const RecruitmentPage = lazy(() => import('../features/hr/pages/RecruitmentPage'));
 const PerformanceReview = lazy(() => import('../features/hr/pages/PerformanceReview'));
 const ShiftScheduling = lazy(() => import('../features/hr/pages/ShiftScheduling'));
+const HrOrganizationPage = lazy(() => import('../features/hr/pages/HrOrganizationPage'));
+const HrEssPage = lazy(() => import('../features/hr/pages/HrEssPage'));
+const HrLoansFnfPage = lazy(() => import('../features/hr/pages/HrLoansFnfPage'));
+const WorkforceAllocationPage = lazy(() => import('../features/hr/pages/WorkforceAllocationPage'));
+const HrReportsPage = lazy(() => import('../features/hr/pages/HrReportsPage'));
+const HrAuditLogsPage = lazy(() => import('../features/hr/pages/HrAuditLogsPage'));
 
 // ─── Inventory ──────────────────────────────────────────────────────────
 const InventoryDashboard = lazy(() => import('../features/inventory/pages/InventoryDashboard'));
@@ -100,17 +106,25 @@ export default function SharedCompanyRoutes({ prefix = "" }) {
       {/* HR & Employee */}
       <Route path={`${prefix}hr`} element={<CompanyRedirect to="hr/dashboard" />} />
       <Route path={`${prefix}hr/dashboard`} element={<ProtectedRoute module="HR"><HRDashboard /></ProtectedRoute>} />
+      <Route path={`${prefix}hr/organization`} element={<ProtectedRoute module="HR"><HrOrganizationPage /></ProtectedRoute>} />
       <Route path={`${prefix}hr/profile`} element={<ProtectedRoute module="HR"><EmployeeProfile /></ProtectedRoute>} />
       <Route path={`${prefix}hr/employees`} element={<ProtectedRoute module="HR"><EmployeeList /></ProtectedRoute>} />
+      <Route path={`${prefix}hr/employees/:id`} element={<ProtectedRoute module="HR"><EmployeeProfile /></ProtectedRoute>} />
+      <Route path={`${prefix}hr/ess`} element={<ProtectedRoute module="HR"><HrEssPage /></ProtectedRoute>} />
       <Route path={`${prefix}hr/attendance`} element={<ProtectedRoute module="HR"><AttendancePage /></ProtectedRoute>} />
+      <Route path={`${prefix}hr/biometrics`} element={<ProtectedRoute module="HR"><AttendancePage initialTab="bio-devices" /></ProtectedRoute>} />
       <Route path={`${prefix}hr/leave`} element={<ProtectedRoute module="HR"><LeaveManagement /></ProtectedRoute>} />
       <Route path={`${prefix}hr/payroll`} element={<ProtectedRoute module="HR"><PayrollPage /></ProtectedRoute>} />
+      <Route path={`${prefix}hr/loans-fnf`} element={<ProtectedRoute module="HR"><HrLoansFnfPage /></ProtectedRoute>} />
+      <Route path={`${prefix}hr/workforce`} element={<ProtectedRoute module="HR"><WorkforceAllocationPage /></ProtectedRoute>} />
+      <Route path={`${prefix}hr/reports`} element={<ProtectedRoute module="HR"><HrReportsPage /></ProtectedRoute>} />
+      <Route path={`${prefix}hr/audit-logs`} element={<ProtectedRoute module="HR"><HrAuditLogsPage /></ProtectedRoute>} />
       <Route path={`${prefix}hr/recruitment`} element={<ProtectedRoute module="HR"><RecruitmentPage /></ProtectedRoute>} />
       <Route path={`${prefix}hr/performance`} element={<ProtectedRoute module="HR"><PerformanceReview /></ProtectedRoute>} />
       <Route path={`${prefix}hr/shifts`} element={<ProtectedRoute module="HR"><ShiftScheduling /></ProtectedRoute>} />
       <Route
         path={`${prefix}hr/audit`}
-        element={<ProtectedRoute module="HR"><AuditLogsPage moduleFilter="HR" /></ProtectedRoute>}
+        element={<ProtectedRoute module="HR"><HrAuditLogsPage /></ProtectedRoute>}
       />
 
       {/* Inventory */}

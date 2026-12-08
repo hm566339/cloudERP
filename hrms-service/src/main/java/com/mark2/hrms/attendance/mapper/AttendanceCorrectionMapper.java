@@ -1,0 +1,30 @@
+package com.mark2.hrms.attendance.mapper;
+
+import com.mark2.hrms.attendance.dto.request.AttendanceCorrectionRequest;
+import com.mark2.hrms.attendance.dto.response.AttendanceCorrectionResponse;
+import com.mark2.hrms.attendance.entity.AttendanceCorrection;
+import org.mapstruct.Mapper;
+import org.mapstruct.Mapping;
+import org.mapstruct.MappingTarget;
+import org.mapstruct.Builder;
+import org.mapstruct.ReportingPolicy;
+
+@Mapper(componentModel = "spring", unmappedTargetPolicy = ReportingPolicy.IGNORE, builder = @Builder(disableBuilder = true))
+public interface AttendanceCorrectionMapper {
+
+    @Mapping(target = "id", ignore = true)
+    @Mapping(target = "companyId", ignore = true)
+    @Mapping(target = "createdAt", ignore = true)
+    @Mapping(target = "updatedAt", ignore = true)
+    @Mapping(target = "isDeleted", ignore = true)
+    AttendanceCorrection toEntity(AttendanceCorrectionRequest request);
+
+    @Mapping(target = "id", ignore = true)
+    @Mapping(target = "companyId", ignore = true)
+    @Mapping(target = "createdAt", ignore = true)
+    @Mapping(target = "updatedAt", ignore = true)
+    @Mapping(target = "isDeleted", ignore = true)
+    void updateEntity(AttendanceCorrectionRequest request, @MappingTarget AttendanceCorrection entity);
+
+    AttendanceCorrectionResponse toResponse(AttendanceCorrection entity);
+}

@@ -13,6 +13,7 @@ export default defineConfig(({ mode }) => {
   const proxyTarget = (cleanedTarget && cleanedTarget !== '') ? cleanedTarget : "http://localhost:8080";
 
   const commTarget = (env.VITE_COMMUNICATION_API_URL || "http://localhost:8084").trim().replace(/\/+$/, '');
+  const hrmsTarget = (env.VITE_HRMS_API_URL || "").trim().replace(/\/+$/, '');
 
   return {
     base: env.VITE_BASE_PATH || "/erp/",
@@ -47,6 +48,13 @@ export default defineConfig(({ mode }) => {
       },
       // Proxy API requests to backend
       proxy: {
+        ...(hrmsTarget ? {
+          "/api/hr": {
+            target: hrmsTarget,
+            changeOrigin: true,
+            secure: false,
+          },
+        } : {}),
         "/api/communication": {
           target: commTarget,
           changeOrigin: true,
@@ -127,6 +135,13 @@ export default defineConfig(({ mode }) => {
       strictPort: false,
       host: true,
       proxy: {
+        ...(hrmsTarget ? {
+          "/api/hr": {
+            target: hrmsTarget,
+            changeOrigin: true,
+            secure: false,
+          },
+        } : {}),
         "/api/communication": {
           target: commTarget,
           changeOrigin: true,

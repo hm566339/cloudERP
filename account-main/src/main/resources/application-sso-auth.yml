@@ -156,6 +156,7 @@ sso:
       GL_JOURNALS:
         - "/api/account/gl-journals/**"
         - "/api/account/gl/journals/**"
+        - "/api/account/integration/payroll/**"
       GL_JOURNAL_LINES:
         - "/api/account/gl-journal-lines/**"
         - "/api/account/gl/journal-lines/**"

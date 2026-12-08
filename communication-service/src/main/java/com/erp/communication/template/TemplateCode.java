@@ -10,6 +10,10 @@ public enum TemplateCode {
     RFQ_VENDOR_INVITATION("email-rfq-invitation", "Request for Quotation"),
     SALES_INVOICE("email-sales-invoice", "Tax Invoice"),
     PURCHASE_INVOICE("email-purchase-invoice", "Purchase Invoice Notice"),
+    HR_LEAVE_APPLIED("email-hr-leave-applied", "Leave Request Submitted for Approval"),
+    HR_LEAVE_DECIDED("email-hr-leave-decided", "Leave Request Decision Update"),
+    HR_PAYSLIP_READY("email-hr-payslip-ready", "Your Payslip Is Ready"),
+    HR_ATTENDANCE_ALERT("email-hr-attendance-alert", "Attendance Alert Notification"),
     CUSTOM("custom", "Mark2 ERP Notification");
 
     private final String templateName;

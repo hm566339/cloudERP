@@ -62,6 +62,7 @@ public class GatewayConfig {
         Set<String> registeredRouteIds = new HashSet<>();
         java.util.concurrent.atomic.AtomicBoolean hasCrmRoute = new java.util.concurrent.atomic.AtomicBoolean(false);
         java.util.concurrent.atomic.AtomicBoolean hasCommunicationRoute = new java.util.concurrent.atomic.AtomicBoolean(false);
+        java.util.concurrent.atomic.AtomicBoolean hasHrmsRoute = new java.util.concurrent.atomic.AtomicBoolean(false);
 
         fetchedRoutes.stream()
                 .peek(route -> log.debug("Evaluating route candidate: {}", route))
@@ -150,6 +151,15 @@ public class GatewayConfig {
                             }
                         }
 
+                        // Map HRMS route to correct service URL & resolve docker hostname for local development
+                        if (pattern.startsWith("/api/hr")) {
+                            hasHrmsRoute.set(true);
+                            if (authServiceBaseUrl.contains("localhost") && serviceUrl.contains("hrms-service:8087")) {
+                                log.info("Mapping docker hostname 'hrms-service:8087' to 'localhost:8087' for local gateway");
+                                serviceUrl = serviceUrl.replace("hrms-service:8087", "localhost:8087");
+                            }
+                        }
+
                         log.info("Registering route: id={}, apiPattern={}, serviceUrl={}, order={}",
                                 route.getId(), pattern, serviceUrl, route.getRouteOrder());
 
@@ -172,6 +182,13 @@ public class GatewayConfig {
             String crmTarget = authServiceBaseUrl.contains("localhost") ? "http://localhost:8086" : "http://sales-crm:8086";
             log.info("No dynamic CRM route found in module_route; registering default CRM route: /api/crm/** -> {}", crmTarget);
             routes.route("default-crm-route", r -> r.path("/api/crm/**").uri(crmTarget));
+            registeredRoutes.incrementAndGet();
+        }
+
+        if (!hasHrmsRoute.get()) {
+            String hrmsTarget = authServiceBaseUrl.contains("localhost") ? "http://localhost:8087" : "http://hrms-service:8087";
+            log.info("No dynamic HRMS route found in module_route; registering default HRMS route: /api/hr/** -> {}", hrmsTarget);
+            routes.route("default-hrms-route", r -> r.path("/api/hr/**").uri(hrmsTarget));
             registeredRoutes.incrementAndGet();
         }
 

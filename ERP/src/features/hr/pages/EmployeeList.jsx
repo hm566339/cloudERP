@@ -1,219 +1,125 @@
-import { TableRowSkeleton, TableSkeleton, ListSkeleton } from '../../../components/common/SkeletonLoader';
-import React, { useState } from "react";
-import { Plus, Search, Download, UserCircle } from "lucide-react";
-import { useParams } from "react-router-dom";
+import React from 'react';
+import { useNavigate, useParams } from 'react-router-dom';
+import { Users, Eye } from 'lucide-react';
+import PageHeader from '../../../components/common/PageHeader';
+import ModuleTabs, { hrTabs } from '../../../components/module-tabs';
+import HrResourceTab from '../components/HrResourceTab';
+import HrStatusBadge from '../components/HrStatusBadge';
+import useHrPermissions from '../hooks/useHrPermissions';
 import {
   useGetEmployeesQuery,
   useCreateEmployeeMutation,
+  useUpdateEmployeeMutation,
+  useDeleteEmployeeMutation,
 } from '../../../api/hr';
-import EmployeeFormModal from "../components/EmployeeFormModal";
-import DataDetailsModal from "../../../components/common/DataDetailsModal";
-import { useAppDispatch } from "../../../app/hooks";
-import { addAlert } from "../../notifications/notificationSlice";
-import ApiFilterBar from "../../../components/common/ApiFilterBar";
-import ExportModal from "../../../components/common/ExportModal";
-import SortableHeader from "../../../components/common/SortableHeader";
-import Pagination from "../../../components/common/Pagination";
-import useApiFilters from "../../../hooks/useApiFilters";
-import FILTER_CONFIGS from "../../../constants/filterConfigs";
-import { getSerialNumber } from "../../../utils/serialNumberHelper";
 
 export default function EmployeeList() {
-  const companyId = useParams().companyId || JSON.parse(localStorage.getItem("selected_company"))?.id || JSON.parse(localStorage.getItem("auth_user"))?.companyCode;
-  const dispatch = useAppDispatch();
-  
-  const { filterBarProps, paginationProps, sortBy, setSortBy, sortOrder, setSortOrder, filters, page, pageSize, handleColumnSort } = useApiFilters(FILTER_CONFIGS.employees, { defaultPageSize: 10, defaultSortBy: 'name-asc' });
-
-  const search = filterBarProps.searchTerm || '';
-  const statusFilter = filters.status || '';
-  
-  
-
-  const { data: employeesData = {}, isLoading, refetch } = useGetEmployeesQuery({ 
-    companyId, 
-    page: page + 1, 
-    pageSize, 
-    search 
-  });
-  
-  const employees = employeesData?.employees || [];
-  const filtered = employees.filter(emp => statusFilter ? emp.status === statusFilter : true);
-  
-  const sorted = [...filtered].sort((a, b) => {
-    const valA = sortBy === 'name' ? a.name : (sortBy === 'joinDate' ? a.joinDate : a.name);
-    const valB = sortBy === 'name' ? b.name : (sortBy === 'joinDate' ? b.joinDate : b.name);
-    if (valA < valB) return sortOrder === 'asc' ? -1 : 1;
-    if (valA > valB) return sortOrder === 'asc' ? 1 : -1;
-    return 0;
-  });
-
-  const handleSort = (field) => {
-    if (sortBy === field) {
-      setSortOrder(sortOrder === 'asc' ? 'desc' : 'asc');
-    } else {
-      setSortBy(field);
-      setSortOrder('asc');
-    }
-  };
-  const [createEmployee] = useCreateEmployeeMutation();
-  const [isFormOpen, setIsFormOpen] = useState(false);
-  const [viewingEmployee, setViewingEmployee] = useState(null);
-  const [isExportModalOpen, setIsExportModalOpen] = useState(false);
-
-  const handleCreateEmployee = async (data) => {
-    await createEmployee(data);
-    setIsFormOpen(false);
-    dispatch(
-      addAlert({ type: "success", message: "Employee added successfully" }),
-    );
-  };
-
-  const finalFilterBarProps = {
-    ...filterBarProps,
-    filters: filterBarProps.filters.map(f => {
-      if (f.key === 'department') {
-        const uniqueDepartments = Array.from(new Set(employees.map(e => e.department).filter(Boolean)));
-        return { ...f, options: uniqueDepartments.map(d => ({ label: d, value: d })) };
-      }
-      if (f.key === 'designation') {
-        const uniqueDesignations = Array.from(new Set(employees.map(e => e.designation).filter(Boolean)));
-        return { ...f, options: uniqueDesignations.map(d => ({ label: d, value: d })) };
-      }
-      return f;
-    })
-  };
+  const { companyId } = useParams();
+  const navigate = useNavigate();
+  const { employees: perms } = useHrPermissions();
+  const hrBase = companyId ? `/company/${companyId}/hr` : '/hr';
 
   return (
-    <div className="animate-fade-in">
-      <div className="page-header">
-        <div>
-          <h1 className="page-title">Employees</h1>
-          <p className="page-subtitle">Manage company workforce</p>
-        </div>
-        <div className="flex items-center gap-2">
-          <button onClick={() => setIsExportModalOpen(true)} className="btn-secondary">
-            <Download size={15} /> Export
-          </button>
-          <button onClick={() => setIsFormOpen(true)} className="btn-primary">
-            <Plus size={15} /> Add Employee
-          </button>
-        </div>
-      </div>
-
-      <ApiFilterBar 
-        {...finalFilterBarProps}
-        onRefresh={refetch}
-        isLoading={isLoading}
+    <div className="space-y-4">
+      <PageHeader
+        title="Employee Directory"
+        description="Manage employees, employment details, and masked statutory/bank records."
+        icon={Users}
       />
 
-      <div className="erp-table-container">
-        {isLoading ? (
-          <div className="p-6 w-full"><TableSkeleton columns={5} rows={3} /></div>
-        ) : (
-          <div className="overflow-x-auto">
-            <table className="erp-table">
-              <thead>
-                <tr>
-                <th className="w-12 text-center">S.No.</th>
-                  <SortableHeader field="name" label="Employee" sortBy={sortBy} sortOrder={sortOrder} onSort={handleColumnSort} />
-                  <th>Employee ID</th>
-                  <th>Department</th>
-                  <th>Role</th>
-                  <SortableHeader field="joinDate" label="Join Date" sortBy={sortBy} sortOrder={sortOrder} onSort={handleColumnSort} />
-                  <th>Status</th>
-                  <th></th>
-                </tr>
-              </thead>
-              <tbody className="staggered-list">
-                {sorted.length === 0 && (
-                  <tr>
-                    <td colSpan={8}>
-                      <div className="p-8 text-center border-2 border-dashed border-zinc-200 dark:border-border-dark m-4 rounded-xl">
-                        <UserCircle className="mx-auto text-zinc-300 dark:text-zinc-600 mb-3" size={28} />
-                        <p className="text-sm font-medium text-zinc-600 dark:text-zinc-300">No employees found</p>
-                        <p className="text-xs text-zinc-400 dark:text-zinc-500 mt-1">Adjust your filters or add a new employee.</p>
-                      </div>
-                    </td>
-                  </tr>
-                )}
-                {sorted.map((emp, index) => (
-                  <tr key={emp.id}>
-                    <td className="text-center font-medium text-zinc-500 dark:text-zinc-400 tabular-nums">
-                      {getSerialNumber({ page, pageSize, rowIndex: index, pageBase: 0 })}
-                    </td>
-                    <td>
-                      <div className="flex items-center gap-3">
-                        <div className="w-8 h-8 rounded-full bg-primary/10 dark:bg-primary/20 text-primary dark:text-blue-400 flex items-center justify-center font-bold text-xs">
-                          {emp.name?.charAt(0)?.toUpperCase() || '?'}
-                        </div>
-                        <span className="font-medium text-zinc-900 dark:text-zinc-200">
-                          {emp.name}
-                        </span>
-                      </div>
-                    </td>
-                    <td>
-                      <span className="font-mono text-xs text-zinc-500 dark:text-zinc-400">
-                        {emp.id}
-                      </span>
-                    </td>
-                    <td className="text-zinc-700 dark:text-zinc-300">{emp.department}</td>
-                    <td className="text-zinc-500 dark:text-zinc-400">{emp.role}</td>
-                    <td className="text-zinc-500 dark:text-zinc-400">{emp.joinDate}</td>
-                    <td>
-                      <span
-                        className={`badge ${
-                          emp.status === "Active"
-                            ? "badge-success"
-                            : emp.status === "On Leave"
-                              ? "badge-warning"
-                              : "badge-danger"
-                        }`}
-                      >
-                        {emp.status}
-                      </span>
-                    </td>
-                    <td>
-                      <button
-                        onClick={() => setViewingEmployee(emp)}
-                        className="text-xs text-primary dark:text-blue-400 hover:underline font-medium"
-                      >
-                        Profile
-                      </button>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
-        {!isLoading && (
-          <div className="p-4 border-t border-zinc-100 dark:border-border-dark bg-white dark:bg-card-dark rounded-b-xl">
-             <Pagination
-               {...paginationProps}
-               totalPages={employeesData?.totalPages || 1}
-               totalElements={employeesData?.totalCount || sorted.length}
-               itemName="employees"
-             />
-          </div>
-        )}
+      <ModuleTabs tabs={hrTabs} module="HR" />
+
+      <div className="px-3 sm:px-5 pb-6">
+        <HrResourceTab
+          title="Employees"
+          entityName="Employee"
+          companyId={companyId}
+          useListQuery={useGetEmployeesQuery}
+          useCreateMutation={useCreateEmployeeMutation}
+          useUpdateMutation={useUpdateEmployeeMutation}
+          useDeleteMutation={useDeleteEmployeeMutation}
+          canCreate={perms.canCreate}
+          canUpdate={perms.canUpdate}
+          canDelete={perms.canDelete}
+          getRowLabel={(r) => r?.fullName || r?.employeeCode || r?.id}
+          searchPlaceholder="Search by code, name, email..."
+          extraRowActions={[
+            {
+              key: 'profile',
+              label: 'View Profile',
+              icon: Eye,
+              onClick: (row) => navigate(`${hrBase}/employees/${row.id}`),
+              tooltip: 'Open Employee Profile, Contacts, Documents & History',
+              className: 'hover:text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-950/40',
+            },
+          ]}
+          columns={[
+            { id: 'employeeCode', label: 'Code', sortable: true, render: (v) => <span className="font-mono text-xs font-semibold">{v || '-'}</span> },
+            {
+              id: 'fullName',
+              label: 'Employee',
+              sortable: true,
+              render: (v, row) => (
+                <button
+                  type="button"
+                  onClick={() => navigate(`${hrBase}/employees/${row.id}`)}
+                  className="text-left hover:text-primary font-semibold text-xs text-zinc-900 dark:text-[#E6E8EE]"
+                >
+                  {v || `${row.firstName || ''} ${row.lastName || ''}`.trim()}
+                  {row.workEmail && <div className="text-[11px] font-normal text-zinc-500">{row.workEmail}</div>}
+                </button>
+              ),
+            },
+            { id: 'employmentType', label: 'Type' },
+            { id: 'panMasked', label: 'PAN (Masked)', render: (v) => <span className="font-mono text-xs">{v || '-'}</span> },
+            { id: 'bankAccountMasked', label: 'Bank A/C (Masked)', render: (v) => <span className="font-mono text-xs">{v || '-'}</span> },
+            { id: 'status', label: 'Status', render: (v) => <HrStatusBadge status={v || 'ACTIVE'} /> },
+          ]}
+          fields={[
+            { name: 'employeeCode', label: 'Employee Code', required: true },
+            { name: 'firstName', label: 'First Name', required: true },
+            { name: 'lastName', label: 'Last Name' },
+            { name: 'workEmail', label: 'Work Email', type: 'email' },
+            { name: 'phone', label: 'Phone' },
+            {
+              name: 'employmentType',
+              label: 'Employment Type',
+              type: 'select',
+              defaultValue: 'FULL_TIME',
+              options: [
+                { label: 'Full Time', value: 'FULL_TIME' },
+                { label: 'Part Time', value: 'PART_TIME' },
+                { label: 'Contract', value: 'CONTRACT' },
+                { label: 'Intern', value: 'INTERN' },
+              ],
+            },
+            {
+              name: 'status',
+              label: 'Status',
+              type: 'select',
+              defaultValue: 'ACTIVE',
+              options: [
+                { label: 'Active', value: 'ACTIVE' },
+                { label: 'On Probation', value: 'PROBATION' },
+                { label: 'Resigned', value: 'RESIGNED' },
+                { label: 'Terminated', value: 'TERMINATED' },
+                { label: 'Inactive', value: 'INACTIVE' },
+              ],
+            },
+            { name: 'joiningDate', label: 'Joining Date', type: 'date' },
+            { name: 'branchId', label: 'Branch ID (UUID)' },
+            { name: 'departmentId', label: 'Department ID (UUID)' },
+            { name: 'designationId', label: 'Designation ID (UUID)' },
+            { name: 'defaultShiftId', label: 'Default Shift ID (UUID)' },
+            { name: 'pan', label: 'PAN (Encrypted on save)', helperText: 'Stored encrypted; only masked tail is displayed.' },
+            { name: 'bankName', label: 'Bank Name' },
+            { name: 'bankAccount', label: 'Bank Account (Encrypted on save)', helperText: 'Stored encrypted; only masked tail is displayed.' },
+            { name: 'bankIfsc', label: 'Bank IFSC' },
+            { name: 'uanNumber', label: 'UAN Number' },
+            { name: 'esicNumber', label: 'ESIC Number' },
+          ]}
+        />
       </div>
-      <EmployeeFormModal
-        isOpen={isFormOpen}
-        onClose={() => setIsFormOpen(false)}
-        onSubmit={handleCreateEmployee}
-      />
-      <DataDetailsModal
-        isOpen={!!viewingEmployee}
-        onClose={() => setViewingEmployee(null)}
-        data={viewingEmployee}
-        title="Employee Details"
-      />
-      <ExportModal
-        isOpen={isExportModalOpen}
-        onClose={() => setIsExportModalOpen(false)}
-        reportName="employee-list"
-      />
     </div>
   );
 }
-

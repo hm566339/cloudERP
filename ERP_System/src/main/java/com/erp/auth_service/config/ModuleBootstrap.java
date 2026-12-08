@@ -81,6 +81,8 @@ public class ModuleBootstrap implements CommandLineRunner {
                                 "http://manufacturing-service:8085");
                 bootstrapRouteIfMissing("MANUFACTURING", "/api/boms/**",
                                 "http://manufacturing-service:8085");
+                bootstrapModuleIfMissing("HR", "hrms-service.local", "/api/hr/**",
+                                "http://hrms-service:8087");
                 bootstrapRouteIfMissing("SYSTEM_ADMIN", "/api/settings/**",
                                 INTERNAL_BASE_URL);
                 bootstrapRouteIfMissing("SYSTEM_ADMIN", "/api/organization/**",

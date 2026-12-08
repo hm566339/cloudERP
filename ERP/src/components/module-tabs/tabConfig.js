@@ -614,6 +614,20 @@ export const DOC_TYPE_TO_KEY = {
   WIP: 'wip'
 };
 
+export const hrTabs = [
+  { key: 'hr-dashboard', label: 'Dashboard', icon: LayoutDashboard, path: '/hr/dashboard', aliases: ['/hr'] },
+  { key: 'hr-organization', label: 'Organization & Shifts', icon: Building2, path: '/hr/organization', aliases: ['/hr/shifts'] },
+  { key: 'hr-employees', label: 'Employees', icon: Users, path: '/hr/employees', aliases: ['/hr/profile'] },
+  { key: 'hr-ess', label: 'ESS & Requests', icon: Megaphone, path: '/hr/ess' },
+  { key: 'hr-attendance', label: 'Attendance & Biometrics', icon: Clock, path: '/hr/attendance', aliases: ['/hr/biometrics'] },
+  { key: 'hr-leave', label: 'Leave & Holidays', icon: Calendar, path: '/hr/leave' },
+  { key: 'hr-payroll', label: 'Payroll & Statutory', icon: Wallet, path: '/hr/payroll' },
+  { key: 'hr-loans-fnf', label: 'Loans, Advances & F&F', icon: CreditCard, path: '/hr/loans-fnf' },
+  { key: 'hr-workforce', label: 'Workforce', icon: Factory, path: '/hr/workforce' },
+  { key: 'hr-reports', label: 'Reports', icon: BarChart3, path: '/hr/reports' },
+  { key: 'hr-audit', label: 'Audit Logs', icon: ShieldAlert, path: '/hr/audit-logs', aliases: ['/hr/audit'] },
+];
+
 export function detectModuleFromTabs(tabs) {
   if (!Array.isArray(tabs) || tabs.length === 0) return null;
   const keys = new Set(tabs.map((t) => (t.key || '').toLowerCase()));
@@ -626,6 +640,7 @@ export function detectModuleFromTabs(tabs) {
   if (keys.has('gstr1') || keys.has('gstr3b') || keys.has('hsn-summary') || keys.has('itc')) return 'GST_REPORTS';
   if (keys.has('registrations') && keys.has('states')) return 'GST_MASTER';
   if (keys.has('production-orders') || keys.has('boms') || keys.has('wip')) return 'MANUFACTURING';
+  if (keys.has('hr-dashboard') || keys.has('hr-employees') || keys.has('hr-payroll')) return 'HR';
   return null;
 }
 

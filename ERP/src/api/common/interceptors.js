@@ -385,6 +385,24 @@ export const attachRequestInterceptor = (instance) => {
             }
           }
 
+          // 3b. Attach X-Correlation-Id for distributed tracing on HRMS & ERP APIs
+          if (config.url && typeof config.url === 'string' && config.url.startsWith('/api/hr')) {
+            const hasCorr = typeof config.headers?.get === 'function'
+              ? config.headers.get('X-Correlation-Id')
+              : (config.headers?.['X-Correlation-Id'] || config.headers?.['x-correlation-id']);
+            if (!hasCorr) {
+              const corrId = (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function')
+                ? crypto.randomUUID()
+                : `hr-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+              if (config.headers && typeof config.headers.set === 'function') {
+                config.headers.set('X-Correlation-Id', corrId);
+              } else {
+                if (!config.headers) config.headers = {};
+                config.headers['X-Correlation-Id'] = corrId;
+              }
+            }
+          }
+
           // 4. For Owner / SystemAdmin: synchronize path parameters if URL contains /company/:id or /api/settings/:id
           if (isPrivileged && isValidCompanyId(activeCompanyId) && config.url && typeof config.url === 'string') {
             if (config.url.includes('/company/')) {

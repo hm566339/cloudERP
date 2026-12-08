@@ -495,6 +495,63 @@ services:
           - crm-service
 
   # ----------------------------------------------------------------------------
+  # 7d. HRMS & Payroll Service (Internal only)
+  # ----------------------------------------------------------------------------
+  hrms-service:
+    image: ${IMAGE_HRMS:-mohit950/clouderp:hrms-${TAG:-latest}}
+    build:
+      context: ./hrms-service
+      dockerfile: Dockerfile
+    container_name: erp-hrms-service
+    restart: unless-stopped
+    env_file:
+      - path: ./.env
+        required: false
+    environment:
+      SERVER_PORT: 8087
+      SPRING_APPLICATION_NAME: hrms-service
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/hrms_db
+      DB_URL: jdbc:postgresql://db:5432/hrms_db
+      DB_USERNAME: ${POSTGRES_USER:-postgres}
+      DB_PASSWORD: ${POSTGRES_PASSWORD}
+      AUTH_SERVICE_URL: ${AUTH_SERVICE_URL:-http://auth-service:8090}
+      SSO_BACKEND: ${SSO_BACKEND:-http://auth-service:8090}
+      SSO_MODULE_NAME: ${HRMS_SSO_MODULE_NAME:-HR}
+      SSO_COOKIE_NAME: ${HRMS_SSO_COOKIE_NAME:-ACCESS_TOKEN}
+      SSO_COOKIE_PATH: ${HRMS_SSO_COOKIE_PATH:-/}
+      SSO_COOKIE_SECURE: ${HRMS_SSO_COOKIE_SECURE:-false}
+      SSO_COOKIE_HTTP_ONLY: ${HRMS_SSO_COOKIE_HTTP_ONLY:-true}
+      SSO_COOKIE_SAME_SITE: ${HRMS_SSO_COOKIE_SAME_SITE:-Lax}
+      WORKFLOW_SERVICE_URL: ${WORKFLOW_SERVICE_URL:-http://workflow-service:8083}
+      WORKFLOW_SERVICE_BASE_URL: ${WORKFLOW_SERVICE_BASE_URL:-http://workflow-service:8083}
+      ACCOUNT_SERVICE_URL: ${ACCOUNT_SERVICE_URL:-http://account-service:8081}
+      ACCOUNT_SERVICE_BASE_URL: ${ACCOUNT_SERVICE_BASE_URL:-http://account-service:8081}
+      COMMUNICATION_SERVICE_URL: ${COMMUNICATION_SERVICE_URL:-http://communication-service:8084}
+      COMMUNICATION_SERVICE_BASE_URL: ${COMMUNICATION_SERVICE_BASE_URL:-http://communication-service:8084}
+      HRMS_SERVICE_CALLBACK_BASE_URL: ${HRMS_SERVICE_CALLBACK_BASE_URL:-http://hrms-service:8087}
+      WORKFLOW_CALLBACK_SECRET: ${WORKFLOW_CALLBACK_SECRET}
+      COMM_SERVICE_TOKEN: ${COMM_SERVICE_TOKEN:-mark2-internal-comm-secret-token}
+      ERP_HR_SECURITY_MASTER_KEY: ${ERP_HR_SECURITY_MASTER_KEY:-change-me-in-prod}
+    depends_on:
+      db:
+        condition: service_healthy
+      auth-service:
+        condition: service_started
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q --spider http://localhost:8087/actuator/health || exit 0"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+    networks:
+      - erp-network
+
+  # ----------------------------------------------------------------------------
   # 8. Frontend Client & Subpath Reverse Proxy (Binds to 127.0.0.1:3001)
   # ----------------------------------------------------------------------------
   frontend:

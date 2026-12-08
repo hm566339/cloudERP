@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Payslip Ready</title>
+</head>
+<body style="margin:0;padding:0;background-color:#f4f6f9;font-family:'Segoe UI',Arial,sans-serif;color:#1e293b;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="padding:32px 15px;">
+    <tr>
+        <td align="center">
+            <table role="presentation" width="600" cellpadding="0" cellspacing="0" style="background:#ffffff;border-radius:10px;border:1px solid #e2e8f0;overflow:hidden;">
+                <tr>
+                    <td style="background:#1e3a8a;padding:24px 32px;color:#ffffff;">
+                        <h2 style="margin:0;font-size:20px;">Mark2 Cloud ERP — Payroll</h2>
+                        <p style="margin:6px 0 0 0;color:#dbeafe;font-size:14px;">Payslip Generated</p>
+                    </td>
+                </tr>
+                <tr>
+                    <td style="padding:28px 32px;">
+                        <p style="margin:0 0 16px 0;">Hello <strong th:text="${employeeName} ?: 'Employee'">Employee</strong>,</p>
+                        <p style="margin:0 0 20px 0;">Your payslip <strong th:text="${payslipNumber} ?: ''"></strong> for <strong th:text="${period} ?: ''"></strong> is now available in the HR portal.</p>
+                    </td>
+                </tr>
+            </table>
+        </td>
+    </tr>
+</table>
+</body>
+</html>

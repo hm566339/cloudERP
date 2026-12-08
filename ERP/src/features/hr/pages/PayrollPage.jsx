@@ -1,160 +1,591 @@
-import { TableRowSkeleton, TableSkeleton, ListSkeleton } from '../../../components/common/SkeletonLoader';
-import React, { useState } from 'react'
-import { Download, Search, IndianRupee } from 'lucide-react'
-import { useParams } from 'react-router-dom'
-import { useGetPayrollQuery, useProcessPayrollMutation } from '../../../api/hr'
-import ProcessPayrollModal from '../components/ProcessPayrollModal'
-import DataDetailsModal from '../../../components/common/DataDetailsModal'
-import FilterBar from '../../../components/common/FilterBar'
-import ApiFilterBar from '../../../components/common/ApiFilterBar'
-import SortableHeader from '../../../components/common/SortableHeader'
-import Pagination from '../../../components/common/Pagination'
-import useApiFilters from '../../../hooks/useApiFilters'
-import FILTER_CONFIGS from '../../../constants/filterConfigs'
-import { getSerialNumber } from '../../../utils/serialNumberHelper'
-import { useAppDispatch } from '../../../app/hooks'
-import { addAlert } from '../../notifications/notificationSlice'
+import React, { useState } from 'react';
+import { useParams } from 'react-router-dom';
+import { Wallet, Send, BookOpen, RotateCcw, Lock, Calculator, CheckCircle2, Download, Eye, Mail } from 'lucide-react';
+import { useAppDispatch } from '../../../app/hooks';
+import { addAlert } from '../../notifications/notificationSlice';
+import PageHeader from '../../../components/common/PageHeader';
+import ModuleTabs, { hrTabs } from '../../../components/module-tabs';
+import HrResourceTab from '../components/HrResourceTab';
+import HrStatusBadge from '../components/HrStatusBadge';
+import { extractHrApiError } from '../components/HrCrudModal';
+import useHrPermissions from '../hooks/useHrPermissions';
+import {
+  useGetPayrollRunsQuery, useCreatePayrollRunMutation, useUpdatePayrollRunMutation, useDeletePayrollRunMutation, useSubmitPayrollRunMutation, useCalculatePayrollRunMutation, useFinalizePayrollRunMutation,
+  useGetPayrollItemsQuery, useCreatePayrollItemMutation, useUpdatePayrollItemMutation, useDeletePayrollItemMutation,
+  useGetPayrollItemComponentsQuery, useCreatePayrollItemComponentMutation, useUpdatePayrollItemComponentMutation, useDeletePayrollItemComponentMutation,
+  useGetPayrollAccountingPostingsQuery, useCreatePayrollAccountingPostingMutation, useUpdatePayrollAccountingPostingMutation, useDeletePayrollAccountingPostingMutation,
+  usePostPayrollRunAccountingMutation, useReversePayrollAccountingPostingMutation,
+  useGetPayslipsQuery, useCreatePayslipMutation, useUpdatePayslipMutation, useDeletePayslipMutation, useSendPayslipEmailMutation, downloadPayslipPdf,
+  useGetStatutoryRulesQuery, useCreateStatutoryRuleMutation, useUpdateStatutoryRuleMutation, useDeleteStatutoryRuleMutation,
+  useGetSalaryComponentsQuery, useCreateSalaryComponentMutation, useUpdateSalaryComponentMutation, useDeleteSalaryComponentMutation,
+  useGetSalaryStructuresQuery, useCreateSalaryStructureMutation, useUpdateSalaryStructureMutation, useDeleteSalaryStructureMutation,
+  useGetSalaryStructureComponentsQuery, useCreateSalaryStructureComponentMutation, useUpdateSalaryStructureComponentMutation, useDeleteSalaryStructureComponentMutation,
+  useGetEmployeeSalariesQuery, useCreateEmployeeSalaryMutation, useUpdateEmployeeSalaryMutation, useDeleteEmployeeSalaryMutation,
+} from '../../../api/hr';
+
+const SUB_TABS = [
+  { key: 'runs', label: 'Payroll Runs' },
+  { key: 'items', label: 'Payroll Items' },
+  { key: 'item-components', label: 'Item Components' },
+  { key: 'postings', label: 'Accounting Postings' },
+  { key: 'payslips', label: 'Payslips' },
+  { key: 'statutory', label: 'Statutory Rules' },
+  { key: 'components', label: 'Salary Components' },
+  { key: 'structures', label: 'Salary Structures' },
+  { key: 'structure-components', label: 'Structure Mapping' },
+  { key: 'salaries', label: 'Employee Salaries' },
+];
 
 export default function PayrollPage() {
-  const companyId = useParams().companyId || JSON.parse(localStorage.getItem("selected_company"))?.id || JSON.parse(localStorage.getItem("auth_user"))?.companyCode;
-  const { filterBarProps, paginationProps, sortBy, setSortBy, sortOrder, setSortOrder, filters, page, pageSize, handleColumnSort } = useApiFilters(FILTER_CONFIGS.payroll, { defaultPageSize: 10, defaultSortBy: 'name-asc' });
+  const { companyId } = useParams();
+  const dispatch = useAppDispatch();
+  const { payroll: perms, payslips: payslipPerms } = useHrPermissions();
+  const [activeTab, setActiveTab] = useState('runs');
 
-  const search = filterBarProps.searchTerm || '';
-  const statusFilter = filters.status || '';
-  
-  
-  const dispatch = useAppDispatch()
-  
-  const { data: payroll = [], isLoading, refetch } = useGetPayrollQuery(companyId)
-  const [processPayroll] = useProcessPayrollMutation()
-  const [isProcessOpen, setIsProcessOpen] = useState(false)
-  const [viewingPayroll, setViewingPayroll] = useState(null)
+  const [submitRun] = useSubmitPayrollRunMutation();
+  const [calculateRun] = useCalculatePayrollRunMutation();
+  const [finalizeRun] = useFinalizePayrollRunMutation();
+  const [postRunAccounting] = usePostPayrollRunAccountingMutation();
+  const [reversePosting] = useReversePayrollAccountingPostingMutation();
+  const [sendPayslipEmail] = useSendPayslipEmailMutation();
 
-  const handleProcessPayroll = async (data) => {
-    await processPayroll(data)
-    setIsProcessOpen(false)
-    dispatch(addAlert({ type: 'success', message: 'Payroll processed successfully for all active employees.' }))
-  }
-
-  const filtered = payroll.filter(p => {
-    const matchesSearch = p.name?.toLowerCase().includes(search.toLowerCase());
-    const matchesStatus = statusFilter ? p.status === statusFilter : true;
-    return matchesSearch && matchesStatus;
-  });
-
-  const sorted = [...filtered].sort((a, b) => {
-    const valA = sortBy === 'name' ? a.name : (sortBy === 'net' ? a.net : a.department);
-    const valB = sortBy === 'name' ? b.name : (sortBy === 'net' ? b.net : b.department);
-    if (valA < valB) return sortOrder === 'asc' ? -1 : 1;
-    if (valA > valB) return sortOrder === 'asc' ? 1 : -1;
-    return 0;
-  });
-
-  const handleSort = (field) => {
-    if (sortBy === field) {
-      setSortOrder(sortOrder === 'asc' ? 'desc' : 'asc');
-    } else {
-      setSortBy(field);
-      setSortOrder('asc');
+  const handleCalculateRun = async (row, refetch) => {
+    try {
+      const res = await calculateRun({ id: row.id, companyId }).unwrap();
+      const updated = res?.data || res;
+      dispatch(addAlert({
+        type: 'success',
+        message: `Payroll run calculated (v${updated?.calculationVersion ?? 1}, Net: ${updated?.totalNet ?? '-'}).`,
+      }));
+      refetch?.();
+    } catch (err) {
+      dispatch(addAlert({ type: 'error', message: extractHrApiError(err, 'Failed to calculate payroll run.') }));
     }
   };
 
-  const totalPages = Math.max(1, Math.ceil(sorted.length / pageSize));
-  const paginated = sorted.slice(page * pageSize, (page + 1) * pageSize);
+  const handleFinalizeRun = async (row, refetch) => {
+    try {
+      await finalizeRun({ id: row.id, companyId }).unwrap();
+      dispatch(addAlert({ type: 'success', message: 'Payroll run finalized with SHA-256 snapshot hashes.' }));
+      refetch?.();
+    } catch (err) {
+      dispatch(addAlert({ type: 'error', message: extractHrApiError(err, 'Failed to finalize payroll run.') }));
+    }
+  };
 
- return (
- <div className="animate-fade-in">
- <div className="page-header">
- <div>
- <h1 className="page-title">Payroll Management</h1>
- <p className="page-subtitle">Process and view employee salaries (May 2026)</p>
- </div>
- <div className="flex items-center gap-2">
- <button className="btn-secondary"><Download size={15} /> Download Payslips</button>
- <button onClick={() => setIsProcessOpen(true)} className="btn-primary"><IndianRupee size={15} /> Process Payroll</button>
- </div>
- </div>
+  const handleDownloadPdf = async (row, inline = false) => {
+    try {
+      await downloadPayslipPdf({
+        id: row.id,
+        inline,
+        companyId,
+        fileName: `${row.payslipNumber || 'payslip-' + row.id}.pdf`,
+      });
+    } catch (err) {
+      dispatch(addAlert({ type: 'error', message: extractHrApiError(err, 'Failed to load payslip PDF.') }));
+    }
+  };
 
- <div className="erp-table-container">
- <ApiFilterBar 
-    {...filterBarProps}
-    onRefresh={refetch}
-    isLoading={isLoading}
-  />
- {isLoading ? (
- <div className="p-6 w-full"><TableSkeleton columns={5} rows={3} /></div>
- ) : (
- <div className="overflow-x-auto">
- <table className="erp-table">
- <thead>
- <tr>
-                <th className="w-12 text-center">S.No.</th>
- <SortableHeader field="name" label="Employee" sortBy={sortBy} sortOrder={sortOrder} onSort={handleColumnSort} />
- <th>Department</th>
- <th className="text-right">Basic (₹)</th>
- <th className="text-right">Allowances (₹)</th>
- <th className="text-right">Deductions (₹)</th>
- <SortableHeader field="net" label="Net Salary (₹)" sortBy={sortBy} sortOrder={sortOrder} onSort={handleColumnSort} />
- <th>Status</th>
- <th></th>
- </tr>
- </thead>
- <tbody className="staggered-list">
- {paginated.length === 0 && (
-   <tr>
-     <td colSpan={9}>
-       <div className="p-8 text-center border-2 border-dashed border-zinc-200 dark:border-border-dark m-4 rounded-xl">
-         <IndianRupee className="mx-auto text-zinc-300 dark:text-zinc-600 mb-3" size={28} />
-         <p className="text-sm font-medium text-zinc-600 dark:text-zinc-300">No payroll records found</p>
-         <p className="text-xs text-zinc-400 dark:text-zinc-500 mt-1">Adjust filters or process payroll.</p>
-       </div>
-     </td>
-   </tr>
- )}
- {paginated.map((p, index) => (
- <tr key={p.id}>
-                    <td className="text-center font-medium text-zinc-500 dark:text-zinc-400 tabular-nums">{getSerialNumber({ page, pageSize, rowIndex: index, pageBase: 0 })}</td>
- <td className="font-medium text-zinc-800 dark:text-zinc-200">{p.name}</td>
- <td className="text-zinc-600 dark:text-zinc-300">{p.department}</td>
- <td className="text-right text-zinc-600 dark:text-zinc-300">{p.basic.toLocaleString()}</td>
- <td className="text-right text-emerald-600 dark:text-emerald-400">+{p.allowances.toLocaleString()}</td>
- <td className="text-right text-red-500 dark:text-red-400">-{p.deductions.toLocaleString()}</td>
- <td className="text-right font-bold text-zinc-900 dark:text-zinc-100">₹{p.net.toLocaleString()}</td>
- <td>
- <span className={`badge ${p.status === 'Processed' ? 'badge-success' : 'badge-warning'}`}>
- {p.status}
- </span>
- </td>
- <td><button onClick={() => setViewingPayroll(p)} className="text-xs text-primary dark:text-blue-400 hover:underline font-medium">Details</button></td>
- </tr>
- ))}
- </tbody>
- </table>
- </div>
- )}
- {!isLoading && (
-   <div className="p-4 border-t border-zinc-100 dark:border-border-dark bg-white dark:bg-card-dark rounded-b-xl">
-     <Pagination
-       {...paginationProps}
-       totalPages={totalPages}
-       totalElements={filtered.length}
-       itemName="payroll records"
-     />
-   </div>
- )}
- </div>
- <ProcessPayrollModal 
-   isOpen={isProcessOpen} 
-   onClose={() => setIsProcessOpen(false)} 
-   onSubmit={handleProcessPayroll} 
- />
- <DataDetailsModal 
-   isOpen={!!viewingPayroll} 
-   onClose={() => setViewingPayroll(null)} 
-   data={viewingPayroll} 
-   title="Payroll Details" 
- />
- </div>
- )
+  const handleSendPayslipEmail = async (row, refetch) => {
+    try {
+      await sendPayslipEmail({ id: row.id, companyId }).unwrap();
+      dispatch(addAlert({ type: 'success', message: 'Payslip email & HR_PAYSLIPS_READY notification queued.' }));
+      refetch?.();
+    } catch (err) {
+      dispatch(addAlert({ type: 'error', message: extractHrApiError(err, 'Failed to send payslip email.') }));
+    }
+  };
+
+  const handleSubmitRun = async (row, refetch) => {
+    try {
+      await submitRun({ id: row.id, data: {}, companyId }).unwrap();
+      dispatch(addAlert({ type: 'success', message: 'Payroll run submitted to approval workflow.' }));
+      refetch?.();
+    } catch (err) {
+      dispatch(addAlert({ type: 'error', message: extractHrApiError(err, 'Failed to submit payroll run.') }));
+    }
+  };
+
+  const handlePostToAccounting = async (row, refetch) => {
+    try {
+      await postRunAccounting({ payrollRunId: row.id, currencyCode: 'INR', companyId }).unwrap();
+      dispatch(addAlert({ type: 'success', message: 'Payroll accounting posting queued for Account service.' }));
+      refetch?.();
+    } catch (err) {
+      dispatch(addAlert({ type: 'error', message: extractHrApiError(err, 'Failed to queue accounting posting.') }));
+    }
+  };
+
+  const handleReversePosting = async (row, refetch) => {
+    try {
+      await reversePosting({ id: row.id, reason: 'Reversed from HR Payroll Console', companyId }).unwrap();
+      dispatch(addAlert({ type: 'success', message: 'Payroll accounting reversal queued.' }));
+      refetch?.();
+    } catch (err) {
+      dispatch(addAlert({ type: 'error', message: extractHrApiError(err, 'Failed to reverse accounting posting.') }));
+    }
+  };
+
+  return (
+    <div className="space-y-4">
+      <PageHeader
+        title="Payroll & Statutory"
+        description="Manage payroll runs, items, GL accounting postings/reversals, payslips, statutory rules (PF/ESI/PT/TDS/LWF/Gratuity), and salary structures."
+        icon={Wallet}
+      />
+
+      <ModuleTabs tabs={hrTabs} module="HR" />
+
+      <div className="px-3 sm:px-5 space-y-4 pb-6">
+        <div className="flex flex-wrap gap-2 border-b border-zinc-200 dark:border-[#2A2F3D] pb-2">
+          {SUB_TABS.map((t) => (
+            <button
+              key={t.key}
+              type="button"
+              onClick={() => setActiveTab(t.key)}
+              className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
+                activeTab === t.key
+                  ? 'bg-primary text-white'
+                  : 'bg-zinc-100 text-zinc-700 hover:bg-zinc-200 dark:bg-[#1D212C] dark:text-[#A0A6B5] dark:hover:bg-[#252A38]'
+              }`}
+            >
+              {t.label}
+            </button>
+          ))}
+        </div>
+
+        {activeTab === 'runs' && (
+          <HrResourceTab
+            title="Payroll Runs (Approved/Paid runs are read-only)"
+            entityName="Payroll Run"
+            companyId={companyId}
+            useListQuery={useGetPayrollRunsQuery}
+            useCreateMutation={useCreatePayrollRunMutation}
+            useUpdateMutation={useUpdatePayrollRunMutation}
+            useDeleteMutation={useDeletePayrollRunMutation}
+            canCreate={perms.canCreate}
+            canUpdate={perms.canUpdate}
+            canDelete={perms.canDelete}
+            isRowLocked={(r) => r?.status === 'APPROVED' || r?.status === 'PAID'}
+            extraRowActions={[
+              {
+                key: 'calculate',
+                label: 'Calculate Payroll',
+                icon: Calculator,
+                when: (r) => perms.canCalculate && (r?.status === 'DRAFT' || r?.status === 'PROCESSING' || !r?.status),
+                onClick: handleCalculateRun,
+                tooltip: 'Calculate Earnings, Statutory Deductions & Net Pay',
+                className: 'hover:text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-950/40',
+              },
+              {
+                key: 'finalize',
+                label: 'Finalize & Lock',
+                icon: CheckCircle2,
+                when: (r) => perms.canFinalize && r?.status !== 'APPROVED' && r?.status !== 'PAID' && r?.status !== 'CANCELLED',
+                onClick: handleFinalizeRun,
+                tooltip: 'Finalize Payroll Run & Generate Snapshot Hashes',
+                className: 'hover:text-emerald-600 hover:bg-emerald-50 dark:hover:bg-emerald-950/40',
+              },
+              {
+                key: 'submit',
+                label: 'Submit to Workflow',
+                icon: Send,
+                when: (r) => perms.canSubmit && !r?.workflowTransactionId && r?.status !== 'APPROVED' && r?.status !== 'PAID',
+                onClick: handleSubmitRun,
+                tooltip: 'Submit Payroll Run for Workflow Approval',
+                className: 'hover:text-emerald-600 hover:bg-emerald-50 dark:hover:bg-emerald-950/40',
+              },
+              {
+                key: 'post-acct',
+                label: 'Post to Accounting',
+                icon: BookOpen,
+                when: (r) => perms.canPostAccounting && (r?.status === 'APPROVED' || r?.status === 'PAID'),
+                onClick: handlePostToAccounting,
+                tooltip: 'Queue Payroll GL Journal Posting to Account Service',
+                className: 'hover:text-indigo-600 hover:bg-indigo-50 dark:hover:bg-indigo-950/40',
+              },
+              {
+                key: 'locked',
+                label: 'Finalized (Read-Only)',
+                icon: Lock,
+                when: (r) => r?.status === 'APPROVED' || r?.status === 'PAID',
+                onClick: () => dispatch(addAlert({ type: 'info', message: 'Finalized (APPROVED/PAID) payroll runs cannot be edited or deleted.' })),
+                tooltip: 'Finalized payroll run is protected',
+                className: 'text-zinc-400',
+              },
+            ]}
+            columns={[
+              { id: 'payrollMonth', label: 'Period', render: (v, r) => <span className="font-semibold text-xs">{v}/{r.payrollYear}</span> },
+              { id: 'runType', label: 'Type' },
+              { id: 'periodStart', label: 'Start' },
+              { id: 'periodEnd', label: 'End' },
+              { id: 'status', label: 'Status', render: (v) => <HrStatusBadge status={v || 'DRAFT'} /> },
+              { id: 'workflowStatus', label: 'Workflow', render: (v) => (v ? <HrStatusBadge status={v} /> : '-') },
+            ]}
+            fields={[
+              { name: 'payrollMonth', label: 'Payroll Month (1-12)', type: 'number', required: true, defaultValue: new Date().getMonth() + 1 },
+              { name: 'payrollYear', label: 'Payroll Year', type: 'number', required: true, defaultValue: new Date().getFullYear() },
+              { name: 'runType', label: 'Run Type', defaultValue: 'REGULAR' },
+              { name: 'runNumber', label: 'Run Number', type: 'number', defaultValue: 1 },
+              { name: 'periodStart', label: 'Period Start', type: 'date', required: true },
+              { name: 'periodEnd', label: 'Period End', type: 'date', required: true },
+              { name: 'notes', label: 'Notes', type: 'textarea' },
+            ]}
+          />
+        )}
+
+        {activeTab === 'items' && (
+          <HrResourceTab
+            title="Payroll Items (Finalized items are read-only)"
+            entityName="Payroll Item"
+            companyId={companyId}
+            useListQuery={useGetPayrollItemsQuery}
+            useCreateMutation={useCreatePayrollItemMutation}
+            useUpdateMutation={useUpdatePayrollItemMutation}
+            useDeleteMutation={useDeletePayrollItemMutation}
+            canCreate={perms.canCreate}
+            canUpdate={perms.canUpdate}
+            canDelete={perms.canDelete}
+            isRowLocked={(r) => Boolean(r?.finalizedAt)}
+            columns={[
+              { id: 'payrollRunId', label: 'Run ID', render: (v) => <span className="font-mono text-xs">{String(v || '').slice(0, 8)}</span> },
+              { id: 'employeeId', label: 'Employee ID', render: (v) => <span className="font-mono text-xs">{String(v || '').slice(0, 8)}</span> },
+              { id: 'workingDays', label: 'Work Days' },
+              { id: 'presentDays', label: 'Present' },
+              { id: 'lwpDays', label: 'LWP' },
+              { id: 'paymentStatus', label: 'Payment', render: (v) => <HrStatusBadge status={v || 'PENDING'} /> },
+              { id: 'finalizedAt', label: 'Locked', render: (v) => (v ? <HrStatusBadge status="APPROVED" label="FINALIZED" /> : 'Mutable') },
+            ]}
+            fields={[
+              { name: 'payrollRunId', label: 'Payroll Run ID (UUID)', required: true },
+              { name: 'employeeId', label: 'Employee ID (UUID)', required: true },
+              { name: 'workingDays', label: 'Working Days', type: 'number', step: '0.5', defaultValue: 26 },
+              { name: 'presentDays', label: 'Present Days', type: 'number', step: '0.5', defaultValue: 26 },
+              { name: 'absentDays', label: 'Absent Days', type: 'number', step: '0.5', defaultValue: 0 },
+              { name: 'paidLeaveDays', label: 'Paid Leave Days', type: 'number', step: '0.5', defaultValue: 0 },
+              { name: 'lwpDays', label: 'LWP Days', type: 'number', step: '0.5', defaultValue: 0 },
+              { name: 'overtimeHours', label: 'Overtime Hours', type: 'number', step: '0.5', defaultValue: 0 },
+              { name: 'arrearsPay', label: 'Arrears Pay', type: 'number', step: '0.01', defaultValue: 0 },
+              { name: 'otherDeductions', label: 'Other Deductions', type: 'number', step: '0.01', defaultValue: 0 },
+              { name: 'isOnHold', label: 'On Hold', type: 'checkbox', defaultValue: false },
+              { name: 'holdReason', label: 'Hold Reason' },
+            ]}
+          />
+        )}
+
+        {activeTab === 'item-components' && (
+          <HrResourceTab
+            title="Payroll Item Components"
+            entityName="Item Component"
+            companyId={companyId}
+            useListQuery={useGetPayrollItemComponentsQuery}
+            useCreateMutation={useCreatePayrollItemComponentMutation}
+            useUpdateMutation={useUpdatePayrollItemComponentMutation}
+            useDeleteMutation={useDeletePayrollItemComponentMutation}
+            canCreate={perms.canCreate}
+            canUpdate={perms.canUpdate}
+            canDelete={perms.canDelete}
+            columns={[
+              { id: 'componentCode', label: 'Code' },
+              { id: 'componentName', label: 'Component' },
+              { id: 'componentType', label: 'Type' },
+              { id: 'amount', label: 'Amount' },
+            ]}
+            fields={[
+              { name: 'payrollItemId', label: 'Payroll Item ID (UUID)', required: true },
+              { name: 'salaryComponentId', label: 'Salary Component ID (UUID)' },
+              { name: 'componentCode', label: 'Component Code', required: true },
+              { name: 'componentName', label: 'Component Name', required: true },
+              { name: 'componentType', label: 'Type (EARNING / DEDUCTION)', required: true, defaultValue: 'EARNING' },
+              { name: 'amount', label: 'Amount', type: 'number', step: '0.01', required: true },
+            ]}
+          />
+        )}
+
+        {activeTab === 'postings' && (
+          <HrResourceTab
+            title="Payroll Accounting Postings"
+            entityName="Accounting Posting"
+            companyId={companyId}
+            useListQuery={useGetPayrollAccountingPostingsQuery}
+            useCreateMutation={useCreatePayrollAccountingPostingMutation}
+            useUpdateMutation={useUpdatePayrollAccountingPostingMutation}
+            useDeleteMutation={useDeletePayrollAccountingPostingMutation}
+            canCreate={perms.canCreate}
+            canUpdate={perms.canUpdate}
+            canDelete={perms.canDelete}
+            extraRowActions={[
+              {
+                key: 'reverse',
+                label: 'Reverse Posting',
+                icon: RotateCcw,
+                when: (r) => perms.canPostAccounting && r?.postingType !== 'REVERSAL' && r?.syncStatus === 'SYNCED',
+                onClick: handleReversePosting,
+                tooltip: 'Create Reversal Journal Posting in Account Service',
+                className: 'hover:text-purple-600 hover:bg-purple-50 dark:hover:bg-purple-950/40',
+              },
+            ]}
+            columns={[
+              { id: 'postingType', label: 'Type', render: (v) => <HrStatusBadge status={v || 'ORIGINAL'} /> },
+              { id: 'totalDebit', label: 'Total Debit' },
+              { id: 'totalCredit', label: 'Total Credit' },
+              { id: 'syncStatus', label: 'Sync Status', render: (v) => <HrStatusBadge status={v || 'PENDING'} /> },
+              { id: 'voucherNumber', label: 'Voucher #' },
+            ]}
+            fields={[
+              { name: 'payrollRunId', label: 'Payroll Run ID (UUID)', required: true },
+              { name: 'postingType', label: 'Posting Type (ORIGINAL / REVERSAL / ADJUSTMENT)', defaultValue: 'ORIGINAL' },
+              { name: 'reversalOfPostingId', label: 'Reversal Of Posting ID (UUID)' },
+              { name: 'totalDebit', label: 'Total Debit', type: 'number', step: '0.01', required: true },
+              { name: 'totalCredit', label: 'Total Credit', type: 'number', step: '0.01', required: true },
+              { name: 'idempotencyKey', label: 'Idempotency Key', required: true },
+            ]}
+          />
+        )}
+
+        {activeTab === 'payslips' && (
+          <HrResourceTab
+            title="Payslips"
+            entityName="Payslip"
+            companyId={companyId}
+            useListQuery={useGetPayslipsQuery}
+            useCreateMutation={useCreatePayslipMutation}
+            useUpdateMutation={useUpdatePayslipMutation}
+            useDeleteMutation={useDeletePayslipMutation}
+            canCreate={payslipPerms.canCreate}
+            canUpdate={payslipPerms.canUpdate}
+            canDelete={payslipPerms.canDelete}
+            extraRowActions={[
+              {
+                key: 'preview-pdf',
+                label: 'Preview PDF',
+                icon: Eye,
+                when: () => payslipPerms.canRead,
+                onClick: (row) => handleDownloadPdf(row, true),
+                tooltip: 'Preview Payslip PDF',
+                className: 'hover:text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-950/40',
+              },
+              {
+                key: 'download-pdf',
+                label: 'Download PDF',
+                icon: Download,
+                when: () => payslipPerms.canRead,
+                onClick: (row) => handleDownloadPdf(row, false),
+                tooltip: 'Download Payslip PDF',
+                className: 'hover:text-indigo-600 hover:bg-indigo-50 dark:hover:bg-indigo-950/40',
+              },
+              {
+                key: 'send-email',
+                label: 'Send Email',
+                icon: Mail,
+                when: () => payslipPerms.canSendEmail,
+                onClick: handleSendPayslipEmail,
+                tooltip: 'Email Payslip & Trigger HR_PAYSLIPS_READY Notification',
+                className: 'hover:text-emerald-600 hover:bg-emerald-50 dark:hover:bg-emerald-950/40',
+              },
+            ]}
+            columns={[
+              { id: 'payslipNumber', label: 'Payslip #', sortable: true },
+              { id: 'employeeId', label: 'Employee ID', render: (v) => <span className="font-mono text-xs">{String(v || '').slice(0, 8)}</span> },
+              { id: 'payrollMonth', label: 'Period', render: (v, r) => `${v}/${r.payrollYear}` },
+              { id: 'emailedAt', label: 'Emailed At', render: (v) => (v ? <span className="text-xs text-emerald-600 dark:text-emerald-400">{String(v).slice(0, 16).replace('T', ' ')}</span> : '-') },
+              { id: 'pdfStorageKey', label: 'PDF Key' },
+            ]}
+            fields={[
+              { name: 'payrollItemId', label: 'Payroll Item ID (UUID)', required: true },
+              { name: 'employeeId', label: 'Employee ID (UUID)', required: true },
+              { name: 'payslipNumber', label: 'Payslip Number', required: true },
+              { name: 'payrollMonth', label: 'Month', type: 'number', required: true },
+              { name: 'payrollYear', label: 'Year', type: 'number', required: true },
+              { name: 'pdfStorageKey', label: 'PDF Storage Key', required: true },
+            ]}
+          />
+        )}
+
+        {activeTab === 'statutory' && (
+          <HrResourceTab
+            title="Statutory Rule Configs"
+            entityName="Statutory Rule"
+            companyId={companyId}
+            useListQuery={useGetStatutoryRulesQuery}
+            useCreateMutation={useCreateStatutoryRuleMutation}
+            useUpdateMutation={useUpdateStatutoryRuleMutation}
+            useDeleteMutation={useDeleteStatutoryRuleMutation}
+            canCreate={perms.canCreate}
+            canUpdate={perms.canUpdate}
+            canDelete={perms.canDelete}
+            columns={[
+              { id: 'ruleType', label: 'Rule Type', sortable: true },
+              { id: 'stateCode', label: 'State' },
+              { id: 'effectiveFrom', label: 'Effective From' },
+              { id: 'effectiveTo', label: 'Effective To' },
+              { id: 'isActive', label: 'Status', render: (v) => <HrStatusBadge status={v !== false ? 'ACTIVE' : 'INACTIVE'} /> },
+            ]}
+            fields={[
+              {
+                name: 'ruleType',
+                label: 'Rule Type',
+                type: 'select',
+                required: true,
+                options: [
+                  { label: 'PF', value: 'PF' },
+                  { label: 'ESI', value: 'ESI' },
+                  { label: 'PT (Professional Tax)', value: 'PT' },
+                  { label: 'TDS', value: 'TDS' },
+                  { label: 'LWF', value: 'LWF' },
+                  { label: 'Gratuity', value: 'GRATUITY' },
+                ],
+              },
+              { name: 'stateCode', label: 'State Code', defaultValue: 'ALL' },
+              { name: 'effectiveFrom', label: 'Effective From', type: 'date', required: true },
+              { name: 'effectiveTo', label: 'Effective To', type: 'date' },
+              { name: 'ruleConfigJson', label: 'Rule Config JSON', type: 'json', required: true, defaultValue: '{\n  "employeeRate": 12,\n  "employerRate": 12\n}' },
+              { name: 'isActive', label: 'Active', type: 'checkbox', defaultValue: true },
+            ]}
+          />
+        )}
+
+        {activeTab === 'components' && (
+          <HrResourceTab
+            title="Salary Components"
+            entityName="Salary Component"
+            companyId={companyId}
+            useListQuery={useGetSalaryComponentsQuery}
+            useCreateMutation={useCreateSalaryComponentMutation}
+            useUpdateMutation={useUpdateSalaryComponentMutation}
+            useDeleteMutation={useDeleteSalaryComponentMutation}
+            canCreate={perms.canCreate}
+            canUpdate={perms.canUpdate}
+            canDelete={perms.canDelete}
+            columns={[
+              { id: 'code', label: 'Code', sortable: true },
+              { id: 'name', label: 'Component Name', sortable: true },
+              { id: 'componentType', label: 'Type' },
+              { id: 'isTaxable', label: 'Taxable', render: (v) => (v !== false ? 'Yes' : 'No') },
+              { id: 'isProRata', label: 'Pro-Rata', render: (v) => (v !== false ? 'Yes' : 'No') },
+              { id: 'isActive', label: 'Status', render: (v) => <HrStatusBadge status={v !== false ? 'ACTIVE' : 'INACTIVE'} /> },
+            ]}
+            fields={[
+              { name: 'code', label: 'Code', required: true },
+              { name: 'name', label: 'Name', required: true },
+              {
+                name: 'componentType',
+                label: 'Component Type',
+                type: 'select',
+                required: true,
+                defaultValue: 'EARNING',
+                options: [
+                  { label: 'Earning', value: 'EARNING' },
+                  { label: 'Deduction', value: 'DEDUCTION' },
+                  { label: 'Employer Contribution', value: 'EMPLOYER_CONTRIBUTION' },
+                ],
+              },
+              { name: 'accountGlCodeId', label: 'Account GL Code ID (UUID)' },
+              { name: 'isTaxable', label: 'Taxable', type: 'checkbox', defaultValue: true },
+              { name: 'isProRata', label: 'Pro-Rata', type: 'checkbox', defaultValue: true },
+              { name: 'isActive', label: 'Active', type: 'checkbox', defaultValue: true },
+            ]}
+          />
+        )}
+
+        {activeTab === 'structures' && (
+          <HrResourceTab
+            title="Salary Structures"
+            entityName="Salary Structure"
+            companyId={companyId}
+            useListQuery={useGetSalaryStructuresQuery}
+            useCreateMutation={useCreateSalaryStructureMutation}
+            useUpdateMutation={useUpdateSalaryStructureMutation}
+            useDeleteMutation={useDeleteSalaryStructureMutation}
+            canCreate={perms.canCreate}
+            canUpdate={perms.canUpdate}
+            canDelete={perms.canDelete}
+            columns={[
+              { id: 'code', label: 'Code', sortable: true },
+              { id: 'name', label: 'Structure Name', sortable: true },
+              { id: 'overtimeMultiplier', label: 'OT Multiplier' },
+              { id: 'isDefault', label: 'Default', render: (v) => (v ? 'Yes' : 'No') },
+              { id: 'isActive', label: 'Status', render: (v) => <HrStatusBadge status={v !== false ? 'ACTIVE' : 'INACTIVE'} /> },
+            ]}
+            fields={[
+              { name: 'code', label: 'Code', required: true },
+              { name: 'name', label: 'Name', required: true },
+              { name: 'overtimeMultiplier', label: 'Overtime Multiplier', type: 'number', step: '0.1', defaultValue: 1.5 },
+              { name: 'description', label: 'Description', type: 'textarea' },
+              { name: 'isDefault', label: 'Default Structure', type: 'checkbox', defaultValue: false },
+              { name: 'isActive', label: 'Active', type: 'checkbox', defaultValue: true },
+            ]}
+          />
+        )}
+
+        {activeTab === 'structure-components' && (
+          <HrResourceTab
+            title="Salary Structure Components"
+            entityName="Structure Component"
+            companyId={companyId}
+            useListQuery={useGetSalaryStructureComponentsQuery}
+            useCreateMutation={useCreateSalaryStructureComponentMutation}
+            useUpdateMutation={useUpdateSalaryStructureComponentMutation}
+            useDeleteMutation={useDeleteSalaryStructureComponentMutation}
+            canCreate={perms.canCreate}
+            canUpdate={perms.canUpdate}
+            canDelete={perms.canDelete}
+            columns={[
+              { id: 'salaryStructureId', label: 'Structure ID', render: (v) => <span className="font-mono text-xs">{String(v || '').slice(0, 8)}</span> },
+              { id: 'salaryComponentId', label: 'Component ID', render: (v) => <span className="font-mono text-xs">{String(v || '').slice(0, 8)}</span> },
+              { id: 'calculationMode', label: 'Mode' },
+              { id: 'percentage', label: '%' },
+              { id: 'fixedAmount', label: 'Fixed Amount' },
+              { id: 'sortOrder', label: 'Order' },
+            ]}
+            fields={[
+              { name: 'salaryStructureId', label: 'Salary Structure ID (UUID)', required: true },
+              { name: 'salaryComponentId', label: 'Salary Component ID (UUID)', required: true },
+              { name: 'calculationMode', label: 'Mode (PERCENT_OF_CTC / PERCENT_OF_BASIC / FIXED)', required: true, defaultValue: 'PERCENT_OF_CTC' },
+              { name: 'percentage', label: 'Percentage', type: 'number', step: '0.01' },
+              { name: 'fixedAmount', label: 'Fixed Amount', type: 'number', step: '0.01' },
+              { name: 'sortOrder', label: 'Sort Order', type: 'number', defaultValue: 1 },
+            ]}
+          />
+        )}
+
+        {activeTab === 'salaries' && (
+          <HrResourceTab
+            title="Employee Salaries & Revisions"
+            entityName="Employee Salary"
+            companyId={companyId}
+            useListQuery={useGetEmployeeSalariesQuery}
+            useCreateMutation={useCreateEmployeeSalaryMutation}
+            useUpdateMutation={useUpdateEmployeeSalaryMutation}
+            useDeleteMutation={useDeleteEmployeeSalaryMutation}
+            canCreate={perms.canCreate}
+            canUpdate={perms.canUpdate}
+            canDelete={perms.canDelete}
+            columns={[
+              { id: 'employeeId', label: 'Employee ID', render: (v) => <span className="font-mono text-xs">{String(v || '').slice(0, 8)}</span> },
+              { id: 'ctcMonthly', label: 'Monthly CTC' },
+              { id: 'effectiveFrom', label: 'Effective From', sortable: true },
+              { id: 'tdsRegime', label: 'TDS Regime' },
+              { id: 'isCurrent', label: 'Current', render: (v) => <HrStatusBadge status={v !== false ? 'ACTIVE' : 'INACTIVE'} label={v !== false ? 'CURRENT' : 'HISTORICAL'} /> },
+            ]}
+            fields={[
+              { name: 'employeeId', label: 'Employee ID (UUID)', required: true },
+              { name: 'salaryStructureId', label: 'Salary Structure ID (UUID)' },
+              { name: 'effectiveFrom', label: 'Effective From', type: 'date', required: true },
+              { name: 'effectiveTo', label: 'Effective To', type: 'date' },
+              { name: 'ctcMonthly', label: 'Monthly CTC', type: 'number', step: '0.01', required: true },
+              { name: 'tdsRegime', label: 'TDS Regime (NEW / OLD)', defaultValue: 'NEW' },
+              { name: 'tdsMonthlyOverride', label: 'TDS Monthly Override', type: 'number', step: '0.01' },
+              { name: 'revisionReason', label: 'Revision Reason' },
+              { name: 'pfApplicable', label: 'PF Applicable', type: 'checkbox', defaultValue: true },
+              { name: 'esiApplicable', label: 'ESI Applicable', type: 'checkbox', defaultValue: false },
+              { name: 'ptApplicable', label: 'PT Applicable', type: 'checkbox', defaultValue: true },
+              { name: 'lwfApplicable', label: 'LWF Applicable', type: 'checkbox', defaultValue: false },
+              { name: 'isCurrent', label: 'Current Salary', type: 'checkbox', defaultValue: true },
+            ]}
+          />
+        )}
+      </div>
+    </div>
+  );
 }
-

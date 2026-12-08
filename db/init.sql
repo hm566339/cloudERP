@@ -11,3 +11,4 @@ SELECT 'CREATE DATABASE inventory' WHERE NOT EXISTS (SELECT FROM pg_database WHE
 SELECT 'CREATE DATABASE manufacturing' WHERE NOT EXISTS (SELECT FROM pg_database WHERE datname = 'manufacturing')\gexec
 SELECT 'CREATE DATABASE communication_db' WHERE NOT EXISTS (SELECT FROM pg_database WHERE datname = 'communication_db')\gexec
 SELECT 'CREATE DATABASE crm_db' WHERE NOT EXISTS (SELECT FROM pg_database WHERE datname = 'crm_db')\gexec
+SELECT 'CREATE DATABASE hrms_db' WHERE NOT EXISTS (SELECT FROM pg_database WHERE datname = 'hrms_db')\gexec

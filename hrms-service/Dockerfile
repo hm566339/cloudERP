@@ -1,0 +1,19 @@
+# Build Stage
+FROM maven:3.9.9-eclipse-temurin-21 AS builder
+
+WORKDIR /app
+
+COPY . .
+
+RUN --mount=type=cache,target=/root/.m2 mvn -B -ntp -Dmaven.wagon.http.retryHandler.count=5 clean package -DskipTests
+
+# Runtime Stage
+FROM eclipse-temurin:21-jre
+
+WORKDIR /app
+
+COPY --from=builder /app/target/*.jar app.jar
+
+EXPOSE 8087
+
+ENTRYPOINT ["java", "-jar", "app.jar"]

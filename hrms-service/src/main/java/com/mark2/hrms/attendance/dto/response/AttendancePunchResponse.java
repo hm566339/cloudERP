@@ -1,0 +1,24 @@
+package com.mark2.hrms.attendance.dto.response;
+
+import com.mark2.hrms.common.enums.PunchSource;
+import com.mark2.hrms.common.enums.PunchType;
+import lombok.*;
+
+import java.time.OffsetDateTime;
+import java.util.UUID;
+
+@Getter @Setter @NoArgsConstructor @AllArgsConstructor @Builder
+public class AttendancePunchResponse {
+    private UUID id;
+    private UUID companyId;
+    private UUID employeeId;
+    private UUID attendanceRecordId;
+    private UUID branchId;
+    private OffsetDateTime punchTime;
+    private PunchType punchType;
+    private Integer punchSequence;
+    private PunchSource source;
+    private String idempotencyKey;
+    private Boolean isDuplicateIgnored;
+    private OffsetDateTime createdAt;
+}

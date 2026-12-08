@@ -134,6 +134,45 @@ public class CommunicationServiceClient {
         }
     }
 
+    public boolean sendEmail(UUID companyId,
+                             String recipient,
+                             String templateCode,
+                             String subject,
+                             String htmlContent,
+                             Map<String, Object> templateData,
+                             String idempotencyKey) {
+        if (companyId == null || !StringUtils.hasText(recipient) || !StringUtils.hasText(communicationServiceUrl)) {
+            return false;
+        }
+        try {
+            EmailPayload payload = EmailPayload.builder()
+                    .companyId(companyId)
+                    .recipient(recipient.trim())
+                    .templateCode(StringUtils.hasText(templateCode) ? templateCode.trim() : "CUSTOM")
+                    .subject(subject)
+                    .htmlContent(htmlContent)
+                    .plainTextContent(htmlContent)
+                    .templateData(templateData != null ? templateData : Map.of())
+                    .idempotencyKey(idempotencyKey)
+                    .async(Boolean.FALSE)
+                    .build();
+
+            restClient.post()
+                    .uri(communicationServiceUrl + "/api/communication/v1/messages/email")
+                    .header("X-Company-Id", companyId.toString())
+                    .header("X-Service-Token", serviceToken)
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .body(payload)
+                    .retrieve()
+                    .toBodilessEntity();
+            return true;
+        } catch (Exception ex) {
+            log.warn("Non-blocking failure dispatching email via communication-service to {}: {}",
+                    recipient, ex.getMessage());
+            return false;
+        }
+    }
+
     @Data
     @Builder
     @NoArgsConstructor
@@ -152,6 +191,22 @@ public class CommunicationServiceClient {
         private String notificationTitle;
         private String notificationMessage;
         private Map<String, Object> metadata;
+    }
+
+    @Data
+    @Builder
+    @NoArgsConstructor
+    @AllArgsConstructor
+    public static class EmailPayload {
+        private UUID companyId;
+        private String templateCode;
+        private String recipient;
+        private String subject;
+        private String htmlContent;
+        private String plainTextContent;
+        private Map<String, Object> templateData;
+        private String idempotencyKey;
+        private Boolean async;
     }
 
     @Data

@@ -98,6 +98,9 @@ app:
 services:
   communication:
     url: ${COMMUNICATION_SERVICE_URL:http://localhost:8084}
+  hrms:
+    url: ${HRMS_SERVICE_URL:http://localhost:8087}
+    callback-path: /api/hr/workflow/callback
 
 account:
   service:
