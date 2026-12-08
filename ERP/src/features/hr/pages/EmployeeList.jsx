@@ -37,7 +37,7 @@ export default function EmployeeList() {
         )}
       </PageHeader>
 
-      <div className="flex-1 p-6 overflow-auto">
+      <div className="flex-1 p-6 overflow-hidden flex flex-col min-h-0">
         <HrResourceTab
           title="Employees"
           entityName="Employee"

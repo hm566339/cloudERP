@@ -134,7 +134,7 @@ export default function HrOrganizationPage({ initialTab = 'branches' }) {
         }}
       />
 
-      <div className="flex-1 p-6 overflow-auto space-y-4">
+      <div className="flex-1 p-6 overflow-hidden flex flex-col min-h-0">
         {activeTab === 'branches' && (
           <HrResourceTab
             title="Branches"
@@ -288,7 +288,8 @@ export default function HrOrganizationPage({ initialTab = 'branches' }) {
         )}
 
         {activeTab === 'settings' && (
-          <form onSubmit={handleSaveSettings} className="rounded-xl border border-zinc-200 dark:border-[#2A2F3D] bg-white dark:bg-[#161922] p-5 space-y-4 max-w-3xl">
+          <div className="flex-1 overflow-y-auto min-h-0">
+            <form onSubmit={handleSaveSettings} className="rounded-xl border border-zinc-200 dark:border-[#2A2F3D] bg-white dark:bg-[#161922] p-5 space-y-4 max-w-3xl">
             <h2 className="text-sm font-bold text-zinc-900 dark:text-[#E6E8EE]">HR Company Settings</h2>
             {isSettingsUninitialized && (
               <div className="p-3 rounded-lg bg-indigo-50 dark:bg-indigo-950/30 border border-indigo-200 dark:border-indigo-900/50 flex items-start gap-2.5 text-xs text-indigo-800 dark:text-indigo-300">
@@ -338,7 +339,8 @@ export default function HrOrganizationPage({ initialTab = 'branches' }) {
                 </Button>
               </div>
             )}
-          </form>
+            </form>
+          </div>
         )}
       </div>
     </div>

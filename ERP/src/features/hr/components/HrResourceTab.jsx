@@ -173,7 +173,7 @@ export default function HrResourceTab({
   const entityPlural = (title || `${entityName || 'record'}s`).toLowerCase();
 
   return (
-    <div className="space-y-4">
+    <div className="flex-1 min-h-0 flex flex-col">
       <DataTable
         title={title}
         columns={columns}

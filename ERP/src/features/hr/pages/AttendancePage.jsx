@@ -128,7 +128,7 @@ export default function AttendancePage({ initialTab = 'records' }) {
         }}
       />
 
-      <div className="flex-1 p-6 overflow-auto space-y-4">
+      <div className="flex-1 p-6 overflow-hidden flex flex-col min-h-0">
         {activeTab === 'records' && (
           <HrResourceTab
             title="Attendance Records"

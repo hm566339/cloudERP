@@ -35,7 +35,7 @@ export default function WorkforceAllocationPage() {
         )}
       </PageHeader>
 
-      <div className="flex-1 p-6 overflow-auto">
+      <div className="flex-1 p-6 overflow-hidden flex flex-col min-h-0">
         <HrResourceTab
           title="Workforce Allocations"
           entityName="Workforce Allocation"

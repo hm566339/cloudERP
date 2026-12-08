@@ -85,7 +85,7 @@ export default function LeaveManagement() {
         }}
       />
 
-      <div className="flex-1 p-6 overflow-auto space-y-4">
+      <div className="flex-1 p-6 overflow-hidden flex flex-col min-h-0">
         {activeTab === 'applications' && (
           <HrResourceTab
             title="Leave Applications"

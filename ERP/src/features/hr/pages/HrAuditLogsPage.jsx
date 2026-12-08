@@ -55,7 +55,7 @@ export default function HrAuditLogsPage() {
         icon={ShieldCheck}
       />
 
-      <div className="flex-1 p-6 overflow-auto space-y-4">
+      <div className="flex-1 p-6 overflow-hidden flex flex-col gap-4 min-h-0">
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 p-4 rounded-xl border border-zinc-200 dark:border-[#2A2F3D] bg-white dark:bg-[#161922]">
           <FormField label="Module Name">
             <Input value={moduleName} onChange={(e) => { setModuleName(e.target.value); setPage(1); }} placeholder="e.g. PAYROLL, LEAVE" />

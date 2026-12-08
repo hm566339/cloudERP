@@ -64,7 +64,7 @@ export default function HrReportsPage() {
   const statReport = statRes?.data || statRes || {};
 
   return (
-    <div className="space-y-4">
+    <div className="flex flex-col h-full bg-[var(--color-bg-base)] dark:bg-[var(--color-bg-base)] animate-in fade-in">
       <PageHeader
         title="HR & Payroll Reports"
         description="View attendance summaries, leave registers, payroll registers, and statutory compliance summaries (PF, ESI, PT, TDS, LWF, Gratuity)."
@@ -73,7 +73,7 @@ export default function HrReportsPage() {
 
       <ModuleTabs tabs={REPORT_TABS} module="HR" activeTab={activeTab} onTabChange={setActiveTab} />
 
-      <div className="px-3 sm:px-5 space-y-4 pb-6">
+      <div className="flex-1 p-6 overflow-hidden flex flex-col gap-4 min-h-0">
 
         {/* Filter Bar */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 p-4 rounded-xl border border-zinc-200 dark:border-[#2A2F3D] bg-white dark:bg-[#161922]">
