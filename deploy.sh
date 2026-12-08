@@ -175,6 +175,19 @@ EOF
 log_info "Step 5/7: Pulling prebuilt images from Docker Hub (mohit950/clouderp)..."
 if ! $DOCKER_COMPOSE -f "$COMPOSE_FILE" --env-file "$ENV_FILE" pull; then
     log_error "Failed to pull Docker images for tag: ${TAG}."
+    MISSING_SERVICES=()
+    for svc in frontend gateway auth account inventory workflow communication manufacturing sales-crm hrms; do
+        if ! docker manifest inspect "mohit950/clouderp:${svc}-${TAG}" &> /dev/null; then
+            MISSING_SERVICES+=("${svc} (mohit950/clouderp:${svc}-${TAG})")
+        fi
+    done
+    if [ ${#MISSING_SERVICES[@]} -gt 0 ]; then
+        log_error "The following image tag(s) do not exist on Docker Hub yet:"
+        for ms in "${MISSING_SERVICES[@]}"; do
+            echo -e "  - ${RED}${ms}${NC}"
+        done
+        log_error "Run GitHub Actions 'workflow_dispatch' with service='<name>' (e.g., service='hrms') and deploy_to_server=true, or push a change under that service directory to build and push the image first."
+    fi
     exit 1
 fi
 log_success "Images successfully pulled."
