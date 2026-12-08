@@ -354,12 +354,17 @@ const axiosBaseQuery =
               );
             }
           } else if (status === 404) {
-            api.dispatch(
-              addAlert({
-                type: "error",
-                message: `Resource not found: ${message}`,
-              }),
-            );
+            const isOptionalConfigProbe =
+              reqUrl.includes("/api/hr/settings") ||
+              axiosError.config?.suppressNotFoundToast === true;
+            if (!isOptionalConfigProbe) {
+              api.dispatch(
+                addAlert({
+                  type: "error",
+                  message: `Resource not found: ${message}`,
+                }),
+              );
+            }
           } else if (status >= 500) {
             logger.error("Backend 500 Internal Error", { data: responseData });
             api.dispatch(

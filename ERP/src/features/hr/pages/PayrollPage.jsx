@@ -1,10 +1,10 @@
 import React, { useState } from 'react';
 import { useParams } from 'react-router-dom';
-import { Wallet, Send, BookOpen, RotateCcw, Lock, Calculator, CheckCircle2, Download, Eye, Mail } from 'lucide-react';
+import { Wallet, Send, BookOpen, RotateCcw, Lock, Calculator, CheckCircle2, Download, Eye, Mail, Plus } from 'lucide-react';
 import { useAppDispatch } from '../../../app/hooks';
 import { addAlert } from '../../notifications/notificationSlice';
 import PageHeader from '../../../components/common/PageHeader';
-import ModuleTabs, { hrTabs } from '../../../components/module-tabs';
+import ModuleTabs from '../../../components/module-tabs';
 import HrResourceTab from '../components/HrResourceTab';
 import HrStatusBadge from '../components/HrStatusBadge';
 import { extractHrApiError } from '../components/HrCrudModal';
@@ -36,11 +36,25 @@ const SUB_TABS = [
   { key: 'salaries', label: 'Employee Salaries' },
 ];
 
+const TAB_CREATE_LABELS = {
+  runs: 'New Payroll Run',
+  items: 'New Payroll Item',
+  'item-components': 'New Item Component',
+  postings: 'New Accounting Posting',
+  payslips: 'New Payslip',
+  statutory: 'New Statutory Rule',
+  components: 'New Salary Component',
+  structures: 'New Salary Structure',
+  'structure-components': 'New Structure Mapping',
+  salaries: 'New Employee Salary',
+};
+
 export default function PayrollPage() {
   const { companyId } = useParams();
   const dispatch = useAppDispatch();
   const { payroll: perms, payslips: payslipPerms } = useHrPermissions();
   const [activeTab, setActiveTab] = useState('runs');
+  const [createTrigger, setCreateTrigger] = useState(0);
 
   const [submitRun] = useSubmitPayrollRunMutation();
   const [calculateRun] = useCalculatePayrollRunMutation();
@@ -126,39 +140,43 @@ export default function PayrollPage() {
     }
   };
 
+  const activeCreateLabel = TAB_CREATE_LABELS[activeTab];
+
   return (
-    <div className="space-y-4">
+    <div className="flex flex-col h-full bg-[var(--color-bg-base)] dark:bg-[var(--color-bg-base)] animate-in fade-in">
       <PageHeader
         title="Payroll & Statutory"
         description="Manage payroll runs, items, GL accounting postings/reversals, payslips, statutory rules (PF/ESI/PT/TDS/LWF/Gratuity), and salary structures."
         icon={Wallet}
+      >
+        {activeCreateLabel && perms.canCreate && (
+          <button
+            type="button"
+            onClick={() => setCreateTrigger((c) => c + 1)}
+            className="btn-primary flex items-center gap-2"
+          >
+            <Plus size={16} /> <span>{activeCreateLabel}</span>
+          </button>
+        )}
+      </PageHeader>
+
+      <ModuleTabs
+        tabs={SUB_TABS}
+        module="HR"
+        activeTab={activeTab}
+        onTabChange={(nextTab) => {
+          setActiveTab(nextTab);
+          setCreateTrigger(0);
+        }}
       />
 
-      <ModuleTabs tabs={hrTabs} module="HR" />
-
-      <div className="px-3 sm:px-5 space-y-4 pb-6">
-        <div className="flex flex-wrap gap-2 border-b border-zinc-200 dark:border-[#2A2F3D] pb-2">
-          {SUB_TABS.map((t) => (
-            <button
-              key={t.key}
-              type="button"
-              onClick={() => setActiveTab(t.key)}
-              className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
-                activeTab === t.key
-                  ? 'bg-primary text-white'
-                  : 'bg-zinc-100 text-zinc-700 hover:bg-zinc-200 dark:bg-[#1D212C] dark:text-[#A0A6B5] dark:hover:bg-[#252A38]'
-              }`}
-            >
-              {t.label}
-            </button>
-          ))}
-        </div>
-
+      <div className="flex-1 p-6 overflow-auto space-y-4">
         {activeTab === 'runs' && (
           <HrResourceTab
             title="Payroll Runs (Approved/Paid runs are read-only)"
             entityName="Payroll Run"
             companyId={companyId}
+            createSignal={createTrigger}
             useListQuery={useGetPayrollRunsQuery}
             useCreateMutation={useCreatePayrollRunMutation}
             useUpdateMutation={useUpdatePayrollRunMutation}
@@ -239,6 +257,7 @@ export default function PayrollPage() {
             title="Payroll Items (Finalized items are read-only)"
             entityName="Payroll Item"
             companyId={companyId}
+            createSignal={createTrigger}
             useListQuery={useGetPayrollItemsQuery}
             useCreateMutation={useCreatePayrollItemMutation}
             useUpdateMutation={useUpdatePayrollItemMutation}
@@ -278,6 +297,7 @@ export default function PayrollPage() {
             title="Payroll Item Components"
             entityName="Item Component"
             companyId={companyId}
+            createSignal={createTrigger}
             useListQuery={useGetPayrollItemComponentsQuery}
             useCreateMutation={useCreatePayrollItemComponentMutation}
             useUpdateMutation={useUpdatePayrollItemComponentMutation}
@@ -307,6 +327,7 @@ export default function PayrollPage() {
             title="Payroll Accounting Postings"
             entityName="Accounting Posting"
             companyId={companyId}
+            createSignal={createTrigger}
             useListQuery={useGetPayrollAccountingPostingsQuery}
             useCreateMutation={useCreatePayrollAccountingPostingMutation}
             useUpdateMutation={useUpdatePayrollAccountingPostingMutation}
@@ -348,6 +369,7 @@ export default function PayrollPage() {
             title="Payslips"
             entityName="Payslip"
             companyId={companyId}
+            createSignal={createTrigger}
             useListQuery={useGetPayslipsQuery}
             useCreateMutation={useCreatePayslipMutation}
             useUpdateMutation={useUpdatePayslipMutation}
@@ -407,6 +429,7 @@ export default function PayrollPage() {
             title="Statutory Rule Configs"
             entityName="Statutory Rule"
             companyId={companyId}
+            createSignal={createTrigger}
             useListQuery={useGetStatutoryRulesQuery}
             useCreateMutation={useCreateStatutoryRuleMutation}
             useUpdateMutation={useUpdateStatutoryRuleMutation}
@@ -450,6 +473,7 @@ export default function PayrollPage() {
             title="Salary Components"
             entityName="Salary Component"
             companyId={companyId}
+            createSignal={createTrigger}
             useListQuery={useGetSalaryComponentsQuery}
             useCreateMutation={useCreateSalaryComponentMutation}
             useUpdateMutation={useUpdateSalaryComponentMutation}
@@ -493,6 +517,7 @@ export default function PayrollPage() {
             title="Salary Structures"
             entityName="Salary Structure"
             companyId={companyId}
+            createSignal={createTrigger}
             useListQuery={useGetSalaryStructuresQuery}
             useCreateMutation={useCreateSalaryStructureMutation}
             useUpdateMutation={useUpdateSalaryStructureMutation}
@@ -523,6 +548,7 @@ export default function PayrollPage() {
             title="Salary Structure Components"
             entityName="Structure Component"
             companyId={companyId}
+            createSignal={createTrigger}
             useListQuery={useGetSalaryStructureComponentsQuery}
             useCreateMutation={useCreateSalaryStructureComponentMutation}
             useUpdateMutation={useUpdateSalaryStructureComponentMutation}
@@ -554,6 +580,7 @@ export default function PayrollPage() {
             title="Employee Salaries & Revisions"
             entityName="Employee Salary"
             companyId={companyId}
+            createSignal={createTrigger}
             useListQuery={useGetEmployeeSalariesQuery}
             useCreateMutation={useCreateEmployeeSalaryMutation}
             useUpdateMutation={useUpdateEmployeeSalaryMutation}

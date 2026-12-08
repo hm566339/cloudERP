@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
 import { useParams } from 'react-router-dom';
-import { BarChart3 } from 'lucide-react';
+import { BarChart3, Clock, Calendar, Wallet, ShieldCheck } from 'lucide-react';
 import PageHeader from '../../../components/common/PageHeader';
-import ModuleTabs, { hrTabs } from '../../../components/module-tabs';
+import ModuleTabs from '../../../components/module-tabs';
 import DataTable from '../../../components/data-table';
 import { FormField, Input, Select } from '../../../components/common';
 import HrStatusBadge from '../components/HrStatusBadge';
@@ -14,10 +14,10 @@ import {
 } from '../../../api/hr';
 
 const REPORT_TABS = [
-  { key: 'attendance', label: 'Attendance Summary' },
-  { key: 'leave', label: 'Leave Register' },
-  { key: 'payroll', label: 'Payroll Register' },
-  { key: 'statutory', label: 'Statutory Summary' },
+  { key: 'attendance', label: 'Attendance Summary', icon: Clock },
+  { key: 'leave', label: 'Leave Register', icon: Calendar },
+  { key: 'payroll', label: 'Payroll Register', icon: Wallet },
+  { key: 'statutory', label: 'Statutory Summary', icon: ShieldCheck },
 ];
 
 export default function HrReportsPage() {
@@ -71,25 +71,9 @@ export default function HrReportsPage() {
         icon={BarChart3}
       />
 
-      <ModuleTabs tabs={hrTabs} module="HR" />
+      <ModuleTabs tabs={REPORT_TABS} module="HR" activeTab={activeTab} onTabChange={setActiveTab} />
 
       <div className="px-3 sm:px-5 space-y-4 pb-6">
-        <div className="flex flex-wrap gap-2 border-b border-zinc-200 dark:border-[#2A2F3D] pb-2">
-          {REPORT_TABS.map((t) => (
-            <button
-              key={t.key}
-              type="button"
-              onClick={() => setActiveTab(t.key)}
-              className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
-                activeTab === t.key
-                  ? 'bg-primary text-white'
-                  : 'bg-zinc-100 text-zinc-700 hover:bg-zinc-200 dark:bg-[#1D212C] dark:text-[#A0A6B5] dark:hover:bg-[#252A38]'
-              }`}
-            >
-              {t.label}
-            </button>
-          ))}
-        </div>
 
         {/* Filter Bar */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 p-4 rounded-xl border border-zinc-200 dark:border-[#2A2F3D] bg-white dark:bg-[#161922]">

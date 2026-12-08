@@ -1,10 +1,10 @@
 import React, { useState } from 'react';
 import { useParams } from 'react-router-dom';
-import { Clock, Send, ShieldOff, RefreshCw } from 'lucide-react';
+import { Clock, Send, ShieldOff, RefreshCw, Plus } from 'lucide-react';
 import { useAppDispatch } from '../../../app/hooks';
 import { addAlert } from '../../notifications/notificationSlice';
 import PageHeader from '../../../components/common/PageHeader';
-import ModuleTabs, { hrTabs } from '../../../components/module-tabs';
+import ModuleTabs from '../../../components/module-tabs';
 import { Button } from '../../../components/common';
 import HrResourceTab from '../components/HrResourceTab';
 import HrStatusBadge from '../components/HrStatusBadge';
@@ -36,12 +36,26 @@ const SUB_TABS = [
   { key: 'bio-logs', label: 'Device Logs' },
 ];
 
+const TAB_CREATE_LABELS = {
+  records: 'New Attendance Record',
+  punches: 'New Punch Log',
+  corrections: 'New Correction',
+  'face-cameras': 'New Face Camera',
+  'face-profiles': 'New Face Profile',
+  'face-logs': 'New Verification Log',
+  'bio-devices': 'New Biometric Device',
+  'bio-mappings': 'New Biometric Mapping',
+  'bio-sync': 'New Sync History',
+  'bio-logs': 'New Device Log',
+};
+
 export default function AttendancePage({ initialTab = 'records' }) {
   const { companyId } = useParams();
   const dispatch = useAppDispatch();
   const { attendance: perms } = useHrPermissions();
   const [activeTab, setActiveTab] = useState(initialTab);
   const [isRollupOpen, setIsRollupOpen] = useState(false);
+  const [createTrigger, setCreateTrigger] = useState(0);
 
   const [rollupAttendance, { isLoading: isRollingUp }] = useRollupAttendanceMutation();
   const [submitCorrection] = useSubmitAttendanceCorrectionMutation();
@@ -77,46 +91,50 @@ export default function AttendancePage({ initialTab = 'records' }) {
     }
   };
 
+  const activeCreateLabel = TAB_CREATE_LABELS[activeTab];
+
   return (
-    <div className="space-y-4">
+    <div className="flex flex-col h-full bg-[var(--color-bg-base)] dark:bg-[var(--color-bg-base)] animate-in fade-in">
       <PageHeader
         title="Attendance, Face & Biometrics"
         description="Track daily attendance, punch logs, workflow corrections, face recognition consent, and biometric device sync."
         icon={Clock}
-        actions={
-          perms.canUpdate ? (
+      >
+        <div className="flex items-center gap-2">
+          {perms.canUpdate && (
             <Button size="sm" variant="secondary" onClick={() => setIsRollupOpen(true)}>
               <RefreshCw size={14} className="mr-1.5" /> Rollup Punches
             </Button>
-          ) : null
-        }
+          )}
+          {activeCreateLabel && perms.canCreate && (
+            <button
+              type="button"
+              onClick={() => setCreateTrigger((c) => c + 1)}
+              className="btn-primary flex items-center gap-2"
+            >
+              <Plus size={16} /> <span>{activeCreateLabel}</span>
+            </button>
+          )}
+        </div>
+      </PageHeader>
+
+      <ModuleTabs
+        tabs={SUB_TABS}
+        module="HR"
+        activeTab={activeTab}
+        onTabChange={(nextTab) => {
+          setActiveTab(nextTab);
+          setCreateTrigger(0);
+        }}
       />
 
-      <ModuleTabs tabs={hrTabs} module="HR" />
-
-      <div className="px-3 sm:px-5 space-y-4 pb-6">
-        <div className="flex flex-wrap gap-2 border-b border-zinc-200 dark:border-[#2A2F3D] pb-2">
-          {SUB_TABS.map((t) => (
-            <button
-              key={t.key}
-              type="button"
-              onClick={() => setActiveTab(t.key)}
-              className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
-                activeTab === t.key
-                  ? 'bg-primary text-white'
-                  : 'bg-zinc-100 text-zinc-700 hover:bg-zinc-200 dark:bg-[#1D212C] dark:text-[#A0A6B5] dark:hover:bg-[#252A38]'
-              }`}
-            >
-              {t.label}
-            </button>
-          ))}
-        </div>
-
+      <div className="flex-1 p-6 overflow-auto space-y-4">
         {activeTab === 'records' && (
           <HrResourceTab
             title="Attendance Records"
             entityName="Attendance Record"
             companyId={companyId}
+            createSignal={createTrigger}
             useListQuery={useGetAttendanceRecordsQuery}
             useCreateMutation={useCreateAttendanceRecordMutation}
             useUpdateMutation={useUpdateAttendanceRecordMutation}
@@ -163,6 +181,7 @@ export default function AttendancePage({ initialTab = 'records' }) {
             title="Attendance Punch Logs"
             entityName="Attendance Punch"
             companyId={companyId}
+            createSignal={createTrigger}
             useListQuery={useGetAttendancePunchesQuery}
             useCreateMutation={useCreateAttendancePunchMutation}
             canCreate={perms.canCreate}
@@ -210,6 +229,7 @@ export default function AttendancePage({ initialTab = 'records' }) {
             title="Attendance Corrections"
             entityName="Correction"
             companyId={companyId}
+            createSignal={createTrigger}
             useListQuery={useGetAttendanceCorrectionsQuery}
             useCreateMutation={useCreateAttendanceCorrectionMutation}
             useUpdateMutation={useUpdateAttendanceCorrectionMutation}
@@ -251,6 +271,7 @@ export default function AttendancePage({ initialTab = 'records' }) {
             title="Face Recognition Cameras"
             entityName="Face Camera"
             companyId={companyId}
+            createSignal={createTrigger}
             useListQuery={useGetFaceCamerasQuery}
             useCreateMutation={useCreateFaceCameraMutation}
             useUpdateMutation={useUpdateFaceCameraMutation}
@@ -283,6 +304,7 @@ export default function AttendancePage({ initialTab = 'records' }) {
             title="Employee Face Profiles (Consent Managed)"
             entityName="Face Profile"
             companyId={companyId}
+            createSignal={createTrigger}
             useListQuery={useGetFaceProfilesQuery}
             useCreateMutation={useCreateFaceProfileMutation}
             useDeleteMutation={useDeleteFaceProfileMutation}
@@ -322,6 +344,7 @@ export default function AttendancePage({ initialTab = 'records' }) {
             title="Face Verification Logs"
             entityName="Verification Log"
             companyId={companyId}
+            createSignal={createTrigger}
             useListQuery={useGetFaceVerificationLogsQuery}
             useCreateMutation={useCreateFaceVerificationLogMutation}
             canCreate={perms.canCreate}
@@ -350,6 +373,7 @@ export default function AttendancePage({ initialTab = 'records' }) {
             title="Biometric Devices"
             entityName="Biometric Device"
             companyId={companyId}
+            createSignal={createTrigger}
             useListQuery={useGetBiometricDevicesQuery}
             useCreateMutation={useCreateBiometricDeviceMutation}
             useUpdateMutation={useUpdateBiometricDeviceMutation}
@@ -388,6 +412,7 @@ export default function AttendancePage({ initialTab = 'records' }) {
             title="Employee Biometric Mappings"
             entityName="Biometric Mapping"
             companyId={companyId}
+            createSignal={createTrigger}
             useListQuery={useGetBiometricMappingsQuery}
             useCreateMutation={useCreateBiometricMappingMutation}
             useUpdateMutation={useUpdateBiometricMappingMutation}
@@ -417,6 +442,7 @@ export default function AttendancePage({ initialTab = 'records' }) {
             title="Biometric Sync History"
             entityName="Sync Record"
             companyId={companyId}
+            createSignal={createTrigger}
             useListQuery={useGetBiometricSyncHistoriesQuery}
             useCreateMutation={useCreateBiometricSyncHistoryMutation}
             canCreate={perms.canCreate}
@@ -445,6 +471,7 @@ export default function AttendancePage({ initialTab = 'records' }) {
             title="Biometric Device Logs"
             entityName="Device Log"
             companyId={companyId}
+            createSignal={createTrigger}
             useListQuery={useGetBiometricDeviceLogsQuery}
             useCreateMutation={useCreateBiometricDeviceLogMutation}
             canCreate={perms.canCreate}

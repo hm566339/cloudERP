@@ -1,10 +1,10 @@
 import React, { useState } from 'react';
 import { useParams } from 'react-router-dom';
-import { CreditCard, Send } from 'lucide-react';
+import { CreditCard, Send, Plus, Clock, Banknote, Landmark, RotateCcw, TrendingUp, FileCheck } from 'lucide-react';
 import { useAppDispatch } from '../../../app/hooks';
 import { addAlert } from '../../notifications/notificationSlice';
 import PageHeader from '../../../components/common/PageHeader';
-import ModuleTabs, { hrTabs } from '../../../components/module-tabs';
+import ModuleTabs from '../../../components/module-tabs';
 import HrResourceTab from '../components/HrResourceTab';
 import HrStatusBadge from '../components/HrStatusBadge';
 import { extractHrApiError } from '../components/HrCrudModal';
@@ -19,19 +19,29 @@ import {
 } from '../../../api/hr';
 
 const SUB_TABS = [
-  { key: 'overtime', label: 'Overtime' },
-  { key: 'advances', label: 'Salary Advances' },
-  { key: 'loans', label: 'Employee Loans' },
-  { key: 'repayments', label: 'Loan Repayments' },
-  { key: 'arrears', label: 'Payroll Arrears' },
-  { key: 'fnf', label: 'F&F Settlements' },
+  { key: 'overtime', label: 'Overtime', icon: Clock },
+  { key: 'advances', label: 'Salary Advances', icon: Banknote },
+  { key: 'loans', label: 'Employee Loans', icon: Landmark },
+  { key: 'repayments', label: 'Loan Repayments', icon: RotateCcw },
+  { key: 'arrears', label: 'Payroll Arrears', icon: TrendingUp },
+  { key: 'fnf', label: 'F&F Settlements', icon: FileCheck },
 ];
+
+const TAB_CREATE_LABELS = {
+  overtime: 'New Overtime Record',
+  advances: 'New Salary Advance',
+  loans: 'New Employee Loan',
+  repayments: 'New Loan Repayment',
+  arrears: 'New Payroll Arrear',
+  fnf: 'New F&F Settlement',
+};
 
 export default function HrLoansFnfPage() {
   const { companyId } = useParams();
   const dispatch = useAppDispatch();
   const { payroll: perms } = useHrPermissions();
   const [activeTab, setActiveTab] = useState('overtime');
+  const [createTrigger, setCreateTrigger] = useState(0);
 
   const [submitAdvance] = useSubmitSalaryAdvanceMutation();
 
@@ -45,39 +55,43 @@ export default function HrLoansFnfPage() {
     }
   };
 
+  const activeCreateLabel = TAB_CREATE_LABELS[activeTab];
+
   return (
-    <div className="space-y-4">
+    <div className="flex flex-col h-full bg-[var(--color-bg-base)] dark:bg-[var(--color-bg-base)] animate-in fade-in">
       <PageHeader
         title="Loans, Advances, Overtime & F&F"
         description="Manage overtime records, salary advances (with workflow approvals), employee loans & repayments, payroll arrears, and F&F settlements."
         icon={CreditCard}
+      >
+        {activeCreateLabel && perms.canCreate && (
+          <button
+            type="button"
+            onClick={() => setCreateTrigger((c) => c + 1)}
+            className="btn-primary flex items-center gap-2"
+          >
+            <Plus size={16} /> <span>{activeCreateLabel}</span>
+          </button>
+        )}
+      </PageHeader>
+
+      <ModuleTabs
+        tabs={SUB_TABS}
+        module="HR"
+        activeTab={activeTab}
+        onTabChange={(nextTab) => {
+          setActiveTab(nextTab);
+          setCreateTrigger(0);
+        }}
       />
 
-      <ModuleTabs tabs={hrTabs} module="HR" />
-
-      <div className="px-3 sm:px-5 space-y-4 pb-6">
-        <div className="flex flex-wrap gap-2 border-b border-zinc-200 dark:border-[#2A2F3D] pb-2">
-          {SUB_TABS.map((t) => (
-            <button
-              key={t.key}
-              type="button"
-              onClick={() => setActiveTab(t.key)}
-              className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
-                activeTab === t.key
-                  ? 'bg-primary text-white'
-                  : 'bg-zinc-100 text-zinc-700 hover:bg-zinc-200 dark:bg-[#1D212C] dark:text-[#A0A6B5] dark:hover:bg-[#252A38]'
-              }`}
-            >
-              {t.label}
-            </button>
-          ))}
-        </div>
-
+      <div className="flex-1 p-6 overflow-auto space-y-4">
         {activeTab === 'overtime' && (
           <HrResourceTab
             title="Overtime Records"
             entityName="Overtime Record"
             companyId={companyId}
+            createSignal={createTrigger}
             useListQuery={useGetOvertimeRecordsQuery}
             useCreateMutation={useCreateOvertimeRecordMutation}
             useUpdateMutation={useUpdateOvertimeRecordMutation}
@@ -108,6 +122,7 @@ export default function HrLoansFnfPage() {
             title="Salary Advances"
             entityName="Salary Advance"
             companyId={companyId}
+            createSignal={createTrigger}
             useListQuery={useGetSalaryAdvancesQuery}
             useCreateMutation={useCreateSalaryAdvanceMutation}
             useUpdateMutation={useUpdateSalaryAdvanceMutation}
@@ -151,6 +166,7 @@ export default function HrLoansFnfPage() {
             title="Employee Loans"
             entityName="Employee Loan"
             companyId={companyId}
+            createSignal={createTrigger}
             useListQuery={useGetEmployeeLoansQuery}
             useCreateMutation={useCreateEmployeeLoanMutation}
             useUpdateMutation={useUpdateEmployeeLoanMutation}
@@ -186,6 +202,7 @@ export default function HrLoansFnfPage() {
             title="Loan Repayments"
             entityName="Loan Repayment"
             companyId={companyId}
+            createSignal={createTrigger}
             useListQuery={useGetLoanRepaymentsQuery}
             useCreateMutation={useCreateLoanRepaymentMutation}
             useUpdateMutation={useUpdateLoanRepaymentMutation}
@@ -214,6 +231,7 @@ export default function HrLoansFnfPage() {
             title="Payroll Arrears"
             entityName="Payroll Arrear"
             companyId={companyId}
+            createSignal={createTrigger}
             useListQuery={useGetPayrollArrearsQuery}
             useCreateMutation={useCreatePayrollArrearMutation}
             useUpdateMutation={useUpdatePayrollArrearMutation}
@@ -244,6 +262,7 @@ export default function HrLoansFnfPage() {
             title="Full & Final (F&F) Settlements"
             entityName="F&F Settlement"
             companyId={companyId}
+            createSignal={createTrigger}
             useListQuery={useGetFnfSettlementsQuery}
             useCreateMutation={useCreateFnfSettlementMutation}
             useUpdateMutation={useUpdateFnfSettlementMutation}

@@ -1,10 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import { useParams } from 'react-router-dom';
-import { Building2, CheckCircle2 } from 'lucide-react';
+import { Building2, CheckCircle2, Plus, GitBranch, Layers, Award, Clock, Settings, Info } from 'lucide-react';
 import { useAppDispatch } from '../../../app/hooks';
 import { addAlert } from '../../notifications/notificationSlice';
 import PageHeader from '../../../components/common/PageHeader';
-import ModuleTabs, { hrTabs } from '../../../components/module-tabs';
+import ModuleTabs from '../../../components/module-tabs';
 import { Button, FormField, Input } from '../../../components/common';
 import HrResourceTab from '../components/HrResourceTab';
 import HrStatusBadge from '../components/HrStatusBadge';
@@ -19,20 +19,29 @@ import {
 } from '../../../api/hr';
 
 const SUB_TABS = [
-  { key: 'branches', label: 'Branches' },
-  { key: 'departments', label: 'Departments' },
-  { key: 'designations', label: 'Designations' },
-  { key: 'shifts', label: 'Shifts' },
-  { key: 'settings', label: 'HR Settings' },
+  { key: 'branches', label: 'Branches', icon: GitBranch },
+  { key: 'departments', label: 'Departments', icon: Layers },
+  { key: 'designations', label: 'Designations', icon: Award },
+  { key: 'shifts', label: 'Shifts', icon: Clock },
+  { key: 'settings', label: 'HR Settings', icon: Settings },
 ];
+
+const TAB_CREATE_LABELS = {
+  branches: 'New Branch',
+  departments: 'New Department',
+  designations: 'New Designation',
+  shifts: 'New Shift',
+};
 
 export default function HrOrganizationPage({ initialTab = 'branches' }) {
   const { companyId } = useParams();
   const dispatch = useAppDispatch();
   const { org: perms, settings: settingsPerms } = useHrPermissions();
   const [activeTab, setActiveTab] = useState(initialTab);
+  const [createTrigger, setCreateTrigger] = useState(0);
 
-  const { data: settingsRes, refetch: refetchSettings } = useGetHrCompanySettingsQuery({ companyId });
+  const { data: settingsRes, error: settingsError, refetch: refetchSettings } = useGetHrCompanySettingsQuery({ companyId });
+  const isSettingsUninitialized = settingsError?.status === 404;
   const [upsertSettings, { isLoading: isSavingSettings }] = useUpsertHrCompanySettingsMutation();
   const [assignPrimaryShift] = useAssignPrimaryShiftMutation();
 
@@ -95,39 +104,43 @@ export default function HrOrganizationPage({ initialTab = 'branches' }) {
     }
   };
 
+  const activeCreateLabel = TAB_CREATE_LABELS[activeTab];
+
   return (
-    <div className="space-y-4">
+    <div className="flex flex-col h-full bg-[var(--color-bg-base)] dark:bg-[var(--color-bg-base)] animate-in fade-in">
       <PageHeader
         title="Organization & Shifts"
         description="Configure branches, department hierarchy, cost centers, designations, shift schedules, and HR company settings."
         icon={Building2}
+      >
+        {activeCreateLabel && perms.canCreate && (
+          <button
+            type="button"
+            onClick={() => setCreateTrigger((c) => c + 1)}
+            className="btn-primary flex items-center gap-2"
+          >
+            <Plus size={16} /> <span>{activeCreateLabel}</span>
+          </button>
+        )}
+      </PageHeader>
+
+      <ModuleTabs
+        tabs={SUB_TABS}
+        module="HR"
+        activeTab={activeTab}
+        onTabChange={(nextTab) => {
+          setActiveTab(nextTab);
+          setCreateTrigger(0);
+        }}
       />
 
-      <ModuleTabs tabs={hrTabs} module="HR" />
-
-      <div className="px-3 sm:px-5 space-y-4 pb-6">
-        <div className="flex flex-wrap gap-2 border-b border-zinc-200 dark:border-[#2A2F3D] pb-2">
-          {SUB_TABS.map((t) => (
-            <button
-              key={t.key}
-              type="button"
-              onClick={() => setActiveTab(t.key)}
-              className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
-                activeTab === t.key
-                  ? 'bg-primary text-white'
-                  : 'bg-zinc-100 text-zinc-700 hover:bg-zinc-200 dark:bg-[#1D212C] dark:text-[#A0A6B5] dark:hover:bg-[#252A38]'
-              }`}
-            >
-              {t.label}
-            </button>
-          ))}
-        </div>
-
+      <div className="flex-1 p-6 overflow-auto space-y-4">
         {activeTab === 'branches' && (
           <HrResourceTab
             title="Branches"
             entityName="Branch"
             companyId={companyId}
+            createSignal={createTrigger}
             useListQuery={useGetBranchesQuery}
             useCreateMutation={useCreateBranchMutation}
             useUpdateMutation={useUpdateBranchMutation}
@@ -166,6 +179,7 @@ export default function HrOrganizationPage({ initialTab = 'branches' }) {
             title="Departments"
             entityName="Department"
             companyId={companyId}
+            createSignal={createTrigger}
             useListQuery={useGetDepartmentsQuery}
             useCreateMutation={useCreateDepartmentMutation}
             useUpdateMutation={useUpdateDepartmentMutation}
@@ -198,6 +212,7 @@ export default function HrOrganizationPage({ initialTab = 'branches' }) {
             title="Designations"
             entityName="Designation"
             companyId={companyId}
+            createSignal={createTrigger}
             useListQuery={useGetDesignationsQuery}
             useCreateMutation={useCreateDesignationMutation}
             useUpdateMutation={useUpdateDesignationMutation}
@@ -228,6 +243,7 @@ export default function HrOrganizationPage({ initialTab = 'branches' }) {
             title="Shifts"
             entityName="Shift"
             companyId={companyId}
+            createSignal={createTrigger}
             useListQuery={useGetShiftsQuery}
             useCreateMutation={useCreateShiftMutation}
             useUpdateMutation={useUpdateShiftMutation}
@@ -274,6 +290,12 @@ export default function HrOrganizationPage({ initialTab = 'branches' }) {
         {activeTab === 'settings' && (
           <form onSubmit={handleSaveSettings} className="rounded-xl border border-zinc-200 dark:border-[#2A2F3D] bg-white dark:bg-[#161922] p-5 space-y-4 max-w-3xl">
             <h2 className="text-sm font-bold text-zinc-900 dark:text-[#E6E8EE]">HR Company Settings</h2>
+            {isSettingsUninitialized && (
+              <div className="p-3 rounded-lg bg-indigo-50 dark:bg-indigo-950/30 border border-indigo-200 dark:border-indigo-900/50 flex items-start gap-2.5 text-xs text-indigo-800 dark:text-indigo-300">
+                <Info size={15} className="shrink-0 mt-0.5" />
+                <span>HR company settings have not been configured for this company yet. Review the defaults below and click Save Settings to initialize.</span>
+              </div>
+            )}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <FormField label="Employee ID Prefix">
                 <Input value={settingsForm.employeeIdPrefix} onChange={(e) => setSettingsForm((p) => ({ ...p, employeeIdPrefix: e.target.value }))} />

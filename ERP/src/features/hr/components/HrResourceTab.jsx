@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect, useRef } from 'react';
 import { Plus, Edit2, Trash2 } from 'lucide-react';
 import { useAppDispatch } from '../../../app/hooks';
 import { addAlert } from '../../notifications/notificationSlice';
@@ -25,6 +25,8 @@ export default function HrResourceTab({
   searchPlaceholder = 'Search...',
   getRowLabel = (row) => row?.name || row?.title || row?.code || row?.id,
   onRowClick,
+  createSignal,
+  showToolbarCreate,
 }) {
   const dispatch = useAppDispatch();
   const [page, setPage] = useState(1);
@@ -33,6 +35,21 @@ export default function HrResourceTab({
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingRow, setEditingRow] = useState(null);
   const [deletingRow, setDeletingRow] = useState(null);
+  const prevSignalRef = useRef(createSignal);
+
+  useEffect(() => {
+    if (createSignal !== undefined && createSignal !== prevSignalRef.current) {
+      prevSignalRef.current = createSignal;
+      if (createSignal > 0) {
+        setEditingRow(null);
+        setIsModalOpen(true);
+      }
+    }
+  }, [createSignal]);
+
+  const shouldShowToolbarCreate = showToolbarCreate !== undefined
+    ? showToolbarCreate
+    : createSignal === undefined;
 
   const { data: listRes, isLoading, isFetching, refetch } = useListQuery({
     companyId,
@@ -128,6 +145,33 @@ export default function HrResourceTab({
     return actions;
   };
 
+  const handleResetFilters = () => {
+    setSearchTerm('');
+    setPage(1);
+  };
+
+  const handleExportCsv = () => {
+    if (!rows.length || !columns.length) return;
+    const exportCols = columns.filter((c) => c.key && c.label);
+    const escapeCsv = (val) => {
+      const str = val === null || val === undefined ? '' : String(val);
+      return /[",\n]/.test(str) ? `"${str.replace(/"/g, '""')}"` : str;
+    };
+    const header = exportCols.map((c) => escapeCsv(c.label)).join(',');
+    const body = rows
+      .map((r) => exportCols.map((c) => escapeCsv(r?.[c.key])).join(','))
+      .join('\n');
+    const blob = new Blob([`${header}\n${body}`], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `${(title || entityName || 'hr-records').toLowerCase().replace(/\s+/g, '-')}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  const entityPlural = (title || `${entityName || 'record'}s`).toLowerCase();
+
   return (
     <div className="space-y-4">
       <DataTable
@@ -137,10 +181,23 @@ export default function HrResourceTab({
         loading={isLoading}
         isRefreshing={isFetching}
         onRefresh={refetch}
+        onReset={handleResetFilters}
+        onResetFilters={handleResetFilters}
+        onExport={handleExportCsv}
         searchable
         searchValue={searchTerm}
         searchPlaceholder={searchPlaceholder}
-        onSearchChange={setSearchTerm}
+        onSearchChange={(val) => {
+          setSearchTerm(val);
+          setPage(1);
+        }}
+        itemName={entityPlural}
+        emptyMessage={`No ${entityPlural} found`}
+        emptyDescription={
+          searchTerm.trim()
+            ? 'Try adjusting your search or reset filters to see all records.'
+            : `Try adjusting your search or create a new ${(entityName || 'record').toLowerCase()}.`
+        }
         pageIndexBase={1}
         pagination={{
           page,
@@ -156,7 +213,7 @@ export default function HrResourceTab({
         getRowActions={getRowActions}
         onRowClick={onRowClick}
         headerActions={
-          canCreate && createItem ? (
+          shouldShowToolbarCreate && canCreate && createItem ? (
             <Button
               size="sm"
               onClick={() => {

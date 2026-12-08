@@ -40,15 +40,22 @@ export default function HrAuditLogsPage() {
   const totalPages = pageInfo.totalPages ?? Math.max(1, Math.ceil(totalElements / size));
   const detail = detailRes?.data || detailRes;
 
+  const handleResetFilters = () => {
+    setModuleName('');
+    setEntityName('');
+    setActionType('');
+    setPage(1);
+  };
+
   return (
-    <div className="space-y-4">
+    <div className="flex flex-col h-full bg-[var(--color-bg-base)] dark:bg-[var(--color-bg-base)] animate-in fade-in">
       <PageHeader
         title="HRMS Audit Logs"
         description="Read-only compliance audit trail of HR, Leave, Attendance, and Payroll mutations."
         icon={ShieldCheck}
       />
 
-      <div className="px-3 sm:px-5 space-y-4 pb-6">
+      <div className="flex-1 p-6 overflow-auto space-y-4">
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 p-4 rounded-xl border border-zinc-200 dark:border-[#2A2F3D] bg-white dark:bg-[#161922]">
           <FormField label="Module Name">
             <Input value={moduleName} onChange={(e) => { setModuleName(e.target.value); setPage(1); }} placeholder="e.g. PAYROLL, LEAVE" />
@@ -67,6 +74,11 @@ export default function HrAuditLogsPage() {
           loading={isLoading}
           isRefreshing={isFetching}
           onRefresh={refetch}
+          onReset={handleResetFilters}
+          onResetFilters={handleResetFilters}
+          itemName="audit logs"
+          emptyMessage="No audit logs found"
+          emptyDescription="Try adjusting your filters or wait for HR, Leave, Attendance, or Payroll activity."
           pageIndexBase={1}
           pagination={{ page, size, totalElements, totalPages }}
           onPageChange={setPage}

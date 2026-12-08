@@ -1,8 +1,7 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { useParams } from 'react-router-dom';
-import { Factory } from 'lucide-react';
+import { Factory, Plus } from 'lucide-react';
 import PageHeader from '../../../components/common/PageHeader';
-import ModuleTabs, { hrTabs } from '../../../components/module-tabs';
 import HrResourceTab from '../components/HrResourceTab';
 import HrStatusBadge from '../components/HrStatusBadge';
 import useHrPermissions from '../hooks/useHrPermissions';
@@ -16,22 +15,32 @@ import {
 export default function WorkforceAllocationPage() {
   const { companyId } = useParams();
   const { workforce: perms } = useHrPermissions();
+  const [createTrigger, setCreateTrigger] = useState(0);
 
   return (
-    <div className="space-y-4">
+    <div className="flex flex-col h-full bg-[var(--color-bg-base)] dark:bg-[var(--color-bg-base)] animate-in fade-in">
       <PageHeader
         title="Workforce Allocations"
         description="Assign employees and shifts to manufacturing orders and operations. Work center ID is optional when not yet configured."
         icon={Factory}
-      />
+      >
+        {perms.canCreate && (
+          <button
+            type="button"
+            onClick={() => setCreateTrigger((c) => c + 1)}
+            className="btn-primary flex items-center gap-2"
+          >
+            <Plus size={16} /> <span>New Allocation</span>
+          </button>
+        )}
+      </PageHeader>
 
-      <ModuleTabs tabs={hrTabs} module="HR" />
-
-      <div className="px-3 sm:px-5 pb-6">
+      <div className="flex-1 p-6 overflow-auto">
         <HrResourceTab
           title="Workforce Allocations"
           entityName="Workforce Allocation"
           companyId={companyId}
+          createSignal={createTrigger}
           useListQuery={useGetWorkforceAllocationsQuery}
           useCreateMutation={useCreateWorkforceAllocationMutation}
           useUpdateMutation={useUpdateWorkforceAllocationMutation}

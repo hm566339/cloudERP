@@ -1,8 +1,7 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { Users, Eye } from 'lucide-react';
+import { Users, Eye, Plus } from 'lucide-react';
 import PageHeader from '../../../components/common/PageHeader';
-import ModuleTabs, { hrTabs } from '../../../components/module-tabs';
 import HrResourceTab from '../components/HrResourceTab';
 import HrStatusBadge from '../components/HrStatusBadge';
 import useHrPermissions from '../hooks/useHrPermissions';
@@ -18,22 +17,32 @@ export default function EmployeeList() {
   const navigate = useNavigate();
   const { employees: perms } = useHrPermissions();
   const hrBase = companyId ? `/company/${companyId}/hr` : '/hr';
+  const [createTrigger, setCreateTrigger] = useState(0);
 
   return (
-    <div className="space-y-4">
+    <div className="flex flex-col h-full bg-[var(--color-bg-base)] dark:bg-[var(--color-bg-base)] animate-in fade-in">
       <PageHeader
         title="Employee Directory"
         description="Manage employees, employment details, and masked statutory/bank records."
         icon={Users}
-      />
+      >
+        {perms.canCreate && (
+          <button
+            type="button"
+            onClick={() => setCreateTrigger((c) => c + 1)}
+            className="btn-primary flex items-center gap-2"
+          >
+            <Plus size={16} /> <span>New Employee</span>
+          </button>
+        )}
+      </PageHeader>
 
-      <ModuleTabs tabs={hrTabs} module="HR" />
-
-      <div className="px-3 sm:px-5 pb-6">
+      <div className="flex-1 p-6 overflow-auto">
         <HrResourceTab
           title="Employees"
           entityName="Employee"
           companyId={companyId}
+          createSignal={createTrigger}
           useListQuery={useGetEmployeesQuery}
           useCreateMutation={useCreateEmployeeMutation}
           useUpdateMutation={useUpdateEmployeeMutation}

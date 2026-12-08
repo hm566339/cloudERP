@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { UserCheck, ArrowLeft } from 'lucide-react';
+import { UserCheck, ArrowLeft, User, Phone, FileText, History } from 'lucide-react';
 import PageHeader from '../../../components/common/PageHeader';
-import ModuleTabs, { hrTabs } from '../../../components/module-tabs';
+import ModuleTabs from '../../../components/module-tabs';
 import { Button } from '../../../components/common';
 import HrResourceTab from '../components/HrResourceTab';
 import HrStatusBadge from '../components/HrStatusBadge';
@@ -16,10 +16,10 @@ import {
 } from '../../../api/hr';
 
 const SUB_TABS = [
-  { key: 'profiles', label: 'Personal Profiles' },
-  { key: 'contacts', label: 'Emergency Contacts' },
-  { key: 'documents', label: 'Documents' },
-  { key: 'history', label: 'Employment History' },
+  { key: 'profiles', label: 'Personal Profiles', icon: User },
+  { key: 'contacts', label: 'Emergency Contacts', icon: Phone },
+  { key: 'documents', label: 'Documents', icon: FileText },
+  { key: 'history', label: 'Employment History', icon: History },
 ];
 
 export default function EmployeeProfile() {
@@ -45,7 +45,7 @@ export default function EmployeeProfile() {
         }
       />
 
-      <ModuleTabs tabs={hrTabs} module="HR" />
+      <ModuleTabs tabs={SUB_TABS} module="HR" activeTab={activeTab} onTabChange={setActiveTab} />
 
       <div className="px-3 sm:px-5 space-y-4 pb-6">
         {employee && (
@@ -58,23 +58,6 @@ export default function EmployeeProfile() {
             <div><span className="text-zinc-500 block">Joining Date</span><span>{employee.joiningDate || '-'}</span></div>
           </div>
         )}
-
-        <div className="flex flex-wrap gap-2 border-b border-zinc-200 dark:border-[#2A2F3D] pb-2">
-          {SUB_TABS.map((t) => (
-            <button
-              key={t.key}
-              type="button"
-              onClick={() => setActiveTab(t.key)}
-              className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
-                activeTab === t.key
-                  ? 'bg-primary text-white'
-                  : 'bg-zinc-100 text-zinc-700 hover:bg-zinc-200 dark:bg-[#1D212C] dark:text-[#A0A6B5] dark:hover:bg-[#252A38]'
-              }`}
-            >
-              {t.label}
-            </button>
-          ))}
-        </div>
 
         {activeTab === 'profiles' && (
           <HrResourceTab

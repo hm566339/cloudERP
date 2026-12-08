@@ -1,10 +1,10 @@
 import React, { useState } from 'react';
 import { useParams } from 'react-router-dom';
-import { Calendar, Send } from 'lucide-react';
+import { Calendar, Send, Plus, FileText, Scale, BookOpen, Tag, ShieldCheck } from 'lucide-react';
 import { useAppDispatch } from '../../../app/hooks';
 import { addAlert } from '../../notifications/notificationSlice';
 import PageHeader from '../../../components/common/PageHeader';
-import ModuleTabs, { hrTabs } from '../../../components/module-tabs';
+import ModuleTabs from '../../../components/module-tabs';
 import HrResourceTab from '../components/HrResourceTab';
 import HrStatusBadge from '../components/HrStatusBadge';
 import { extractHrApiError } from '../components/HrCrudModal';
@@ -19,19 +19,29 @@ import {
 } from '../../../api/hr';
 
 const SUB_TABS = [
-  { key: 'applications', label: 'Leave Applications' },
-  { key: 'balances', label: 'Leave Balances' },
-  { key: 'ledger', label: 'Leave Ledger' },
-  { key: 'types', label: 'Leave Types' },
-  { key: 'policies', label: 'Leave Policies' },
-  { key: 'holidays', label: 'Holidays' },
+  { key: 'applications', label: 'Leave Applications', icon: FileText },
+  { key: 'balances', label: 'Leave Balances', icon: Scale },
+  { key: 'ledger', label: 'Leave Ledger', icon: BookOpen },
+  { key: 'types', label: 'Leave Types', icon: Tag },
+  { key: 'policies', label: 'Leave Policies', icon: ShieldCheck },
+  { key: 'holidays', label: 'Holidays', icon: Calendar },
 ];
+
+const TAB_CREATE_LABELS = {
+  applications: 'New Leave Application',
+  balances: 'New Leave Balance',
+  ledger: 'New Ledger Entry',
+  types: 'New Leave Type',
+  policies: 'New Leave Policy',
+  holidays: 'New Holiday',
+};
 
 export default function LeaveManagement() {
   const { companyId } = useParams();
   const dispatch = useAppDispatch();
   const { leave: perms } = useHrPermissions();
   const [activeTab, setActiveTab] = useState('applications');
+  const [createTrigger, setCreateTrigger] = useState(0);
 
   const [submitLeave] = useSubmitLeaveApplicationMutation();
 
@@ -45,39 +55,43 @@ export default function LeaveManagement() {
     }
   };
 
+  const activeCreateLabel = TAB_CREATE_LABELS[activeTab];
+
   return (
-    <div className="space-y-4">
+    <div className="flex flex-col h-full bg-[var(--color-bg-base)] dark:bg-[var(--color-bg-base)] animate-in fade-in">
       <PageHeader
         title="Leave & Holidays"
         description="Apply for leave, submit to approval workflow, inspect balances and immutable ledger entries, and manage holiday calendars."
         icon={Calendar}
+      >
+        {activeCreateLabel && perms.canCreate && (
+          <button
+            type="button"
+            onClick={() => setCreateTrigger((c) => c + 1)}
+            className="btn-primary flex items-center gap-2"
+          >
+            <Plus size={16} /> <span>{activeCreateLabel}</span>
+          </button>
+        )}
+      </PageHeader>
+
+      <ModuleTabs
+        tabs={SUB_TABS}
+        module="HR"
+        activeTab={activeTab}
+        onTabChange={(nextTab) => {
+          setActiveTab(nextTab);
+          setCreateTrigger(0);
+        }}
       />
 
-      <ModuleTabs tabs={hrTabs} module="HR" />
-
-      <div className="px-3 sm:px-5 space-y-4 pb-6">
-        <div className="flex flex-wrap gap-2 border-b border-zinc-200 dark:border-[#2A2F3D] pb-2">
-          {SUB_TABS.map((t) => (
-            <button
-              key={t.key}
-              type="button"
-              onClick={() => setActiveTab(t.key)}
-              className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
-                activeTab === t.key
-                  ? 'bg-primary text-white'
-                  : 'bg-zinc-100 text-zinc-700 hover:bg-zinc-200 dark:bg-[#1D212C] dark:text-[#A0A6B5] dark:hover:bg-[#252A38]'
-              }`}
-            >
-              {t.label}
-            </button>
-          ))}
-        </div>
-
+      <div className="flex-1 p-6 overflow-auto space-y-4">
         {activeTab === 'applications' && (
           <HrResourceTab
             title="Leave Applications"
             entityName="Leave Application"
             companyId={companyId}
+            createSignal={createTrigger}
             useListQuery={useGetLeaveApplicationsQuery}
             useCreateMutation={useCreateLeaveApplicationMutation}
             useUpdateMutation={useUpdateLeaveApplicationMutation}
@@ -124,6 +138,7 @@ export default function LeaveManagement() {
             title="Leave Balances"
             entityName="Leave Balance"
             companyId={companyId}
+            createSignal={createTrigger}
             useListQuery={useGetLeaveBalancesQuery}
             useCreateMutation={useCreateLeaveBalanceMutation}
             useUpdateMutation={useUpdateLeaveBalanceMutation}
@@ -158,6 +173,7 @@ export default function LeaveManagement() {
             title="Leave Ledger Entries"
             entityName="Ledger Entry"
             companyId={companyId}
+            createSignal={createTrigger}
             useListQuery={useGetLeaveLedgerEntriesQuery}
             useCreateMutation={useCreateLeaveLedgerEntryMutation}
             canCreate={perms.canCreate}
@@ -187,6 +203,7 @@ export default function LeaveManagement() {
             title="Leave Types"
             entityName="Leave Type"
             companyId={companyId}
+            createSignal={createTrigger}
             useListQuery={useGetLeaveTypesQuery}
             useCreateMutation={useCreateLeaveTypeMutation}
             useUpdateMutation={useUpdateLeaveTypeMutation}
@@ -222,6 +239,7 @@ export default function LeaveManagement() {
             title="Leave Policies"
             entityName="Leave Policy"
             companyId={companyId}
+            createSignal={createTrigger}
             useListQuery={useGetLeavePoliciesQuery}
             useCreateMutation={useCreateLeavePolicyMutation}
             useUpdateMutation={useUpdateLeavePolicyMutation}
@@ -254,6 +272,7 @@ export default function LeaveManagement() {
             title="Holidays"
             entityName="Holiday"
             companyId={companyId}
+            createSignal={createTrigger}
             useListQuery={useGetHolidaysQuery}
             useCreateMutation={useCreateHolidayMutation}
             useUpdateMutation={useUpdateHolidayMutation}

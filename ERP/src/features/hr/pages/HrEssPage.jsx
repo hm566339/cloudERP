@@ -1,10 +1,10 @@
 import React, { useState } from 'react';
 import { useParams } from 'react-router-dom';
-import { Megaphone, Send } from 'lucide-react';
+import { Megaphone, Send, Plus, FileText } from 'lucide-react';
 import { useAppDispatch } from '../../../app/hooks';
 import { addAlert } from '../../notifications/notificationSlice';
 import PageHeader from '../../../components/common/PageHeader';
-import ModuleTabs, { hrTabs } from '../../../components/module-tabs';
+import ModuleTabs from '../../../components/module-tabs';
 import HrResourceTab from '../components/HrResourceTab';
 import HrStatusBadge from '../components/HrStatusBadge';
 import { extractHrApiError } from '../components/HrCrudModal';
@@ -14,11 +14,22 @@ import {
   useGetHrRequestsQuery, useCreateHrRequestMutation, useUpdateHrRequestMutation, useDeleteHrRequestMutation, useSubmitHrRequestMutation,
 } from '../../../api/hr';
 
+const SUB_TABS = [
+  { key: 'announcements', label: 'Announcements', icon: Megaphone },
+  { key: 'requests', label: 'HR Requests', icon: FileText },
+];
+
+const TAB_CREATE_LABELS = {
+  announcements: 'New Announcement',
+  requests: 'New HR Request',
+};
+
 export default function HrEssPage() {
   const { companyId } = useParams();
   const dispatch = useAppDispatch();
   const { ess: perms } = useHrPermissions();
   const [activeTab, setActiveTab] = useState('announcements');
+  const [createTrigger, setCreateTrigger] = useState(0);
 
   const [submitHrRequest] = useSubmitHrRequestMutation();
 
@@ -32,42 +43,43 @@ export default function HrEssPage() {
     }
   };
 
+  const activeCreateLabel = TAB_CREATE_LABELS[activeTab];
+
   return (
-    <div className="space-y-4">
+    <div className="flex flex-col h-full bg-[var(--color-bg-base)] dark:bg-[var(--color-bg-base)] animate-in fade-in">
       <PageHeader
         title="ESS & HR Requests"
         description="Publish company announcements and manage employee self-service HR requests with workflow approvals."
         icon={Megaphone}
+      >
+        {activeCreateLabel && perms.canCreate && (
+          <button
+            type="button"
+            onClick={() => setCreateTrigger((c) => c + 1)}
+            className="btn-primary flex items-center gap-2"
+          >
+            <Plus size={16} /> <span>{activeCreateLabel}</span>
+          </button>
+        )}
+      </PageHeader>
+
+      <ModuleTabs
+        tabs={SUB_TABS}
+        module="HR"
+        activeTab={activeTab}
+        onTabChange={(nextTab) => {
+          setActiveTab(nextTab);
+          setCreateTrigger(0);
+        }}
       />
 
-      <ModuleTabs tabs={hrTabs} module="HR" />
-
-      <div className="px-3 sm:px-5 space-y-4 pb-6">
-        <div className="flex flex-wrap gap-2 border-b border-zinc-200 dark:border-[#2A2F3D] pb-2">
-          {[
-            { key: 'announcements', label: 'Announcements' },
-            { key: 'requests', label: 'HR Requests' },
-          ].map((t) => (
-            <button
-              key={t.key}
-              type="button"
-              onClick={() => setActiveTab(t.key)}
-              className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
-                activeTab === t.key
-                  ? 'bg-primary text-white'
-                  : 'bg-zinc-100 text-zinc-700 hover:bg-zinc-200 dark:bg-[#1D212C] dark:text-[#A0A6B5] dark:hover:bg-[#252A38]'
-              }`}
-            >
-              {t.label}
-            </button>
-          ))}
-        </div>
-
+      <div className="flex-1 p-6 overflow-auto space-y-4">
         {activeTab === 'announcements' && (
           <HrResourceTab
             title="HR Announcements"
             entityName="Announcement"
             companyId={companyId}
+            createSignal={createTrigger}
             useListQuery={useGetHrAnnouncementsQuery}
             useCreateMutation={useCreateHrAnnouncementMutation}
             useUpdateMutation={useUpdateHrAnnouncementMutation}
@@ -109,6 +121,7 @@ export default function HrEssPage() {
             title="HR Requests"
             entityName="HR Request"
             companyId={companyId}
+            createSignal={createTrigger}
             useListQuery={useGetHrRequestsQuery}
             useCreateMutation={useCreateHrRequestMutation}
             useUpdateMutation={useUpdateHrRequestMutation}

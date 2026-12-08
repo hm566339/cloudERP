@@ -2,7 +2,6 @@ import React from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { Users, Calendar, Clock, Wallet, Building2, Factory, Megaphone, ArrowRight } from 'lucide-react';
 import PageHeader from '../../../components/common/PageHeader';
-import ModuleTabs, { hrTabs } from '../../../components/module-tabs';
 import HrStatusBadge from '../components/HrStatusBadge';
 import {
   useGetEmployeesQuery,
@@ -61,8 +60,6 @@ export default function HRDashboard() {
         description="Manage organization masters, employees, attendance, leave, payroll runs, statutory compliance, and workforce allocations."
         icon={Users}
       />
-
-      <ModuleTabs tabs={hrTabs} module="HR" />
 
       <div className="px-3 sm:px-5 space-y-5 pb-6">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
