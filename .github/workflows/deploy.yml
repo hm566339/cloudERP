@@ -27,6 +27,7 @@ on:
           - communication
           - manufacturing
           - sales-crm
+          - hrms
           - none
       deploy_to_server:
         description: 'Deploy to production server after build?'
@@ -75,6 +76,8 @@ jobs:
               - 'manufacturing/**'
             sales-crm:
               - 'sales-crm/**'
+            hrms:
+              - 'hrms-service/**'
 
       - name: Resolve Target Matrix
         id: resolve
@@ -82,7 +85,7 @@ jobs:
           if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
             SELECTED="${{ inputs.service }}"
             if [ "$SELECTED" = "all" ]; then
-              MATRIX='["frontend","gateway","auth","account","inventory","workflow","communication","manufacturing","sales-crm"]'
+              MATRIX='["frontend","gateway","auth","account","inventory","workflow","communication","manufacturing","sales-crm","hrms"]'
             elif [ "$SELECTED" = "none" ]; then
               MATRIX='[]'
             else
@@ -155,6 +158,10 @@ jobs:
               echo "context=./sales-crm" >> "$GITHUB_OUTPUT"
               echo "dockerfile=./sales-crm/Dockerfile" >> "$GITHUB_OUTPUT"
               ;;
+            hrms)
+              echo "context=./hrms-service" >> "$GITHUB_OUTPUT"
+              echo "dockerfile=./hrms-service/Dockerfile" >> "$GITHUB_OUTPUT"
+              ;;
           esac
 
       - name: Set up Java JDK 17
@@ -162,6 +169,13 @@ jobs:
         uses: actions/setup-java@v4
         with:
           java-version: '17'
+          distribution: 'temurin'
+
+      - name: Set up Java JDK 21
+        if: matrix.service == 'hrms'
+        uses: actions/setup-java@v4
+        with:
+          java-version: '21'
           distribution: 'temurin'
 
       - name: Run Communication Service Tests
@@ -177,6 +191,12 @@ jobs:
           cd sales-crm
           chmod +x mvnw
           ./mvnw test
+
+      - name: Run HRMS Service Tests
+        if: matrix.service == 'hrms'
+        run: |
+          cd hrms-service
+          mvn -B test
 
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
