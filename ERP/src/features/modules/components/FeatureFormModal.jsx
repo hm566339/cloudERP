@@ -187,9 +187,9 @@ export default function FeatureFormModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-zinc-900/50 dark:bg-black/70 backdrop-blur-sm animate-in fade-in duration-150">
-      <div className="bg-white dark:bg-[#161922] rounded-xl shadow-2xl w-full max-w-lg overflow-hidden border border-zinc-200 dark:border-[#2A2F3D]">
+      <div className="bg-white dark:bg-[#161922] rounded-xl shadow-2xl w-full max-w-lg max-h-[90vh] flex flex-col overflow-hidden border border-zinc-200 dark:border-[#2A2F3D]">
         {/* Header */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-zinc-100 dark:border-[#2A2F3D] bg-zinc-50/50 dark:bg-[#1D212C]">
+        <div className="shrink-0 flex items-center justify-between px-6 py-4 border-b border-zinc-100 dark:border-[#2A2F3D] bg-zinc-50/50 dark:bg-[#1D212C]">
           <div>
             <h2 className="text-base font-semibold text-zinc-900 dark:text-[#E6E8EE]">
               {isEditMode ? 'Edit Global Feature' : 'Create Global Feature'}
@@ -211,14 +211,14 @@ export default function FeatureFormModal({
           </button>
         </div>
 
-        {/* Global Master Data Banner */}
-        <div className="mx-6 mt-4 p-3 bg-indigo-50 dark:bg-indigo-950/30 border border-indigo-200 dark:border-indigo-900/50 rounded-lg flex items-center gap-2.5 text-xs font-medium text-indigo-900 dark:text-indigo-300">
-          <Globe size={16} className="text-indigo-600 dark:text-indigo-400 shrink-0" />
-          <span>Global System Feature — Available to all organizations and companies</span>
-        </div>
-
-        {/* Form Body */}
-        <form onSubmit={handleSubmit} className="p-6 pt-4 space-y-4">
+        {/* Form */}
+        <form onSubmit={handleSubmit} className="flex-1 min-h-0 flex flex-col">
+          <div className="flex-1 overflow-y-auto p-6 pt-4 space-y-4">
+            {/* Global Master Data Banner */}
+            <div className="p-3 bg-indigo-50 dark:bg-indigo-950/30 border border-indigo-200 dark:border-indigo-900/50 rounded-lg flex items-center gap-2.5 text-xs font-medium text-indigo-900 dark:text-indigo-300">
+              <Globe size={16} className="text-indigo-600 dark:text-indigo-400 shrink-0" />
+              <span>Global System Feature — Available to all organizations and companies</span>
+            </div>
           {submitError && (
             <div className="p-3 bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-900/60 rounded-lg flex items-start gap-2.5 text-xs text-rose-700 dark:text-rose-400">
               <AlertTriangle size={15} className="shrink-0 mt-0.5" />
@@ -474,8 +474,10 @@ export default function FeatureFormModal({
             </span>
           </div>
 
+          </div>
+
           {/* Form Actions */}
-          <div className="pt-4 border-t border-zinc-100 dark:border-[#2A2F3D] flex items-center justify-end gap-3">
+          <div className="shrink-0 px-6 py-4 border-t border-zinc-100 dark:border-[#2A2F3D] bg-zinc-50/50 dark:bg-[#1D212C] flex items-center justify-end gap-3">
             <button
               type="button"
               onClick={onClose}
