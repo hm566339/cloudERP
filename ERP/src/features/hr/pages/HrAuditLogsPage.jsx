@@ -2,7 +2,6 @@ import React, { useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { ShieldCheck, Eye } from 'lucide-react';
 import PageHeader from '../../../components/common/PageHeader';
-import ModuleTabs, { hrTabs } from '../../../components/module-tabs';
 import DataTable from '../../../components/data-table';
 import { FormField, Input, Modal } from '../../../components/common';
 import HrStatusBadge from '../components/HrStatusBadge';
@@ -48,8 +47,6 @@ export default function HrAuditLogsPage() {
         description="Read-only compliance audit trail of HR, Leave, Attendance, and Payroll mutations."
         icon={ShieldCheck}
       />
-
-      <ModuleTabs tabs={hrTabs} module="HR" />
 
       <div className="px-3 sm:px-5 space-y-4 pb-6">
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 p-4 rounded-xl border border-zinc-200 dark:border-[#2A2F3D] bg-white dark:bg-[#161922]">
