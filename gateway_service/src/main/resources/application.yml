@@ -6,6 +6,10 @@ spring:
 
 server:
   max-http-request-header-size: 32KB
+  tomcat:
+    threads:
+      max: ${TOMCAT_MAX_THREADS:25}
+      min-spare: ${TOMCAT_MIN_SPARE_THREADS:5}
 
 app:
   cors:

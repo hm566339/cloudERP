@@ -20,6 +20,15 @@ services:
     image: postgres:16-alpine
     container_name: erp-db
     restart: unless-stopped
+    command:
+      - "postgres"
+      - "-c"
+      - "shared_buffers=256MB"
+      - "-c"
+      - "work_mem=4MB"
+      - "-c"
+      - "max_connections=80"
+    mem_limit: 512m
     environment:
       POSTGRES_USER: ${POSTGRES_USER:-postgres}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
@@ -48,9 +57,11 @@ services:
     image: rabbitmq:3.13-management-alpine
     container_name: erp-rabbitmq
     restart: unless-stopped
+    mem_limit: 256m
     environment:
       RABBITMQ_DEFAULT_USER: ${RABBITMQ_DEFAULT_USER:-mark2}
       RABBITMQ_DEFAULT_PASS: ${RABBITMQ_DEFAULT_PASS:-mark2secret}
+      RABBITMQ_VM_MEMORY_HIGH_WATERMARK: ${RABBITMQ_VM_MEMORY_HIGH_WATERMARK:-180MB}
     ports:
       - "127.0.0.1:5672:5672"
       - "127.0.0.1:15672:15672"
@@ -80,10 +91,12 @@ services:
       dockerfile: dockerfile
     container_name: erp-auth-service
     restart: unless-stopped
+    mem_limit: 384m
     env_file:
       - path: ./.env
         required: false
     environment:
+      JAVA_TOOL_OPTIONS: ${AUTH_JAVA_TOOL_OPTIONS:--XX:+UseSerialGC -Xms96m -Xmx224m -XX:MaxMetaspaceSize=112m -XX:ReservedCodeCacheSize=48m -Xss256k -XX:+ExitOnOutOfMemoryError}
       # --- Database ---
       DB_URL: jdbc:postgresql://db:5432/sso
       DB_USERNAME: ${POSTGRES_USER:-postgres}
@@ -147,10 +160,12 @@ services:
       dockerfile: dockerfile
     container_name: erp-account-service
     restart: unless-stopped
+    mem_limit: 420m
     env_file:
       - path: ./.env
         required: false
     environment:
+      JAVA_TOOL_OPTIONS: ${ACCOUNT_JAVA_TOOL_OPTIONS:--XX:+UseSerialGC -Xms96m -Xmx256m -XX:MaxMetaspaceSize=112m -XX:ReservedCodeCacheSize=48m -Xss256k -XX:+ExitOnOutOfMemoryError}
       DB_URL: jdbc:postgresql://db:5432/account
       DB_USERNAME: ${POSTGRES_USER:-postgres}
       DB_PASSWORD: ${POSTGRES_PASSWORD}
@@ -206,10 +221,12 @@ services:
       dockerfile: dockerfile
     container_name: erp-gateway-service
     restart: unless-stopped
+    mem_limit: 420m
     env_file:
       - path: ./.env
         required: false
     environment:
+      JAVA_TOOL_OPTIONS: ${GATEWAY_JAVA_TOOL_OPTIONS:--XX:+UseSerialGC -Xms96m -Xmx256m -XX:MaxMetaspaceSize=112m -XX:ReservedCodeCacheSize=48m -Xss256k -XX:+ExitOnOutOfMemoryError}
       AUTH_SERVER_BASE_URI: http://auth-service:8090
       AUTH_SERVICE_BASE_URL: http://auth-service:8090
       CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-https://www.mark2.in,https://mark2.in,http://localhost:3001}
@@ -240,10 +257,12 @@ services:
       dockerfile: Dockerfile
     container_name: erp-workflow-service
     restart: unless-stopped
+    mem_limit: 384m
     env_file:
       - path: ./.env
         required: false
     environment:
+      JAVA_TOOL_OPTIONS: ${WORKFLOW_JAVA_TOOL_OPTIONS:--XX:+UseSerialGC -Xms96m -Xmx224m -XX:MaxMetaspaceSize=112m -XX:ReservedCodeCacheSize=48m -Xss256k -XX:+ExitOnOutOfMemoryError}
       DB_URL: jdbc:postgresql://db:5432/workflow_db
       DB_USERNAME: ${POSTGRES_USER:-postgres}
       DB_PASSWORD: ${POSTGRES_PASSWORD}
@@ -286,10 +305,12 @@ services:
       dockerfile: dockerfile
     container_name: erp-inventory-service
     restart: unless-stopped
+    mem_limit: 384m
     env_file:
       - path: ./.env
         required: false
     environment:
+      JAVA_TOOL_OPTIONS: ${INVENTORY_JAVA_TOOL_OPTIONS:--XX:+UseSerialGC -Xms96m -Xmx224m -XX:MaxMetaspaceSize=112m -XX:ReservedCodeCacheSize=48m -Xss256k -XX:+ExitOnOutOfMemoryError}
       DB_URL: jdbc:postgresql://db:5432/inventory
       DB_USERNAME: ${POSTGRES_USER:-postgres}
       DB_PASSWORD: ${POSTGRES_PASSWORD}
@@ -341,10 +362,12 @@ services:
       dockerfile: Dockerfile
     container_name: erp-communication-service
     restart: unless-stopped
+    mem_limit: 384m
     env_file:
       - path: ./.env
         required: false
     environment:
+      JAVA_TOOL_OPTIONS: ${COMM_JAVA_TOOL_OPTIONS:--XX:+UseSerialGC -Xms96m -Xmx224m -XX:MaxMetaspaceSize=112m -XX:ReservedCodeCacheSize=48m -Xss256k -XX:+ExitOnOutOfMemoryError}
       DB_URL: jdbc:postgresql://db:5432/communication_db
       DB_USERNAME: ${POSTGRES_USER:-postgres}
       DB_PASSWORD: ${POSTGRES_PASSWORD}
@@ -396,10 +419,12 @@ services:
       dockerfile: Dockerfile
     container_name: erp-manufacturing-service
     restart: unless-stopped
+    mem_limit: 384m
     env_file:
       - path: ./.env
         required: false
     environment:
+      JAVA_TOOL_OPTIONS: ${MFG_JAVA_TOOL_OPTIONS:--XX:+UseSerialGC -Xms96m -Xmx224m -XX:MaxMetaspaceSize=112m -XX:ReservedCodeCacheSize=48m -Xss256k -XX:+ExitOnOutOfMemoryError}
       DB_URL: jdbc:postgresql://db:5432/manufacturing
       DB_USERNAME: ${POSTGRES_USER:-postgres}
       DB_PASSWORD: ${POSTGRES_PASSWORD}
@@ -443,10 +468,12 @@ services:
       dockerfile: Dockerfile
     container_name: erp-sales-crm
     restart: unless-stopped
+    mem_limit: 384m
     env_file:
       - path: ./.env
         required: false
     environment:
+      JAVA_TOOL_OPTIONS: ${CRM_JAVA_TOOL_OPTIONS:--XX:+UseSerialGC -Xms96m -Xmx224m -XX:MaxMetaspaceSize=112m -XX:ReservedCodeCacheSize=48m -Xss256k -XX:+ExitOnOutOfMemoryError}
       DB_URL: jdbc:postgresql://db:5432/crm_db?stringtype=unspecified
       DB_USERNAME: ${POSTGRES_USER:-postgres}
       DB_PASSWORD: ${POSTGRES_PASSWORD}
@@ -504,10 +531,12 @@ services:
       dockerfile: Dockerfile
     container_name: erp-hrms-service
     restart: unless-stopped
+    mem_limit: 420m
     env_file:
       - path: ./.env
         required: false
     environment:
+      JAVA_TOOL_OPTIONS: ${HRMS_JAVA_TOOL_OPTIONS:--XX:+UseSerialGC -Xms96m -Xmx256m -XX:MaxMetaspaceSize=112m -XX:ReservedCodeCacheSize=48m -Xss256k -XX:+ExitOnOutOfMemoryError}
       SERVER_PORT: 8087
       SPRING_APPLICATION_NAME: hrms-service
       SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/hrms_db
@@ -561,6 +590,7 @@ services:
       dockerfile: Dockerfile.frontend
     container_name: erp-frontend
     restart: unless-stopped
+    mem_limit: 128m
     environment:
       VITE_BASE_PATH: ${VITE_BASE_PATH:-/erp/}
       VITE_API_BASE_URL: ${VITE_API_BASE_URL:-/api}
