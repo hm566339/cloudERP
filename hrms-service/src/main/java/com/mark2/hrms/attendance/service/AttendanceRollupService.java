@@ -8,12 +8,15 @@ import com.mark2.hrms.common.enums.AttendanceStatus;
 import com.mark2.hrms.common.enums.PunchType;
 import com.mark2.hrms.employee.entity.Employee;
 import com.mark2.hrms.employee.repository.EmployeeRepository;
+import com.mark2.hrms.integration.notification.HrNotificationService;
 import com.mark2.hrms.org.entity.HrCompanySettings;
 import com.mark2.hrms.org.entity.Shift;
 import com.mark2.hrms.org.repository.HrCompanySettingsRepository;
 import com.mark2.hrms.org.repository.ShiftRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -36,6 +39,10 @@ public class AttendanceRollupService {
     private final EmployeeRepository employeeRepository;
     private final ShiftRepository shiftRepository;
     private final HrCompanySettingsRepository companySettingsRepository;
+
+    @Autowired(required = false)
+    @Lazy
+    private HrNotificationService hrNotificationService;
 
     @Transactional
     public AttendanceRecord rollupAttendanceForDate(UUID companyId, UUID employeeId, LocalDate workDate) {
@@ -167,6 +174,19 @@ public class AttendanceRollupService {
             if (!saved.getId().equals(punch.getAttendanceRecordId())) {
                 punch.setAttendanceRecordId(saved.getId());
                 punchRepository.save(punch);
+            }
+        }
+        if (hrNotificationService != null) {
+            String anomalyType = null;
+            if (Boolean.TRUE.equals(saved.getIsMissingPunch())) {
+                anomalyType = "MISSING_PUNCH";
+            } else if (saved.getLateMinutes() != null && saved.getLateMinutes() > 0) {
+                anomalyType = "LATE_ARRIVAL";
+            } else if (saved.getEarlyDepartureMinutes() != null && saved.getEarlyDepartureMinutes() > 0) {
+                anomalyType = "EARLY_DEPARTURE";
+            }
+            if (anomalyType != null) {
+                hrNotificationService.enqueueAttendanceAnomaly(saved, anomalyType);
             }
         }
         log.info("Rolled up attendance: companyId={}, employeeId={}, date={}, workingHours={}, lateMinutes={}, earlyMinutes={}, overtimeHours={}, status={}",

@@ -1,5 +1,6 @@
 package com.mark2.hrms.integration.notification;
 
+import com.mark2.hrms.attendance.entity.AttendanceRecord;
 import com.mark2.hrms.common.enums.IntegrationSyncStatus;
 import com.mark2.hrms.common.enums.OutboxStatus;
 import com.mark2.hrms.employee.entity.Employee;
@@ -10,6 +11,7 @@ import com.mark2.hrms.integration.outbox.HrmsOutboxPollerService;
 import com.mark2.hrms.integration.repository.NotificationDispatchLogRepository;
 import com.mark2.hrms.integration.workflow.WorkflowServiceClient;
 import com.mark2.hrms.leave.entity.LeaveApplication;
+import com.mark2.hrms.payroll.entity.PayrollRun;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -200,5 +202,57 @@ class HrNotificationServiceTest {
         verify(workflowServiceClient).publishDomainEvent(
                 eq(companyId), eq("HR_LEAVE_APPROVED"), eq("LEAVE_APPLICATION"),
                 eq(leaveId), eq("LA-1234"), any());
+    }
+
+    @Test
+    void enqueueHrAutomationEvents_emitsAttendanceAnomalyAndPayrollCalculatedAndFinalized() {
+        UUID companyId = UUID.randomUUID();
+        UUID empId = UUID.randomUUID();
+        UUID attId = UUID.randomUUID();
+        UUID runId = UUID.randomUUID();
+
+        Employee emp = Employee.builder().fullName("Neha Verma").workEmail("neha@company.com").build();
+        emp.setId(empId);
+        emp.setCompanyId(companyId);
+        when(employeeRepository.findByIdAndCompanyIdAndIsDeletedFalse(empId, companyId)).thenReturn(Optional.of(emp));
+
+        AttendanceRecord att = AttendanceRecord.builder()
+                .employeeId(empId)
+                .attendanceDate(LocalDate.of(2026, 12, 9))
+                .lateMinutes(25)
+                .earlyDepartureMinutes(0)
+                .workingHours(new BigDecimal("7.50"))
+                .build();
+        att.setId(attId);
+        att.setCompanyId(companyId);
+
+        PayrollRun run = PayrollRun.builder()
+                .payrollMonth(12)
+                .payrollYear(2026)
+                .totalGross(new BigDecimal("250000.00"))
+                .totalNet(new BigDecimal("215000.00"))
+                .calculationVersion(1)
+                .build();
+        run.setId(runId);
+        run.setCompanyId(companyId);
+
+        service.enqueueAttendanceAnomaly(att, "LATE_ARRIVAL");
+        service.enqueuePayrollCalculated(run, 12);
+        service.enqueuePayrollFinalized(run, 12);
+
+        ArgumentCaptor<JsonNode> payloadCaptor = ArgumentCaptor.forClass(JsonNode.class);
+        verify(outboxPollerService, times(3)).enqueueEvent(
+                eq(companyId), anyString(), any(UUID.class),
+                eq(HrmsOutboxPollerService.EVENT_HR_AUTOMATION_DOMAIN_EVENT),
+                anyString(), isNull(), payloadCaptor.capture());
+
+        List<String> eventNames = payloadCaptor.getAllValues().stream()
+                .map(n -> n.get("eventName").asText())
+                .toList();
+        assertThat(eventNames).containsExactly(
+                "HR_ATTENDANCE_ANOMALY_DETECTED",
+                "HR_PAYROLL_CALCULATED",
+                "HR_PAYROLL_FINALIZED"
+        );
     }
 }

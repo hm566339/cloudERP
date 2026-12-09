@@ -1,4 +1,4 @@
-export const DEFAULT_WORKFLOW_FOLDERS = ['Sales', 'Purchase', 'Expenses', 'Account', 'GST', 'Inventory', 'Manufacturing', 'CRM', 'General'];
+export const DEFAULT_WORKFLOW_FOLDERS = ['Sales', 'Purchase', 'Expenses', 'Account', 'GST', 'Inventory', 'Manufacturing', 'CRM', 'HR & Payroll', 'General'];
 
 const memoryStorage = new Map();
 
@@ -243,6 +243,18 @@ const classifyTokenToFolder = (token) => {
   ) {
     return 'CRM';
   }
+  if (
+    upper.startsWith('HR_') ||
+    upper.startsWith('LEAVE_') ||
+    upper.startsWith('ATTENDANCE_') ||
+    upper.startsWith('PAYROLL_') ||
+    upper.startsWith('PAYSLIP') ||
+    upper === 'HR' ||
+    upper === 'HRMS' ||
+    upper === 'HR & PAYROLL'
+  ) {
+    return 'HR & Payroll';
+  }
   return null;
 };
 
@@ -312,6 +324,15 @@ export function inferWorkflowFolder(workflow, folderOverrides = {}) {
   }
   if (nameUpper.includes('CRM') || nameUpper.includes('LEAD')) {
     return 'CRM';
+  }
+  if (
+    nameUpper.includes('HR & PAYROLL') ||
+    nameUpper.includes('LEAVE') ||
+    nameUpper.includes('ATTENDANCE') ||
+    nameUpper.includes('PAYROLL') ||
+    nameUpper.includes('PAYSLIP')
+  ) {
+    return 'HR & Payroll';
   }
 
   return 'General';

@@ -254,6 +254,12 @@ export const NODE_REGISTRY = {
           { value: 'JOB_CARD_COMPLETED', label: 'Manufacturing: Job Card Completed' },
           { value: 'WIP_STAGE_UPDATED', label: 'Manufacturing: WIP Stage Updated' },
           { value: 'WIP_COMPLETED', label: 'Manufacturing: WIP Completed' },
+          { value: 'HR_LEAVE_REQUESTED', label: 'HR & Payroll: Leave Request Submitted' },
+          { value: 'HR_LEAVE_DECISION_RECORDED', label: 'HR & Payroll: Leave Approved / Rejected' },
+          { value: 'HR_ATTENDANCE_ANOMALY_DETECTED', label: 'HR & Payroll: Attendance Anomaly Detected' },
+          { value: 'HR_PAYROLL_CALCULATED', label: 'HR & Payroll: Payroll Run Calculated' },
+          { value: 'HR_PAYROLL_FINALIZED', label: 'HR & Payroll: Payroll Run Finalized' },
+          { value: 'HR_PAYSLIPS_READY', label: 'HR & Payroll: Payslips Ready' },
         ],
       },
       {

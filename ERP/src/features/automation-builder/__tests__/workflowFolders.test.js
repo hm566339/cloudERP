@@ -63,7 +63,7 @@ describe('Automation Studio Folder Grouping & Tenant Isolation Test Suite', () =
   ];
 
   it('1. Automatically infers and groups Sales, Purchase, Expenses, CRM, and General folders', () => {
-    assert.deepEqual(DEFAULT_WORKFLOW_FOLDERS, ['Sales', 'Purchase', 'Expenses', 'Account', 'GST', 'Inventory', 'Manufacturing', 'CRM', 'General']);
+    assert.deepEqual(DEFAULT_WORKFLOW_FOLDERS, ['Sales', 'Purchase', 'Expenses', 'Account', 'GST', 'Inventory', 'Manufacturing', 'CRM', 'HR & Payroll', 'General']);
 
     assert.equal(inferWorkflowFolder(sampleWorkflows[0]), 'Sales');
     assert.equal(inferWorkflowFolder(sampleWorkflows[1]), 'Sales');
@@ -78,6 +78,14 @@ describe('Automation Studio Folder Grouping & Tenant Isolation Test Suite', () =
     assert.equal(
       inferWorkflowFolder({ id: 'wf-explicit', name: 'Generic', folderName: 'Sales' }),
       'Sales'
+    );
+    assert.equal(
+      inferWorkflowFolder({ id: 'wf-hr-1', name: 'Leave Request Submitted', triggerConfig: JSON.stringify({ eventName: 'HR_LEAVE_REQUESTED' }) }),
+      'HR & Payroll'
+    );
+    assert.equal(
+      inferWorkflowFolder({ id: 'wf-hr-2', name: 'Payroll Finalized', templateKey: 'HR_PAYROLL_FINALIZED', triggerConfig: JSON.stringify({ eventName: 'HR_PAYROLL_FINALIZED' }) }),
+      'HR & Payroll'
     );
 
     const groups = groupWorkflowsByFolder(sampleWorkflows);

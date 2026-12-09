@@ -8,6 +8,7 @@ import com.mark2.hrms.common.web.BusinessRuleException;
 import com.mark2.hrms.common.web.ResourceNotFoundException;
 import com.mark2.hrms.employee.entity.Employee;
 import com.mark2.hrms.employee.repository.EmployeeRepository;
+import com.mark2.hrms.integration.notification.HrNotificationService;
 import com.mark2.hrms.leave.entity.LeaveApplication;
 import com.mark2.hrms.leave.entity.LeaveType;
 import com.mark2.hrms.leave.repository.LeaveApplicationRepository;
@@ -22,6 +23,8 @@ import com.mark2.hrms.payroll.mapper.PayrollRunMapper;
 import com.mark2.hrms.payroll.repository.*;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import tools.jackson.databind.JsonNode;
@@ -64,6 +67,10 @@ public class PayrollCalculationService {
     private final BranchRepository branchRepository;
     private final PayrollRunMapper payrollRunMapper;
     private final ObjectMapper objectMapper;
+
+    @Autowired(required = false)
+    @Lazy
+    private HrNotificationService hrNotificationService;
 
     @Transactional
     public PayrollRunResponse calculateRun(UUID payrollRunId) {
@@ -306,6 +313,9 @@ public class PayrollCalculationService {
         PayrollRun savedRun = payrollRunRepository.save(run);
         log.info("Calculated payroll run: companyId={}, runId={}, employees={}, totalGross={}, totalNet={}",
                 companyId, savedRun.getId(), processedCount, savedRun.getTotalGross(), savedRun.getTotalNet());
+        if (hrNotificationService != null) {
+            hrNotificationService.enqueuePayrollCalculated(savedRun, processedCount);
+        }
         return payrollRunMapper.toResponse(savedRun);
     }
 
@@ -325,6 +335,10 @@ public class PayrollCalculationService {
         }
         PayrollRun saved = payrollRunRepository.save(run);
         log.info("Finalized payroll run: companyId={}, runId={}, status={}", companyId, saved.getId(), saved.getStatus());
+        if (hrNotificationService != null) {
+            int count = saved.getTotalEmployees() != null ? saved.getTotalEmployees() : 0;
+            hrNotificationService.enqueuePayrollFinalized(saved, count);
+        }
         return payrollRunMapper.toResponse(saved);
     }
 

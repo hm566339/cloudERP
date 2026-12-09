@@ -627,4 +627,37 @@ class SystemAdminAutomationTemplateServiceTest {
                 new com.erp.workflow.automation.compiler.DagCompiler(new com.fasterxml.jackson.databind.ObjectMapper());
         assertNotNull(compiler.compile(tpl.getDraftGraph()));
     }
+
+    @Test
+    void seedBuiltInHrAndPayrollTemplates_compileCleanlyAndProvisionIdempotently() {
+        templateService.seedBuiltInTemplatesIfMissing();
+        List<AutomationWorkflowResponse> templates = templateService.listSystemTemplates();
+
+        List<String> expectedKeys = List.of(
+                SystemAdminAutomationTemplateServiceImpl.KEY_HR_LEAVE_REQUESTED,
+                SystemAdminAutomationTemplateServiceImpl.KEY_HR_LEAVE_DECISION_RECORDED,
+                SystemAdminAutomationTemplateServiceImpl.KEY_HR_ATTENDANCE_ANOMALY_DETECTED,
+                SystemAdminAutomationTemplateServiceImpl.KEY_HR_PAYROLL_CALCULATED,
+                SystemAdminAutomationTemplateServiceImpl.KEY_HR_PAYROLL_FINALIZED
+        );
+
+        com.erp.workflow.automation.compiler.DagCompiler compiler =
+                new com.erp.workflow.automation.compiler.DagCompiler(new com.fasterxml.jackson.databind.ObjectMapper());
+
+        for (String key : expectedKeys) {
+            AutomationWorkflowResponse tpl = templates.stream()
+                    .filter(t -> key.equals(t.getTemplateKey()))
+                    .findFirst()
+                    .orElseThrow(() -> new AssertionError("Missing seeded HR & Payroll template: " + key));
+            assertEquals("HR & Payroll", tpl.getFolderName());
+            assertEquals(com.erp.workflow.automation.enums.AutomationWorkflowStatus.ACTIVE, tpl.getStatus());
+            assertNotNull(compiler.compile(tpl.getDraftGraph()));
+        }
+
+        UUID companyId = UUID.randomUUID();
+        int firstProvisioned = templateService.provisionDefaultWorkflowsForCompany(companyId);
+        assertTrue(firstProvisioned >= expectedKeys.size());
+        int secondProvisioned = templateService.provisionDefaultWorkflowsForCompany(companyId);
+        assertEquals(0, secondProvisioned);
+    }
 }

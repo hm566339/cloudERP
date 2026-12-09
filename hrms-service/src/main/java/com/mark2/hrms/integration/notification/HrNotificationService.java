@@ -1,5 +1,6 @@
 package com.mark2.hrms.integration.notification;
 
+import com.mark2.hrms.attendance.entity.AttendanceRecord;
 import com.mark2.hrms.common.enums.IntegrationSyncStatus;
 import com.mark2.hrms.employee.entity.Employee;
 import com.mark2.hrms.employee.repository.EmployeeRepository;
@@ -9,6 +10,7 @@ import com.mark2.hrms.integration.outbox.HrmsOutboxPollerService;
 import com.mark2.hrms.integration.repository.NotificationDispatchLogRepository;
 import com.mark2.hrms.integration.workflow.WorkflowServiceClient;
 import com.mark2.hrms.leave.entity.LeaveApplication;
+import com.mark2.hrms.payroll.entity.PayrollRun;
 import com.mark2.hrms.payroll.entity.Payslip;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -53,11 +55,17 @@ public class HrNotificationService {
                 : (emp != null ? emp.getWorkEmail() : null);
 
         Map<String, Object> templateData = new LinkedHashMap<>();
+        templateData.put("companyId", companyId.toString());
+        templateData.put("employeeId", app.getEmployeeId().toString());
         templateData.put("employeeName", empName);
         templateData.put("managerName", managerName);
+        templateData.put("recipientEmail", recipientEmail);
         templateData.put("leaveType", app.getLeaveTypeId().toString());
+        templateData.put("startDate", app.getFromDate().toString());
+        templateData.put("endDate", app.getToDate().toString());
         templateData.put("fromDate", app.getFromDate().toString());
         templateData.put("toDate", app.getToDate().toString());
+        templateData.put("days", app.getTotalDays());
         templateData.put("totalDays", app.getTotalDays().toString());
         templateData.put("reason", app.getReason());
 
@@ -81,7 +89,7 @@ public class HrNotificationService {
 
         enqueueDomainEvent(companyId, "LEAVE_APPLICATION", app.getId(),
                 "LA-" + app.getId().toString().substring(0, 8),
-                "HR_LEAVE_SUBMITTED", "hr-leave-submitted-event:" + app.getId(), templateData);
+                "HR_LEAVE_REQUESTED", "hr-leave-requested-event:" + app.getId(), templateData);
     }
 
     @Transactional
@@ -94,10 +102,17 @@ public class HrNotificationService {
         String recipientEmail = emp != null ? emp.getWorkEmail() : null;
 
         Map<String, Object> templateData = new LinkedHashMap<>();
+        templateData.put("companyId", companyId.toString());
+        templateData.put("employeeId", app.getEmployeeId().toString());
         templateData.put("employeeName", empName);
+        templateData.put("recipientEmail", recipientEmail);
         templateData.put("status", decisionStatus);
+        templateData.put("decisionStatus", decisionStatus);
+        templateData.put("startDate", app.getFromDate().toString());
+        templateData.put("endDate", app.getToDate().toString());
         templateData.put("fromDate", app.getFromDate().toString());
         templateData.put("toDate", app.getToDate().toString());
+        templateData.put("days", app.getTotalDays());
         templateData.put("totalDays", app.getTotalDays().toString());
         templateData.put("remarks", app.getRejectionReason() != null ? app.getRejectionReason() : "Processed via workflow");
 
@@ -116,10 +131,76 @@ public class HrNotificationService {
                 "HR_LEAVE_" + decisionStatus, chatContent, notifyUsers, "Leave Request " + decisionStatus,
                 "hr-leave-decided-chat:" + app.getId() + ":" + decisionStatus);
 
-        String eventName = "APPROVED".equalsIgnoreCase(decisionStatus) ? "HR_LEAVE_APPROVED" : "HR_LEAVE_REJECTED";
         enqueueDomainEvent(companyId, "LEAVE_APPLICATION", app.getId(),
                 "LA-" + app.getId().toString().substring(0, 8),
-                eventName, "hr-leave-decided-event:" + app.getId() + ":" + decisionStatus, templateData);
+                "HR_LEAVE_DECISION_RECORDED", "hr-leave-decision-event:" + app.getId() + ":" + decisionStatus, templateData);
+    }
+
+    @Transactional
+    public void enqueueAttendanceAnomaly(AttendanceRecord record, String anomalyType) {
+        UUID companyId = record.getCompanyId();
+        Employee emp = employeeRepository.findByIdAndCompanyIdAndIsDeletedFalse(record.getEmployeeId(), companyId).orElse(null);
+        Employee manager = (emp != null && emp.getReportingManagerId() != null)
+                ? employeeRepository.findByIdAndCompanyIdAndIsDeletedFalse(emp.getReportingManagerId(), companyId).orElse(null)
+                : null;
+        String empName = emp != null ? emp.getFullName() : "Employee";
+        String recipientEmail = (manager != null && StringUtils.hasText(manager.getWorkEmail()))
+                ? manager.getWorkEmail()
+                : (emp != null ? emp.getWorkEmail() : null);
+
+        Map<String, Object> payload = new LinkedHashMap<>();
+        payload.put("companyId", companyId.toString());
+        payload.put("employeeId", record.getEmployeeId().toString());
+        payload.put("employeeName", empName);
+        payload.put("recipientEmail", recipientEmail != null ? recipientEmail : "HR_MANAGER");
+        payload.put("date", record.getAttendanceDate().toString());
+        payload.put("anomalyType", anomalyType);
+        payload.put("lateMinutes", record.getLateMinutes());
+        payload.put("earlyDepartureMinutes", record.getEarlyDepartureMinutes());
+        payload.put("workingHours", record.getWorkingHours());
+
+        String idemKey = "hr-attendance-anomaly:" + record.getId() + ":" + record.getAttendanceDate() + ":" + anomalyType;
+        enqueueDomainEvent(companyId, "ATTENDANCE_RECORD", record.getId(),
+                "ATT-" + record.getAttendanceDate(),
+                "HR_ATTENDANCE_ANOMALY_DETECTED", idemKey, payload);
+    }
+
+    @Transactional
+    public void enqueuePayrollCalculated(PayrollRun run, int employeeCount) {
+        UUID companyId = run.getCompanyId();
+        String period = String.format("%02d/%d", run.getPayrollMonth(), run.getPayrollYear());
+        Map<String, Object> payload = new LinkedHashMap<>();
+        payload.put("companyId", companyId.toString());
+        payload.put("payrollRunId", run.getId().toString());
+        payload.put("period", period);
+        payload.put("totalNetPay", run.getTotalNet());
+        payload.put("totalGross", run.getTotalGross());
+        payload.put("employeeCount", employeeCount);
+        payload.put("calculationVersion", run.getCalculationVersion());
+
+        String idemKey = "hr-payroll-calculated:" + run.getId() + ":v" + (run.getCalculationVersion() != null ? run.getCalculationVersion() : 1);
+        enqueueDomainEvent(companyId, "PAYROLL_RUN", run.getId(),
+                "PR-" + period,
+                "HR_PAYROLL_CALCULATED", idemKey, payload);
+    }
+
+    @Transactional
+    public void enqueuePayrollFinalized(PayrollRun run, int employeeCount) {
+        UUID companyId = run.getCompanyId();
+        String period = String.format("%02d/%d", run.getPayrollMonth(), run.getPayrollYear());
+        Map<String, Object> payload = new LinkedHashMap<>();
+        payload.put("companyId", companyId.toString());
+        payload.put("payrollRunId", run.getId().toString());
+        payload.put("period", period);
+        payload.put("totalNetPay", run.getTotalNet());
+        payload.put("totalGross", run.getTotalGross());
+        payload.put("employeeCount", employeeCount);
+        payload.put("status", run.getStatus() != null ? run.getStatus().name() : "APPROVED");
+
+        String idemKey = "hr-payroll-finalized:" + run.getId();
+        enqueueDomainEvent(companyId, "PAYROLL_RUN", run.getId(),
+                "PR-" + period,
+                "HR_PAYROLL_FINALIZED", idemKey, payload);
     }
 
     @Transactional

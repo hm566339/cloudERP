@@ -100,6 +100,13 @@ public class SystemAdminAutomationTemplateServiceImpl implements SystemAdminAuto
     public static final String KEY_MFG_BATCH_QUALITY_HOLD_ALERT = "MFG_BATCH_QUALITY_HOLD_ALERT";
     public static final String KEY_MFG_JOB_CARD_AND_WIP_COMPLETION_NOTIFY = "MFG_JOB_CARD_AND_WIP_COMPLETION_NOTIFY";
 
+    // HR & Payroll System Default Workflow Keys
+    public static final String KEY_HR_LEAVE_REQUESTED = "HR_LEAVE_REQUESTED";
+    public static final String KEY_HR_LEAVE_DECISION_RECORDED = "HR_LEAVE_DECISION_RECORDED";
+    public static final String KEY_HR_ATTENDANCE_ANOMALY_DETECTED = "HR_ATTENDANCE_ANOMALY_DETECTED";
+    public static final String KEY_HR_PAYROLL_CALCULATED = "HR_PAYROLL_CALCULATED";
+    public static final String KEY_HR_PAYROLL_FINALIZED = "HR_PAYROLL_FINALIZED";
+
     private final AutomationWorkflowRepository workflowRepository;
     private final AutomationWorkflowVersionRepository versionRepository;
     private final ObjectMapper objectMapper;
@@ -572,6 +579,51 @@ public class SystemAdminAutomationTemplateServiceImpl implements SystemAdminAuto
                 AutomationTriggerType.ERP_EVENT,
                 "{\"eventName\":\"WIP_COMPLETED\",\"eventType\":\"WIP_COMPLETED\",\"filterExpression\":\"\"}",
                 buildMfgJobCardAndWipCompletionNotifyGraph()
+        );
+        seedBuiltInTemplate(
+                KEY_HR_LEAVE_REQUESTED,
+                "HR & Payroll",
+                "Leave Request Submitted -> Manager Approval & Notification",
+                "Evaluates newly submitted leave requests, routes extended leave (> 3 days) to HR Manager approval, and notifies reporting managers via email & Company Chat.",
+                AutomationTriggerType.ERP_EVENT,
+                "{\"eventName\":\"HR_LEAVE_REQUESTED\",\"eventType\":\"HR_LEAVE_REQUESTED\",\"filterExpression\":\"\"}",
+                buildHrLeaveRequestedGraph()
+        );
+        seedBuiltInTemplate(
+                KEY_HR_LEAVE_DECISION_RECORDED,
+                "HR & Payroll",
+                "Leave Approved / Rejected -> Employee & Team Alert",
+                "Notifies the employee and updates team visibility whenever a leave request decision (APPROVED or REJECTED) is recorded.",
+                AutomationTriggerType.ERP_EVENT,
+                "{\"eventName\":\"HR_LEAVE_DECISION_RECORDED\",\"eventType\":\"HR_LEAVE_DECISION_RECORDED\",\"filterExpression\":\"\"}",
+                buildHrLeaveDecisionRecordedGraph()
+        );
+        seedBuiltInTemplate(
+                KEY_HR_ATTENDANCE_ANOMALY_DETECTED,
+                "HR & Payroll",
+                "Attendance Anomaly / Missing Punch -> HR & Manager Alert",
+                "Detects late arrivals, early departures, or missing biometric punches during attendance rollup and alerts HR & reporting managers.",
+                AutomationTriggerType.ERP_EVENT,
+                "{\"eventName\":\"HR_ATTENDANCE_ANOMALY_DETECTED\",\"eventType\":\"HR_ATTENDANCE_ANOMALY_DETECTED\",\"filterExpression\":\"\"}",
+                buildHrAttendanceAnomalyDetectedGraph()
+        );
+        seedBuiltInTemplate(
+                KEY_HR_PAYROLL_CALCULATED,
+                "HR & Payroll",
+                "Payroll Run Calculated -> Pre-Approval Review & Accounting Check",
+                "Notifies Finance and HR approvers with calculated net pay and employee count metrics for pre-approval review.",
+                AutomationTriggerType.ERP_EVENT,
+                "{\"eventName\":\"HR_PAYROLL_CALCULATED\",\"eventType\":\"HR_PAYROLL_CALCULATED\",\"filterExpression\":\"\"}",
+                buildHrPayrollCalculatedGraph()
+        );
+        seedBuiltInTemplate(
+                KEY_HR_PAYROLL_FINALIZED,
+                "HR & Payroll",
+                "Payroll Run Finalized -> Journal Posting & Payslip Dispatch",
+                "Coordinates finalized payroll run journal posting to Account service and triggers payslip delivery / HR_PAYSLIPS_READY alerts.",
+                AutomationTriggerType.ERP_EVENT,
+                "{\"eventName\":\"HR_PAYROLL_FINALIZED\",\"eventType\":\"HR_PAYROLL_FINALIZED\",\"filterExpression\":\"\"}",
+                buildHrPayrollFinalizedGraph()
         );
         builtInSeeded.set(true);
     }
@@ -3844,6 +3896,288 @@ public class SystemAdminAutomationTemplateServiceImpl implements SystemAdminAuto
                   "edges": [
                     { "id": "e1", "source": "trigger_mfg_wip_completed", "target": "set_mfg_wip_summary", "sourcePort": "default", "targetPort": "default" },
                     { "id": "e2", "source": "set_mfg_wip_summary", "target": "notify_mfg_wip_completed", "sourcePort": "default", "targetPort": "default" }
+                  ]
+                }
+                """;
+    }
+
+    private String buildHrLeaveRequestedGraph() {
+        return """
+                {
+                  "schemaVersion": "1.0",
+                  "nodes": [
+                    {
+                      "id": "trigger_hr_leave_requested",
+                      "type": "trigger:event",
+                      "version": 1,
+                      "label": "On Leave Request Submitted",
+                      "position": { "x": 360, "y": 40 },
+                      "configuration": {
+                        "eventName": "HR_LEAVE_REQUESTED",
+                        "eventType": "HR_LEAVE_REQUESTED"
+                      }
+                    },
+                    {
+                      "id": "set_hr_leave_context",
+                      "type": "transform:set",
+                      "version": 1,
+                      "label": "Normalize Leave Request Context",
+                      "position": { "x": 360, "y": 170 },
+                      "configuration": {
+                        "assignments": {
+                          "hrModule": "HR",
+                          "leaveDays": "{{ $trigger.days }}",
+                          "leaveRange": "{{ $trigger.startDate }} to {{ $trigger.endDate }}"
+                        }
+                      }
+                    },
+                    {
+                      "id": "cond_hr_leave_duration",
+                      "type": "condition:if",
+                      "version": 1,
+                      "label": "Extended Leave (> 3 days)?",
+                      "position": { "x": 360, "y": 310 },
+                      "configuration": {
+                        "expression": "$trigger.days > 3"
+                      }
+                    },
+                    {
+                      "id": "submit_hr_leave_escalation",
+                      "type": "erp:approval:submit",
+                      "version": 1,
+                      "label": "Route to HR Manager Approval",
+                      "position": { "x": 580, "y": 480 },
+                      "configuration": {
+                        "moduleName": "HR",
+                        "documentType": "LEAVE_APPLICATION",
+                        "approverRole": "HR_MANAGER",
+                        "documentId": "{{ $trigger.documentId }}",
+                        "documentNumber": "{{ $trigger.documentNumber }}",
+                        "comments": "Extended leave request ({{ $trigger.days }} days, {{ $trigger.startDate }} to {{ $trigger.endDate }}) requires HR Manager review."
+                      }
+                    },
+                    {
+                      "id": "notify_hr_leave_manager",
+                      "type": "connector:email",
+                      "version": 1,
+                      "label": "Notify Reporting Manager",
+                      "position": { "x": 140, "y": 480 },
+                      "configuration": {
+                        "channelName": "HR & Payroll",
+                        "recipient": "{{ $trigger.recipientEmail }}",
+                        "subject": "Leave Request Submitted by {{ $trigger.employeeName }} ({{ $trigger.days }} days)",
+                        "content": "{{ $trigger.employeeName }} requested {{ $trigger.days }} day(s) of leave from {{ $trigger.startDate }} to {{ $trigger.endDate }}. Reason: {{ $trigger.reason }}"
+                      }
+                    }
+                  ],
+                  "edges": [
+                    { "id": "e1", "source": "trigger_hr_leave_requested", "target": "set_hr_leave_context", "sourcePort": "default", "targetPort": "default" },
+                    { "id": "e2", "source": "set_hr_leave_context", "target": "cond_hr_leave_duration", "sourcePort": "default", "targetPort": "default" },
+                    { "id": "e3", "source": "cond_hr_leave_duration", "target": "submit_hr_leave_escalation", "sourcePort": "true", "targetPort": "default" },
+                    { "id": "e4", "source": "cond_hr_leave_duration", "target": "notify_hr_leave_manager", "sourcePort": "false", "targetPort": "default" }
+                  ]
+                }
+                """;
+    }
+
+    private String buildHrLeaveDecisionRecordedGraph() {
+        return """
+                {
+                  "schemaVersion": "1.0",
+                  "nodes": [
+                    {
+                      "id": "trigger_hr_leave_decision",
+                      "type": "trigger:event",
+                      "version": 1,
+                      "label": "On Leave Decision Recorded",
+                      "position": { "x": 360, "y": 40 },
+                      "configuration": {
+                        "eventName": "HR_LEAVE_DECISION_RECORDED",
+                        "eventType": "HR_LEAVE_DECISION_RECORDED"
+                      }
+                    },
+                    {
+                      "id": "notify_hr_leave_decision",
+                      "type": "connector:email",
+                      "version": 1,
+                      "label": "Notify Employee & Team",
+                      "position": { "x": 360, "y": 210 },
+                      "configuration": {
+                        "channelName": "HR & Payroll",
+                        "recipient": "{{ $trigger.recipientEmail }}",
+                        "subject": "Leave Request {{ $trigger.decisionStatus }} ({{ $trigger.startDate }} to {{ $trigger.endDate }})",
+                        "content": "Leave request for {{ $trigger.employeeName }} ({{ $trigger.startDate }} to {{ $trigger.endDate }}) has been {{ $trigger.decisionStatus }}. Remarks: {{ $trigger.remarks }}"
+                      }
+                    }
+                  ],
+                  "edges": [
+                    { "id": "e1", "source": "trigger_hr_leave_decision", "target": "notify_hr_leave_decision", "sourcePort": "default", "targetPort": "default" }
+                  ]
+                }
+                """;
+    }
+
+    private String buildHrAttendanceAnomalyDetectedGraph() {
+        return """
+                {
+                  "schemaVersion": "1.0",
+                  "nodes": [
+                    {
+                      "id": "trigger_hr_att_anomaly",
+                      "type": "trigger:event",
+                      "version": 1,
+                      "label": "On Attendance Anomaly Detected",
+                      "position": { "x": 360, "y": 40 },
+                      "configuration": {
+                        "eventName": "HR_ATTENDANCE_ANOMALY_DETECTED",
+                        "eventType": "HR_ATTENDANCE_ANOMALY_DETECTED"
+                      }
+                    },
+                    {
+                      "id": "cond_hr_missing_punch",
+                      "type": "condition:if",
+                      "version": 1,
+                      "label": "Missing Punch?",
+                      "position": { "x": 360, "y": 190 },
+                      "configuration": {
+                        "expression": "$trigger.anomalyType == 'MISSING_PUNCH'"
+                      }
+                    },
+                    {
+                      "id": "notify_hr_missing_punch",
+                      "type": "connector:email",
+                      "version": 1,
+                      "label": "Alert Missing Punch Regularization",
+                      "position": { "x": 580, "y": 350 },
+                      "configuration": {
+                        "channelName": "HR & Payroll",
+                        "recipient": "{{ $trigger.recipientEmail }}",
+                        "subject": "Missing Punch Alert: {{ $trigger.employeeName }} ({{ $trigger.date }})",
+                        "content": "Employee {{ $trigger.employeeName }} has an incomplete punch record on {{ $trigger.date }}. Please submit or approve an attendance correction."
+                      }
+                    },
+                    {
+                      "id": "notify_hr_late_or_early",
+                      "type": "connector:email",
+                      "version": 1,
+                      "label": "Alert Late / Early Attendance",
+                      "position": { "x": 140, "y": 350 },
+                      "configuration": {
+                        "channelName": "HR & Payroll",
+                        "recipient": "{{ $trigger.recipientEmail }}",
+                        "subject": "Attendance Anomaly ({{ $trigger.anomalyType }}): {{ $trigger.employeeName }}",
+                        "content": "Attendance anomaly {{ $trigger.anomalyType }} detected for {{ $trigger.employeeName }} on {{ $trigger.date }} (Late: {{ $trigger.lateMinutes }}m, Early Out: {{ $trigger.earlyDepartureMinutes }}m)."
+                      }
+                    }
+                  ],
+                  "edges": [
+                    { "id": "e1", "source": "trigger_hr_att_anomaly", "target": "cond_hr_missing_punch", "sourcePort": "default", "targetPort": "default" },
+                    { "id": "e2", "source": "cond_hr_missing_punch", "target": "notify_hr_missing_punch", "sourcePort": "true", "targetPort": "default" },
+                    { "id": "e3", "source": "cond_hr_missing_punch", "target": "notify_hr_late_or_early", "sourcePort": "false", "targetPort": "default" }
+                  ]
+                }
+                """;
+    }
+
+    private String buildHrPayrollCalculatedGraph() {
+        return """
+                {
+                  "schemaVersion": "1.0",
+                  "nodes": [
+                    {
+                      "id": "trigger_hr_payroll_calculated",
+                      "type": "trigger:event",
+                      "version": 1,
+                      "label": "On Payroll Run Calculated",
+                      "position": { "x": 360, "y": 40 },
+                      "configuration": {
+                        "eventName": "HR_PAYROLL_CALCULATED",
+                        "eventType": "HR_PAYROLL_CALCULATED"
+                      }
+                    },
+                    {
+                      "id": "set_hr_payroll_calc_summary",
+                      "type": "transform:set",
+                      "version": 1,
+                      "label": "Prepare Pre-Approval Payroll Summary",
+                      "position": { "x": 360, "y": 170 },
+                      "configuration": {
+                        "assignments": {
+                          "period": "{{ $trigger.period }}",
+                          "totalNetPay": "{{ $trigger.totalNetPay }}",
+                          "employeeCount": "{{ $trigger.employeeCount }}"
+                        }
+                      }
+                    },
+                    {
+                      "id": "notify_hr_payroll_review",
+                      "type": "connector:email",
+                      "version": 1,
+                      "label": "Notify Finance & HR Approvers",
+                      "position": { "x": 360, "y": 310 },
+                      "configuration": {
+                        "channelName": "HR & Payroll",
+                        "recipient": "FINANCE_MANAGER",
+                        "subject": "Payroll Calculated for {{ $trigger.period }} ({{ $trigger.employeeCount }} employees)",
+                        "content": "Payroll Run {{ $trigger.payrollRunId }} for {{ $trigger.period }} has been calculated (Employees: {{ $trigger.employeeCount }}, Total Net Pay: {{ $trigger.totalNetPay }}). Ready for pre-approval review."
+                      }
+                    }
+                  ],
+                  "edges": [
+                    { "id": "e1", "source": "trigger_hr_payroll_calculated", "target": "set_hr_payroll_calc_summary", "sourcePort": "default", "targetPort": "default" },
+                    { "id": "e2", "source": "set_hr_payroll_calc_summary", "target": "notify_hr_payroll_review", "sourcePort": "default", "targetPort": "default" }
+                  ]
+                }
+                """;
+    }
+
+    private String buildHrPayrollFinalizedGraph() {
+        return """
+                {
+                  "schemaVersion": "1.0",
+                  "nodes": [
+                    {
+                      "id": "trigger_hr_payroll_finalized",
+                      "type": "trigger:event",
+                      "version": 1,
+                      "label": "On Payroll Run Finalized",
+                      "position": { "x": 360, "y": 40 },
+                      "configuration": {
+                        "eventName": "HR_PAYROLL_FINALIZED",
+                        "eventType": "HR_PAYROLL_FINALIZED"
+                      }
+                    },
+                    {
+                      "id": "set_hr_payroll_final_summary",
+                      "type": "transform:set",
+                      "version": 1,
+                      "label": "Prepare GL & Payslip Summary",
+                      "position": { "x": 360, "y": 170 },
+                      "configuration": {
+                        "assignments": {
+                          "payrollRunId": "{{ $trigger.payrollRunId }}",
+                          "period": "{{ $trigger.period }}",
+                          "totalNetPay": "{{ $trigger.totalNetPay }}"
+                        }
+                      }
+                    },
+                    {
+                      "id": "notify_hr_payroll_finalized",
+                      "type": "connector:email",
+                      "version": 1,
+                      "label": "Notify HR & Finance on Finalization",
+                      "position": { "x": 360, "y": 310 },
+                      "configuration": {
+                        "channelName": "HR & Payroll",
+                        "recipient": "HR_MANAGER",
+                        "subject": "Payroll Finalized for {{ $trigger.period }} — GL & Payslips Ready",
+                        "content": "Payroll Run {{ $trigger.payrollRunId }} ({{ $trigger.period }}, Net Pay: {{ $trigger.totalNetPay }}, Employees: {{ $trigger.employeeCount }}) has been finalized. GL journal posting and HR_PAYSLIPS_READY dispatch are active."
+                      }
+                    }
+                  ],
+                  "edges": [
+                    { "id": "e1", "source": "trigger_hr_payroll_finalized", "target": "set_hr_payroll_final_summary", "sourcePort": "default", "targetPort": "default" },
+                    { "id": "e2", "source": "set_hr_payroll_final_summary", "target": "notify_hr_payroll_finalized", "sourcePort": "default", "targetPort": "default" }
                   ]
                 }
                 """;
