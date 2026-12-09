@@ -146,6 +146,7 @@ public class SystemAdminAutomationTemplateServiceImpl implements SystemAdminAuto
     @EventListener(ApplicationReadyEvent.class)
     public void onApplicationReady() {
         try {
+            ensureDefaultFoldersSeeded();
             seedBuiltInTemplatesIfMissing();
         } catch (Exception ex) {
             log.warn("Built-in SystemAdmin automation template seed deferred/skipped: {}", ex.getMessage());
@@ -1254,7 +1255,7 @@ public class SystemAdminAutomationTemplateServiceImpl implements SystemAdminAuto
         if (templateFolderRepository == null) {
             return;
         }
-        List<String> defaults = List.of("Sales", "Purchase", "Expenses", "Account", "GST", "Inventory", "Manufacturing", "CRM", "General");
+        List<String> defaults = List.of("Sales", "Purchase", "Expenses", "Account", "GST", "Inventory", "Manufacturing", "CRM", "HR & Payroll", "General");
         for (int i = 0; i < defaults.size(); i++) {
             String name = defaults.get(i);
             if (templateFolderRepository.findFirstByParentFolderIdIsNullAndNameIgnoreCaseAndIsDeletedFalse(name).isEmpty()) {
@@ -1486,6 +1487,13 @@ public class SystemAdminAutomationTemplateServiceImpl implements SystemAdminAuto
         if (workflowRepository.existsByTemplateKeyAndIsSystemTemplateTrueAndIsDeletedFalse(key)) {
             return;
         }
+        UUID resolvedFolderId = null;
+        if (templateFolderRepository != null && StringUtils.hasText(folderName)) {
+            resolvedFolderId = templateFolderRepository
+                    .findFirstByParentFolderIdIsNullAndNameIgnoreCaseAndIsDeletedFalse(folderName.trim())
+                    .map(AutomationTemplateFolder::getId)
+                    .orElse(null);
+        }
         LocalDateTime now = LocalDateTime.now();
         AutomationWorkflow template = AutomationWorkflow.builder()
                 .companyId(null)
@@ -1500,6 +1508,7 @@ public class SystemAdminAutomationTemplateServiceImpl implements SystemAdminAuto
                 .templateKey(key)
                 .sourceTemplateId(null)
                 .folderName(folderName)
+                .folderId(resolvedFolderId)
                 .version(0L)
                 .build();
         template.setCreatedByUsername("system-seed");

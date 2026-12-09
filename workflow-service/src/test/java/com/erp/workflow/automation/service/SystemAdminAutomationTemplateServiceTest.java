@@ -630,7 +630,18 @@ class SystemAdminAutomationTemplateServiceTest {
 
     @Test
     void seedBuiltInHrAndPayrollTemplates_compileCleanlyAndProvisionIdempotently() {
-        templateService.seedBuiltInTemplatesIfMissing();
+        // Pre-populate non-empty DB with an existing custom template & folder before startup seed
+        templateService.createSystemTemplate(
+                SystemAdminTemplateRequest.builder()
+                        .name("Preexisting Legacy Template")
+                        .templateKey("PREEXISTING_LEGACY_TPL")
+                        .folderName("Sales")
+                        .build(),
+                UUID.randomUUID(),
+                "super_admin"
+        );
+
+        templateService.onApplicationReady();
         List<AutomationWorkflowResponse> templates = templateService.listSystemTemplates();
 
         List<String> expectedKeys = List.of(
@@ -653,6 +664,13 @@ class SystemAdminAutomationTemplateServiceTest {
             assertEquals(com.erp.workflow.automation.enums.AutomationWorkflowStatus.ACTIVE, tpl.getStatus());
             assertNotNull(compiler.compile(tpl.getDraftGraph()));
         }
+
+        List<SystemAdminTemplateFolderResponse> folders = templateService.listTemplateFolders();
+        SystemAdminTemplateFolderResponse hrFolder = folders.stream()
+                .filter(f -> "HR & Payroll".equals(f.getName()))
+                .findFirst()
+                .orElseThrow(() -> new AssertionError("Missing HR & Payroll folder in listTemplateFolders()"));
+        assertTrue(hrFolder.getTemplateCount() >= 5);
 
         UUID companyId = UUID.randomUUID();
         int firstProvisioned = templateService.provisionDefaultWorkflowsForCompany(companyId);

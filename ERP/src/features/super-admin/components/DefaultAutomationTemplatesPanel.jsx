@@ -165,7 +165,19 @@ export default function DefaultAutomationTemplatesPanel() {
 
   const effectiveFolders = useMemo(() => {
     if (Array.isArray(folders) && folders.length > 0) {
-      return folders;
+      const existingNames = new Set(folders.map((f) => String(f.name || '').trim().toLowerCase()));
+      const missingVirtual = folderGroups
+        .filter((g) => !existingNames.has(String(g.folder || '').trim().toLowerCase()))
+        .map((g, idx) => ({
+          id: `virtual:${g.folder}`,
+          name: g.folder,
+          parentFolderId: null,
+          fullPath: g.folder,
+          displayOrder: (folders.length + idx + 1) * 10,
+          isSystemFolder: DEFAULT_WORKFLOW_FOLDERS.some((d) => d.toLowerCase() === g.folder.toLowerCase()),
+          isVirtual: true,
+        }));
+      return missingVirtual.length > 0 ? [...folders, ...missingVirtual] : folders;
     }
     return folderGroups.map((g, idx) => ({
       id: `virtual:${g.folder}`,
