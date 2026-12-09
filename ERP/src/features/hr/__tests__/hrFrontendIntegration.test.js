@@ -3,6 +3,9 @@ import assert from 'node:assert/strict';
 
 import PATHS from '../../../routes/paths.js';
 import { hrTabs, detectModuleFromTabs } from '../../../components/module-tabs/tabConfig.js';
+import { mapEventNameToTabKey, resolveTabAutomations } from '../../../components/module-tabs/tabAutomationResolver.js';
+import fs from 'node:fs';
+import path from 'node:path';
 import {
   getEndpointContract,
   normalizeRequestParams,
@@ -66,5 +69,47 @@ describe('HR & Payroll Frontend Architecture & Integration Suite', () => {
     assert.ok(hrTabs.some((t) => t.key === 'hr-reports' && t.path === '/hr/reports'));
     assert.ok(hrTabs.some((t) => t.key === 'hr-audit' && t.path === '/hr/audit-logs'));
     assert.equal(detectModuleFromTabs(hrTabs), 'HR');
+  });
+
+  it('5. mapEventNameToTabKey and resolveTabAutomations map HR, Leave, Attendance & Payroll triggers', () => {
+    assert.equal(mapEventNameToTabKey('HR_PAYROLL_CALCULATED'), 'runs');
+    assert.equal(mapEventNameToTabKey('HR_PAYROLL_FINALIZED'), 'runs');
+    assert.equal(mapEventNameToTabKey('HR_PAYROLL_REVERSED'), 'runs');
+    assert.equal(mapEventNameToTabKey('HR_PAYROLL_JOURNAL_POSTED'), 'postings');
+    assert.equal(mapEventNameToTabKey('HR_PAYSLIPS_READY'), 'payslips');
+    assert.equal(mapEventNameToTabKey('HR_LEAVE_REQUESTED'), 'applications');
+    assert.equal(mapEventNameToTabKey('HR_LEAVE_DECISION_RECORDED'), 'applications');
+    assert.equal(mapEventNameToTabKey('HR_ATTENDANCE_ANOMALY_DETECTED'), 'records');
+
+    const resolved = resolveTabAutomations([
+      { id: 'wf-1', name: 'Payroll Calculated', status: 'ACTIVE', triggerConfig: JSON.stringify({ eventName: 'HR_PAYROLL_CALCULATED' }) },
+      { id: 'wf-2', name: 'Payroll Finalized', status: 'ACTIVE', triggerConfig: JSON.stringify({ eventName: 'HR_PAYROLL_FINALIZED' }) },
+      { id: 'wf-3', name: 'Journal Posted', status: 'ACTIVE', triggerConfig: JSON.stringify({ eventName: 'HR_PAYROLL_JOURNAL_POSTED' }) },
+      { id: 'wf-4', name: 'Payslips Ready', status: 'ACTIVE', triggerConfig: JSON.stringify({ eventName: 'HR_PAYSLIPS_READY' }) },
+      { id: 'wf-5', name: 'Leave Requested', status: 'ACTIVE', triggerConfig: JSON.stringify({ eventName: 'HR_LEAVE_REQUESTED' }) },
+      { id: 'wf-6', name: 'Attendance Anomaly', status: 'ACTIVE', triggerConfig: JSON.stringify({ eventName: 'HR_ATTENDANCE_ANOMALY_DETECTED' }) },
+      { id: 'wf-7', name: 'Inactive Draft', status: 'INACTIVE', triggerConfig: JSON.stringify({ eventName: 'HR_PAYROLL_REVERSED' }) },
+    ]);
+
+    assert.equal(resolved.runs.count, 2);
+    assert.equal(resolved.postings.count, 1);
+    assert.equal(resolved.payslips.count, 1);
+    assert.equal(resolved.applications.count, 1);
+    assert.equal(resolved.records.count, 1);
+  });
+
+  it('6. ModuleTabs enables HR automation badges and HR pages wire HrWorkflowCell', () => {
+    const moduleTabsSrc = fs.readFileSync(path.resolve('ERP/src/components/module-tabs/ModuleTabs.jsx'), 'utf8');
+    assert.match(moduleTabsSrc, /supportsAutomationBadges[\s\S]*'HR'/);
+
+    for (const rel of [
+      'ERP/src/features/hr/pages/PayrollPage.jsx',
+      'ERP/src/features/hr/pages/LeaveManagement.jsx',
+      'ERP/src/features/hr/pages/AttendancePage.jsx',
+    ]) {
+      const src = fs.readFileSync(path.resolve(rel), 'utf8');
+      assert.match(src, /useHrTabWorkflows/);
+      assert.match(src, /HrWorkflowCell/);
+    }
   });
 });

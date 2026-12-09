@@ -78,7 +78,7 @@ export default function ModuleTabs({ tabs = salesTabs, module, activeKey, active
 
     const loadNavigationConfig = async () => {
       try {
-        const supportsAutomationBadges = ['SALES', 'PURCHASE', 'EXPENSES', 'ACCOUNT', 'GST_MASTER', 'INVENTORY', 'CRM', 'MANUFACTURING'].includes(detectedModule);
+        const supportsAutomationBadges = ['SALES', 'PURCHASE', 'EXPENSES', 'ACCOUNT', 'GST_MASTER', 'INVENTORY', 'CRM', 'MANUFACTURING', 'HR'].includes(detectedModule);
         const requests = [documentFlowApi.getTabs(detectedModule, effectiveCompanyId)];
         if (supportsAutomationBadges) {
           requests.push(

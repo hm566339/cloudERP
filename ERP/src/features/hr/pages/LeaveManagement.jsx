@@ -7,8 +7,10 @@ import PageHeader from '../../../components/common/PageHeader';
 import ModuleTabs from '../../../components/module-tabs';
 import HrResourceTab from '../components/HrResourceTab';
 import HrStatusBadge from '../components/HrStatusBadge';
+import HrWorkflowCell from '../components/HrWorkflowCell';
 import { extractHrApiError } from '../components/HrCrudModal';
 import useHrPermissions from '../hooks/useHrPermissions';
+import useHrTabWorkflows from '../hooks/useHrTabWorkflows';
 import {
   useGetLeaveApplicationsQuery, useCreateLeaveApplicationMutation, useUpdateLeaveApplicationMutation, useDeleteLeaveApplicationMutation, useSubmitLeaveApplicationMutation,
   useGetLeaveBalancesQuery, useCreateLeaveBalanceMutation, useUpdateLeaveBalanceMutation, useDeleteLeaveBalanceMutation,
@@ -40,6 +42,7 @@ export default function LeaveManagement() {
   const { companyId } = useParams();
   const dispatch = useAppDispatch();
   const { leave: perms } = useHrPermissions();
+  const automationsByTabKey = useHrTabWorkflows(companyId);
   const [activeTab, setActiveTab] = useState('applications');
   const [createTrigger, setCreateTrigger] = useState(0);
 
@@ -118,7 +121,7 @@ export default function LeaveManagement() {
               { id: 'totalDays', label: 'Days' },
               { id: 'reason', label: 'Reason' },
               { id: 'status', label: 'Status', render: (v) => <HrStatusBadge status={v || 'DRAFT'} /> },
-              { id: 'workflowStatus', label: 'Workflow', render: (v) => (v ? <HrStatusBadge status={v} /> : '-') },
+              { id: 'workflowStatus', label: 'Workflow', render: (v) => <HrWorkflowCell workflowStatus={v} tabAutomation={automationsByTabKey.applications} /> },
             ]}
             fields={[
               { name: 'employeeId', label: 'Employee ID (UUID)', required: true },

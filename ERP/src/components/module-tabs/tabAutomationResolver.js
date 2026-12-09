@@ -102,6 +102,13 @@ export const mapEventNameToTabKey = (eventName) => {
   if (upper.startsWith('JOB_CARD_')) return 'job-cards';
   if (upper.startsWith('WIP_')) return 'wip';
 
+  // HR & Payroll lifecycle
+  if (upper === 'HR_PAYROLL_JOURNAL_POSTED') return 'postings';
+  if (upper.startsWith('HR_PAYROLL_')) return 'runs';
+  if (upper.startsWith('HR_PAYSLIP')) return 'payslips';
+  if (upper.startsWith('HR_LEAVE_')) return 'applications';
+  if (upper.startsWith('HR_ATTENDANCE_')) return 'records';
+
   return null;
 };
 

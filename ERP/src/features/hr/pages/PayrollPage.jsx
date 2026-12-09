@@ -7,8 +7,10 @@ import PageHeader from '../../../components/common/PageHeader';
 import ModuleTabs from '../../../components/module-tabs';
 import HrResourceTab from '../components/HrResourceTab';
 import HrStatusBadge from '../components/HrStatusBadge';
+import HrWorkflowCell from '../components/HrWorkflowCell';
 import { extractHrApiError } from '../components/HrCrudModal';
 import useHrPermissions from '../hooks/useHrPermissions';
+import useHrTabWorkflows from '../hooks/useHrTabWorkflows';
 import {
   useGetPayrollRunsQuery, useCreatePayrollRunMutation, useUpdatePayrollRunMutation, useDeletePayrollRunMutation, useSubmitPayrollRunMutation, useCalculatePayrollRunMutation, useFinalizePayrollRunMutation,
   useGetPayrollItemsQuery, useCreatePayrollItemMutation, useUpdatePayrollItemMutation, useDeletePayrollItemMutation,
@@ -53,6 +55,7 @@ export default function PayrollPage() {
   const { companyId } = useParams();
   const dispatch = useAppDispatch();
   const { payroll: perms, payslips: payslipPerms } = useHrPermissions();
+  const automationsByTabKey = useHrTabWorkflows(companyId);
   const [activeTab, setActiveTab] = useState('runs');
   const [createTrigger, setCreateTrigger] = useState(0);
 
@@ -238,7 +241,7 @@ export default function PayrollPage() {
               { id: 'periodStart', label: 'Start' },
               { id: 'periodEnd', label: 'End' },
               { id: 'status', label: 'Status', render: (v) => <HrStatusBadge status={v || 'DRAFT'} /> },
-              { id: 'workflowStatus', label: 'Workflow', render: (v) => (v ? <HrStatusBadge status={v} /> : '-') },
+              { id: 'workflowStatus', label: 'Workflow', render: (v) => <HrWorkflowCell workflowStatus={v} tabAutomation={automationsByTabKey.runs} /> },
             ]}
             fields={[
               { name: 'payrollMonth', label: 'Payroll Month (1-12)', type: 'number', required: true, defaultValue: new Date().getMonth() + 1 },

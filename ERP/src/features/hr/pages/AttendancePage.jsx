@@ -8,8 +8,10 @@ import ModuleTabs from '../../../components/module-tabs';
 import { Button } from '../../../components/common';
 import HrResourceTab from '../components/HrResourceTab';
 import HrStatusBadge from '../components/HrStatusBadge';
+import HrWorkflowCell from '../components/HrWorkflowCell';
 import HrCrudModal, { extractHrApiError } from '../components/HrCrudModal';
 import useHrPermissions from '../hooks/useHrPermissions';
+import useHrTabWorkflows from '../hooks/useHrTabWorkflows';
 import {
   useGetAttendanceRecordsQuery, useCreateAttendanceRecordMutation, useUpdateAttendanceRecordMutation, useDeleteAttendanceRecordMutation, useRollupAttendanceMutation,
   useGetAttendancePunchesQuery, useCreateAttendancePunchMutation,
@@ -53,6 +55,7 @@ export default function AttendancePage({ initialTab = 'records' }) {
   const { companyId } = useParams();
   const dispatch = useAppDispatch();
   const { attendance: perms } = useHrPermissions();
+  const automationsByTabKey = useHrTabWorkflows(companyId);
   const [activeTab, setActiveTab] = useState(initialTab);
   const [isRollupOpen, setIsRollupOpen] = useState(false);
   const [createTrigger, setCreateTrigger] = useState(0);
@@ -149,6 +152,7 @@ export default function AttendancePage({ initialTab = 'records' }) {
               { id: 'workingHours', label: 'Work Hrs' },
               { id: 'overtimeHours', label: 'OT Hrs' },
               { id: 'checkInSource', label: 'Check-In Source' },
+              { id: 'workflowStatus', label: 'Workflow', render: (v) => <HrWorkflowCell workflowStatus={v} tabAutomation={automationsByTabKey.records} /> },
             ]}
             fields={[
               { name: 'employeeId', label: 'Employee ID (UUID)', required: true },
