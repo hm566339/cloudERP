@@ -52,4 +52,5 @@ public class EmployeeRequest {
     @Size(max = 120) private String bankName;
     @Size(max = 40) private String bankAccount;
     @Size(max = 20) private String bankIfsc;
+    private Boolean geofenceExempt;
 }

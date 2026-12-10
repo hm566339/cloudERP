@@ -63,6 +63,14 @@ public class HrCompanySettings {
     @Builder.Default
     private Integer duplicatePunchWindowMinutes = 5;
 
+    @Column(name = "geofencing_enabled", nullable = false)
+    @Builder.Default
+    private Boolean geofencingEnabled = false;
+
+    @Column(name = "default_geofence_radius_meters", nullable = false)
+    @Builder.Default
+    private Integer defaultGeofenceRadiusMeters = 150;
+
     @Column(name = "created_at", nullable = false, updatable = false)
     private OffsetDateTime createdAt;
 

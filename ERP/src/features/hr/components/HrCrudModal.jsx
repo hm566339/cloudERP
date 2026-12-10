@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { MapPin } from 'lucide-react';
 import { Modal, FormField, Input, Select, Button } from '../../../components/common';
 
 export function extractHrApiError(err, fallback = 'Operation failed.') {
@@ -21,6 +22,7 @@ export default function HrCrudModal({
 }) {
   const [formData, setFormData] = useState({});
   const [formError, setFormError] = useState('');
+  const [isLocating, setIsLocating] = useState(false);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -51,6 +53,7 @@ export default function HrCrudModal({
 
     const payload = {};
     for (const f of fields) {
+      if (f.type === 'geolocate') continue;
       let val = formData[f.name];
       if (f.required && (val === '' || val === null || val === undefined)) {
         setFormError(`${f.label} is required.`);
@@ -106,6 +109,42 @@ export default function HrCrudModal({
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           {fields.map((f) => {
             const colSpan = f.fullWidth || f.type === 'textarea' || f.type === 'json' ? 'sm:col-span-2' : '';
+            if (f.type === 'geolocate') {
+              const handleUseCurrentLocation = () => {
+                if (typeof navigator === 'undefined' || !navigator.geolocation) {
+                  setFormError('Browser geolocation is not available.');
+                  return;
+                }
+                setIsLocating(true);
+                setFormError('');
+                navigator.geolocation.getCurrentPosition(
+                  (pos) => {
+                    setFormData((prev) => ({
+                      ...prev,
+                      [f.latField || 'latitude']: Number(pos.coords.latitude.toFixed(6)),
+                      [f.lngField || 'longitude']: Number(pos.coords.longitude.toFixed(6)),
+                    }));
+                    setIsLocating(false);
+                  },
+                  (err) => {
+                    setFormError(err?.message || 'Unable to capture current GPS location.');
+                    setIsLocating(false);
+                  },
+                  { enableHighAccuracy: true, timeout: 8000, maximumAge: 60000 }
+                );
+              };
+              return (
+                <div key={f.name} className={`flex items-center justify-between gap-2 p-2.5 rounded-lg border border-dashed border-zinc-300 dark:border-[#2A2F3D] bg-zinc-50/70 dark:bg-[#1D212C]/50 ${colSpan}`}>
+                  <span className="text-xs text-zinc-600 dark:text-[#A0A6B5]">
+                    {f.helperText || 'Capture branch/factory GPS coordinates from your current device.'}
+                  </span>
+                  <Button type="button" size="sm" variant="secondary" onClick={handleUseCurrentLocation} disabled={isLocating}>
+                    <MapPin size={14} className="mr-1.5" />
+                    {isLocating ? 'Locating...' : (f.label || 'Use Current Location')}
+                  </Button>
+                </div>
+              );
+            }
             if (f.type === 'checkbox') {
               return (
                 <div key={f.name} className={`flex items-center gap-2 pt-2 ${colSpan}`}>

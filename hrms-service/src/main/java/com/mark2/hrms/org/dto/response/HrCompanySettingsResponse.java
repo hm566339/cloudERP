@@ -18,6 +18,8 @@ public class HrCompanySettingsResponse {
     private BigDecimal faceRecognitionThreshold;
     private Boolean livenessRequired;
     private Integer duplicatePunchWindowMinutes;
+    private Boolean geofencingEnabled;
+    private Integer defaultGeofenceRadiusMeters;
     private OffsetDateTime createdAt;
     private OffsetDateTime updatedAt;
 }

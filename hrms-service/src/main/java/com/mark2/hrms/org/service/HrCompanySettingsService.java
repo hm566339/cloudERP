@@ -40,6 +40,8 @@ public class HrCompanySettingsService {
                         .faceRecognitionThreshold(new BigDecimal("0.85"))
                         .livenessRequired(true)
                         .duplicatePunchWindowMinutes(5)
+                        .geofencingEnabled(false)
+                        .defaultGeofenceRadiusMeters(150)
                         .build());
     }
 

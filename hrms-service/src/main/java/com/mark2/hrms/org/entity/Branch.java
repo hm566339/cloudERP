@@ -59,6 +59,16 @@ public class Branch extends TenantBaseEntity {
     @Builder.Default
     private String timezone = "Asia/Kolkata";
 
+    @Column(name = "latitude")
+    private Double latitude;
+
+    @Column(name = "longitude")
+    private Double longitude;
+
+    @Column(name = "geofence_radius_meters")
+    @Builder.Default
+    private Integer geofenceRadiusMeters = 150;
+
     @Column(name = "is_head_office", nullable = false)
     @Builder.Default
     private Boolean isHeadOffice = false;

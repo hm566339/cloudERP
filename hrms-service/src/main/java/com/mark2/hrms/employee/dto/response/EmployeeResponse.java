@@ -43,6 +43,7 @@ public class EmployeeResponse {
     private String bankName;
     private String bankAccountMasked;
     private String bankIfsc;
+    private Boolean geofenceExempt;
     private OffsetDateTime createdAt;
     private OffsetDateTime updatedAt;
 }

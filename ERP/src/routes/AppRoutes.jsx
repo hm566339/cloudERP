@@ -29,7 +29,7 @@ import RouteLoading from "./RouteLoading";
 import ScrollToTop from "./ScrollToTop";
 import { RootIndexHandler, CompanyEntryRedirect } from "./RouteRedirects";
 import { SidebarProvider } from "../layouts/SidebarContext";
-import { triggerAutoCheckIn } from "../api/hr/hr.api";
+import { triggerAutoCheckIn, getBrowserGeoCoordinates } from "../api/hr/hr.api";
 import { hasHrModuleEntitlement } from "../features/hr/utils/hrEntitlement";
 
 
@@ -590,19 +590,41 @@ export default function AppRoutes() {
     }
     const today = new Date().toISOString().slice(0, 10);
     const guardKey = `erp_hr_auto_checkin_${activeCompanyId}_${currentUserId || "me"}_${today}`;
+    const statusKey = `erp_hr_auto_checkin_status_${activeCompanyId}_${today}`;
     try {
       if (window.sessionStorage.getItem(guardKey)) return;
-      window.sessionStorage.setItem(guardKey, "1");
     } catch {
       // ignore storage errors
     }
-    triggerAutoCheckIn(activeCompanyId).catch(() => {
+
+    let cancelled = false;
+    (async () => {
       try {
-        window.sessionStorage.removeItem(guardKey);
+        const coords = await getBrowserGeoCoordinates();
+        if (cancelled) return;
+        const res = await triggerAutoCheckIn(activeCompanyId, coords);
+        if (cancelled || !res) return;
+        try {
+          window.sessionStorage.setItem(statusKey, JSON.stringify(res));
+          const isTerminal =
+            res.checkedIn === true ||
+            res.alreadyCheckedIn === true ||
+            res.reason === "NO_EMPLOYEE_PROFILE" ||
+            res.reason === "HR_MODULE_NOT_SUBSCRIBED";
+          if (isTerminal) {
+            window.sessionStorage.setItem(guardKey, "1");
+          }
+        } catch {
+          // ignore storage errors
+        }
       } catch {
-        // ignore
+        // silent best-effort
       }
-    });
+    })();
+
+    return () => {
+      cancelled = true;
+    };
   }, [sessionStatus, isPublicPage, activeCompanyId, currentUserId, hasHrModule]);
 
   const shouldSkipAppearance = !activeOrgId || isPublicPage;

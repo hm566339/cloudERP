@@ -61,6 +61,8 @@ export default function HrOrganizationPage({ initialTab = 'branches' }) {
     faceRecognitionThreshold: 0.85,
     livenessRequired: true,
     duplicatePunchWindowMinutes: 5,
+    geofencingEnabled: false,
+    defaultGeofenceRadiusMeters: 150,
   });
 
   useEffect(() => {
@@ -75,6 +77,8 @@ export default function HrOrganizationPage({ initialTab = 'branches' }) {
         faceRecognitionThreshold: s.faceRecognitionThreshold ?? 0.85,
         livenessRequired: s.livenessRequired ?? true,
         duplicatePunchWindowMinutes: s.duplicatePunchWindowMinutes ?? 5,
+        geofencingEnabled: s.geofencingEnabled ?? false,
+        defaultGeofenceRadiusMeters: s.defaultGeofenceRadiusMeters ?? 150,
       });
     } else if (isSettingsUninitialized) {
       setSettingsForm((prev) => ({
@@ -96,6 +100,8 @@ export default function HrOrganizationPage({ initialTab = 'branches' }) {
           payrollCutoffDay: Number(settingsForm.payrollCutoffDay) || 25,
           faceRecognitionThreshold: Number(settingsForm.faceRecognitionThreshold) || 0.85,
           duplicatePunchWindowMinutes: Number(settingsForm.duplicatePunchWindowMinutes) || 5,
+          geofencingEnabled: Boolean(settingsForm.geofencingEnabled),
+          defaultGeofenceRadiusMeters: Number(settingsForm.defaultGeofenceRadiusMeters) || 150,
           defaultShiftId: settingsForm.defaultShiftId || null,
         },
       }).unwrap();
@@ -165,6 +171,7 @@ export default function HrOrganizationPage({ initialTab = 'branches' }) {
               { id: 'name', label: 'Branch Name', sortable: true },
               { id: 'city', label: 'City' },
               { id: 'state', label: 'State' },
+              { id: 'geofenceRadiusMeters', label: 'Geofence (m)', render: (v, row) => (row?.latitude != null && row?.longitude != null ? `${v || 150}m` : '-') },
               { id: 'isHeadOffice', label: 'HQ', render: (v) => (v ? 'Yes' : 'No') },
               { id: 'isActive', label: 'Status', render: (v) => <HrStatusBadge status={v !== false ? 'ACTIVE' : 'INACTIVE'} /> },
             ]}
@@ -180,6 +187,10 @@ export default function HrOrganizationPage({ initialTab = 'branches' }) {
               { name: 'email', label: 'Email', type: 'email' },
               { name: 'timezone', label: 'Timezone', defaultValue: 'Asia/Kolkata' },
               { name: 'inventoryWarehouseId', label: 'Inventory Warehouse ID (UUID)' },
+              { name: 'latitude', label: 'Latitude', type: 'number', step: 'any', placeholder: 'e.g. 28.613939' },
+              { name: 'longitude', label: 'Longitude', type: 'number', step: 'any', placeholder: 'e.g. 77.209021' },
+              { name: 'geofenceRadiusMeters', label: 'Geofence Radius (meters)', type: 'number', defaultValue: 150 },
+              { name: '_geolocate', label: 'Use Current Location', type: 'geolocate', latField: 'latitude', lngField: 'longitude', fullWidth: true },
               { name: 'isHeadOffice', label: 'Head Office', type: 'checkbox', defaultValue: false },
               { name: 'isActive', label: 'Active', type: 'checkbox', defaultValue: true },
             ]}
@@ -341,6 +352,9 @@ export default function HrOrganizationPage({ initialTab = 'branches' }) {
               <FormField label="Duplicate Punch Window (min)">
                 <Input type="number" value={settingsForm.duplicatePunchWindowMinutes} onChange={(e) => setSettingsForm((p) => ({ ...p, duplicatePunchWindowMinutes: e.target.value }))} />
               </FormField>
+              <FormField label="Default Geofence Radius (meters)">
+                <Input type="number" min="10" value={settingsForm.defaultGeofenceRadiusMeters} onChange={(e) => setSettingsForm((p) => ({ ...p, defaultGeofenceRadiusMeters: e.target.value }))} />
+              </FormField>
               <div className="flex items-center gap-2 pt-5">
                 <input
                   id="hr-liveness-required"
@@ -351,6 +365,18 @@ export default function HrOrganizationPage({ initialTab = 'branches' }) {
                 />
                 <label htmlFor="hr-liveness-required" className="text-xs font-medium text-zinc-700 dark:text-[#E6E8EE]">
                   Require Liveness Detection for Face Punches
+                </label>
+              </div>
+              <div className="flex items-center gap-2 pt-5">
+                <input
+                  id="hr-geofencing-enabled"
+                  type="checkbox"
+                  checked={Boolean(settingsForm.geofencingEnabled)}
+                  onChange={(e) => setSettingsForm((p) => ({ ...p, geofencingEnabled: e.target.checked }))}
+                  className="h-4 w-4 rounded border-zinc-300 text-primary"
+                />
+                <label htmlFor="hr-geofencing-enabled" className="text-xs font-medium text-zinc-700 dark:text-[#E6E8EE]">
+                  Require Factory Geofence for Web/Login Attendance
                 </label>
               </div>
             </div>

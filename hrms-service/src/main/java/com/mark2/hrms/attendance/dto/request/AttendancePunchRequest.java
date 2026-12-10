@@ -18,4 +18,7 @@ public class AttendancePunchRequest {
     private PunchType punchType;
     @NotNull private PunchSource source;
     @NotBlank @Size(max = 128) private String idempotencyKey;
+    private Double latitude;
+    private Double longitude;
+    private Double accuracyMeters;
 }

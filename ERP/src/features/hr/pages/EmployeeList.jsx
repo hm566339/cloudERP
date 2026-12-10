@@ -126,6 +126,7 @@ export default function EmployeeList() {
             { name: 'bankIfsc', label: 'Bank IFSC' },
             { name: 'uanNumber', label: 'UAN Number' },
             { name: 'esicNumber', label: 'ESIC Number' },
+            { name: 'geofenceExempt', label: 'Geofence Exempt (Remote / Field Staff)', type: 'checkbox', defaultValue: false },
           ]}
         />
       </div>

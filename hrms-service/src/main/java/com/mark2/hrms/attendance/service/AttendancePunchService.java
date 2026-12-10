@@ -5,9 +5,13 @@ import com.mark2.hrms.attendance.dto.response.AttendancePunchResponse;
 import com.mark2.hrms.attendance.entity.AttendancePunch;
 import com.mark2.hrms.attendance.mapper.AttendancePunchMapper;
 import com.mark2.hrms.attendance.repository.AttendancePunchRepository;
+import com.mark2.hrms.common.enums.PunchSource;
 import com.mark2.hrms.common.tenant.CompanyContextHolder;
+import com.mark2.hrms.common.web.BusinessRuleException;
 import com.mark2.hrms.common.web.PaginationMeta;
 import com.mark2.hrms.common.web.ResourceNotFoundException;
+import com.mark2.hrms.employee.entity.Employee;
+import com.mark2.hrms.employee.repository.EmployeeRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
@@ -24,6 +28,8 @@ public class AttendancePunchService {
 
     private final AttendancePunchRepository repository;
     private final AttendancePunchMapper mapper;
+    private final EmployeeRepository employeeRepository;
+    private final GeofenceValidationService geofenceValidationService;
 
     @Transactional(readOnly = true)
     public Page<AttendancePunchResponse> list(int page, int size) {
@@ -53,6 +59,29 @@ public class AttendancePunchService {
         }
         AttendancePunch entity = mapper.toEntity(request);
         entity.setCompanyId(companyId);
+
+        if (request.getSource() == PunchSource.WEB_ESS || request.getSource() == PunchSource.MOBILE_ESS) {
+            Employee employee = employeeRepository
+                    .findByIdAndCompanyIdAndIsDeletedFalse(request.getEmployeeId(), companyId)
+                    .orElseThrow(() -> new ResourceNotFoundException("Employee not found: " + request.getEmployeeId()));
+            GeofenceValidationService.GeofenceResult geo = geofenceValidationService.validate(
+                    companyId, employee, request.getBranchId(), request.getLatitude(), request.getLongitude());
+            if (!geo.isAllowed()) {
+                if ("LOCATION_REQUIRED".equals(geo.getReason())) {
+                    throw new BusinessRuleException("GPS location is required for web/mobile ESS attendance punches.");
+                }
+                throw new BusinessRuleException(String.format(
+                        "Punch rejected: you are %.0fm away from the allowed branch geofence (max %dm).",
+                        geo.getDistanceMeters() != null ? geo.getDistanceMeters() : 0.0,
+                        geo.getAllowedRadiusMeters() != null ? geo.getAllowedRadiusMeters() : 150));
+            }
+            if (entity.getBranchId() == null) {
+                entity.setBranchId(geo.getBranchId());
+            }
+            entity.setDistanceMeters(geo.getDistanceMeters());
+            entity.setGeofenceStatus(geo.getGeofenceStatus());
+        }
+
         AttendancePunch saved = repository.save(entity);
         log.info("Created attendance punch: companyId={}, id={}", companyId, saved.getId());
         return mapper.toResponse(saved);

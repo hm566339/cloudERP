@@ -16,4 +16,6 @@ public class HrCompanySettingsRequest {
     @DecimalMin("0.1000") private BigDecimal faceRecognitionThreshold;
     private Boolean livenessRequired;
     @PositiveOrZero private Integer duplicatePunchWindowMinutes;
+    private Boolean geofencingEnabled;
+    @Min(10) private Integer defaultGeofenceRadiusMeters;
 }

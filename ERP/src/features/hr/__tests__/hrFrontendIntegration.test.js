@@ -126,5 +126,20 @@ describe('HR & Payroll Frontend Architecture & Integration Suite', () => {
 
     const appRoutesSrc = fs.readFileSync(path.resolve('ERP/src/routes/AppRoutes.jsx'), 'utf8');
     assert.match(appRoutesSrc, /hasHrModuleEntitlement\(authContext\)/);
+    assert.match(appRoutesSrc, /getBrowserGeoCoordinates/);
+  });
+
+  it('8. Geofencing fields and Web Check-In (GPS) are wired in HR UI pages', () => {
+    const orgSrc = fs.readFileSync(path.resolve('ERP/src/features/hr/pages/HrOrganizationPage.jsx'), 'utf8');
+    assert.match(orgSrc, /geofenceRadiusMeters/);
+    assert.match(orgSrc, /geofencingEnabled/);
+    assert.match(orgSrc, /defaultGeofenceRadiusMeters/);
+
+    const empSrc = fs.readFileSync(path.resolve('ERP/src/features/hr/pages/EmployeeList.jsx'), 'utf8');
+    assert.match(empSrc, /geofenceExempt/);
+
+    const attSrc = fs.readFileSync(path.resolve('ERP/src/features/hr/pages/AttendancePage.jsx'), 'utf8');
+    assert.match(attSrc, /Web Check-In \(GPS\)/);
+    assert.match(attSrc, /OUTSIDE_GEOFENCE/);
   });
 });

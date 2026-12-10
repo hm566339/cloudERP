@@ -27,6 +27,9 @@ public class BranchRequest {
     @Size(max = 30) private String phone;
     @Email @Size(max = 150) private String email;
     @Size(max = 64) private String timezone;
+    private Double latitude;
+    private Double longitude;
+    private Integer geofenceRadiusMeters;
     private Boolean isHeadOffice;
     private Boolean isActive;
 }

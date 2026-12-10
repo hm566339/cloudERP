@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useParams } from 'react-router-dom';
-import { Clock, Send, ShieldOff, RefreshCw, Plus } from 'lucide-react';
+import { Clock, Send, ShieldOff, RefreshCw, Plus, MapPin, AlertTriangle } from 'lucide-react';
 import { useAppDispatch } from '../../../app/hooks';
 import { addAlert } from '../../notifications/notificationSlice';
 import PageHeader from '../../../components/common/PageHeader';
@@ -12,6 +12,7 @@ import HrWorkflowCell from '../components/HrWorkflowCell';
 import HrCrudModal, { extractHrApiError } from '../components/HrCrudModal';
 import useHrPermissions from '../hooks/useHrPermissions';
 import useHrTabWorkflows from '../hooks/useHrTabWorkflows';
+import { triggerAutoCheckIn, getBrowserGeoCoordinates } from '../../../api/hr/hr.api';
 import {
   useGetAttendanceRecordsQuery, useCreateAttendanceRecordMutation, useUpdateAttendanceRecordMutation, useDeleteAttendanceRecordMutation, useRollupAttendanceMutation,
   useGetAttendancePunchesQuery, useCreateAttendancePunchMutation,
@@ -59,6 +60,16 @@ export default function AttendancePage({ initialTab = 'records' }) {
   const [activeTab, setActiveTab] = useState(initialTab);
   const [isRollupOpen, setIsRollupOpen] = useState(false);
   const [createTrigger, setCreateTrigger] = useState(0);
+  const [isCheckingIn, setIsCheckingIn] = useState(false);
+  const [checkInStatus, setCheckInStatus] = useState(() => {
+    try {
+      const today = new Date().toISOString().slice(0, 10);
+      const raw = window.sessionStorage.getItem(`erp_hr_auto_checkin_status_${companyId}_${today}`);
+      return raw ? JSON.parse(raw) : null;
+    } catch {
+      return null;
+    }
+  });
 
   const [rollupAttendance, { isLoading: isRollingUp }] = useRollupAttendanceMutation();
   const [submitCorrection] = useSubmitAttendanceCorrectionMutation();
@@ -94,6 +105,37 @@ export default function AttendancePage({ initialTab = 'records' }) {
     }
   };
 
+  const handleWebCheckIn = async () => {
+    setIsCheckingIn(true);
+    try {
+      const coords = await getBrowserGeoCoordinates();
+      const res = await triggerAutoCheckIn(companyId, coords);
+      setCheckInStatus(res);
+      try {
+        const today = new Date().toISOString().slice(0, 10);
+        window.sessionStorage.setItem(`erp_hr_auto_checkin_status_${companyId}_${today}`, JSON.stringify(res));
+      } catch {
+        // ignore storage errors
+      }
+      if (res?.checkedIn) {
+        dispatch(addAlert({ type: 'success', message: `Checked in (${res.status || 'PRESENT'}).` }));
+      } else if (res?.alreadyCheckedIn) {
+        dispatch(addAlert({ type: 'info', message: 'You are already checked in for today.' }));
+      } else if (res?.reason === 'OUTSIDE_GEOFENCE') {
+        dispatch(addAlert({
+          type: 'warning',
+          message: `Outside factory geofence (${Math.round(res.distanceMeters || 0)}m away; allowed ${res.allowedRadiusMeters || 150}m).`,
+        }));
+      } else if (res?.reason === 'LOCATION_REQUIRED') {
+        dispatch(addAlert({ type: 'warning', message: 'Location permission is required for geofenced check-in.' }));
+      }
+    } catch (err) {
+      dispatch(addAlert({ type: 'error', message: extractHrApiError(err, 'Web check-in failed.') }));
+    } finally {
+      setIsCheckingIn(false);
+    }
+  };
+
   const activeCreateLabel = TAB_CREATE_LABELS[activeTab];
 
   return (
@@ -104,6 +146,9 @@ export default function AttendancePage({ initialTab = 'records' }) {
         icon={Clock}
       >
         <div className="flex items-center gap-2">
+          <Button size="sm" variant="secondary" onClick={handleWebCheckIn} disabled={isCheckingIn}>
+            <MapPin size={14} className="mr-1.5" /> {isCheckingIn ? 'Locating...' : 'Web Check-In (GPS)'}
+          </Button>
           {perms.canUpdate && (
             <Button size="sm" variant="secondary" onClick={() => setIsRollupOpen(true)}>
               <RefreshCw size={14} className="mr-1.5" /> Rollup Punches
@@ -132,6 +177,18 @@ export default function AttendancePage({ initialTab = 'records' }) {
       />
 
       <div className="flex-1 p-6 overflow-hidden flex flex-col min-h-0">
+        {(checkInStatus?.reason === 'OUTSIDE_GEOFENCE' || checkInStatus?.reason === 'LOCATION_REQUIRED') && (
+          <div className="mb-4 p-3 rounded-xl border border-amber-200 dark:border-amber-900/50 bg-amber-50 dark:bg-amber-950/30 text-amber-800 dark:text-amber-300 text-xs flex items-center justify-between gap-3 shrink-0">
+            <div className="flex items-center gap-2">
+              <AlertTriangle size={15} className="shrink-0" />
+              <span>
+                {checkInStatus.reason === 'OUTSIDE_GEOFENCE'
+                  ? `Auto check-in skipped: you are ${Math.round(checkInStatus.distanceMeters || 0)}m from your branch geofence (allowed: ${checkInStatus.allowedRadiusMeters || 150}m). Move inside the factory radius and click "Web Check-In (GPS)".`
+                  : 'Auto check-in skipped: browser GPS location is required by your company geofence policy. Allow location access and click "Web Check-In (GPS)".'}
+              </span>
+            </div>
+          </div>
+        )}
         {activeTab === 'records' && (
           <HrResourceTab
             title="Attendance Records"

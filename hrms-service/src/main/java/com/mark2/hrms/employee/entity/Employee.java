@@ -151,6 +151,10 @@ public class Employee extends TenantBaseEntity {
     @Column(name = "bank_ifsc", length = 20)
     private String bankIfsc;
 
+    @Column(name = "geofence_exempt", nullable = false)
+    @Builder.Default
+    private Boolean geofenceExempt = false;
+
     @Column(name = "created_by")
     private UUID createdBy;
 

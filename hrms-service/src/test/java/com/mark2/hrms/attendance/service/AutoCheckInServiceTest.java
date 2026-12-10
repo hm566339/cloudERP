@@ -1,5 +1,6 @@
 package com.mark2.hrms.attendance.service;
 
+import com.mark2.hrms.attendance.dto.request.AutoCheckInRequest;
 import com.mark2.hrms.attendance.dto.response.AutoCheckInResponse;
 import com.mark2.hrms.attendance.entity.AttendancePunch;
 import com.mark2.hrms.attendance.entity.AttendanceRecord;
@@ -46,6 +47,7 @@ class AutoCheckInServiceTest {
     @Mock private AttendancePunchRepository punchRepository;
     @Mock private ShiftRepository shiftRepository;
     @Mock private HrCompanySettingsRepository companySettingsRepository;
+    @Mock private GeofenceValidationService geofenceValidationService;
 
     private AutoCheckInService service;
 
@@ -56,8 +58,15 @@ class AutoCheckInServiceTest {
                 recordRepository,
                 punchRepository,
                 shiftRepository,
-                companySettingsRepository
+                companySettingsRepository,
+                geofenceValidationService
         );
+        lenient().when(geofenceValidationService.validate(any(), any(), any(), any(), any()))
+                .thenReturn(GeofenceValidationService.GeofenceResult.builder()
+                        .allowed(true)
+                        .geofenceStatus("NOT_CONFIGURED")
+                        .allowedRadiusMeters(150)
+                        .build());
         AuthenticatedUser hrUser = AuthenticatedUser.builder()
                 .userId(UUID.randomUUID())
                 .username("riya@company.com")
@@ -191,5 +200,40 @@ class AutoCheckInServiceTest {
         assertThat(res.getStatus()).isEqualTo("SKIPPED");
         assertThat(res.getReason()).isEqualTo("HR_MODULE_NOT_SUBSCRIBED");
         verifyNoInteractions(employeeRepository, recordRepository, punchRepository);
+    }
+
+    @Test
+    void autoCheckInForUser_skipsWhenOutsideGeofence() {
+        UUID companyId = UUID.randomUUID();
+        UUID userId = UUID.randomUUID();
+        UUID empId = UUID.randomUUID();
+
+        Employee emp = Employee.builder().authUserId(userId).build();
+        emp.setId(empId);
+
+        when(employeeRepository.findFirstByCompanyIdAndAuthUserIdAndIsDeletedFalse(companyId, userId))
+                .thenReturn(Optional.of(emp));
+        when(recordRepository.findByCompanyIdAndEmployeeIdAndAttendanceDateAndIsDeletedFalse(
+                eq(companyId), eq(empId), any(LocalDate.class)))
+                .thenReturn(Optional.empty());
+        when(geofenceValidationService.validate(eq(companyId), eq(emp), isNull(), eq(28.7000), eq(77.2000)))
+                .thenReturn(GeofenceValidationService.GeofenceResult.builder()
+                        .allowed(false)
+                        .geofenceStatus("OUTSIDE")
+                        .reason("OUTSIDE_GEOFENCE")
+                        .distanceMeters(950.0)
+                        .allowedRadiusMeters(150)
+                        .build());
+
+        AutoCheckInResponse res = service.autoCheckInForUser(
+                companyId, userId, "riya@company.com",
+                AutoCheckInRequest.builder().latitude(28.7000).longitude(77.2000).build());
+
+        assertThat(res.isCheckedIn()).isFalse();
+        assertThat(res.getStatus()).isEqualTo("SKIPPED");
+        assertThat(res.getReason()).isEqualTo("OUTSIDE_GEOFENCE");
+        assertThat(res.getDistanceMeters()).isEqualTo(950.0);
+        verify(recordRepository, never()).save(any());
+        verify(punchRepository, never()).save(any());
     }
 }

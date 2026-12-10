@@ -84,6 +84,21 @@ public class AttendancePunch {
     @Builder.Default
     private Boolean isDuplicateIgnored = false;
 
+    @Column(name = "latitude")
+    private Double latitude;
+
+    @Column(name = "longitude")
+    private Double longitude;
+
+    @Column(name = "accuracy_meters")
+    private Double accuracyMeters;
+
+    @Column(name = "distance_meters")
+    private Double distanceMeters;
+
+    @Column(name = "geofence_status", length = 32)
+    private String geofenceStatus;
+
     @Column(name = "created_at", nullable = false, updatable = false)
     private OffsetDateTime createdAt;
 

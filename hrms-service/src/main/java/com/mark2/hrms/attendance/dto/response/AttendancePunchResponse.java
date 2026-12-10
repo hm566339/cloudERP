@@ -20,5 +20,10 @@ public class AttendancePunchResponse {
     private PunchSource source;
     private String idempotencyKey;
     private Boolean isDuplicateIgnored;
+    private Double latitude;
+    private Double longitude;
+    private Double accuracyMeters;
+    private Double distanceMeters;
+    private String geofenceStatus;
     private OffsetDateTime createdAt;
 }

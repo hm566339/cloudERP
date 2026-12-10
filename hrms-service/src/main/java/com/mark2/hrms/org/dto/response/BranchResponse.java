@@ -22,6 +22,9 @@ public class BranchResponse {
     private String phone;
     private String email;
     private String timezone;
+    private Double latitude;
+    private Double longitude;
+    private Integer geofenceRadiusMeters;
     private Boolean isHeadOffice;
     private Boolean isActive;
     private OffsetDateTime createdAt;

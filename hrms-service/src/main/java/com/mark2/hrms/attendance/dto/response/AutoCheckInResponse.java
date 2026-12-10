@@ -20,4 +20,8 @@ public class AutoCheckInResponse {
     private OffsetDateTime checkInTime;
     private String status;
     private String reason;
+    private Double distanceMeters;
+    private Integer allowedRadiusMeters;
+    private String geofenceStatus;
+    private UUID branchId;
 }

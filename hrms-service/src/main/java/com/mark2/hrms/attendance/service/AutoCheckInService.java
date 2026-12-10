@@ -1,5 +1,6 @@
 package com.mark2.hrms.attendance.service;
 
+import com.mark2.hrms.attendance.dto.request.AutoCheckInRequest;
 import com.mark2.hrms.attendance.dto.response.AutoCheckInResponse;
 import com.mark2.hrms.attendance.entity.AttendancePunch;
 import com.mark2.hrms.attendance.entity.AttendanceRecord;
@@ -52,9 +53,16 @@ public class AutoCheckInService {
     private final AttendancePunchRepository punchRepository;
     private final ShiftRepository shiftRepository;
     private final HrCompanySettingsRepository companySettingsRepository;
+    private final GeofenceValidationService geofenceValidationService;
 
     @Transactional
     public AutoCheckInResponse autoCheckInForUser(UUID companyId, UUID userId, String usernameOrEmail) {
+        return autoCheckInForUser(companyId, userId, usernameOrEmail, null);
+    }
+
+    @Transactional
+    public AutoCheckInResponse autoCheckInForUser(UUID companyId, UUID userId, String usernameOrEmail,
+                                                    AutoCheckInRequest request) {
         if (companyId == null) {
             return AutoCheckInResponse.builder()
                     .checkedIn(false)
@@ -114,6 +122,29 @@ public class AutoCheckInService {
                     .build();
         }
 
+        Double lat = request != null ? request.getLatitude() : null;
+        Double lng = request != null ? request.getLongitude() : null;
+        Double accuracy = request != null ? request.getAccuracyMeters() : null;
+
+        GeofenceValidationService.GeofenceResult geo = geofenceValidationService.validate(
+                companyId, employee, employee.getBranchId(), lat, lng);
+        if (!geo.isAllowed()) {
+            log.info("Auto check-in skipped due to geofence: companyId={}, employeeId={}, reason={}, distance={}m, radius={}m",
+                    companyId, employee.getId(), geo.getReason(), geo.getDistanceMeters(), geo.getAllowedRadiusMeters());
+            return AutoCheckInResponse.builder()
+                    .checkedIn(false)
+                    .alreadyCheckedIn(false)
+                    .employeeId(employee.getId())
+                    .attendanceDate(today)
+                    .status("SKIPPED")
+                    .reason(geo.getReason())
+                    .distanceMeters(geo.getDistanceMeters())
+                    .allowedRadiusMeters(geo.getAllowedRadiusMeters())
+                    .geofenceStatus(geo.getGeofenceStatus())
+                    .branchId(geo.getBranchId())
+                    .build();
+        }
+
         Shift shift = resolveShift(companyId, employee);
         LocalTime shiftStart = shift != null && shift.getStartTime() != null ? shift.getStartTime() : LocalTime.of(9, 0);
         LocalTime shiftEnd = shift != null && shift.getEndTime() != null ? shift.getEndTime() : LocalTime.of(18, 0);
@@ -154,16 +185,23 @@ public class AutoCheckInService {
                 .companyId(companyId)
                 .employeeId(employee.getId())
                 .attendanceRecordId(savedRecord.getId())
+                .branchId(geo.getBranchId())
                 .punchTime(now)
                 .punchType(PunchType.IN)
+                .punchSequence(1)
                 .source(PunchSource.WEB_ESS)
-                .isProcessed(true)
-                .remarks("Auto check-in on login")
+                .idempotencyKey("auto-checkin:" + employee.getId() + ":" + today)
+                .isDuplicateIgnored(false)
+                .latitude(lat)
+                .longitude(lng)
+                .accuracyMeters(accuracy)
+                .distanceMeters(geo.getDistanceMeters())
+                .geofenceStatus(geo.getGeofenceStatus())
                 .build();
         punchRepository.save(punch);
 
-        log.info("Auto check-in recorded on login: companyId={}, employeeId={}, date={}, status={}",
-                companyId, employee.getId(), today, savedRecord.getStatus());
+        log.info("Auto check-in recorded on login: companyId={}, employeeId={}, date={}, status={}, geofenceStatus={}",
+                companyId, employee.getId(), today, savedRecord.getStatus(), geo.getGeofenceStatus());
 
         return AutoCheckInResponse.builder()
                 .checkedIn(true)
@@ -174,6 +212,10 @@ public class AutoCheckInService {
                 .checkInTime(now)
                 .status(savedRecord.getStatus().name())
                 .reason("CHECKED_IN")
+                .distanceMeters(geo.getDistanceMeters())
+                .allowedRadiusMeters(geo.getAllowedRadiusMeters())
+                .geofenceStatus(geo.getGeofenceStatus())
+                .branchId(geo.getBranchId())
                 .build();
     }
 
