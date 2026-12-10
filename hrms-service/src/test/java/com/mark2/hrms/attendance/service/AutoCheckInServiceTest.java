@@ -136,13 +136,13 @@ class AutoCheckInServiceTest {
         emp.setId(empId);
 
         AttendanceRecord existing = AttendanceRecord.builder()
-                .companyId(companyId)
                 .employeeId(empId)
                 .attendanceDate(LocalDate.now(ZoneOffset.UTC))
                 .checkInTime(OffsetDateTime.now(ZoneOffset.UTC))
                 .status(AttendanceStatus.PRESENT)
                 .build();
         existing.setId(recordId);
+        existing.setCompanyId(companyId);
 
         when(employeeRepository.findFirstByCompanyIdAndAuthUserIdAndIsDeletedFalse(companyId, userId))
                 .thenReturn(Optional.of(emp));
