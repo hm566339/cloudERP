@@ -162,7 +162,6 @@ public class AutoCheckInService {
         }
 
         AttendanceRecord record = AttendanceRecord.builder()
-                .companyId(companyId)
                 .employeeId(employee.getId())
                 .attendanceDate(today)
                 .shiftId(shift != null ? shift.getId() : null)
@@ -179,6 +178,7 @@ public class AutoCheckInService {
                 .status(lateMinutes > 0 ? AttendanceStatus.LATE : AttendanceStatus.PRESENT)
                 .remarks("Auto check-in on login")
                 .build();
+        record.setCompanyId(companyId);
         AttendanceRecord savedRecord = recordRepository.save(record);
 
         AttendancePunch punch = AttendancePunch.builder()
@@ -220,8 +220,8 @@ public class AutoCheckInService {
     }
 
     private Shift resolveShift(UUID companyId, Employee employee) {
-        if (employee.getPrimaryShiftId() != null) {
-            Optional<Shift> empShift = shiftRepository.findByIdAndCompanyIdAndIsDeletedFalse(employee.getPrimaryShiftId(), companyId);
+        if (employee.getDefaultShiftId() != null) {
+            Optional<Shift> empShift = shiftRepository.findByIdAndCompanyIdAndIsDeletedFalse(employee.getDefaultShiftId(), companyId);
             if (empShift.isPresent()) return empShift.get();
         }
         Optional<HrCompanySettings> settings = companySettingsRepository.findByCompanyId(companyId);
