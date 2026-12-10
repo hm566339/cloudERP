@@ -1,0 +1,23 @@
+package com.mark2.hrms.attendance.dto.response;
+
+import lombok.*;
+
+import java.time.LocalDate;
+import java.time.OffsetDateTime;
+import java.util.UUID;
+
+@Getter
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
+@Builder
+public class AutoCheckInResponse {
+    private boolean checkedIn;
+    private boolean alreadyCheckedIn;
+    private UUID attendanceRecordId;
+    private UUID employeeId;
+    private LocalDate attendanceDate;
+    private OffsetDateTime checkInTime;
+    private String status;
+    private String reason;
+}

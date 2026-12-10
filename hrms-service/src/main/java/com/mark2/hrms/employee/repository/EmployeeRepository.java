@@ -13,5 +13,7 @@ public interface EmployeeRepository extends JpaRepository<Employee, UUID> {
     Page<Employee> findAllByCompanyIdAndIsDeletedFalse(UUID companyId, Pageable pageable);
     List<Employee> findAllByCompanyIdAndIsDeletedFalse(UUID companyId);
     Optional<Employee> findByIdAndCompanyIdAndIsDeletedFalse(UUID id, UUID companyId);
+    Optional<Employee> findFirstByCompanyIdAndAuthUserIdAndIsDeletedFalse(UUID companyId, UUID authUserId);
+    Optional<Employee> findFirstByCompanyIdAndWorkEmailIgnoreCaseAndIsDeletedFalse(UUID companyId, String workEmail);
     boolean existsByCompanyIdAndEmployeeCodeAndIsDeletedFalse(UUID companyId, String employeeCode);
 }

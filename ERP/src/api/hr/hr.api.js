@@ -499,3 +499,13 @@ export async function downloadPayslipPdf({ id, inline = false, companyId, fileNa
   link.remove();
   setTimeout(() => window.URL.revokeObjectURL(url), 10000);
 }
+
+export async function triggerAutoCheckIn(companyId) {
+  if (!companyId) return null;
+  const response = await apiClient.post(
+    '/api/hr/attendance/auto-checkin',
+    { data: {} },
+    { headers: { 'X-Company-Id': companyId } }
+  );
+  return response?.data?.data || response?.data || null;
+}

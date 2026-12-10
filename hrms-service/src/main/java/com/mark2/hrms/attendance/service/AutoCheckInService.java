@@ -1,0 +1,247 @@
+package com.mark2.hrms.attendance.service;
+
+import com.mark2.hrms.attendance.dto.response.AutoCheckInResponse;
+import com.mark2.hrms.attendance.entity.AttendancePunch;
+import com.mark2.hrms.attendance.entity.AttendanceRecord;
+import com.mark2.hrms.attendance.repository.AttendancePunchRepository;
+import com.mark2.hrms.attendance.repository.AttendanceRecordRepository;
+import com.mark2.hrms.common.enums.AttendanceStatus;
+import com.mark2.hrms.common.enums.PunchSource;
+import com.mark2.hrms.common.enums.PunchType;
+import com.mark2.hrms.config.security.AuthenticatedUser;
+import com.mark2.hrms.config.security.CurrentUserContext;
+import com.mark2.hrms.config.security.SsoAuthorities;
+import com.mark2.hrms.config.security.SsoTokenVerifyResponse;
+import com.mark2.hrms.employee.entity.Employee;
+import com.mark2.hrms.employee.repository.EmployeeRepository;
+import com.mark2.hrms.org.entity.HrCompanySettings;
+import com.mark2.hrms.org.entity.Shift;
+import com.mark2.hrms.org.repository.HrCompanySettingsRepository;
+import com.mark2.hrms.org.repository.ShiftRepository;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.StringUtils;
+
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.time.*;
+import java.util.Collection;
+import java.util.Locale;
+import java.util.Optional;
+import java.util.Set;
+import java.util.UUID;
+
+@Service
+@RequiredArgsConstructor
+@Slf4j
+public class AutoCheckInService {
+
+    private static final Set<String> HR_MODULE_NAMES = Set.of("HR", "HRMS", "PAYROLL", "HUMAN_RESOURCES");
+    private static final Set<String> HR_FEATURE_CODES = Set.of(
+            "HR_ORG", "EMPLOYEES", "ATTENDANCE", "FACE_BIOMETRIC", "LEAVE", "HOLIDAYS",
+            "PAYROLL", "FNF_SETTLEMENTS", "PAYSLIPS", "ESS", "WORKFORCE", "HR_REPORTS", "HR_AUDIT_LOGS"
+    );
+
+    private final EmployeeRepository employeeRepository;
+    private final AttendanceRecordRepository recordRepository;
+    private final AttendancePunchRepository punchRepository;
+    private final ShiftRepository shiftRepository;
+    private final HrCompanySettingsRepository companySettingsRepository;
+
+    @Transactional
+    public AutoCheckInResponse autoCheckInForUser(UUID companyId, UUID userId, String usernameOrEmail) {
+        if (companyId == null) {
+            return AutoCheckInResponse.builder()
+                    .checkedIn(false)
+                    .alreadyCheckedIn(false)
+                    .status("SKIPPED")
+                    .reason("NO_COMPANY_CONTEXT")
+                    .build();
+        }
+
+        if (!hasHrModuleEntitlement()) {
+            log.debug("Auto check-in skipped: companyId={} is not subscribed to HR/Payroll module", companyId);
+            return AutoCheckInResponse.builder()
+                    .checkedIn(false)
+                    .alreadyCheckedIn(false)
+                    .status("SKIPPED")
+                    .reason("HR_MODULE_NOT_SUBSCRIBED")
+                    .build();
+        }
+
+        Optional<Employee> empOpt = Optional.empty();
+        if (userId != null) {
+            empOpt = employeeRepository.findFirstByCompanyIdAndAuthUserIdAndIsDeletedFalse(companyId, userId);
+        }
+        if (empOpt.isEmpty() && StringUtils.hasText(usernameOrEmail) && usernameOrEmail.contains("@")) {
+            empOpt = employeeRepository.findFirstByCompanyIdAndWorkEmailIgnoreCaseAndIsDeletedFalse(
+                    companyId, usernameOrEmail.trim());
+        }
+
+        if (empOpt.isEmpty()) {
+            log.debug("Auto check-in skipped: no active Employee profile for companyId={}, userId={}", companyId, userId);
+            return AutoCheckInResponse.builder()
+                    .checkedIn(false)
+                    .alreadyCheckedIn(false)
+                    .status("SKIPPED")
+                    .reason("NO_EMPLOYEE_PROFILE")
+                    .build();
+        }
+
+        Employee employee = empOpt.get();
+        ZoneOffset zoneOffset = ZoneOffset.UTC;
+        OffsetDateTime now = OffsetDateTime.now(zoneOffset);
+        LocalDate today = now.toLocalDate();
+
+        Optional<AttendanceRecord> existingOpt = recordRepository
+                .findByCompanyIdAndEmployeeIdAndAttendanceDateAndIsDeletedFalse(companyId, employee.getId(), today);
+        if (existingOpt.isPresent()) {
+            AttendanceRecord existing = existingOpt.get();
+            return AutoCheckInResponse.builder()
+                    .checkedIn(false)
+                    .alreadyCheckedIn(true)
+                    .attendanceRecordId(existing.getId())
+                    .employeeId(employee.getId())
+                    .attendanceDate(today)
+                    .checkInTime(existing.getCheckInTime())
+                    .status(existing.getStatus() != null ? existing.getStatus().name() : AttendanceStatus.PRESENT.name())
+                    .reason("ALREADY_CHECKED_IN")
+                    .build();
+        }
+
+        Shift shift = resolveShift(companyId, employee);
+        LocalTime shiftStart = shift != null && shift.getStartTime() != null ? shift.getStartTime() : LocalTime.of(9, 0);
+        LocalTime shiftEnd = shift != null && shift.getEndTime() != null ? shift.getEndTime() : LocalTime.of(18, 0);
+        int graceMinutes = shift != null && shift.getGraceMinutes() != null ? shift.getGraceMinutes() : 15;
+
+        OffsetDateTime shiftStartAt = OffsetDateTime.of(today, shiftStart, zoneOffset);
+        LocalDate endDate = (shift != null && Boolean.TRUE.equals(shift.getIsNightShift())) || !shiftEnd.isAfter(shiftStart)
+                ? today.plusDays(1)
+                : today;
+        OffsetDateTime shiftEndAt = OffsetDateTime.of(endDate, shiftEnd, zoneOffset);
+
+        int lateMinutes = 0;
+        if (now.isAfter(shiftStartAt.plusMinutes(graceMinutes))) {
+            lateMinutes = (int) Duration.between(shiftStartAt, now).toMinutes();
+        }
+
+        AttendanceRecord record = AttendanceRecord.builder()
+                .companyId(companyId)
+                .employeeId(employee.getId())
+                .attendanceDate(today)
+                .shiftId(shift != null ? shift.getId() : null)
+                .shiftStartAt(shiftStartAt)
+                .shiftEndAt(shiftEndAt)
+                .checkInTime(now)
+                .checkInSource(PunchSource.WEB_ESS)
+                .totalPunchCount(1)
+                .lateMinutes(Math.max(0, lateMinutes))
+                .earlyDepartureMinutes(0)
+                .workingHours(BigDecimal.ZERO.setScale(2, RoundingMode.HALF_UP))
+                .overtimeHours(BigDecimal.ZERO.setScale(2, RoundingMode.HALF_UP))
+                .isMissingPunch(false)
+                .status(lateMinutes > 0 ? AttendanceStatus.LATE : AttendanceStatus.PRESENT)
+                .remarks("Auto check-in on login")
+                .build();
+        AttendanceRecord savedRecord = recordRepository.save(record);
+
+        AttendancePunch punch = AttendancePunch.builder()
+                .companyId(companyId)
+                .employeeId(employee.getId())
+                .attendanceRecordId(savedRecord.getId())
+                .punchTime(now)
+                .punchType(PunchType.IN)
+                .source(PunchSource.WEB_ESS)
+                .isProcessed(true)
+                .remarks("Auto check-in on login")
+                .build();
+        punchRepository.save(punch);
+
+        log.info("Auto check-in recorded on login: companyId={}, employeeId={}, date={}, status={}",
+                companyId, employee.getId(), today, savedRecord.getStatus());
+
+        return AutoCheckInResponse.builder()
+                .checkedIn(true)
+                .alreadyCheckedIn(false)
+                .attendanceRecordId(savedRecord.getId())
+                .employeeId(employee.getId())
+                .attendanceDate(today)
+                .checkInTime(now)
+                .status(savedRecord.getStatus().name())
+                .reason("CHECKED_IN")
+                .build();
+    }
+
+    private Shift resolveShift(UUID companyId, Employee employee) {
+        if (employee.getPrimaryShiftId() != null) {
+            Optional<Shift> empShift = shiftRepository.findByIdAndCompanyIdAndIsDeletedFalse(employee.getPrimaryShiftId(), companyId);
+            if (empShift.isPresent()) return empShift.get();
+        }
+        Optional<HrCompanySettings> settings = companySettingsRepository.findByCompanyId(companyId);
+        if (settings.isPresent() && settings.get().getDefaultShiftId() != null) {
+            return shiftRepository.findByIdAndCompanyIdAndIsDeletedFalse(settings.get().getDefaultShiftId(), companyId)
+                    .orElse(null);
+        }
+        return null;
+    }
+
+    private boolean hasHrModuleEntitlement() {
+        String accessMode = CurrentUserContext.getAccessMode();
+        if ("BLOCKED".equalsIgnoreCase(accessMode) || "READ_ONLY".equalsIgnoreCase(accessMode)) {
+            return false;
+        }
+
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        if (authentication == null || !authentication.isAuthenticated()) {
+            return false;
+        }
+
+        Collection<? extends GrantedAuthority> authorities = authentication.getAuthorities();
+        if (SsoAuthorities.isSystemService(authorities)) {
+            return true;
+        }
+
+        Object principal = authentication.getPrincipal();
+        if (principal instanceof AuthenticatedUser authUser) {
+            if (authUser.getActiveFeatures() != null) {
+                for (String feature : authUser.getActiveFeatures()) {
+                    if (feature != null && HR_FEATURE_CODES.contains(feature.trim().toUpperCase(Locale.ROOT))) {
+                        return true;
+                    }
+                }
+            }
+            for (SsoTokenVerifyResponse.SsoPermission p : authUser.activeAndAllowedPermissions()) {
+                String mod = SsoAuthorities.normalize(p.getModuleName());
+                String feat = SsoAuthorities.normalize(p.getFeatureCode());
+                if ((mod != null && HR_MODULE_NAMES.contains(mod))
+                        || (feat != null && HR_FEATURE_CODES.contains(feat))) {
+                    return true;
+                }
+            }
+        }
+
+        if (authorities != null) {
+            for (GrantedAuthority auth : authorities) {
+                if (auth == null || auth.getAuthority() == null) continue;
+                String val = auth.getAuthority().trim().toUpperCase(Locale.ROOT);
+                for (String mod : HR_MODULE_NAMES) {
+                    if (val.startsWith("MODULE_" + mod + "_")) {
+                        return true;
+                    }
+                }
+                for (String feat : HR_FEATURE_CODES) {
+                    if (val.equals("FEATURE_" + feat) || val.startsWith("FEATURE_" + feat + "_ACTION_")) {
+                        return true;
+                    }
+                }
+            }
+        }
+
+        return false;
+    }
+}

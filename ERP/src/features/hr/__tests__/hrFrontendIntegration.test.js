@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import PATHS from '../../../routes/paths.js';
 import { hrTabs, detectModuleFromTabs } from '../../../components/module-tabs/tabConfig.js';
 import { mapEventNameToTabKey, resolveTabAutomations } from '../../../components/module-tabs/tabAutomationResolver.js';
+import { hasHrModuleEntitlement } from '../utils/hrEntitlement.js';
 import fs from 'node:fs';
 import path from 'node:path';
 import {
@@ -111,5 +112,19 @@ describe('HR & Payroll Frontend Architecture & Integration Suite', () => {
       assert.match(src, /useHrTabWorkflows/);
       assert.match(src, /HrWorkflowCell/);
     }
+  });
+
+  it('7. hasHrModuleEntitlement strictly gates auto-checkin on active HR/HRMS subscription', () => {
+    assert.equal(hasHrModuleEntitlement(null), false);
+    assert.equal(hasHrModuleEntitlement({ activeCompanyId: 'c1', modules: [] }), false);
+    assert.equal(hasHrModuleEntitlement({ activeCompanyId: 'c1', currentCompany: { id: 'c1', modules: [{ code: 'ACCOUNT', active: true }] } }), false);
+    assert.equal(hasHrModuleEntitlement({ activeCompanyId: 'c1', currentCompany: { id: 'c1', modules: [{ code: 'HR', active: false }] } }), false);
+    assert.equal(hasHrModuleEntitlement({ activeCompanyId: 'c1', subscription: { status: 'EXPIRED' }, modules: ['HR'] }), false);
+    assert.equal(hasHrModuleEntitlement({ activeCompanyId: 'c1', accessMode: 'READ_ONLY', modules: ['HR'] }), false);
+    assert.equal(hasHrModuleEntitlement({ activeCompanyId: 'c1', currentCompany: { id: 'c1', modules: [{ code: 'HR', active: true }] }, subscription: { status: 'ACTIVE' } }), true);
+    assert.equal(hasHrModuleEntitlement({ activeCompanyId: 'c1', modules: ['HRMS'] }), true);
+
+    const appRoutesSrc = fs.readFileSync(path.resolve('ERP/src/routes/AppRoutes.jsx'), 'utf8');
+    assert.match(appRoutesSrc, /hasHrModuleEntitlement\(authContext\)/);
   });
 });

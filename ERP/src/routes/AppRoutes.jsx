@@ -29,6 +29,8 @@ import RouteLoading from "./RouteLoading";
 import ScrollToTop from "./ScrollToTop";
 import { RootIndexHandler, CompanyEntryRedirect } from "./RouteRedirects";
 import { SidebarProvider } from "../layouts/SidebarContext";
+import { triggerAutoCheckIn } from "../api/hr/hr.api";
+import { hasHrModuleEntitlement } from "../features/hr/utils/hrEntitlement";
 
 
 
@@ -576,7 +578,32 @@ export default function AppRoutes() {
 
   // Global Organization Appearance Synchronization (Multi-Tenant Theme Isolation)
   const currentOrg = useAppSelector(selectOrganization);
+  const authContext = useAppSelector(selectAuthContext);
   const activeOrgId = currentOrg?.id;
+  const activeCompanyId = authContext?.activeCompanyId;
+  const currentUserId = authContext?.user?.id || authContext?.user?.userId;
+  const hasHrModule = hasHrModuleEntitlement(authContext);
+
+  React.useEffect(() => {
+    if (sessionStatus !== "authenticated" || isPublicPage || !activeCompanyId || !hasHrModule) {
+      return;
+    }
+    const today = new Date().toISOString().slice(0, 10);
+    const guardKey = `erp_hr_auto_checkin_${activeCompanyId}_${currentUserId || "me"}_${today}`;
+    try {
+      if (window.sessionStorage.getItem(guardKey)) return;
+      window.sessionStorage.setItem(guardKey, "1");
+    } catch {
+      // ignore storage errors
+    }
+    triggerAutoCheckIn(activeCompanyId).catch(() => {
+      try {
+        window.sessionStorage.removeItem(guardKey);
+      } catch {
+        // ignore
+      }
+    });
+  }, [sessionStatus, isPublicPage, activeCompanyId, currentUserId, hasHrModule]);
 
   const shouldSkipAppearance = !activeOrgId || isPublicPage;
   const { data: orgAppearance } = useGetOrganizationAppearanceQuery(
