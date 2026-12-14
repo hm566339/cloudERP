@@ -545,6 +545,7 @@ public class AuthServiceImpl implements AuthService {
                                                 LocalDateTime.now().plusMinutes(5))
                                 .user(user)
                                 .company(company)
+                                .organization(company != null ? company.getOrganization() : null)
                                 .module(module)
                                 .gotoUrl(resolvedHost)
                                 .build();
@@ -1816,6 +1817,7 @@ public class AuthServiceImpl implements AuthService {
                 AuthorizationCode code = AuthorizationCode.builder()
                                 .user(user)
                                 .company(company)
+                                .organization(company != null ? company.getOrganization() : null)
                                 .module(module)
                                 .code(codeVal)
                                 .used(false)
@@ -1954,19 +1956,22 @@ public class AuthServiceImpl implements AuthService {
                 User user = code.getUser();
 
                 Company company = code.getCompany();
+                Organization resolvedOrg = code.getOrganization() != null
+                                ? code.getOrganization()
+                                : (company != null ? company.getOrganization() : null);
 
-                if (company != null && code.getOrganization() != null) {
-                        ensureCompanyMemberAccess(user, company, code.getOrganization());
+                if (company != null && resolvedOrg != null) {
+                        ensureCompanyMemberAccess(user, company, resolvedOrg);
                 }
 
-                if (code.getOrganization() != null) {
+                if (resolvedOrg != null) {
                         OrganizationMember member = organizationMemberRepository
                                         .findByOrganization_IdAndUser_IdAndMembershipStatus(
-                                                        code.getOrganization().getId(), user.getId(),
+                                                        resolvedOrg.getId(), user.getId(),
                                                         MembershipStatus.ACTIVE)
                                         .orElseThrow(() -> {
                                                 log.warn("Token exchange failed | reason=ORG_MEMBERSHIP_REVOKED | orgId={} | userId={}",
-                                                                code.getOrganization().getId(), user.getId());
+                                                                resolvedOrg.getId(), user.getId());
                                                 return new BadCredentialsException(
                                                                 "Organization membership revoked");
                                         });
@@ -1975,30 +1980,30 @@ public class AuthServiceImpl implements AuthService {
 
                         if (company != null) {
                                 memberCompanyAccessRepository.findActiveCompany(
-                                                member.getId(), code.getOrganization().getId(), company.getId())
+                                                member.getId(), resolvedOrg.getId(), company.getId())
                                                 .orElseThrow(() -> {
                                                         log.warn("Token exchange failed | reason=COMPANY_ACCESS_REVOKED | orgId={} | companyId={}",
-                                                                        code.getOrganization().getId(),
+                                                                        resolvedOrg.getId(),
                                                                         company.getId());
                                                         return new BadCredentialsException("Company access revoked");
                                                 });
                         } else if (!isOwnerMember) {
                                 log.warn("Token exchange failed - company missing for non-owner member | orgId={} | userId={}",
-                                                code.getOrganization().getId(), user.getId());
+                                                resolvedOrg.getId(), user.getId());
                                 throw new BadCredentialsException("Company access required");
                         }
 
                         if (module != null) {
                                 if (!organizationModuleRepository.existsByOrganization_IdAndModule_IdAndEnabledTrue(
-                                                code.getOrganization().getId(), module.getId())) {
+                                                resolvedOrg.getId(), module.getId())) {
                                         log.warn("Token exchange failed | reason=MODULE_ENTITLEMENT_REVOKED | orgId={} | moduleId={}",
-                                                        code.getOrganization().getId(), module.getId());
+                                                        resolvedOrg.getId(), module.getId());
                                         throw new InvalidOperationException("Module entitlement revoked");
                                 }
                         }
-                        if (code.getOrganization().getAccessMode() == AccessMode.BLOCKED) {
+                        if (resolvedOrg.getAccessMode() == AccessMode.BLOCKED) {
                                 log.warn("Token exchange failed | reason=ORG_ACCESS_BLOCKED | orgId={}",
-                                                code.getOrganization().getId());
+                                                resolvedOrg.getId());
                                 throw new InvalidOperationException("Organization access is blocked");
                         }
                 }

@@ -131,6 +131,13 @@ export default function AuthCallback() {
           meData = meResult?.data || meResult;
           finalUser = { ...finalUser, ...meData };
         } catch (meErr) {
+          const meStatus = meErr?.status || meErr?.originalStatus || meErr?.response?.status;
+          if (meStatus === 401 || meStatus === 403) {
+            const msg = meErr?.data?.message || meErr?.response?.data?.message || meErr?.message || 'Session verification failed';
+            setError(msg);
+            setTimeout(() => navigate(buildPath('/')), 3000);
+            return;
+          }
           console.warn('Could not fetch user profile from me endpoint, continuing with token session', meErr);
         }
         let userRole = tokenRole;
