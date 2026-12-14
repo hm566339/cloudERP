@@ -8,6 +8,7 @@ import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.web.access.intercept.RequestAuthorizationContext;
 
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -65,6 +66,13 @@ class HrmsAuthorizationManagerAccountantTest {
         var auth = new UsernamePasswordAuthenticationToken(principal, null, authorities);
 
         SsoAuthorizationProperties props = new SsoAuthorizationProperties();
+        props.setModules(Map.of(
+                "PAYROLL", List.of("/api/hr/payroll-runs", "/api/hr/payroll-runs/**"),
+                "PAYSLIPS", List.of("/api/hr/payslips", "/api/hr/payslips/**"),
+                "HR_REPORTS", List.of("/api/hr/reports", "/api/hr/reports/**"),
+                "LEAVE", List.of("/api/hr/leave-applications", "/api/hr/leave-applications/**"),
+                "ESS", List.of("/api/hr/requests", "/api/hr/requests/**")
+        ));
         HrmsAuthorizationManager manager = new HrmsAuthorizationManager(props, new FeatureGroupPermissionResolver(props));
 
         assertThat(principal.getCompanyId()).isEqualTo(companyId);
