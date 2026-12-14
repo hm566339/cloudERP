@@ -15,6 +15,7 @@ import {
   useGetDesignationsQuery,
   useGetShiftsQuery,
 } from '../../../api/hr';
+import { getUsers } from '../../../api/sso/user';
 
 function extractList(res) {
   if (Array.isArray(res)) return res;
@@ -168,7 +169,7 @@ export default function EmployeeList() {
               label: 'SSO Login User',
               optionalLabel: 'Optional',
               type: 'entity-select',
-              endpoint: companyId ? `/api/sso/user/company/${companyId}` : undefined,
+              fetchOptions: companyId ? () => getUsers(companyId, { page: 0, pageSize: 200 }) : undefined,
               mapOption: (u) => ({
                 value: u.id,
                 label: u.fullName || u.username || u.email || u.id,

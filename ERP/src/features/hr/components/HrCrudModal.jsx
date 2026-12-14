@@ -575,6 +575,7 @@ export default function HrCrudModal({
                       optionalLabel={f.optionalLabel}
                       value={formData[f.name] || null}
                       onChange={(val) => handleChange(f, val || '')}
+                      fetchOptions={f.fetchOptions}
                       endpoint={f.endpoint}
                       companyId={companyId}
                       params={f.params}

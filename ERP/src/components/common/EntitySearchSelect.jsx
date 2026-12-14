@@ -93,7 +93,10 @@ export default function EntitySearchSelect({
         const res = await fetchOptions({ companyId, search });
         rawList = extractRecords(res);
       } else if (endpoint) {
-        const queryParams = { page: 1, size: 200, ...(params || {}) };
+        const baseParams = params?.pageSize !== undefined
+          ? { page: 0, ...params }
+          : { page: 1, size: 200, ...(params || {}) };
+        const queryParams = { ...baseParams };
         if (companyId) queryParams.companyId = companyId;
         const headers = companyId ? { 'X-Company-Id': companyId } : undefined;
         const res = await apiClient.get(endpoint, { params: queryParams, headers });
