@@ -4,6 +4,7 @@ import { Building2, CheckCircle2, Plus, GitBranch, Layers, Award, Clock, Setting
 import { useAppDispatch, useAppSelector } from '../../../app/hooks';
 import { addAlert } from '../../notifications/notificationSlice';
 import { selectAuthContext } from '../../auth/authSlice';
+import { hasModule, hasPermission } from '../../../utils/moduleNormalization';
 import PageHeader from '../../../components/common/PageHeader';
 import ModuleTabs from '../../../components/module-tabs';
 import { Button, FormField, Input, EntitySearchSelect } from '../../../components/common';
@@ -38,8 +39,11 @@ const TAB_CREATE_LABELS = {
 export default function HrOrganizationPage({ initialTab = 'branches' }) {
   const { companyId } = useParams();
   const dispatch = useAppDispatch();
+  const authState = useAppSelector((state) => state.auth || state);
   const { currentCompany, companies, organization } = useAppSelector(selectAuthContext);
   const activeCompany = currentCompany || companies?.[0] || null;
+  const canReadWarehouses =
+    hasModule(authState, 'INVENTORY') && hasPermission(authState, 'WAREHOUSES', 'READ', 'INVENTORY');
   const { org: perms, settings: settingsPerms } = useHrPermissions();
   const [activeTab, setActiveTab] = useState(initialTab);
   const [createTrigger, setCreateTrigger] = useState(0);
@@ -55,7 +59,7 @@ export default function HrOrganizationPage({ initialTab = 'branches' }) {
     isFetching: isFetchingWarehouses,
     isError: isWarehousesError,
     refetch: refetchWarehouses,
-  } = useGetWarehousesQuery({ companyId, size: 200 }, { skip: !companyId });
+  } = useGetWarehousesQuery({ companyId, size: 200 }, { skip: !companyId || !canReadWarehouses });
 
   const { activeWarehouseOptions, inactiveWarehouseOptions } = useMemo(() => {
     const raw = Array.isArray(warehousesRes)
@@ -232,19 +236,21 @@ export default function HrOrganizationPage({ initialTab = 'branches' }) {
                 name: 'inventoryWarehouseId',
                 label: 'Default Inventory Warehouse',
                 optionalLabel: 'Optional',
-                helperText: 'Optional: Link this branch to its primary inventory warehouse.',
-                placeholder: 'Select default warehouse (optional)...',
+                helperText: canReadWarehouses
+                  ? 'Optional: Link this branch to its primary inventory warehouse.'
+                  : 'Optional: Inventory warehouse lookup requires Inventory access; enter UUID manually if needed.',
+                placeholder: canReadWarehouses ? 'Select default warehouse (optional)...' : 'Warehouse lookup unavailable',
                 searchPlaceholder: 'Search by warehouse code or name...',
                 type: 'searchable-select',
                 omitWhenEmpty: false,
                 options: activeWarehouseOptions,
                 inactiveOptions: inactiveWarehouseOptions,
                 isLoading: isLoadingWarehouses || isFetchingWarehouses,
-                isError: isWarehousesError,
-                errorText: "Couldn't load warehouses right now.",
+                isError: canReadWarehouses ? isWarehousesError : true,
+                errorText: canReadWarehouses ? "Couldn't load warehouses right now." : 'Inventory access not enabled.',
                 loadingText: 'Loading warehouses...',
                 emptyText: 'No active warehouses found',
-                onRetry: refetchWarehouses,
+                onRetry: canReadWarehouses ? refetchWarehouses : undefined,
                 allowManualUuidFallback: true,
               },
               { name: 'latitude', label: 'Latitude', type: 'number', step: 'any', placeholder: 'e.g. 28.613939' },
@@ -283,7 +289,7 @@ export default function HrOrganizationPage({ initialTab = 'branches' }) {
               { name: 'branchId', label: 'Branch', type: 'entity-select', endpoint: '/api/hr/branches' },
               { name: 'parentDepartmentId', label: 'Parent Department', type: 'entity-select', endpoint: '/api/hr/departments', excludeSelf: true },
               { name: 'headEmployeeId', label: 'Department Head', type: 'entity-select', endpoint: '/api/hr/employees' },
-              { name: 'accountCostCenterId', label: 'Cost Center', type: 'entity-select', endpoint: '/api/account/cost-centers' },
+              { name: 'accountCostCenterId', label: 'Cost Center', placeholder: 'Optional Cost Center UUID', helperText: 'Optional: Enter Account Cost Center UUID if configured.' },
               { name: 'description', label: 'Description', type: 'textarea' },
               { name: 'isActive', label: 'Active', type: 'checkbox', defaultValue: true },
             ]}
