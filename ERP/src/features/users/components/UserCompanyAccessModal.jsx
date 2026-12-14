@@ -32,6 +32,7 @@ import {
   Check,
 } from 'lucide-react';
 import { confirmDialog } from '../../../utils/confirmDialog';
+import { baseApi } from '../../../api/common/baseApi';
 
 const EMPTY_ARRAY = [];
 
@@ -541,6 +542,7 @@ export default function UserCompanyAccessModal({
       setTargetRoleIds([]);
       setTargetRoles([]);
       moduleAccessCache.delete(String(targetId));
+      dispatch(baseApi.util.invalidateTags(['Auth', 'User', 'Company']));
       await loadAccessData(true);
       (onUpdated || onSuccess)?.();
     } catch (err) {
@@ -607,6 +609,7 @@ export default function UserCompanyAccessModal({
       setAddingRoleCompanyId(null);
       setSelectedRoleToAdd('');
       moduleAccessCache.delete(String(targetId));
+      dispatch(baseApi.util.invalidateTags(['Auth', 'User', 'Company']));
       await loadAccessData(true);
       (onUpdated || onSuccess)?.();
     } catch (err) {
@@ -644,6 +647,7 @@ export default function UserCompanyAccessModal({
       if (effectiveMemberId) moduleAccessCache.delete(String(effectiveMemberId));
       if (effectiveUserId) moduleAccessCache.delete(String(effectiveUserId));
       moduleAccessCache.delete(String(targetId));
+      dispatch(baseApi.util.invalidateTags(['Auth', 'User', 'Company']));
       await loadAccessData(true);
       (onUpdated || onSuccess)?.();
     } catch (err) {
@@ -693,6 +697,7 @@ export default function UserCompanyAccessModal({
       if (effectiveMemberId) moduleAccessCache.delete(String(effectiveMemberId));
       if (effectiveUserId) moduleAccessCache.delete(String(effectiveUserId));
       moduleAccessCache.delete(String(targetId));
+      dispatch(baseApi.util.invalidateTags(['Auth', 'User', 'Company']));
       await loadAccessData(true);
       (onUpdated || onSuccess)?.();
     } catch (err) {

@@ -166,10 +166,26 @@ public class PermissionController {
     @GetMapping("/api/sso/permissions/user/{userId}/effective")
     public ResponseEntity<ResponseWrapper<EffectivePermissionsResponse>> getEffectivePermissions(
             @PathVariable UUID userId,
+            @RequestParam(value = "companyId", required = false) UUID companyId,
+            @RequestHeader(value = "X-Company-Id", required = false) String companyIdHeader,
             @RequestHeader(value = "Authorization", required = false) String authHeader,
             Authentication authentication) {
         assertCanAccessUserData(userId, authentication, authHeader);
-        return ResponseEntity.ok(ResponseWrapper.success(permissionService.getEffectivePermissions(userId)));
+        UUID effectiveCompanyId = companyId;
+        if (effectiveCompanyId == null && companyIdHeader != null && !companyIdHeader.isBlank()) {
+            try {
+                effectiveCompanyId = UUID.fromString(companyIdHeader.trim());
+            } catch (IllegalArgumentException ignored) {
+            }
+        }
+        if (effectiveCompanyId == null) {
+            var ctx = com.erp.auth_service.security.RequestContext.get();
+            if (ctx != null) {
+                effectiveCompanyId = ctx.companyId();
+            }
+        }
+        return ResponseEntity.ok(ResponseWrapper.success(
+                permissionService.getEffectivePermissions(userId, effectiveCompanyId)));
     }
 
     /**

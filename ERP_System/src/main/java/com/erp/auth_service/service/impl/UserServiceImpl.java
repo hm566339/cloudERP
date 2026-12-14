@@ -1998,11 +1998,15 @@ public class UserServiceImpl implements UserService {
                                     .active(true)
                                     .build()));
         } else if (effectiveCompany != null) {
+            boolean hasCompanyOwnerOrAdminRole = user.getUserRoles() != null && user.getUserRoles().stream()
+                    .anyMatch(ur -> ur.getRole() != null && ur.getRole().isStatus()
+                            && (ur.getRole().getCompany() == null
+                                    || effectiveCompanyId.equals(ur.getRole().getCompany().getId()))
+                            && ("OWNER".equalsIgnoreCase(ur.getRole().getName())
+                                    || "ADMIN".equalsIgnoreCase(ur.getRole().getName())));
             boolean isOwner = (membershipCtx != null && (membershipCtx.getMemberType() == MemberType.OWNER
                     || membershipCtx.getMemberType() == MemberType.ADMIN))
-                    || (user.getUserRoles() != null && user.getUserRoles().stream()
-                            .anyMatch(ur -> ur.getRole() != null && ("OWNER".equalsIgnoreCase(ur.getRole().getName())
-                                    || "ADMIN".equalsIgnoreCase(ur.getRole().getName()))));
+                    || hasCompanyOwnerOrAdminRole;
 
             if (isOwner) {
                 // Owner gets ALL active modules from the company's active subscription plan
@@ -2020,27 +2024,13 @@ public class UserServiceImpl implements UserService {
                     }
 
                     // Ensure Owner role exists and has permissions for all plan modules
+                    // (read-only on /me: never re-insert a deleted UserRole for the user here)
                     if (roleRepository != null && permissionService != null && effectiveCompany != null) {
                         Role ownerRole = roleRepository
                                 .findByCompany_IdAndNameIgnoreCase(effectiveCompanyId, "OWNER")
-                                .orElseGet(() -> roleRepository.save(Role.builder()
-                                        .name("OWNER")
-                                        .company(effectiveCompany)
-                                        .status(true)
-                                        .build()));
+                                .orElse(null);
 
                         if (ownerRole != null && ownerRole.getId() != null) {
-                            if (userRoleRepository != null
-                                    && !userRoleRepository.roleExists(userId, ownerRole.getId())) {
-                                try {
-                                    userRoleRepository.save(UserRole.builder()
-                                            .user(user)
-                                            .role(ownerRole)
-                                            .build());
-                                } catch (Exception ignored) {
-                                }
-                            }
-
                             List<String> modNames = planActiveModules.stream().map(Module::getName).toList();
                             permissionService.assignOwnerRolePermissions(ownerRole, modNames, userId);
                         }
@@ -2121,7 +2111,7 @@ public class UserServiceImpl implements UserService {
         List<com.erp.auth_service.dto.response.RoleResponse> roles = user.getUserRoles() == null
                 ? new java.util.ArrayList<>()
                 : user.getUserRoles().stream()
-                        .filter(ur -> ur.getRole() != null)
+                        .filter(ur -> ur.getRole() != null && ur.getRole().isStatus())
                         .filter(ur -> effectiveCompanyId == null || ur.getRole().getCompany() == null
                                 || effectiveCompanyId.equals(ur.getRole().getCompany().getId()))
                         .map(ur -> com.erp.auth_service.dto.response.RoleResponse.builder()
@@ -2149,34 +2139,18 @@ public class UserServiceImpl implements UserService {
             }
         }
 
-        if (membershipCtx != null && membershipCtx.getMemberType() == MemberType.OWNER) {
+        if (roles.isEmpty() && membershipCtx != null && membershipCtx.getMemberType() == MemberType.OWNER) {
             UUID ownerRoleId = null;
             if (roleRepository != null && effectiveCompanyId != null) {
                 ownerRoleId = roleRepository.findByCompany_IdAndNameIgnoreCase(effectiveCompanyId, "OWNER")
                         .map(Role::getId)
                         .orElse(null);
             }
-            boolean hasOwnerRole = false;
-            for (int i = 0; i < roles.size(); i++) {
-                com.erp.auth_service.dto.response.RoleResponse r = roles.get(i);
-                if ("OWNER".equalsIgnoreCase(r.getName())) {
-                    hasOwnerRole = true;
-                    if (r.getId() == null && ownerRoleId != null) {
-                        roles.set(i, com.erp.auth_service.dto.response.RoleResponse.builder()
-                                .id(ownerRoleId)
-                                .name("OWNER")
-                                .status(true)
-                                .build());
-                    }
-                }
-            }
-            if (!hasOwnerRole) {
-                roles.add(com.erp.auth_service.dto.response.RoleResponse.builder()
-                        .id(ownerRoleId)
-                        .name("OWNER")
-                        .status(true)
-                        .build());
-            }
+            roles.add(com.erp.auth_service.dto.response.RoleResponse.builder()
+                    .id(ownerRoleId)
+                    .name("OWNER")
+                    .status(true)
+                    .build());
         } else if (membershipCtx != null && membershipCtx.getMemberType() != null && roles.isEmpty()) {
             roles.add(com.erp.auth_service.dto.response.RoleResponse.builder()
                     .name(membershipCtx.getMemberType().name())

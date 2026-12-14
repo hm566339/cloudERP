@@ -406,15 +406,16 @@ public class PermissionServiceImpl implements PermissionService {
 
         // Resolve organization ID for organization-level membership checks
         UUID orgId = null;
-        com.erp.auth_service.security.RequestContext.Context ctx = com.erp.auth_service.security.RequestContext.get();
-        if (ctx != null && ctx.organizationId() != null) {
-            orgId = ctx.organizationId();
-        } else if (companyId != null && companyRepository != null) {
+        if (companyId != null && companyRepository != null) {
             var compOpt = companyRepository.findById(companyId);
             if (compOpt.isPresent() && compOpt.get().getOrganization() != null) {
                 orgId = compOpt.get().getOrganization().getId();
             }
-        } else if (organizationMemberRepository != null) {
+        }
+        com.erp.auth_service.security.RequestContext.Context ctx = com.erp.auth_service.security.RequestContext.get();
+        if (orgId == null && ctx != null && ctx.organizationId() != null) {
+            orgId = ctx.organizationId();
+        } else if (orgId == null && organizationMemberRepository != null) {
             var activeMembers = organizationMemberRepository.findByUser_IdAndMembershipStatus(
                     userId, com.erp.auth_service.utility.MembershipStatus.ACTIVE);
             if (activeMembers.size() == 1) {
@@ -483,7 +484,7 @@ public class PermissionServiceImpl implements PermissionService {
             }
         }
 
-        if (isOrgOwner && companyId != null && roleRepository != null) {
+        if (isOrgOwner && companyId != null && roleRepository != null && userRoles.isEmpty()) {
             roleRepository.findByCompany_IdAndNameIgnoreCase(companyId, "OWNER")
                     .ifPresent(ownerRole -> {
                         if (!userRoles.contains("OWNER")) {
