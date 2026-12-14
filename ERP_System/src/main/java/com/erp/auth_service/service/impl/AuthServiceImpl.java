@@ -2090,10 +2090,14 @@ public class AuthServiceImpl implements AuthService {
                                 sessionMinutes,
                                 REFRESH_TOKEN_DAYS);
 
+                Organization sessionOrg = code.getOrganization() != null
+                                ? code.getOrganization()
+                                : (company != null ? company.getOrganization() : null);
+
                 Session session = Session.builder()
                                 .user(user)
                                 .company(company)
-                                .organization(code.getOrganization())
+                                .organization(sessionOrg)
                                 .module(module)
                                 .accessToken(accessToken)
                                 .refreshToken(refreshToken)
@@ -2130,12 +2134,27 @@ public class AuthServiceImpl implements AuthService {
                                 effectiveClientId,
                                 (sessionMinutes * 60));
 
+                com.erp.auth_service.dto.response.UserResponse userPayload = userMapper.toResponse(user);
+                if (userPayload != null) {
+                        if (company != null) {
+                                userPayload.setCompanyId(company.getId());
+                                userPayload.setCompanyCode(company.getCompanyCode());
+                        }
+                        if (sessionOrg != null) {
+                                userPayload.setOrganizationId(sessionOrg.getId());
+                                userPayload.setOrganizationCode(sessionOrg.getOrganizationCode());
+                                if (sessionOrg.getAccessMode() != null) {
+                                        userPayload.setAccessMode(sessionOrg.getAccessMode().name());
+                                }
+                        }
+                }
+
                 return TokenResponse.builder()
                                 .accessToken(accessToken)
                                 .refreshToken(refreshToken)
                                 .expiresIn(
                                                 (long) (sessionMinutes * 60))
-                                .user(userMapper.toResponse(user))
+                                .user(userPayload)
                                 .build();
         }
 

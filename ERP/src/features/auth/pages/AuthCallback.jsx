@@ -101,6 +101,22 @@ export default function AuthCallback() {
           decodedToken = parseJwt(activeToken);
           if (decodedToken) {
             tokenRole = extractRoleFromToken(activeToken, decodedToken) || 'viewer';
+            // Sync active company context before calling /api/sso/auth/me so stale
+            // localStorage from a previous company/org never triggers a 403 mismatch.
+            if (typeof localStorage !== 'undefined') {
+              try {
+                if (decodedToken.companyId) {
+                  localStorage.setItem('selected_company', JSON.stringify({
+                    id: decodedToken.companyId,
+                    code: decodedToken.companyCode || undefined,
+                    name: decodedToken.companyName || decodedToken.companyCode || 'Assigned Company',
+                  }));
+                } else {
+                  localStorage.removeItem('selected_company');
+                }
+                localStorage.removeItem('auth_user');
+              } catch (_) { }
+            }
           }
         }
 

@@ -348,21 +348,25 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
             // ── Resolve effective organization context ────────────────────────────────
             Organization effectiveOrg = null;
-            String rawOrgId = request.getParameter("organizationId");
-            if (rawOrgId == null || rawOrgId.isBlank()) {
-                rawOrgId = request.getHeader("X-Organization-Id");
+            if (session.getCompany() != null && session.getCompany().getOrganization() != null) {
+                // Company-scoped sessions are authoritatively bound to that company's organization;
+                // a stale X-Organization-Id header from another org must not override it.
+                effectiveOrg = session.getCompany().getOrganization();
             }
-            if (rawOrgId != null && !rawOrgId.isBlank() && organizationRepository != null) {
-                try {
-                    effectiveOrg = organizationRepository.findById(UUID.fromString(rawOrgId.trim())).orElse(null);
-                } catch (Exception ignored) {
+            if (effectiveOrg == null) {
+                String rawOrgId = request.getParameter("organizationId");
+                if (rawOrgId == null || rawOrgId.isBlank()) {
+                    rawOrgId = request.getHeader("X-Organization-Id");
+                }
+                if (rawOrgId != null && !rawOrgId.isBlank() && organizationRepository != null) {
+                    try {
+                        effectiveOrg = organizationRepository.findById(UUID.fromString(rawOrgId.trim())).orElse(null);
+                    } catch (Exception ignored) {
+                    }
                 }
             }
             if (effectiveOrg == null) {
                 effectiveOrg = session.getOrganization();
-            }
-            if (effectiveOrg == null && session.getCompany() != null) {
-                effectiveOrg = session.getCompany().getOrganization();
             }
             if (effectiveOrg == null) {
                 String orgIdClaim = claims.get("organizationId", String.class);
