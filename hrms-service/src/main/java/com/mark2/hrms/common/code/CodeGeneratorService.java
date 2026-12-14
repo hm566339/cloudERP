@@ -182,6 +182,7 @@ public class CodeGeneratorService {
             case PAYROLL_RUN -> String.format("PR-%s-%02d", scope, seq);
             case FACE_CAMERA -> String.format("CAM-%03d", seq);
             case BIOMETRIC_DEVICE -> String.format("BIO-%03d", seq);
+            case COST_CENTER -> String.format("CC-%03d", seq);
         };
     }
 }

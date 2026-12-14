@@ -12,6 +12,8 @@ sso:
         - "/api/hr/shifts/**"
         - "/api/hr/company-settings"
         - "/api/hr/company-settings/**"
+        - "/api/hr/cost-centers"
+        - "/api/hr/cost-centers/**"
       EMPLOYEES:
         - "/api/hr/employees"
         - "/api/hr/employees/**"

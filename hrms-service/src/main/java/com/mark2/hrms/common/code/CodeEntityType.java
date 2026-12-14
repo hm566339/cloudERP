@@ -17,5 +17,6 @@ public enum CodeEntityType {
     PAYSLIP,
     PAYROLL_RUN,
     FACE_CAMERA,
-    BIOMETRIC_DEVICE
+    BIOMETRIC_DEVICE,
+    COST_CENTER
 }

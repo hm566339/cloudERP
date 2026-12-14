@@ -289,7 +289,15 @@ export default function HrOrganizationPage({ initialTab = 'branches' }) {
               { name: 'branchId', label: 'Branch', type: 'entity-select', endpoint: '/api/hr/branches' },
               { name: 'parentDepartmentId', label: 'Parent Department', type: 'entity-select', endpoint: '/api/hr/departments', excludeSelf: true },
               { name: 'headEmployeeId', label: 'Department Head', type: 'entity-select', endpoint: '/api/hr/employees' },
-              { name: 'accountCostCenterId', label: 'Cost Center', placeholder: 'Optional Cost Center UUID', helperText: 'Optional: Enter Account Cost Center UUID if configured.' },
+              {
+                name: 'accountCostCenterId',
+                label: 'Cost Center',
+                optionalLabel: 'Optional',
+                type: 'entity-select',
+                endpoint: '/api/hr/cost-centers',
+                placeholder: 'Select cost center (optional)...',
+                helperText: 'Optional: Link a cost center for department expense/payroll allocation.',
+              },
               { name: 'description', label: 'Description', type: 'textarea' },
               { name: 'isActive', label: 'Active', type: 'checkbox', defaultValue: true },
             ]}
