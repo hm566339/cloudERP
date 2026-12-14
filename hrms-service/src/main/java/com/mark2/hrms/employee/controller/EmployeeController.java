@@ -1,5 +1,7 @@
 package com.mark2.hrms.employee.controller;
 
+import com.mark2.hrms.common.code.ApiIdempotencyService;
+import com.mark2.hrms.common.tenant.CompanyContextHolder;
 import com.mark2.hrms.common.web.ApiResponse;
 import com.mark2.hrms.common.web.DataRequest;
 import com.mark2.hrms.employee.dto.request.EmployeeRequest;
@@ -20,6 +22,7 @@ import java.util.UUID;
 public class EmployeeController {
 
     private final EmployeeService service;
+    private final ApiIdempotencyService idempotencyService;
 
     @GetMapping
     public ResponseEntity<ApiResponse<List<EmployeeResponse>>> list(
@@ -34,9 +37,17 @@ public class EmployeeController {
     }
 
     @PostMapping
-    public ResponseEntity<ApiResponse<EmployeeResponse>> create(@Valid @RequestBody DataRequest<EmployeeRequest> request) {
-        return ResponseEntity.status(HttpStatus.CREATED)
-                .body(ApiResponse.created(service.create(request.getData()), "Employee created successfully"));
+    public ResponseEntity<ApiResponse<EmployeeResponse>> create(
+            @RequestHeader(value = "Idempotency-Key", required = false) String idempotencyKey,
+            @Valid @RequestBody DataRequest<EmployeeRequest> request) {
+        UUID companyId = CompanyContextHolder.requireCompanyId();
+        ApiResponse<EmployeeResponse> body = idempotencyService.execute(
+                companyId,
+                idempotencyKey,
+                "POST:/api/hr/employees",
+                EmployeeResponse.class,
+                () -> ApiResponse.created(service.create(request.getData()), "Employee created successfully"));
+        return ResponseEntity.status(HttpStatus.CREATED).body(body);
     }
 
     @PutMapping("/{id}")

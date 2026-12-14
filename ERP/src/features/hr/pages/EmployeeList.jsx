@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { Users, Eye, Plus } from 'lucide-react';
 import PageHeader from '../../../components/common/PageHeader';
@@ -10,7 +10,18 @@ import {
   useCreateEmployeeMutation,
   useUpdateEmployeeMutation,
   useDeleteEmployeeMutation,
+  useGetBranchesQuery,
+  useGetDepartmentsQuery,
+  useGetDesignationsQuery,
+  useGetShiftsQuery,
 } from '../../../api/hr';
+
+function extractList(res) {
+  if (Array.isArray(res)) return res;
+  if (Array.isArray(res?.data)) return res.data;
+  if (Array.isArray(res?.content)) return res.content;
+  return [];
+}
 
 export default function EmployeeList() {
   const { companyId } = useParams();
@@ -18,6 +29,29 @@ export default function EmployeeList() {
   const { employees: perms } = useHrPermissions();
   const hrBase = companyId ? `/company/${companyId}/hr` : '/hr';
   const [createTrigger, setCreateTrigger] = useState(0);
+
+  const { data: branchesRes } = useGetBranchesQuery({ companyId, page: 1, size: 200 }, { skip: !companyId });
+  const { data: departmentsRes } = useGetDepartmentsQuery({ companyId, page: 1, size: 200 }, { skip: !companyId });
+  const { data: designationsRes } = useGetDesignationsQuery({ companyId, page: 1, size: 200 }, { skip: !companyId });
+  const { data: shiftsRes } = useGetShiftsQuery({ companyId, page: 1, size: 200 }, { skip: !companyId });
+
+  const branchOptions = useMemo(
+    () => extractList(branchesRes).map((b) => ({ value: b.id, label: b.code ? `${b.code} — ${b.name}` : b.name })),
+    [branchesRes]
+  );
+  const departmentOptions = useMemo(
+    () => extractList(departmentsRes).map((d) => ({ value: d.id, label: d.code ? `${d.code} — ${d.name}` : d.name })),
+    [departmentsRes]
+  );
+  const designationOptions = useMemo(
+    () => extractList(designationsRes).map((d) => ({ value: d.id, label: d.code ? `${d.code} — ${d.title}` : d.title })),
+    [designationsRes]
+  );
+  const shiftOptions = useMemo(
+    () => extractList(shiftsRes).map((s) => ({ value: s.id, label: s.code ? `${s.code} — ${s.name}` : s.name })),
+    [shiftsRes]
+  );
+  const todayIso = useMemo(() => new Date().toISOString().slice(0, 10), []);
 
   return (
     <div className="flex flex-col h-full bg-[var(--color-bg-base)] dark:bg-[var(--color-bg-base)] animate-in fade-in">
@@ -88,7 +122,7 @@ export default function EmployeeList() {
             { name: 'employeeCode', label: 'Employee Code', autoCodeEntity: 'EMPLOYEE' },
             { name: 'firstName', label: 'First Name', required: true },
             { name: 'lastName', label: 'Last Name' },
-            { name: 'workEmail', label: 'Work Email', type: 'email' },
+            { name: 'workEmail', label: 'Work Email', type: 'email', required: true },
             { name: 'phone', label: 'Phone' },
             {
               name: 'employmentType',
@@ -115,11 +149,11 @@ export default function EmployeeList() {
                 { label: 'Inactive', value: 'INACTIVE' },
               ],
             },
-            { name: 'joiningDate', label: 'Joining Date', type: 'date' },
-            { name: 'branchId', label: 'Branch ID (UUID)' },
-            { name: 'departmentId', label: 'Department ID (UUID)' },
-            { name: 'designationId', label: 'Designation ID (UUID)' },
-            { name: 'defaultShiftId', label: 'Default Shift ID (UUID)' },
+            { name: 'joiningDate', label: 'Joining Date', type: 'date', required: true, defaultValue: todayIso },
+            { name: 'branchId', label: 'Branch', type: 'select', options: branchOptions },
+            { name: 'departmentId', label: 'Department', type: 'select', options: departmentOptions },
+            { name: 'designationId', label: 'Designation', type: 'select', options: designationOptions },
+            { name: 'defaultShiftId', label: 'Default Shift', type: 'select', options: shiftOptions },
             { name: 'pan', label: 'PAN (Encrypted on save)', helperText: 'Stored encrypted; only masked tail is displayed.' },
             { name: 'bankName', label: 'Bank Name' },
             { name: 'bankAccount', label: 'Bank Account (Encrypted on save)', helperText: 'Stored encrypted; only masked tail is displayed.' },
