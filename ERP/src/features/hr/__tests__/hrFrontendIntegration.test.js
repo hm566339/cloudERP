@@ -230,4 +230,42 @@ describe('HR & Payroll Frontend Architecture & Integration Suite', () => {
     assert.deepEqual(extractEntityRecords({ data: { data: { content: [{ id: '7' }] } } }), [{ id: '7' }]);
     assert.deepEqual(extractEntityRecords(null), []);
   });
+
+  it('12. Designation gradeLevel normalizes blank to null, parses integer, and rejects non-numeric text', () => {
+    const designationFields = [
+      { name: 'code', label: 'Code', autoCodeEntity: 'DESIGNATION' },
+      { name: 'title', label: 'Title', required: true },
+      { name: 'gradeLevel', label: 'Grade Level', type: 'number', min: 1, step: '1', integer: true, omitWhenEmpty: false },
+    ];
+
+    const numeric = buildHrPayload(
+      designationFields,
+      { title: 'Senior Engineer', gradeLevel: '2' },
+      { isEditMode: false, autoCodeFlags: { code: true } }
+    );
+    assert.equal(numeric.error, undefined);
+    assert.equal(numeric.payload.gradeLevel, 2);
+
+    const blank = buildHrPayload(
+      designationFields,
+      { title: 'Associate Engineer', gradeLevel: '' },
+      { isEditMode: false, autoCodeFlags: { code: true } }
+    );
+    assert.equal(blank.error, undefined);
+    assert.equal(blank.payload.gradeLevel, null);
+
+    const textInput = buildHrPayload(
+      designationFields,
+      { title: 'Mid Engineer', gradeLevel: 'MID' },
+      { isEditMode: false, autoCodeFlags: { code: true } }
+    );
+    assert.equal(textInput.error, 'Grade Level must be a valid whole number.');
+
+    const belowMin = buildHrPayload(
+      designationFields,
+      { title: 'Intern', gradeLevel: '0' },
+      { isEditMode: false, autoCodeFlags: { code: true } }
+    );
+    assert.equal(belowMin.error, 'Grade Level must be at least 1.');
+  });
 });

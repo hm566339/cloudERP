@@ -82,9 +82,14 @@ export function buildHrPayload(fields = [], formData = {}, { isEditMode = false,
       continue;
     }
     if (f.type === 'number') {
-      const num = Number(val);
-      if (!Number.isFinite(num)) {
-        return { error: `${f.label} must be a valid number.` };
+      const num = f.integer
+        ? (/^-?\d+$/.test(String(val)) ? Number.parseInt(String(val), 10) : Number.NaN)
+        : Number(val);
+      if (!Number.isFinite(num) || (f.integer && !Number.isInteger(num))) {
+        return { error: `${f.label} must be a valid ${f.integer ? 'whole number' : 'number'}.` };
+      }
+      if (f.min !== undefined && num < f.min) {
+        return { error: `${f.label} must be at least ${f.min}.` };
       }
       payload[f.name] = num;
     } else if (f.type === 'checkbox') {

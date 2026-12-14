@@ -581,6 +581,7 @@ export default function HrCrudModal({
                       <Input
                         type={f.type || 'text'}
                         name={f.name}
+                        min={f.min}
                         step={f.step}
                         value={formData[f.name] ?? ''}
                         onChange={(e) => handleChange(f, e.target.value)}

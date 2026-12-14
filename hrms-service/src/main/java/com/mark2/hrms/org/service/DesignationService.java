@@ -77,8 +77,16 @@ public class DesignationService {
         Designation entity = repository.findByIdAndCompanyIdAndIsDeletedFalse(id, companyId)
                 .orElseThrow(() -> new ResourceNotFoundException("Designation not found: " + id));
         String immutableCode = entity.getCode();
+        Integer previousGradeLevel = entity.getGradeLevel();
+        Boolean previousIsActive = entity.getIsActive();
         mapper.updateEntity(request, entity);
         entity.setCode(immutableCode);
+        if (entity.getGradeLevel() == null) {
+            entity.setGradeLevel(previousGradeLevel != null ? previousGradeLevel : 1);
+        }
+        if (entity.getIsActive() == null) {
+            entity.setIsActive(previousIsActive != null ? previousIsActive : true);
+        }
         Designation saved = repository.save(entity);
         log.info("Updated designation id={} companyId={}", saved.getId(), companyId);
         return mapper.toResponse(saved);
