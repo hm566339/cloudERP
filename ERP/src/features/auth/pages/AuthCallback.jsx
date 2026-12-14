@@ -86,13 +86,18 @@ export default function AuthCallback() {
             }
           } catch (exchangeErr) {
             console.error('[AuthCallback] SSO authorization code exchange failed:', exchangeErr);
-            // If code exchange failed but we already have an active valid token from direct login, continue
-            if (!activeToken) {
-              const msg = exchangeErr?.response?.data?.message || exchangeErr?.message || 'Failed to exchange authorization code';
-              setError(msg);
-              setTimeout(() => navigate(buildPath('/')), 3000);
-              return;
+            clearLegacyAuthCookies();
+            if (typeof localStorage !== 'undefined') {
+              try {
+                localStorage.removeItem('ACCESS_TOKEN');
+                localStorage.removeItem('selected_company');
+                localStorage.removeItem('auth_user');
+              } catch (_) { }
             }
+            const msg = exchangeErr?.response?.data?.message || exchangeErr?.message || 'Failed to exchange authorization code';
+            setError(msg);
+            setTimeout(() => navigate(buildPath('/')), 3000);
+            return;
           }
         }
         let decodedToken = null;

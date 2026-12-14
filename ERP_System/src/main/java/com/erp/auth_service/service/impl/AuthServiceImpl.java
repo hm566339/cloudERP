@@ -1965,10 +1965,22 @@ public class AuthServiceImpl implements AuthService {
                 }
 
                 if (resolvedOrg != null) {
-                        OrganizationMember member = organizationMemberRepository
+                        Optional<OrganizationMember> directMemberOpt = organizationMemberRepository
                                         .findByOrganization_IdAndUser_IdAndMembershipStatus(
                                                         resolvedOrg.getId(), user.getId(),
-                                                        MembershipStatus.ACTIVE)
+                                                        MembershipStatus.ACTIVE);
+                        Optional<OrganizationMember> crossOrgMemberOpt = Optional.empty();
+                        if (directMemberOpt.isEmpty() && company != null) {
+                                crossOrgMemberOpt = organizationMemberRepository
+                                                .findByUser_IdAndMembershipStatus(user.getId(), MembershipStatus.ACTIVE)
+                                                .stream()
+                                                .filter(m -> memberCompanyAccessRepository
+                                                                .existsByOrganizationMember_IdAndCompany_IdAndActiveTrue(
+                                                                                m.getId(), company.getId()))
+                                                .findFirst();
+                        }
+
+                        OrganizationMember member = directMemberOpt.or(() -> crossOrgMemberOpt)
                                         .orElseThrow(() -> {
                                                 log.warn("Token exchange failed | reason=ORG_MEMBERSHIP_REVOKED | orgId={} | userId={}",
                                                                 resolvedOrg.getId(), user.getId());
@@ -1979,14 +1991,18 @@ public class AuthServiceImpl implements AuthService {
                         boolean isOwnerMember = (member.getMemberType() == MemberType.OWNER);
 
                         if (company != null) {
-                                memberCompanyAccessRepository.findActiveCompany(
-                                                member.getId(), resolvedOrg.getId(), company.getId())
-                                                .orElseThrow(() -> {
-                                                        log.warn("Token exchange failed | reason=COMPANY_ACCESS_REVOKED | orgId={} | companyId={}",
-                                                                        resolvedOrg.getId(),
-                                                                        company.getId());
-                                                        return new BadCredentialsException("Company access revoked");
-                                                });
+                                boolean hasCompanyAccess = memberCompanyAccessRepository
+                                                .findActiveCompany(member.getId(), resolvedOrg.getId(), company.getId())
+                                                .isPresent()
+                                                || memberCompanyAccessRepository
+                                                                .existsByOrganizationMember_IdAndCompany_IdAndActiveTrue(
+                                                                                member.getId(), company.getId());
+                                if (!hasCompanyAccess) {
+                                        log.warn("Token exchange failed | reason=COMPANY_ACCESS_REVOKED | orgId={} | companyId={}",
+                                                        resolvedOrg.getId(),
+                                                        company.getId());
+                                        throw new BadCredentialsException("Company access revoked");
+                                }
                         } else if (!isOwnerMember) {
                                 log.warn("Token exchange failed - company missing for non-owner member | orgId={} | userId={}",
                                                 resolvedOrg.getId(), user.getId());

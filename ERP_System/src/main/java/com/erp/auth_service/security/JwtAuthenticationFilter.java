@@ -496,9 +496,16 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                     var member = organizationMemberRepository
                             .findByOrganization_IdAndUser_IdAndMembershipStatus(
                                     effectiveOrg.getId(), session.getUser().getId(), MembershipStatus.ACTIVE);
-                    if (member.isEmpty() || !memberCompanyAccessRepository
+                    boolean hasDirectAccess = member.isPresent() && memberCompanyAccessRepository
                             .existsByOrganizationMember_IdAndCompany_IdAndActiveTrue(
-                                    member.get().getId(), session.getCompany().getId())) {
+                                    member.get().getId(), session.getCompany().getId());
+                    boolean hasCrossOrgAccess = !hasDirectAccess && organizationMemberRepository
+                            .findByUser_IdAndMembershipStatus(session.getUser().getId(), MembershipStatus.ACTIVE)
+                            .stream()
+                            .anyMatch(m -> memberCompanyAccessRepository
+                                    .existsByOrganizationMember_IdAndCompany_IdAndActiveTrue(
+                                            m.getId(), session.getCompany().getId()));
+                    if (!hasDirectAccess && !hasCrossOrgAccess) {
                         rejectForbidden(response, "Organization or company access revoked");
                         return;
                     }
@@ -602,6 +609,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
     private void rejectUnauthorized(HttpServletResponse response, String message) throws IOException {
         log.warn("JWT/session authentication rejected reason={}", message);
         response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+        response.setCharacterEncoding("UTF-8");
         response.setContentType("application/json");
         response.getWriter().write("{\"message\":\"" + message + "\"}");
     }
@@ -620,6 +628,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
     private void rejectForbidden(HttpServletResponse response, String message) throws IOException {
         response.setStatus(HttpServletResponse.SC_FORBIDDEN);
+        response.setCharacterEncoding("UTF-8");
         response.setContentType("application/json");
         response.getWriter().write("{\"message\":\"" + message + "\"}");
     }
