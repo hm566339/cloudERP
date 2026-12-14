@@ -111,3 +111,43 @@ export function buildHrPayload(fields = [], formData = {}, { isEditMode = false,
   }
   return { payload };
 }
+
+export function applySsoUserAutoFill(formData = {}, autoFilled = {}, user = null) {
+  const next = { ...formData };
+  const nextAuto = { ...autoFilled };
+  const targetFields = ['firstName', 'lastName', 'workEmail'];
+
+  if (!user) {
+    for (const key of targetFields) {
+      if (nextAuto[key] !== undefined && next[key] === nextAuto[key]) {
+        next[key] = '';
+      }
+      delete nextAuto[key];
+    }
+    return { nextFormData: next, nextAutoFilled: nextAuto };
+  }
+
+  const fullName = String(user.fullName || '').trim();
+  const spaceIdx = fullName.search(/\s+/);
+  const firstName = spaceIdx > 0 ? fullName.slice(0, spaceIdx) : fullName;
+  const lastName = spaceIdx > 0 ? fullName.slice(spaceIdx).trim() : '';
+  const emailCandidate = user.email || (user.username && String(user.username).includes('@') ? user.username : '');
+  const workEmail = String(emailCandidate || '').trim();
+
+  const candidates = { firstName, lastName, workEmail };
+  for (const key of targetFields) {
+    const incoming = candidates[key];
+    const current = next[key];
+    const isBlank = current === undefined || current === null || String(current).trim() === '';
+    const isUntouchedAuto = nextAuto[key] !== undefined && current === nextAuto[key];
+    if (incoming && (isBlank || isUntouchedAuto)) {
+      next[key] = incoming;
+      nextAuto[key] = incoming;
+    } else if (!incoming && isUntouchedAuto) {
+      next[key] = '';
+      delete nextAuto[key];
+    }
+  }
+
+  return { nextFormData: next, nextAutoFilled: nextAuto };
+}

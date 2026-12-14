@@ -254,6 +254,7 @@ export default function HrCrudModal({
   const idempotencyKeyRef = useRef('');
   const prevInitKeyRef = useRef(null);
   const formScrollRef = useRef(null);
+  const autoFilledRef = useRef({});
   const fieldsRef = useRef(fields);
   fieldsRef.current = fields;
   const [triggerPreview] = useLazyPreviewHrCodeQuery();
@@ -263,6 +264,7 @@ export default function HrCrudModal({
   useEffect(() => {
     if (!isOpen) {
       prevInitKeyRef.current = null;
+      autoFilledRef.current = {};
       return;
     }
     const initKey = initialData?.id ? `edit:${initialData.id}` : 'create';
@@ -270,6 +272,7 @@ export default function HrCrudModal({
       return;
     }
     prevInitKeyRef.current = initKey;
+    autoFilledRef.current = {};
     setFormError('');
     setGeoNotice('');
     idempotencyKeyRef.current = !initialData?.id ? createIdempotencyKey() : '';
@@ -520,7 +523,25 @@ export default function HrCrudModal({
                       required={f.required}
                       optionalLabel={f.optionalLabel}
                       value={formData[f.name] || null}
-                      onChange={(val) => handleChange(f, val || '')}
+                      onChange={(val, opt) => {
+                        if (typeof f.onSelectOption === 'function') {
+                          setFormData((prev) => {
+                            const withField = { ...prev, [f.name]: val || '' };
+                            const result = f.onSelectOption({
+                              value: val,
+                              option: opt,
+                              formData: withField,
+                              autoFilled: autoFilledRef.current,
+                            });
+                            if (result?.nextAutoFilled) {
+                              autoFilledRef.current = result.nextAutoFilled;
+                            }
+                            return result?.nextFormData || withField;
+                          });
+                        } else {
+                          handleChange(f, val || '');
+                        }
+                      }}
                       fetchOptions={f.fetchOptions}
                       endpoint={f.endpoint}
                       companyId={companyId}

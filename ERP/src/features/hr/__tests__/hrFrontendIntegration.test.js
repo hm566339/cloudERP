@@ -5,7 +5,7 @@ import PATHS from '../../../routes/paths.js';
 import { hrTabs, detectModuleFromTabs } from '../../../components/module-tabs/tabConfig.js';
 import { mapEventNameToTabKey, resolveTabAutomations } from '../../../components/module-tabs/tabAutomationResolver.js';
 import { hasHrModuleEntitlement } from '../utils/hrEntitlement.js';
-import { buildHrPayload, extractHrApiError, extractEntityRecords } from '../components/hrCrudUtils.js';
+import { buildHrPayload, extractHrApiError, extractEntityRecords, applySsoUserAutoFill } from '../components/hrCrudUtils.js';
 import fs from 'node:fs';
 import path from 'node:path';
 import {
@@ -267,5 +267,37 @@ describe('HR & Payroll Frontend Architecture & Integration Suite', () => {
       { isEditMode: false, autoCodeFlags: { code: true } }
     );
     assert.equal(belowMin.error, 'Grade Level must be at least 1.');
+  });
+
+  it('13. applySsoUserAutoFill populates firstName, lastName, workEmail and preserves manual edits on clear', () => {
+    const initial = { firstName: '', lastName: '', workEmail: '', authUserId: 'u-1' };
+    const step1 = applySsoUserAutoFill(initial, {}, {
+      id: 'u-1',
+      fullName: 'Jane Mary Doe',
+      username: 'jane.doe',
+      email: 'jane@kasera.com',
+      empId: 'EMP-001',
+    });
+    assert.equal(step1.nextFormData.firstName, 'Jane');
+    assert.equal(step1.nextFormData.lastName, 'Mary Doe');
+    assert.equal(step1.nextFormData.workEmail, 'jane@kasera.com');
+
+    // User manually overrides firstName, then selects a different SSO user
+    const manuallyEdited = { ...step1.nextFormData, firstName: 'Janet', authUserId: 'u-2' };
+    const step2 = applySsoUserAutoFill(manuallyEdited, step1.nextAutoFilled, {
+      id: 'u-2',
+      fullName: 'Rahul Kumar',
+      username: 'rahul@kasera.com',
+      email: '',
+    });
+    assert.equal(step2.nextFormData.firstName, 'Janet');
+    assert.equal(step2.nextFormData.lastName, 'Kumar');
+    assert.equal(step2.nextFormData.workEmail, 'rahul@kasera.com');
+
+    // Clearing SSO selection clears untouched auto-filled fields but keeps manual edit
+    const step3 = applySsoUserAutoFill(step2.nextFormData, step2.nextAutoFilled, null);
+    assert.equal(step3.nextFormData.firstName, 'Janet');
+    assert.equal(step3.nextFormData.lastName, '');
+    assert.equal(step3.nextFormData.workEmail, '');
   });
 });

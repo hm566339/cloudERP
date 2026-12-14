@@ -4,6 +4,7 @@ import { Users, Eye, Plus } from 'lucide-react';
 import PageHeader from '../../../components/common/PageHeader';
 import HrResourceTab from '../components/HrResourceTab';
 import HrStatusBadge from '../components/HrStatusBadge';
+import { applySsoUserAutoFill } from '../components/hrCrudUtils';
 import useHrPermissions from '../hooks/useHrPermissions';
 import {
   useGetEmployeesQuery,
@@ -175,9 +176,12 @@ export default function EmployeeList() {
                 label: u.fullName || u.username || u.email || u.id,
                 sublabel: [u.email || u.username, u.empId ? `EMP: ${u.empId}` : null].filter(Boolean).join(' · '),
                 searchText: `${u.fullName || ''} ${u.username || ''} ${u.email || ''} ${u.empId || ''}`,
+                raw: u,
               }),
+              onSelectOption: ({ option, formData, autoFilled }) =>
+                applySsoUserAutoFill(formData, autoFilled, option?.raw || null),
               placeholder: 'Link to SSO login account (optional)...',
-              helperText: 'Required for login auto check-in, ESS self-service, and payslip access.',
+              helperText: 'Auto-fills name & work email; required for login auto check-in, ESS, and payslips.',
             },
             { name: 'pan', label: 'PAN (Encrypted on save)', helperText: 'Stored encrypted; only masked tail is displayed.' },
             { name: 'bankName', label: 'Bank Name' },

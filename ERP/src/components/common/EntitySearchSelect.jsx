@@ -249,14 +249,14 @@ export default function EntitySearchSelect({
                 aria-label="Clear selection"
                 onClick={(e) => {
                   e.stopPropagation();
-                  onChange?.(null);
+                  onChange?.(null, null);
                   setSearch('');
                 }}
                 onKeyDown={(e) => {
                   if (e.key === 'Enter' || e.key === ' ') {
                     e.preventDefault();
                     e.stopPropagation();
-                    onChange?.(null);
+                    onChange?.(null, null);
                     setSearch('');
                   }
                 }}
@@ -335,7 +335,7 @@ export default function EntitySearchSelect({
                       key={opt.value}
                       type="button"
                       onClick={() => {
-                        onChange?.(opt.value);
+                        onChange?.(opt.value, opt);
                         setIsOpen(false);
                         setSearch('');
                       }}
