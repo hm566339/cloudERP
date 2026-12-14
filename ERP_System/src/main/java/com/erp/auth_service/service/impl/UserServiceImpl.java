@@ -312,21 +312,35 @@ public class UserServiceImpl implements UserService {
             if (existingMemberOpt.isEmpty()) {
                 List<User> orgCandidates = userRepository.findAllByUsernameIgnoreCaseOrEmailIgnoreCase(username, email);
                 for (User cand : orgCandidates) {
-                    if (cand.getCompany() != null && cand.getCompany().getOrganization() != null
-                            && cand.getCompany().getOrganization().getId().equals(organization.getId())) {
-                        existingMemberOpt = organizationMemberRepository
-                                .findByOrganization_IdAndUser_Id(organization.getId(), cand.getId());
-                        if (existingMemberOpt.isEmpty()) {
-                            OrganizationMember backfilled = organizationMemberRepository.save(
-                                    OrganizationMember.builder()
-                                            .organization(organization)
-                                            .user(cand)
-                                            .membershipStatus(MembershipStatus.ACTIVE)
-                                            .memberType(MemberType.MEMBER)
-                                            .joinedAt(LocalDateTime.now())
-                                            .build());
-                            existingMemberOpt = Optional.of(backfilled);
+                    if (cand.getAccountStatus() != AccountStatus.ACTIVE) {
+                        continue;
+                    }
+                    Optional<OrganizationMember> candMember = organizationMemberRepository
+                            .findByOrganization_IdAndUser_Id(organization.getId(), cand.getId());
+                    if (candMember.isPresent()) {
+                        OrganizationMember m = candMember.get();
+                        if (m.getMembershipStatus() != MembershipStatus.SUSPENDED
+                                && m.getMembershipStatus() != MembershipStatus.REMOVED
+                                && m.getDeletedAt() == null) {
+                            if (m.getMembershipStatus() != MembershipStatus.ACTIVE) {
+                                m.setMembershipStatus(MembershipStatus.ACTIVE);
+                                m = organizationMemberRepository.save(m);
+                            }
+                            existingMemberOpt = Optional.of(m);
+                            break;
                         }
+                    } else if ((cand.getCompany() != null && cand.getCompany().getOrganization() != null
+                            && cand.getCompany().getOrganization().getId().equals(organization.getId()))
+                            || cand.getEmail() != null && cand.getEmail().equalsIgnoreCase(email)) {
+                        OrganizationMember backfilled = organizationMemberRepository.save(
+                                OrganizationMember.builder()
+                                        .organization(organization)
+                                        .user(cand)
+                                        .membershipStatus(MembershipStatus.ACTIVE)
+                                        .memberType(MemberType.MEMBER)
+                                        .joinedAt(LocalDateTime.now())
+                                        .build());
+                        existingMemberOpt = Optional.of(backfilled);
                         break;
                     }
                 }

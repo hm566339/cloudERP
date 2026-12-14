@@ -581,13 +581,38 @@ public class AuthServiceImpl implements AuthService {
                 }
 
                 Organization organization = organizationResolverService.resolveByCode(request.getOrganizationCode());
-                OrganizationMember member = organizationMemberRepository.findActiveByOrganizationAndEmail(
-                                organization.getId(), email, MembershipStatus.ACTIVE)
-                                .orElseThrow(() -> {
-                                        log.warn("Organization login failed - active member not found | orgCode={} | email={} | ip={}",
-                                                        request.getOrganizationCode(), email, ip);
-                                        return new BadCredentialsException("Invalid credentials");
-                                });
+                Optional<OrganizationMember> memberOpt = organizationMemberRepository.findActiveByOrganizationAndEmail(
+                                organization.getId(), email, MembershipStatus.ACTIVE);
+                if (memberOpt.isEmpty() && memberCompanyAccessRepository != null) {
+                        // Support cross-organization company members whose primary OrganizationMember
+                        // belongs to another organization but holds active MemberCompanyAccess in this org.
+                        List<User> emailUsers = userRepository.findAllByUsernameIgnoreCaseOrEmailIgnoreCase(email, email);
+                        for (User candidate : emailUsers) {
+                                if (candidate.getAccountStatus() != AccountStatus.ACTIVE) {
+                                        continue;
+                                }
+                                Optional<OrganizationMember> crossMember = organizationMemberRepository
+                                                .findByUser_IdAndMembershipStatus(candidate.getId(), MembershipStatus.ACTIVE)
+                                                .stream()
+                                                .filter(m -> memberCompanyAccessRepository
+                                                                .findByOrganizationMember_IdAndActiveTrue(m.getId())
+                                                                .stream()
+                                                                .anyMatch(mca -> mca.getCompany() != null
+                                                                                && Boolean.TRUE.equals(mca.getCompany().getActive())
+                                                                                && mca.getCompany().getOrganization() != null
+                                                                                && organization.getId().equals(mca.getCompany().getOrganization().getId())))
+                                                .findFirst();
+                                if (crossMember.isPresent()) {
+                                        memberOpt = crossMember;
+                                        break;
+                                }
+                        }
+                }
+                OrganizationMember member = memberOpt.orElseThrow(() -> {
+                        log.warn("Organization login failed - active member not found | orgCode={} | email={} | ip={}",
+                                        request.getOrganizationCode(), email, ip);
+                        return new BadCredentialsException("Invalid credentials");
+                });
 
                 User user = member.getUser();
                 if (user.getAccountStatus() != AccountStatus.ACTIVE
@@ -616,6 +641,15 @@ public class AuthServiceImpl implements AuthService {
 
                 List<MemberCompanyAccess> access = memberCompanyAccessRepository.findActiveForMember(
                                 member.getId(), organization.getId());
+                if (access.isEmpty()) {
+                        access = memberCompanyAccessRepository.findByOrganizationMember_IdAndActiveTrue(member.getId())
+                                        .stream()
+                                        .filter(mca -> mca.getCompany() != null
+                                                        && Boolean.TRUE.equals(mca.getCompany().getActive())
+                                                        && mca.getCompany().getOrganization() != null
+                                                        && organization.getId().equals(mca.getCompany().getOrganization().getId()))
+                                        .toList();
+                }
 
                 List<LoginResponse.CompanyChoice> companies = access.stream()
                                 .map(item -> LoginResponse.CompanyChoice.builder()
@@ -702,12 +736,17 @@ public class AuthServiceImpl implements AuthService {
                 UUID companyId = request.getCompanyId() != null
                                 ? request.getCompanyId()
                                 : (defaultCompanyId != null ? defaultCompanyId : companies.get(0).getId());
-                Company company = memberCompanyAccessRepository.findActiveCompany(
-                                member.getId(), organization.getId(), companyId)
+                final UUID selectedCompanyId = companyId;
+                Company company = access.stream()
                                 .map(MemberCompanyAccess::getCompany)
+                                .filter(c -> c != null && selectedCompanyId.equals(c.getId()))
+                                .findFirst()
+                                .or(() -> memberCompanyAccessRepository.findActiveCompany(
+                                                member.getId(), organization.getId(), selectedCompanyId)
+                                                .map(MemberCompanyAccess::getCompany))
                                 .orElseThrow(() -> {
                                         log.warn("Organization login failed - invalid company access | orgMemberId={} | requestedCompanyId={}",
-                                                        member.getId(), companyId);
+                                                        member.getId(), selectedCompanyId);
                                         return new BadCredentialsException("Invalid company access");
                                 });
 
@@ -3463,6 +3502,10 @@ public class AuthServiceImpl implements AuthService {
                                         log.info("Organization membership is revoked or suspended - preserving revocation | orgId={} | userId={} | status={}",
                                                         org.getId(), user.getId(), member.getMembershipStatus());
                                         return;
+                                }
+                                if (member.getMembershipStatus() != MembershipStatus.ACTIVE) {
+                                        member.setMembershipStatus(MembershipStatus.ACTIVE);
+                                        member = organizationMemberRepository.save(member);
                                 }
                         } else {
                                 OrganizationMember newMember = OrganizationMember.builder()
