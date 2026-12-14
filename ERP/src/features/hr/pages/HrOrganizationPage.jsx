@@ -170,6 +170,57 @@ export default function HrOrganizationPage({ initialTab = 'branches' }) {
 
   const activeCreateLabel = TAB_CREATE_LABELS[activeTab];
 
+  const branchFields = useMemo(
+    () => [
+      { name: 'code', label: 'Branch Code', autoCodeEntity: 'BRANCH', scopeHintField: 'city' },
+      { name: 'name', label: 'Branch Name', required: true },
+      { name: 'addressLine1', label: 'Address Line 1', omitWhenEmpty: false },
+      { name: 'city', label: 'City', omitWhenEmpty: false },
+      { name: 'state', label: 'State', omitWhenEmpty: false },
+      { name: 'country', label: 'Country', defaultValue: 'India', omitWhenEmpty: false },
+      { name: 'postalCode', label: 'Postal Code', omitWhenEmpty: false },
+      { name: 'phone', label: 'Phone', omitWhenEmpty: false },
+      { name: 'email', label: 'Email', type: 'email', omitWhenEmpty: false },
+      { name: 'timezone', label: 'Timezone', defaultValue: 'Asia/Kolkata' },
+      {
+        name: 'inventoryWarehouseId',
+        label: 'Default Inventory Warehouse',
+        optionalLabel: 'Optional',
+        helperText: canReadWarehouses
+          ? 'Optional: Link this branch to its primary inventory warehouse.'
+          : 'Optional: Inventory warehouse lookup requires Inventory access; enter UUID manually if needed.',
+        placeholder: canReadWarehouses ? 'Select default warehouse (optional)...' : 'Warehouse lookup unavailable',
+        searchPlaceholder: 'Search by warehouse code or name...',
+        type: 'searchable-select',
+        omitWhenEmpty: false,
+        options: activeWarehouseOptions,
+        inactiveOptions: inactiveWarehouseOptions,
+        isLoading: isLoadingWarehouses || isFetchingWarehouses,
+        isError: canReadWarehouses ? isWarehousesError : true,
+        errorText: canReadWarehouses ? "Couldn't load warehouses right now." : 'Inventory access not enabled.',
+        loadingText: 'Loading warehouses...',
+        emptyText: 'No active warehouses found',
+        onRetry: canReadWarehouses ? refetchWarehouses : undefined,
+        allowManualUuidFallback: true,
+      },
+      { name: 'latitude', label: 'Latitude', type: 'number', step: 'any', placeholder: 'e.g. 28.613939', omitWhenEmpty: false },
+      { name: 'longitude', label: 'Longitude', type: 'number', step: 'any', placeholder: 'e.g. 77.209021', omitWhenEmpty: false },
+      { name: 'geofenceRadiusMeters', label: 'Geofence Radius (meters)', type: 'number', defaultValue: 150, omitWhenEmpty: false },
+      { name: '_geolocate', label: 'Use Current Location', type: 'geolocate', latField: 'latitude', lngField: 'longitude', fullWidth: true },
+      { name: 'isHeadOffice', label: 'Head Office', type: 'checkbox', defaultValue: false },
+      { name: 'isActive', label: 'Active', type: 'checkbox', defaultValue: true },
+    ],
+    [
+      canReadWarehouses,
+      activeWarehouseOptions,
+      inactiveWarehouseOptions,
+      isLoadingWarehouses,
+      isFetchingWarehouses,
+      isWarehousesError,
+      refetchWarehouses,
+    ]
+  );
+
   return (
     <div className="flex flex-col h-full bg-[var(--color-bg-base)] dark:bg-[var(--color-bg-base)] animate-in fade-in">
       <PageHeader
@@ -221,45 +272,7 @@ export default function HrOrganizationPage({ initialTab = 'branches' }) {
               { id: 'isHeadOffice', label: 'HQ', render: (v) => (v ? 'Yes' : 'No') },
               { id: 'isActive', label: 'Status', render: (v) => <HrStatusBadge status={v !== false ? 'ACTIVE' : 'INACTIVE'} /> },
             ]}
-            fields={[
-              { name: 'code', label: 'Branch Code', autoCodeEntity: 'BRANCH', scopeHintField: 'city' },
-              { name: 'name', label: 'Branch Name', required: true },
-              { name: 'addressLine1', label: 'Address Line 1' },
-              { name: 'city', label: 'City' },
-              { name: 'state', label: 'State' },
-              { name: 'country', label: 'Country', defaultValue: 'India' },
-              { name: 'postalCode', label: 'Postal Code' },
-              { name: 'phone', label: 'Phone' },
-              { name: 'email', label: 'Email', type: 'email' },
-              { name: 'timezone', label: 'Timezone', defaultValue: 'Asia/Kolkata' },
-              {
-                name: 'inventoryWarehouseId',
-                label: 'Default Inventory Warehouse',
-                optionalLabel: 'Optional',
-                helperText: canReadWarehouses
-                  ? 'Optional: Link this branch to its primary inventory warehouse.'
-                  : 'Optional: Inventory warehouse lookup requires Inventory access; enter UUID manually if needed.',
-                placeholder: canReadWarehouses ? 'Select default warehouse (optional)...' : 'Warehouse lookup unavailable',
-                searchPlaceholder: 'Search by warehouse code or name...',
-                type: 'searchable-select',
-                omitWhenEmpty: false,
-                options: activeWarehouseOptions,
-                inactiveOptions: inactiveWarehouseOptions,
-                isLoading: isLoadingWarehouses || isFetchingWarehouses,
-                isError: canReadWarehouses ? isWarehousesError : true,
-                errorText: canReadWarehouses ? "Couldn't load warehouses right now." : 'Inventory access not enabled.',
-                loadingText: 'Loading warehouses...',
-                emptyText: 'No active warehouses found',
-                onRetry: canReadWarehouses ? refetchWarehouses : undefined,
-                allowManualUuidFallback: true,
-              },
-              { name: 'latitude', label: 'Latitude', type: 'number', step: 'any', placeholder: 'e.g. 28.613939' },
-              { name: 'longitude', label: 'Longitude', type: 'number', step: 'any', placeholder: 'e.g. 77.209021' },
-              { name: 'geofenceRadiusMeters', label: 'Geofence Radius (meters)', type: 'number', defaultValue: 150 },
-              { name: '_geolocate', label: 'Use Current Location', type: 'geolocate', latField: 'latitude', lngField: 'longitude', fullWidth: true },
-              { name: 'isHeadOffice', label: 'Head Office', type: 'checkbox', defaultValue: false },
-              { name: 'isActive', label: 'Active', type: 'checkbox', defaultValue: true },
-            ]}
+            fields={branchFields}
           />
         )}
 

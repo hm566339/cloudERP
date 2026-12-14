@@ -59,6 +59,21 @@ public class BranchService {
             Branch entity = mapper.toEntity(request);
             entity.setCompanyId(companyId);
             entity.setCode(resolvedCode);
+            if (entity.getCountry() == null || entity.getCountry().isBlank()) {
+                entity.setCountry("India");
+            }
+            if (entity.getTimezone() == null || entity.getTimezone().isBlank()) {
+                entity.setTimezone("Asia/Kolkata");
+            }
+            if (entity.getGeofenceRadiusMeters() == null) {
+                entity.setGeofenceRadiusMeters(150);
+            }
+            if (entity.getIsHeadOffice() == null) {
+                entity.setIsHeadOffice(false);
+            }
+            if (entity.getIsActive() == null) {
+                entity.setIsActive(true);
+            }
             return repository.saveAndFlush(entity);
         });
         log.info("Created branch id={} code={} companyId={}", saved.getId(), saved.getCode(), companyId);

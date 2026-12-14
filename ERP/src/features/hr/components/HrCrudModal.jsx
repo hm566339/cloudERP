@@ -2,8 +2,9 @@ import React, { useState, useEffect, useRef } from 'react';
 import { MapPin, RotateCcw, Sparkles, Edit3, AlertCircle, X, ChevronDown, Search, RefreshCw } from 'lucide-react';
 import { Modal, FormField, Input, Select, Button, EntitySearchSelect } from '../../../components/common';
 import { useLazyPreviewHrCodeQuery } from '../../../api/hr';
+import { buildHrPayload, extractHrApiError } from './hrCrudUtils';
 
-const CODE_REGEX = /^[A-Z0-9][A-Z0-9_-]{1,59}$/;
+export { buildHrPayload, extractHrApiError };
 
 function SearchableSelectField({ field, value, onChange }) {
   const [isOpen, setIsOpen] = useState(false);
@@ -233,14 +234,6 @@ function createIdempotencyKey() {
   return `hr-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
 }
 
-export function extractHrApiError(err, fallback = 'Operation failed.') {
-  if (!err) return fallback;
-  const data = err?.data || err?.response?.data;
-  if (data?.message) return data.message;
-  if (err?.message) return err.message;
-  return fallback;
-}
-
 export default function HrCrudModal({
   isOpen,
   onClose,
@@ -259,18 +252,30 @@ export default function HrCrudModal({
   const [autoCodeFlags, setAutoCodeFlags] = useState({});
   const [previewCodes, setPreviewCodes] = useState({});
   const idempotencyKeyRef = useRef('');
+  const prevInitKeyRef = useRef(null);
+  const formScrollRef = useRef(null);
+  const fieldsRef = useRef(fields);
+  fieldsRef.current = fields;
   const [triggerPreview] = useLazyPreviewHrCodeQuery();
 
   const isEditMode = Boolean(initialData?.id);
 
   useEffect(() => {
-    if (!isOpen) return;
+    if (!isOpen) {
+      prevInitKeyRef.current = null;
+      return;
+    }
+    const initKey = initialData?.id ? `edit:${initialData.id}` : 'create';
+    if (prevInitKeyRef.current === initKey) {
+      return;
+    }
+    prevInitKeyRef.current = initKey;
     setFormError('');
     setGeoNotice('');
     idempotencyKeyRef.current = !initialData?.id ? createIdempotencyKey() : '';
     const next = {};
     const nextAuto = {};
-    fields.forEach((f) => {
+    fieldsRef.current.forEach((f) => {
       const raw = initialData?.[f.name];
       if (raw !== undefined && raw !== null) {
         next[f.name] = f.type === 'json' && typeof raw === 'object' ? JSON.stringify(raw, null, 2) : raw;
@@ -288,7 +293,7 @@ export default function HrCrudModal({
     setFormData(next);
     setAutoCodeFlags(nextAuto);
     setPreviewCodes({});
-  }, [isOpen, initialData, fields]);
+  }, [isOpen, initialData]);
 
   const autoCodeFields = fields.filter((f) => f.autoCodeEntity);
   const scopeHintKey = autoCodeFields
@@ -327,77 +332,18 @@ export default function HrCrudModal({
     e.preventDefault();
     setFormError('');
 
-    const payload = {};
-    for (const f of fields) {
-      if (f.type === 'geolocate') continue;
-      if (f.autoCodeEntity) {
-        if (isEditMode) {
-          payload[f.name] = formData[f.name];
-          continue;
-        }
-        const isAuto = Boolean(autoCodeFlags[f.name]);
-        if (isAuto) {
-          payload.autoGenerateCode = true;
-          payload[f.name] = null;
-          continue;
-        }
-        const normalized = String(formData[f.name] || '').trim().toUpperCase();
-        if (!normalized) {
-          setFormError(`${f.label} is required when Auto-generate is turned off.`);
-          return;
-        }
-        if (!CODE_REGEX.test(normalized)) {
-          setFormError(`${f.label} must be 2-60 characters (A-Z, 0-9, '-' or '_').`);
-          return;
-        }
-        payload.autoGenerateCode = false;
-        payload[f.name] = normalized;
-        continue;
-      }
-      let val = formData[f.name];
-      if (f.required && (val === '' || val === null || val === undefined)) {
-        setFormError(`${f.label} is required.`);
-        return;
-      }
-      if (f.type === 'entity-select' || f.type === 'searchable-select') {
-        payload[f.name] = val ? val : null;
-        continue;
-      }
-      if (val === '' || val === undefined) {
-        if (f.omitWhenEmpty !== false) continue;
-        payload[f.name] = null;
-        continue;
-      }
-      if (f.type === 'number') {
-        const num = Number(val);
-        if (!Number.isFinite(num)) {
-          setFormError(`${f.label} must be a valid number.`);
-          return;
-        }
-        payload[f.name] = num;
-      } else if (f.type === 'checkbox') {
-        payload[f.name] = Boolean(val);
-      } else if (f.type === 'json') {
-        try {
-          payload[f.name] = typeof val === 'string' ? JSON.parse(val) : val;
-        } catch {
-          setFormError(`${f.label} must be valid JSON.`);
-          return;
-        }
-      } else if (f.type === 'csv-numbers') {
-        payload[f.name] = String(val)
-          .split(',')
-          .map((s) => Number(s.trim()))
-          .filter((n) => Number.isFinite(n));
-      } else {
-        payload[f.name] = val;
-      }
+    const { payload, error } = buildHrPayload(fields, formData, { isEditMode, autoCodeFlags });
+    if (error) {
+      setFormError(error);
+      formScrollRef.current?.scrollTo?.({ top: 0, behavior: 'smooth' });
+      return;
     }
 
     try {
       await onSubmit(payload, { idempotencyKey: idempotencyKeyRef.current || undefined });
     } catch (err) {
       setFormError(extractHrApiError(err, 'Failed to save record.'));
+      formScrollRef.current?.scrollTo?.({ top: 0, behavior: 'smooth' });
     }
   };
 
@@ -410,9 +356,9 @@ export default function HrCrudModal({
       bodyClassName="flex-1 min-h-0 flex flex-col overflow-hidden bg-white dark:bg-[#1D212C]"
     >
       <form onSubmit={handleFormSubmit} className="flex-1 min-h-0 flex flex-col">
-        <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain px-4 py-4 sm:px-6 space-y-4">
+        <div ref={formScrollRef} className="flex-1 min-h-0 overflow-y-auto overscroll-contain px-4 py-4 sm:px-6 space-y-4">
           {formError && (
-            <div className="p-3 rounded-lg border border-rose-200 bg-rose-50 text-rose-700 dark:border-rose-900/50 dark:bg-rose-950/30 dark:text-rose-300 text-xs font-medium">
+            <div role="alert" className="p-3 rounded-lg border border-rose-200 bg-rose-50 text-rose-700 dark:border-rose-900/50 dark:bg-rose-950/30 dark:text-rose-300 text-xs font-medium">
               {formError}
             </div>
           )}

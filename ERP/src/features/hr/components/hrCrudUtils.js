@@ -1,0 +1,92 @@
+const CODE_REGEX = /^[A-Z0-9][A-Z0-9_-]{1,59}$/;
+
+export function extractHrApiError(err, fallback = 'Operation failed.') {
+  if (!err) return fallback;
+  const data = err?.data || err?.response?.data;
+  const fieldErrors = err?.fieldErrors || data?.errors;
+  const formattedFieldErrors = Array.isArray(fieldErrors)
+    ? fieldErrors
+        .map((e) =>
+          typeof e === 'string'
+            ? e
+            : e?.defaultMessage || (e?.field ? `${e.field}: ${e.defaultMessage || e.message}` : '')
+        )
+        .filter(Boolean)
+        .join('; ')
+    : '';
+  if (data?.message && formattedFieldErrors && !String(data.message).includes(formattedFieldErrors)) {
+    return `${data.message}: ${formattedFieldErrors}`;
+  }
+  if (data?.message) return data.message;
+  if (formattedFieldErrors) return formattedFieldErrors;
+  if (err?.message) return err.message;
+  return fallback;
+}
+
+export function buildHrPayload(fields = [], formData = {}, { isEditMode = false, autoCodeFlags = {} } = {}) {
+  const payload = {};
+  for (const f of fields) {
+    if (f.type === 'geolocate') continue;
+    if (f.autoCodeEntity) {
+      if (isEditMode) {
+        payload[f.name] = formData[f.name];
+        continue;
+      }
+      const isAuto = Boolean(autoCodeFlags[f.name]);
+      if (isAuto) {
+        payload.autoGenerateCode = true;
+        payload[f.name] = null;
+        continue;
+      }
+      const normalized = String(formData[f.name] || '').trim().toUpperCase();
+      if (!normalized) {
+        return { error: `${f.label} is required when Auto-generate is turned off.` };
+      }
+      if (!CODE_REGEX.test(normalized)) {
+        return { error: `${f.label} must be 2-60 characters (A-Z, 0-9, '-' or '_').` };
+      }
+      payload.autoGenerateCode = false;
+      payload[f.name] = normalized;
+      continue;
+    }
+
+    const rawVal = formData[f.name];
+    const val = typeof rawVal === 'string' ? rawVal.trim() : rawVal;
+
+    if (f.required && (val === '' || val === null || val === undefined)) {
+      return { error: `${f.label} is required.` };
+    }
+    if (f.type === 'entity-select' || f.type === 'searchable-select') {
+      payload[f.name] = val ? val : null;
+      continue;
+    }
+    if (val === '' || val === null || val === undefined) {
+      if (f.omitWhenEmpty !== false) continue;
+      payload[f.name] = null;
+      continue;
+    }
+    if (f.type === 'number') {
+      const num = Number(val);
+      if (!Number.isFinite(num)) {
+        return { error: `${f.label} must be a valid number.` };
+      }
+      payload[f.name] = num;
+    } else if (f.type === 'checkbox') {
+      payload[f.name] = Boolean(val);
+    } else if (f.type === 'json') {
+      try {
+        payload[f.name] = typeof rawVal === 'string' ? JSON.parse(rawVal) : rawVal;
+      } catch {
+        return { error: `${f.label} must be valid JSON.` };
+      }
+    } else if (f.type === 'csv-numbers') {
+      payload[f.name] = String(val)
+        .split(',')
+        .map((s) => Number(s.trim()))
+        .filter((n) => Number.isFinite(n));
+    } else {
+      payload[f.name] = val;
+    }
+  }
+  return { payload };
+}

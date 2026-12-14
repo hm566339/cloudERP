@@ -5,6 +5,7 @@ import PATHS from '../../../routes/paths.js';
 import { hrTabs, detectModuleFromTabs } from '../../../components/module-tabs/tabConfig.js';
 import { mapEventNameToTabKey, resolveTabAutomations } from '../../../components/module-tabs/tabAutomationResolver.js';
 import { hasHrModuleEntitlement } from '../utils/hrEntitlement.js';
+import { buildHrPayload, extractHrApiError } from '../components/hrCrudUtils.js';
 import fs from 'node:fs';
 import path from 'node:path';
 import {
@@ -141,5 +142,81 @@ describe('HR & Payroll Frontend Architecture & Integration Suite', () => {
     const attSrc = fs.readFileSync(path.resolve('ERP/src/features/hr/pages/AttendancePage.jsx'), 'utf8');
     assert.match(attSrc, /Web Check-In \(GPS\)/);
     assert.match(attSrc, /OUTSIDE_GEOFENCE/);
+  });
+
+  it('9. buildHrPayload normalizes branch payload (empty strings -> null, numeric parsing, auto-code)', () => {
+    const branchFields = [
+      { name: 'code', label: 'Branch Code', autoCodeEntity: 'BRANCH' },
+      { name: 'name', label: 'Branch Name', required: true },
+      { name: 'city', label: 'City', omitWhenEmpty: false },
+      { name: 'postalCode', label: 'Postal Code', omitWhenEmpty: false },
+      { name: 'phone', label: 'Phone', omitWhenEmpty: false },
+      { name: 'email', label: 'Email', type: 'email', omitWhenEmpty: false },
+      { name: 'inventoryWarehouseId', label: 'Default Inventory Warehouse', type: 'searchable-select', omitWhenEmpty: false },
+      { name: 'latitude', label: 'Latitude', type: 'number', omitWhenEmpty: false },
+      { name: 'longitude', label: 'Longitude', type: 'number', omitWhenEmpty: false },
+      { name: 'geofenceRadiusMeters', label: 'Geofence Radius (meters)', type: 'number', omitWhenEmpty: false },
+    ];
+
+    const valid = buildHrPayload(
+      branchFields,
+      {
+        code: '',
+        name: '  Kasera Industries - Paijawa Zero Mile  ',
+        city: 'Patna',
+        postalCode: '800008',
+        phone: '   ',
+        email: '',
+        inventoryWarehouseId: '',
+        latitude: '25.5643',
+        longitude: '85.2097',
+        geofenceRadiusMeters: '150',
+      },
+      { isEditMode: false, autoCodeFlags: { code: true } }
+    );
+
+    assert.equal(valid.error, undefined);
+    assert.deepEqual(valid.payload, {
+      autoGenerateCode: true,
+      code: null,
+      name: 'Kasera Industries - Paijawa Zero Mile',
+      city: 'Patna',
+      postalCode: '800008',
+      phone: null,
+      email: null,
+      inventoryWarehouseId: null,
+      latitude: 25.5643,
+      longitude: 85.2097,
+      geofenceRadiusMeters: 150,
+    });
+
+    const invalidNum = buildHrPayload(
+      branchFields,
+      { name: 'Patna Branch', latitude: 'not-a-number' },
+      { isEditMode: false, autoCodeFlags: { code: true } }
+    );
+    assert.equal(invalidNum.error, 'Latitude must be a valid number.');
+
+    const missingName = buildHrPayload(
+      branchFields,
+      { name: '   ' },
+      { isEditMode: false, autoCodeFlags: { code: true } }
+    );
+    assert.equal(missingName.error, 'Branch Name is required.');
+  });
+
+  it('10. HrCrudModal preserves form state across parent re-renders and extracts field-level errors', () => {
+    const modalSrc = fs.readFileSync(path.resolve('ERP/src/features/hr/components/HrCrudModal.jsx'), 'utf8');
+    assert.match(modalSrc, /prevInitKeyRef/);
+    assert.doesNotMatch(modalSrc, /\},\s*\[isOpen,\s*initialData,\s*fields\]\)/);
+
+    const msg = extractHrApiError({
+      status: 400,
+      data: {
+        message: 'Validation failed',
+        errors: ['email: must be a well-formed email address'],
+      },
+    });
+    assert.equal(msg, 'Validation failed: email: must be a well-formed email address');
   });
 });
