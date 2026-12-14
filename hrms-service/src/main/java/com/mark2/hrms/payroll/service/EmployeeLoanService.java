@@ -1,5 +1,7 @@
 package com.mark2.hrms.payroll.service;
 
+import com.mark2.hrms.common.code.CodeEntityType;
+import com.mark2.hrms.common.code.CodeGeneratorService;
 import com.mark2.hrms.common.tenant.CompanyContextHolder;
 import com.mark2.hrms.common.web.PaginationMeta;
 import com.mark2.hrms.common.web.ResourceNotFoundException;
@@ -23,6 +25,7 @@ public class EmployeeLoanService {
 
     private final EmployeeLoanRepository repository;
     private final EmployeeLoanMapper mapper;
+    private final CodeGeneratorService codeGenerator;
 
     @Transactional(readOnly = true)
     public Page<EmployeeLoanResponse> list(int page, int size) {
@@ -44,10 +47,16 @@ public class EmployeeLoanService {
     @Transactional
     public EmployeeLoanResponse create(EmployeeLoanRequest request) {
         UUID companyId = CompanyContextHolder.requireCompanyId();
-        EmployeeLoan entity = mapper.toEntity(request);
-        entity.setCompanyId(companyId);
-        EmployeeLoan saved = repository.save(entity);
-        log.info("Created employee loan: companyId={}, id={}", companyId, saved.getId());
+        boolean isAuto = codeGenerator.shouldAutoGenerate(request.getLoanCode(), request.getAutoGenerateCode());
+        EmployeeLoan saved = codeGenerator.executeWithSavepointRetry(isAuto, "Employee loan", () -> {
+            String resolvedCode = codeGenerator.resolveCodeForCreate(
+                    companyId, CodeEntityType.EMPLOYEE_LOAN, request.getLoanCode(), request.getAutoGenerateCode(), null);
+            EmployeeLoan entity = mapper.toEntity(request);
+            entity.setCompanyId(companyId);
+            entity.setLoanCode(resolvedCode);
+            return repository.saveAndFlush(entity);
+        });
+        log.info("Created employee loan: companyId={}, id={}, loanCode={}", companyId, saved.getId(), saved.getLoanCode());
         return mapper.toResponse(saved);
     }
 
@@ -57,7 +66,9 @@ public class EmployeeLoanService {
         log.debug("Fetching employee loan: companyId={}, id={}", companyId, id);
         EmployeeLoan entity = repository.findByIdAndCompanyIdAndIsDeletedFalse(id, companyId)
                 .orElseThrow(() -> new ResourceNotFoundException("Employee loan not found: " + id));
+        String immutableCode = entity.getLoanCode();
         mapper.updateEntity(request, entity);
+        entity.setLoanCode(immutableCode);
         EmployeeLoan saved = repository.save(entity);
         log.info("Updated employee loan: companyId={}, id={}", companyId, saved.getId());
         return mapper.toResponse(saved);

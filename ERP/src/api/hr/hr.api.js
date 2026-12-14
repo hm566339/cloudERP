@@ -51,11 +51,15 @@ function buildCrudEndpoints(builder, { plural, singular, path, tag, readOnly = f
       query: (arg) => {
         const payload = arg?.data !== undefined ? arg.data : arg;
         const companyId = arg?.companyId;
+        const headers = { ...(companyHeader(companyId) || {}) };
+        if (arg?.idempotencyKey) {
+          headers['Idempotency-Key'] = arg.idempotencyKey;
+        }
         return {
           url: `/api/hr/${path}`,
           method: 'POST',
           data: { data: payload },
-          headers: companyHeader(companyId),
+          headers: Object.keys(headers).length ? headers : undefined,
         };
       },
       invalidatesTags: [tag, 'HR'],
@@ -403,10 +407,21 @@ export const hrApiSlice = baseApi.injectEndpoints({
       }),
       providesTags: ['HR_PAYROLL', 'HR'],
     }),
+
+    previewHrCode: builder.query({
+      query: ({ companyId, entityType, scopeHint } = {}) => ({
+        url: '/api/hr/codes/preview',
+        params: scopeHint ? { entityType, scopeHint } : { entityType },
+        headers: companyHeader(companyId),
+      }),
+    }),
   }),
 });
 
 export const {
+  usePreviewHrCodeQuery,
+  useLazyPreviewHrCodeQuery,
+
   // Org & Settings
   useGetBranchesQuery, useGetBranchByIdQuery, useCreateBranchMutation, useUpdateBranchMutation, useDeleteBranchMutation,
   useGetDepartmentsQuery, useGetDepartmentByIdQuery, useCreateDepartmentMutation, useUpdateDepartmentMutation, useDeleteDepartmentMutation,

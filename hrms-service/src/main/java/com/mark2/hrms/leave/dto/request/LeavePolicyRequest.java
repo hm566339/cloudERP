@@ -6,7 +6,8 @@ import lombok.*;
 
 @Getter @Setter @NoArgsConstructor @AllArgsConstructor @Builder
 public class LeavePolicyRequest {
-    @NotBlank @Size(max = 30) private String code;
+    private Boolean autoGenerateCode;
+    @Size(max = 30) private String code;
     @NotBlank @Size(max = 120) private String name;
     @Size(max = 30) private String accrualFrequency;
     private Boolean allowNegativeBalance;

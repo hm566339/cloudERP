@@ -11,7 +11,9 @@ import java.util.UUID;
 public class DesignationRequest {
     private UUID departmentId;
 
-    @NotBlank @Size(max = 30)
+    private Boolean autoGenerateCode;
+
+    @Size(max = 30)
     private String code;
 
     @NotBlank @Size(max = 150)

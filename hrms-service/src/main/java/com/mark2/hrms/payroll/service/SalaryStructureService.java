@@ -1,5 +1,7 @@
 package com.mark2.hrms.payroll.service;
 
+import com.mark2.hrms.common.code.CodeEntityType;
+import com.mark2.hrms.common.code.CodeGeneratorService;
 import com.mark2.hrms.common.tenant.CompanyContextHolder;
 import com.mark2.hrms.common.web.PaginationMeta;
 import com.mark2.hrms.common.web.ResourceNotFoundException;
@@ -23,6 +25,7 @@ public class SalaryStructureService {
 
     private final SalaryStructureRepository repository;
     private final SalaryStructureMapper mapper;
+    private final CodeGeneratorService codeGenerator;
 
     @Transactional(readOnly = true)
     public Page<SalaryStructureResponse> list(int page, int size) {
@@ -44,10 +47,16 @@ public class SalaryStructureService {
     @Transactional
     public SalaryStructureResponse create(SalaryStructureRequest request) {
         UUID companyId = CompanyContextHolder.requireCompanyId();
-        SalaryStructure entity = mapper.toEntity(request);
-        entity.setCompanyId(companyId);
-        SalaryStructure saved = repository.save(entity);
-        log.info("Created salary structure: companyId={}, id={}", companyId, saved.getId());
+        boolean isAuto = codeGenerator.shouldAutoGenerate(request.getCode(), request.getAutoGenerateCode());
+        SalaryStructure saved = codeGenerator.executeWithSavepointRetry(isAuto, "Salary structure", () -> {
+            String resolvedCode = codeGenerator.resolveCodeForCreate(
+                    companyId, CodeEntityType.SALARY_STRUCTURE, request.getCode(), request.getAutoGenerateCode(), null);
+            SalaryStructure entity = mapper.toEntity(request);
+            entity.setCompanyId(companyId);
+            entity.setCode(resolvedCode);
+            return repository.saveAndFlush(entity);
+        });
+        log.info("Created salary structure: companyId={}, id={}, code={}", companyId, saved.getId(), saved.getCode());
         return mapper.toResponse(saved);
     }
 
@@ -57,7 +66,9 @@ public class SalaryStructureService {
         log.debug("Fetching salary structure: companyId={}, id={}", companyId, id);
         SalaryStructure entity = repository.findByIdAndCompanyIdAndIsDeletedFalse(id, companyId)
                 .orElseThrow(() -> new ResourceNotFoundException("Salary structure not found: " + id));
+        String immutableCode = entity.getCode();
         mapper.updateEntity(request, entity);
+        entity.setCode(immutableCode);
         SalaryStructure saved = repository.save(entity);
         log.info("Updated salary structure: companyId={}, id={}", companyId, saved.getId());
         return mapper.toResponse(saved);

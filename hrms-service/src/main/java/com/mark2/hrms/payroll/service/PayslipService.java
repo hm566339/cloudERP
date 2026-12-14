@@ -1,5 +1,7 @@
 package com.mark2.hrms.payroll.service;
 
+import com.mark2.hrms.common.code.CodeEntityType;
+import com.mark2.hrms.common.code.CodeGeneratorService;
 import com.mark2.hrms.common.tenant.CompanyContextHolder;
 import com.mark2.hrms.common.web.PaginationMeta;
 import com.mark2.hrms.common.web.ResourceNotFoundException;
@@ -23,6 +25,7 @@ public class PayslipService {
 
     private final PayslipRepository repository;
     private final PayslipMapper mapper;
+    private final CodeGeneratorService codeGenerator;
 
     @Transactional(readOnly = true)
     public Page<PayslipResponse> list(int page, int size) {
@@ -44,10 +47,16 @@ public class PayslipService {
     @Transactional
     public PayslipResponse create(PayslipRequest request) {
         UUID companyId = CompanyContextHolder.requireCompanyId();
-        Payslip entity = mapper.toEntity(request);
-        entity.setCompanyId(companyId);
-        Payslip saved = repository.save(entity);
-        log.info("Created payslip: companyId={}, id={}", companyId, saved.getId());
+        boolean isAuto = codeGenerator.shouldAutoGenerate(request.getPayslipNumber(), request.getAutoGenerateCode());
+        Payslip saved = codeGenerator.executeWithSavepointRetry(isAuto, "Payslip", () -> {
+            String resolvedCode = codeGenerator.resolveCodeForCreate(
+                    companyId, CodeEntityType.PAYSLIP, request.getPayslipNumber(), request.getAutoGenerateCode(), null);
+            Payslip entity = mapper.toEntity(request);
+            entity.setCompanyId(companyId);
+            entity.setPayslipNumber(resolvedCode);
+            return repository.saveAndFlush(entity);
+        });
+        log.info("Created payslip: companyId={}, id={}, payslipNumber={}", companyId, saved.getId(), saved.getPayslipNumber());
         return mapper.toResponse(saved);
     }
 
@@ -57,7 +66,9 @@ public class PayslipService {
         log.debug("Fetching payslip: companyId={}, id={}", companyId, id);
         Payslip entity = repository.findByIdAndCompanyId(id, companyId)
                 .orElseThrow(() -> new ResourceNotFoundException("Payslip not found: " + id));
+        String immutableNumber = entity.getPayslipNumber();
         mapper.updateEntity(request, entity);
+        entity.setPayslipNumber(immutableNumber);
         Payslip saved = repository.save(entity);
         log.info("Updated payslip: companyId={}, id={}", companyId, saved.getId());
         return mapper.toResponse(saved);

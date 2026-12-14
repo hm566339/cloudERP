@@ -1,6 +1,16 @@
-import React, { useState, useEffect } from 'react';
-import { MapPin } from 'lucide-react';
+import React, { useState, useEffect, useRef } from 'react';
+import { MapPin, RotateCcw, Sparkles, Edit3 } from 'lucide-react';
 import { Modal, FormField, Input, Select, Button } from '../../../components/common';
+import { useLazyPreviewHrCodeQuery } from '../../../api/hr';
+
+const CODE_REGEX = /^[A-Z0-9][A-Z0-9_-]{1,59}$/;
+
+function createIdempotencyKey() {
+  if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+    return crypto.randomUUID();
+  }
+  return `hr-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+}
 
 export function extractHrApiError(err, fallback = 'Operation failed.') {
   if (!err) return fallback;
@@ -16,6 +26,7 @@ export default function HrCrudModal({
   title,
   fields = [],
   initialData = null,
+  companyId,
   onSubmit,
   isSubmitting = false,
   maxWidth = 'max-w-xl',
@@ -23,11 +34,19 @@ export default function HrCrudModal({
   const [formData, setFormData] = useState({});
   const [formError, setFormError] = useState('');
   const [isLocating, setIsLocating] = useState(false);
+  const [autoCodeFlags, setAutoCodeFlags] = useState({});
+  const [previewCodes, setPreviewCodes] = useState({});
+  const idempotencyKeyRef = useRef('');
+  const [triggerPreview] = useLazyPreviewHrCodeQuery();
+
+  const isEditMode = Boolean(initialData?.id);
 
   useEffect(() => {
     if (!isOpen) return;
     setFormError('');
+    idempotencyKeyRef.current = !initialData?.id ? createIdempotencyKey() : '';
     const next = {};
+    const nextAuto = {};
     fields.forEach((f) => {
       const raw = initialData?.[f.name];
       if (raw !== undefined && raw !== null) {
@@ -39,9 +58,43 @@ export default function HrCrudModal({
       } else {
         next[f.name] = '';
       }
+      if (f.autoCodeEntity) {
+        nextAuto[f.name] = !initialData?.id;
+      }
     });
     setFormData(next);
+    setAutoCodeFlags(nextAuto);
+    setPreviewCodes({});
   }, [isOpen, initialData, fields]);
+
+  const autoCodeFields = fields.filter((f) => f.autoCodeEntity);
+  const scopeHintKey = autoCodeFields
+    .map((f) => (f.scopeHintField ? `${f.name}:${formData[f.scopeHintField] || ''}` : f.name))
+    .join('|');
+
+  useEffect(() => {
+    if (!isOpen || isEditMode || !companyId || autoCodeFields.length === 0) return;
+    const timer = setTimeout(() => {
+      autoCodeFields.forEach(async (f) => {
+        if (!autoCodeFlags[f.name]) return;
+        try {
+          const scopeHint = f.scopeHintField ? formData[f.scopeHintField] : undefined;
+          const res = await triggerPreview(
+            { companyId, entityType: f.autoCodeEntity, scopeHint },
+            true
+          ).unwrap();
+          const preview = res?.data?.previewCode || res?.previewCode;
+          if (preview) {
+            setPreviewCodes((prev) => ({ ...prev, [f.name]: preview }));
+          }
+        } catch {
+          // Non-blocking: backend still generates authoritative code on save
+        }
+      });
+    }, 220);
+    return () => clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isOpen, isEditMode, companyId, scopeHintKey, JSON.stringify(autoCodeFlags)]);
 
   const handleChange = (field, value) => {
     setFormData((prev) => ({ ...prev, [field.name]: value }));
@@ -54,6 +107,30 @@ export default function HrCrudModal({
     const payload = {};
     for (const f of fields) {
       if (f.type === 'geolocate') continue;
+      if (f.autoCodeEntity) {
+        if (isEditMode) {
+          payload[f.name] = formData[f.name];
+          continue;
+        }
+        const isAuto = Boolean(autoCodeFlags[f.name]);
+        if (isAuto) {
+          payload.autoGenerateCode = true;
+          payload[f.name] = null;
+          continue;
+        }
+        const normalized = String(formData[f.name] || '').trim().toUpperCase();
+        if (!normalized) {
+          setFormError(`${f.label} is required when Auto-generate is turned off.`);
+          return;
+        }
+        if (!CODE_REGEX.test(normalized)) {
+          setFormError(`${f.label} must be 2-60 characters (A-Z, 0-9, '-' or '_').`);
+          return;
+        }
+        payload.autoGenerateCode = false;
+        payload[f.name] = normalized;
+        continue;
+      }
       let val = formData[f.name];
       if (f.required && (val === '' || val === null || val === undefined)) {
         setFormError(`${f.label} is required.`);
@@ -91,7 +168,7 @@ export default function HrCrudModal({
     }
 
     try {
-      await onSubmit(payload);
+      await onSubmit(payload, { idempotencyKey: idempotencyKeyRef.current || undefined });
     } catch (err) {
       setFormError(extractHrApiError(err, 'Failed to save record.'));
     }
@@ -158,6 +235,69 @@ export default function HrCrudModal({
                   <label htmlFor={`hr-field-${f.name}`} className="text-xs font-medium text-zinc-700 dark:text-[#E6E8EE]">
                     {f.label}
                   </label>
+                </div>
+              );
+            }
+
+            if (f.autoCodeEntity) {
+              const isAuto = !isEditMode && Boolean(autoCodeFlags[f.name]);
+              const previewValue = previewCodes[f.name];
+              return (
+                <div key={f.name} className={colSpan}>
+                  <div className="flex items-center justify-between mb-1">
+                    <label className="text-xs font-medium text-zinc-700 dark:text-[#E6E8EE]">
+                      {f.label}
+                      {!isAuto && !isEditMode && <span className="text-rose-500 ml-0.5">*</span>}
+                    </label>
+                    {!isEditMode && (
+                      <div className="flex items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const nextAuto = !isAuto;
+                            setAutoCodeFlags((prev) => ({ ...prev, [f.name]: nextAuto }));
+                            if (nextAuto) {
+                              setFormData((prev) => ({ ...prev, [f.name]: '' }));
+                            }
+                          }}
+                          className="inline-flex items-center gap-1 text-[11px] font-medium text-emerald-700 dark:text-emerald-400 hover:underline"
+                        >
+                          {isAuto ? (
+                            <>
+                              <Edit3 size={11} /> Edit manually
+                            </>
+                          ) : (
+                            <>
+                              <RotateCcw size={11} /> Reset to Auto
+                            </>
+                          )}
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                  <div className="relative">
+                    <Input
+                      type="text"
+                      name={f.name}
+                      value={isAuto ? (previewValue ? `${previewValue}` : 'Auto-generated on save') : (formData[f.name] ?? '')}
+                      disabled={isAuto || isEditMode}
+                      onChange={(e) => handleChange(f, e.target.value.toUpperCase())}
+                      placeholder={isAuto ? 'Auto-generated on save' : (f.placeholder || 'e.g. BR-HQ-001')}
+                      className={isAuto || isEditMode ? 'bg-zinc-50 dark:bg-[#1D212C] text-zinc-500 font-mono' : 'font-mono uppercase'}
+                    />
+                    {isAuto && (
+                      <span className="absolute right-2.5 top-1/2 -translate-y-1/2 inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 text-[10px] font-semibold">
+                        <Sparkles size={10} /> Auto
+                      </span>
+                    )}
+                  </div>
+                  <p className="mt-1 text-[11px] text-zinc-500 dark:text-[#8E95A5]">
+                    {isEditMode
+                      ? 'Business code is locked after creation.'
+                      : isAuto
+                        ? 'Preview only — final unique code is assigned atomically on save.'
+                        : 'Uppercase A-Z, 0-9, hyphens or underscores (2-60 chars).'}
+                  </p>
                 </div>
               );
             }

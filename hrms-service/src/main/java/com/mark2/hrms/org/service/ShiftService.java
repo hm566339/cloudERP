@@ -1,5 +1,7 @@
 package com.mark2.hrms.org.service;
 
+import com.mark2.hrms.common.code.CodeEntityType;
+import com.mark2.hrms.common.code.CodeGeneratorService;
 import com.mark2.hrms.common.tenant.CompanyContextHolder;
 import com.mark2.hrms.common.web.ConflictException;
 import com.mark2.hrms.common.web.PaginationMeta;
@@ -24,6 +26,7 @@ public class ShiftService {
 
     private final ShiftRepository repository;
     private final ShiftMapper mapper;
+    private final CodeGeneratorService codeGenerator;
 
     @Transactional(readOnly = true)
     public Page<ShiftResponse> list(int page, int size) {
@@ -45,13 +48,19 @@ public class ShiftService {
     @Transactional
     public ShiftResponse create(ShiftRequest request) {
         UUID companyId = CompanyContextHolder.requireCompanyId();
-        if (repository.existsByCompanyIdAndCodeAndIsDeletedFalse(companyId, request.getCode())) {
-            log.warn("Duplicate shift code={} companyId={}", request.getCode(), companyId);
-            throw new ConflictException("Shift code already exists: " + request.getCode());
-        }
-        Shift entity = mapper.toEntity(request);
-        entity.setCompanyId(companyId);
-        Shift saved = repository.save(entity);
+        boolean isAuto = codeGenerator.shouldAutoGenerate(request.getCode(), request.getAutoGenerateCode());
+        Shift saved = codeGenerator.executeWithSavepointRetry(isAuto, "Shift", () -> {
+            String resolvedCode = codeGenerator.resolveCodeForCreate(
+                    companyId, CodeEntityType.SHIFT, request.getCode(), request.getAutoGenerateCode(), null);
+            if (!isAuto && repository.existsByCompanyIdAndCodeAndIsDeletedFalse(companyId, resolvedCode)) {
+                log.warn("Duplicate shift code={} companyId={}", resolvedCode, companyId);
+                throw new ConflictException("Shift code already exists: " + resolvedCode);
+            }
+            Shift entity = mapper.toEntity(request);
+            entity.setCompanyId(companyId);
+            entity.setCode(resolvedCode);
+            return repository.saveAndFlush(entity);
+        });
         log.info("Created shift id={} code={} companyId={}", saved.getId(), saved.getCode(), companyId);
         return mapper.toResponse(saved);
     }
@@ -61,7 +70,9 @@ public class ShiftService {
         UUID companyId = CompanyContextHolder.requireCompanyId();
         Shift entity = repository.findByIdAndCompanyIdAndIsDeletedFalse(id, companyId)
                 .orElseThrow(() -> new ResourceNotFoundException("Shift not found: " + id));
+        String immutableCode = entity.getCode();
         mapper.updateEntity(request, entity);
+        entity.setCode(immutableCode);
         Shift saved = repository.save(entity);
         log.info("Updated shift id={} companyId={}", saved.getId(), companyId);
         return mapper.toResponse(saved);

@@ -1,5 +1,7 @@
 package com.mark2.hrms.payroll.service;
 
+import com.mark2.hrms.common.code.CodeEntityType;
+import com.mark2.hrms.common.code.CodeGeneratorService;
 import com.mark2.hrms.common.tenant.CompanyContextHolder;
 import com.mark2.hrms.common.web.PaginationMeta;
 import com.mark2.hrms.common.web.ResourceNotFoundException;
@@ -23,6 +25,7 @@ public class SalaryComponentService {
 
     private final SalaryComponentRepository repository;
     private final SalaryComponentMapper mapper;
+    private final CodeGeneratorService codeGenerator;
 
     @Transactional(readOnly = true)
     public Page<SalaryComponentResponse> list(int page, int size) {
@@ -44,10 +47,16 @@ public class SalaryComponentService {
     @Transactional
     public SalaryComponentResponse create(SalaryComponentRequest request) {
         UUID companyId = CompanyContextHolder.requireCompanyId();
-        SalaryComponent entity = mapper.toEntity(request);
-        entity.setCompanyId(companyId);
-        SalaryComponent saved = repository.save(entity);
-        log.info("Created salary component: companyId={}, id={}", companyId, saved.getId());
+        boolean isAuto = codeGenerator.shouldAutoGenerate(request.getCode(), request.getAutoGenerateCode());
+        SalaryComponent saved = codeGenerator.executeWithSavepointRetry(isAuto, "Salary component", () -> {
+            String resolvedCode = codeGenerator.resolveCodeForCreate(
+                    companyId, CodeEntityType.SALARY_COMPONENT, request.getCode(), request.getAutoGenerateCode(), null);
+            SalaryComponent entity = mapper.toEntity(request);
+            entity.setCompanyId(companyId);
+            entity.setCode(resolvedCode);
+            return repository.saveAndFlush(entity);
+        });
+        log.info("Created salary component: companyId={}, id={}, code={}", companyId, saved.getId(), saved.getCode());
         return mapper.toResponse(saved);
     }
 
@@ -57,7 +66,9 @@ public class SalaryComponentService {
         log.debug("Fetching salary component: companyId={}, id={}", companyId, id);
         SalaryComponent entity = repository.findByIdAndCompanyIdAndIsDeletedFalse(id, companyId)
                 .orElseThrow(() -> new ResourceNotFoundException("Salary component not found: " + id));
+        String immutableCode = entity.getCode();
         mapper.updateEntity(request, entity);
+        entity.setCode(immutableCode);
         SalaryComponent saved = repository.save(entity);
         log.info("Updated salary component: companyId={}, id={}", companyId, saved.getId());
         return mapper.toResponse(saved);

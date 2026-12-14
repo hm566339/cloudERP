@@ -85,7 +85,7 @@ export default function EmployeeList() {
             { id: 'status', label: 'Status', render: (v) => <HrStatusBadge status={v || 'ACTIVE'} /> },
           ]}
           fields={[
-            { name: 'employeeCode', label: 'Employee Code', required: true },
+            { name: 'employeeCode', label: 'Employee Code', autoCodeEntity: 'EMPLOYEE' },
             { name: 'firstName', label: 'First Name', required: true },
             { name: 'lastName', label: 'Last Name' },
             { name: 'workEmail', label: 'Work Email', type: 'email' },

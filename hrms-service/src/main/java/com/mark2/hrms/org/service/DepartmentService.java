@@ -1,5 +1,7 @@
 package com.mark2.hrms.org.service;
 
+import com.mark2.hrms.common.code.CodeEntityType;
+import com.mark2.hrms.common.code.CodeGeneratorService;
 import com.mark2.hrms.common.tenant.CompanyContextHolder;
 import com.mark2.hrms.common.web.ConflictException;
 import com.mark2.hrms.common.web.PaginationMeta;
@@ -24,6 +26,7 @@ public class DepartmentService {
 
     private final DepartmentRepository repository;
     private final DepartmentMapper mapper;
+    private final CodeGeneratorService codeGenerator;
 
     @Transactional(readOnly = true)
     public Page<DepartmentResponse> list(int page, int size) {
@@ -45,13 +48,19 @@ public class DepartmentService {
     @Transactional
     public DepartmentResponse create(DepartmentRequest request) {
         UUID companyId = CompanyContextHolder.requireCompanyId();
-        if (repository.existsByCompanyIdAndCodeAndIsDeletedFalse(companyId, request.getCode())) {
-            log.warn("Duplicate department code={} companyId={}", request.getCode(), companyId);
-            throw new ConflictException("Department code already exists: " + request.getCode());
-        }
-        Department entity = mapper.toEntity(request);
-        entity.setCompanyId(companyId);
-        Department saved = repository.save(entity);
+        boolean isAuto = codeGenerator.shouldAutoGenerate(request.getCode(), request.getAutoGenerateCode());
+        Department saved = codeGenerator.executeWithSavepointRetry(isAuto, "Department", () -> {
+            String resolvedCode = codeGenerator.resolveCodeForCreate(
+                    companyId, CodeEntityType.DEPARTMENT, request.getCode(), request.getAutoGenerateCode(), null);
+            if (!isAuto && repository.existsByCompanyIdAndCodeAndIsDeletedFalse(companyId, resolvedCode)) {
+                log.warn("Duplicate department code={} companyId={}", resolvedCode, companyId);
+                throw new ConflictException("Department code already exists: " + resolvedCode);
+            }
+            Department entity = mapper.toEntity(request);
+            entity.setCompanyId(companyId);
+            entity.setCode(resolvedCode);
+            return repository.saveAndFlush(entity);
+        });
         log.info("Created department id={} code={} companyId={}", saved.getId(), saved.getCode(), companyId);
         return mapper.toResponse(saved);
     }
@@ -61,7 +70,9 @@ public class DepartmentService {
         UUID companyId = CompanyContextHolder.requireCompanyId();
         Department entity = repository.findByIdAndCompanyIdAndIsDeletedFalse(id, companyId)
                 .orElseThrow(() -> new ResourceNotFoundException("Department not found: " + id));
+        String immutableCode = entity.getCode();
         mapper.updateEntity(request, entity);
+        entity.setCode(immutableCode);
         Department saved = repository.save(entity);
         log.info("Updated department id={} companyId={}", saved.getId(), companyId);
         return mapper.toResponse(saved);

@@ -12,7 +12,8 @@ import java.util.UUID;
 @Getter @Setter @NoArgsConstructor @AllArgsConstructor @Builder
 public class LeaveTypeRequest {
     private UUID leavePolicyId;
-    @NotBlank @Size(max = 30) private String code;
+    private Boolean autoGenerateCode;
+    @Size(max = 30) private String code;
     @NotBlank @Size(max = 100) private String name;
     @DecimalMin("0.00") private BigDecimal annualQuota;
     @DecimalMin("0.00") private BigDecimal carryForwardLimit;

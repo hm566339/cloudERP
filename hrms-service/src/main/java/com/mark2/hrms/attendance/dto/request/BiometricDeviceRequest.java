@@ -12,7 +12,8 @@ import java.util.UUID;
 @Getter @Setter @NoArgsConstructor @AllArgsConstructor @Builder
 public class BiometricDeviceRequest {
     private UUID branchId;
-    @NotBlank @Size(max = 60) private String deviceCode;
+    private Boolean autoGenerateCode;
+    @Size(max = 60) private String deviceCode;
     @NotBlank @Size(max = 150) private String deviceName;
     @Size(max = 80) private String manufacturer;
     @Size(max = 80) private String model;

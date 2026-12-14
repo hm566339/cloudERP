@@ -419,7 +419,7 @@ export default function PayrollPage() {
             fields={[
               { name: 'payrollItemId', label: 'Payroll Item ID (UUID)', required: true },
               { name: 'employeeId', label: 'Employee ID (UUID)', required: true },
-              { name: 'payslipNumber', label: 'Payslip Number', required: true },
+              { name: 'payslipNumber', label: 'Payslip Number', autoCodeEntity: 'PAYSLIP' },
               { name: 'payrollMonth', label: 'Month', type: 'number', required: true },
               { name: 'payrollYear', label: 'Year', type: 'number', required: true },
               { name: 'pdfStorageKey', label: 'PDF Storage Key', required: true },
@@ -493,7 +493,7 @@ export default function PayrollPage() {
               { id: 'isActive', label: 'Status', render: (v) => <HrStatusBadge status={v !== false ? 'ACTIVE' : 'INACTIVE'} /> },
             ]}
             fields={[
-              { name: 'code', label: 'Code', required: true },
+              { name: 'code', label: 'Code', autoCodeEntity: 'SALARY_COMPONENT' },
               { name: 'name', label: 'Name', required: true },
               {
                 name: 'componentType',
@@ -536,7 +536,7 @@ export default function PayrollPage() {
               { id: 'isActive', label: 'Status', render: (v) => <HrStatusBadge status={v !== false ? 'ACTIVE' : 'INACTIVE'} /> },
             ]}
             fields={[
-              { name: 'code', label: 'Code', required: true },
+              { name: 'code', label: 'Code', autoCodeEntity: 'SALARY_STRUCTURE' },
               { name: 'name', label: 'Name', required: true },
               { name: 'overtimeMultiplier', label: 'Overtime Multiplier', type: 'number', step: '0.1', defaultValue: 1.5 },
               { name: 'description', label: 'Description', type: 'textarea' },

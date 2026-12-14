@@ -11,7 +11,8 @@ import java.util.UUID;
 @Getter @Setter @NoArgsConstructor @AllArgsConstructor @Builder
 public class FaceRecognitionCameraRequest {
     @NotNull private UUID branchId;
-    @NotBlank @Size(max = 60) private String cameraCode;
+    private Boolean autoGenerateCode;
+    @Size(max = 60) private String cameraCode;
     @NotBlank @Size(max = 150) private String cameraName;
     @Size(max = 150) private String locationLabel;
     @Size(max = 40) private String cameraType;

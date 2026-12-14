@@ -1,5 +1,7 @@
 package com.mark2.hrms.employee.service;
 
+import com.mark2.hrms.common.code.CodeEntityType;
+import com.mark2.hrms.common.code.CodeGeneratorService;
 import com.mark2.hrms.common.security.HrmsCryptoService;
 import com.mark2.hrms.common.tenant.CompanyContextHolder;
 import com.mark2.hrms.common.web.ConflictException;
@@ -25,6 +27,7 @@ public class EmployeeService {
     private final EmployeeRepository repository;
     private final EmployeeMapper mapper;
     private final HrmsCryptoService cryptoService;
+    private final CodeGeneratorService codeGenerator;
 
     @Transactional(readOnly = true)
     public Page<EmployeeResponse> list(int page, int size) {
@@ -44,19 +47,25 @@ public class EmployeeService {
     @Transactional
     public EmployeeResponse create(EmployeeRequest request) {
         UUID companyId = CompanyContextHolder.requireCompanyId();
-        if (StringUtils.hasText(request.getEmployeeCode())
-                && repository.existsByCompanyIdAndEmployeeCodeAndIsDeletedFalse(companyId, request.getEmployeeCode())) {
-            throw new ConflictException("Employee code already exists: " + request.getEmployeeCode());
-        }
-        Employee entity = mapper.toEntity(request);
-        entity.setCompanyId(companyId);
-        if (!StringUtils.hasText(entity.getFullName())) {
-            entity.setFullName(StringUtils.hasText(request.getLastName())
-                    ? request.getFirstName() + " " + request.getLastName()
-                    : request.getFirstName());
-        }
-        applyEncryptedFields(request, entity);
-        return toMaskedResponse(repository.save(entity));
+        boolean isAuto = codeGenerator.shouldAutoGenerate(request.getEmployeeCode(), request.getAutoGenerateCode());
+        Employee saved = codeGenerator.executeWithSavepointRetry(isAuto, "Employee", () -> {
+            String resolvedCode = codeGenerator.resolveCodeForCreate(
+                    companyId, CodeEntityType.EMPLOYEE, request.getEmployeeCode(), request.getAutoGenerateCode(), null);
+            if (!isAuto && repository.existsByCompanyIdAndEmployeeCodeAndIsDeletedFalse(companyId, resolvedCode)) {
+                throw new ConflictException("Employee code already exists: " + resolvedCode);
+            }
+            Employee entity = mapper.toEntity(request);
+            entity.setCompanyId(companyId);
+            entity.setEmployeeCode(resolvedCode);
+            if (!StringUtils.hasText(entity.getFullName())) {
+                entity.setFullName(StringUtils.hasText(request.getLastName())
+                        ? request.getFirstName() + " " + request.getLastName()
+                        : request.getFirstName());
+            }
+            applyEncryptedFields(request, entity);
+            return repository.saveAndFlush(entity);
+        });
+        return toMaskedResponse(saved);
     }
 
     @Transactional
@@ -64,7 +73,9 @@ public class EmployeeService {
         UUID companyId = CompanyContextHolder.requireCompanyId();
         Employee entity = repository.findByIdAndCompanyIdAndIsDeletedFalse(id, companyId)
                 .orElseThrow(() -> new ResourceNotFoundException("Employee not found: " + id));
+        String immutableCode = entity.getEmployeeCode();
         mapper.updateEntity(request, entity);
+        entity.setEmployeeCode(immutableCode);
         applyEncryptedFields(request, entity);
         return toMaskedResponse(repository.save(entity));
     }

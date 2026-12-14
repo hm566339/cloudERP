@@ -8,7 +8,9 @@ import java.time.LocalTime;
 
 @Getter @Setter @NoArgsConstructor @AllArgsConstructor @Builder
 public class ShiftRequest {
-    @NotBlank @Size(max = 30)
+    private Boolean autoGenerateCode;
+
+    @Size(max = 30)
     private String code;
 
     @NotBlank @Size(max = 120)

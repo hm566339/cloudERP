@@ -350,7 +350,7 @@ export default function AttendancePage({ initialTab = 'records' }) {
             ]}
             fields={[
               { name: 'branchId', label: 'Branch ID (UUID)', required: true },
-              { name: 'cameraCode', label: 'Camera Code', required: true },
+              { name: 'cameraCode', label: 'Camera Code', autoCodeEntity: 'FACE_CAMERA' },
               { name: 'cameraName', label: 'Camera Name', required: true },
               { name: 'locationLabel', label: 'Location Label' },
               { name: 'cameraType', label: 'Camera Type', defaultValue: 'RTSP_KIOSK' },
@@ -453,7 +453,7 @@ export default function AttendancePage({ initialTab = 'records' }) {
             ]}
             fields={[
               { name: 'branchId', label: 'Branch ID (UUID)', required: true },
-              { name: 'deviceCode', label: 'Device Code', required: true },
+              { name: 'deviceCode', label: 'Device Code', autoCodeEntity: 'BIOMETRIC_DEVICE' },
               { name: 'deviceName', label: 'Device Name', required: true },
               { name: 'manufacturer', label: 'Manufacturer' },
               { name: 'model', label: 'Model' },

@@ -10,7 +10,8 @@ import java.util.UUID;
 
 @Getter @Setter @NoArgsConstructor @AllArgsConstructor @Builder
 public class SalaryComponentRequest {
-    @NotBlank @Size(max = 40) private String code;
+    private Boolean autoGenerateCode;
+    @Size(max = 40) private String code;
     @NotBlank @Size(max = 120) private String name;
     @NotNull private SalaryComponentType componentType;
     private Boolean isTaxable;

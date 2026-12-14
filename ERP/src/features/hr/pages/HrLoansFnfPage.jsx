@@ -184,7 +184,7 @@ export default function HrLoansFnfPage() {
             ]}
             fields={[
               { name: 'employeeId', label: 'Employee ID (UUID)', required: true },
-              { name: 'loanCode', label: 'Loan Code', required: true },
+              { name: 'loanCode', label: 'Loan Code', autoCodeEntity: 'EMPLOYEE_LOAN' },
               { name: 'principalAmount', label: 'Principal Amount', type: 'number', step: '0.01', required: true },
               { name: 'interestRate', label: 'Interest Rate (%)', type: 'number', step: '0.01', defaultValue: 0 },
               { name: 'tenureMonths', label: 'Tenure (Months)', type: 'number', required: true },

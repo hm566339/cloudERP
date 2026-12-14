@@ -176,7 +176,7 @@ export default function HrOrganizationPage({ initialTab = 'branches' }) {
               { id: 'isActive', label: 'Status', render: (v) => <HrStatusBadge status={v !== false ? 'ACTIVE' : 'INACTIVE'} /> },
             ]}
             fields={[
-              { name: 'code', label: 'Branch Code', required: true },
+              { name: 'code', label: 'Branch Code', autoCodeEntity: 'BRANCH', scopeHintField: 'city' },
               { name: 'name', label: 'Branch Name', required: true },
               { name: 'addressLine1', label: 'Address Line 1' },
               { name: 'city', label: 'City' },
@@ -218,7 +218,7 @@ export default function HrOrganizationPage({ initialTab = 'branches' }) {
               { id: 'isActive', label: 'Status', render: (v) => <HrStatusBadge status={v !== false ? 'ACTIVE' : 'INACTIVE'} /> },
             ]}
             fields={[
-              { name: 'code', label: 'Code', required: true },
+              { name: 'code', label: 'Code', autoCodeEntity: 'DEPARTMENT' },
               { name: 'name', label: 'Name', required: true },
               { name: 'branchId', label: 'Branch ID (UUID)' },
               { name: 'parentDepartmentId', label: 'Parent Department ID (UUID)' },
@@ -251,7 +251,7 @@ export default function HrOrganizationPage({ initialTab = 'branches' }) {
               { id: 'isActive', label: 'Status', render: (v) => <HrStatusBadge status={v !== false ? 'ACTIVE' : 'INACTIVE'} /> },
             ]}
             fields={[
-              { name: 'code', label: 'Code', required: true },
+              { name: 'code', label: 'Code', autoCodeEntity: 'DESIGNATION' },
               { name: 'title', label: 'Title', required: true },
               { name: 'departmentId', label: 'Department ID (UUID)' },
               { name: 'gradeLevel', label: 'Grade Level' },
@@ -295,7 +295,7 @@ export default function HrOrganizationPage({ initialTab = 'branches' }) {
               { id: 'isActive', label: 'Status', render: (v) => <HrStatusBadge status={v !== false ? 'ACTIVE' : 'INACTIVE'} /> },
             ]}
             fields={[
-              { name: 'code', label: 'Shift Code', required: true },
+              { name: 'code', label: 'Shift Code', autoCodeEntity: 'SHIFT' },
               { name: 'name', label: 'Shift Name', required: true },
               { name: 'startTime', label: 'Start Time (HH:mm:ss)', required: true, defaultValue: '09:00:00' },
               { name: 'endTime', label: 'End Time (HH:mm:ss)', required: true, defaultValue: '18:00:00' },

@@ -1,5 +1,7 @@
 package com.mark2.hrms.org.controller;
 
+import com.mark2.hrms.common.code.ApiIdempotencyService;
+import com.mark2.hrms.common.tenant.CompanyContextHolder;
 import com.mark2.hrms.common.web.ApiResponse;
 import com.mark2.hrms.common.web.DataRequest;
 import com.mark2.hrms.org.dto.request.BranchRequest;
@@ -20,6 +22,7 @@ import java.util.UUID;
 public class BranchController {
 
     private final BranchService service;
+    private final ApiIdempotencyService idempotencyService;
 
     @GetMapping
     public ResponseEntity<ApiResponse<List<BranchResponse>>> list(
@@ -34,9 +37,17 @@ public class BranchController {
     }
 
     @PostMapping
-    public ResponseEntity<ApiResponse<BranchResponse>> create(@Valid @RequestBody DataRequest<BranchRequest> request) {
-        return ResponseEntity.status(HttpStatus.CREATED)
-                .body(ApiResponse.created(service.create(request.getData()), "Branch created successfully"));
+    public ResponseEntity<ApiResponse<BranchResponse>> create(
+            @RequestHeader(value = "Idempotency-Key", required = false) String idempotencyKey,
+            @Valid @RequestBody DataRequest<BranchRequest> request) {
+        UUID companyId = CompanyContextHolder.requireCompanyId();
+        ApiResponse<BranchResponse> body = idempotencyService.execute(
+                companyId,
+                idempotencyKey,
+                "POST:/api/hr/branches",
+                BranchResponse.class,
+                () -> ApiResponse.created(service.create(request.getData()), "Branch created successfully"));
+        return ResponseEntity.status(HttpStatus.CREATED).body(body);
     }
 
     @PutMapping("/{id}")

@@ -1,5 +1,7 @@
 package com.mark2.hrms.leave.service;
 
+import com.mark2.hrms.common.code.CodeEntityType;
+import com.mark2.hrms.common.code.CodeGeneratorService;
 import com.mark2.hrms.common.tenant.CompanyContextHolder;
 import com.mark2.hrms.common.web.PaginationMeta;
 import com.mark2.hrms.common.web.ResourceNotFoundException;
@@ -23,6 +25,7 @@ public class LeaveTypeService {
 
     private final LeaveTypeRepository repository;
     private final LeaveTypeMapper mapper;
+    private final CodeGeneratorService codeGenerator;
 
     @Transactional(readOnly = true)
     public Page<LeaveTypeResponse> list(int page, int size) {
@@ -44,10 +47,16 @@ public class LeaveTypeService {
     @Transactional
     public LeaveTypeResponse create(LeaveTypeRequest request) {
         UUID companyId = CompanyContextHolder.requireCompanyId();
-        LeaveType entity = mapper.toEntity(request);
-        entity.setCompanyId(companyId);
-        LeaveType saved = repository.save(entity);
-        log.info("Created leave type: companyId={}, id={}", companyId, saved.getId());
+        boolean isAuto = codeGenerator.shouldAutoGenerate(request.getCode(), request.getAutoGenerateCode());
+        LeaveType saved = codeGenerator.executeWithSavepointRetry(isAuto, "Leave type", () -> {
+            String resolvedCode = codeGenerator.resolveCodeForCreate(
+                    companyId, CodeEntityType.LEAVE_TYPE, request.getCode(), request.getAutoGenerateCode(), null);
+            LeaveType entity = mapper.toEntity(request);
+            entity.setCompanyId(companyId);
+            entity.setCode(resolvedCode);
+            return repository.saveAndFlush(entity);
+        });
+        log.info("Created leave type: companyId={}, id={}, code={}", companyId, saved.getId(), saved.getCode());
         return mapper.toResponse(saved);
     }
 
@@ -57,7 +66,9 @@ public class LeaveTypeService {
         log.debug("Fetching leave type: companyId={}, id={}", companyId, id);
         LeaveType entity = repository.findByIdAndCompanyIdAndIsDeletedFalse(id, companyId)
                 .orElseThrow(() -> new ResourceNotFoundException("Leave type not found: " + id));
+        String immutableCode = entity.getCode();
         mapper.updateEntity(request, entity);
+        entity.setCode(immutableCode);
         LeaveType saved = repository.save(entity);
         log.info("Updated leave type: companyId={}, id={}", companyId, saved.getId());
         return mapper.toResponse(saved);

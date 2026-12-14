@@ -13,7 +13,9 @@ public class DepartmentRequest {
     private UUID headEmployeeId;
     private UUID accountCostCenterId;
 
-    @NotBlank @Size(max = 30)
+    private Boolean autoGenerateCode;
+
+    @Size(max = 30)
     private String code;
 
     @NotBlank @Size(max = 150)

@@ -14,7 +14,8 @@ import java.util.UUID;
 @Getter @Setter @NoArgsConstructor @AllArgsConstructor @Builder
 public class EmployeeLoanRequest {
     @NotNull private UUID employeeId;
-    @NotBlank @Size(max = 40) private String loanCode;
+    private Boolean autoGenerateCode;
+    @Size(max = 40) private String loanCode;
     @NotNull @DecimalMin("0.01") private BigDecimal principalAmount;
     @DecimalMin("0.00") private BigDecimal interestRate;
     @Min(1) private Integer tenureMonths;

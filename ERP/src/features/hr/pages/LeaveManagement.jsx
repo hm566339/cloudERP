@@ -224,7 +224,7 @@ export default function LeaveManagement() {
             ]}
             fields={[
               { name: 'leavePolicyId', label: 'Leave Policy ID (UUID)' },
-              { name: 'code', label: 'Code', required: true },
+              { name: 'code', label: 'Code', autoCodeEntity: 'LEAVE_TYPE' },
               { name: 'name', label: 'Name', required: true },
               { name: 'annualQuota', label: 'Annual Quota (days)', type: 'number', step: '0.5', required: true, defaultValue: 12 },
               { name: 'carryForwardLimit', label: 'Carry Forward Limit', type: 'number', step: '0.5', defaultValue: 0 },
@@ -259,7 +259,7 @@ export default function LeaveManagement() {
               { id: 'isActive', label: 'Status', render: (v) => <HrStatusBadge status={v !== false ? 'ACTIVE' : 'INACTIVE'} /> },
             ]}
             fields={[
-              { name: 'code', label: 'Code', required: true },
+              { name: 'code', label: 'Code', autoCodeEntity: 'LEAVE_POLICY' },
               { name: 'name', label: 'Policy Name', required: true },
               { name: 'accrualFrequency', label: 'Accrual Frequency', required: true, defaultValue: 'MONTHLY' },
               { name: 'allowNegativeBalance', label: 'Allow Negative Balance', type: 'checkbox', defaultValue: false },

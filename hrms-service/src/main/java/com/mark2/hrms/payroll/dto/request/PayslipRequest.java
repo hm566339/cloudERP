@@ -13,7 +13,8 @@ import java.util.UUID;
 public class PayslipRequest {
     @NotNull private UUID payrollItemId;
     @NotNull private UUID employeeId;
-    @NotBlank @Size(max = 60) private String payslipNumber;
+    private Boolean autoGenerateCode;
+    @Size(max = 60) private String payslipNumber;
     @NotNull @Min(1) @Max(12) private Integer payrollMonth;
     @NotNull @Min(2000) @Max(2100) private Integer payrollYear;
     @Size(max = 255) private String pdfStorageKey;

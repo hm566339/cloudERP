@@ -78,12 +78,12 @@ export default function HrResourceTab({
   const totalElements = pageInfo.totalElements ?? rows.length;
   const totalPages = pageInfo.totalPages ?? Math.max(1, Math.ceil(totalElements / size));
 
-  const handleSave = async (payload) => {
+  const handleSave = async (payload, meta = {}) => {
     if (editingRow?.id && updateItem) {
       await updateItem({ id: editingRow.id, data: payload, companyId }).unwrap();
       dispatch(addAlert({ type: 'success', message: `${entityName} updated successfully.` }));
     } else if (createItem) {
-      await createItem({ data: payload, companyId }).unwrap();
+      await createItem({ data: payload, companyId, idempotencyKey: meta?.idempotencyKey }).unwrap();
       dispatch(addAlert({ type: 'success', message: `${entityName} created successfully.` }));
     }
     setIsModalOpen(false);
@@ -237,6 +237,7 @@ export default function HrResourceTab({
         title={editingRow?.id ? `Edit ${entityName}` : `New ${entityName}`}
         fields={fields}
         initialData={editingRow}
+        companyId={companyId}
         onSubmit={handleSave}
         isSubmitting={isCreating || isUpdating}
       />

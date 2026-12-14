@@ -15,6 +15,7 @@ import java.util.UUID;
 public class EmployeeRequest {
     private UUID organizationId;
     private UUID authUserId;
+    private Boolean autoGenerateCode;
     @Size(max = 40) private String employeeCode;
 
     @NotBlank @Size(max = 100)

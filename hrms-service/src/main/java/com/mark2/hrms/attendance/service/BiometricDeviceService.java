@@ -5,6 +5,8 @@ import com.mark2.hrms.attendance.dto.response.BiometricDeviceResponse;
 import com.mark2.hrms.attendance.entity.BiometricDevice;
 import com.mark2.hrms.attendance.mapper.BiometricDeviceMapper;
 import com.mark2.hrms.attendance.repository.BiometricDeviceRepository;
+import com.mark2.hrms.common.code.CodeEntityType;
+import com.mark2.hrms.common.code.CodeGeneratorService;
 import com.mark2.hrms.common.security.HrmsCryptoService;
 import com.mark2.hrms.common.tenant.CompanyContextHolder;
 import com.mark2.hrms.common.web.PaginationMeta;
@@ -24,6 +26,7 @@ public class BiometricDeviceService {
     private final BiometricDeviceRepository repository;
     private final BiometricDeviceMapper mapper;
     private final HrmsCryptoService cryptoService;
+    private final CodeGeneratorService codeGenerator;
 
     @Transactional(readOnly = true)
     public Page<BiometricDeviceResponse> list(int page, int size) {
@@ -43,12 +46,19 @@ public class BiometricDeviceService {
     @Transactional
     public BiometricDeviceResponse create(BiometricDeviceRequest request) {
         UUID companyId = CompanyContextHolder.requireCompanyId();
-        BiometricDevice entity = mapper.toEntity(request);
-        entity.setCompanyId(companyId);
-        if (StringUtils.hasText(request.getApiKey())) {
-            entity.setApiKeyEncrypted(cryptoService.encrypt(request.getApiKey()));
-        }
-        return mapper.toResponse(repository.save(entity));
+        boolean isAuto = codeGenerator.shouldAutoGenerate(request.getDeviceCode(), request.getAutoGenerateCode());
+        BiometricDevice saved = codeGenerator.executeWithSavepointRetry(isAuto, "Biometric device", () -> {
+            String resolvedCode = codeGenerator.resolveCodeForCreate(
+                    companyId, CodeEntityType.BIOMETRIC_DEVICE, request.getDeviceCode(), request.getAutoGenerateCode(), null);
+            BiometricDevice entity = mapper.toEntity(request);
+            entity.setCompanyId(companyId);
+            entity.setDeviceCode(resolvedCode);
+            if (StringUtils.hasText(request.getApiKey())) {
+                entity.setApiKeyEncrypted(cryptoService.encrypt(request.getApiKey()));
+            }
+            return repository.saveAndFlush(entity);
+        });
+        return mapper.toResponse(saved);
     }
 
     @Transactional
@@ -56,7 +66,9 @@ public class BiometricDeviceService {
         UUID companyId = CompanyContextHolder.requireCompanyId();
         BiometricDevice entity = repository.findByIdAndCompanyIdAndIsDeletedFalse(id, companyId)
                 .orElseThrow(() -> new ResourceNotFoundException("Biometric device not found: " + id));
+        String immutableCode = entity.getDeviceCode();
         mapper.updateEntity(request, entity);
+        entity.setDeviceCode(immutableCode);
         if (StringUtils.hasText(request.getApiKey())) {
             entity.setApiKeyEncrypted(cryptoService.encrypt(request.getApiKey()));
         }

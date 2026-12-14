@@ -1,5 +1,7 @@
 package com.mark2.hrms.leave.service;
 
+import com.mark2.hrms.common.code.CodeEntityType;
+import com.mark2.hrms.common.code.CodeGeneratorService;
 import com.mark2.hrms.common.tenant.CompanyContextHolder;
 import com.mark2.hrms.common.web.PaginationMeta;
 import com.mark2.hrms.common.web.ResourceNotFoundException;
@@ -23,6 +25,7 @@ public class LeavePolicyService {
 
     private final LeavePolicyRepository repository;
     private final LeavePolicyMapper mapper;
+    private final CodeGeneratorService codeGenerator;
 
     @Transactional(readOnly = true)
     public Page<LeavePolicyResponse> list(int page, int size) {
@@ -44,10 +47,16 @@ public class LeavePolicyService {
     @Transactional
     public LeavePolicyResponse create(LeavePolicyRequest request) {
         UUID companyId = CompanyContextHolder.requireCompanyId();
-        LeavePolicy entity = mapper.toEntity(request);
-        entity.setCompanyId(companyId);
-        LeavePolicy saved = repository.save(entity);
-        log.info("Created leave policy: companyId={}, id={}", companyId, saved.getId());
+        boolean isAuto = codeGenerator.shouldAutoGenerate(request.getCode(), request.getAutoGenerateCode());
+        LeavePolicy saved = codeGenerator.executeWithSavepointRetry(isAuto, "Leave policy", () -> {
+            String resolvedCode = codeGenerator.resolveCodeForCreate(
+                    companyId, CodeEntityType.LEAVE_POLICY, request.getCode(), request.getAutoGenerateCode(), null);
+            LeavePolicy entity = mapper.toEntity(request);
+            entity.setCompanyId(companyId);
+            entity.setCode(resolvedCode);
+            return repository.saveAndFlush(entity);
+        });
+        log.info("Created leave policy: companyId={}, id={}, code={}", companyId, saved.getId(), saved.getCode());
         return mapper.toResponse(saved);
     }
 
@@ -57,7 +66,9 @@ public class LeavePolicyService {
         log.debug("Fetching leave policy: companyId={}, id={}", companyId, id);
         LeavePolicy entity = repository.findByIdAndCompanyIdAndIsDeletedFalse(id, companyId)
                 .orElseThrow(() -> new ResourceNotFoundException("Leave policy not found: " + id));
+        String immutableCode = entity.getCode();
         mapper.updateEntity(request, entity);
+        entity.setCode(immutableCode);
         LeavePolicy saved = repository.save(entity);
         log.info("Updated leave policy: companyId={}, id={}", companyId, saved.getId());
         return mapper.toResponse(saved);

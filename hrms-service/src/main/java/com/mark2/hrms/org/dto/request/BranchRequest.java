@@ -12,7 +12,9 @@ public class BranchRequest {
     private UUID organizationId;
     private UUID inventoryWarehouseId;
 
-    @NotBlank @Size(max = 30)
+    private Boolean autoGenerateCode;
+
+    @Size(max = 30)
     private String code;
 
     @NotBlank @Size(max = 150)
