@@ -26,19 +26,46 @@ public final class SsoAuthorities {
                 }
             }
         }
+        if (verifyResponse.getCurrentCompany() != null && verifyResponse.getCurrentCompany().getMembership() != null) {
+            SsoTokenVerifyResponse.SsoMembership m = verifyResponse.getCurrentCompany().getMembership();
+            if (m.getRole() != null && m.getRole().isStatus() && hasText(m.getRole().getName())) {
+                authorities.add("ROLE_" + normalize(m.getRole().getName()));
+            }
+            if (m.getRoles() != null) {
+                for (SsoTokenVerifyResponse.SsoRole role : m.getRoles()) {
+                    if (role != null && role.isStatus() && hasText(role.getName())) {
+                        authorities.add("ROLE_" + normalize(role.getName()));
+                    }
+                }
+            }
+        }
 
         List<SsoTokenVerifyResponse.SsoFeature> features = new ArrayList<>();
         if (user.getFeatures() != null) features.addAll(user.getFeatures());
         if (verifyResponse.getFeatures() != null) features.addAll(verifyResponse.getFeatures());
+        if (verifyResponse.getCurrentCompany() != null && verifyResponse.getCurrentCompany().getModules() != null) {
+            for (SsoTokenVerifyResponse.SsoModule mod : verifyResponse.getCurrentCompany().getModules()) {
+                if (mod != null && !Boolean.FALSE.equals(mod.getActive()) && mod.getFeatures() != null) {
+                    features.addAll(mod.getFeatures());
+                }
+            }
+        }
         for (SsoTokenVerifyResponse.SsoFeature feature : features) {
-            if (feature != null && hasText(feature.getFeatureCode())) {
-                authorities.add("FEATURE_" + normalize(feature.getFeatureCode()));
+            if (feature == null) continue;
+            String code = hasText(feature.getFeatureCode()) ? feature.getFeatureCode() : feature.getCode();
+            if (hasText(code)) {
+                authorities.add("FEATURE_" + normalize(code));
             }
         }
 
         List<SsoTokenVerifyResponse.SsoPermission> permissions = new ArrayList<>();
         if (user.getPermissions() != null) permissions.addAll(user.getPermissions());
         if (verifyResponse.getPermissions() != null) permissions.addAll(verifyResponse.getPermissions());
+        for (SsoTokenVerifyResponse.SsoFeature feature : features) {
+            if (feature != null && feature.getPermissions() != null) {
+                permissions.addAll(feature.getPermissions());
+            }
+        }
         for (SsoTokenVerifyResponse.SsoPermission p : permissions) {
             if (p == null || !Boolean.TRUE.equals(p.getActive()) || !Boolean.TRUE.equals(p.getAllowed())) {
                 continue;

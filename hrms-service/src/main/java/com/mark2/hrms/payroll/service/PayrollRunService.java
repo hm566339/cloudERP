@@ -1,10 +1,12 @@
 package com.mark2.hrms.payroll.service;
 
+import com.mark2.hrms.common.audit.HrmsAuditLogWriter;
 import com.mark2.hrms.common.enums.PayrollRunStatus;
 import com.mark2.hrms.common.tenant.CompanyContextHolder;
 import com.mark2.hrms.common.web.BusinessRuleException;
 import com.mark2.hrms.common.web.PaginationMeta;
 import com.mark2.hrms.common.web.ResourceNotFoundException;
+import com.mark2.hrms.config.security.CurrentUserContext;
 import com.mark2.hrms.payroll.dto.request.PayrollRunRequest;
 import com.mark2.hrms.payroll.dto.response.PayrollRunResponse;
 import com.mark2.hrms.payroll.entity.PayrollRun;
@@ -12,9 +14,12 @@ import com.mark2.hrms.payroll.mapper.PayrollRunMapper;
 import com.mark2.hrms.payroll.repository.PayrollRunRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 
 import java.util.UUID;
 
@@ -25,6 +30,12 @@ public class PayrollRunService {
 
     private final PayrollRunRepository repository;
     private final PayrollRunMapper mapper;
+
+    @Autowired(required = false)
+    private HrmsAuditLogWriter auditLogWriter;
+
+    @Autowired(required = false)
+    private ObjectMapper objectMapper;
 
     @Transactional(readOnly = true)
     public Page<PayrollRunResponse> list(int page, int size) {
@@ -50,7 +61,9 @@ public class PayrollRunService {
         entity.setCompanyId(companyId);
         PayrollRun saved = repository.save(entity);
         log.info("Created payroll run: companyId={}, id={}, status={}", companyId, saved.getId(), saved.getStatus());
-        return mapper.toResponse(saved);
+        PayrollRunResponse response = mapper.toResponse(saved);
+        recordAudit(companyId, saved.getId(), "CREATE", null, response);
+        return response;
     }
 
     @Transactional
@@ -60,10 +73,13 @@ public class PayrollRunService {
         PayrollRun entity = repository.findByIdAndCompanyIdAndIsDeletedFalse(id, companyId)
                 .orElseThrow(() -> new ResourceNotFoundException("Payroll run not found: " + id));
         assertMutable(entity);
+        PayrollRunResponse before = mapper.toResponse(entity);
         mapper.updateEntity(request, entity);
         PayrollRun saved = repository.save(entity);
         log.info("Updated payroll run: companyId={}, id={}, status={}", companyId, saved.getId(), saved.getStatus());
-        return mapper.toResponse(saved);
+        PayrollRunResponse after = mapper.toResponse(saved);
+        recordAudit(companyId, saved.getId(), "UPDATE", before, after);
+        return after;
     }
 
     @Transactional
@@ -73,9 +89,19 @@ public class PayrollRunService {
         PayrollRun entity = repository.findByIdAndCompanyIdAndIsDeletedFalse(id, companyId)
                 .orElseThrow(() -> new ResourceNotFoundException("Payroll run not found: " + id));
         assertMutable(entity);
+        PayrollRunResponse before = mapper.toResponse(entity);
         entity.setIsDeleted(true);
         repository.save(entity);
         log.info("Soft-deleted payroll run: companyId={}, id={}", companyId, id);
+        recordAudit(companyId, id, "DELETE", before, null);
+    }
+
+    private void recordAudit(UUID companyId, UUID entityId, String action, Object oldVal, Object newVal) {
+        if (auditLogWriter == null) return;
+        JsonNode oldNode = oldVal != null && objectMapper != null ? objectMapper.valueToTree(oldVal) : null;
+        JsonNode newNode = newVal != null && objectMapper != null ? objectMapper.valueToTree(newVal) : null;
+        auditLogWriter.record(companyId, CurrentUserContext.getUserId(), "PAYROLL",
+                "payroll_runs", entityId, action, oldNode, newNode, null);
     }
 
     private void assertMutable(PayrollRun entity) {

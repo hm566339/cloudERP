@@ -45,6 +45,26 @@ public class EmployeeService {
     }
 
     @Transactional(readOnly = true)
+    public EmployeeResponse getCurrentEmployee() {
+        UUID companyId = CompanyContextHolder.requireCompanyId();
+        UUID userId = CurrentUserContext.getUserId();
+        if (userId != null) {
+            var byAuth = repository.findFirstByCompanyIdAndAuthUserIdAndIsDeletedFalse(companyId, userId);
+            if (byAuth.isPresent()) {
+                return toMaskedResponse(byAuth.get());
+            }
+        }
+        String username = CurrentUserContext.getUsername();
+        if (StringUtils.hasText(username)) {
+            var byEmail = repository.findFirstByCompanyIdAndWorkEmailIgnoreCaseAndIsDeletedFalse(companyId, username);
+            if (byEmail.isPresent()) {
+                return toMaskedResponse(byEmail.get());
+            }
+        }
+        throw new ResourceNotFoundException("No employee profile linked to current user");
+    }
+
+    @Transactional(readOnly = true)
     public EmployeeResponse getById(UUID id) {
         UUID companyId = CompanyContextHolder.requireCompanyId();
         Employee entity = repository.findByIdAndCompanyIdAndIsDeletedFalse(id, companyId)

@@ -116,6 +116,9 @@ public class SystemAdminRoleTemplateServiceImpl implements SystemAdminRoleTempla
         seedRole("HR_MANAGER", "HR Manager",
                 "Human resources manager handling employees, payroll, attendance, and leave approvals.",
                 owner, allPerms, this::isHrOrCore);
+        seedRole("DEPARTMENT_HEAD", "Department Head",
+                "Department head with team attendance visibility, leave approvals, and employee self-service.",
+                owner, allPerms, this::isDepartmentHeadOrCore);
 
         builtInSeeded.set(true);
     }
@@ -618,12 +621,15 @@ public class SystemAdminRoleTemplateServiceImpl implements SystemAdminRoleTempla
     }
 
     private boolean isFinanceOrCore(FeaturePermission fp, boolean includeApproval) {
-        if (isCoreBaseline(fp)) return true;
+        if (isCoreBaseline(fp) || isHrSelfService(fp)) return true;
         String mod = fp.getFeature() != null && fp.getFeature().getModuleName() != null
                 ? fp.getFeature().getModuleName().toUpperCase(Locale.ROOT) : "";
         String feat = fp.getFeature() != null && fp.getFeature().getCode() != null
                 ? fp.getFeature().getCode().toUpperCase(Locale.ROOT) : "";
         String action = fp.getAction() != null ? fp.getAction().toUpperCase(Locale.ROOT) : "";
+        if ("READ".equals(action) && ("PAYROLL".equals(feat) || "HR_REPORTS".equals(feat) || "PAYSLIPS".equals(feat))) {
+            return true;
+        }
         boolean isFinanceDomain = mod.contains("ACCOUNT") || mod.contains("FINANCE")
                 || feat.contains("INVOICE") || feat.contains("PAYMENT") || feat.contains("RECEIPT")
                 || feat.contains("VOUCHER") || feat.contains("LEDGER") || feat.contains("TAX") || feat.contains("HSN");
@@ -632,6 +638,33 @@ public class SystemAdminRoleTemplateServiceImpl implements SystemAdminRoleTempla
             return !action.equals("APPROVE") && !action.equals("REJECT") && !action.equals("DELETE");
         }
         return true;
+    }
+
+    private boolean isHrSelfService(FeaturePermission fp) {
+        String feat = fp.getFeature() != null && fp.getFeature().getCode() != null
+                ? fp.getFeature().getCode().toUpperCase(Locale.ROOT) : "";
+        String action = fp.getAction() != null ? fp.getAction().toUpperCase(Locale.ROOT) : "";
+        if ("ESS".equals(feat)) {
+            return "READ".equals(action) || "CREATE".equals(action) || "UPDATE".equals(action) || "WRITE".equals(action);
+        }
+        if ("LEAVE".equals(feat)) {
+            return "READ".equals(action) || "CREATE".equals(action) || "WRITE".equals(action);
+        }
+        if ("PAYSLIPS".equals(feat) || "HOLIDAYS".equals(feat) || "ATTENDANCE".equals(feat)) {
+            return "READ".equals(action);
+        }
+        return false;
+    }
+
+    private boolean isDepartmentHeadOrCore(FeaturePermission fp) {
+        if (isCoreBaseline(fp) || isHrSelfService(fp)) return true;
+        String feat = fp.getFeature() != null && fp.getFeature().getCode() != null
+                ? fp.getFeature().getCode().toUpperCase(Locale.ROOT) : "";
+        String action = fp.getAction() != null ? fp.getAction().toUpperCase(Locale.ROOT) : "";
+        if ("EMPLOYEES".equals(feat)) return "READ".equals(action);
+        if ("ATTENDANCE".equals(feat)) return "READ".equals(action) || "UPDATE".equals(action);
+        if ("LEAVE".equals(feat)) return "READ".equals(action) || "APPROVE".equals(action) || "REJECT".equals(action);
+        return false;
     }
 
     private boolean isPurchaseOrCore(FeaturePermission fp, boolean includeApproval) {

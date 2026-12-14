@@ -50,7 +50,7 @@ public class SecurityConfig {
                                 "/webjars/**",
                                 "/error")
                         .permitAll()
-                        .requestMatchers("/api/hr/attendance/auto-checkin", "/api/hr/codes/preview")
+                        .requestMatchers("/api/hr/attendance/auto-checkin", "/api/hr/codes/preview", "/api/hr/employees/me")
                         .authenticated()
                         .requestMatchers("/api/**")
                         .access(hrmsAuthorizationManager)

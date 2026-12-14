@@ -31,6 +31,11 @@ public class EmployeeController {
         return ResponseEntity.ok(ApiResponse.paged(service.list(page, size), "Employees retrieved successfully"));
     }
 
+    @GetMapping("/me")
+    public ResponseEntity<ApiResponse<EmployeeResponse>> getMe() {
+        return ResponseEntity.ok(ApiResponse.ok(service.getCurrentEmployee(), "Current employee profile retrieved"));
+    }
+
     @GetMapping("/{id}")
     public ResponseEntity<ApiResponse<EmployeeResponse>> getById(@PathVariable UUID id) {
         return ResponseEntity.ok(ApiResponse.ok(service.getById(id), "Employee retrieved successfully"));

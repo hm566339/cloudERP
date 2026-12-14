@@ -1,5 +1,7 @@
 package com.mark2.hrms.payroll.controller;
 
+import com.mark2.hrms.common.code.ApiIdempotencyService;
+import com.mark2.hrms.common.tenant.CompanyContextHolder;
 import com.mark2.hrms.common.web.ApiResponse;
 import com.mark2.hrms.common.web.DataRequest;
 import com.mark2.hrms.integration.workflow.HrWorkflowIntegrationService;
@@ -25,6 +27,7 @@ public class PayrollRunController {
     private final PayrollRunService service;
     private final PayrollCalculationService calculationService;
     private final HrWorkflowIntegrationService workflowService;
+    private final ApiIdempotencyService idempotencyService;
 
     @GetMapping
     public ResponseEntity<ApiResponse<List<PayrollRunResponse>>> list(
@@ -40,9 +43,16 @@ public class PayrollRunController {
 
     @PostMapping
     public ResponseEntity<ApiResponse<PayrollRunResponse>> create(
+            @RequestHeader(value = "Idempotency-Key", required = false) String idempotencyKey,
             @Valid @RequestBody DataRequest<PayrollRunRequest> request) {
-        return ResponseEntity.status(HttpStatus.CREATED)
-                .body(ApiResponse.created(service.create(request.getData()), "Payroll run created successfully"));
+        UUID companyId = CompanyContextHolder.requireCompanyId();
+        ApiResponse<PayrollRunResponse> body = idempotencyService.execute(
+                companyId,
+                idempotencyKey,
+                "POST:/api/hr/payroll-runs",
+                PayrollRunResponse.class,
+                () -> ApiResponse.created(service.create(request.getData()), "Payroll run created successfully"));
+        return ResponseEntity.status(HttpStatus.CREATED).body(body);
     }
 
     @PutMapping("/{id}")

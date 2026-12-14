@@ -12,6 +12,7 @@ public class AuthenticatedUser implements Principal {
 
     private final UUID userId;
     private final String username;
+    private final String empId;
     private final String companyCode;
     private final UUID companyId;
     private final UUID organizationId;
@@ -27,15 +28,18 @@ public class AuthenticatedUser implements Principal {
             return null;
         }
         SsoTokenVerifyResponse.SsoUser user = verifyResponse.getUser();
+        SsoTokenVerifyResponse.SsoOrganization org = verifyResponse.getOrganization();
+        SsoTokenVerifyResponse.SsoCompany company = verifyResponse.getCurrentCompany();
 
-        List<String> roles = new ArrayList<>();
-        if (user.getRole() != null) {
-            for (SsoTokenVerifyResponse.SsoRole role : user.getRole()) {
-                if (role != null && role.isStatus() && role.getName() != null && !role.getName().isBlank()) {
-                    roles.add(role.getName().trim());
-                }
+        Set<String> roleSet = new LinkedHashSet<>();
+        addRoles(roleSet, user.getRole());
+        if (company != null && company.getMembership() != null) {
+            if (company.getMembership().getRole() != null) {
+                addRoles(roleSet, List.of(company.getMembership().getRole()));
             }
+            addRoles(roleSet, company.getMembership().getRoles());
         }
+        List<String> roles = new ArrayList<>(roleSet);
 
         Set<String> features = new LinkedHashSet<>();
         addFeatures(features, user.getFeatures());
@@ -48,15 +52,45 @@ public class AuthenticatedUser implements Principal {
         if (verifyResponse.getPermissions() != null) {
             permissions.addAll(verifyResponse.getPermissions());
         }
+        if (company != null && company.getModules() != null) {
+            for (SsoTokenVerifyResponse.SsoModule mod : company.getModules()) {
+                if (mod == null || Boolean.FALSE.equals(mod.getActive()) || mod.getFeatures() == null) {
+                    continue;
+                }
+                addFeatures(features, mod.getFeatures());
+                for (SsoTokenVerifyResponse.SsoFeature feat : mod.getFeatures()) {
+                    if (feat != null && feat.getPermissions() != null) {
+                        permissions.addAll(feat.getPermissions());
+                    }
+                }
+            }
+        }
+
+        UUID resolvedCompanyId = user.getCompanyId() != null
+                ? user.getCompanyId()
+                : (company != null ? company.getId() : null);
+        String resolvedCompanyCode = user.getCompanyCode() != null
+                ? user.getCompanyCode()
+                : (company != null ? company.getCode() : null);
+        UUID resolvedOrgId = user.getOrganizationId() != null
+                ? user.getOrganizationId()
+                : (org != null ? org.getId() : null);
+        String resolvedOrgCode = user.getOrganizationCode() != null
+                ? user.getOrganizationCode()
+                : (org != null ? org.getCode() : null);
+        String resolvedAccessMode = user.getAccessMode() != null
+                ? user.getAccessMode()
+                : (org != null ? org.getAccessMode() : null);
 
         return AuthenticatedUser.builder()
                 .userId(user.getId())
                 .username(user.getUsername())
-                .companyCode(user.getCompanyCode())
-                .companyId(user.getCompanyId())
-                .organizationId(user.getOrganizationId())
-                .organizationCode(user.getOrganizationCode())
-                .accessMode(user.getAccessMode())
+                .empId(user.getEmpId())
+                .companyCode(resolvedCompanyCode)
+                .companyId(resolvedCompanyId)
+                .organizationId(resolvedOrgId)
+                .organizationCode(resolvedOrgCode)
+                .accessMode(resolvedAccessMode)
                 .fullName(user.getFullName())
                 .roles(roles)
                 .activeFeatures(features)
@@ -64,11 +98,22 @@ public class AuthenticatedUser implements Principal {
                 .build();
     }
 
+    private static void addRoles(Set<String> target, List<SsoTokenVerifyResponse.SsoRole> list) {
+        if (list == null) return;
+        for (SsoTokenVerifyResponse.SsoRole role : list) {
+            if (role != null && role.isStatus() && role.getName() != null && !role.getName().isBlank()) {
+                target.add(role.getName().trim());
+            }
+        }
+    }
+
     private static void addFeatures(Set<String> target, List<SsoTokenVerifyResponse.SsoFeature> list) {
         if (list == null) return;
         for (SsoTokenVerifyResponse.SsoFeature f : list) {
-            if (f != null && f.getFeatureCode() != null && !f.getFeatureCode().isBlank()) {
-                target.add(f.getFeatureCode().trim().toUpperCase(Locale.ROOT));
+            if (f == null) continue;
+            String code = f.getFeatureCode() != null ? f.getFeatureCode() : f.getCode();
+            if (code != null && !code.isBlank()) {
+                target.add(code.trim().toUpperCase(Locale.ROOT));
             }
         }
     }

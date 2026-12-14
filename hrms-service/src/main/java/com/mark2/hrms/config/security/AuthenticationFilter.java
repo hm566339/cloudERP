@@ -91,26 +91,31 @@ public class AuthenticationFilter extends OncePerRequestFilter {
         if (hasText(user.getFullName())) {
             CurrentUserContext.setUserFullName(user.getFullName());
         }
+        AuthenticatedUser authenticatedUser = AuthenticatedUser.from(verifyResponse);
         if (user.getOrganizationId() != null) {
             CurrentUserContext.setOrganizationId(user.getOrganizationId());
             CurrentUserContext.setOrganizationCode(user.getOrganizationCode());
             CurrentUserContext.setAccessMode(user.getAccessMode());
+        } else if (authenticatedUser != null && authenticatedUser.getOrganizationId() != null) {
+            CurrentUserContext.setOrganizationId(authenticatedUser.getOrganizationId());
+            CurrentUserContext.setOrganizationCode(authenticatedUser.getOrganizationCode());
+            CurrentUserContext.setAccessMode(authenticatedUser.getAccessMode());
         }
 
-        AuthenticatedUser authenticatedUser = AuthenticatedUser.from(verifyResponse);
         List<GrantedAuthority> authorities = SsoAuthorities.from(verifyResponse);
 
         UUID requestCompanyId = extractCompanyIdFromRequest(request);
+        UUID verifiedCompanyId = authenticatedUser != null ? authenticatedUser.getCompanyId() : user.getCompanyId();
         boolean isSystemAdmin = SsoAuthorities.isSystemAdmin(authorities);
         boolean isOwner = authenticatedUser != null && authenticatedUser.hasActiveRole("OWNER");
 
         if (isSystemAdmin || isOwner) {
-            UUID resolved = requestCompanyId != null ? requestCompanyId : user.getCompanyId();
+            UUID resolved = requestCompanyId != null ? requestCompanyId : verifiedCompanyId;
             if (resolved != null) {
                 CurrentUserContext.setCompanyId(resolved);
             }
         } else {
-            UUID resolved = user.getCompanyId() != null ? user.getCompanyId() : requestCompanyId;
+            UUID resolved = verifiedCompanyId != null ? verifiedCompanyId : requestCompanyId;
             if (resolved != null) {
                 CurrentUserContext.setCompanyId(resolved);
             }

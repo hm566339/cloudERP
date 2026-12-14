@@ -11,4 +11,5 @@ import java.util.UUID;
 public interface PayslipRepository extends JpaRepository<Payslip, UUID> {
     Page<Payslip> findAllByCompanyId(UUID companyId, Pageable pageable);
     Optional<Payslip> findByIdAndCompanyId(UUID id, UUID companyId);
+    Optional<Payslip> findByCompanyIdAndPayrollItemId(UUID companyId, UUID payrollItemId);
 }

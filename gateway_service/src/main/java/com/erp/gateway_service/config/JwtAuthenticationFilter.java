@@ -298,24 +298,16 @@ public class JwtAuthenticationFilter
                                         .request(
                                                         exchange.getRequest()
                                                                         .mutate()
-                                                                        .headers(headers -> headers.set(
-                                                                                        HttpHeaders.AUTHORIZATION,
-                                                                                        "Bearer " + finalToken))
-                                                                        .header("X-USER-ID",
-                                                                                        userId == null ? "" : userId)
-                                                                        .header("X-COMPANY-CODE",
-                                                                                        companyCode == null ? ""
-                                                                                                        : companyCode)
-                                                                        .header("X-COMPANY-ID",
-                                                                                        companyId == null ? ""
-                                                                                                        : companyId)
-                                                                        .header("X-ORGANIZATION-ID",
-                                                                                        finalOrgId)
-                                                                        .header("X-USERNAME",
-                                                                                        username == null ? ""
-                                                                                                        : username)
-                                                                        .header("X-ROLES", roles == null ? "" : roles)
-                                                                        .header("X-SCOPE", scope == null ? "" : scope)
+                                                                        .headers(headers -> {
+                                                                            headers.set(HttpHeaders.AUTHORIZATION, "Bearer " + finalToken);
+                                                                            if (StringUtils.hasText(userId)) headers.set("X-USER-ID", userId);
+                                                                            if (StringUtils.hasText(companyCode)) headers.set("X-COMPANY-CODE", companyCode);
+                                                                            if (StringUtils.hasText(companyId)) headers.set("X-COMPANY-ID", companyId);
+                                                                            if (StringUtils.hasText(finalOrgId)) headers.set("X-ORGANIZATION-ID", finalOrgId);
+                                                                            if (StringUtils.hasText(username)) headers.set("X-USERNAME", username);
+                                                                            if (StringUtils.hasText(roles)) headers.set("X-ROLES", roles);
+                                                                            if (StringUtils.hasText(scope)) headers.set("X-SCOPE", scope);
+                                                                        })
                                                                         .build())
                                         .build();
 

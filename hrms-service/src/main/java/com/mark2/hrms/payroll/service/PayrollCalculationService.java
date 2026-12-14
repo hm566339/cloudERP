@@ -2,10 +2,14 @@ package com.mark2.hrms.payroll.service;
 
 import com.mark2.hrms.attendance.entity.AttendanceRecord;
 import com.mark2.hrms.attendance.repository.AttendanceRecordRepository;
+import com.mark2.hrms.common.audit.HrmsAuditLogWriter;
+import com.mark2.hrms.common.code.CodeEntityType;
+import com.mark2.hrms.common.code.CodeGeneratorService;
 import com.mark2.hrms.common.enums.*;
 import com.mark2.hrms.common.tenant.CompanyContextHolder;
 import com.mark2.hrms.common.web.BusinessRuleException;
 import com.mark2.hrms.common.web.ResourceNotFoundException;
+import com.mark2.hrms.config.security.CurrentUserContext;
 import com.mark2.hrms.employee.entity.Employee;
 import com.mark2.hrms.employee.repository.EmployeeRepository;
 import com.mark2.hrms.integration.notification.HrNotificationService;
@@ -36,6 +40,7 @@ import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
+import java.time.temporal.ChronoUnit;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -72,6 +77,15 @@ public class PayrollCalculationService {
     @Lazy
     private HrNotificationService hrNotificationService;
 
+    @Autowired(required = false)
+    private PayslipRepository payslipRepository;
+
+    @Autowired(required = false)
+    private CodeGeneratorService codeGeneratorService;
+
+    @Autowired(required = false)
+    private HrmsAuditLogWriter auditLogWriter;
+
     @Transactional
     public PayrollRunResponse calculateRun(UUID payrollRunId) {
         UUID companyId = CompanyContextHolder.requireCompanyId();
@@ -98,7 +112,7 @@ public class PayrollCalculationService {
                 .orElse(new BigDecimal("30.00"));
 
         List<Employee> activeEmployees = employeeRepository.findAllByCompanyIdAndIsDeletedFalse(companyId).stream()
-                .filter(e -> isEligibleForPeriod(e, periodStart))
+                .filter(e -> isEligibleForPeriod(e, periodStart, periodEnd))
                 .toList();
 
         Map<UUID, Branch> branchMap = new HashMap<>();
@@ -129,6 +143,7 @@ public class PayrollCalculationService {
         BigDecimal runTotalDeductions = BigDecimal.ZERO;
         BigDecimal runTotalNet = BigDecimal.ZERO;
         int processedCount = 0;
+        Set<UUID> processedEmployeeIds = new HashSet<>();
 
         for (Employee emp : activeEmployees) {
             Optional<EmployeeSalary> salaryOpt = findApplicableSalary(allSalaries, emp.getId(), periodStart, periodEnd);
@@ -137,6 +152,7 @@ public class PayrollCalculationService {
             }
             EmployeeSalary salary = salaryOpt.get();
             processedCount++;
+            processedEmployeeIds.add(emp.getId());
 
             SalaryStructure structure = salary.getSalaryStructureId() != null
                     ? salaryStructureRepository.findByIdAndCompanyIdAndIsDeletedFalse(salary.getSalaryStructureId(), companyId).orElse(null)
@@ -159,6 +175,26 @@ public class PayrollCalculationService {
                 computedComponents = new ArrayList<>(computedComponents);
                 computedComponents.add(new ComputedComponent(null, "BASIC", "Basic Salary",
                         SalaryComponentType.EARNING, baseGross));
+            }
+            // Pro-rate base salary components for mid-month joining or exit
+            LocalDate activeStart = emp.getJoiningDate() != null && emp.getJoiningDate().isAfter(periodStart)
+                    ? emp.getJoiningDate() : periodStart;
+            LocalDate activeEnd = emp.getLastWorkingDate() != null && emp.getLastWorkingDate().isBefore(periodEnd)
+                    ? emp.getLastWorkingDate() : periodEnd;
+            if (activeStart.isAfter(periodStart) || activeEnd.isBefore(periodEnd)) {
+                long totalPeriodDays = Math.max(1L, ChronoUnit.DAYS.between(periodStart, periodEnd) + 1L);
+                long employedDays = Math.max(0L, ChronoUnit.DAYS.between(activeStart, activeEnd) + 1L);
+                BigDecimal ratio = BigDecimal.valueOf(employedDays)
+                        .divide(BigDecimal.valueOf(totalPeriodDays), 6, RoundingMode.HALF_UP);
+                computedComponents = computedComponents.stream()
+                        .map(c -> new ComputedComponent(c.componentId, c.code, c.name, c.type,
+                                c.amount.multiply(ratio).setScale(2, RoundingMode.HALF_UP)))
+                        .toList();
+                baseGross = computedComponents.stream()
+                        .filter(c -> c.type == SalaryComponentType.EARNING)
+                        .map(c -> c.amount)
+                        .reduce(BigDecimal.ZERO, BigDecimal::add)
+                        .setScale(2, RoundingMode.HALF_UP);
             }
             BigDecimal basicAmount = resolveBasicAmount(computedComponents, baseGross);
 
@@ -303,20 +339,36 @@ public class PayrollCalculationService {
             runTotalNet = runTotalNet.add(netPay);
         }
 
+        // Soft-delete stale payroll items for employees no longer eligible on recalculation
+        List<PayrollItem> existingRunItems = payrollItemRepository
+                .findAllByCompanyIdAndPayrollRunIdAndIsDeletedFalse(companyId, run.getId());
+        for (PayrollItem existingItem : existingRunItems) {
+            if (!processedEmployeeIds.contains(existingItem.getEmployeeId()) && existingItem.getFinalizedAt() == null) {
+                existingItem.setIsDeleted(true);
+                payrollItemRepository.save(existingItem);
+            }
+        }
+
         run.setTotalEmployees(processedCount);
         run.setTotalGross(runTotalGross.setScale(2, RoundingMode.HALF_UP));
         run.setTotalEmployerContributions(runTotalEmployer.setScale(2, RoundingMode.HALF_UP));
         run.setTotalDeductions(runTotalDeductions.setScale(2, RoundingMode.HALF_UP));
         run.setTotalNet(runTotalNet.setScale(2, RoundingMode.HALF_UP));
+        run.setProcessedBy(CurrentUserContext.getUserId());
         run.setProcessedAt(OffsetDateTime.now());
 
         PayrollRun savedRun = payrollRunRepository.save(run);
         log.info("Calculated payroll run: companyId={}, runId={}, employees={}, totalGross={}, totalNet={}",
                 companyId, savedRun.getId(), processedCount, savedRun.getTotalGross(), savedRun.getTotalNet());
+        PayrollRunResponse response = payrollRunMapper.toResponse(savedRun);
+        if (auditLogWriter != null) {
+            auditLogWriter.record(companyId, CurrentUserContext.getUserId(), "PAYROLL",
+                    "payroll_runs", savedRun.getId(), "CALCULATE", null, objectMapper.valueToTree(response), null);
+        }
         if (hrNotificationService != null) {
             hrNotificationService.enqueuePayrollCalculated(savedRun, processedCount);
         }
-        return payrollRunMapper.toResponse(savedRun);
+        return response;
     }
 
     @Transactional
@@ -331,29 +383,63 @@ public class PayrollCalculationService {
         finalizeItemsForApprovedRun(companyId, run.getId(), now);
         if (run.getStatus() != PayrollRunStatus.APPROVED) {
             run.setStatus(PayrollRunStatus.APPROVED);
+            run.setApprovedBy(CurrentUserContext.getUserId());
             run.setApprovedAt(now);
         }
         PayrollRun saved = payrollRunRepository.save(run);
         log.info("Finalized payroll run: companyId={}, runId={}, status={}", companyId, saved.getId(), saved.getStatus());
+        PayrollRunResponse response = payrollRunMapper.toResponse(saved);
+        if (auditLogWriter != null) {
+            auditLogWriter.record(companyId, CurrentUserContext.getUserId(), "PAYROLL",
+                    "payroll_runs", saved.getId(), "FINALIZE", null, objectMapper.valueToTree(response), null);
+        }
         if (hrNotificationService != null) {
             int count = saved.getTotalEmployees() != null ? saved.getTotalEmployees() : 0;
             hrNotificationService.enqueuePayrollFinalized(saved, count);
         }
-        return payrollRunMapper.toResponse(saved);
+        return response;
     }
 
     @Transactional
     public void finalizeItemsForApprovedRun(UUID companyId, UUID payrollRunId, OffsetDateTime finalizedAt) {
+        OffsetDateTime effectiveTime = finalizedAt != null ? finalizedAt : OffsetDateTime.now();
+        PayrollRun run = payrollRunRepository.findByIdAndCompanyIdAndIsDeletedFalse(payrollRunId, companyId).orElse(null);
         List<PayrollItem> items = payrollItemRepository.findAllByCompanyIdAndPayrollRunIdAndIsDeletedFalse(companyId, payrollRunId);
         for (PayrollItem item : items) {
-            if (item.getFinalizedAt() != null) continue;
-            if (item.getSalarySnapshotJson() == null || item.getSalarySnapshotHash() == null
-                    || item.getStatutorySnapshotJson() == null || item.getStatutorySnapshotHash() == null) {
-                ensureCanonicalSnapshots(companyId, item);
+            if (item.getFinalizedAt() == null) {
+                if (item.getSalarySnapshotJson() == null || item.getSalarySnapshotHash() == null
+                        || item.getStatutorySnapshotJson() == null || item.getStatutorySnapshotHash() == null) {
+                    ensureCanonicalSnapshots(companyId, item);
+                }
+                item.setFinalizedAt(effectiveTime);
+                payrollItemRepository.save(item);
             }
-            item.setFinalizedAt(finalizedAt != null ? finalizedAt : OffsetDateTime.now());
-            payrollItemRepository.save(item);
+            ensurePayslipForItem(companyId, run, item, effectiveTime);
         }
+    }
+
+    private void ensurePayslipForItem(UUID companyId, PayrollRun run, PayrollItem item, OffsetDateTime generatedAt) {
+        if (payslipRepository == null || item.getId() == null) {
+            return;
+        }
+        if (payslipRepository.findByCompanyIdAndPayrollItemId(companyId, item.getId()).isPresent()) {
+            return;
+        }
+        int year = run != null && run.getPayrollYear() != null ? run.getPayrollYear() : generatedAt.getYear();
+        int month = run != null && run.getPayrollMonth() != null ? run.getPayrollMonth() : generatedAt.getMonthValue();
+        String payslipNumber = codeGeneratorService != null
+                ? codeGeneratorService.allocateNextCode(companyId, CodeEntityType.PAYSLIP, null)
+                : String.format("PS-%d%02d-%s", year, month, item.getId().toString().substring(0, 8).toUpperCase(Locale.ROOT));
+        Payslip payslip = Payslip.builder()
+                .payrollItemId(item.getId())
+                .employeeId(item.getEmployeeId())
+                .payslipNumber(payslipNumber)
+                .payrollMonth(month)
+                .payrollYear(year)
+                .generatedAt(generatedAt)
+                .build();
+        payslip.setCompanyId(companyId);
+        payslipRepository.save(payslip);
     }
 
     private void ensureCanonicalSnapshots(UUID companyId, PayrollItem item) {
@@ -465,7 +551,10 @@ public class PayrollCalculationService {
         }
     }
 
-    private boolean isEligibleForPeriod(Employee emp, LocalDate periodStart) {
+    private boolean isEligibleForPeriod(Employee emp, LocalDate periodStart, LocalDate periodEnd) {
+        if (emp.getJoiningDate() != null && emp.getJoiningDate().isAfter(periodEnd)) {
+            return false;
+        }
         if (emp.getStatus() == EmployeeStatus.INACTIVE || emp.getStatus() == EmployeeStatus.TERMINATED
                 || emp.getStatus() == EmployeeStatus.RESIGNED) {
             return emp.getLastWorkingDate() != null && !emp.getLastWorkingDate().isBefore(periodStart);
