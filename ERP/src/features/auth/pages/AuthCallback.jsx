@@ -87,9 +87,11 @@ export default function AuthCallback() {
           } catch (exchangeErr) {
             console.error('[AuthCallback] SSO authorization code exchange failed:', exchangeErr);
             clearLegacyAuthCookies();
+            document.cookie = 'ACCESS_TOKEN_REFRESH=; path=/; max-age=0; expires=Thu, 01 Jan 1970 00:00:00 GMT; SameSite=Lax';
             if (typeof localStorage !== 'undefined') {
               try {
                 localStorage.removeItem('ACCESS_TOKEN');
+                localStorage.removeItem('ACCESS_TOKEN_REFRESH');
                 localStorage.removeItem('selected_company');
                 localStorage.removeItem('auth_user');
               } catch (_) { }

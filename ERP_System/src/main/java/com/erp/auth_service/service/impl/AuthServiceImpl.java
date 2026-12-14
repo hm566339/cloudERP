@@ -1486,15 +1486,12 @@ public class AuthServiceImpl implements AuthService {
                                                                 company.getId(), module.getId());
                                                 return new InvalidOperationException("Module not enabled for company");
                                         });
-                        userPortalAccessRepository
-                                        .findByUser_IdAndCompanyModule_IdAndStatusTrue(user.getId(),
-                                                        companyModule.getId())
-                                        .orElseThrow(() -> {
-                                                log.warn("Hashed refresh failed - portal access denied | userId={} | companyModuleId={}",
-                                                                user.getId(), companyModule.getId());
-                                                return new InvalidOperationException(
-                                                                "User does not have portal access");
-                                        });
+                        if (!hasPortalOrCompanyModuleAccess(user, company, companyModule)) {
+                                log.warn("Hashed refresh failed - portal access denied | userId={} | companyModuleId={}",
+                                                user.getId(), companyModule.getId());
+                                throw new InvalidOperationException(
+                                                "User does not have portal access");
+                        }
                 }
 
                 record.setUsedAt(now);
@@ -2048,8 +2045,13 @@ public class AuthServiceImpl implements AuthService {
                         }
 
                         if (module != null) {
-                                if (!organizationModuleRepository.existsByOrganization_IdAndModule_IdAndEnabledTrue(
-                                                resolvedOrg.getId(), module.getId())) {
+                                boolean orgEntitled = organizationModuleRepository
+                                                .existsByOrganization_IdAndModule_IdAndEnabledTrue(
+                                                                resolvedOrg.getId(), module.getId());
+                                boolean companyModuleActive = company != null && companyModuleRepository
+                                                .findByCompany_IdAndModule_IdAndActiveTrue(company.getId(), module.getId())
+                                                .isPresent();
+                                if (!orgEntitled && !companyModuleActive) {
                                         log.warn("Token exchange failed | reason=MODULE_ENTITLEMENT_REVOKED | orgId={} | moduleId={}",
                                                         resolvedOrg.getId(), module.getId());
                                         throw new InvalidOperationException("Module entitlement revoked");
@@ -2939,12 +2941,7 @@ public class AuthServiceImpl implements AuthService {
                                                 .build();
                         }
 
-                        Optional<UserPortalAccess> optionalAccess = userPortalAccessRepository
-                                        .findByUser_IdAndCompanyModule_IdAndStatusTrue(
-                                                        user.getId(),
-                                                        optionalCompanyModule.get().getId());
-
-                        if (optionalAccess.isEmpty()) {
+                        if (!hasPortalOrCompanyModuleAccess(user, company, optionalCompanyModule.get())) {
 
                                 log.warn(
                                                 "Portal access denied -> userId={} | companyModuleId={}",
@@ -2958,9 +2955,21 @@ public class AuthServiceImpl implements AuthService {
                 }
 
                 if (session.getOrganization() != null) {
-                        if (organizationMemberRepository.findByOrganization_IdAndUser_IdAndMembershipStatus(
-                                        session.getOrganization().getId(), user.getId(), MembershipStatus.ACTIVE)
-                                        .isEmpty()) {
+                        boolean hasDirectOrgMember = organizationMemberRepository
+                                        .findByOrganization_IdAndUser_IdAndMembershipStatus(
+                                                        session.getOrganization().getId(), user.getId(),
+                                                        MembershipStatus.ACTIVE)
+                                        .isPresent();
+                        boolean hasCrossOrgCompanyAccess = !hasDirectOrgMember && company != null
+                                        && organizationMemberRepository
+                                                        .findByUser_IdAndMembershipStatus(user.getId(),
+                                                                        MembershipStatus.ACTIVE)
+                                                        .stream()
+                                                        .anyMatch(m -> memberCompanyAccessRepository != null
+                                                                        && memberCompanyAccessRepository
+                                                                                        .existsByOrganizationMember_IdAndCompany_IdAndActiveTrue(
+                                                                                                        m.getId(), company.getId()));
+                        if (!hasDirectOrgMember && !hasCrossOrgCompanyAccess) {
                                 log.warn("Token verification failed - inactive organization membership | userId={} | orgId={}",
                                                 user.getId(), session.getOrganization().getId());
                                 return TokenVerifyResponse.builder().valid(false).build();
@@ -3461,6 +3470,41 @@ public class AuthServiceImpl implements AuthService {
                                 "SYSTEM_ADMIN");
 
                 return claims;
+        }
+
+        private boolean hasPortalOrCompanyModuleAccess(User user, Company company, CompanyModule companyModule) {
+                if (user == null || companyModule == null || userPortalAccessRepository == null) {
+                        return false;
+                }
+                if (userPortalAccessRepository
+                                .findByUser_IdAndCompanyModule_IdAndStatusTrue(user.getId(), companyModule.getId())
+                                .isPresent()) {
+                        return true;
+                }
+                // Respect explicit portal access revocation (status = false)
+                Optional<UserPortalAccess> explicitAccess = userPortalAccessRepository
+                                .findByUser_IdAndCompanyModule_Id(user.getId(), companyModule.getId());
+                if (explicitAccess.isPresent() && !Boolean.TRUE.equals(explicitAccess.get().getStatus())) {
+                        return false;
+                }
+                // If user holds active MemberCompanyAccess for this company, auto-sync UserPortalAccess
+                if (company != null && organizationMemberRepository != null && memberCompanyAccessRepository != null) {
+                        boolean hasCompanyAccess = organizationMemberRepository
+                                        .findByUser_IdAndMembershipStatus(user.getId(), MembershipStatus.ACTIVE)
+                                        .stream()
+                                        .anyMatch(m -> memberCompanyAccessRepository
+                                                        .existsByOrganizationMember_IdAndCompany_IdAndActiveTrue(
+                                                                        m.getId(), company.getId()));
+                        if (hasCompanyAccess) {
+                                userPortalAccessRepository.save(UserPortalAccess.builder()
+                                                .user(user)
+                                                .companyModule(companyModule)
+                                                .status(true)
+                                                .build());
+                                return true;
+                        }
+                }
+                return false;
         }
 
         private void ensureCompanyMemberAccess(User user, Company company, Organization organization) {
