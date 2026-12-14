@@ -16,6 +16,10 @@ public interface UserService {
 
     UserResponse getUserDetails(UUID userId);
 
+    default UserResponse getUserDetails(UUID userId, UUID companyId) {
+        return getUserDetails(userId);
+    }
+
     UserListResponse getAllUsers(
             int page,
             int pageSize,
@@ -60,4 +64,4 @@ public interface UserService {
 
     UserResponse resendSetupEmail(UUID userId);
 
-}
+}

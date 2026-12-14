@@ -14,6 +14,7 @@ import com.erp.auth_service.model.User;
 import com.erp.auth_service.model.UserPortalAccess;
 import com.erp.auth_service.model.UserRole;
 import com.erp.auth_service.repository.CompanyModuleRepository;
+import com.erp.auth_service.repository.CompanyRepository;
 import com.erp.auth_service.repository.MemberCompanyAccessRepository;
 import com.erp.auth_service.repository.OrganizationMemberRepository;
 import com.erp.auth_service.repository.RoleRepository;
@@ -25,7 +26,9 @@ import com.erp.auth_service.security.PlatformSecurityUtil;
 import com.erp.auth_service.security.RequestContext;
 import com.erp.auth_service.service.UserAccessService;
 import com.erp.auth_service.utility.MemberType;
+import com.erp.auth_service.utility.MembershipStatus;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -58,6 +61,9 @@ public class UserAccessServiceImpl implements UserAccessService {
         private final OrganizationMemberRepository organizationMemberRepository;
 
         private final MemberCompanyAccessRepository memberCompanyAccessRepository;
+
+        @Autowired(required = false)
+        private CompanyRepository companyRepository;
 
         private void assertCompanyOwnership(Company company) {
                 if (company == null || PlatformSecurityUtil.isElevatedAdmin()) {
@@ -98,16 +104,21 @@ public class UserAccessServiceImpl implements UserAccessService {
                 if (user.getCompany() != null && user.getCompany().getId().equals(company.getId())) {
                         return;
                 }
-                if (company.getOrganization() != null && organizationMemberRepository != null
-                                && memberCompanyAccessRepository != null) {
-                        boolean hasAccess = organizationMemberRepository
+                if (organizationMemberRepository != null && memberCompanyAccessRepository != null) {
+                        boolean hasDirectOrgAccess = company.getOrganization() != null && organizationMemberRepository
                                         .findByOrganization_IdAndUser_Id(company.getOrganization().getId(),
                                                         user.getId())
                                         .map(mem -> memberCompanyAccessRepository
                                                         .existsByOrganizationMember_IdAndCompany_IdAndActiveTrue(
                                                                         mem.getId(), company.getId()))
                                         .orElse(false);
-                        if (hasAccess) {
+                        boolean hasCrossOrgAccess = !hasDirectOrgAccess && organizationMemberRepository
+                                        .findByUser_IdAndMembershipStatus(user.getId(), MembershipStatus.ACTIVE)
+                                        .stream()
+                                        .anyMatch(mem -> memberCompanyAccessRepository
+                                                        .existsByOrganizationMember_IdAndCompany_IdAndActiveTrue(
+                                                                        mem.getId(), company.getId()));
+                        if (hasDirectOrgAccess || hasCrossOrgAccess) {
                                 return;
                         }
                 }
@@ -118,9 +129,15 @@ public class UserAccessServiceImpl implements UserAccessService {
          * ASSIGN ROLE
          */
         @Override
+        public UserRoleAssignmentResponse assignRole(UUID userId, UUID roleId) {
+                return assignRole(userId, roleId, null);
+        }
+
+        @Override
         public UserRoleAssignmentResponse assignRole(
                         UUID userId,
-                        UUID roleId) {
+                        UUID roleId,
+                        UUID companyId) {
 
                 User user = userRepository.findById(userId)
                                 .orElseThrow(() -> new ResourceNotFoundException(
@@ -131,6 +148,9 @@ public class UserAccessServiceImpl implements UserAccessService {
                                                 "Role not found"));
 
                 Company targetCompany = role.getCompany();
+                if (targetCompany == null && companyId != null && companyRepository != null) {
+                        targetCompany = companyRepository.findById(companyId).orElse(null);
+                }
                 if (targetCompany != null) {
                         assertCompanyOwnership(targetCompany);
                         assertUserHasAccessToCompany(user, targetCompany);
@@ -178,9 +198,15 @@ public class UserAccessServiceImpl implements UserAccessService {
          * REMOVE ROLE
          */
         @Override
+        public void removeRole(UUID userId, UUID roleId) {
+                removeRole(userId, roleId, null);
+        }
+
+        @Override
         public void removeRole(
                         UUID userId,
-                        UUID roleId) {
+                        UUID roleId,
+                        UUID companyId) {
 
                 UserRole userRole = userRoleRepository
                                 .findByUser_IdAndRole_Id(
@@ -188,8 +214,25 @@ public class UserAccessServiceImpl implements UserAccessService {
                                                 roleId)
                                 .orElseThrow(() -> new ResourceNotFoundException(
                                                 "Role assignment not found"));
-                if (userRole.getRole().getCompany() != null) {
-                        assertCompanyOwnership(userRole.getRole().getCompany());
+
+                RequestContext.Context context = RequestContext.get();
+                UUID effectiveCompanyId = companyId != null
+                                ? companyId
+                                : (context != null ? context.companyId() : null);
+
+                Company roleCompany = userRole.getRole().getCompany();
+                if (roleCompany != null) {
+                        assertCompanyOwnership(roleCompany);
+                        if (effectiveCompanyId != null && !effectiveCompanyId.equals(roleCompany.getId())
+                                        && !PlatformSecurityUtil.isElevatedAdmin()) {
+                                throw new ForbiddenException(
+                                                "Access denied: Role belongs to a different company");
+                        }
+                } else if (effectiveCompanyId != null && companyRepository != null) {
+                        Company targetCompany = companyRepository.findById(effectiveCompanyId)
+                                        .orElseThrow(() -> new ResourceNotFoundException("Company not found"));
+                        assertCompanyOwnership(targetCompany);
+                        assertUserHasAccessToCompany(userRole.getUser(), targetCompany);
                 }
 
                 if ("SYSTEM_ADMIN".equalsIgnoreCase(

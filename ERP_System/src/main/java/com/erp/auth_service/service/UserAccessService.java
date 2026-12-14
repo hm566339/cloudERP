@@ -10,7 +10,15 @@ public interface UserAccessService {
 
     UserRoleAssignmentResponse assignRole(UUID userId, UUID roleId);
 
+    default UserRoleAssignmentResponse assignRole(UUID userId, UUID roleId, UUID companyId) {
+        return assignRole(userId, roleId);
+    }
+
     void removeRole(UUID userId, UUID roleId);
+
+    default void removeRole(UUID userId, UUID roleId, UUID companyId) {
+        removeRole(userId, roleId);
+    }
 
     PortalAccessGrantResponse grantPortalAccess(UUID userId, UUID moduleId);
 

@@ -23,8 +23,11 @@ export const getUsers = async (companyId, params = {}) => {
   return response.data?.data || response.data;
 };
 
-export const getUserById = async (id) => {
-  const response = await apiClient.get(`/api/sso/user/${id}`);
+export const getUserById = async (id, companyId) => {
+  const response = await apiClient.get(`/api/sso/user/${id}`, {
+    params: companyId ? { companyId } : undefined,
+    headers: companyId ? { 'X-Company-Id': companyId } : undefined,
+  });
   return response.data?.data || response.data;
 };
 
@@ -93,13 +96,23 @@ export const verifyEmailToken = async (token) => {
   return response.data?.data || response.data;
 };
 
-export const assignRole = async (id, roleId) => {
-  const response = await apiClient.post(`/api/sso/user/${id}/role`, { data: { roleId } });
+export const assignRole = async (id, roleId, companyId) => {
+  const response = await apiClient.post(
+    `/api/sso/user/${id}/role`,
+    { data: { roleId } },
+    {
+      params: companyId ? { companyId } : undefined,
+      headers: companyId ? { 'X-Company-Id': companyId } : undefined,
+    }
+  );
   return response.data?.data || response.data;
 };
 
-export const removeRole = async (id, roleId) => {
-  const response = await apiClient.delete(`/api/sso/user/${id}/role/${roleId}`);
+export const removeRole = async (id, roleId, companyId) => {
+  const response = await apiClient.delete(`/api/sso/user/${id}/role/${roleId}`, {
+    params: companyId ? { companyId } : undefined,
+    headers: companyId ? { 'X-Company-Id': companyId } : undefined,
+  });
   return response.data?.data || response.data;
 };
 

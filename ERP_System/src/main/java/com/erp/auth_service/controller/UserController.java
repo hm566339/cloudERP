@@ -41,9 +41,12 @@ public class UserController {
 
         // GET /user/:id
         @GetMapping("/{id}")
-        public ResponseEntity<ResponseWrapper<UserResponse>> getUser(@PathVariable UUID id) {
-                System.out.println("Fetching user with ID: " + id);
-                return ResponseEntity.ok(ResponseWrapper.success(userService.getUserDetails(id)));
+        public ResponseEntity<ResponseWrapper<UserResponse>> getUser(
+                        @PathVariable UUID id,
+                        @RequestParam(required = false) UUID companyId,
+                        @RequestHeader(value = "X-Company-Id", required = false) UUID headerCompanyId) {
+                UUID effectiveCompanyId = companyId != null ? companyId : headerCompanyId;
+                return ResponseEntity.ok(ResponseWrapper.success(userService.getUserDetails(id, effectiveCompanyId)));
         }
 
         // GET /user
@@ -98,17 +101,23 @@ public class UserController {
         @PostMapping("/{id}/role")
         public ResponseEntity<ResponseWrapper<UserRoleAssignmentResponse>> assignRole(
                         @PathVariable UUID id,
-                        @Valid @RequestBody RequestWrapper<AssignRoleRequest> request) {
+                        @Valid @RequestBody RequestWrapper<AssignRoleRequest> request,
+                        @RequestParam(required = false) UUID companyId,
+                        @RequestHeader(value = "X-Company-Id", required = false) UUID headerCompanyId) {
+                UUID effectiveCompanyId = companyId != null ? companyId : headerCompanyId;
                 return ResponseEntity.ok(ResponseWrapper
-                                .success(userAccessService.assignRole(id, request.getData().getRoleId())));
+                                .success(userAccessService.assignRole(id, request.getData().getRoleId(), effectiveCompanyId)));
         }
 
         // DELETE /user/:id/role/:roleId
         @DeleteMapping("/{id}/role/{roleId}")
         public ResponseEntity<ResponseWrapper<Map<String, String>>> removeRole(
                         @PathVariable UUID id,
-                        @PathVariable UUID roleId) {
-                userAccessService.removeRole(id, roleId);
+                        @PathVariable UUID roleId,
+                        @RequestParam(required = false) UUID companyId,
+                        @RequestHeader(value = "X-Company-Id", required = false) UUID headerCompanyId) {
+                UUID effectiveCompanyId = companyId != null ? companyId : headerCompanyId;
+                userAccessService.removeRole(id, roleId, effectiveCompanyId);
                 return ResponseEntity.ok(ResponseWrapper.success(Map.of("message", "Role removed")));
         }
 

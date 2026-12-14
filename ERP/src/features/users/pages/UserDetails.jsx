@@ -37,12 +37,12 @@ import UserAssignRoleModal from '../components/UserAssignRoleModal';
 import UserModuleAccessModal from '../components/UserModuleAccessModal';
 
 export default function UserDetails() {
-  const { id } = useParams();
+  const { id, companyId: paramsCompanyId } = useParams();
   const navigate = useNavigate();
   const dispatch = useAppDispatch();
   const { canEdit } = useRBAC();
   
-  const companyId = JSON.parse(localStorage.getItem("selected_company"))?.id || JSON.parse(localStorage.getItem("auth_user"))?.companyCode;
+  const companyId = paramsCompanyId || JSON.parse(localStorage.getItem("selected_company"))?.id || JSON.parse(localStorage.getItem("auth_user"))?.companyId || JSON.parse(localStorage.getItem("auth_user"))?.companyCode;
 
   const [user, setUser] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -62,7 +62,7 @@ export default function UserDetails() {
   // Fetch user details
   const fetchUser = useCallback(async () => {
     try {
-      const data = await getUserById(id);
+      const data = await getUserById(id, companyId);
       setUser(data);
     } catch (err) {
       setIsError(true);
@@ -70,7 +70,7 @@ export default function UserDetails() {
     } finally {
       setIsLoading(false);
     }
-  }, [id]);
+  }, [id, companyId]);
 
   // Fetch effective permissions & features (GET /api/sso/permissions/user/{userId}/effective + GET /api/sso/features/user/{userId}/active)
   const fetchEffectivePermissions = useCallback(async () => {
@@ -290,7 +290,7 @@ export default function UserDetails() {
     if (!confirmed) return;
 
     try {
-      await removeRole(user.id, roleId);
+      await removeRole(user.id, roleId, companyId);
       dispatch(addAlert({ type: 'success', message: 'Role removed successfully' }));
       fetchUser();
       fetchEffectivePermissions();
@@ -1047,7 +1047,7 @@ export default function UserDetails() {
         onClose={() => setIsAssignRoleModalOpen(false)}
         user={user}
         availableRoles={availableRoles}
-        assignUserRoleMutation={assignRole}
+        assignUserRoleMutation={(userId, roleId) => assignRole(userId, roleId, companyId)}
         onUpdated={() => {
           fetchUser();
           fetchEffectivePermissions();

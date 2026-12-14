@@ -739,31 +739,59 @@ public class UserServiceImpl implements UserService {
     @Override
     @Transactional(readOnly = true)
     public UserResponse getUserDetails(UUID userId) {
+        return getUserDetails(userId, null);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public UserResponse getUserDetails(UUID userId, UUID requestedCompanyId) {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new ResourceNotFoundException("User not found"));
         assertUserAccess(user);
 
         UserResponse response = userMapper.toResponse(user);
         RequestContext.Context context = RequestContext.get();
-        UUID effectiveCompanyId = (context != null && context.companyId() != null)
-                ? context.companyId()
-                : (user.getCompany() != null ? user.getCompany().getId() : null);
+        UUID effectiveCompanyId = requestedCompanyId != null
+                ? requestedCompanyId
+                : ((context != null && context.companyId() != null)
+                        ? context.companyId()
+                        : (user.getCompany() != null ? user.getCompany().getId() : null));
+
+        UUID orgId = (context != null && context.organizationId() != null)
+                ? context.organizationId()
+                : (user.getCompany() != null && user.getCompany().getOrganization() != null
+                        ? user.getCompany().getOrganization().getId()
+                        : null);
 
         if (effectiveCompanyId != null) {
             response.setCompanyId(effectiveCompanyId);
             if (companyRepository != null) {
-                companyRepository.findById(effectiveCompanyId)
-                        .ifPresent(c -> response.setCompanyCode(c.getCompanyCode()));
+                Company resolvedComp = companyRepository.findById(effectiveCompanyId).orElse(null);
+                if (resolvedComp != null) {
+                    response.setCompanyCode(resolvedComp.getCompanyCode());
+                    if (resolvedComp.getOrganization() != null) {
+                        orgId = resolvedComp.getOrganization().getId();
+                    }
+                }
             }
 
             List<com.erp.auth_service.dto.response.RoleResponse> scopedRoles = new ArrayList<>();
             if (user.getUserRoles() != null) {
                 for (UserRole ur : user.getUserRoles()) {
                     if (ur.getRole() != null && ur.getRole().isStatus()) {
-                        if (ur.getRole().getCompany() == null
-                                || effectiveCompanyId.equals(ur.getRole().getCompany().getId())
-                                || "SYSTEM_ADMIN".equalsIgnoreCase(ur.getRole().getName())
-                                || "OWNER".equalsIgnoreCase(ur.getRole().getName())) {
+                        Company roleCompany = ur.getRole().getCompany();
+                        String roleName = ur.getRole().getName();
+                        boolean matchesCompany = roleCompany != null
+                                && effectiveCompanyId.equals(roleCompany.getId());
+                        boolean isSystemGlobal = roleCompany == null
+                                && ("SYSTEM_ADMIN".equalsIgnoreCase(roleName)
+                                        || "ROLE_SYSTEM_ADMIN".equalsIgnoreCase(roleName));
+                        boolean isOrgTemplateRole = roleCompany == null
+                                && ur.getRole().getTemplate() != null
+                                && ur.getRole().getTemplate().getOrganization() != null
+                                && orgId != null
+                                && orgId.equals(ur.getRole().getTemplate().getOrganization().getId());
+                        if (matchesCompany || isSystemGlobal || isOrgTemplateRole) {
                             scopedRoles.add(userMapper.toRoleResponse(ur));
                         }
                     }
@@ -791,11 +819,6 @@ public class UserServiceImpl implements UserService {
         response.setFeatures(effective.getFeatures());
         response.setPermissions(effective.getPermissions());
 
-        UUID orgId = (context != null && context.organizationId() != null)
-                ? context.organizationId()
-                : (user.getCompany() != null && user.getCompany().getOrganization() != null
-                        ? user.getCompany().getOrganization().getId()
-                        : null);
         attachCompanyAccessDetails(response, user, orgId);
 
         return response;
