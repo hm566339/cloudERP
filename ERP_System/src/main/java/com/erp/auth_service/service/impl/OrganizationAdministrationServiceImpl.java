@@ -245,14 +245,21 @@ public class OrganizationAdministrationServiceImpl implements OrganizationAdmini
                 .orElseThrow(() -> new BadRequestException("User does not have active access to this company"));
 
         if (userRoleRepository != null && roleId != null) {
+            boolean removed = false;
             Optional<UserRole> existing = userRoleRepository.findByUser_IdAndRole_Id(target.getUser().getId(), roleId);
             if (existing.isPresent()) {
                 UserRole ur = existing.get();
-                if (ur.getRole() != null && ur.getRole().getCompany() != null
-                        && ur.getRole().getCompany().getId().equals(companyId)) {
+                Role r = ur.getRole();
+                boolean belongsToCompany = r != null && r.getCompany() != null && r.getCompany().getId().equals(companyId);
+                boolean isOrgTemplateRole = r != null && r.getCompany() == null
+                        && r.getTemplate() != null && r.getTemplate().getOrganization() != null
+                        && r.getTemplate().getOrganization().getId().equals(actor.getOrganization().getId());
+                if (belongsToCompany || isOrgTemplateRole) {
                     userRoleRepository.delete(ur);
+                    removed = true;
                 }
-            } else if (templateRepository != null) {
+            }
+            if (!removed && templateRepository != null) {
                 Optional<OrganizationRoleTemplate> tOpt = templateRepository.findById(roleId);
                 List<UserRole> userRoles = userRoleRepository
                         .findAllByUser_IdAndRole_Company_Id(target.getUser().getId(), companyId);
@@ -263,9 +270,13 @@ public class OrganizationAdministrationServiceImpl implements OrganizationAdmini
                                 || (tOpt.isPresent()
                                         && ur.getRole().getName().equalsIgnoreCase(tOpt.get().getName())))) {
                             userRoleRepository.delete(ur);
+                            removed = true;
                         }
                     }
                 }
+            }
+            if (!removed) {
+                throw new ResourceNotFoundException("Role assignment not found for this company");
             }
         }
 

@@ -56,7 +56,7 @@ export default function CompanyLayout() {
   const navigate = useNavigate()
   const location = useLocation()
   const isFullHeightPage = location.pathname.includes('create-from-order') ||
-    location.pathname.includes('/users') ||
+    location.pathname.endsWith('/users') ||
     location.pathname.includes('/roles') ||
     location.pathname.includes('/portal-access') ||
     location.pathname.includes('/workflows') ||

@@ -621,41 +621,48 @@ export default function UserCompanyAccessModal({
   };
 
   // Submit removing role from existing company
-  const handleRemoveRoleFromCompany = (compId, roleId, roleName, compName) => {
-    confirmDialog(
-      'Remove Role Assignment',
-      `Are you sure you want to remove the role "${roleName}" from "${compName}" for this user? Access to other roles and other companies will remain unaffected.`,
-      async () => {
-        const effectiveMemberId = memberId || user?.memberId;
-        const effectiveUserId = userId || user?.id || user?.userId;
-        const targetId = effectiveMemberId || effectiveUserId;
-        const isUserId = !effectiveMemberId;
+  const handleRemoveRoleFromCompany = async (compId, roleId, roleName, compName) => {
+    const confirmed = await confirmDialog({
+      title: 'Remove Role Assignment',
+      message: `Are you sure you want to remove the role "${roleName}" from "${compName}" for this user? Access to other roles and other companies will remain unaffected.`,
+    });
+    if (!confirmed) return;
 
-        setIsRemovingRole(true);
-        try {
-          await removeMemberCompanyRole(targetId, compId, roleId, isUserId);
-          dispatch(addAlert({
-            type: 'success',
-            message: `Role "${roleName}" removed successfully from "${compName}".`,
-          }));
-          moduleAccessCache.delete(String(targetId));
-          await loadAccessData(true);
-          (onUpdated || onSuccess)?.();
-        } catch (err) {
-          console.error('Failed to remove company role:', err);
-          dispatch(addAlert({
-            type: 'error',
-            message: err?.response?.data?.message || err?.message || 'Failed to remove role',
-          }));
-        } finally {
-          setIsRemovingRole(false);
-        }
-      }
-    );
+    const effectiveMemberId = memberId || user?.memberId;
+    const effectiveUserId = userId || user?.id || user?.userId;
+    const targetId = effectiveMemberId || effectiveUserId;
+    const isUserId = !effectiveMemberId;
+
+    setIsRemovingRole(true);
+    setAccessError(null);
+    try {
+      await removeMemberCompanyRole(targetId, compId, roleId, isUserId);
+      dispatch(addAlert({
+        type: 'success',
+        message: `Role "${roleName}" removed successfully from "${compName}".`,
+      }));
+      if (effectiveMemberId) moduleAccessCache.delete(String(effectiveMemberId));
+      if (effectiveUserId) moduleAccessCache.delete(String(effectiveUserId));
+      moduleAccessCache.delete(String(targetId));
+      await loadAccessData(true);
+      (onUpdated || onSuccess)?.();
+    } catch (err) {
+      console.error('Failed to remove company role:', err);
+      const status = err?.response?.status;
+      const rawMsg = err?.response?.data?.message || err?.message || 'Failed to remove role';
+      const formattedMsg = status ? `${rawMsg} (HTTP ${status})` : rawMsg;
+      setAccessError(formattedMsg);
+      dispatch(addAlert({
+        type: 'error',
+        message: formattedMsg,
+      }));
+    } finally {
+      setIsRemovingRole(false);
+    }
   };
 
   // Handle removing company access completely
-  const handleRevokeCompany = (compId, compName) => {
+  const handleRevokeCompany = async (compId, compName) => {
     const activeCount = accessList.filter(a => a.active).length;
     if (activeCount <= 1) {
       dispatch(addAlert({
@@ -665,33 +672,40 @@ export default function UserCompanyAccessModal({
       return;
     }
 
-    confirmDialog(
-      'Revoke Company Access',
-      `Are you sure you want to remove ${user?.fullName || user?.name || 'this user'}'s access from "${compName}"? Other companies and the main user account will remain untouched.`,
-      async () => {
-        const effectiveMemberId = memberId || user?.memberId;
-        const effectiveUserId = userId || user?.id || user?.userId;
-        const targetId = effectiveMemberId || effectiveUserId;
-        const isUserId = !effectiveMemberId;
+    const confirmed = await confirmDialog({
+      title: 'Revoke Company Access',
+      message: `Are you sure you want to remove ${user?.fullName || user?.name || 'this user'}'s access from "${compName}"? Other companies and the main user account will remain untouched.`,
+    });
+    if (!confirmed) return;
 
-        try {
-          await revokeMemberCompanyAccess(targetId, compId, isUserId);
-          dispatch(addAlert({
-            type: 'success',
-            message: `Company access revoked for "${compName}".`,
-          }));
-          moduleAccessCache.delete(String(targetId));
-          await loadAccessData(true);
-          (onUpdated || onSuccess)?.();
-        } catch (err) {
-          console.error('Failed to revoke company access:', err);
-          dispatch(addAlert({
-            type: 'error',
-            message: err?.response?.data?.message || err?.message || 'Failed to revoke company access',
-          }));
-        }
-      }
-    );
+    const effectiveMemberId = memberId || user?.memberId;
+    const effectiveUserId = userId || user?.id || user?.userId;
+    const targetId = effectiveMemberId || effectiveUserId;
+    const isUserId = !effectiveMemberId;
+
+    setAccessError(null);
+    try {
+      await revokeMemberCompanyAccess(targetId, compId, isUserId);
+      dispatch(addAlert({
+        type: 'success',
+        message: `Company access revoked for "${compName}".`,
+      }));
+      if (effectiveMemberId) moduleAccessCache.delete(String(effectiveMemberId));
+      if (effectiveUserId) moduleAccessCache.delete(String(effectiveUserId));
+      moduleAccessCache.delete(String(targetId));
+      await loadAccessData(true);
+      (onUpdated || onSuccess)?.();
+    } catch (err) {
+      console.error('Failed to revoke company access:', err);
+      const status = err?.response?.status;
+      const rawMsg = err?.response?.data?.message || err?.message || 'Failed to revoke company access';
+      const formattedMsg = status ? `${rawMsg} (HTTP ${status})` : rawMsg;
+      setAccessError(formattedMsg);
+      dispatch(addAlert({
+        type: 'error',
+        message: formattedMsg,
+      }));
+    }
   };
 
   if (!isOpen) return null;
@@ -837,7 +851,10 @@ export default function UserCompanyAccessModal({
                             {r.id && (
                               <button
                                 type="button"
-                                onClick={() => handleRemoveRoleFromCompany(compId, r.id, r.name, access.companyName)}
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  handleRemoveRoleFromCompany(compId, r.id, r.name, access.companyName);
+                                }}
                                 disabled={isRemovingRole}
                                 title={`Remove role ${r.name}`}
                                 className="text-indigo-400 hover:text-rose-600 transition-colors p-0.5 rounded hover:bg-rose-50"

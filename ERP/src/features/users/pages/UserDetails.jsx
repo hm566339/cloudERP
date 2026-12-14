@@ -458,7 +458,7 @@ export default function UserDetails() {
     : (user.permissions?.length ? user.permissions : []);
 
   return (
-    <div className="animate-fade-in pb-12 bg-zinc-50/30 min-h-screen">
+    <div className="flex-1 min-h-0 overflow-y-auto animate-fade-in pb-12 bg-zinc-50/30">
       {/* ── EntityHeader (sticky, matching CustomerDetails) ── */}
       <EntityHeader
         onBack={() => navigate(-1)}
