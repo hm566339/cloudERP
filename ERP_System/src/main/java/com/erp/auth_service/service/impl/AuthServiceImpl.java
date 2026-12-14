@@ -3484,7 +3484,7 @@ public class AuthServiceImpl implements AuthService {
                 // Respect explicit portal access revocation (status = false)
                 Optional<UserPortalAccess> explicitAccess = userPortalAccessRepository
                                 .findByUser_IdAndCompanyModule_Id(user.getId(), companyModule.getId());
-                if (explicitAccess.isPresent() && !Boolean.TRUE.equals(explicitAccess.get().getStatus())) {
+                if (explicitAccess.isPresent() && !explicitAccess.get().isStatus()) {
                         return false;
                 }
                 // If user holds active MemberCompanyAccess for this company, auto-sync UserPortalAccess
