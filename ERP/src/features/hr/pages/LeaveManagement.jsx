@@ -124,8 +124,8 @@ export default function LeaveManagement() {
               { id: 'workflowStatus', label: 'Workflow', render: (v) => <HrWorkflowCell workflowStatus={v} tabAutomation={automationsByTabKey.applications} /> },
             ]}
             fields={[
-              { name: 'employeeId', label: 'Employee ID (UUID)', required: true },
-              { name: 'leaveTypeId', label: 'Leave Type ID (UUID)', required: true },
+              { name: 'employeeId', label: 'Employee', type: 'entity-select', endpoint: '/api/hr/employees', required: true },
+              { name: 'leaveTypeId', label: 'Leave Type', type: 'entity-select', endpoint: '/api/hr/leave-types', required: true },
               { name: 'fromDate', label: 'From Date', type: 'date', required: true },
               { name: 'toDate', label: 'To Date', type: 'date', required: true },
               { name: 'totalDays', label: 'Total Days', type: 'number', step: '0.5', required: true },
@@ -159,8 +159,8 @@ export default function LeaveManagement() {
               { id: 'carriedForwardDays', label: 'Carried Forward' },
             ]}
             fields={[
-              { name: 'employeeId', label: 'Employee ID (UUID)', required: true },
-              { name: 'leaveTypeId', label: 'Leave Type ID (UUID)', required: true },
+              { name: 'employeeId', label: 'Employee', type: 'entity-select', endpoint: '/api/hr/employees', required: true },
+              { name: 'leaveTypeId', label: 'Leave Type', type: 'entity-select', endpoint: '/api/hr/leave-types', required: true },
               { name: 'year', label: 'Year', type: 'number', required: true, defaultValue: new Date().getFullYear() },
               { name: 'allocatedDays', label: 'Allocated Days', type: 'number', step: '0.5', defaultValue: 0 },
               { name: 'accruedDays', label: 'Accrued Days', type: 'number', step: '0.5', defaultValue: 0 },
@@ -189,8 +189,8 @@ export default function LeaveManagement() {
               { id: 'idempotencyKey', label: 'Idempotency Key', render: (v) => <span className="font-mono text-[11px]">{v || '-'}</span> },
             ]}
             fields={[
-              { name: 'leaveBalanceId', label: 'Leave Balance ID (UUID)', required: true },
-              { name: 'leaveApplicationId', label: 'Leave Application ID (UUID)' },
+              { name: 'leaveBalanceId', label: 'Leave Balance', type: 'entity-select', endpoint: '/api/hr/leave-balances', required: true },
+              { name: 'leaveApplicationId', label: 'Leave Application', type: 'entity-select', endpoint: '/api/hr/leave-applications' },
               { name: 'txType', label: 'Transaction Type (ACCRUAL / USAGE / REVERSAL)', required: true, defaultValue: 'USAGE' },
               { name: 'txDate', label: 'Date', type: 'date', required: true },
               { name: 'daysDelta', label: 'Days Delta', type: 'number', step: '0.5', required: true },
@@ -223,7 +223,7 @@ export default function LeaveManagement() {
               { id: 'isActive', label: 'Status', render: (v) => <HrStatusBadge status={v !== false ? 'ACTIVE' : 'INACTIVE'} /> },
             ]}
             fields={[
-              { name: 'leavePolicyId', label: 'Leave Policy ID (UUID)' },
+              { name: 'leavePolicyId', label: 'Leave Policy', type: 'entity-select', endpoint: '/api/hr/leave-policies' },
               { name: 'code', label: 'Code', autoCodeEntity: 'LEAVE_TYPE' },
               { name: 'name', label: 'Name', required: true },
               { name: 'annualQuota', label: 'Annual Quota (days)', type: 'number', step: '0.5', required: true, defaultValue: 12 },
@@ -290,7 +290,7 @@ export default function LeaveManagement() {
               { id: 'isActive', label: 'Status', render: (v) => <HrStatusBadge status={v !== false ? 'ACTIVE' : 'INACTIVE'} /> },
             ]}
             fields={[
-              { name: 'branchId', label: 'Branch ID (UUID)' },
+              { name: 'branchId', label: 'Branch', type: 'entity-select', endpoint: '/api/hr/branches' },
               { name: 'holidayDate', label: 'Holiday Date', type: 'date', required: true },
               { name: 'name', label: 'Holiday Name', required: true },
               { name: 'holidayType', label: 'Holiday Type', defaultValue: 'PUBLIC' },

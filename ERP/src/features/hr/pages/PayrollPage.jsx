@@ -279,8 +279,8 @@ export default function PayrollPage() {
               { id: 'finalizedAt', label: 'Locked', render: (v) => (v ? <HrStatusBadge status="APPROVED" label="FINALIZED" /> : 'Mutable') },
             ]}
             fields={[
-              { name: 'payrollRunId', label: 'Payroll Run ID (UUID)', required: true },
-              { name: 'employeeId', label: 'Employee ID (UUID)', required: true },
+              { name: 'payrollRunId', label: 'Payroll Run', type: 'entity-select', endpoint: '/api/hr/payroll-runs', required: true },
+              { name: 'employeeId', label: 'Employee', type: 'entity-select', endpoint: '/api/hr/employees', required: true },
               { name: 'workingDays', label: 'Working Days', type: 'number', step: '0.5', defaultValue: 26 },
               { name: 'presentDays', label: 'Present Days', type: 'number', step: '0.5', defaultValue: 26 },
               { name: 'absentDays', label: 'Absent Days', type: 'number', step: '0.5', defaultValue: 0 },
@@ -315,8 +315,8 @@ export default function PayrollPage() {
               { id: 'amount', label: 'Amount' },
             ]}
             fields={[
-              { name: 'payrollItemId', label: 'Payroll Item ID (UUID)', required: true },
-              { name: 'salaryComponentId', label: 'Salary Component ID (UUID)' },
+              { name: 'payrollItemId', label: 'Payroll Item', type: 'entity-select', endpoint: '/api/hr/payroll-items', required: true },
+              { name: 'salaryComponentId', label: 'Salary Component', type: 'entity-select', endpoint: '/api/hr/salary-components' },
               { name: 'componentCode', label: 'Component Code', required: true },
               { name: 'componentName', label: 'Component Name', required: true },
               { name: 'componentType', label: 'Type (EARNING / DEDUCTION)', required: true, defaultValue: 'EARNING' },
@@ -357,9 +357,9 @@ export default function PayrollPage() {
               { id: 'voucherNumber', label: 'Voucher #' },
             ]}
             fields={[
-              { name: 'payrollRunId', label: 'Payroll Run ID (UUID)', required: true },
+              { name: 'payrollRunId', label: 'Payroll Run', type: 'entity-select', endpoint: '/api/hr/payroll-runs', required: true },
               { name: 'postingType', label: 'Posting Type (ORIGINAL / REVERSAL / ADJUSTMENT)', defaultValue: 'ORIGINAL' },
-              { name: 'reversalOfPostingId', label: 'Reversal Of Posting ID (UUID)' },
+              { name: 'reversalOfPostingId', label: 'Reversal Of Posting', type: 'entity-select', endpoint: '/api/hr/accounting-postings' },
               { name: 'totalDebit', label: 'Total Debit', type: 'number', step: '0.01', required: true },
               { name: 'totalCredit', label: 'Total Credit', type: 'number', step: '0.01', required: true },
               { name: 'idempotencyKey', label: 'Idempotency Key', required: true },
@@ -417,8 +417,8 @@ export default function PayrollPage() {
               { id: 'pdfStorageKey', label: 'PDF Key' },
             ]}
             fields={[
-              { name: 'payrollItemId', label: 'Payroll Item ID (UUID)', required: true },
-              { name: 'employeeId', label: 'Employee ID (UUID)', required: true },
+              { name: 'payrollItemId', label: 'Payroll Item', type: 'entity-select', endpoint: '/api/hr/payroll-items', required: true },
+              { name: 'employeeId', label: 'Employee', type: 'entity-select', endpoint: '/api/hr/employees', required: true },
               { name: 'payslipNumber', label: 'Payslip Number', autoCodeEntity: 'PAYSLIP' },
               { name: 'payrollMonth', label: 'Month', type: 'number', required: true },
               { name: 'payrollYear', label: 'Year', type: 'number', required: true },
@@ -507,7 +507,7 @@ export default function PayrollPage() {
                   { label: 'Employer Contribution', value: 'EMPLOYER_CONTRIBUTION' },
                 ],
               },
-              { name: 'accountGlCodeId', label: 'Account GL Code ID (UUID)' },
+              { name: 'accountGlCodeId', label: 'Account GL Code', type: 'entity-select', endpoint: '/api/account/chart-of-accounts' },
               { name: 'isTaxable', label: 'Taxable', type: 'checkbox', defaultValue: true },
               { name: 'isProRata', label: 'Pro-Rata', type: 'checkbox', defaultValue: true },
               { name: 'isActive', label: 'Active', type: 'checkbox', defaultValue: true },
@@ -568,8 +568,8 @@ export default function PayrollPage() {
               { id: 'sortOrder', label: 'Order' },
             ]}
             fields={[
-              { name: 'salaryStructureId', label: 'Salary Structure ID (UUID)', required: true },
-              { name: 'salaryComponentId', label: 'Salary Component ID (UUID)', required: true },
+              { name: 'salaryStructureId', label: 'Salary Structure', type: 'entity-select', endpoint: '/api/hr/salary-structures', required: true },
+              { name: 'salaryComponentId', label: 'Salary Component', type: 'entity-select', endpoint: '/api/hr/salary-components', required: true },
               { name: 'calculationMode', label: 'Mode (PERCENT_OF_CTC / PERCENT_OF_BASIC / FIXED)', required: true, defaultValue: 'PERCENT_OF_CTC' },
               { name: 'percentage', label: 'Percentage', type: 'number', step: '0.01' },
               { name: 'fixedAmount', label: 'Fixed Amount', type: 'number', step: '0.01' },
@@ -599,8 +599,8 @@ export default function PayrollPage() {
               { id: 'isCurrent', label: 'Current', render: (v) => <HrStatusBadge status={v !== false ? 'ACTIVE' : 'INACTIVE'} label={v !== false ? 'CURRENT' : 'HISTORICAL'} /> },
             ]}
             fields={[
-              { name: 'employeeId', label: 'Employee ID (UUID)', required: true },
-              { name: 'salaryStructureId', label: 'Salary Structure ID (UUID)' },
+              { name: 'employeeId', label: 'Employee', type: 'entity-select', endpoint: '/api/hr/employees', required: true },
+              { name: 'salaryStructureId', label: 'Salary Structure', type: 'entity-select', endpoint: '/api/hr/salary-structures' },
               { name: 'effectiveFrom', label: 'Effective From', type: 'date', required: true },
               { name: 'effectiveTo', label: 'Effective To', type: 'date' },
               { name: 'ctcMonthly', label: 'Monthly CTC', type: 'number', step: '0.01', required: true },

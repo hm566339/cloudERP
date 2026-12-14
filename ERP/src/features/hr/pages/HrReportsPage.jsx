@@ -4,7 +4,7 @@ import { BarChart3, Clock, Calendar, Wallet, ShieldCheck } from 'lucide-react';
 import PageHeader from '../../../components/common/PageHeader';
 import ModuleTabs from '../../../components/module-tabs';
 import DataTable from '../../../components/data-table';
-import { FormField, Input, Select } from '../../../components/common';
+import { FormField, Input, Select, EntitySearchSelect } from '../../../components/common';
 import HrStatusBadge from '../components/HrStatusBadge';
 import {
   useGetHrAttendanceSummaryReportQuery,
@@ -81,7 +81,7 @@ export default function HrReportsPage() {
             <>
               <FormField label="From Date"><Input type="date" value={fromDate} onChange={(e) => setFromDate(e.target.value)} /></FormField>
               <FormField label="To Date"><Input type="date" value={toDate} onChange={(e) => setToDate(e.target.value)} /></FormField>
-              <FormField label="Department ID (UUID)"><Input value={departmentId} onChange={(e) => setDepartmentId(e.target.value)} placeholder="Optional UUID" /></FormField>
+              <EntitySearchSelect label="Department" optionalLabel="Optional" value={departmentId || null} onChange={(val) => setDepartmentId(val || '')} endpoint="/api/hr/departments" companyId={companyId} placeholder="All departments" />
             </>
           )}
           {(activeTab === 'leave' || activeTab === 'payroll' || activeTab === 'statutory') && (
@@ -90,7 +90,7 @@ export default function HrReportsPage() {
           {(activeTab === 'payroll' || activeTab === 'statutory') && (
             <>
               <FormField label="Month (1-12)"><Input type="number" value={month} onChange={(e) => setMonth(e.target.value)} /></FormField>
-              <FormField label="Payroll Run ID (UUID)"><Input value={payrollRunId} onChange={(e) => setPayrollRunId(e.target.value)} placeholder="Optional UUID" /></FormField>
+              <EntitySearchSelect label="Payroll Run" optionalLabel="Optional" value={payrollRunId || null} onChange={(val) => setPayrollRunId(val || '')} endpoint="/api/hr/payroll-runs" companyId={companyId} placeholder="All payroll runs" />
             </>
           )}
           {activeTab === 'statutory' && (
@@ -105,7 +105,7 @@ export default function HrReportsPage() {
             </FormField>
           )}
           {activeTab !== 'statutory' && (
-            <FormField label="Employee ID (UUID)"><Input value={employeeId} onChange={(e) => setEmployeeId(e.target.value)} placeholder="Optional UUID" /></FormField>
+            <EntitySearchSelect label="Employee" optionalLabel="Optional" value={employeeId || null} onChange={(val) => setEmployeeId(val || '')} endpoint="/api/hr/employees" companyId={companyId} placeholder="All employees" />
           )}
         </div>
 

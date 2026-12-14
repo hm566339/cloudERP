@@ -1,9 +1,230 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { MapPin, RotateCcw, Sparkles, Edit3, AlertCircle, X } from 'lucide-react';
-import { Modal, FormField, Input, Select, Button } from '../../../components/common';
+import { MapPin, RotateCcw, Sparkles, Edit3, AlertCircle, X, ChevronDown, Search, RefreshCw } from 'lucide-react';
+import { Modal, FormField, Input, Select, Button, EntitySearchSelect } from '../../../components/common';
 import { useLazyPreviewHrCodeQuery } from '../../../api/hr';
 
 const CODE_REGEX = /^[A-Z0-9][A-Z0-9_-]{1,59}$/;
+
+function SearchableSelectField({ field, value, onChange }) {
+  const [isOpen, setIsOpen] = useState(false);
+  const [search, setSearch] = useState('');
+  const [manualMode, setManualMode] = useState(false);
+  const containerRef = useRef(null);
+  const searchInputRef = useRef(null);
+
+  const allOptions = field.options || [];
+  const inactiveOptions = field.inactiveOptions || [];
+  const selectedOption =
+    allOptions.find((o) => o.value === value) ||
+    inactiveOptions.find((o) => o.value === value) ||
+    null;
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const handleClickOutside = (e) => {
+      if (containerRef.current && !containerRef.current.contains(e.target)) {
+        setIsOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, [isOpen]);
+
+  useEffect(() => {
+    if (isOpen && searchInputRef.current) {
+      searchInputRef.current.focus();
+    }
+  }, [isOpen]);
+
+  const query = search.trim().toLowerCase();
+  const visibleOptions = allOptions.filter((opt) => {
+    if (!query) return true;
+    const hay = `${opt.label || ''} ${opt.subtext || ''} ${opt.searchText || ''}`.toLowerCase();
+    return hay.includes(query);
+  });
+
+  if (manualMode) {
+    return (
+      <div className="space-y-1.5">
+        <div className="flex items-center justify-between gap-2">
+          <label className="text-xs font-medium text-zinc-700 dark:text-[#E6E8EE]">
+            {field.label}
+            {field.optionalLabel && (
+              <span className="ml-1 text-[11px] font-normal text-zinc-400 dark:text-[#8E95A5]">
+                ({field.optionalLabel})
+              </span>
+            )}
+          </label>
+          <button
+            type="button"
+            onClick={() => setManualMode(false)}
+            className="text-[11px] font-medium text-emerald-700 dark:text-emerald-400 hover:underline whitespace-nowrap"
+          >
+            Back to dropdown
+          </button>
+        </div>
+        <Input
+          type="text"
+          name={field.name}
+          value={value ?? ''}
+          onChange={(e) => onChange(e.target.value.trim())}
+          placeholder="Enter Warehouse UUID (optional)"
+          className="font-mono text-xs"
+        />
+        {field.helperText && (
+          <p className="text-[11px] text-zinc-500 dark:text-[#8E95A5]">{field.helperText}</p>
+        )}
+      </div>
+    );
+  }
+
+  return (
+    <div ref={containerRef} className="relative space-y-1">
+      <div className="flex items-center justify-between gap-2">
+        <label className="text-xs font-medium text-zinc-700 dark:text-[#E6E8EE]">
+          {field.label}
+          {field.required && <span className="text-rose-500 ml-0.5">*</span>}
+          {!field.required && field.optionalLabel && (
+            <span className="ml-1 text-[11px] font-normal text-zinc-400 dark:text-[#8E95A5]">
+              ({field.optionalLabel})
+            </span>
+          )}
+        </label>
+      </div>
+
+      <div className="relative">
+        <button
+          type="button"
+          onClick={() => setIsOpen((o) => !o)}
+          aria-expanded={isOpen}
+          className="w-full flex items-center justify-between gap-2 rounded-lg border border-zinc-200 dark:border-[#2A2F3D] bg-white dark:bg-[#161922] px-3 py-2 text-left text-xs text-zinc-900 dark:text-[#E6E8EE] hover:border-zinc-300 dark:hover:border-[#3A4154] focus:outline-none focus:ring-2 focus:ring-primary/30 transition-colors"
+        >
+          <span className={`truncate ${selectedOption || value ? 'text-zinc-900 dark:text-[#E6E8EE]' : 'text-zinc-400 dark:text-[#6B7184]'}`}>
+            {selectedOption
+              ? `${selectedOption.label}${selectedOption.inactive ? ' (Inactive)' : ''}`
+              : value
+                ? `Warehouse (${String(value).slice(0, 8)}...)`
+                : (field.placeholder || `Select ${field.label}...`)}
+          </span>
+          <span className="flex items-center gap-1 shrink-0">
+            {value && (
+              <span
+                role="button"
+                tabIndex={0}
+                aria-label="Clear warehouse selection"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onChange('');
+                  setSearch('');
+                }}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    onChange('');
+                    setSearch('');
+                  }
+                }}
+                className="p-0.5 rounded hover:bg-zinc-100 dark:hover:bg-[#222736] text-zinc-400 hover:text-zinc-600 dark:hover:text-[#E6E8EE]"
+              >
+                <X size={13} />
+              </span>
+            )}
+            <ChevronDown size={14} className={`text-zinc-400 transition-transform ${isOpen ? 'rotate-180' : ''}`} />
+          </span>
+        </button>
+
+        {isOpen && (
+          <div className="absolute z-50 mt-1 w-full rounded-lg border border-zinc-200 dark:border-[#2A2F3D] bg-white dark:bg-[#1D212C] shadow-lg overflow-hidden">
+            <div className="p-2 border-b border-zinc-100 dark:border-[#2A2F3D] flex items-center gap-1.5">
+              <Search size={13} className="text-zinc-400 shrink-0" />
+              <input
+                ref={searchInputRef}
+                type="text"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                placeholder={field.searchPlaceholder || 'Search by code or name...'}
+                className="w-full bg-transparent text-xs text-zinc-900 dark:text-[#E6E8EE] placeholder:text-zinc-400 focus:outline-none"
+              />
+            </div>
+
+            <div className="max-h-48 overflow-y-auto py-1">
+              {field.isLoading ? (
+                <div className="px-3 py-2.5 text-xs text-zinc-500 dark:text-[#8E95A5]">
+                  {field.loadingText || 'Loading options...'}
+                </div>
+              ) : visibleOptions.length === 0 ? (
+                <div className="px-3 py-2.5 text-xs text-zinc-500 dark:text-[#8E95A5]">
+                  {field.emptyText || 'No active options found'}
+                </div>
+              ) : (
+                visibleOptions.map((opt) => {
+                  const isSelected = opt.value === value;
+                  return (
+                    <button
+                      key={opt.value}
+                      type="button"
+                      onClick={() => {
+                        onChange(opt.value);
+                        setIsOpen(false);
+                        setSearch('');
+                      }}
+                      className={`w-full px-3 py-2 text-left transition-colors hover:bg-zinc-50 dark:hover:bg-[#222736] ${
+                        isSelected ? 'bg-emerald-50/70 dark:bg-emerald-950/30' : ''
+                      }`}
+                    >
+                      <div className="text-xs font-medium text-zinc-900 dark:text-[#E6E8EE] truncate">
+                        {opt.label}
+                      </div>
+                      {opt.subtext && (
+                        <div className="text-[11px] text-zinc-500 dark:text-[#8E95A5] truncate">
+                          {opt.subtext}
+                        </div>
+                      )}
+                    </button>
+                  );
+                })
+              )}
+            </div>
+          </div>
+        )}
+      </div>
+
+      {field.isError && (
+        <div className="flex flex-wrap items-center justify-between gap-2 pt-0.5 text-[11px] text-amber-700 dark:text-amber-300">
+          <span>{field.errorText || "Couldn't load options right now."}</span>
+          <span className="inline-flex items-center gap-2 shrink-0">
+            {field.onRetry && (
+              <button
+                type="button"
+                onClick={field.onRetry}
+                className="inline-flex items-center gap-1 font-medium hover:underline"
+              >
+                <RefreshCw size={10} /> Retry
+              </button>
+            )}
+            {field.allowManualUuidFallback && (
+              <button
+                type="button"
+                onClick={() => {
+                  setIsOpen(false);
+                  setManualMode(true);
+                }}
+                className="font-medium hover:underline"
+              >
+                Enter Warehouse UUID manually
+              </button>
+            )}
+          </span>
+        </div>
+      )}
+
+      {!field.isError && field.helperText && (
+        <p className="text-[11px] text-zinc-500 dark:text-[#8E95A5]">{field.helperText}</p>
+      )}
+    </div>
+  );
+}
 
 function createIdempotencyKey() {
   if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
@@ -138,6 +359,10 @@ export default function HrCrudModal({
         setFormError(`${f.label} is required.`);
         return;
       }
+      if (f.type === 'entity-select' || f.type === 'searchable-select') {
+        payload[f.name] = val ? val : null;
+        continue;
+      }
       if (val === '' || val === undefined) {
         if (f.omitWhenEmpty !== false) continue;
         payload[f.name] = null;
@@ -237,7 +462,7 @@ export default function HrCrudModal({
                         variant="secondary"
                         onClick={handleUseCurrentLocation}
                         disabled={isLocating}
-                        className="whitespace-nowrap shrink-0 self-start sm:self-center inline-flex items-center gap-1.5 px-3"
+                        className="whitespace-nowrap shrink-0 self-start sm:self-center inline-flex items-center justify-center gap-1.5 px-3"
                       >
                         <MapPin size={14} className="shrink-0" />
                         <span>{isLocating ? 'Locating...' : (f.label || 'Use Current Location')}</span>
@@ -336,6 +561,43 @@ export default function HrCrudModal({
                           ? 'Preview only — final unique code is assigned atomically on save.'
                           : 'Uppercase A-Z, 0-9, hyphens or underscores (2-60 chars).'}
                     </p>
+                  </div>
+                );
+              }
+
+              if (f.type === 'entity-select') {
+                return (
+                  <div key={f.name} className={colSpan}>
+                    <EntitySearchSelect
+                      name={f.name}
+                      label={f.label}
+                      required={f.required}
+                      optionalLabel={f.optionalLabel}
+                      value={formData[f.name] || null}
+                      onChange={(val) => handleChange(f, val || '')}
+                      endpoint={f.endpoint}
+                      companyId={companyId}
+                      params={f.params}
+                      mapOption={f.mapOption}
+                      placeholder={f.placeholder || `Select ${f.label}...`}
+                      searchPlaceholder={f.searchPlaceholder}
+                      helperText={f.helperText}
+                      excludeIds={f.excludeSelf && initialData?.id ? [initialData.id] : f.excludeIds}
+                      disabled={f.disabled}
+                      allowManualFallback={f.allowManualFallback !== false}
+                    />
+                  </div>
+                );
+              }
+
+              if (f.type === 'searchable-select') {
+                return (
+                  <div key={f.name} className={colSpan}>
+                    <SearchableSelectField
+                      field={f}
+                      value={formData[f.name] ?? ''}
+                      onChange={(val) => handleChange(f, val)}
+                    />
                   </div>
                 );
               }

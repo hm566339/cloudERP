@@ -234,7 +234,7 @@ export default function StockReservationForm({
             </div>
 
             <div>
-              <label className="text-[9.6px] font-bold text-zinc-700 mb-1.5 block">Reference ID (UUID)</label>
+              <label className="text-[9.6px] font-bold text-zinc-700 mb-1.5 block">Reference Document ID (Optional)</label>
               <input
                 type="text"
                 name="referenceId"

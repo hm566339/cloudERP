@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { useParams } from 'react-router-dom';
 import { Building2, CheckCircle2, Plus, GitBranch, Layers, Award, Clock, Settings, Info } from 'lucide-react';
 import { useAppDispatch, useAppSelector } from '../../../app/hooks';
@@ -6,11 +6,12 @@ import { addAlert } from '../../notifications/notificationSlice';
 import { selectAuthContext } from '../../auth/authSlice';
 import PageHeader from '../../../components/common/PageHeader';
 import ModuleTabs from '../../../components/module-tabs';
-import { Button, FormField, Input } from '../../../components/common';
+import { Button, FormField, Input, EntitySearchSelect } from '../../../components/common';
 import HrResourceTab from '../components/HrResourceTab';
 import HrStatusBadge from '../components/HrStatusBadge';
 import { extractHrApiError } from '../components/HrCrudModal';
 import useHrPermissions from '../hooks/useHrPermissions';
+import { useGetWarehousesQuery } from '../../../api/inventory/inventory.api';
 import {
   useGetBranchesQuery, useCreateBranchMutation, useUpdateBranchMutation, useDeleteBranchMutation,
   useGetDepartmentsQuery, useCreateDepartmentMutation, useUpdateDepartmentMutation, useDeleteDepartmentMutation,
@@ -47,6 +48,47 @@ export default function HrOrganizationPage({ initialTab = 'branches' }) {
   const isSettingsUninitialized = settingsError?.status === 404 || (!settingsRes?.data?.id && !settingsRes?.id);
   const [upsertSettings, { isLoading: isSavingSettings }] = useUpsertHrCompanySettingsMutation();
   const [assignPrimaryShift] = useAssignPrimaryShiftMutation();
+
+  const {
+    data: warehousesRes,
+    isLoading: isLoadingWarehouses,
+    isFetching: isFetchingWarehouses,
+    isError: isWarehousesError,
+    refetch: refetchWarehouses,
+  } = useGetWarehousesQuery({ companyId, size: 200 }, { skip: !companyId });
+
+  const { activeWarehouseOptions, inactiveWarehouseOptions } = useMemo(() => {
+    const raw = Array.isArray(warehousesRes)
+      ? warehousesRes
+      : Array.isArray(warehousesRes?.data)
+        ? warehousesRes.data
+        : Array.isArray(warehousesRes?.content)
+          ? warehousesRes.content
+          : [];
+    const toOption = (w, inactive = false) => {
+      const code = w.warehouseCode || w.code;
+      const name = w.warehouseName || w.name || code || w.id;
+      return {
+        value: w.id,
+        label: code && name && code !== name ? `${code} — ${name}` : name,
+        subtext: [w.city, w.state, w.country].filter(Boolean).join(', '),
+        searchText: `${code || ''} ${name || ''} ${w.city || ''}`,
+        inactive,
+      };
+    };
+    const active = [];
+    const inactive = [];
+    raw.forEach((w) => {
+      if (!w || w.isDeleted === true) return;
+      const isActive = !w.status || String(w.status).toUpperCase() === 'ACTIVE';
+      if (isActive) {
+        active.push(toOption(w, false));
+      } else {
+        inactive.push(toOption(w, true));
+      }
+    });
+    return { activeWarehouseOptions: active, inactiveWarehouseOptions: inactive };
+  }, [warehousesRes]);
 
   const defaultPrefix = activeCompany?.code
     ? `${String(activeCompany.code).toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6) || 'EMP'}-`
@@ -186,7 +228,25 @@ export default function HrOrganizationPage({ initialTab = 'branches' }) {
               { name: 'phone', label: 'Phone' },
               { name: 'email', label: 'Email', type: 'email' },
               { name: 'timezone', label: 'Timezone', defaultValue: 'Asia/Kolkata' },
-              { name: 'inventoryWarehouseId', label: 'Inventory Warehouse ID (UUID)' },
+              {
+                name: 'inventoryWarehouseId',
+                label: 'Default Inventory Warehouse',
+                optionalLabel: 'Optional',
+                helperText: 'Optional: Link this branch to its primary inventory warehouse.',
+                placeholder: 'Select default warehouse (optional)...',
+                searchPlaceholder: 'Search by warehouse code or name...',
+                type: 'searchable-select',
+                omitWhenEmpty: false,
+                options: activeWarehouseOptions,
+                inactiveOptions: inactiveWarehouseOptions,
+                isLoading: isLoadingWarehouses || isFetchingWarehouses,
+                isError: isWarehousesError,
+                errorText: "Couldn't load warehouses right now.",
+                loadingText: 'Loading warehouses...',
+                emptyText: 'No active warehouses found',
+                onRetry: refetchWarehouses,
+                allowManualUuidFallback: true,
+              },
               { name: 'latitude', label: 'Latitude', type: 'number', step: 'any', placeholder: 'e.g. 28.613939' },
               { name: 'longitude', label: 'Longitude', type: 'number', step: 'any', placeholder: 'e.g. 77.209021' },
               { name: 'geofenceRadiusMeters', label: 'Geofence Radius (meters)', type: 'number', defaultValue: 150 },
@@ -220,10 +280,10 @@ export default function HrOrganizationPage({ initialTab = 'branches' }) {
             fields={[
               { name: 'code', label: 'Code', autoCodeEntity: 'DEPARTMENT' },
               { name: 'name', label: 'Name', required: true },
-              { name: 'branchId', label: 'Branch ID (UUID)' },
-              { name: 'parentDepartmentId', label: 'Parent Department ID (UUID)' },
-              { name: 'headEmployeeId', label: 'Head Employee ID (UUID)' },
-              { name: 'accountCostCenterId', label: 'Account Cost Center ID (UUID)' },
+              { name: 'branchId', label: 'Branch', type: 'entity-select', endpoint: '/api/hr/branches' },
+              { name: 'parentDepartmentId', label: 'Parent Department', type: 'entity-select', endpoint: '/api/hr/departments', excludeSelf: true },
+              { name: 'headEmployeeId', label: 'Department Head', type: 'entity-select', endpoint: '/api/hr/employees' },
+              { name: 'accountCostCenterId', label: 'Cost Center', type: 'entity-select', endpoint: '/api/account/cost-centers' },
               { name: 'description', label: 'Description', type: 'textarea' },
               { name: 'isActive', label: 'Active', type: 'checkbox', defaultValue: true },
             ]}
@@ -253,7 +313,7 @@ export default function HrOrganizationPage({ initialTab = 'branches' }) {
             fields={[
               { name: 'code', label: 'Code', autoCodeEntity: 'DESIGNATION' },
               { name: 'title', label: 'Title', required: true },
-              { name: 'departmentId', label: 'Department ID (UUID)' },
+              { name: 'departmentId', label: 'Department', type: 'entity-select', endpoint: '/api/hr/departments' },
               { name: 'gradeLevel', label: 'Grade Level' },
               { name: 'description', label: 'Description', type: 'textarea' },
               { name: 'isActive', label: 'Active', type: 'checkbox', defaultValue: true },
@@ -337,9 +397,15 @@ export default function HrOrganizationPage({ initialTab = 'branches' }) {
               <FormField label="Next Employee Sequence">
                 <Input type="number" value={settingsForm.employeeIdSeq} onChange={(e) => setSettingsForm((p) => ({ ...p, employeeIdSeq: e.target.value }))} />
               </FormField>
-              <FormField label="Default Shift ID (UUID)">
-                <Input value={settingsForm.defaultShiftId} onChange={(e) => setSettingsForm((p) => ({ ...p, defaultShiftId: e.target.value }))} />
-              </FormField>
+              <EntitySearchSelect
+                label="Default Shift"
+                optionalLabel="Optional"
+                value={settingsForm.defaultShiftId || null}
+                onChange={(val) => setSettingsForm((p) => ({ ...p, defaultShiftId: val || '' }))}
+                endpoint="/api/hr/shifts"
+                companyId={companyId}
+                placeholder="Select default shift..."
+              />
               <FormField label="Working Days Per Month">
                 <Input type="number" value={settingsForm.workingDaysPerMonth} onChange={(e) => setSettingsForm((p) => ({ ...p, workingDaysPerMonth: e.target.value }))} />
               </FormField>

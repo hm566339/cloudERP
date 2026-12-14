@@ -108,8 +108,8 @@ export default function HrEssPage() {
                   { label: 'Urgent', value: 'URGENT' },
                 ],
               },
-              { name: 'branchId', label: 'Branch ID (UUID)' },
-              { name: 'departmentId', label: 'Department ID (UUID)' },
+              { name: 'branchId', label: 'Branch', type: 'entity-select', endpoint: '/api/hr/branches' },
+              { name: 'departmentId', label: 'Department', type: 'entity-select', endpoint: '/api/hr/departments' },
               { name: 'content', label: 'Content', type: 'textarea', required: true },
               { name: 'isActive', label: 'Active', type: 'checkbox', defaultValue: true },
             ]}
@@ -148,7 +148,7 @@ export default function HrEssPage() {
               { id: 'workflowStatus', label: 'Workflow', render: (v) => (v ? <HrStatusBadge status={v} /> : '-') },
             ]}
             fields={[
-              { name: 'employeeId', label: 'Employee ID (UUID)', required: true },
+              { name: 'employeeId', label: 'Employee', type: 'entity-select', endpoint: '/api/hr/employees', required: true },
               { name: 'requestType', label: 'Request Type', required: true, placeholder: 'NOC / ADDRESS_CHANGE / LETTER' },
               { name: 'subject', label: 'Subject', required: true },
               { name: 'description', label: 'Description', type: 'textarea', required: true },

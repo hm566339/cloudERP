@@ -17,6 +17,7 @@ import Modal from '../../../components/common/Modal';
 import StatusBadge from '../../../components/common/StatusBadge';
 import { useRoutePath } from "../../../hooks/useRoutePath";
 import CustomSelect from '../../../components/common/CustomSelect';
+import EntitySearchSelect from '../../../components/common/EntitySearchSelect';
 
 const fmt = (n) => (n ?? 0).toLocaleString('en-IN', { minimumFractionDigits: 2 });
 
@@ -721,17 +722,14 @@ export default function JournalLineDetails() {
         maxWidth="max-w-xl"
       >
         <form onSubmit={handleEditSubmit} className="space-y-4">
-          <div className="space-y-1.5">
-            <label className="text-sm font-semibold text-zinc-700 dark:text-zinc-300">Account ID *</label>
-            <input
-              type="text"
-              value={editFormData.accountId}
-              onChange={(e) => setEditFormData(prev => ({ ...prev, accountId: e.target.value }))}
-              className="input-field w-full"
-              placeholder="Enter Account UUID"
-              required
-            />
-          </div>
+          <EntitySearchSelect
+            label="Account"
+            required
+            value={editFormData.accountId || null}
+            onChange={(val) => setEditFormData(prev => ({ ...prev, accountId: val || '' }))}
+            endpoint="/api/account/chart-of-accounts"
+            placeholder="Select GL account..."
+          />
 
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-1.5">

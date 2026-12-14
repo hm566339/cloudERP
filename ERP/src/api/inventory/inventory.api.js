@@ -38,9 +38,16 @@ export const inventoryApiSlice = baseApi.injectEndpoints({
     getWarehouses: builder.query({
       query: (companyIdArg) => {
         const compId = extractId(companyIdArg) || getActiveCompanyId();
+        const extraParams =
+          typeof companyIdArg === 'object' && companyIdArg !== null
+            ? { ...companyIdArg }
+            : {};
+        delete extraParams.id;
+        delete extraParams.companyId;
         return {
           url: '/api/inventory/warehouses',
-          params: buildRoleBasedCompanyParams({}, { companyId: compId }),
+          params: buildRoleBasedCompanyParams(extraParams, { companyId: compId }),
+          headers: compId ? { 'X-Company-Id': compId } : undefined,
         };
       },
       providesTags: ['Inventory'],

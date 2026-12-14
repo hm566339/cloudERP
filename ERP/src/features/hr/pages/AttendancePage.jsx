@@ -212,10 +212,10 @@ export default function AttendancePage({ initialTab = 'records' }) {
               { id: 'workflowStatus', label: 'Workflow', render: (v) => <HrWorkflowCell workflowStatus={v} tabAutomation={automationsByTabKey.records} /> },
             ]}
             fields={[
-              { name: 'employeeId', label: 'Employee ID (UUID)', required: true },
+              { name: 'employeeId', label: 'Employee', type: 'entity-select', endpoint: '/api/hr/employees', required: true },
               { name: 'attendanceDate', label: 'Attendance Date', type: 'date', required: true },
-              { name: 'branchId', label: 'Branch ID (UUID)' },
-              { name: 'shiftId', label: 'Shift ID (UUID)' },
+              { name: 'branchId', label: 'Branch', type: 'entity-select', endpoint: '/api/hr/branches' },
+              { name: 'shiftId', label: 'Shift', type: 'entity-select', endpoint: '/api/hr/shifts' },
               {
                 name: 'status',
                 label: 'Status',
@@ -254,8 +254,8 @@ export default function AttendancePage({ initialTab = 'records' }) {
               { id: 'idempotencyKey', label: 'Idempotency Key', render: (v) => <span className="font-mono text-[11px]">{v || '-'}</span> },
             ]}
             fields={[
-              { name: 'employeeId', label: 'Employee ID (UUID)', required: true },
-              { name: 'branchId', label: 'Branch ID (UUID)' },
+              { name: 'employeeId', label: 'Employee', type: 'entity-select', endpoint: '/api/hr/employees', required: true },
+              { name: 'branchId', label: 'Branch', type: 'entity-select', endpoint: '/api/hr/branches' },
               { name: 'punchTime', label: 'Punch Time (ISO-8601)', required: true, placeholder: '2026-12-08T09:00:00+05:30' },
               {
                 name: 'punchType',
@@ -318,8 +318,8 @@ export default function AttendancePage({ initialTab = 'records' }) {
               { id: 'workflowStatus', label: 'Workflow', render: (v) => (v ? <HrStatusBadge status={v} /> : '-') },
             ]}
             fields={[
-              { name: 'employeeId', label: 'Employee ID (UUID)', required: true },
-              { name: 'attendanceRecordId', label: 'Attendance Record ID (UUID)' },
+              { name: 'employeeId', label: 'Employee', type: 'entity-select', endpoint: '/api/hr/employees', required: true },
+              { name: 'attendanceRecordId', label: 'Attendance Record', type: 'entity-select', endpoint: '/api/hr/attendance-records' },
               { name: 'attendanceDate', label: 'Attendance Date', type: 'date', required: true },
               { name: 'requestedStatus', label: 'Requested Status', defaultValue: 'PRESENT' },
               { name: 'reason', label: 'Reason', type: 'textarea', required: true },
@@ -349,7 +349,7 @@ export default function AttendancePage({ initialTab = 'records' }) {
               { id: 'status', label: 'Status', render: (v) => <HrStatusBadge status={v || 'ACTIVE'} /> },
             ]}
             fields={[
-              { name: 'branchId', label: 'Branch ID (UUID)', required: true },
+              { name: 'branchId', label: 'Branch', type: 'entity-select', endpoint: '/api/hr/branches', required: true },
               { name: 'cameraCode', label: 'Camera Code', autoCodeEntity: 'FACE_CAMERA' },
               { name: 'cameraName', label: 'Camera Name', required: true },
               { name: 'locationLabel', label: 'Location Label' },
@@ -390,7 +390,7 @@ export default function AttendancePage({ initialTab = 'records' }) {
               { id: 'isActive', label: 'Status', render: (v) => <HrStatusBadge status={v !== false ? 'ACTIVE' : 'INACTIVE'} /> },
             ]}
             fields={[
-              { name: 'employeeId', label: 'Employee ID (UUID)', required: true },
+              { name: 'employeeId', label: 'Employee', type: 'entity-select', endpoint: '/api/hr/employees', required: true },
               { name: 'embedding', label: 'Embedding Vector (comma-separated floats)', type: 'csv-numbers', required: true, placeholder: '0.12, -0.45, 0.88' },
               { name: 'embeddingVersion', label: 'Embedding Version', required: true, defaultValue: 'v1' },
               { name: 'qualityScore', label: 'Quality Score', type: 'number', step: '0.01', defaultValue: 0.95 },
@@ -417,9 +417,9 @@ export default function AttendancePage({ initialTab = 'records' }) {
               { id: 'verificationStatus', label: 'Status', render: (v) => <HrStatusBadge status={v} /> },
             ]}
             fields={[
-              { name: 'cameraId', label: 'Camera ID (UUID)', required: true },
-              { name: 'branchId', label: 'Branch ID (UUID)' },
-              { name: 'employeeId', label: 'Employee ID (UUID)' },
+              { name: 'cameraId', label: 'Camera', type: 'entity-select', endpoint: '/api/hr/face-cameras', required: true },
+              { name: 'branchId', label: 'Branch', type: 'entity-select', endpoint: '/api/hr/branches' },
+              { name: 'employeeId', label: 'Employee', type: 'entity-select', endpoint: '/api/hr/employees' },
               { name: 'attemptedAt', label: 'Attempted At (ISO-8601)', required: true },
               { name: 'confidenceScore', label: 'Confidence Score', type: 'number', step: '0.01' },
               { name: 'livenessPassed', label: 'Liveness Passed', type: 'checkbox', defaultValue: true },
@@ -452,7 +452,7 @@ export default function AttendancePage({ initialTab = 'records' }) {
               { id: 'isActive', label: 'Status', render: (v) => <HrStatusBadge status={v !== false ? 'ACTIVE' : 'INACTIVE'} /> },
             ]}
             fields={[
-              { name: 'branchId', label: 'Branch ID (UUID)', required: true },
+              { name: 'branchId', label: 'Branch', type: 'entity-select', endpoint: '/api/hr/branches', required: true },
               { name: 'deviceCode', label: 'Device Code', autoCodeEntity: 'BIOMETRIC_DEVICE' },
               { name: 'deviceName', label: 'Device Name', required: true },
               { name: 'manufacturer', label: 'Manufacturer' },
@@ -489,8 +489,8 @@ export default function AttendancePage({ initialTab = 'records' }) {
               { id: 'isActive', label: 'Status', render: (v) => <HrStatusBadge status={v !== false ? 'ACTIVE' : 'INACTIVE'} /> },
             ]}
             fields={[
-              { name: 'employeeId', label: 'Employee ID (UUID)', required: true },
-              { name: 'deviceId', label: 'Device ID (UUID)', required: true },
+              { name: 'employeeId', label: 'Employee', type: 'entity-select', endpoint: '/api/hr/employees', required: true },
+              { name: 'deviceId', label: 'Biometric Device', type: 'entity-select', endpoint: '/api/hr/biometric-devices', required: true },
               { name: 'biometricUserId', label: 'Biometric User ID', required: true },
               { name: 'cardNumber', label: 'Card Number' },
               { name: 'isActive', label: 'Active', type: 'checkbox', defaultValue: true },
@@ -516,7 +516,7 @@ export default function AttendancePage({ initialTab = 'records' }) {
               { id: 'status', label: 'Status', render: (v) => <HrStatusBadge status={v} /> },
             ]}
             fields={[
-              { name: 'deviceId', label: 'Device ID (UUID)', required: true },
+              { name: 'deviceId', label: 'Biometric Device', type: 'entity-select', endpoint: '/api/hr/biometric-devices', required: true },
               { name: 'syncMode', label: 'Sync Mode', required: true, defaultValue: 'PULL' },
               { name: 'recordsReceived', label: 'Records Received', type: 'number', defaultValue: 0 },
               { name: 'recordsProcessed', label: 'Records Processed', type: 'number', defaultValue: 0 },
@@ -544,7 +544,7 @@ export default function AttendancePage({ initialTab = 'records' }) {
               { id: 'idempotencyKey', label: 'Idempotency Key', render: (v) => <span className="font-mono text-[11px]">{v || '-'}</span> },
             ]}
             fields={[
-              { name: 'deviceId', label: 'Device ID (UUID)', required: true },
+              { name: 'deviceId', label: 'Biometric Device', type: 'entity-select', endpoint: '/api/hr/biometric-devices', required: true },
               { name: 'biometricUserId', label: 'Biometric User ID', required: true },
               { name: 'punchTime', label: 'Punch Time (ISO-8601)', required: true },
               { name: 'punchType', label: 'Punch Type', defaultValue: 'IN' },
@@ -562,7 +562,7 @@ export default function AttendancePage({ initialTab = 'records' }) {
         onSubmit={handleRollupSubmit}
         isSubmitting={isRollingUp}
         fields={[
-          { name: 'employeeId', label: 'Employee ID (UUID)', required: true },
+          { name: 'employeeId', label: 'Employee', type: 'entity-select', endpoint: '/api/hr/employees', required: true },
           { name: 'workDate', label: 'Work Date', type: 'date', required: true, defaultValue: new Date().toISOString().slice(0, 10) },
         ]}
       />

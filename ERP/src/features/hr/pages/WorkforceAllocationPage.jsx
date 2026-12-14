@@ -58,12 +58,12 @@ export default function WorkforceAllocationPage() {
             { id: 'isActive', label: 'Status', render: (v) => <HrStatusBadge status={v !== false ? 'ACTIVE' : 'INACTIVE'} /> },
           ]}
           fields={[
-            { name: 'employeeId', label: 'Employee ID (UUID)', required: true },
-            { name: 'branchId', label: 'Branch ID (UUID)' },
-            { name: 'shiftId', label: 'Shift ID (UUID)' },
-            { name: 'workCenterId', label: 'Work Center ID (UUID - optional)' },
-            { name: 'manufacturingOrderId', label: 'Manufacturing Order ID (UUID)' },
-            { name: 'manufacturingOperationId', label: 'Manufacturing Operation ID (UUID)' },
+            { name: 'employeeId', label: 'Employee', type: 'entity-select', endpoint: '/api/hr/employees', required: true },
+            { name: 'branchId', label: 'Branch', type: 'entity-select', endpoint: '/api/hr/branches' },
+            { name: 'shiftId', label: 'Shift', type: 'entity-select', endpoint: '/api/hr/shifts' },
+            { name: 'workCenterId', label: 'Work Center', type: 'entity-select', endpoint: '/api/manufacturing/work-centers', optionalLabel: 'Optional' },
+            { name: 'manufacturingOrderId', label: 'Manufacturing Order', type: 'entity-select', endpoint: '/api/manufacturing/production-orders' },
+            { name: 'manufacturingOperationId', label: 'Manufacturing Operation', type: 'entity-select', endpoint: '/api/manufacturing/operations' },
             { name: 'effectiveFrom', label: 'Effective From', type: 'date', required: true },
             { name: 'effectiveTo', label: 'Effective To', type: 'date' },
             { name: 'isActive', label: 'Active', type: 'checkbox', defaultValue: true },

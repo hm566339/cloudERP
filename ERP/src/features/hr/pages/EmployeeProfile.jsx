@@ -80,7 +80,7 @@ export default function EmployeeProfile() {
               { id: 'nationality', label: 'Nationality' },
             ]}
             fields={[
-              { name: 'employeeId', label: 'Employee ID (UUID)', required: true, defaultValue: id || '' },
+              { name: 'employeeId', label: 'Employee', type: 'entity-select', endpoint: '/api/hr/employees', required: true, defaultValue: id || '' },
               { name: 'personalEmail', label: 'Personal Email', type: 'email' },
               { name: 'dateOfBirth', label: 'Date of Birth', type: 'date' },
               { name: 'gender', label: 'Gender' },
@@ -112,7 +112,7 @@ export default function EmployeeProfile() {
               { id: 'isPrimary', label: 'Primary', render: (v) => (v ? 'Yes' : 'No') },
             ]}
             fields={[
-              { name: 'employeeId', label: 'Employee ID (UUID)', required: true, defaultValue: id || '' },
+              { name: 'employeeId', label: 'Employee', type: 'entity-select', endpoint: '/api/hr/employees', required: true, defaultValue: id || '' },
               { name: 'contactName', label: 'Contact Name', required: true },
               { name: 'relationship', label: 'Relationship', required: true },
               { name: 'phone', label: 'Phone', required: true },
@@ -143,7 +143,7 @@ export default function EmployeeProfile() {
               { id: 'expiryDate', label: 'Expiry Date' },
             ]}
             fields={[
-              { name: 'employeeId', label: 'Employee ID (UUID)', required: true, defaultValue: id || '' },
+              { name: 'employeeId', label: 'Employee', type: 'entity-select', endpoint: '/api/hr/employees', required: true, defaultValue: id || '' },
               { name: 'documentType', label: 'Document Type', required: true },
               { name: 'title', label: 'Title', required: true },
               { name: 'fileName', label: 'File Name', required: true },
@@ -174,15 +174,15 @@ export default function EmployeeProfile() {
               { id: 'remarks', label: 'Remarks' },
             ]}
             fields={[
-              { name: 'employeeId', label: 'Employee ID (UUID)', required: true, defaultValue: id || '' },
+              { name: 'employeeId', label: 'Employee', type: 'entity-select', endpoint: '/api/hr/employees', required: true, defaultValue: id || '' },
               { name: 'eventType', label: 'Event Type', required: true, placeholder: 'PROMOTION / TRANSFER / CONFIRMATION' },
               { name: 'effectiveDate', label: 'Effective Date', type: 'date', required: true },
-              { name: 'fromBranchId', label: 'From Branch ID (UUID)' },
-              { name: 'toBranchId', label: 'To Branch ID (UUID)' },
-              { name: 'fromDepartmentId', label: 'From Department ID (UUID)' },
-              { name: 'toDepartmentId', label: 'To Department ID (UUID)' },
-              { name: 'fromDesignationId', label: 'From Designation ID (UUID)' },
-              { name: 'toDesignationId', label: 'To Designation ID (UUID)' },
+              { name: 'fromBranchId', label: 'From Branch', type: 'entity-select', endpoint: '/api/hr/branches' },
+              { name: 'toBranchId', label: 'To Branch', type: 'entity-select', endpoint: '/api/hr/branches' },
+              { name: 'fromDepartmentId', label: 'From Department', type: 'entity-select', endpoint: '/api/hr/departments' },
+              { name: 'toDepartmentId', label: 'To Department', type: 'entity-select', endpoint: '/api/hr/departments' },
+              { name: 'fromDesignationId', label: 'From Designation', type: 'entity-select', endpoint: '/api/hr/designations' },
+              { name: 'toDesignationId', label: 'To Designation', type: 'entity-select', endpoint: '/api/hr/designations' },
               { name: 'remarks', label: 'Remarks', type: 'textarea' },
             ]}
           />

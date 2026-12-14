@@ -107,7 +107,7 @@ export default function HrLoansFnfPage() {
               { id: 'amount', label: 'Amount' },
             ]}
             fields={[
-              { name: 'employeeId', label: 'Employee ID (UUID)', required: true },
+              { name: 'employeeId', label: 'Employee', type: 'entity-select', endpoint: '/api/hr/employees', required: true },
               { name: 'overtimeDate', label: 'Overtime Date', type: 'date', required: true },
               { name: 'hours', label: 'Hours', type: 'number', step: '0.25', required: true },
               { name: 'rateMultiplier', label: 'Rate Multiplier', type: 'number', step: '0.1', defaultValue: 1.5 },
@@ -151,7 +151,7 @@ export default function HrLoansFnfPage() {
               { id: 'workflowStatus', label: 'Workflow', render: (v) => (v ? <HrStatusBadge status={v} /> : '-') },
             ]}
             fields={[
-              { name: 'employeeId', label: 'Employee ID (UUID)', required: true },
+              { name: 'employeeId', label: 'Employee', type: 'entity-select', endpoint: '/api/hr/employees', required: true },
               { name: 'requestDate', label: 'Request Date', type: 'date', required: true },
               { name: 'amount', label: 'Amount', type: 'number', step: '0.01', required: true },
               { name: 'deductionMonth', label: 'Deduction Month (1-12)', type: 'number', required: true, defaultValue: new Date().getMonth() + 1 },
@@ -183,7 +183,7 @@ export default function HrLoansFnfPage() {
               { id: 'status', label: 'Status', render: (v) => <HrStatusBadge status={v || 'ACTIVE'} /> },
             ]}
             fields={[
-              { name: 'employeeId', label: 'Employee ID (UUID)', required: true },
+              { name: 'employeeId', label: 'Employee', type: 'entity-select', endpoint: '/api/hr/employees', required: true },
               { name: 'loanCode', label: 'Loan Code', autoCodeEntity: 'EMPLOYEE_LOAN' },
               { name: 'principalAmount', label: 'Principal Amount', type: 'number', step: '0.01', required: true },
               { name: 'interestRate', label: 'Interest Rate (%)', type: 'number', step: '0.01', defaultValue: 0 },
@@ -217,8 +217,8 @@ export default function HrLoansFnfPage() {
               { id: 'balanceAfter', label: 'Balance After' },
             ]}
             fields={[
-              { name: 'loanId', label: 'Loan ID (UUID)', required: true },
-              { name: 'payrollItemId', label: 'Payroll Item ID (UUID)' },
+              { name: 'loanId', label: 'Loan', type: 'entity-select', endpoint: '/api/hr/employee-loans', required: true },
+              { name: 'payrollItemId', label: 'Payroll Item', type: 'entity-select', endpoint: '/api/hr/payroll-items' },
               { name: 'repaymentDate', label: 'Repayment Date', type: 'date', required: true },
               { name: 'amount', label: 'Amount', type: 'number', step: '0.01', required: true },
               { name: 'balanceAfter', label: 'Balance After', type: 'number', step: '0.01', required: true },
@@ -246,9 +246,9 @@ export default function HrLoansFnfPage() {
               { id: 'status', label: 'Status', render: (v) => <HrStatusBadge status={v || 'PENDING'} /> },
             ]}
             fields={[
-              { name: 'employeeId', label: 'Employee ID (UUID)', required: true },
-              { name: 'employeeSalaryId', label: 'Employee Salary ID (UUID)', required: true },
-              { name: 'payrollItemId', label: 'Payroll Item ID (UUID)' },
+              { name: 'employeeId', label: 'Employee', type: 'entity-select', endpoint: '/api/hr/employees', required: true },
+              { name: 'employeeSalaryId', label: 'Employee Salary', type: 'entity-select', endpoint: '/api/hr/employee-salaries', required: true },
+              { name: 'payrollItemId', label: 'Payroll Item', type: 'entity-select', endpoint: '/api/hr/payroll-items' },
               { name: 'arrearMonth', label: 'Arrear Month (1-12)', type: 'number', required: true },
               { name: 'arrearYear', label: 'Arrear Year', type: 'number', required: true },
               { name: 'amount', label: 'Amount', type: 'number', step: '0.01', required: true },
@@ -278,8 +278,8 @@ export default function HrLoansFnfPage() {
               { id: 'netSettlementAmount', label: 'Net Settlement' },
             ]}
             fields={[
-              { name: 'employeeId', label: 'Employee ID (UUID)', required: true },
-              { name: 'payrollRunId', label: 'Payroll Run ID (UUID)' },
+              { name: 'employeeId', label: 'Employee', type: 'entity-select', endpoint: '/api/hr/employees', required: true },
+              { name: 'payrollRunId', label: 'Payroll Run', type: 'entity-select', endpoint: '/api/hr/payroll-runs' },
               { name: 'exitDate', label: 'Exit Date', type: 'date', required: true },
               { name: 'leaveEncashmentDays', label: 'Leave Encashment Days', type: 'number', step: '0.5', defaultValue: 0 },
               { name: 'leaveEncashmentAmount', label: 'Leave Encashment Amount', type: 'number', step: '0.01', defaultValue: 0 },
