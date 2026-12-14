@@ -2017,20 +2017,49 @@
                     ]
                 },
                 {
-                    "id": "b8b78d5b-33f8-408d-8692-a0f6f8aa5ef3",
-                    "name": "MANUFACTURING",
-                    "code": "manufacturing",
-                    "host": "https://www.mark2.in/erp/manufacturing",
+                    "id": "073f5a5c-2651-4abc-b3a6-825fa547c62c",
+                    "name": "INVENTORY",
+                    "code": "inventory",
+                    "host": "https://www.mark2.in/erp/inventory",
                     "active": true,
-                    "features": []
-                },
-                {
-                    "id": "375eb6ca-575b-4efb-a84c-b25093361e66",
-                    "name": "CRM",
-                    "code": "crm",
-                    "host": "https://www.mark2.in/erp/crm",
-                    "active": true,
-                    "features": []
+                    "features": [
+                        {
+                            "id": null,
+                            "code": "INVENTORY_REPORTS",
+                            "name": "Inventory Reports",
+                            "featureCode": "INVENTORY_REPORTS",
+                            "featureName": "Inventory Reports",
+                            "permissions": [
+                                {
+                                    "featureCode": "INVENTORY_REPORTS",
+                                    "action": "READ",
+                                    "permissionCode": "INVENTORY_REPORTS:READ",
+                                    "moduleName": "INVENTORY",
+                                    "source": "ROLE",
+                                    "active": true,
+                                    "allowed": true
+                                },
+                                {
+                                    "featureCode": "INVENTORY_REPORTS",
+                                    "action": "WRITE",
+                                    "permissionCode": "INVENTORY_REPORTS:WRITE",
+                                    "moduleName": "INVENTORY",
+                                    "source": "ROLE",
+                                    "active": true,
+                                    "allowed": true
+                                },
+                                {
+                                    "featureCode": "INVENTORY_REPORTS",
+                                    "action": "DELETE",
+                                    "permissionCode": "INVENTORY_REPORTS:DELETE",
+                                    "moduleName": "INVENTORY",
+                                    "source": "ROLE",
+                                    "active": true,
+                                    "allowed": true
+                                }
+                            ]
+                        }
+                    ]
                 },
                 {
                     "id": "082e1b91-8ed8-4ce7-a835-3145d5a304bc",
@@ -2186,49 +2215,12 @@
                     ]
                 },
                 {
-                    "id": "073f5a5c-2651-4abc-b3a6-825fa547c62c",
-                    "name": "INVENTORY",
-                    "code": "inventory",
-                    "host": "https://www.mark2.in/erp/inventory",
+                    "id": "375eb6ca-575b-4efb-a84c-b25093361e66",
+                    "name": "CRM",
+                    "code": "crm",
+                    "host": "https://www.mark2.in/erp/crm",
                     "active": true,
-                    "features": [
-                        {
-                            "id": null,
-                            "code": "INVENTORY_REPORTS",
-                            "name": "Inventory Reports",
-                            "featureCode": "INVENTORY_REPORTS",
-                            "featureName": "Inventory Reports",
-                            "permissions": [
-                                {
-                                    "featureCode": "INVENTORY_REPORTS",
-                                    "action": "READ",
-                                    "permissionCode": "INVENTORY_REPORTS:READ",
-                                    "moduleName": "INVENTORY",
-                                    "source": "ROLE",
-                                    "active": true,
-                                    "allowed": true
-                                },
-                                {
-                                    "featureCode": "INVENTORY_REPORTS",
-                                    "action": "WRITE",
-                                    "permissionCode": "INVENTORY_REPORTS:WRITE",
-                                    "moduleName": "INVENTORY",
-                                    "source": "ROLE",
-                                    "active": true,
-                                    "allowed": true
-                                },
-                                {
-                                    "featureCode": "INVENTORY_REPORTS",
-                                    "action": "DELETE",
-                                    "permissionCode": "INVENTORY_REPORTS:DELETE",
-                                    "moduleName": "INVENTORY",
-                                    "source": "ROLE",
-                                    "active": true,
-                                    "allowed": true
-                                }
-                            ]
-                        }
-                    ]
+                    "features": []
                 },
                 {
                     "id": "f6c4f456-46d5-45ba-8a32-6fa756484960",
@@ -2652,6 +2644,14 @@
                             ]
                         }
                     ]
+                },
+                {
+                    "id": "b8b78d5b-33f8-408d-8692-a0f6f8aa5ef3",
+                    "name": "MANUFACTURING",
+                    "code": "manufacturing",
+                    "host": "https://www.mark2.in/erp/manufacturing",
+                    "active": true,
+                    "features": []
                 },
                 {
                     "id": "e90833b8-5f47-4261-8971-e481b725505e",
@@ -4668,20 +4668,49 @@
                         ]
                     },
                     {
-                        "id": "b8b78d5b-33f8-408d-8692-a0f6f8aa5ef3",
-                        "name": "MANUFACTURING",
-                        "code": "manufacturing",
-                        "host": "https://www.mark2.in/erp/manufacturing",
+                        "id": "073f5a5c-2651-4abc-b3a6-825fa547c62c",
+                        "name": "INVENTORY",
+                        "code": "inventory",
+                        "host": "https://www.mark2.in/erp/inventory",
                         "active": true,
-                        "features": []
-                    },
-                    {
-                        "id": "375eb6ca-575b-4efb-a84c-b25093361e66",
-                        "name": "CRM",
-                        "code": "crm",
-                        "host": "https://www.mark2.in/erp/crm",
-                        "active": true,
-                        "features": []
+                        "features": [
+                            {
+                                "id": null,
+                                "code": "INVENTORY_REPORTS",
+                                "name": "Inventory Reports",
+                                "featureCode": "INVENTORY_REPORTS",
+                                "featureName": "Inventory Reports",
+                                "permissions": [
+                                    {
+                                        "featureCode": "INVENTORY_REPORTS",
+                                        "action": "READ",
+                                        "permissionCode": "INVENTORY_REPORTS:READ",
+                                        "moduleName": "INVENTORY",
+                                        "source": "ROLE",
+                                        "active": true,
+                                        "allowed": true
+                                    },
+                                    {
+                                        "featureCode": "INVENTORY_REPORTS",
+                                        "action": "WRITE",
+                                        "permissionCode": "INVENTORY_REPORTS:WRITE",
+                                        "moduleName": "INVENTORY",
+                                        "source": "ROLE",
+                                        "active": true,
+                                        "allowed": true
+                                    },
+                                    {
+                                        "featureCode": "INVENTORY_REPORTS",
+                                        "action": "DELETE",
+                                        "permissionCode": "INVENTORY_REPORTS:DELETE",
+                                        "moduleName": "INVENTORY",
+                                        "source": "ROLE",
+                                        "active": true,
+                                        "allowed": true
+                                    }
+                                ]
+                            }
+                        ]
                     },
                     {
                         "id": "082e1b91-8ed8-4ce7-a835-3145d5a304bc",
@@ -4837,49 +4866,12 @@
                         ]
                     },
                     {
-                        "id": "073f5a5c-2651-4abc-b3a6-825fa547c62c",
-                        "name": "INVENTORY",
-                        "code": "inventory",
-                        "host": "https://www.mark2.in/erp/inventory",
+                        "id": "375eb6ca-575b-4efb-a84c-b25093361e66",
+                        "name": "CRM",
+                        "code": "crm",
+                        "host": "https://www.mark2.in/erp/crm",
                         "active": true,
-                        "features": [
-                            {
-                                "id": null,
-                                "code": "INVENTORY_REPORTS",
-                                "name": "Inventory Reports",
-                                "featureCode": "INVENTORY_REPORTS",
-                                "featureName": "Inventory Reports",
-                                "permissions": [
-                                    {
-                                        "featureCode": "INVENTORY_REPORTS",
-                                        "action": "READ",
-                                        "permissionCode": "INVENTORY_REPORTS:READ",
-                                        "moduleName": "INVENTORY",
-                                        "source": "ROLE",
-                                        "active": true,
-                                        "allowed": true
-                                    },
-                                    {
-                                        "featureCode": "INVENTORY_REPORTS",
-                                        "action": "WRITE",
-                                        "permissionCode": "INVENTORY_REPORTS:WRITE",
-                                        "moduleName": "INVENTORY",
-                                        "source": "ROLE",
-                                        "active": true,
-                                        "allowed": true
-                                    },
-                                    {
-                                        "featureCode": "INVENTORY_REPORTS",
-                                        "action": "DELETE",
-                                        "permissionCode": "INVENTORY_REPORTS:DELETE",
-                                        "moduleName": "INVENTORY",
-                                        "source": "ROLE",
-                                        "active": true,
-                                        "allowed": true
-                                    }
-                                ]
-                            }
-                        ]
+                        "features": []
                     },
                     {
                         "id": "f6c4f456-46d5-45ba-8a32-6fa756484960",
@@ -5303,6 +5295,14 @@
                                 ]
                             }
                         ]
+                    },
+                    {
+                        "id": "b8b78d5b-33f8-408d-8692-a0f6f8aa5ef3",
+                        "name": "MANUFACTURING",
+                        "code": "manufacturing",
+                        "host": "https://www.mark2.in/erp/manufacturing",
+                        "active": true,
+                        "features": []
                     },
                     {
                         "id": "e90833b8-5f47-4261-8971-e481b725505e",
@@ -7312,20 +7312,49 @@
                 ]
             },
             {
-                "id": "b8b78d5b-33f8-408d-8692-a0f6f8aa5ef3",
-                "name": "MANUFACTURING",
-                "code": "manufacturing",
-                "host": "https://www.mark2.in/erp/manufacturing",
+                "id": "073f5a5c-2651-4abc-b3a6-825fa547c62c",
+                "name": "INVENTORY",
+                "code": "inventory",
+                "host": "https://www.mark2.in/erp/inventory",
                 "active": true,
-                "features": []
-            },
-            {
-                "id": "375eb6ca-575b-4efb-a84c-b25093361e66",
-                "name": "CRM",
-                "code": "crm",
-                "host": "https://www.mark2.in/erp/crm",
-                "active": true,
-                "features": []
+                "features": [
+                    {
+                        "id": null,
+                        "code": "INVENTORY_REPORTS",
+                        "name": "Inventory Reports",
+                        "featureCode": "INVENTORY_REPORTS",
+                        "featureName": "Inventory Reports",
+                        "permissions": [
+                            {
+                                "featureCode": "INVENTORY_REPORTS",
+                                "action": "READ",
+                                "permissionCode": "INVENTORY_REPORTS:READ",
+                                "moduleName": "INVENTORY",
+                                "source": "ROLE",
+                                "active": true,
+                                "allowed": true
+                            },
+                            {
+                                "featureCode": "INVENTORY_REPORTS",
+                                "action": "WRITE",
+                                "permissionCode": "INVENTORY_REPORTS:WRITE",
+                                "moduleName": "INVENTORY",
+                                "source": "ROLE",
+                                "active": true,
+                                "allowed": true
+                            },
+                            {
+                                "featureCode": "INVENTORY_REPORTS",
+                                "action": "DELETE",
+                                "permissionCode": "INVENTORY_REPORTS:DELETE",
+                                "moduleName": "INVENTORY",
+                                "source": "ROLE",
+                                "active": true,
+                                "allowed": true
+                            }
+                        ]
+                    }
+                ]
             },
             {
                 "id": "082e1b91-8ed8-4ce7-a835-3145d5a304bc",
@@ -7481,49 +7510,12 @@
                 ]
             },
             {
-                "id": "073f5a5c-2651-4abc-b3a6-825fa547c62c",
-                "name": "INVENTORY",
-                "code": "inventory",
-                "host": "https://www.mark2.in/erp/inventory",
+                "id": "375eb6ca-575b-4efb-a84c-b25093361e66",
+                "name": "CRM",
+                "code": "crm",
+                "host": "https://www.mark2.in/erp/crm",
                 "active": true,
-                "features": [
-                    {
-                        "id": null,
-                        "code": "INVENTORY_REPORTS",
-                        "name": "Inventory Reports",
-                        "featureCode": "INVENTORY_REPORTS",
-                        "featureName": "Inventory Reports",
-                        "permissions": [
-                            {
-                                "featureCode": "INVENTORY_REPORTS",
-                                "action": "READ",
-                                "permissionCode": "INVENTORY_REPORTS:READ",
-                                "moduleName": "INVENTORY",
-                                "source": "ROLE",
-                                "active": true,
-                                "allowed": true
-                            },
-                            {
-                                "featureCode": "INVENTORY_REPORTS",
-                                "action": "WRITE",
-                                "permissionCode": "INVENTORY_REPORTS:WRITE",
-                                "moduleName": "INVENTORY",
-                                "source": "ROLE",
-                                "active": true,
-                                "allowed": true
-                            },
-                            {
-                                "featureCode": "INVENTORY_REPORTS",
-                                "action": "DELETE",
-                                "permissionCode": "INVENTORY_REPORTS:DELETE",
-                                "moduleName": "INVENTORY",
-                                "source": "ROLE",
-                                "active": true,
-                                "allowed": true
-                            }
-                        ]
-                    }
-                ]
+                "features": []
             },
             {
                 "id": "f6c4f456-46d5-45ba-8a32-6fa756484960",
@@ -7947,6 +7939,14 @@
                         ]
                     }
                 ]
+            },
+            {
+                "id": "b8b78d5b-33f8-408d-8692-a0f6f8aa5ef3",
+                "name": "MANUFACTURING",
+                "code": "manufacturing",
+                "host": "https://www.mark2.in/erp/manufacturing",
+                "active": true,
+                "features": []
             },
             {
                 "id": "e90833b8-5f47-4261-8971-e481b725505e",
@@ -12357,20 +12357,49 @@
                                 ]
                             },
                             {
-                                "id": "b8b78d5b-33f8-408d-8692-a0f6f8aa5ef3",
-                                "name": "MANUFACTURING",
-                                "code": "manufacturing",
-                                "host": "https://www.mark2.in/erp/manufacturing",
+                                "id": "073f5a5c-2651-4abc-b3a6-825fa547c62c",
+                                "name": "INVENTORY",
+                                "code": "inventory",
+                                "host": "https://www.mark2.in/erp/inventory",
                                 "active": true,
-                                "features": []
-                            },
-                            {
-                                "id": "375eb6ca-575b-4efb-a84c-b25093361e66",
-                                "name": "CRM",
-                                "code": "crm",
-                                "host": "https://www.mark2.in/erp/crm",
-                                "active": true,
-                                "features": []
+                                "features": [
+                                    {
+                                        "id": null,
+                                        "code": "INVENTORY_REPORTS",
+                                        "name": "Inventory Reports",
+                                        "featureCode": "INVENTORY_REPORTS",
+                                        "featureName": "Inventory Reports",
+                                        "permissions": [
+                                            {
+                                                "featureCode": "INVENTORY_REPORTS",
+                                                "action": "READ",
+                                                "permissionCode": "INVENTORY_REPORTS:READ",
+                                                "moduleName": "INVENTORY",
+                                                "source": "ROLE",
+                                                "active": true,
+                                                "allowed": true
+                                            },
+                                            {
+                                                "featureCode": "INVENTORY_REPORTS",
+                                                "action": "WRITE",
+                                                "permissionCode": "INVENTORY_REPORTS:WRITE",
+                                                "moduleName": "INVENTORY",
+                                                "source": "ROLE",
+                                                "active": true,
+                                                "allowed": true
+                                            },
+                                            {
+                                                "featureCode": "INVENTORY_REPORTS",
+                                                "action": "DELETE",
+                                                "permissionCode": "INVENTORY_REPORTS:DELETE",
+                                                "moduleName": "INVENTORY",
+                                                "source": "ROLE",
+                                                "active": true,
+                                                "allowed": true
+                                            }
+                                        ]
+                                    }
+                                ]
                             },
                             {
                                 "id": "082e1b91-8ed8-4ce7-a835-3145d5a304bc",
@@ -12526,49 +12555,12 @@
                                 ]
                             },
                             {
-                                "id": "073f5a5c-2651-4abc-b3a6-825fa547c62c",
-                                "name": "INVENTORY",
-                                "code": "inventory",
-                                "host": "https://www.mark2.in/erp/inventory",
+                                "id": "375eb6ca-575b-4efb-a84c-b25093361e66",
+                                "name": "CRM",
+                                "code": "crm",
+                                "host": "https://www.mark2.in/erp/crm",
                                 "active": true,
-                                "features": [
-                                    {
-                                        "id": null,
-                                        "code": "INVENTORY_REPORTS",
-                                        "name": "Inventory Reports",
-                                        "featureCode": "INVENTORY_REPORTS",
-                                        "featureName": "Inventory Reports",
-                                        "permissions": [
-                                            {
-                                                "featureCode": "INVENTORY_REPORTS",
-                                                "action": "READ",
-                                                "permissionCode": "INVENTORY_REPORTS:READ",
-                                                "moduleName": "INVENTORY",
-                                                "source": "ROLE",
-                                                "active": true,
-                                                "allowed": true
-                                            },
-                                            {
-                                                "featureCode": "INVENTORY_REPORTS",
-                                                "action": "WRITE",
-                                                "permissionCode": "INVENTORY_REPORTS:WRITE",
-                                                "moduleName": "INVENTORY",
-                                                "source": "ROLE",
-                                                "active": true,
-                                                "allowed": true
-                                            },
-                                            {
-                                                "featureCode": "INVENTORY_REPORTS",
-                                                "action": "DELETE",
-                                                "permissionCode": "INVENTORY_REPORTS:DELETE",
-                                                "moduleName": "INVENTORY",
-                                                "source": "ROLE",
-                                                "active": true,
-                                                "allowed": true
-                                            }
-                                        ]
-                                    }
-                                ]
+                                "features": []
                             },
                             {
                                 "id": "f6c4f456-46d5-45ba-8a32-6fa756484960",
@@ -12992,6 +12984,14 @@
                                         ]
                                     }
                                 ]
+                            },
+                            {
+                                "id": "b8b78d5b-33f8-408d-8692-a0f6f8aa5ef3",
+                                "name": "MANUFACTURING",
+                                "code": "manufacturing",
+                                "host": "https://www.mark2.in/erp/manufacturing",
+                                "active": true,
+                                "features": []
                             },
                             {
                                 "id": "e90833b8-5f47-4261-8971-e481b725505e",

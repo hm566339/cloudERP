@@ -125,8 +125,7 @@ export default function CompanyLayout() {
     checkIsOwnerUser(effectiveUser) ||
     membership?.memberType === 'OWNER' ||
     userRole === 'owner' ||
-    membership?.membershipType === 'OWNER' ||
-    (authContext?.companies && authContext.companies.some(c => c?.membership?.memberType === 'OWNER'))
+    membership?.membershipType === 'OWNER'
   );
   const canSwitchTenant =
     isOwnerUser ||

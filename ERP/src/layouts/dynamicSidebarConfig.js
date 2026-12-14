@@ -729,15 +729,18 @@ function filterNavigationNode(item, authContext, moduleName, canAccessCustom) {
     return item;
   }
 
-  // Root module dashboards (e.g. admin-dashboard, acc-dash, inv-dashboard, crm-dashboard)
-  // If DASHBOARD permission is defined in user permissions, enforce DASHBOARD:READ.
-  // Otherwise, if module itself is entitled, allow access to its primary dashboard.
-  if (item.id === 'admin-dashboard' || item.id === 'acc-dash' || item.id === 'inv-dashboard' || item.id === 'crm-dashboard' || item.id === 'mfg-dash') {
-    const hasExplicitDashPerm = checkHasPermission(authContext, 'DASHBOARD', 'READ') ||
-      checkHasPermission(authContext, `${moduleName}_DASHBOARD`, 'READ') ||
-      checkHasPermission(authContext, moduleName, 'READ') ||
-      checkHasPermission(authContext, 'ALL', 'READ') ||
-      checkHasPermission(authContext, 'ALL_MODULES', 'READ');
+  // Root module dashboards (e.g. admin-dashboard, acc-dash, inv-dashboard, crm-dashboard, mfg-dash)
+  // Must belong to an entitled module AND pass module-scoped dashboard/read checks when dashboard permissions exist.
+  if (item.id === 'admin-dashboard' || item.id === 'acc-dash' || item.id === 'inv-dashboard' || item.id === 'crm-dashboard' || item.id === 'mfg-dash' || item.id === 'hr-dash' || item.id === 'pur-dash') {
+    if (!hasModule(authContext, moduleName)) {
+      return null;
+    }
+
+    const hasExplicitDashPerm = checkHasPermission(authContext, 'DASHBOARD', 'READ', moduleName) ||
+      checkHasPermission(authContext, `${moduleName}_DASHBOARD`, 'READ', moduleName) ||
+      checkHasPermission(authContext, moduleName, 'READ', moduleName) ||
+      checkHasPermission(authContext, 'ALL', 'READ', moduleName) ||
+      checkHasPermission(authContext, 'ALL_MODULES', 'READ', moduleName);
 
     const hasAnyDashboardInPerms = (authContext?.permissions || []).some((p) => {
       const code = typeof p === 'string' ? p : (p?.featureCode || p?.permissionCode || '');
@@ -1034,16 +1037,16 @@ export function buildDynamicSidebar({
       continue;
     }
 
-    // If the only surviving child is the generic root dashboard and user has no explicit DASHBOARD permission,
+    // If the only surviving child is the generic root dashboard and user has no module-scoped DASHBOARD permission,
     // the parent module must not appear because all its children/features are inaccessible (Rule 4).
     const isOnlyRootDashboard = deduplicatedChildren.length === 1 &&
-      (deduplicatedChildren[0].id === 'admin-dashboard' || deduplicatedChildren[0].id === 'acc-dash' || deduplicatedChildren[0].id === 'inv-dashboard' || deduplicatedChildren[0].id === 'crm-dashboard' || deduplicatedChildren[0].id === 'mfg-dash');
+      (deduplicatedChildren[0].id === 'admin-dashboard' || deduplicatedChildren[0].id === 'acc-dash' || deduplicatedChildren[0].id === 'inv-dashboard' || deduplicatedChildren[0].id === 'crm-dashboard' || deduplicatedChildren[0].id === 'mfg-dash' || deduplicatedChildren[0].id === 'hr-dash' || deduplicatedChildren[0].id === 'pur-dash');
     if (isOnlyRootDashboard) {
-      const hasExplicitDash = checkHasPermission(normalizedContext, 'DASHBOARD', 'READ') ||
-        checkHasPermission(normalizedContext, `${moduleName}_DASHBOARD`, 'READ') ||
-        checkHasPermission(normalizedContext, moduleName, 'READ') ||
-        checkHasPermission(normalizedContext, 'ALL', 'READ') ||
-        checkHasPermission(normalizedContext, 'ALL_MODULES', 'READ');
+      const hasExplicitDash = checkHasPermission(normalizedContext, 'DASHBOARD', 'READ', moduleName) ||
+        checkHasPermission(normalizedContext, `${moduleName}_DASHBOARD`, 'READ', moduleName) ||
+        checkHasPermission(normalizedContext, moduleName, 'READ', moduleName) ||
+        checkHasPermission(normalizedContext, 'ALL', 'READ', moduleName) ||
+        checkHasPermission(normalizedContext, 'ALL_MODULES', 'READ', moduleName);
       if (!hasExplicitDash) {
         continue;
       }

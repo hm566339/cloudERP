@@ -12,7 +12,7 @@ import {
   Layers,
   Globe,
 } from 'lucide-react';
-import { isOwnerUser } from './moduleNormalization.js';
+import { isOwnerUser, hasModuleAllowedPermissions } from './moduleNormalization.js';
 
 export const MODULE_DEFINITIONS = [
   { key: 'finance', label: 'Finance & Accounts', dashboardPath: 'accounts/dashboard' },
@@ -182,7 +182,7 @@ export function getAccessibleModuleKeys({ userRole, memberType, permissions, com
 
   // Extract active entitled module keys from the backend session/context response
   const authModuleKeys = (Array.isArray(authModules) ? authModules : [])
-    .filter((m) => m && (m.active !== false && m.status !== 'INACTIVE'))
+    .filter((m) => m && m.active !== false && m.status !== 'INACTIVE' && hasModuleAllowedPermissions(m))
     .map((m) => normalizeModuleKey(m))
     .filter(Boolean);
 
@@ -217,10 +217,10 @@ export function getAccessibleModuleKeys({ userRole, memberType, permissions, com
 
   // If specific company assignments or active session modules exist, enforce company-level boundary
   if (combinedBackendKeys.length > 0) {
-    if (isOwner || userRole === 'super_admin') {
+    if (userRole === 'super_admin') {
       return [...new Set([...MODULE_DEFINITIONS.map((m) => m.key), ...combinedBackendKeys, ...permissionKeys])];
     }
-    if (userRole === 'company_admin') {
+    if (isOwner || userRole === 'company_admin') {
       return combinedBackendKeys;
     }
     return combinedBackendKeys.filter((key) => permissionKeys.includes(key));

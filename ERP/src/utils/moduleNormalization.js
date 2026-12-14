@@ -380,11 +380,10 @@ export function normalizePermissionsList(rawPermissions) {
 
     // Extract company-specific role if present
     const compRole = targetCompany?.membership?.role || targetCompany?.membership?.roles;
-    const anyCompOwnerRole = companiesList.some(isCompOwner);
-    const orgIsOwner = String(data.organization?.memberType || data.membership?.memberType || '').toUpperCase() === 'OWNER';
+    const orgIsOwner = !compRole && String(data.organization?.memberType || data.membership?.memberType || '').toUpperCase() === 'OWNER';
     const isTargetCompOwner = isCompOwner(targetCompany);
-    const rawRole = compRole || data.roles || data.role || userCtx?.role || userCtx?.roles || ((anyCompOwnerRole || orgIsOwner || isTargetCompOwner) ? 'OWNER' : null);
-    const role = normalizeRole(rawRole) || ((anyCompOwnerRole || orgIsOwner || isTargetCompOwner) ? 'owner' : null);
+    const rawRole = compRole || data.roles || data.role || userCtx?.role || userCtx?.roles || ((orgIsOwner || isTargetCompOwner) ? 'OWNER' : null);
+    const role = normalizeRole(rawRole) || ((orgIsOwner || isTargetCompOwner) ? 'owner' : null);
     const roles = targetCompany?.membership?.roles || (Array.isArray(data.roles) ? data.roles : (role ? [{ name: role, status: true }] : []));
 
     // Extract company-specific modules
@@ -446,7 +445,7 @@ export function normalizePermissionsList(rawPermissions) {
               }
 
               const rawMembership = data.membership || targetCompany?.membership || (companiesList.find(c => c?.membership)?.membership) || null;
-              const isOwnerRole = role === 'owner' || anyCompOwnerRole || orgIsOwner || isTargetCompOwner || String(compRole?.name || compRole || '').toUpperCase().includes('OWNER');
+              const isOwnerRole = role === 'owner' || orgIsOwner || isTargetCompOwner || String(compRole?.name || compRole || '').toUpperCase().includes('OWNER');
               let resolvedMembership = null;
               if (rawMembership) {
                 const mRoleName = String(rawMembership?.role?.name || rawMembership?.role || rawMembership?.memberType || rawRole || '').toUpperCase();
@@ -582,17 +581,39 @@ export function normalizePermissionsList(rawPermissions) {
              * @param {object|Array} authContextOrModules
              * @returns {string[]} e.g. ['ACCOUNT', 'INVENTORY', 'CRM']
              */
+            /**
+             * Checks whether a module entry from /me has active status and at least one
+             * active feature with at least one active & allowed permission.
+             * Legacy module descriptors without a `features` array remain allowed for backward compatibility.
+             */
+            export function hasModuleAllowedPermissions(moduleObj) {
+              if (!moduleObj || typeof moduleObj !== 'object') return false;
+              if (moduleObj.active === false) return false;
+              if (!Array.isArray(moduleObj.features)) return true;
+              if (moduleObj.features.length === 0) return false;
+
+              return moduleObj.features.some((feat) => {
+                if (!feat || feat.active === false) return false;
+                if (!Array.isArray(feat.permissions)) return true;
+                return feat.permissions.some((perm) => (
+                  perm && perm.active !== false && perm.allowed === true
+                ));
+              });
+            }
+
             export function getEntitledModules(authContextOrModules) {
               if (!authContextOrModules) return [];
-
-              // Super admin and Owner preserve platform-wide canonical modules
-              if (isSystemAdminUser(authContextOrModules) || isOwnerUser(authContextOrModules)) {
-                return Object.values(CANONICAL_MODULES);
-              }
 
               const rawModules = Array.isArray(authContextOrModules)
                 ? authContextOrModules
                 : (authContextOrModules.modules || []);
+
+              const hasExplicitModulesArray = Array.isArray(authContextOrModules) || Array.isArray(authContextOrModules?.modules);
+
+              // Super admin preserves platform-wide canonical modules; Owner only falls back when no modules list is supplied
+              if (isSystemAdminUser(authContextOrModules) || (isOwnerUser(authContextOrModules) && !hasExplicitModulesArray)) {
+                return Object.values(CANONICAL_MODULES);
+              }
 
               const entitled = new Set();
 
@@ -601,7 +622,7 @@ export function normalizePermissionsList(rawPermissions) {
                   const canonical = normalizeModuleName(m);
                   if (canonical) entitled.add(canonical);
                 } else if (m && typeof m === 'object') {
-                  if (m.active !== false) {
+                  if (hasModuleAllowedPermissions(m)) {
                     const canonical = normalizeModuleName(m.canonical || m.code || m.name || m.moduleName);
                     if (canonical) entitled.add(canonical);
                   }
@@ -1032,7 +1053,9 @@ export function normalizePermissionsList(rawPermissions) {
              */
             export function canViewModule(authContext, moduleOrFeature) {
               if (!moduleOrFeature) return false;
-              if (isSystemAdminUser(authContext) || isOwnerUser(authContext)) return true;
+              if (isSystemAdminUser(authContext)) return true;
+              const hasExplicitModulesArray = Array.isArray(authContext?.modules);
+              if (isOwnerUser(authContext) && !hasExplicitModulesArray) return true;
 
               const str = String(moduleOrFeature).trim();
               const lower = str.toLowerCase();
@@ -1094,6 +1117,10 @@ export function normalizePermissionsList(rawPermissions) {
 
               // 2. Target is a feature (e.g. 'CUSTOMERS', 'PRODUCTS', 'ACCOUNT_GROUPS', etc.)
               if (upper === 'DASHBOARD' || upper.endsWith('_DASHBOARD') || normUpper === 'DASHBOARD') {
+                if (upper.endsWith('_DASHBOARD')) {
+                  const modPrefix = upper.replace(/_DASHBOARD$/, '');
+                  return hasModule(authContext, modPrefix);
+                }
                 return entitled.length > 0;
               }
 

@@ -37,8 +37,7 @@ export default function ProtectedRoute({
     checkIsOwnerUser(user) ||
     user?.membership?.memberType === 'OWNER' ||
     authContext?.membership?.memberType === 'OWNER' ||
-    normalizedUserRole === 'owner' ||
-    (authContext?.companies && authContext.companies.some(c => c?.membership?.memberType === 'OWNER'))
+    normalizedUserRole === 'owner'
   );
   const isOwnerUser = effectiveIsOwner;
   const isSuperAdminUser = isSuperAdmin || normalizedUserRole === 'superadmin' || normalizedUserRole === 'systemadmin';
