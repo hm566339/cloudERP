@@ -55,6 +55,8 @@ sso:
   module-name: ${SSO_MODULE_NAME:HR}
 
 app:
+  cors:
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:3000,http://localhost:3001,http://localhost:4173,http://localhost:5173,https://www.mark2.in,https://mark2.in}
   service-auth:
     internal-token: ${COMM_SERVICE_TOKEN:mark2-internal-comm-secret-token}
 
