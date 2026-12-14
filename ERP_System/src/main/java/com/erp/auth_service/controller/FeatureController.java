@@ -185,9 +185,14 @@ public class FeatureController {
     private void assertCanAccessUserData(UUID targetUserId, Authentication authentication, String authHeader) {
         if (authentication != null && authentication.getAuthorities() != null) {
             boolean isAdmin = authentication.getAuthorities().stream().anyMatch(a ->
-                    "SYSTEM_ADMIN".equals(a.getAuthority())
-                    || "ROLE_SUPER_ADMIN".equals(a.getAuthority())
-                    || "ROLE_SUPPORT_ADMIN".equals(a.getAuthority())
+                    "SYSTEM_ADMIN".equalsIgnoreCase(a.getAuthority())
+                    || "ROLE_SYSTEM_ADMIN".equalsIgnoreCase(a.getAuthority())
+                    || "ROLE_SUPER_ADMIN".equalsIgnoreCase(a.getAuthority())
+                    || "ROLE_SUPPORT_ADMIN".equalsIgnoreCase(a.getAuthority())
+                    || "OWNER".equalsIgnoreCase(a.getAuthority())
+                    || "ROLE_OWNER".equalsIgnoreCase(a.getAuthority())
+                    || "COMPANY_ADMIN".equalsIgnoreCase(a.getAuthority())
+                    || "ROLE_COMPANY_ADMIN".equalsIgnoreCase(a.getAuthority())
                     || "PERM_PLATFORM_USER_READ".equals(a.getAuthority())
                     || "PLATFORM_USER_READ".equals(a.getAuthority()));
             if (isAdmin) {
@@ -195,7 +200,7 @@ public class FeatureController {
             }
         }
         UUID currentUserId = resolveCurrentUserId(authentication, authHeader);
-        if (authHeader != null || (authentication != null && authentication.isAuthenticated())) {
+        if (authHeader != null || (authentication != null && authentication.isAuthenticated()) || currentUserId != null) {
             if (currentUserId == null || !currentUserId.equals(targetUserId)) {
                 throw new com.erp.auth_service.exception.ForbiddenException("Access denied: Cannot access data for another user");
             }
@@ -223,10 +228,35 @@ public class FeatureController {
         if (authentication != null && authentication.getPrincipal() instanceof CustomUserDetails cud && cud.getUser() != null) {
             return cud.getUser().getId();
         }
+        com.erp.auth_service.security.RequestContext.Context reqCtx = com.erp.auth_service.security.RequestContext.get();
+        if (reqCtx != null && reqCtx.userId() != null) {
+            return reqCtx.userId();
+        }
         if (authHeader != null && authHeader.startsWith("Bearer ")) {
             try {
                 return jwtDecoder.extractUserId(authHeader.substring(7).trim());
             } catch (Exception ignored) {
+            }
+        }
+        var attrs = org.springframework.web.context.request.RequestContextHolder.getRequestAttributes();
+        if (attrs instanceof org.springframework.web.context.request.ServletRequestAttributes sra) {
+            var req = sra.getRequest();
+            String xUserId = req.getHeader("X-USER-ID");
+            if (xUserId != null && !xUserId.isBlank()) {
+                try {
+                    return UUID.fromString(xUserId.trim());
+                } catch (Exception ignored) {
+                }
+            }
+            if (req.getCookies() != null) {
+                for (jakarta.servlet.http.Cookie cookie : req.getCookies()) {
+                    if ("ACCESS_TOKEN".equals(cookie.getName()) && cookie.getValue() != null && !cookie.getValue().isBlank()) {
+                        try {
+                            return jwtDecoder.extractUserId(cookie.getValue().trim());
+                        } catch (Exception ignored) {
+                        }
+                    }
+                }
             }
         }
         return null;

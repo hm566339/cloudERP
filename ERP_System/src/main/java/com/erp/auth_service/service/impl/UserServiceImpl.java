@@ -237,19 +237,35 @@ public class UserServiceImpl implements UserService {
             }
             return;
         }
+        if (context.userId() != null && context.userId().equals(user.getId())) {
+            return;
+        }
         if (context.organizationId() != null) {
-            if (user.getCompany() != null && user.getCompany().getOrganization() != null
-                    && !user.getCompany().getOrganization().getId().equals(context.organizationId())) {
+            boolean matchesHomeOrg = user.getCompany() != null
+                    && user.getCompany().getOrganization() != null
+                    && user.getCompany().getOrganization().getId().equals(context.organizationId());
+            boolean matchesOrgMembership = organizationMemberRepository != null
+                    && organizationMemberRepository
+                            .findByOrganization_IdAndUser_IdAndMembershipStatus(
+                                    context.organizationId(), user.getId(), MembershipStatus.ACTIVE)
+                            .isPresent();
+            if (!matchesHomeOrg && !matchesOrgMembership) {
                 throw new ForbiddenException("Access denied: User does not belong to authorized organization");
             }
         }
         if (context.companyId() != null) {
             boolean matchesPrimary = user.getCompany() != null && context.companyId().equals(user.getCompany().getId());
             boolean matchesMemberAccess = false;
-            if (!matchesPrimary && user.getCompany() != null && user.getCompany().getOrganization() != null
+            UUID targetOrgId = context.organizationId() != null
+                    ? context.organizationId()
+                    : (user.getCompany() != null && user.getCompany().getOrganization() != null
+                            ? user.getCompany().getOrganization().getId()
+                            : null);
+            if (!matchesPrimary && targetOrgId != null
                     && organizationMemberRepository != null && memberCompanyAccessRepository != null) {
                 matchesMemberAccess = organizationMemberRepository
-                        .findByOrganization_IdAndUser_Id(user.getCompany().getOrganization().getId(), user.getId())
+                        .findByOrganization_IdAndUser_IdAndMembershipStatus(
+                                targetOrgId, user.getId(), MembershipStatus.ACTIVE)
                         .map(mem -> memberCompanyAccessRepository
                                 .existsByOrganizationMember_IdAndCompany_IdAndActiveTrue(mem.getId(),
                                         context.companyId()))
