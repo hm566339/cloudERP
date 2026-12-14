@@ -1,5 +1,21 @@
 const CODE_REGEX = /^[A-Z0-9][A-Z0-9_-]{1,59}$/;
 
+export function extractEntityRecords(res) {
+  const payload = res?.data ?? res;
+  if (Array.isArray(payload)) return payload;
+  if (!payload || typeof payload !== 'object') return [];
+  const candidateKeys = ['data', 'content', 'items', 'records', 'employees', 'costCenters', 'users'];
+  for (const key of candidateKeys) {
+    if (Array.isArray(payload[key])) return payload[key];
+  }
+  if (payload.data && typeof payload.data === 'object') {
+    for (const key of candidateKeys) {
+      if (Array.isArray(payload.data[key])) return payload.data[key];
+    }
+  }
+  return [];
+}
+
 export function extractHrApiError(err, fallback = 'Operation failed.') {
   if (!err) return fallback;
   const data = err?.data || err?.response?.data;

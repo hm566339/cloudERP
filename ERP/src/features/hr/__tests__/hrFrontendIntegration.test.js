@@ -5,7 +5,7 @@ import PATHS from '../../../routes/paths.js';
 import { hrTabs, detectModuleFromTabs } from '../../../components/module-tabs/tabConfig.js';
 import { mapEventNameToTabKey, resolveTabAutomations } from '../../../components/module-tabs/tabAutomationResolver.js';
 import { hasHrModuleEntitlement } from '../utils/hrEntitlement.js';
-import { buildHrPayload, extractHrApiError } from '../components/hrCrudUtils.js';
+import { buildHrPayload, extractHrApiError, extractEntityRecords } from '../components/hrCrudUtils.js';
 import fs from 'node:fs';
 import path from 'node:path';
 import {
@@ -218,5 +218,16 @@ describe('HR & Payroll Frontend Architecture & Integration Suite', () => {
       },
     });
     assert.equal(msg, 'Validation failed: email: must be a well-formed email address');
+  });
+
+  it('11. extractEntityRecords unwraps all common API response shapes cleanly', () => {
+    assert.deepEqual(extractEntityRecords([{ id: '1' }]), [{ id: '1' }]);
+    assert.deepEqual(extractEntityRecords({ data: { data: [{ id: '2' }] } }), [{ id: '2' }]);
+    assert.deepEqual(extractEntityRecords({ data: { content: [{ id: '3' }] } }), [{ id: '3' }]);
+    assert.deepEqual(extractEntityRecords({ data: { employees: [{ id: '4' }] } }), [{ id: '4' }]);
+    assert.deepEqual(extractEntityRecords({ data: { costCenters: [{ id: '5' }] } }), [{ id: '5' }]);
+    assert.deepEqual(extractEntityRecords({ data: { items: [{ id: '6' }] } }), [{ id: '6' }]);
+    assert.deepEqual(extractEntityRecords({ data: { data: { content: [{ id: '7' }] } } }), [{ id: '7' }]);
+    assert.deepEqual(extractEntityRecords(null), []);
   });
 });

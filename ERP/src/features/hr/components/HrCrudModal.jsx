@@ -528,6 +528,7 @@ export default function HrCrudModal({
                       mapOption={f.mapOption}
                       placeholder={f.placeholder || `Select ${f.label}...`}
                       searchPlaceholder={f.searchPlaceholder}
+                      emptyText={f.emptyText}
                       helperText={f.helperText}
                       excludeIds={f.excludeSelf && initialData?.id ? [initialData.id] : f.excludeIds}
                       disabled={f.disabled}

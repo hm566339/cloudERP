@@ -1,15 +1,12 @@
 import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import { ChevronDown, Search, X, RefreshCw, Loader2 } from 'lucide-react';
 import apiClient from '../../api/common/client';
+import { getActiveCompanyId } from '../../api/common/interceptors';
+import { extractEntityRecords } from '../../features/hr/components/hrCrudUtils';
 import Input from './Input';
 
 function extractRecords(res) {
-  const payload = res?.data ?? res;
-  if (Array.isArray(payload)) return payload;
-  if (Array.isArray(payload?.data)) return payload.data;
-  if (Array.isArray(payload?.content)) return payload.content;
-  if (Array.isArray(payload?.data?.content)) return payload.data.content;
-  return [];
+  return extractEntityRecords(res);
 }
 
 function defaultMapOption(item) {
@@ -66,6 +63,7 @@ export default function EntitySearchSelect({
   mapOption = defaultMapOption,
   placeholder = 'Select record...',
   searchPlaceholder = 'Search by code or name...',
+  emptyText,
   helperText,
   excludeIds = [],
   disabled = false,
@@ -89,16 +87,17 @@ export default function EntitySearchSelect({
     setErrorMsg('');
     try {
       let rawList = [];
+      const resolvedCompanyId = companyId || getActiveCompanyId();
       if (typeof fetchOptions === 'function') {
-        const res = await fetchOptions({ companyId, search });
+        const res = await fetchOptions({ companyId: resolvedCompanyId, search });
         rawList = extractRecords(res);
       } else if (endpoint) {
         const baseParams = params?.pageSize !== undefined
           ? { page: 0, ...params }
           : { page: 1, size: 200, ...(params || {}) };
         const queryParams = { ...baseParams };
-        if (companyId) queryParams.companyId = companyId;
-        const headers = companyId ? { 'X-Company-Id': companyId } : undefined;
+        if (resolvedCompanyId) queryParams.companyId = resolvedCompanyId;
+        const headers = resolvedCompanyId ? { 'X-Company-Id': resolvedCompanyId } : undefined;
         const res = await apiClient.get(endpoint, { params: queryParams, headers });
         rawList = extractRecords(res);
       }
@@ -107,8 +106,16 @@ export default function EntitySearchSelect({
         .map(mapOption)
         .filter((opt) => opt && opt.value);
       setFetchedOptions(mapped);
-    } catch {
-      setErrorMsg("Couldn't load list");
+    } catch (err) {
+      const status = err?.response?.status;
+      const apiMsg = err?.response?.data?.message;
+      setErrorMsg(
+        apiMsg
+          ? `Couldn't load list (${status || 'error'}): ${apiMsg}`
+          : status === 403
+            ? "Permission denied (403) — couldn't load list"
+            : "Couldn't load list"
+      );
     } finally {
       setIsLoading(false);
     }
@@ -274,6 +281,17 @@ export default function EntitySearchSelect({
                 placeholder={searchPlaceholder}
                 className="w-full bg-transparent text-xs text-zinc-900 dark:text-[#E6E8EE] placeholder:text-zinc-400 focus:outline-none"
               />
+              {!Array.isArray(staticOptions) && (
+                <button
+                  type="button"
+                  onClick={loadOptions}
+                  title="Refresh options"
+                  aria-label="Refresh options"
+                  className="p-1 rounded hover:bg-zinc-100 dark:hover:bg-[#222736] text-zinc-400 hover:text-zinc-600 dark:hover:text-[#E6E8EE] shrink-0"
+                >
+                  <RefreshCw size={12} className={isLoading ? 'animate-spin' : ''} />
+                </button>
+              )}
             </div>
 
             <div className="max-h-48 overflow-y-auto py-1">
@@ -281,9 +299,33 @@ export default function EntitySearchSelect({
                 <div className="px-3 py-2.5 text-xs text-zinc-500 dark:text-[#8E95A5] flex items-center gap-2">
                   <Loader2 size={13} className="animate-spin" /> Loading...
                 </div>
+              ) : errorMsg ? (
+                <div className="px-3 py-2.5 text-xs text-amber-700 dark:text-amber-300 flex items-center justify-between gap-2">
+                  <span className="truncate">{errorMsg}</span>
+                  <button
+                    type="button"
+                    onClick={loadOptions}
+                    className="inline-flex items-center gap-1 font-medium hover:underline shrink-0"
+                  >
+                    <RefreshCw size={11} /> Retry
+                  </button>
+                </div>
               ) : visibleOptions.length === 0 ? (
-                <div className="px-3 py-2.5 text-xs text-zinc-500 dark:text-[#8E95A5]">
-                  No matching records
+                <div className="px-3 py-2.5 text-xs text-zinc-500 dark:text-[#8E95A5] flex items-center justify-between gap-2">
+                  <span>
+                    {allOptions.length === 0
+                      ? (emptyText || (label ? `No ${label.toLowerCase()}s found` : 'No records found'))
+                      : 'No matching records'}
+                  </span>
+                  {!Array.isArray(staticOptions) && allOptions.length === 0 && (
+                    <button
+                      type="button"
+                      onClick={loadOptions}
+                      className="inline-flex items-center gap-1 font-medium text-emerald-700 dark:text-emerald-400 hover:underline shrink-0"
+                    >
+                      <RefreshCw size={11} /> Refresh
+                    </button>
+                  )}
                 </div>
               ) : (
                 visibleOptions.map((opt) => {

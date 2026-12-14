@@ -59,6 +59,12 @@ public class DesignationService {
             Designation entity = mapper.toEntity(request);
             entity.setCompanyId(companyId);
             entity.setCode(resolvedCode);
+            if (entity.getGradeLevel() == null) {
+                entity.setGradeLevel(1);
+            }
+            if (entity.getIsActive() == null) {
+                entity.setIsActive(true);
+            }
             return repository.saveAndFlush(entity);
         });
         log.info("Created designation id={} code={} companyId={}", saved.getId(), saved.getCode(), companyId);
