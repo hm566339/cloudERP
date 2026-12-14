@@ -1969,16 +1969,15 @@ public class AuthServiceImpl implements AuthService {
                                         .findByOrganization_IdAndUser_IdAndMembershipStatus(
                                                         resolvedOrg.getId(), user.getId(),
                                                         MembershipStatus.ACTIVE);
-                        Optional<OrganizationMember> crossOrgMemberOpt = Optional.empty();
-                        if (directMemberOpt.isEmpty() && company != null) {
-                                crossOrgMemberOpt = organizationMemberRepository
-                                                .findByUser_IdAndMembershipStatus(user.getId(), MembershipStatus.ACTIVE)
-                                                .stream()
-                                                .filter(m -> memberCompanyAccessRepository
-                                                                .existsByOrganizationMember_IdAndCompany_IdAndActiveTrue(
-                                                                                m.getId(), company.getId()))
-                                                .findFirst();
-                        }
+                        final Optional<OrganizationMember> crossOrgMemberOpt = (directMemberOpt.isEmpty() && company != null)
+                                        ? organizationMemberRepository
+                                                        .findByUser_IdAndMembershipStatus(user.getId(), MembershipStatus.ACTIVE)
+                                                        .stream()
+                                                        .filter(m -> memberCompanyAccessRepository
+                                                                        .existsByOrganizationMember_IdAndCompany_IdAndActiveTrue(
+                                                                                        m.getId(), company.getId()))
+                                                        .findFirst()
+                                        : Optional.empty();
 
                         OrganizationMember member = directMemberOpt.or(() -> crossOrgMemberOpt)
                                         .orElseThrow(() -> {
