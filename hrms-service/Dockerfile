@@ -5,7 +5,15 @@ WORKDIR /app
 
 COPY . .
 
-RUN --mount=type=cache,target=/root/.m2 mvn -B -ntp -Dmaven.wagon.http.retryHandler.count=5 clean package -DskipTests
+RUN printf '%s\n' \
+    '<settings><mirrors><mirror>' \
+    '<id>google-maven-central</id>' \
+    '<name>Google Maven Central Mirror</name>' \
+    '<url>https://maven-central.storage-download.googleapis.com/maven2</url>' \
+    '<mirrorOf>central</mirrorOf>' \
+    '</mirror></mirrors></settings>' > /tmp/maven-settings.xml
+
+RUN --mount=type=cache,target=/root/.m2 mvn -B -ntp -s /tmp/maven-settings.xml -Dmaven.wagon.http.retryHandler.count=5 -Daether.connector.http.retryHandler.count=5 clean package -DskipTests
 
 # Runtime Stage
 FROM eclipse-temurin:21-jre
