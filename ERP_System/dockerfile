@@ -1,11 +1,18 @@
+# syntax=docker/dockerfile:1.4
 # Build Stage
 FROM maven:3.9.9-eclipse-temurin-17 AS builder
 
 WORKDIR /app
 
-COPY . .
+COPY pom.xml .
+RUN --mount=type=cache,target=/root/.m2 \
+    mvn dependency:go-offline -B -Dmaven.wagon.http.retryHandler.count=3
 
-RUN mvn clean package -Dmaven.test.skip=true
+COPY src ./src
+
+RUN --mount=type=cache,target=/root/.m2 \
+    mvn clean package -Dmaven.test.skip=true -B -o || \
+    mvn clean package -Dmaven.test.skip=true -B -Dmaven.wagon.http.retryHandler.count=3
 
 # Runtime Stage
 FROM eclipse-temurin:17-jre
