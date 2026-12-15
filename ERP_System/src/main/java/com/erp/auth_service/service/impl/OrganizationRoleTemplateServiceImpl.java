@@ -97,15 +97,8 @@ public class OrganizationRoleTemplateServiceImpl implements OrganizationRoleTemp
 
                 template = templateRepository.save(template);
 
-                List<String> permissionCodes = request.getPermissionCodes() != null
-                                ? new ArrayList<>(request.getPermissionCodes())
-                                : new ArrayList<>();
-                if (permissionCodes.stream().noneMatch("DASHBOARD:READ"::equalsIgnoreCase)) {
-                        permissionCodes.add("DASHBOARD:READ");
-                }
-                if (permissionCodes.stream().noneMatch("ORGANIZATION_APPEARANCE:READ"::equalsIgnoreCase)) {
-                        permissionCodes.add("ORGANIZATION_APPEARANCE:READ");
-                }
+                List<String> permissionCodes = com.erp.auth_service.utility.BaselineCorePermissions
+                                .ensureIncluded(request.getPermissionCodes());
                 attachPermissionsToTemplate(template, permissionCodes);
 
                 List<Company> companies = companyRepository.findByOrganization_Id(organizationId);
@@ -148,7 +141,9 @@ public class OrganizationRoleTemplateServiceImpl implements OrganizationRoleTemp
                         templatePermissionRepository.deleteByRoleTemplate_Id(template.getId());
                         template.getPermissions().clear();
                         templateRepository.flush();
-                        attachPermissionsToTemplate(template, request.getPermissionCodes());
+                        List<String> mergedCodes = com.erp.auth_service.utility.BaselineCorePermissions
+                                        .ensureIncluded(request.getPermissionCodes());
+                        attachPermissionsToTemplate(template, mergedCodes);
                 }
 
                 template = templateRepository.save(template);
@@ -368,13 +363,27 @@ public class OrganizationRoleTemplateServiceImpl implements OrganizationRoleTemp
                                         rolePermissionRepository.deleteByRole_Id(existingRole.getId());
                                         rolePermissionRepository.flush();
 
+                                        Set<String> syncedCodes = new HashSet<>();
                                         for (OrganizationRoleTemplatePermission tp : template.getPermissions()) {
+                                                if (tp.getPermission() != null && tp.getPermission().getPermissionCode() != null) {
+                                                        syncedCodes.add(tp.getPermission().getPermissionCode().toUpperCase(Locale.ROOT));
+                                                }
                                                 RolePermission rp = RolePermission.builder()
                                                                 .role(existingRole)
                                                                 .permission(tp.getPermission())
                                                                 .grantedBy(actor.getUser().getId())
                                                                 .build();
                                                 rolePermissionRepository.save(rp);
+                                        }
+                                        for (String baseCode : com.erp.auth_service.utility.BaselineCorePermissions.CODES) {
+                                                if (!syncedCodes.contains(baseCode)) {
+                                                        featurePermissionRepository.findByPermissionCodeIgnoreCase(baseCode)
+                                                                        .ifPresent(fp -> rolePermissionRepository.save(RolePermission.builder()
+                                                                                        .role(existingRole)
+                                                                                        .permission(fp)
+                                                                                        .grantedBy(actor.getUser().getId())
+                                                                                        .build()));
+                                                }
                                         }
 
                                         updatedCount++;
@@ -399,13 +408,27 @@ public class OrganizationRoleTemplateServiceImpl implements OrganizationRoleTemp
 
                                 newRole = roleRepository.save(newRole);
 
+                                Set<String> createdCodes = new HashSet<>();
                                 for (OrganizationRoleTemplatePermission tp : template.getPermissions()) {
+                                        if (tp.getPermission() != null && tp.getPermission().getPermissionCode() != null) {
+                                                createdCodes.add(tp.getPermission().getPermissionCode().toUpperCase(Locale.ROOT));
+                                        }
                                         RolePermission rp = RolePermission.builder()
                                                         .role(newRole)
                                                         .permission(tp.getPermission())
                                                         .grantedBy(actor.getUser().getId())
                                                         .build();
                                         rolePermissionRepository.save(rp);
+                                }
+                                for (String baseCode : com.erp.auth_service.utility.BaselineCorePermissions.CODES) {
+                                        if (!createdCodes.contains(baseCode)) {
+                                                featurePermissionRepository.findByPermissionCodeIgnoreCase(baseCode)
+                                                                .ifPresent(fp -> rolePermissionRepository.save(RolePermission.builder()
+                                                                                .role(newRole)
+                                                                                .permission(fp)
+                                                                                .grantedBy(actor.getUser().getId())
+                                                                                .build()));
+                                        }
                                 }
 
                                 createdCount++;

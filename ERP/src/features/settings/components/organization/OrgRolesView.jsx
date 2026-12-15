@@ -38,6 +38,34 @@ import { getAllFeatures } from '../../../../api/sso/feature';
 import { getAllPermissions } from '../../../../api/sso/permission';
 import { getActiveOrganizationId } from '../../../../api/common/roleCompanyContext';
 import PageHeader from '../../../../components/common/PageHeader';
+
+const BASELINE_CORE_PERMISSIONS = new Set([
+  'DASHBOARD:READ',
+  'ORGANIZATION_APPEARANCE:READ',
+  'PROFILE:READ',
+  'PROFILE:UPDATE',
+  'NOTIFICATIONS:READ',
+  'NOTIFICATIONS:WRITE',
+  'NOTIFICATIONS:UPDATE',
+  'COMMUNICATION_CHAT:READ',
+  'COMMUNICATION_CHAT:CREATE',
+  'COMMUNICATION_CHAT:WRITE',
+  'COMMUNICATION_CHAT:SEND',
+]);
+
+const isBaselineCorePermission = (featureCode, action) => {
+  const fCode = (featureCode || '').toUpperCase().trim();
+  const act = (action || '').toUpperCase().trim();
+  return BASELINE_CORE_PERMISSIONS.has(`${fCode}:${act}`);
+};
+
+const hasBaselineCoreAction = (featureCode) => {
+  const fCode = (featureCode || '').toUpperCase().trim();
+  for (const code of BASELINE_CORE_PERMISSIONS) {
+    if (code.startsWith(`${fCode}:`)) return true;
+  }
+  return false;
+};
 import Modal from '../../../../components/common/Modal';
 
 /**
@@ -478,6 +506,7 @@ export default function OrgRolesView({ organization, companies = [] }) {
 
   const isPermissionChecked = useCallback(
     (featureCode, action) => {
+      if (isBaselineCorePermission(featureCode, action)) return true;
       const code = getPermissionCode(featureCode, action);
       const fCode = (featureCode || '').toUpperCase().trim();
       const act = (action || '').toUpperCase().trim();
@@ -491,6 +520,7 @@ export default function OrgRolesView({ organization, companies = [] }) {
     (featureCode, action) => {
       const fCode = (featureCode || '').toUpperCase().trim();
       const act = (action || '').toUpperCase().trim();
+      if (isBaselineCorePermission(fCode, act)) return;
       const code = getPermissionCode(fCode, act);
       const next = new Set(selectedPerms);
       const isCurrentlyChecked = next.has(code) || next.has(`${fCode}:${act}`);
@@ -498,14 +528,18 @@ export default function OrgRolesView({ organization, companies = [] }) {
       if (isCurrentlyChecked) {
         next.delete(code);
         next.delete(`${fCode}:${act}`);
-        // If unchecking READ, also remove dependent actions like WRITE, DELETE
+        // If unchecking READ, also remove non-baseline dependent actions like WRITE, DELETE
         if (act === 'READ') {
-          const writeCode = getPermissionCode(fCode, 'WRITE');
-          const deleteCode = getPermissionCode(fCode, 'DELETE');
-          next.delete(writeCode);
-          next.delete(`${fCode}:WRITE`);
-          next.delete(deleteCode);
-          next.delete(`${fCode}:DELETE`);
+          if (!isBaselineCorePermission(fCode, 'WRITE')) {
+            const writeCode = getPermissionCode(fCode, 'WRITE');
+            next.delete(writeCode);
+            next.delete(`${fCode}:WRITE`);
+          }
+          if (!isBaselineCorePermission(fCode, 'DELETE')) {
+            const deleteCode = getPermissionCode(fCode, 'DELETE');
+            next.delete(deleteCode);
+            next.delete(`${fCode}:DELETE`);
+          }
         }
       } else {
         next.add(code);
@@ -535,7 +569,7 @@ export default function OrgRolesView({ organization, companies = [] }) {
         const code = getPermissionCode(fCode, act);
         if (isChecked) {
           next.add(code);
-        } else {
+        } else if (!isBaselineCorePermission(fCode, act)) {
           next.delete(code);
           next.delete(`${fCode}:${act}`);
         }
@@ -566,14 +600,18 @@ export default function OrgRolesView({ organization, companies = [] }) {
                 next.add(getPermissionCode(fCode, 'READ'));
               }
             }
-          } else {
+          } else if (!isBaselineCorePermission(fCode, act)) {
             next.delete(code);
             next.delete(`${fCode}:${act}`);
             if (act === 'READ') {
-              next.delete(getPermissionCode(fCode, 'WRITE'));
-              next.delete(`${fCode}:WRITE`);
-              next.delete(getPermissionCode(fCode, 'DELETE'));
-              next.delete(`${fCode}:DELETE`);
+              if (!isBaselineCorePermission(fCode, 'WRITE')) {
+                next.delete(getPermissionCode(fCode, 'WRITE'));
+                next.delete(`${fCode}:WRITE`);
+              }
+              if (!isBaselineCorePermission(fCode, 'DELETE')) {
+                next.delete(getPermissionCode(fCode, 'DELETE'));
+                next.delete(`${fCode}:DELETE`);
+              }
             }
           }
         }
@@ -599,7 +637,7 @@ export default function OrgRolesView({ organization, companies = [] }) {
           const code = getPermissionCode(fCode, act);
           if (isChecked) {
             next.add(code);
-          } else {
+          } else if (!isBaselineCorePermission(fCode, act)) {
             next.delete(code);
             next.delete(`${fCode}:${act}`);
           }
@@ -712,7 +750,9 @@ export default function OrgRolesView({ organization, companies = [] }) {
     if (!selectedRoleId || !selectedRoleData) return;
     setIsSaving(true);
     try {
-      const permissionCodes = Array.from(selectedPerms);
+      const merged = new Set(selectedPerms);
+      BASELINE_CORE_PERMISSIONS.forEach((code) => merged.add(code));
+      const permissionCodes = Array.from(merged);
       await updateOrgRoleTemplate(selectedRoleId, {
         name: selectedRoleData.name,
         description: selectedRoleData.description,
@@ -1082,20 +1122,18 @@ export default function OrgRolesView({ organization, companies = [] }) {
                       }
                       setSelectedRoleId(role.id);
                     }}
-                    className={`w-full text-left p-3 rounded-lg border transition-all ${
-                      isSelected
+                    className={`w-full text-left p-3 rounded-lg border transition-all ${isSelected
                         ? 'bg-blue-50/50 dark:bg-blue-500/15 border-blue-200 dark:border-blue-500/40 ring-1 ring-blue-500/10'
                         : 'bg-white dark:bg-[#161922] border-zinc-100 dark:border-[#2A2F3D] hover:border-zinc-300 dark:hover:border-zinc-600 hover:bg-zinc-50 dark:hover:bg-[#1D212C]'
-                    }`}
+                      }`}
                   >
                     <div className="flex items-start justify-between gap-2">
                       <div className="flex gap-3 min-w-0">
                         <div
-                          className={`mt-0.5 p-1.5 rounded-md shrink-0 ${
-                            isSelected
+                          className={`mt-0.5 p-1.5 rounded-md shrink-0 ${isSelected
                               ? 'bg-blue-100 dark:bg-blue-500/20 text-blue-600 dark:text-blue-400'
                               : 'bg-zinc-100 dark:bg-zinc-800 text-zinc-500 dark:text-zinc-400'
-                          }`}
+                            }`}
                         >
                           <Users size={16} />
                         </div>
@@ -1291,11 +1329,10 @@ export default function OrgRolesView({ organization, companies = [] }) {
                             <React.Fragment key={`${modName}-${safePage}`}>
                               {/* Module Header Row */}
                               <tr
-                                className={`group transition-colors ${
-                                  isExpanded
+                                className={`group transition-colors ${isExpanded
                                     ? 'bg-zinc-50/50 dark:bg-[#1D212C]/60'
                                     : 'bg-white dark:bg-[#161922] hover:bg-zinc-50 dark:hover:bg-[#1D212C]'
-                                }`}
+                                  }`}
                               >
                                 <td className="py-3 px-6 min-w-[240px]">
                                   <button
@@ -1304,9 +1341,8 @@ export default function OrgRolesView({ organization, companies = [] }) {
                                     className="flex items-center gap-2.5 w-full text-left font-bold text-zinc-800 dark:text-zinc-200 text-sm"
                                   >
                                     <div
-                                      className={`text-zinc-400 dark:text-zinc-500 transition-transform duration-150 ${
-                                        isExpanded ? 'rotate-90' : ''
-                                      }`}
+                                      className={`text-zinc-400 dark:text-zinc-500 transition-transform duration-150 ${isExpanded ? 'rotate-90' : ''
+                                        }`}
                                     >
                                       <ChevronRight size={16} />
                                     </div>
@@ -1317,102 +1353,115 @@ export default function OrgRolesView({ organization, companies = [] }) {
                                     </span>
                                   </button>
                                 </td>
-                              <td className="py-3 px-2 text-center">
-                                <PermissionCheckbox
-                                  checked={modAllState.checked}
-                                  indeterminate={modAllState.indeterminate}
-                                  disabled={modAllState.disabled}
-                                  onChange={(checked) => toggleModuleAll(modName, checked)}
-                                  title="Select all permissions in module"
-                                />
-                              </td>
-                              {dynamicActions.map((action) => {
-                                const modActionState = getModuleActionState(modName, action.value);
-                                return (
-                                  <td key={action.value} className="py-3 px-2 text-center">
-                                    {modActionState.disabled ? (
-                                      <span
-                                        className="text-zinc-300 dark:text-zinc-600 text-xs font-medium select-none"
-                                        title="Unsupported in module"
-                                      >
-                                        —
-                                      </span>
-                                    ) : (
-                                      <PermissionCheckbox
-                                        checked={modActionState.checked}
-                                        indeterminate={modActionState.indeterminate}
-                                        disabled={false}
-                                        onChange={(checked) => toggleModuleAction(modName, action.value, checked)}
-                                        title={`Toggle all ${action.label} in module`}
-                                      />
-                                    )}
-                                  </td>
-                                );
-                              })}
-                            </tr>
-
-                            {/* Feature Rows */}
-                            {isExpanded &&
-                              (mod.features || []).map((feature) => {
-                                const fCode = (feature.featureCode || feature.code || '').toUpperCase().trim();
-                                const featAllState = getFeatureState(fCode);
-
-                                return (
-                                  <tr
-                                    key={fCode}
-                                    className="bg-white dark:bg-[#161922] hover:bg-zinc-50/50 dark:hover:bg-[#1D212C]/50 transition-colors"
-                                  >
-                                    <td className="py-2.5 px-6 pl-14 min-w-[240px]">
-                                      <div className="text-sm font-medium text-zinc-700 dark:text-zinc-200">
-                                        {feature.featureName || feature.name || fCode}
-                                      </div>
-                                      {feature.description && (
-                                        <div className="text-xs text-zinc-400 dark:text-zinc-500 truncate max-w-xs">
-                                          {feature.description}
-                                        </div>
+                                <td className="py-3 px-2 text-center">
+                                  <PermissionCheckbox
+                                    checked={modAllState.checked}
+                                    indeterminate={modAllState.indeterminate}
+                                    disabled={modAllState.disabled}
+                                    onChange={(checked) => toggleModuleAll(modName, checked)}
+                                    title="Select all permissions in module"
+                                  />
+                                </td>
+                                {dynamicActions.map((action) => {
+                                  const modActionState = getModuleActionState(modName, action.value);
+                                  return (
+                                    <td key={action.value} className="py-3 px-2 text-center">
+                                      {modActionState.disabled ? (
+                                        <span
+                                          className="text-zinc-300 dark:text-zinc-600 text-xs font-medium select-none"
+                                          title="Unsupported in module"
+                                        >
+                                          —
+                                        </span>
+                                      ) : (
+                                        <PermissionCheckbox
+                                          checked={modActionState.checked}
+                                          indeterminate={modActionState.indeterminate}
+                                          disabled={false}
+                                          onChange={(checked) => toggleModuleAction(modName, action.value, checked)}
+                                          title={`Toggle all ${action.label} in module`}
+                                        />
                                       )}
                                     </td>
-                                    <td className="py-2.5 px-2 bg-zinc-50/30 dark:bg-[#1D212C]/30 text-center">
-                                      <PermissionCheckbox
-                                        checked={featAllState.checked}
-                                        indeterminate={featAllState.indeterminate}
-                                        disabled={featAllState.disabled}
-                                        onChange={(checked) => toggleFeatureAll(fCode, checked)}
-                                        title="Select all actions for feature"
-                                      />
-                                    </td>
-                                    {dynamicActions.map((action) => {
-                                      const supported = isFeatureActionSupported(fCode, action.value);
-                                      if (!supported) {
+                                  );
+                                })}
+                              </tr>
+
+                              {/* Feature Rows */}
+                              {isExpanded &&
+                                (mod.features || []).map((feature) => {
+                                  const fCode = (feature.featureCode || feature.code || '').toUpperCase().trim();
+                                  const featAllState = getFeatureState(fCode);
+
+                                  return (
+                                    <tr
+                                      key={fCode}
+                                      className="bg-white dark:bg-[#161922] hover:bg-zinc-50/50 dark:hover:bg-[#1D212C]/50 transition-colors"
+                                    >
+                                      <td className="py-2.5 px-6 pl-14 min-w-[240px]">
+                                          <div className="flex items-center gap-2 text-sm font-medium text-zinc-700 dark:text-zinc-200">
+                                            <span>{feature.featureName || feature.name || fCode}</span>
+                                            {hasBaselineCoreAction(fCode) && (
+                                              <span
+                                                className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-500/10 dark:text-emerald-300 dark:border-emerald-500/20"
+                                                title="Includes baseline Core permissions automatically shared across all roles"
+                                              >
+                                                Baseline
+                                              </span>
+                                            )}
+                                          </div>
+                                          {feature.description && (
+                                            <div className="text-xs text-zinc-400 dark:text-zinc-500 truncate max-w-xs">
+                                              {feature.description}
+                                            </div>
+                                          )}
+                                      </td>
+                                      <td className="py-2.5 px-2 bg-zinc-50/30 dark:bg-[#1D212C]/30 text-center">
+                                        <PermissionCheckbox
+                                          checked={featAllState.checked}
+                                          indeterminate={featAllState.indeterminate}
+                                          disabled={featAllState.disabled}
+                                          onChange={(checked) => toggleFeatureAll(fCode, checked)}
+                                          title="Select all actions for feature"
+                                        />
+                                      </td>
+                                      {dynamicActions.map((action) => {
+                                        const supported = isFeatureActionSupported(fCode, action.value);
+                                        if (!supported) {
+                                          return (
+                                            <td key={action.value} className="py-2.5 px-2 text-center">
+                                              <span
+                                                className="text-zinc-300 dark:text-zinc-600 text-xs font-medium select-none"
+                                                title="Not supported"
+                                              >
+                                                —
+                                              </span>
+                                            </td>
+                                          );
+                                        }
+                                        const isChecked = isPermissionChecked(fCode, action.value);
+                                        const isBaseline = isBaselineCorePermission(fCode, action.value);
                                         return (
                                           <td key={action.value} className="py-2.5 px-2 text-center">
-                                            <span
-                                              className="text-zinc-300 dark:text-zinc-600 text-xs font-medium select-none"
-                                              title="Not supported"
-                                            >
-                                              —
-                                            </span>
+                                            <PermissionCheckbox
+                                              checked={isChecked}
+                                              disabled={isBaseline}
+                                              onChange={() => toggleFeatureAction(fCode, action.value)}
+                                              title={
+                                                isBaseline
+                                                  ? `Baseline Core permission (${fCode}:${action.value}) — automatically included for all roles`
+                                                  : `${action.label} on ${feature.featureName || fCode}`
+                                              }
+                                            />
                                           </td>
                                         );
-                                      }
-                                      const isChecked = isPermissionChecked(fCode, action.value);
-                                      return (
-                                        <td key={action.value} className="py-2.5 px-2 text-center">
-                                          <PermissionCheckbox
-                                            checked={isChecked}
-                                            disabled={false}
-                                            onChange={() => toggleFeatureAction(fCode, action.value)}
-                                            title={`${action.label} on ${feature.featureName || fCode}`}
-                                          />
-                                        </td>
-                                      );
-                                    })}
-                                  </tr>
-                                );
-                              })}
-                          </React.Fragment>
-                        );
-                      }))}
+                                      })}
+                                    </tr>
+                                  );
+                                })}
+                            </React.Fragment>
+                          );
+                        }))}
                     </tbody>
                   </table>
                 )}
@@ -1481,11 +1530,10 @@ export default function OrgRolesView({ organization, companies = [] }) {
                         key={p}
                         type="button"
                         onClick={() => handlePageChange(p)}
-                        className={`h-8 min-w-[32px] px-2.5 flex items-center justify-center rounded-lg text-xs transition-all shadow-2xs active:scale-95 ${
-                          p === safePage
+                        className={`h-8 min-w-[32px] px-2.5 flex items-center justify-center rounded-lg text-xs transition-all shadow-2xs active:scale-95 ${p === safePage
                             ? 'font-bold bg-[#1E3A8A] text-white border border-[#1E3A8A] shadow-xs cursor-default'
                             : 'font-semibold bg-white dark:bg-[#1D212C] text-zinc-700 dark:text-zinc-300 border border-zinc-200 dark:border-[#2A2F3D] hover:bg-zinc-50 dark:hover:bg-[#222736] hover:border-zinc-300 dark:hover:border-zinc-600'
-                        }`}
+                          }`}
                       >
                         {p}
                       </button>

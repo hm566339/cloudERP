@@ -510,8 +510,7 @@ public class PermissionServiceImpl implements PermissionService {
         }
 
         if (isOrgMember || isOrgOwner || isSystemAdminUser || PlatformSecurityUtil.isElevatedAdmin()) {
-            roleGrantedPermissions.add("ORGANIZATION_APPEARANCE:READ");
-            roleGrantedPermissions.add("DASHBOARD:READ");
+            com.erp.auth_service.utility.BaselineCorePermissions.ensureGranted(roleGrantedPermissions);
             if (isOrgOwner) {
                 roleGrantedPermissions.add("USER:READ");
                 roleGrantedPermissions.add("USER_MANAGEMENT:READ");

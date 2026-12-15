@@ -137,7 +137,7 @@ public class FeatureBootstrap implements CommandLineRunner {
                         new FeatureDefinition("CRM_COMMUNICATION", "CRM Omnichannel Communication", "CRM",
                                         "Access to WhatsApp, SMS, Email threads, and telephony CDRs",
                                         List.of("READ", "CREATE", "WRITE", "SEND")),
-                        new FeatureDefinition("COMMUNICATION_CHAT", "Internal Company Chat & Quotation Requests", "CRM",
+                        new FeatureDefinition("COMMUNICATION_CHAT", "Internal Company Chat & Quotation Requests", "CORE",
                                         "Access to internal company chat channels, quotation requests, and real-time STOMP messaging",
                                         List.of("READ", "CREATE", "WRITE", "UPDATE", "DELETE", "SEND")),
                         new FeatureDefinition("CRM_INTEGRATIONS", "CRM Integrations & Ingestion", "CRM",
@@ -202,6 +202,14 @@ public class FeatureBootstrap implements CommandLineRunner {
 
                 for (FeatureDefinition def : DEFAULT_FEATURES) {
                         Feature feature = featureRepository.findByCodeIgnoreCase(def.code())
+                                        .map(existing -> {
+                                                if ("CORE".equalsIgnoreCase(def.moduleName())
+                                                                && !"CORE".equalsIgnoreCase(existing.getModuleName())) {
+                                                        existing.setModuleName("CORE");
+                                                        return featureRepository.save(existing);
+                                                }
+                                                return existing;
+                                        })
                                         .orElseGet(() -> {
                                                 Feature newFeature = Feature.builder()
                                                                 .code(def.code().toUpperCase())
