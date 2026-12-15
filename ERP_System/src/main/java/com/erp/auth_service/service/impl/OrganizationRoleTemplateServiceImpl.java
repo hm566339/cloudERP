@@ -406,7 +406,7 @@ public class OrganizationRoleTemplateServiceImpl implements OrganizationRoleTemp
                                                 .status(true)
                                                 .build();
 
-                                newRole = roleRepository.save(newRole);
+                                final Role savedNewRole = roleRepository.save(newRole);
 
                                 Set<String> createdCodes = new HashSet<>();
                                 for (OrganizationRoleTemplatePermission tp : template.getPermissions()) {
@@ -414,7 +414,7 @@ public class OrganizationRoleTemplateServiceImpl implements OrganizationRoleTemp
                                                 createdCodes.add(tp.getPermission().getPermissionCode().toUpperCase(Locale.ROOT));
                                         }
                                         RolePermission rp = RolePermission.builder()
-                                                        .role(newRole)
+                                                        .role(savedNewRole)
                                                         .permission(tp.getPermission())
                                                         .grantedBy(actor.getUser().getId())
                                                         .build();
@@ -424,7 +424,7 @@ public class OrganizationRoleTemplateServiceImpl implements OrganizationRoleTemp
                                         if (!createdCodes.contains(baseCode)) {
                                                 featurePermissionRepository.findByPermissionCodeIgnoreCase(baseCode)
                                                                 .ifPresent(fp -> rolePermissionRepository.save(RolePermission.builder()
-                                                                                .role(newRole)
+                                                                                .role(savedNewRole)
                                                                                 .permission(fp)
                                                                                 .grantedBy(actor.getUser().getId())
                                                                                 .build()));
