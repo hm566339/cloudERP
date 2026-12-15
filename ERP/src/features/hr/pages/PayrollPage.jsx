@@ -571,8 +571,8 @@ export default function PayrollPage() {
               { name: 'salaryStructureId', label: 'Salary Structure', type: 'entity-select', endpoint: '/api/hr/salary-structures', required: true },
               { name: 'salaryComponentId', label: 'Salary Component', type: 'entity-select', endpoint: '/api/hr/salary-components', required: true },
               { name: 'calculationMode', label: 'Mode (PERCENT_OF_CTC / PERCENT_OF_BASIC / FIXED)', required: true, defaultValue: 'PERCENT_OF_CTC' },
-              { name: 'percentage', label: 'Percentage', type: 'number', step: '0.01' },
-              { name: 'fixedAmount', label: 'Fixed Amount', type: 'number', step: '0.01' },
+              { name: 'percentage', label: 'Percentage', type: 'number', step: '0.01', min: 0, defaultValue: 0, emptyValue: 0 },
+              { name: 'fixedAmount', label: 'Fixed Amount', type: 'number', step: '0.01', min: 0, defaultValue: 0, emptyValue: 0 },
               { name: 'sortOrder', label: 'Sort Order', type: 'number', defaultValue: 1 },
             ]}
           />

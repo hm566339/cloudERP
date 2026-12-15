@@ -14,6 +14,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
 import java.util.UUID;
 
 @Service
@@ -46,6 +47,7 @@ public class SalaryStructureComponentService {
         UUID companyId = CompanyContextHolder.requireCompanyId();
         SalaryStructureComponent entity = mapper.toEntity(request);
         entity.setCompanyId(companyId);
+        normalizeDefaults(entity);
         SalaryStructureComponent saved = repository.save(entity);
         log.info("Created salary structure component: companyId={}, id={}", companyId, saved.getId());
         return mapper.toResponse(saved);
@@ -58,9 +60,25 @@ public class SalaryStructureComponentService {
         SalaryStructureComponent entity = repository.findByIdAndCompanyId(id, companyId)
                 .orElseThrow(() -> new ResourceNotFoundException("Salary structure component not found: " + id));
         mapper.updateEntity(request, entity);
+        normalizeDefaults(entity);
         SalaryStructureComponent saved = repository.save(entity);
         log.info("Updated salary structure component: companyId={}, id={}", companyId, saved.getId());
         return mapper.toResponse(saved);
+    }
+
+    private void normalizeDefaults(SalaryStructureComponent entity) {
+        if (entity.getCalculationMode() == null || entity.getCalculationMode().isBlank()) {
+            entity.setCalculationMode("PERCENT_OF_CTC");
+        }
+        if (entity.getPercentage() == null) {
+            entity.setPercentage(BigDecimal.ZERO);
+        }
+        if (entity.getFixedAmount() == null) {
+            entity.setFixedAmount(BigDecimal.ZERO);
+        }
+        if (entity.getSortOrder() == null) {
+            entity.setSortOrder(1);
+        }
     }
 
     @Transactional

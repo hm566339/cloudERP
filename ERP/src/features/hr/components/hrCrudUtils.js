@@ -77,6 +77,10 @@ export function buildHrPayload(fields = [], formData = {}, { isEditMode = false,
       continue;
     }
     if (val === '' || val === null || val === undefined) {
+      if (f.emptyValue !== undefined) {
+        payload[f.name] = f.emptyValue;
+        continue;
+      }
       if (f.omitWhenEmpty !== false) continue;
       payload[f.name] = null;
       continue;

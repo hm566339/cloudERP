@@ -300,4 +300,27 @@ describe('HR & Payroll Frontend Architecture & Integration Suite', () => {
     assert.equal(step3.nextFormData.lastName, '');
     assert.equal(step3.nextFormData.workEmail, '');
   });
+
+  it('14. buildHrPayload defaults blank fixedAmount/percentage to 0 for salary structure components', () => {
+    const fields = [
+      { name: 'salaryStructureId', label: 'Salary Structure', type: 'entity-select', required: true },
+      { name: 'salaryComponentId', label: 'Salary Component', type: 'entity-select', required: true },
+      { name: 'calculationMode', label: 'Mode', required: true, defaultValue: 'PERCENT_OF_CTC' },
+      { name: 'percentage', label: 'Percentage', type: 'number', step: '0.01', min: 0, defaultValue: 0, emptyValue: 0 },
+      { name: 'fixedAmount', label: 'Fixed Amount', type: 'number', step: '0.01', min: 0, defaultValue: 0, emptyValue: 0 },
+      { name: 'sortOrder', label: 'Sort Order', type: 'number', defaultValue: 1 },
+    ];
+    const { error, payload } = buildHrPayload(fields, {
+      salaryStructureId: 'struct-1',
+      salaryComponentId: 'comp-1',
+      calculationMode: 'PERCENT_OF_CTC',
+      percentage: '50',
+      fixedAmount: '',
+      sortOrder: '1',
+    });
+    assert.equal(error, undefined);
+    assert.equal(payload.percentage, 50);
+    assert.equal(payload.fixedAmount, 0);
+    assert.equal(payload.sortOrder, 1);
+  });
 });
