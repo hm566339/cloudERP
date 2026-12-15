@@ -21,6 +21,7 @@ import ModuleTabs, { accountingTabs } from '../../../components/module-tabs';
 import DataTable from '../../../components/data-table';
 import ExportModal from '../../../components/common/ExportModal';
 import TrialBalanceSummary from '../../../components/accounting/TrialBalanceSummary';
+import { useKeyboardShortcuts } from '../../../context/ShortcutContext';
 
 const formatINR = (val) => {
   if (val === null || val === undefined || isNaN(val)) return '₹0.00';
@@ -186,6 +187,19 @@ export default function TrialBalance() {
   const [error, setError] = useState(null);
   const [expandedRowId, setExpandedRowId] = useState(null);
   const [isExportModalOpen, setIsExportModalOpen] = useState(false);
+
+  const tbShortcuts = useMemo(() => ({
+    EXPORT_CURRENT: () => setIsExportModalOpen(true),
+    PRINT_CURRENT: () => window.print(),
+    TOGGLE_REPORT_DETAIL: () => {
+      setExpandedRowId((prev) => {
+        if (prev) return null;
+        const first = data?.accounts?.[0] || data?.items?.[0] || data?.rows?.[0];
+        return first?.accountId || first?.id || null;
+      });
+    },
+  }), [data]);
+  useKeyboardShortcuts(tbShortcuts);
 
   const initialFilters = {
     companyId: selectedCompany?.id || fallbackCompanyId || '',

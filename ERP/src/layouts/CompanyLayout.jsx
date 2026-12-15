@@ -9,7 +9,7 @@ import {
   Boxes, Warehouse, ArrowLeftRight, Tag, TrendingUp, UserPlus, Clock,
   BadgeCheck, Truck, ClipboardCheck, Cog, ScrollText, Search, Key, Target,
   Network, FolderTree, PieChart, BookOpen, PackageOpen, Sparkles, AlertTriangle, ShieldAlert,
-  CheckCircle2, MessageSquare
+  CheckCircle2, MessageSquare, Keyboard
 } from 'lucide-react'
 import { useAppDispatch, useAppSelector } from '../app/hooks'
 import { clearSelectedCompany, setSelectedCompany } from '../features/company-management/companySlice'
@@ -38,6 +38,7 @@ import { useSidebar } from './SidebarContext'
 import RouteLoading from '../routes/RouteLoading'
 
 import SidebarNavItem from './SidebarNavItem'
+import { useKeyboardShortcuts } from '../context/ShortcutContext'
 import { buildDynamicSidebar } from './dynamicSidebarConfig'
 
 import WorkspaceCard from '../features/account/components/WorkspaceCard'
@@ -134,6 +135,18 @@ export default function CompanyLayout() {
     (authContext?.companies && authContext.companies.length > 0) ||
     accountCompanies.length > 0 ||
     !(effectiveUser?.companyCode || effectiveUser?.companyId);
+
+  const layoutShortcuts = useMemo(() => ({
+    OPEN_GOTO: () => {
+      window.dispatchEvent(new CustomEvent('erp:open-goto'));
+    },
+    SWITCH_COMPANY: () => {
+      if (canSwitchTenant) {
+        setHeaderCompanySwitchOpen((prev) => !prev);
+      }
+    },
+  }), [canSwitchTenant]);
+  const { openHelp } = useKeyboardShortcuts(layoutShortcuts);
   const isSuperAdminGlobal = userRole === 'super_admin' && location.pathname.startsWith('/super-admin');
   const skipCompanyModules = isSuperAdminGlobal || !companyId || (userRole !== 'super_admin' && userRole !== 'company_admin' && !isOwnerUser);
   const {
@@ -549,6 +562,17 @@ export default function CompanyLayout() {
                   <span>Active Plan</span>
                 </Link>
               )}
+
+                {/* Keyboard Shortcuts Cheat Sheet (Shift + ?) */}
+              <button
+                type="button"
+                onClick={openHelp}
+                aria-label="Keyboard Shortcuts"
+                title="Keyboard Shortcuts (Shift + ?)"
+                className="relative w-8 h-8 sm:w-9 sm:h-9 shrink-0 flex items-center justify-center rounded-xl transition-colors border hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-500 dark:text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 border-transparent hover:border-zinc-200 dark:hover:border-zinc-700"
+              >
+                <Keyboard size={18} />
+              </button>
 
                 {/* Company Chat & Quotation Requests Quick Access / Back Toggle */}
               <button

@@ -6,6 +6,7 @@ import { useAppDispatch } from '../../../app/hooks';
 import { addAlert } from '../../notifications/notificationSlice';
 import ChartOfAccountsModal from '../../finance/components/ChartOfAccountsModal';
 import CustomSelect from '../../../components/common/CustomSelect';
+import { useKeyboardShortcuts } from '../../../context/ShortcutContext';
 
 function SearchableAccountSelect({ accounts, apGroup, value, onChange, onCreateNew, isLoading, required, onSearch }) {
   const [isFocused, setIsFocused] = useState(false);
@@ -651,6 +652,16 @@ export default function VendorFormModal({ isOpen, onClose, initialData, onSucces
       dispatch(addAlert({ type: 'error', message: err?.response?.data?.message || 'Failed to save vendor' }));
     }
   };
+
+  const submitRef = useRef(null);
+  const vendorShortcuts = useMemo(() => (isOpen ? {
+    SAVE_ACTIVE_FORM: () => submitRef.current?.({ preventDefault: () => {} }),
+    EXIT_OR_CLOSE: () => onClose?.(),
+  } : {}), [isOpen, onClose]);
+  useKeyboardShortcuts(vendorShortcuts, { priority: 20 });
+  useEffect(() => {
+    submitRef.current = handleSubmit;
+  });
 
   if (!isOpen) return null;
 

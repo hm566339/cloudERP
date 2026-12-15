@@ -1,5 +1,5 @@
 import { useGetPurchaseOrdersQuery, useGetGoodsReceiptsQuery } from '../../../api/purchase';
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { X, Plus, Trash2, Package, Printer, Loader2 } from 'lucide-react';
 import { useParams } from 'react-router-dom';
@@ -18,6 +18,7 @@ import { productsApi } from '../../../api/inventory/products';
 import { useGetGstStatesQuery } from '../../../api/account/accounting.api';
 import HsnSacSelect from '../../../components/common/HsnSacSelect';
 import HsnSacFormModal from '../../finance/components/HsnSacFormModal';
+import { useKeyboardShortcuts } from '../../../context/ShortcutContext';
 
 const gridStyle = { display: 'grid', gridTemplateColumns: '105px minmax(180px, 1.5fr) 120px 120px 100px 65px 95px 90px 70px 90px 32px', gap: '8px', alignItems: 'center' };
 
@@ -658,8 +659,21 @@ export default function APInvoiceFormModal({ isOpen, onClose, onSubmit, initialD
     return { subtotal, taxAmount, cgstAmount, sgstAmount, igstAmount, cessAmount, totalAmount, processedItems };
   }, [items, formData.tdsAmount]);
 
+  // Keep latest submit handler for Ctrl+A / Alt+S shortcut
+
+  const submitRef = useRef(null);
+  const apShortcuts = useMemo(() => (isOpen ? {
+    SAVE_ACTIVE_FORM: () => submitRef.current?.({ preventDefault: () => {} }),
+    EXIT_OR_CLOSE: () => onClose?.(),
+    QUICK_CREATE_MASTER: () => setIsAddVendorOpen(true),
+  } : {}), [isOpen, onClose]);
+  useKeyboardShortcuts(apShortcuts, { priority: 10 });
+  useEffect(() => {
+    submitRef.current = handleSubmitForm;
+  });
+
   const handleSubmitForm = (e) => {
-    e.preventDefault();
+    if (e) e.preventDefault();
     if (!formData.vendorId) return alert('Please select a vendor.');
     if (!formData.saveNewVendorAddress && !formData.vendorAddressId) return alert('Please select a vendor address.');
     if (!formData.placeOfSupplyStateId) return alert('Please select a Place of Supply. If using the default vendor address, the GST state could not be resolved automatically.');

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import { useParams } from 'react-router-dom';
 import { BarChart3, Clock, Calendar, Wallet, ShieldCheck } from 'lucide-react';
 import PageHeader from '../../../components/common/PageHeader';
@@ -6,6 +6,7 @@ import ModuleTabs from '../../../components/module-tabs';
 import DataTable from '../../../components/data-table';
 import { FormField, Input, Select, EntitySearchSelect } from '../../../components/common';
 import HrStatusBadge from '../components/HrStatusBadge';
+import { useKeyboardShortcuts } from '../../../context/ShortcutContext';
 import {
   useGetHrAttendanceSummaryReportQuery,
   useGetHrLeaveRegisterReportQuery,
@@ -23,6 +24,11 @@ const REPORT_TABS = [
 export default function HrReportsPage() {
   const { companyId } = useParams();
   const [activeTab, setActiveTab] = useState('attendance');
+
+  const hrReportShortcuts = useMemo(() => ({
+    PRINT_CURRENT: () => window.print(),
+  }), []);
+  useKeyboardShortcuts(hrReportShortcuts);
 
   const today = new Date();
   const [fromDate, setFromDate] = useState(new Date(today.getFullYear(), today.getMonth(), 1).toISOString().slice(0, 10));

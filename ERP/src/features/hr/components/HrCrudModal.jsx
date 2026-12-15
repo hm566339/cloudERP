@@ -354,6 +354,7 @@ export default function HrCrudModal({
     <Modal
       isOpen={isOpen}
       onClose={onClose}
+      onSave={() => handleFormSubmit({ preventDefault: () => {} })}
       title={title}
       maxWidth={maxWidth}
       bodyClassName="flex-1 min-h-0 flex flex-col overflow-hidden bg-white dark:bg-[#1D212C]"

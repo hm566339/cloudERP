@@ -164,6 +164,7 @@ public class AutoCheckInService {
         AttendanceRecord record = AttendanceRecord.builder()
                 .employeeId(employee.getId())
                 .attendanceDate(today)
+                .branchId(geo.getBranchId() != null ? geo.getBranchId() : employee.getBranchId())
                 .shiftId(shift != null ? shift.getId() : null)
                 .shiftStartAt(shiftStartAt)
                 .shiftEndAt(shiftEndAt)

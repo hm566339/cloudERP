@@ -4,6 +4,7 @@ import com.mark2.hrms.attendance.dto.request.AttendanceRecordRequest;
 import com.mark2.hrms.attendance.dto.response.AttendanceRecordResponse;
 import com.mark2.hrms.attendance.entity.AttendanceRecord;
 import com.mark2.hrms.attendance.mapper.AttendanceRecordMapper;
+import com.mark2.hrms.attendance.service.AttendanceEnrichmentHelper;
 import com.mark2.hrms.attendance.service.AttendanceRecordService;
 import com.mark2.hrms.attendance.service.AttendanceRollupService;
 import com.mark2.hrms.common.tenant.CompanyContextHolder;
@@ -28,12 +29,14 @@ public class AttendanceRecordController {
     private final AttendanceRecordService service;
     private final AttendanceRollupService rollupService;
     private final AttendanceRecordMapper mapper;
+    private final AttendanceEnrichmentHelper enrichmentHelper;
 
     @GetMapping
     public ResponseEntity<ApiResponse<List<AttendanceRecordResponse>>> list(
             @RequestParam(defaultValue = "1") int page,
-            @RequestParam(defaultValue = "10") int size) {
-        return ResponseEntity.ok(ApiResponse.paged(service.list(page, size), "Attendance records retrieved successfully"));
+            @RequestParam(defaultValue = "10") int size,
+            @RequestParam(required = false) String search) {
+        return ResponseEntity.ok(ApiResponse.paged(service.list(page, size, search), "Attendance records retrieved successfully"));
     }
 
     @GetMapping("/{id}")
@@ -60,7 +63,9 @@ public class AttendanceRecordController {
             @RequestParam LocalDate workDate) {
         UUID companyId = CompanyContextHolder.requireCompanyId();
         AttendanceRecord record = rollupService.rollupAttendanceForDate(companyId, employeeId, workDate);
-        return ResponseEntity.ok(ApiResponse.ok(mapper.toResponse(record), "Attendance rolled up successfully"));
+        return ResponseEntity.ok(ApiResponse.ok(
+                enrichmentHelper.enrichRecord(companyId, mapper.toResponse(record)),
+                "Attendance rolled up successfully"));
     }
 
     @DeleteMapping("/{id}")

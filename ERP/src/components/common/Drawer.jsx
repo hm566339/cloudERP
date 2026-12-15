@@ -1,6 +1,7 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useMemo } from 'react';
 import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
+import { useKeyboardShortcuts } from '../../context/ShortcutContext';
 
 /**
  * Standard Drawer (Slide-over) component.
@@ -37,15 +38,11 @@ export default function Drawer({
     }
   }, [isOpen]);
 
-  useEffect(() => {
-    const handleKeyDown = (e) => {
-      if (e.key === 'Escape' && isOpen) {
-        onClose?.();
-      }
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isOpen, onClose]);
+  const drawerShortcuts = useMemo(
+    () => (isOpen && typeof onClose === 'function' ? { EXIT_OR_CLOSE: () => onClose() } : {}),
+    [isOpen, onClose]
+  );
+  useKeyboardShortcuts(drawerShortcuts, { priority: 15 });
 
   if (!isOpen) return null;
 

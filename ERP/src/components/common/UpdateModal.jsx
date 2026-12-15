@@ -2,6 +2,7 @@ import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { X, Save, Loader2, Check } from 'lucide-react';
 import CustomSelect from './CustomSelect';
 import { createPortal } from 'react-dom';
+import { useKeyboardShortcuts } from '../../context/ShortcutContext';
 
 const EMPTY_FIELDS = [];
 
@@ -187,13 +188,19 @@ export default function UpdateModal({
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isOpen, id, initialData?.id, fetchedData, allFields]);
 
-  // ── Escape key ───────────────────────────────────────────────────────
+  // ── Keyboard shortcuts (Esc + Ctrl+A/Alt+S at nested priority 20) ────
+  const submitRef = useRef(null);
+  const updateModalShortcuts = useMemo(
+    () => (isOpen ? {
+      EXIT_OR_CLOSE: () => onClose?.(),
+      SAVE_ACTIVE_FORM: () => submitRef.current?.({ preventDefault: () => {} }),
+    } : {}),
+    [isOpen, onClose]
+  );
+  useKeyboardShortcuts(updateModalShortcuts, { priority: 20 });
   useEffect(() => {
-    if (!isOpen) return;
-    const handler = (e) => { if (e.key === 'Escape') onClose(); };
-    document.addEventListener('keydown', handler);
-    return () => document.removeEventListener('keydown', handler);
-  }, [isOpen, onClose]);
+    submitRef.current = handleSubmit;
+  });
 
   // ── Field change handler ──────────────────────────────────────────────
   const handleChange = (key, value, field) => {

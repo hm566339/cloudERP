@@ -1,8 +1,23 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
+import { useKeyboardShortcuts } from '../../context/ShortcutContext';
 
-const Modal = ({ isOpen, onClose, title, children, maxWidth = 'max-w-2xl', bodyClassName }) => {
+const Modal = ({ isOpen, onClose, onSave, title, children, maxWidth = 'max-w-2xl', bodyClassName }) => {
+  const modalShortcuts = useMemo(() => {
+    if (!isOpen) return {};
+    const bindings = {};
+    if (typeof onClose === 'function') {
+      bindings.EXIT_OR_CLOSE = () => onClose();
+    }
+    if (typeof onSave === 'function') {
+      bindings.SAVE_ACTIVE_FORM = () => onSave();
+    }
+    return bindings;
+  }, [isOpen, onClose, onSave]);
+
+  useKeyboardShortcuts(modalShortcuts, { priority: 10 });
+
   if (!isOpen) return null;
 
   return createPortal(

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import useListQuery from '../../../hooks/useListQuery';
 import SearchInput from '../../../components/common/SearchInput';
 import Pagination from '../../../components/common/Pagination';
@@ -38,6 +38,7 @@ import PageHeader from '../../../components/common/PageHeader';
 import ModuleTabs, { accountingTabs } from '../../../components/module-tabs';
 import DataTable from '../../../components/data-table';
 import useUrlFilters from '../../../hooks/useUrlFilters';
+import { useKeyboardShortcuts } from '../../../context/ShortcutContext';
 
 const STATUS_OPTIONS = [
   { value: 'DRAFT', label: 'Draft' },
@@ -246,6 +247,11 @@ const JournalEntryOverview = ({ journalId, selectedCompany }) => {
 
 export default function JournalEntries() {
   const [isExportModalOpen, setIsExportModalOpen] = useState(false);
+  const journalShortcuts = useMemo(() => ({
+    EXPORT_CURRENT: () => setIsExportModalOpen(true),
+    PRINT_CURRENT: () => window.print(),
+  }), []);
+  useKeyboardShortcuts(journalShortcuts);
   const selectedCompany = useAppSelector((state) => state.company.selectedCompany);
   const dispatch = useAppDispatch();
   const navigate = useNavigate();

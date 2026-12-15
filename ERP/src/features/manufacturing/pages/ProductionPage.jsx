@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useRef, useEffect } from 'react';
 import {
   Plus,
   Send,
@@ -31,6 +31,7 @@ import FILTER_CONFIGS from '../../../constants/filterConfigs';
 import { useAppDispatch } from '../../../app/hooks';
 import { addAlert } from '../../notifications/notificationSlice';
 import { exportRowsToCsv } from '../utils/manufacturingExport';
+import { useKeyboardShortcuts } from '../../../context/ShortcutContext';
 
 const STATUS_BADGE_MAP = {
   COMPLETED: 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-500/10 dark:text-emerald-400 dark:border-emerald-500/20',
@@ -59,6 +60,15 @@ const renderStatusBadge = (status) => {
 
 export default function ProductionPage() {
   const { pathname } = useLocation();
+  const exportRef = useRef(null);
+  const prodPageShortcuts = useMemo(() => ({
+    EXPORT_CURRENT: () => exportRef.current?.(),
+    PRINT_CURRENT: () => window.print(),
+  }), []);
+  useKeyboardShortcuts(prodPageShortcuts);
+  useEffect(() => {
+    exportRef.current = handleExport;
+  });
   const companyId =
     useParams().companyId ||
     JSON.parse(localStorage.getItem('selected_company'))?.id ||

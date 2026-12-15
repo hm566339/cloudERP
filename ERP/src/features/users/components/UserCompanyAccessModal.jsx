@@ -33,6 +33,7 @@ import {
 } from 'lucide-react';
 import { confirmDialog } from '../../../utils/confirmDialog';
 import { baseApi } from '../../../api/common/baseApi';
+import { useKeyboardShortcuts } from '../../../context/ShortcutContext';
 
 const EMPTY_ARRAY = [];
 
@@ -712,6 +713,12 @@ export default function UserCompanyAccessModal({
       }));
     }
   };
+
+  const accessModalShortcuts = useMemo(
+    () => (isOpen ? { EXIT_OR_CLOSE: () => onClose?.() } : {}),
+    [isOpen, onClose]
+  );
+  useKeyboardShortcuts(accessModalShortcuts, { priority: 15 });
 
   if (!isOpen) return null;
 

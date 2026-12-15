@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useRef, useEffect } from 'react';
 import { Save, AlertCircle, Package, Settings, Calculator, BookOpen } from 'lucide-react';
 import { useParams } from 'react-router-dom';
 import CustomSelect from '../../../components/common/CustomSelect';
@@ -7,6 +7,7 @@ import HsnSacSelect from '../../../components/common/HsnSacSelect';
 import { useProductCategoryList } from '../../../api/inventory/hooks/useProductCategory';
 import { useUnitOfMeasureList } from '../../../api/inventory/hooks/useUnitOfMeasure';
 import { useGetChartOfAccountsQuery } from '../../../api/account/accounting.api';
+import { useKeyboardShortcuts } from '../../../context/ShortcutContext';
 
 export default function ProductForm({ 
   initialData, 
@@ -16,6 +17,15 @@ export default function ProductForm({
 }) {
   const { companyId } = useParams();
   const [activeTab, setActiveTab] = useState('basic'); // basic, config, accounting
+  const submitRef = useRef(null);
+  const productShortcuts = useMemo(() => ({
+    SAVE_ACTIVE_FORM: () => submitRef.current?.({ preventDefault: () => {} }),
+    EXIT_OR_CLOSE: () => onCancel?.(),
+  }), [onCancel]);
+  useKeyboardShortcuts(productShortcuts, { priority: 20 });
+  useEffect(() => {
+    submitRef.current = handleSubmit;
+  });
 
   // Fetch Dropdown Data
   const { productCategories } = useProductCategoryList({ companyId });

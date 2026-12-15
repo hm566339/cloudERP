@@ -1,10 +1,11 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { X, Calculator } from 'lucide-react';
 import CustomSelect from '../../../components/common/CustomSelect';
 import { useWarehouseList } from '../../../api/inventory/hooks/useWarehouse';
 import { useWarehouseLocationList } from '../../../api/inventory/hooks/useWarehouseLocation';
 import { useProductList } from '../../../api/inventory/hooks/useProduct';
 import { useStockAdjustmentCreate } from '../../../api/inventory/hooks/useStockAdjustment';
+import { useKeyboardShortcuts } from '../../../context/ShortcutContext';
 
 const ADJUSTMENT_REASONS = [
   'Stock Correction',
@@ -18,6 +19,15 @@ const ADJUSTMENT_REASONS = [
 ];
 
 export default function StockAdjustmentFormModal({ isOpen, onClose, onSuccess }) {
+  const submitRef = useRef(null);
+  const stockAdjShortcuts = useMemo(() => (isOpen ? {
+    SAVE_ACTIVE_FORM: () => submitRef.current?.({ preventDefault: () => {} }),
+    EXIT_OR_CLOSE: () => onClose?.(),
+  } : {}), [isOpen, onClose]);
+  useKeyboardShortcuts(stockAdjShortcuts, { priority: 10 });
+  useEffect(() => {
+    submitRef.current = handleSubmit;
+  });
   const [formData, setFormData] = useState({
     adjustmentNo: '',
     adjustmentDate: new Date().toISOString().split('T')[0],

@@ -8,6 +8,8 @@ import AppRoutes from './routes/AppRoutes'
 
 import ErrorBoundary from './components/common/ErrorBoundary'
 import { ConfirmDialogContainer } from './utils/confirmDialog'
+import { ShortcutProvider } from './context/ShortcutContext'
+import ShortcutHelpModal from './components/common/ShortcutHelpModal'
 
 export default function App() {
   const handleRehydration = () => {
@@ -23,8 +25,11 @@ export default function App() {
       <Provider store={store}>
         <PersistGate loading={null} persistor={persistor} onBeforeLift={handleRehydration}>
           <BrowserRouter basename={routerBasename || '/erp'} future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
-            <ConfirmDialogContainer />
-            <AppRoutes />
+            <ShortcutProvider>
+              <ConfirmDialogContainer />
+              <ShortcutHelpModal />
+              <AppRoutes />
+            </ShortcutProvider>
           </BrowserRouter>
         </PersistGate>
       </Provider>

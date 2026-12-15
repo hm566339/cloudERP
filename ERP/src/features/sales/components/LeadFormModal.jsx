@@ -34,6 +34,7 @@ export default function LeadFormModal({ isOpen, onClose, onSubmit }) {
     <Modal
       isOpen={isOpen}
       onClose={onClose}
+      onSave={() => handleSubmit({ preventDefault: () => {} })}
       title="Add New Lead"
       maxWidth="max-w-lg"
     >

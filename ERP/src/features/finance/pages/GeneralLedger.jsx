@@ -22,6 +22,7 @@ import ModuleTabs, { accountingTabs } from '../../../components/module-tabs';
 import DataTable from '../../../components/data-table';
 import ExportModal from '../../../components/common/ExportModal';
 import AccountSummary from '../../../components/accounting/AccountSummary';
+import { useKeyboardShortcuts } from '../../../context/ShortcutContext';
 
 const VOUCHER_TYPES = [
   { value: 'SALES_INVOICE', label: 'Sales Invoice' },
@@ -210,6 +211,19 @@ export default function GeneralLedger() {
   const [hasSearched, setHasSearched] = useState(false);
   const [expandedRowId, setExpandedRowId] = useState(null);
   const [isExportModalOpen, setIsExportModalOpen] = useState(false);
+
+  const glShortcuts = useMemo(() => ({
+    EXPORT_CURRENT: () => setIsExportModalOpen(true),
+    PRINT_CURRENT: () => window.print(),
+    TOGGLE_REPORT_DETAIL: () => {
+      setExpandedRowId((prev) => {
+        if (prev) return null;
+        const first = data?.entries?.[0] || data?.items?.[0] || data?.transactions?.[0];
+        return first?.id || first?.journalEntryId || null;
+      });
+    },
+  }), [data]);
+  useKeyboardShortcuts(glShortcuts);
 
   const fallbackCompanyId = JSON.parse(localStorage.getItem('selected_company'))?.id || JSON.parse(localStorage.getItem('auth_user'))?.companyCode;
 

@@ -53,6 +53,22 @@ const TAB_CREATE_LABELS = {
 };
 
 export default function AttendancePage({ initialTab = 'records' }) {
+  const renderEmployeeCodeCell = (v, row) => {
+    const code = v || row?.employeeCode;
+    const fallback = row?.employeeId ? String(row.employeeId).slice(0, 8) : '-';
+    return (
+      <div className="flex flex-col" title={row?.employeeId || ''}>
+        <span className="font-mono text-xs font-medium text-zinc-900 dark:text-[#E6E8EE]">
+          {code || fallback}
+        </span>
+        {row?.employeeName && (
+          <span className="text-[11px] text-zinc-500 dark:text-[#A0A6B5] truncate max-w-[180px]">
+            {row.employeeName}
+          </span>
+        )}
+      </div>
+    );
+  };
   const { companyId } = useParams();
   const dispatch = useAppDispatch();
   const { attendance: perms } = useHrPermissions();
@@ -204,7 +220,8 @@ export default function AttendancePage({ initialTab = 'records' }) {
             canDelete={perms.canDelete}
             columns={[
               { id: 'attendanceDate', label: 'Date', sortable: true },
-              { id: 'employeeId', label: 'Employee ID', render: (v) => <span className="font-mono text-xs">{String(v || '').slice(0, 8)}</span> },
+              { id: 'employeeCode', label: 'Employee Code', render: renderEmployeeCodeCell },
+              { id: 'branchName', label: 'Branch', render: (v) => v || '-' },
               { id: 'status', label: 'Status', render: (v) => <HrStatusBadge status={v} /> },
               { id: 'workingHours', label: 'Work Hrs' },
               { id: 'overtimeHours', label: 'OT Hrs' },
@@ -248,7 +265,8 @@ export default function AttendancePage({ initialTab = 'records' }) {
             canCreate={perms.canCreate}
             columns={[
               { id: 'punchTime', label: 'Punch Time', sortable: true },
-              { id: 'employeeId', label: 'Employee ID', render: (v) => <span className="font-mono text-xs">{String(v || '').slice(0, 8)}</span> },
+              { id: 'employeeCode', label: 'Employee Code', render: renderEmployeeCodeCell },
+              { id: 'branchName', label: 'Branch', render: (v) => v || '-' },
               { id: 'punchType', label: 'Type' },
               { id: 'source', label: 'Source' },
               { id: 'idempotencyKey', label: 'Idempotency Key', render: (v) => <span className="font-mono text-[11px]">{v || '-'}</span> },

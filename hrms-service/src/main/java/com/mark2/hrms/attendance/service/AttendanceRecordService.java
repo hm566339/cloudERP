@@ -23,13 +23,23 @@ public class AttendanceRecordService {
 
     private final AttendanceRecordRepository repository;
     private final AttendanceRecordMapper mapper;
+    private final AttendanceEnrichmentHelper enrichmentHelper;
 
     @Transactional(readOnly = true)
     public Page<AttendanceRecordResponse> list(int page, int size) {
+        return list(page, size, null);
+    }
+
+    @Transactional(readOnly = true)
+    public Page<AttendanceRecordResponse> list(int page, int size, String search) {
         UUID companyId = CompanyContextHolder.requireCompanyId();
-        log.debug("Listing attendance records: companyId={}, page={}, size={}", companyId, page, size);
-        return repository.findAllByCompanyIdAndIsDeletedFalse(companyId, PaginationMeta.toPageable(page, size))
-                .map(mapper::toResponse);
+        log.debug("Listing attendance records: companyId={}, page={}, size={}, search={}", companyId, page, size, search);
+        Page<AttendanceRecord> entityPage = (search != null && !search.isBlank())
+                ? repository.searchByCompanyId(companyId, search.trim(), PaginationMeta.toPageable(page, size))
+                : repository.findAllByCompanyIdAndIsDeletedFalse(companyId, PaginationMeta.toPageable(page, size));
+        Page<AttendanceRecordResponse> responsePage = entityPage.map(mapper::toResponse);
+        enrichmentHelper.enrichRecords(companyId, responsePage.getContent());
+        return responsePage;
     }
 
     @Transactional(readOnly = true)
@@ -38,7 +48,7 @@ public class AttendanceRecordService {
         log.debug("Fetching attendance record: companyId={}, id={}", companyId, id);
         AttendanceRecord entity = repository.findByIdAndCompanyIdAndIsDeletedFalse(id, companyId)
                 .orElseThrow(() -> new ResourceNotFoundException("Attendance record not found: " + id));
-        return mapper.toResponse(entity);
+        return enrichmentHelper.enrichRecord(companyId, mapper.toResponse(entity));
     }
 
     @Transactional
@@ -48,7 +58,7 @@ public class AttendanceRecordService {
         entity.setCompanyId(companyId);
         AttendanceRecord saved = repository.save(entity);
         log.info("Created attendance record: companyId={}, id={}", companyId, saved.getId());
-        return mapper.toResponse(saved);
+        return enrichmentHelper.enrichRecord(companyId, mapper.toResponse(saved));
     }
 
     @Transactional
@@ -60,7 +70,7 @@ public class AttendanceRecordService {
         mapper.updateEntity(request, entity);
         AttendanceRecord saved = repository.save(entity);
         log.info("Updated attendance record: companyId={}, id={}", companyId, saved.getId());
-        return mapper.toResponse(saved);
+        return enrichmentHelper.enrichRecord(companyId, mapper.toResponse(saved));
     }
 
     @Transactional

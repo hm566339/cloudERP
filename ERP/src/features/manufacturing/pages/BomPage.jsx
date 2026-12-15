@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useRef, useEffect } from 'react';
 import { FileText, Plus, Send, Eye, Edit, Trash2 } from 'lucide-react';
 import { useParams } from 'react-router-dom';
 import {
@@ -17,6 +17,7 @@ import { useAppDispatch } from '../../../app/hooks';
 import { addAlert } from '../../notifications/notificationSlice';
 import { confirmDialog } from '../../../utils/confirmDialog';
 import { exportRowsToCsv } from '../utils/manufacturingExport';
+import { useKeyboardShortcuts } from '../../../context/ShortcutContext';
 
 const renderBomStatusBadge = (status) => {
   const s = (status || 'DRAFT').toUpperCase();
@@ -40,6 +41,15 @@ export default function BomPage() {
   const companyId = useParams().companyId || JSON.parse(localStorage.getItem('selected_company'))?.id;
 
   const { data: boms = [], isLoading, isFetching, refetch } = useGetBomsQuery(companyId);
+  const exportRef = useRef(null);
+  const bomPageShortcuts = useMemo(() => ({
+    EXPORT_CURRENT: () => exportRef.current?.(),
+    PRINT_CURRENT: () => window.print(),
+  }), []);
+  useKeyboardShortcuts(bomPageShortcuts);
+  useEffect(() => {
+    exportRef.current = handleExport;
+  });
   const [createBom] = useCreateBomMutation();
   const [updateBom] = useUpdateBomMutation();
   const [deleteBom] = useDeleteBomMutation();

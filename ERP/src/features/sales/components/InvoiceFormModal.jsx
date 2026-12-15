@@ -24,6 +24,7 @@ import PrintPreviewModal from './PrintPreviewModal';
 import TransactionForm from '../../../components/erp/TransactionForm/TransactionForm';
 import invoiceFormConfig from '../configs/invoiceFormConfig';
 import InvoiceLineItemRow from './InvoiceLineItemRow';
+import { useKeyboardShortcuts } from '../../../context/ShortcutContext';
 
 
 
@@ -1058,6 +1059,14 @@ export default function InvoiceFormModal({ isOpen, onClose, onSubmit, initialDat
     return { data: invoiceData };
   };
 
+  const submitRef = useRef(null);
+  const invoiceShortcuts = useMemo(() => (isOpen ? {
+    SAVE_ACTIVE_FORM: () => submitRef.current?.(),
+    EXIT_OR_CLOSE: () => onClose?.(),
+    QUICK_CREATE_MASTER: () => setIsAddCustomerOpen(true),
+  } : {}), [isOpen, onClose]);
+  useKeyboardShortcuts(invoiceShortcuts, { priority: 10 });
+
   const handleSubmit = (e) => {
     if (e) e.preventDefault();
     setFormError('');
@@ -1066,6 +1075,7 @@ export default function InvoiceFormModal({ isOpen, onClose, onSubmit, initialDat
 
     onSubmit(payload, { downloadPdf: downloadPdfFlag, sendEmail: sendEmailFlag }, calculatedTotals);
   };
+  submitRef.current = handleSubmit;
 
 
 

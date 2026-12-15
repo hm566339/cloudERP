@@ -37,6 +37,7 @@ import {
 import { getAllFeatures } from '../../../../api/sso/feature';
 import { getAllPermissions } from '../../../../api/sso/permission';
 import { getActiveOrganizationId } from '../../../../api/common/roleCompanyContext';
+import { useKeyboardShortcuts } from '../../../../context/ShortcutContext';
 import PageHeader from '../../../../components/common/PageHeader';
 
 const BASELINE_CORE_PERMISSIONS = new Set([
@@ -789,6 +790,13 @@ export default function OrgRolesView({ organization, companies = [] }) {
       setIsDirty(false);
     }
   };
+
+  const saveRolesRef = useRef(null);
+  saveRolesRef.current = handleSave;
+  const orgRolesShortcuts = useMemo(() => ({
+    SAVE_ACTIVE_FORM: () => saveRolesRef.current?.(),
+  }), []);
+  useKeyboardShortcuts(orgRolesShortcuts);
 
   // Open Create Modal
   const handleOpenCreate = () => {

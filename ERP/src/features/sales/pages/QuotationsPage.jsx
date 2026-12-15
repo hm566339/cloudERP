@@ -18,6 +18,7 @@ import ModuleTabs, { salesTabs } from '../../../components/module-tabs';
 import DataTable from '../../../components/data-table';
 import AuditLogHover from '../../../components/common/AuditLogHover';
 import PermissionGuard from '../../../components/common/PermissionGuard';
+import { useKeyboardShortcuts } from '../../../context/ShortcutContext';
 import { evaluateQuotationPiTransferEligibility } from '../utils/salesPipelineGuards';
 import {
   formatDate,
@@ -265,6 +266,18 @@ export default function QuotationsPage() {
   const toggleRow = (id) => {
     setExpandedRowId(prev => prev === id ? null : id);
   };
+  const quotesShortcuts = useMemo(() => ({
+    EXPORT_CURRENT: () => setIsExportModalOpen(true),
+    PRINT_CURRENT: () => window.print(),
+    TOGGLE_REPORT_DETAIL: () => {
+      setExpandedRowId((prev) => {
+        if (prev) return null;
+        const list = Array.isArray(apiResponse) ? apiResponse : (apiResponse?.content || apiResponse?.data || []);
+        return list[0]?.id || null;
+      });
+    },
+  }), [apiResponse]);
+  useKeyboardShortcuts(quotesShortcuts);
 
   const quotes = Array.isArray(apiResponse)
     ? apiResponse

@@ -1,8 +1,9 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { X, Plus, Trash2, FileText, Package, Calendar } from 'lucide-react';
 import { useGetProductsQuery } from '../../../api/inventory';
 import { useAppDispatch } from '../../../app/hooks';
 import { addAlert } from '../../notifications/notificationSlice';
+import { useKeyboardShortcuts } from '../../../context/ShortcutContext';
 
 export default function BomFormModal({ isOpen, onClose, onSubmit, initialBom = null }) {
   const dispatch = useAppDispatch();
@@ -51,6 +52,16 @@ export default function BomFormModal({ isOpen, onClose, onSubmit, initialBom = n
       ]);
     }
   }, [initialBom, isOpen, products]);
+
+  const submitRef = useRef(null);
+  const bomShortcuts = useMemo(() => (isOpen ? {
+    SAVE_ACTIVE_FORM: () => submitRef.current?.({ preventDefault: () => {} }),
+    EXIT_OR_CLOSE: () => onClose?.(),
+  } : {}), [isOpen, onClose]);
+  useKeyboardShortcuts(bomShortcuts, { priority: 10 });
+  useEffect(() => {
+    submitRef.current = handleSubmit;
+  });
 
   if (!isOpen) return null;
 

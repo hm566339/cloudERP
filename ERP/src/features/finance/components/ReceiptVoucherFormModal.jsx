@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { useNavigate, useParams } from 'react-router-dom';
 import { X, Plus, Trash2 } from 'lucide-react';
@@ -17,6 +17,7 @@ import { useGetAccountGroupsQuery } from '../../../api/account';
 import { useRoutePath } from "../../../hooks/useRoutePath";
 import ConfirmModal from '../../../components/common/ConfirmModal';
 import DeliveryChallanFromSoModal from '../../sales/components/DeliveryChallanFromSoModal';
+import { useKeyboardShortcuts } from '../../../context/ShortcutContext';
 
 export default function ReceiptVoucherFormModal({ isOpen, onClose, initialData, onSuccess }) {
   const dispatch = useAppDispatch();
@@ -205,8 +206,19 @@ export default function ReceiptVoucherFormModal({ isOpen, onClose, initialData, 
     return totalReceipt - totalAllocated;
   };
 
+  const submitRef = useRef(null);
+  const receiptShortcuts = useMemo(() => (isOpen ? {
+    SAVE_ACTIVE_FORM: () => submitRef.current?.({ preventDefault: () => {} }),
+    EXIT_OR_CLOSE: () => onClose?.(),
+    QUICK_CREATE_MASTER: () => setIsAddCustomerOpen(true),
+  } : {}), [isOpen, onClose]);
+  useKeyboardShortcuts(receiptShortcuts, { priority: 10 });
+  useEffect(() => {
+    submitRef.current = handleSubmit;
+  });
+
   const handleSubmit = async (e) => {
-    e.preventDefault();
+    if (e) e.preventDefault();
 
     const receiptAmt = parseFloat(formData.receiptAmount) || 0;
     if (receiptAmt <= 0) {

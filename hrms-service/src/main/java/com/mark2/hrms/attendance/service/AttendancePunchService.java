@@ -30,13 +30,17 @@ public class AttendancePunchService {
     private final AttendancePunchMapper mapper;
     private final EmployeeRepository employeeRepository;
     private final GeofenceValidationService geofenceValidationService;
+    private final AttendanceEnrichmentHelper enrichmentHelper;
 
     @Transactional(readOnly = true)
     public Page<AttendancePunchResponse> list(int page, int size) {
         UUID companyId = CompanyContextHolder.requireCompanyId();
         log.debug("Listing attendance punches: companyId={}, page={}, size={}", companyId, page, size);
-        return repository.findAllByCompanyId(companyId, PaginationMeta.toPageable(page, size))
+        Page<AttendancePunchResponse> responsePage = repository
+                .findAllByCompanyId(companyId, PaginationMeta.toPageable(page, size))
                 .map(mapper::toResponse);
+        enrichmentHelper.enrichPunches(companyId, responsePage.getContent());
+        return responsePage;
     }
 
     @Transactional(readOnly = true)
@@ -45,7 +49,7 @@ public class AttendancePunchService {
         log.debug("Fetching attendance punch: companyId={}, id={}", companyId, id);
         AttendancePunch entity = repository.findByIdAndCompanyId(id, companyId)
                 .orElseThrow(() -> new ResourceNotFoundException("Attendance punch not found: " + id));
-        return mapper.toResponse(entity);
+        return enrichmentHelper.enrichPunch(companyId, mapper.toResponse(entity));
     }
 
     @Transactional
@@ -55,7 +59,7 @@ public class AttendancePunchService {
         if (existing.isPresent()) {
             log.debug("Duplicate attendance punch skipped via idempotencyKey: companyId={}, id={}",
                     companyId, existing.get().getId());
-            return mapper.toResponse(existing.get());
+            return enrichmentHelper.enrichPunch(companyId, mapper.toResponse(existing.get()));
         }
         AttendancePunch entity = mapper.toEntity(request);
         entity.setCompanyId(companyId);

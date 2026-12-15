@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { X, Plus, Trash2, AlertCircle, FileText, Printer, Package } from 'lucide-react';
 import { useParams } from 'react-router-dom';
@@ -19,6 +19,7 @@ import { TransactionForm } from '../../../components/erp/TransactionForm';
 import quotationFormConfig from '../configs/quotationFormConfig';
 import { buildQuotationPayload, isUuid } from '../utils/quotationPayload';
 import { extractCustomer } from '../../../components/erp/TransactionForm/fields/DeliveryAddressField';
+import { useKeyboardShortcuts } from '../../../context/ShortcutContext';
 
 export const QuotationLineItemRow = ({ item, products, productsLoading, companyId, onUpdate, onRemove, canRemove, currency, onAddNewProduct, gridTemplateColumns }) => {
   const selectedProductStock = products.find(p => p.productId === item.itemId) || null;
@@ -262,6 +263,16 @@ export default function QuotationFormModal({ isOpen, onClose, quotationId, onSuc
   const [downloadPdf] = useLazyGetQuotationPdfQuery();
   const [sendEmail] = useSendQuotationMutation();
   const [postSaveActions, setPostSaveActions] = useState({ downloadPdf: false, sendEmail: false });
+  const submitRef = useRef(null);
+  const quotationShortcuts = useMemo(() => (isOpen ? {
+    SAVE_ACTIVE_FORM: () => submitRef.current?.({ preventDefault: () => {} }),
+    EXIT_OR_CLOSE: () => onClose?.(),
+    QUICK_CREATE_MASTER: () => setIsAddProductOpen(true),
+  } : {}), [isOpen, onClose]);
+  useKeyboardShortcuts(quotationShortcuts, { priority: 10 });
+  useEffect(() => {
+    submitRef.current = handleSubmit;
+  });
 
   const { data: quotationData, isLoading: isLoadingQuotation } = useGetQuotationByIdQuery(
     { id: quotationId, companyId },

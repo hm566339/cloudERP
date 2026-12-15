@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { X, Plus, Trash2 } from 'lucide-react';
 import { useApiMutation, useApiQuery } from '../../../hooks/useApi';
 import { paymentVouchersApi, vendorsApi, apInvoicesApi, chartOfAccountsApi } from '../../../api/account';
@@ -15,6 +15,7 @@ import BankAccountForm from '../../finance/components/BankAccountForm';
 import VendorFormModal from '../../account/components/VendorFormModal';
 import APInvoiceFormModal from './APInvoiceFormModal';
 import { useGetAccountGroupsQuery } from '../../../api/account';
+import { useKeyboardShortcuts } from '../../../context/ShortcutContext';
 
 export default function PaymentVoucherFormModal({ isOpen, onClose, initialData, onSuccess }) {
   const dispatch = useAppDispatch();
@@ -244,8 +245,19 @@ export default function PaymentVoucherFormModal({ isOpen, onClose, initialData, 
     return totalPayment - totalAllocated;
   };
 
+  const submitRef = useRef(null);
+  const paymentShortcuts = useMemo(() => (isOpen ? {
+    SAVE_ACTIVE_FORM: () => submitRef.current?.({ preventDefault: () => {} }),
+    EXIT_OR_CLOSE: () => onClose?.(),
+    QUICK_CREATE_MASTER: () => setIsAddVendorOpen(true),
+  } : {}), [isOpen, onClose]);
+  useKeyboardShortcuts(paymentShortcuts, { priority: 10 });
+  useEffect(() => {
+    submitRef.current = handleSubmit;
+  });
+
   const handleSubmit = async (e) => {
-    e.preventDefault();
+    if (e) e.preventDefault();
 
     const paymentAmt = parseFloat(formData.paymentAmount) || 0;
     if (paymentAmt <= 0) {

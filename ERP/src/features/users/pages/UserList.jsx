@@ -42,6 +42,7 @@ import ModuleTabs, { userTabs } from '../../../components/module-tabs';
 import DataTable from '../../../components/data-table/DataTable';
 import DataTableStatusBadge from '../../../components/data-table/DataTableStatusBadge';
 import PermissionGuard from '../../../components/common/PermissionGuard';
+import { useKeyboardShortcuts } from '../../../context/ShortcutContext';
 
 export default function UserList() {
   const { canCreate, canEdit, canDelete } = useRBAC();
@@ -52,6 +53,11 @@ export default function UserList() {
   const [expandedRowId, setExpandedRowId] = useState(null);
   const [selectedRows, setSelectedRows] = useState([]);
   const [isExportModalOpen, setIsExportModalOpen] = useState(false);
+  const userListShortcuts = useMemo(() => ({
+    EXPORT_CURRENT: () => setIsExportModalOpen(true),
+    PRINT_CURRENT: () => window.print(),
+  }), []);
+  useKeyboardShortcuts(userListShortcuts);
   const companyId = resolvedCompanyId;
   const location = useLocation();
   const navigate = useNavigate();

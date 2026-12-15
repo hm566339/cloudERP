@@ -1,7 +1,8 @@
-import React, { useState, useEffect, useMemo, useCallback } from 'react';
+import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import CustomSelect from '../../../components/common/CustomSelect';
 import Modal from '../../../components/common/Modal';
+import { useKeyboardShortcuts } from '../../../context/ShortcutContext';
 import { AccountNature } from '../../../constants/accountingEnums';
 import { chartOfAccountsApi } from '../../../api/account';
 import AccountGroupForm from './AccountGroupForm';
@@ -204,6 +205,16 @@ export default function ChartOfAccountsModal({
 
   const title = mode === 'create' ? 'Create Account' : mode === 'edit' ? 'Edit Account' : 'View Account';
   const isReadOnly = mode === 'view';
+
+  const submitRef = useRef(null);
+  const coaShortcuts = useMemo(() => (isOpen ? {
+    SAVE_ACTIVE_FORM: () => { if (mode !== 'view') submitRef.current?.({ preventDefault: () => {} }); },
+    EXIT_OR_CLOSE: () => onClose?.(),
+  } : {}), [isOpen, mode, onClose]);
+  useKeyboardShortcuts(coaShortcuts, { priority: 20 });
+  useEffect(() => {
+    submitRef.current = handleSubmit;
+  });
 
   if (!isOpen) return null;
 

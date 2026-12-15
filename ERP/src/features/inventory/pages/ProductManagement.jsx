@@ -26,6 +26,7 @@ import { useRoutePath } from '../../../hooks/useRoutePath';
 import DataTable, { DataTableStatusBadge } from '../../../components/data-table';
 import AuditLogHover from '../../../components/common/AuditLogHover';
 import Modal from '../../../components/common/Modal';
+import { useKeyboardShortcuts } from '../../../context/ShortcutContext';
 
 const DEFAULT_COLUMNS = [
   'image_id',
@@ -44,6 +45,14 @@ export default function ProductManagement() {
   const [visibleColumns, setVisibleColumns] = useState(DEFAULT_COLUMNS);
   const [expandedRowId, setExpandedRowId] = useState(null);
   const [selectedRows, setSelectedRows] = useState([]);
+  const productPageShortcuts = useMemo(() => ({
+    EXPORT_CURRENT: () => setIsExportModalOpen(true),
+    PRINT_CURRENT: () => window.print(),
+    TOGGLE_REPORT_DETAIL: () => {
+      setExpandedRowId((prev) => (prev ? null : (selectedProduct?.id || selectedRows[0] || null)));
+    },
+  }), [selectedProduct, selectedRows]);
+  useKeyboardShortcuts(productPageShortcuts);
 
   const dispatch = useAppDispatch();
   const navigate = useNavigate();

@@ -1,8 +1,9 @@
-import React, { useState, useEffect } from 'react'
+import React, { useState, useEffect, useMemo, useRef } from 'react'
 import { X } from 'lucide-react'
 import { useParams } from 'react-router-dom'
 import CustomSelect from '../../../components/common/CustomSelect'
 import { useGetBomsQuery, useGetWarehousesQuery } from '../../../api/inventory'
+import { useKeyboardShortcuts } from '../../../context/ShortcutContext'
 
 export default function ProductionOrderFormModal({ isOpen, onClose, onSubmit }) {
   const companyId = useParams().companyId || JSON.parse(localStorage.getItem("selected_company"))?.id || JSON.parse(localStorage.getItem("auth_user"))?.companyCode;
@@ -29,6 +30,16 @@ export default function ProductionOrderFormModal({ isOpen, onClose, onSubmit }) 
       setNotes('')
     }
   }, [isOpen])
+
+  const submitRef = useRef(null)
+  const poShortcuts = useMemo(() => (isOpen ? {
+    SAVE_ACTIVE_FORM: () => submitRef.current?.({ preventDefault: () => {} }),
+    EXIT_OR_CLOSE: () => onClose?.(),
+  } : {}), [isOpen, onClose])
+  useKeyboardShortcuts(poShortcuts, { priority: 10 })
+  useEffect(() => {
+    submitRef.current = handleSubmit
+  })
 
   if (!isOpen) return null
 

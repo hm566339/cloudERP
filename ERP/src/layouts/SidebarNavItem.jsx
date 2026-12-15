@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { ChevronDown } from 'lucide-react'
 import { useSidebar } from './SidebarContext'
 import { isItemOrChildActive, isSalesTransactionsRoute, isPurchaseTransactionsRoute, isCrmIntegrationsCampaignsRoute } from './SidebarNavUtils.js'
+import { getShortcutHintForPath } from '../config/shortcutConfig'
 
 export { isItemOrChildActive, isSalesTransactionsRoute, isPurchaseTransactionsRoute, isCrmIntegrationsCampaignsRoute }
 
@@ -56,16 +57,24 @@ function SidebarNavItem({ item, location, level = 0, onLinkClick }) {
         || (isWorkflowRequests && isApprovalsRoute)
       );
 
+    const shortcutHint = getShortcutHintForPath(item.path);
+
     return (
       <Link
         to={item.path}
         onClick={onLinkClick}
         aria-current={isActive ? 'page' : undefined}
+        title={shortcutHint ? `${item.label} (${shortcutHint})` : item.label}
         className={`sidebar-item ${level > 0 ? 'sidebar-child-item' : ''} ${isActive ? (level > 0 ? 'sidebar-child-active' : 'sidebar-item-active') : (level > 0 ? 'sidebar-child-inactive bg-transparent' : 'sidebar-item-inactive')}`}
         style={level > 0 ? {} : undefined}
       >
         {Icon && <Icon size={level > 0 ? 16 : 18} className="shrink-0" />}
-        <span className="truncate">{item.label}</span>
+        <span className="truncate flex-1">{item.label}</span>
+        {shortcutHint && (
+          <kbd className="ml-auto shrink-0 px-1 py-0.5 text-[9.5px] font-mono font-medium rounded bg-zinc-100/80 dark:bg-[#222736] text-zinc-500 dark:text-[#A0A6B5] border border-zinc-200/80 dark:border-[#2A2F3D]">
+            {shortcutHint}
+          </kbd>
+        )}
       </Link>
     )
   }

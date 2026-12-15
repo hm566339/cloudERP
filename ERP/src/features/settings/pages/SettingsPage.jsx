@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { Shield, Percent, Plus, X, Building2, Globe, Clock, Mail, CheckCircle2 } from 'lucide-react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useSelector, useDispatch } from 'react-redux';
@@ -7,6 +7,7 @@ import { addAlert } from '../../notifications/notificationSlice';
 import { useRBAC } from '../../../utils/rbac';
 import { selectSelectedCompany } from '../../company-management/companySlice';
 import { selectCurrentUser } from '../../auth/authSlice';
+import { useKeyboardShortcuts } from '../../../context/ShortcutContext';
 import {
   SettingsLayout,
   SettingsPageHeader,
@@ -21,6 +22,14 @@ export default function SettingsPage() {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const { isAdmin } = useRBAC();
+  const saveRef = useRef(null);
+  const settingsShortcuts = useMemo(() => ({
+    SAVE_ACTIVE_FORM: () => saveRef.current?.(),
+  }), []);
+  useKeyboardShortcuts(settingsShortcuts);
+  useEffect(() => {
+    saveRef.current = handleSaveAll;
+  });
 
   const selectedCompany = useSelector(selectSelectedCompany);
   const currentUser = useSelector(selectCurrentUser);

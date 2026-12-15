@@ -152,14 +152,14 @@ export default function HrResourceTab({
 
   const handleExportCsv = () => {
     if (!rows.length || !columns.length) return;
-    const exportCols = columns.filter((c) => c.key && c.label);
+    const exportCols = columns.filter((c) => (c.key || c.id) && c.label);
     const escapeCsv = (val) => {
       const str = val === null || val === undefined ? '' : String(val);
       return /[",\n]/.test(str) ? `"${str.replace(/"/g, '""')}"` : str;
     };
     const header = exportCols.map((c) => escapeCsv(c.label)).join(',');
     const body = rows
-      .map((r) => exportCols.map((c) => escapeCsv(r?.[c.key])).join(','))
+      .map((r) => exportCols.map((c) => escapeCsv(r?.[c.key || c.id])).join(','))
       .join('\n');
     const blob = new Blob([`${header}\n${body}`], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);

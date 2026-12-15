@@ -167,7 +167,7 @@ export default function SearchAccount({
     return accountResults;
   }, [isSuperAdmin, matchingOrgs, matchingDestinations, accountResults]);
 
-  // Global Ctrl+K / Cmd+K shortcut to focus search
+  // Global Ctrl+K / Cmd+K and Alt+G (erp:open-goto) shortcuts to focus search
   useEffect(() => {
     const handleKeyDown = (e) => {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
@@ -176,8 +176,16 @@ export default function SearchAccount({
         setIsOpen(true);
       }
     };
+    const handleOpenGoTo = () => {
+      inputRef.current?.focus();
+      setIsOpen(true);
+    };
     window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
+    window.addEventListener('erp:open-goto', handleOpenGoTo);
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown);
+      window.removeEventListener('erp:open-goto', handleOpenGoTo);
+    };
   }, []);
 
   // Fetch accounts on debounced search (Standard ERP mode)
