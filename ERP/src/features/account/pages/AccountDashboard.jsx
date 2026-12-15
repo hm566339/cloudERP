@@ -1,7 +1,7 @@
 import React, { useEffect, useState, useMemo, useCallback } from 'react';
 import { useRoutePath } from "../../../hooks/useRoutePath";
 import { useLazyGetMeQuery } from '../../../features/auth/services/authApi';
-import { selectCurrentUser } from '../../../features/auth/authSlice';
+import { selectCurrentUser, selectAuthContext } from '../../../features/auth/authSlice';
 import { useNavigate, useSearchParams, Link } from 'react-router-dom';
 import { useAppSelector } from '../../../app/hooks';
 
@@ -94,6 +94,7 @@ const DEFAULT_CHART_COLORS = ['#2E3D28', '#A9B887', '#74865A'];
 function AccountDashboard() {
   const { buildPath } = useRoutePath();
   const currentUser = useAppSelector(selectCurrentUser);
+  const authContext = useAppSelector(selectAuthContext);
   const [triggerGetMe, { isLoading: loading }] = useLazyGetMeQuery();
   const selectedCompany = useAppSelector((s) => s.company.selectedCompany);
   const navigate = useNavigate();
@@ -104,6 +105,16 @@ function AccountDashboard() {
     const role = currentUser?.role || 'viewer';
     return resolveRolePermissions(role);
   }, [currentUser?.role]);
+
+  const accessibleModuleCount = useMemo(() => {
+    const rawMods = authContext?.currentCompany?.modules || authContext?.modules;
+    if (Array.isArray(rawMods)) {
+      return rawMods.filter(
+        (m) => m && m.active !== false && Array.isArray(m.features) && m.features.length > 0
+      ).length;
+    }
+    return rbac.modules.length;
+  }, [authContext, rbac.modules.length]);
 
   // ── Dashboard State ──
   const [cards, setCards] = useState([]);
@@ -293,7 +304,7 @@ function AccountDashboard() {
                 </div>
                 <div>
                   <label className="text-[10px] font-bold text-[#485942] dark:text-[#6B7184] uppercase tracking-wider">Modules</label>
-                  <p className="text-sm font-semibold text-[#2E3D28] dark:text-[#E6E8EE] mt-1">{rbac.modules.length} accessible</p>
+                  <p className="text-sm font-semibold text-[#2E3D28] dark:text-[#E6E8EE] mt-1">{accessibleModuleCount} accessible</p>
                 </div>
               </div>
             </div>
