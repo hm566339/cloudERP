@@ -63,14 +63,30 @@ export function clearAutoCheckInSessionGuards(companyId = null) {
 }
 
 export async function performSafeAutoCheckOut(companyId, {
-  getCoords = () => getBrowserGeoCoordinates({ enableHighAccuracy: false, timeout: 2500, maximumAge: 60000 }),
+  getCoords = () => getBrowserGeoCoordinates({ enableHighAccuracy: false, timeout: 1500, maximumAge: 60000 }),
   checkOutFn = null,
   clearGuardsFn = clearAutoCheckInSessionGuards,
+  timeoutMs = 3500,
 } = {}) {
   try {
     if (companyId && typeof checkOutFn === 'function') {
-      const coords = await getCoords();
-      await checkOutFn(companyId, coords);
+      const work = (async () => {
+        const coords = await getCoords();
+        return checkOutFn(companyId, coords);
+      })();
+      if (typeof timeoutMs === 'number' && timeoutMs > 0) {
+        let timerId;
+        const timeoutPromise = new Promise((resolve) => {
+          timerId = setTimeout(resolve, timeoutMs);
+        });
+        try {
+          await Promise.race([work, timeoutPromise]);
+        } finally {
+          clearTimeout(timerId);
+        }
+      } else {
+        await work;
+      }
     }
   } catch {
     // Never block user logout if auto punch-out fails or is skipped

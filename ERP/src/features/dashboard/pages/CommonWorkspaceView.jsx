@@ -10,6 +10,7 @@ import { useAppDispatch, useAppSelector } from '../../../app/hooks';
 import { selectAuthContext, logout as logoutAction } from '../../auth/authSlice';
 import { setSelectedCompany, selectSelectedCompany } from '../../company-management/companySlice';
 import { useLogoutApiMutation } from '../../auth/services/authApi';
+import { performSafeAutoCheckOut } from '../../../api/hr/hr.api';
 import { removeCookie, clearLegacyAuthCookies } from '../../../utils/cookieHelper';
 import MarkLogo from '../../../components/common/MarkLogo';
 import SubscriptionNoticeBanner from '../../../components/common/SubscriptionNoticeBanner';
@@ -71,6 +72,8 @@ export default function CommonWorkspaceView() {
   };
 
   const handleLogout = async () => {
+    const activeCompanyId = currentCompany?.id || authContext?.currentCompany?.id || null;
+    await performSafeAutoCheckOut(activeCompanyId);
     try {
       await logoutApi().unwrap();
     } catch {

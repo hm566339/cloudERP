@@ -5,6 +5,7 @@ import { useAppDispatch, useAppSelector } from '../../app/hooks';
 import { selectAuthContext, logout as logoutAction } from '../../features/auth/authSlice';
 import { clearSelectedCompany } from '../../features/company-management/companySlice';
 import { removeCookie, clearLegacyAuthCookies } from '../../utils/cookieHelper';
+import { performSafeAutoCheckOut } from '../../api/hr/hr.api';
 
 export default function NoModuleAccessView() {
   const navigate = useNavigate();
@@ -19,7 +20,9 @@ export default function NoModuleAccessView() {
     navigate('/company-select');
   };
 
-  const handleLogout = () => {
+  const handleLogout = async () => {
+    const activeCompanyId = authContext.currentCompany?.id || null;
+    await performSafeAutoCheckOut(activeCompanyId);
     removeCookie('ACCESS_TOKEN');
     removeCookie('ACCESS_TOKEN_REFRESH');
     clearLegacyAuthCookies();

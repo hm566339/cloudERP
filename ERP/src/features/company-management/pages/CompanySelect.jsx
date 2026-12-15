@@ -12,6 +12,7 @@ import { parseJwt, extractRoleFromToken } from '../../../utils/rbac'
 import { setCredentials } from '../../auth/authSlice'
 import { addAlert } from '../../notifications/notificationSlice'
 import { useLogoutApiMutation, useSelectCompanyMutation, useLazySsoGetMeQuery } from '../../auth/services/authApi'
+import { performSafeAutoCheckOut } from '../../../api/hr/hr.api'
 import { useRoutePath } from "../../../hooks/useRoutePath";
 import MarkLogo from '../../../components/common/MarkLogo';
 
@@ -254,6 +255,8 @@ export default function CompanySelect() {
   const [logoutApi] = useLogoutApiMutation();
 
   const handleLogout = async () => {
+    const activeCompanyId = reduxSelectedCompany?.id || null;
+    await performSafeAutoCheckOut(activeCompanyId);
     // 1) Call logout endpoint FIRST while we still have the auth token
     try {
       await logoutApi().unwrap();

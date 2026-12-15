@@ -16,6 +16,7 @@ public class AutoCheckInResponse {
     private boolean alreadyCheckedIn;
     private boolean checkedOut;
     private boolean alreadyCheckedOut;
+    private UUID punchId;
     private UUID attendanceRecordId;
     private UUID employeeId;
     private LocalDate attendanceDate;

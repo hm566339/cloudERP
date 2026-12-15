@@ -48,6 +48,7 @@ class AutoCheckInServiceTest {
     @Mock private ShiftRepository shiftRepository;
     @Mock private HrCompanySettingsRepository companySettingsRepository;
     @Mock private GeofenceValidationService geofenceValidationService;
+    @Mock private AttendanceRollupService rollupService;
 
     private AutoCheckInService service;
 
@@ -59,7 +60,8 @@ class AutoCheckInServiceTest {
                 punchRepository,
                 shiftRepository,
                 companySettingsRepository,
-                geofenceValidationService
+                geofenceValidationService,
+                rollupService
         );
         lenient().when(geofenceValidationService.validate(any(), any(), any(), any(), any()))
                 .thenReturn(GeofenceValidationService.GeofenceResult.builder()
@@ -235,5 +237,149 @@ class AutoCheckInServiceTest {
         assertThat(res.getDistanceMeters()).isEqualTo(950.0);
         verify(recordRepository, never()).save(any());
         verify(punchRepository, never()).save(any());
+    }
+
+    @Test
+    void autoCheckOutForUser_createsOutPunchAndRollsUpAttendance() {
+        UUID companyId = UUID.randomUUID();
+        UUID userId = UUID.randomUUID();
+        UUID empId = UUID.randomUUID();
+        UUID recordId = UUID.randomUUID();
+        UUID punchId = UUID.randomUUID();
+        LocalDate today = OffsetDateTime.now(ZoneOffset.UTC).toLocalDate();
+
+        Employee emp = Employee.builder().authUserId(userId).fullName("Mohit Kumar").build();
+        emp.setId(empId);
+        emp.setCompanyId(companyId);
+
+        AttendanceRecord openRecord = AttendanceRecord.builder()
+                .employeeId(empId)
+                .attendanceDate(today)
+                .checkInTime(OffsetDateTime.now(ZoneOffset.UTC).minusHours(4))
+                .totalPunchCount(1)
+                .status(AttendanceStatus.PRESENT)
+                .build();
+        openRecord.setId(recordId);
+
+        AttendanceRecord rolledRecord = AttendanceRecord.builder()
+                .employeeId(empId)
+                .attendanceDate(today)
+                .checkInTime(openRecord.getCheckInTime())
+                .checkOutTime(OffsetDateTime.now(ZoneOffset.UTC))
+                .totalPunchCount(2)
+                .status(AttendanceStatus.PRESENT)
+                .build();
+        rolledRecord.setId(recordId);
+
+        when(employeeRepository.findFirstByCompanyIdAndAuthUserIdAndIsDeletedFalse(companyId, userId))
+                .thenReturn(Optional.of(emp));
+        when(punchRepository.findByCompanyIdAndIdempotencyKey(companyId, "auto-checkout:" + empId + ":" + today))
+                .thenReturn(Optional.empty());
+        when(recordRepository.findByCompanyIdAndEmployeeIdAndAttendanceDateAndIsDeletedFalse(companyId, empId, today))
+                .thenReturn(Optional.of(openRecord));
+        when(punchRepository.save(any(AttendancePunch.class))).thenAnswer(inv -> {
+            AttendancePunch p = inv.getArgument(0);
+            p.setId(punchId);
+            return p;
+        });
+        when(rollupService.rollupAttendanceForDate(companyId, empId, today)).thenReturn(rolledRecord);
+
+        AutoCheckInResponse res = service.autoCheckOutForUser(companyId, userId, "harshomohit3@gmail.com", null);
+
+        assertThat(res.isCheckedOut()).isTrue();
+        assertThat(res.isAlreadyCheckedOut()).isFalse();
+        assertThat(res.getPunchId()).isEqualTo(punchId);
+        assertThat(res.getReason()).isEqualTo("CHECKED_OUT");
+
+        ArgumentCaptor<AttendancePunch> punchCaptor = ArgumentCaptor.forClass(AttendancePunch.class);
+        verify(punchRepository).save(punchCaptor.capture());
+        assertThat(punchCaptor.getValue().getPunchType()).isEqualTo(PunchType.OUT);
+        assertThat(punchCaptor.getValue().getSource()).isEqualTo(PunchSource.WEB_ESS);
+        assertThat(punchCaptor.getValue().getIdempotencyKey()).isEqualTo("auto-checkout:" + empId + ":" + today);
+        verify(rollupService).rollupAttendanceForDate(companyId, empId, today);
+    }
+
+    @Test
+    void autoCheckOutForUser_isIdempotentWhenAlreadyCheckedOut() {
+        UUID companyId = UUID.randomUUID();
+        UUID userId = UUID.randomUUID();
+        UUID empId = UUID.randomUUID();
+        UUID existingPunchId = UUID.randomUUID();
+        LocalDate today = OffsetDateTime.now(ZoneOffset.UTC).toLocalDate();
+
+        Employee emp = Employee.builder().authUserId(userId).build();
+        emp.setId(empId);
+
+        AttendancePunch existingOut = AttendancePunch.builder()
+                .employeeId(empId)
+                .punchType(PunchType.OUT)
+                .punchTime(OffsetDateTime.now(ZoneOffset.UTC).minusMinutes(5))
+                .idempotencyKey("auto-checkout:" + empId + ":" + today)
+                .build();
+        existingOut.setId(existingPunchId);
+
+        when(employeeRepository.findFirstByCompanyIdAndAuthUserIdAndIsDeletedFalse(companyId, userId))
+                .thenReturn(Optional.of(emp));
+        when(punchRepository.findByCompanyIdAndIdempotencyKey(companyId, "auto-checkout:" + empId + ":" + today))
+                .thenReturn(Optional.of(existingOut));
+
+        AutoCheckInResponse res = service.autoCheckOutForUser(companyId, userId, "harshomohit3@gmail.com", null);
+
+        assertThat(res.isCheckedOut()).isFalse();
+        assertThat(res.isAlreadyCheckedOut()).isTrue();
+        assertThat(res.getPunchId()).isEqualTo(existingPunchId);
+        assertThat(res.getReason()).isEqualTo("ALREADY_CHECKED_OUT");
+        verify(punchRepository, never()).save(any());
+    }
+
+    @Test
+    void autoCheckOutForUser_recordsOutPunchEvenWhenOutsideGeofence() {
+        UUID companyId = UUID.randomUUID();
+        UUID userId = UUID.randomUUID();
+        UUID empId = UUID.randomUUID();
+        UUID recordId = UUID.randomUUID();
+        UUID punchId = UUID.randomUUID();
+        LocalDate today = OffsetDateTime.now(ZoneOffset.UTC).toLocalDate();
+
+        Employee emp = Employee.builder().authUserId(userId).build();
+        emp.setId(empId);
+
+        AttendanceRecord openRecord = AttendanceRecord.builder()
+                .employeeId(empId)
+                .attendanceDate(today)
+                .checkInTime(OffsetDateTime.now(ZoneOffset.UTC).minusHours(2))
+                .totalPunchCount(1)
+                .status(AttendanceStatus.PRESENT)
+                .build();
+        openRecord.setId(recordId);
+
+        when(employeeRepository.findFirstByCompanyIdAndAuthUserIdAndIsDeletedFalse(companyId, userId))
+                .thenReturn(Optional.of(emp));
+        when(punchRepository.findByCompanyIdAndIdempotencyKey(companyId, "auto-checkout:" + empId + ":" + today))
+                .thenReturn(Optional.empty());
+        when(recordRepository.findByCompanyIdAndEmployeeIdAndAttendanceDateAndIsDeletedFalse(companyId, empId, today))
+                .thenReturn(Optional.of(openRecord));
+        when(geofenceValidationService.validate(eq(companyId), eq(emp), isNull(), eq(28.7), eq(77.2)))
+                .thenReturn(GeofenceValidationService.GeofenceResult.builder()
+                        .allowed(false)
+                        .geofenceStatus("OUTSIDE")
+                        .distanceMeters(800.0)
+                        .allowedRadiusMeters(150)
+                        .build());
+        when(punchRepository.save(any(AttendancePunch.class))).thenAnswer(inv -> {
+            AttendancePunch p = inv.getArgument(0);
+            p.setId(punchId);
+            return p;
+        });
+        when(rollupService.rollupAttendanceForDate(companyId, empId, today)).thenReturn(openRecord);
+
+        AutoCheckInResponse res = service.autoCheckOutForUser(
+                companyId, userId, "harshomohit3@gmail.com",
+                AutoCheckInRequest.builder().latitude(28.7).longitude(77.2).build());
+
+        assertThat(res.isCheckedOut()).isTrue();
+        assertThat(res.getPunchId()).isEqualTo(punchId);
+        assertThat(res.getReason()).isEqualTo("CHECKED_OUT_OUTSIDE_GEOFENCE");
+        verify(punchRepository).save(any(AttendancePunch.class));
     }
 }

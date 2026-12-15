@@ -137,7 +137,7 @@ export default function OwnerTopHeader({
       dispatch(logoutAction());
       navigate('/', { replace: true });
     }
-  }, [logoutApi, dispatch, navigate]);
+  }, [activeCompanyId, logoutApi, dispatch, navigate]);
 
   return (
     <header className="h-[56px] flex-none bg-[var(--color-surface)]/90 backdrop-blur-md border-b border-[var(--color-border)] px-3 sm:px-6 sticky top-0 z-50 shadow-[0_4px_20px_-10px_rgba(0,0,0,0.05)] flex items-center justify-between gap-2 sm:gap-4">

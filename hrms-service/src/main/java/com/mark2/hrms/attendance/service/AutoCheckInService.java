@@ -193,7 +193,7 @@ public class AutoCheckInService {
                 .distanceMeters(geo.getDistanceMeters())
                 .geofenceStatus(geo.getGeofenceStatus())
                 .build();
-        punchRepository.save(punch);
+        AttendancePunch savedPunch = punchRepository.save(punch);
 
         log.info("Auto check-in recorded on login: companyId={}, employeeId={}, date={}, status={}, geofenceStatus={}",
                 companyId, employee.getId(), today, savedRecord.getStatus(), geo.getGeofenceStatus());
@@ -201,6 +201,7 @@ public class AutoCheckInService {
         return AutoCheckInResponse.builder()
                 .checkedIn(true)
                 .alreadyCheckedIn(false)
+                .punchId(savedPunch != null ? savedPunch.getId() : null)
                 .attendanceRecordId(savedRecord.getId())
                 .employeeId(employee.getId())
                 .attendanceDate(today)
@@ -218,6 +219,7 @@ public class AutoCheckInService {
     public AutoCheckInResponse autoCheckOutForUser(UUID companyId, UUID userId, String usernameOrEmail,
                                                      AutoCheckInRequest request) {
         if (companyId == null) {
+            log.warn("Auto check-out skipped: NO_COMPANY_CONTEXT (userId={})", userId);
             return AutoCheckInResponse.builder()
                     .checkedOut(false)
                     .alreadyCheckedOut(false)
@@ -227,7 +229,7 @@ public class AutoCheckInService {
         }
 
         if (!hasHrModuleEntitlement()) {
-            log.debug("Auto check-out skipped: companyId={} is not subscribed to HR/Payroll module", companyId);
+            log.info("Auto check-out skipped: HR_MODULE_NOT_SUBSCRIBED for companyId={}, userId={}", companyId, userId);
             return AutoCheckInResponse.builder()
                     .checkedOut(false)
                     .alreadyCheckedOut(false)
@@ -238,7 +240,7 @@ public class AutoCheckInService {
 
         Optional<Employee> empOpt = resolveEmployeeForUser(companyId, userId, usernameOrEmail);
         if (empOpt.isEmpty()) {
-            log.debug("Auto check-out skipped: no active Employee profile for companyId={}, userId={}", companyId, userId);
+            log.info("Auto check-out skipped: NO_EMPLOYEE_PROFILE for companyId={}, userId={}", companyId, userId);
             return AutoCheckInResponse.builder()
                     .checkedOut(false)
                     .alreadyCheckedOut(false)
@@ -257,9 +259,12 @@ public class AutoCheckInService {
                 .findByCompanyIdAndIdempotencyKey(companyId, idempotencyKey);
         if (existingPunchOpt.isPresent()) {
             AttendancePunch existingPunch = existingPunchOpt.get();
+            log.info("Auto check-out skipped (idempotent): ALREADY_CHECKED_OUT companyId={}, employeeId={}, punchId={}",
+                    companyId, employee.getId(), existingPunch.getId());
             return AutoCheckInResponse.builder()
                     .checkedOut(false)
                     .alreadyCheckedOut(true)
+                    .punchId(existingPunch.getId())
                     .attendanceRecordId(existingPunch.getAttendanceRecordId())
                     .employeeId(employee.getId())
                     .attendanceDate(today)
@@ -273,6 +278,20 @@ public class AutoCheckInService {
         Optional<AttendanceRecord> existingOpt = recordRepository
                 .findByCompanyIdAndEmployeeIdAndAttendanceDateAndIsDeletedFalse(companyId, employee.getId(), today);
         if (existingOpt.isEmpty() || existingOpt.get().getCheckInTime() == null) {
+            OffsetDateTime dayStart = today.atStartOfDay().atOffset(zoneOffset);
+            OffsetDateTime dayEnd = today.plusDays(1).atStartOfDay().atOffset(zoneOffset);
+            boolean hasOpenInPunch = punchRepository
+                    .findAllByCompanyIdAndEmployeeIdAndPunchTimeBetweenOrderByPunchTimeAsc(
+                            companyId, employee.getId(), dayStart, dayEnd)
+                    .stream()
+                    .anyMatch(p -> !Boolean.TRUE.equals(p.getIsDuplicateIgnored()) && p.getPunchType() == PunchType.IN);
+            if (hasOpenInPunch) {
+                existingOpt = Optional.ofNullable(rollupService.rollupAttendanceForDate(companyId, employee.getId(), today));
+            }
+        }
+        if (existingOpt.isEmpty() || existingOpt.get().getCheckInTime() == null) {
+            log.info("Auto check-out skipped: NO_OPEN_CHECKIN for companyId={}, employeeId={}, date={}",
+                    companyId, employee.getId(), today);
             return AutoCheckInResponse.builder()
                     .checkedOut(false)
                     .alreadyCheckedOut(false)
@@ -285,6 +304,8 @@ public class AutoCheckInService {
 
         AttendanceRecord record = existingOpt.get();
         if (record.getCheckOutTime() != null) {
+            log.info("Auto check-out skipped: ALREADY_CHECKED_OUT on recordId={} for companyId={}, employeeId={}",
+                    record.getId(), companyId, employee.getId());
             return AutoCheckInResponse.builder()
                     .checkedOut(false)
                     .alreadyCheckedOut(true)
@@ -304,8 +325,22 @@ public class AutoCheckInService {
         Double accuracy = request != null ? request.getAccuracyMeters() : null;
         UUID targetBranchId = record.getBranchId() != null ? record.getBranchId() : employee.getBranchId();
 
-        GeofenceValidationService.GeofenceResult geo = geofenceValidationService.validate(
-                companyId, employee, targetBranchId, lat, lng);
+        GeofenceValidationService.GeofenceResult geo;
+        try {
+            geo = geofenceValidationService.validate(companyId, employee, targetBranchId, lat, lng);
+            if (!geo.isAllowed()) {
+                log.warn("Auto check-out non-blocking geofence notice: companyId={}, employeeId={}, status={}, distanceMeters={}",
+                        companyId, employee.getId(), geo.getGeofenceStatus(), geo.getDistanceMeters());
+            }
+        } catch (Exception ex) {
+            log.warn("Auto check-out geofence check failed (non-blocking): companyId={}, employeeId={}, error={}",
+                    companyId, employee.getId(), ex.getMessage());
+            geo = GeofenceValidationService.GeofenceResult.builder()
+                    .allowed(true)
+                    .geofenceStatus("NOT_CONFIGURED")
+                    .branchId(targetBranchId)
+                    .build();
+        }
 
         int existingPunchCount = record.getTotalPunchCount() != null ? record.getTotalPunchCount() : 1;
         AttendancePunch outPunch = AttendancePunch.builder()
@@ -325,15 +360,16 @@ public class AutoCheckInService {
                 .distanceMeters(geo.getDistanceMeters())
                 .geofenceStatus(geo.getGeofenceStatus())
                 .build();
-        punchRepository.save(outPunch);
+        AttendancePunch savedOutPunch = punchRepository.save(outPunch);
 
         AttendanceRecord updatedRecord = rollupService.rollupAttendanceForDate(companyId, employee.getId(), today);
-        log.info("Auto check-out recorded on logout: companyId={}, employeeId={}, date={}, status={}, workingHours={}",
-                companyId, employee.getId(), today, updatedRecord.getStatus(), updatedRecord.getWorkingHours());
+        log.info("Auto check-out recorded on logout: companyId={}, employeeId={}, punchId={}, date={}, status={}, workingHours={}",
+                companyId, employee.getId(), savedOutPunch != null ? savedOutPunch.getId() : null, today, updatedRecord.getStatus(), updatedRecord.getWorkingHours());
 
         return AutoCheckInResponse.builder()
                 .checkedOut(true)
                 .alreadyCheckedOut(false)
+                .punchId(savedOutPunch != null ? savedOutPunch.getId() : null)
                 .attendanceRecordId(updatedRecord.getId())
                 .employeeId(employee.getId())
                 .attendanceDate(today)
