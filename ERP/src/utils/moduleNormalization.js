@@ -1177,7 +1177,8 @@ export function normalizePermissionsList(rawPermissions) {
                   'SESSION', 'ORGANIZATION', 'COMPANY', 'SUBSCRIPTION', 'SUBSCRIPTION_PLAN', 'BILLING',
                   'PLATFORM_ADMIN', 'AUTH', 'SETTINGS', 'PROFILE', 'NOTIFICATIONS', 'USER_MANAGEMENT',
                   'ROLE_MANAGEMENT', 'COMPANY_SUBSCRIPTION', 'ORGANIZATION_APPEARANCE', 'ORGANIZATION_PERMISSIONS',
-                  'ORGANIZATION_ROLE_TEMPLATES', 'ORGANIZATION_MEMBERS'
+                  'ORGANIZATION_ROLE_TEMPLATES', 'ORGANIZATION_MEMBERS',
+                  'COMMUNICATION_CHAT', 'CHAT', 'COMPANY_CHAT', 'INTERNAL_CHAT'
                 ];
                 if (SSO_FEATS.includes(normUpper) || SSO_FEATS.includes(upper)) {
                   return true;
@@ -1207,7 +1208,12 @@ export function normalizePermissionsList(rawPermissions) {
 
                 if (matchingFeat) {
                   const parentMod = typeof matchingFeat === 'object' ? normalizeModuleName(matchingFeat.moduleName) : null;
-                  if (parentMod && !entitled.includes(parentMod)) {
+                  if (
+                    parentMod &&
+                    parentMod !== CANONICAL_MODULES.CORE &&
+                    parentMod !== 'COMMUNICATION' &&
+                    !entitled.includes(parentMod)
+                  ) {
                     return false;
                   }
                 } else {
