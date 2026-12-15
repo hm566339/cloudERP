@@ -4,7 +4,7 @@ import { Outlet, Link, useNavigate, useLocation, useParams } from 'react-router-
 import {
   LayoutDashboard, Building2, PieChart,
   LogOut, Menu, X, ChevronDown, ChevronRight, User, Bell,
-  ArrowLeftRight, BadgeCheck, Settings, Clock, AlertTriangle, ShieldAlert, Sparkles, CreditCard, ShieldCheck, MessageSquare
+  ArrowLeftRight, BadgeCheck, Settings, Clock, AlertTriangle, ShieldAlert, Sparkles, CreditCard, ShieldCheck, MessageSquare, Keyboard
 } from 'lucide-react'
 import { useAppDispatch, useAppSelector } from '../app/hooks'
 import { clearSelectedCompany, setSelectedCompany } from '../features/company-management/companySlice'
@@ -36,6 +36,7 @@ import OwnerLayout from './OwnerLayout'
 import { useSidebar } from './SidebarContext'
 import ThemeToggle from '../components/common/ThemeToggle'
 import { useChatNavigation } from '../features/chat/hooks/useChatNavigation'
+import { useKeyboardShortcuts } from '../context/ShortcutContext'
 
 export default function AccountantLayout() {
   const dispatch = useAppDispatch()
@@ -88,6 +89,16 @@ export default function AccountantLayout() {
   const [profileOpen, setProfileOpen] = useState(false)
   const workspaceRef = useRef(null)
   const { isChatActive, toggleChat } = useChatNavigation(companyId)
+
+  const accountantShortcuts = useMemo(() => ({
+    OPEN_GOTO: () => {
+      window.dispatchEvent(new CustomEvent('erp:open-goto'))
+    },
+    SWITCH_COMPANY: () => {
+      setHeaderCompanySwitchOpen((prev) => !prev)
+    },
+  }), [])
+  const { openHelp } = useKeyboardShortcuts(accountantShortcuts)
 
   const handleToggleSidebar = useCallback(() => {
     if (window.innerWidth >= 1024) {
@@ -423,6 +434,17 @@ export default function AccountantLayout() {
                   <span>Active</span>
                 </Link>
               )}
+
+              {/* Keyboard Shortcuts Cheat Sheet (Shift + ?) */}
+              <button
+                type="button"
+                onClick={openHelp}
+                aria-label="Keyboard Shortcuts"
+                title="Keyboard Shortcuts (Shift + ?)"
+                className="relative w-8 h-8 sm:w-9 sm:h-9 shrink-0 flex items-center justify-center rounded-xl transition-colors border hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-500 dark:text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 border-transparent hover:border-zinc-200 dark:hover:border-zinc-700"
+              >
+                <Keyboard size={18} />
+              </button>
 
               {/* Company Chat & Quotation Requests Quick Access / Back Toggle */}
               <button
