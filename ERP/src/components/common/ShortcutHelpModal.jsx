@@ -52,10 +52,10 @@ export default function ShortcutHelpModal() {
             </div>
             <div>
               <h2 className="text-base font-bold text-zinc-900 dark:text-[#E6E8EE]">
-                Tally-Style Keyboard Shortcuts
+                Keyboard Shortcuts
               </h2>
               <p className="text-xs text-zinc-500 dark:text-[#A0A6B5]">
-                Navigate vouchers, masters, and actions without leaving the keyboard
+                Navigate vouchers, masters, reports, and actions quickly from your keyboard
               </p>
             </div>
           </div>
@@ -88,12 +88,12 @@ export default function ShortcutHelpModal() {
                         allowed ? 'bg-white dark:bg-[#161922]' : 'opacity-50 bg-zinc-100/70 dark:bg-[#161922]/40'
                       } border border-zinc-200/60 dark:border-[#2A2F3D]/80`}
                     >
-                      <div className="min-w-0">
-                        <div className="flex items-center gap-1.5 text-xs font-semibold text-zinc-800 dark:text-[#E6E8EE] truncate">
-                          <span className="truncate">{item.label}</span>
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-center gap-1.5 text-xs font-semibold text-zinc-800 dark:text-[#E6E8EE]">
+                          <span>{item.label}</span>
                           {!allowed && <Lock size={11} className="text-zinc-400 shrink-0" title="No module permission" />}
                         </div>
-                        <p className="text-[10.5px] text-zinc-500 dark:text-[#A0A6B5] truncate">
+                        <p className="text-[10.5px] text-zinc-500 dark:text-[#A0A6B5] leading-snug mt-0.5">
                           {item.description}
                         </p>
                       </div>

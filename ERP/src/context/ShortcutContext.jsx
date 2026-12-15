@@ -88,6 +88,7 @@ export function ShortcutProvider({ children }) {
       const inInput = isEditableTarget(event.target);
 
       for (const shortcut of SHORTCUT_REGISTRY) {
+        if (shortcut.displayOnly) continue;
         if (!matchShortcutEvent(event, shortcut)) continue;
 
         // Skip single-key / F-key shortcuts when typing in an input unless explicitly allowed
