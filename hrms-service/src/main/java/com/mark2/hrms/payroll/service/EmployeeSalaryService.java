@@ -14,6 +14,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
 import java.util.UUID;
 
 @Service
@@ -46,6 +47,7 @@ public class EmployeeSalaryService {
         UUID companyId = CompanyContextHolder.requireCompanyId();
         EmployeeSalary entity = mapper.toEntity(request);
         entity.setCompanyId(companyId);
+        normalizeDefaults(entity);
         EmployeeSalary saved = repository.save(entity);
         log.info("Created employee salary: companyId={}, id={}", companyId, saved.getId());
         return mapper.toResponse(saved);
@@ -58,9 +60,34 @@ public class EmployeeSalaryService {
         EmployeeSalary entity = repository.findByIdAndCompanyIdAndIsDeletedFalse(id, companyId)
                 .orElseThrow(() -> new ResourceNotFoundException("Employee salary not found: " + id));
         mapper.updateEntity(request, entity);
+        normalizeDefaults(entity);
         EmployeeSalary saved = repository.save(entity);
         log.info("Updated employee salary: companyId={}, id={}", companyId, saved.getId());
         return mapper.toResponse(saved);
+    }
+
+    private void normalizeDefaults(EmployeeSalary entity) {
+        if (entity.getTdsMonthlyOverride() == null) {
+            entity.setTdsMonthlyOverride(BigDecimal.ZERO);
+        }
+        if (entity.getTdsRegime() == null || entity.getTdsRegime().isBlank()) {
+            entity.setTdsRegime("NEW");
+        }
+        if (entity.getPfApplicable() == null) {
+            entity.setPfApplicable(Boolean.TRUE);
+        }
+        if (entity.getEsiApplicable() == null) {
+            entity.setEsiApplicable(Boolean.TRUE);
+        }
+        if (entity.getPtApplicable() == null) {
+            entity.setPtApplicable(Boolean.TRUE);
+        }
+        if (entity.getLwfApplicable() == null) {
+            entity.setLwfApplicable(Boolean.TRUE);
+        }
+        if (entity.getIsCurrent() == null) {
+            entity.setIsCurrent(Boolean.TRUE);
+        }
     }
 
     @Transactional

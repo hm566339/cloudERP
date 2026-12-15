@@ -605,7 +605,7 @@ export default function PayrollPage() {
               { name: 'effectiveTo', label: 'Effective To', type: 'date' },
               { name: 'ctcMonthly', label: 'Monthly CTC', type: 'number', step: '0.01', required: true },
               { name: 'tdsRegime', label: 'TDS Regime (NEW / OLD)', defaultValue: 'NEW' },
-              { name: 'tdsMonthlyOverride', label: 'TDS Monthly Override', type: 'number', step: '0.01' },
+              { name: 'tdsMonthlyOverride', label: 'TDS Monthly Override', type: 'number', step: '0.01', min: 0, defaultValue: 0, emptyValue: 0 },
               { name: 'revisionReason', label: 'Revision Reason' },
               { name: 'pfApplicable', label: 'PF Applicable', type: 'checkbox', defaultValue: true },
               { name: 'esiApplicable', label: 'ESI Applicable', type: 'checkbox', defaultValue: false },

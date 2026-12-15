@@ -323,4 +323,29 @@ describe('HR & Payroll Frontend Architecture & Integration Suite', () => {
     assert.equal(payload.fixedAmount, 0);
     assert.equal(payload.sortOrder, 1);
   });
+
+  it('15. buildHrPayload defaults blank tdsMonthlyOverride to 0 while keeping Monthly CTC 18000', () => {
+    const fields = [
+      { name: 'employeeId', label: 'Employee', type: 'entity-select', required: true },
+      { name: 'salaryStructureId', label: 'Salary Structure', type: 'entity-select' },
+      { name: 'effectiveFrom', label: 'Effective From', type: 'date', required: true },
+      { name: 'ctcMonthly', label: 'Monthly CTC', type: 'number', step: '0.01', required: true },
+      { name: 'tdsRegime', label: 'TDS Regime (NEW / OLD)', defaultValue: 'NEW' },
+      { name: 'tdsMonthlyOverride', label: 'TDS Monthly Override', type: 'number', step: '0.01', min: 0, defaultValue: 0, emptyValue: 0 },
+      { name: 'pfApplicable', label: 'PF Applicable', type: 'checkbox', defaultValue: true },
+    ];
+    const { error, payload } = buildHrPayload(fields, {
+      employeeId: 'emp-1',
+      salaryStructureId: 'ss-1',
+      effectiveFrom: '2026-12-01',
+      ctcMonthly: '18000',
+      tdsRegime: 'NEW',
+      tdsMonthlyOverride: '',
+      pfApplicable: true,
+    });
+    assert.equal(error, undefined);
+    assert.equal(payload.ctcMonthly, 18000);
+    assert.equal(payload.tdsMonthlyOverride, 0);
+    assert.equal(payload.tdsRegime, 'NEW');
+  });
 });
