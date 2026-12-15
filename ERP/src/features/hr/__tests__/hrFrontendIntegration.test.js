@@ -348,4 +348,13 @@ describe('HR & Payroll Frontend Architecture & Integration Suite', () => {
     assert.equal(payload.tdsMonthlyOverride, 0);
     assert.equal(payload.tdsRegime, 'NEW');
   });
+
+  it('16. PayrollPage Employee Salaries tab enriches rows with employeeCode and employeeName via transformRows', () => {
+    const payrollSrc = fs.readFileSync(path.resolve('ERP/src/features/hr/pages/PayrollPage.jsx'), 'utf8');
+    const tabSrc = fs.readFileSync(path.resolve('ERP/src/features/hr/components/HrResourceTab.jsx'), 'utf8');
+    assert.ok(payrollSrc.includes('useGetEmployeesQuery'), 'PayrollPage should fetch employees directory');
+    assert.ok(payrollSrc.includes('transformRows={enrichSalaryRows}'), 'Employee Salaries tab should enrich rows');
+    assert.ok(payrollSrc.includes("id: 'employeeCode'"), 'Employee Salaries table should use employeeCode column');
+    assert.ok(tabSrc.includes("typeof transformRows === 'function'"), 'HrResourceTab should support transformRows');
+  });
 });

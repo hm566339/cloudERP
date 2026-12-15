@@ -27,6 +27,7 @@ export default function HrResourceTab({
   onRowClick,
   createSignal,
   showToolbarCreate,
+  transformRows,
 }) {
   const dispatch = useAppDispatch();
   const [page, setPage] = useState(1);
@@ -62,17 +63,18 @@ export default function HrResourceTab({
   const [deleteItem, { isLoading: isDeleting }] = useDeleteMutation ? useDeleteMutation() : [null, { isLoading: false }];
 
   const rows = useMemo(() => {
-    const raw = Array.isArray(listRes)
+    const rawList = Array.isArray(listRes)
       ? listRes
       : Array.isArray(listRes?.data)
         ? listRes.data
         : Array.isArray(listRes?.content)
           ? listRes.content
           : [];
+    const raw = typeof transformRows === 'function' ? transformRows(rawList) : rawList;
     if (!searchTerm.trim()) return raw;
     const q = searchTerm.trim().toLowerCase();
     return raw.filter((r) => JSON.stringify(r).toLowerCase().includes(q));
-  }, [listRes, searchTerm]);
+  }, [listRes, searchTerm, transformRows]);
 
   const pageInfo = listRes?._pageInfo || listRes?.pagination || {};
   const totalElements = pageInfo.totalElements ?? rows.length;

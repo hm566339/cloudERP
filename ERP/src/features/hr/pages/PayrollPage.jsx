@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState, useCallback } from 'react';
 import { useParams } from 'react-router-dom';
 import { Wallet, Send, BookOpen, RotateCcw, Lock, Calculator, CheckCircle2, Download, Eye, Mail, Plus } from 'lucide-react';
 import { useAppDispatch } from '../../../app/hooks';
@@ -23,6 +23,7 @@ import {
   useGetSalaryStructuresQuery, useCreateSalaryStructureMutation, useUpdateSalaryStructureMutation, useDeleteSalaryStructureMutation,
   useGetSalaryStructureComponentsQuery, useCreateSalaryStructureComponentMutation, useUpdateSalaryStructureComponentMutation, useDeleteSalaryStructureComponentMutation,
   useGetEmployeeSalariesQuery, useCreateEmployeeSalaryMutation, useUpdateEmployeeSalaryMutation, useDeleteEmployeeSalaryMutation,
+  useGetEmployeesQuery,
 } from '../../../api/hr';
 
 const SUB_TABS = [
@@ -58,6 +59,39 @@ export default function PayrollPage() {
   const automationsByTabKey = useHrTabWorkflows(companyId);
   const [activeTab, setActiveTab] = useState('runs');
   const [createTrigger, setCreateTrigger] = useState(0);
+
+  const { data: employeesRes } = useGetEmployeesQuery(
+    { companyId, page: 1, size: 500 },
+    { skip: !companyId }
+  );
+
+  const employeeLookup = useMemo(() => {
+    const raw = Array.isArray(employeesRes)
+      ? employeesRes
+      : Array.isArray(employeesRes?.data)
+        ? employeesRes.data
+        : Array.isArray(employeesRes?.content)
+          ? employeesRes.content
+          : [];
+    const map = new Map();
+    raw.forEach((emp) => {
+      if (emp?.id) {
+        map.set(String(emp.id), emp);
+      }
+    });
+    return map;
+  }, [employeesRes]);
+
+  const enrichSalaryRows = useCallback((rows = []) => {
+    return rows.map((row) => {
+      const emp = row?.employeeId ? employeeLookup.get(String(row.employeeId)) : null;
+      return {
+        ...row,
+        employeeCode: row.employeeCode || emp?.employeeCode || '',
+        employeeName: row.employeeName || row.fullName || emp?.fullName || '',
+      };
+    });
+  }, [employeeLookup]);
 
   const [submitRun] = useSubmitPayrollRunMutation();
   const [calculateRun] = useCalculatePayrollRunMutation();
@@ -591,8 +625,30 @@ export default function PayrollPage() {
             canCreate={perms.canCreate}
             canUpdate={perms.canUpdate}
             canDelete={perms.canDelete}
+            transformRows={enrichSalaryRows}
+            searchPlaceholder="Search by employee code, name, or CTC..."
             columns={[
-              { id: 'employeeId', label: 'Employee ID', render: (v) => <span className="font-mono text-xs">{String(v || '').slice(0, 8)}</span> },
+              {
+                id: 'employeeCode',
+                label: 'Employee Code',
+                sortable: true,
+                render: (v, r) => {
+                  const code = v || r.employeeCode;
+                  const name = r.employeeName || r.fullName;
+                  return (
+                    <div title={r.employeeId ? `Employee UUID: ${r.employeeId}` : undefined}>
+                      <span className="font-mono text-xs font-semibold text-zinc-900 dark:text-zinc-100">
+                        {code || (r.employeeId ? String(r.employeeId).slice(0, 8) : '-')}
+                      </span>
+                      {name && (
+                        <div className="text-[11px] text-zinc-500 dark:text-zinc-400 truncate max-w-[180px]">
+                          {name}
+                        </div>
+                      )}
+                    </div>
+                  );
+                },
+              },
               { id: 'ctcMonthly', label: 'Monthly CTC' },
               { id: 'effectiveFrom', label: 'Effective From', sortable: true },
               { id: 'tdsRegime', label: 'TDS Regime' },
