@@ -231,16 +231,8 @@ export default function ProtectedRoute({
       pathname: location.pathname,
       requiredModule: module,
       normalizedModule,
-      authLoading: sessionStatus === 'checking' || sessionStatus === 'idle',
-      organization: authContext.organization,
-      currentCompany: authContext.currentCompany || selectedCompany,
-      role: user?.role,
-      authorizedModules: authContext.modules,
-      features: authContext.features,
-      permissions: authContext.permissions,
       canViewModule: canViewModule(module),
       canAccess: canAccessValue,
-      isSuperAdmin
     });
     return <Navigate to="/403" replace />;
   }

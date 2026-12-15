@@ -10,22 +10,36 @@ export function buildGeoPayload(coords = {}) {
   return payload;
 }
 
-export function getBrowserGeoCoordinates(options = { enableHighAccuracy: true, timeout: 8000, maximumAge: 60000 }) {
-  return new Promise((resolve) => {
-    if (typeof navigator === 'undefined' || !navigator.geolocation) {
-      resolve({});
-      return;
+export async function getBrowserGeoCoordinates(options = { enableHighAccuracy: true, timeout: 8000, maximumAge: 60000 }) {
+  if (typeof navigator === 'undefined' || !navigator.geolocation) {
+    return {};
+  }
+  try {
+    if (navigator.permissions && typeof navigator.permissions.query === 'function') {
+      const perm = await navigator.permissions.query({ name: 'geolocation' });
+      if (perm?.state === 'denied') {
+        return {};
+      }
     }
-    navigator.geolocation.getCurrentPosition(
-      (pos) =>
-        resolve({
-          latitude: pos.coords.latitude,
-          longitude: pos.coords.longitude,
-          accuracyMeters: pos.coords.accuracy,
-        }),
-      () => resolve({}),
-      options
-    );
+  } catch {
+    // Ignore permissions API errors on unsupported browsers
+  }
+
+  return new Promise((resolve) => {
+    try {
+      navigator.geolocation.getCurrentPosition(
+        (pos) =>
+          resolve({
+            latitude: pos.coords.latitude,
+            longitude: pos.coords.longitude,
+            accuracyMeters: pos.coords.accuracy,
+          }),
+        () => resolve({}),
+        options
+      );
+    } catch {
+      resolve({});
+    }
   });
 }
 
