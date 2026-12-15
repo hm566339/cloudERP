@@ -88,13 +88,12 @@ export default function WorkspaceLandingRedirect() {
   }
 
   // Priority 2: Non-owner customer members derive destination from entitled business modules
+  const entitledModules = getEntitledModules(authContext);
   const roleName = String(authContext?.user?.role || '').toUpperCase();
   const membershipRole = String(authContext?.membership?.role || '').toUpperCase();
-  if (roleName.includes('ACCOUNTANT') || membershipRole.includes('ACCOUNTANT')) {
+  if ((roleName.includes('ACCOUNTANT') || membershipRole.includes('ACCOUNTANT')) && entitledModules.includes('ACCOUNT')) {
     return <Navigate to="/accounts/dashboard" replace />;
   }
-
-  const entitledModules = getEntitledModules(authContext);
 
   // 0 modules: NoModuleAccessView
   if (entitledModules.length === 0) {
@@ -109,6 +108,9 @@ export default function WorkspaceLandingRedirect() {
     }
     if (single === 'CRM') {
       return <Navigate to="/crm/dashboard" replace />;
+    }
+    if (single === 'HR') {
+      return <Navigate to="/hr/dashboard" replace />;
     }
     if (single === 'ACCOUNT') {
       return <Navigate to="/accounts/dashboard" replace />;

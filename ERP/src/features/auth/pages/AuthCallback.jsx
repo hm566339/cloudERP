@@ -224,8 +224,6 @@ export default function AuthCallback() {
             path = '/super-admin/dashboard';
           } else if (isOwnerUser) {
             path = '/owner/dashboard';
-          } else if (isAccountant) {
-            path = '/accounts/dashboard';
           } else {
             const entitled = getEntitledModules({
               ...meData,
@@ -234,11 +232,14 @@ export default function AuthCallback() {
               modules: meData?.modules,
               permissions: mappedPermissions,
             });
-            if (entitled.length === 1) {
+            if (isAccountant && entitled.includes('ACCOUNT')) {
+              path = '/accounts/dashboard';
+            } else if (entitled.length === 1) {
               const single = entitled[0];
               if (single === 'ACCOUNT') path = '/accounts/dashboard';
               else if (single === 'INVENTORY') path = '/inventory/dashboard';
               else if (single === 'CRM') path = '/crm/dashboard';
+              else if (single === 'HR') path = '/hr/dashboard';
               else path = '/workspace';
             } else {
               path = '/workspace';

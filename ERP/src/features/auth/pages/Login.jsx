@@ -118,16 +118,10 @@ export default function Login() {
           return name === 'SYSTEM_ADMIN' || name === 'SUPER_ADMIN';
         });
 
-      const isAccountant =
-        currentUser.role?.toUpperCase() === 'ACCOUNTANT' ||
-        currentUser.membership?.role?.toUpperCase() === 'ACCOUNTANT';
-
       if (isSuperAdmin) {
         navigate('/super-admin/dashboard', { replace: true });
       } else if (isOwner) {
         navigate(getDestination('/owner/dashboard'), { replace: true });
-      } else if (isAccountant) {
-        navigate(getDestination('/accounts/dashboard'), { replace: true });
       } else {
         navigate(getDestination('/workspace'), { replace: true });
       }
@@ -384,17 +378,10 @@ export default function Login() {
         ssoData?.membership?.memberType?.toUpperCase() === 'OWNER' ||
         mergedUser?.membership?.memberType?.toUpperCase() === 'OWNER';
 
-      const isAccountantRole =
-        userRole?.toUpperCase() === 'ACCOUNTANT' ||
-        ssoData?.membership?.role?.toUpperCase() === 'ACCOUNTANT' ||
-        mergedUser?.membership?.role?.toUpperCase() === 'ACCOUNTANT';
-
       if (isSuperAdminRole || userRole === 'super_admin') {
         navigate('/super-admin/dashboard', { replace: true });
       } else if (isOwnerRole) {
         navigate(getDestination('/owner/dashboard'), { replace: true });
-      } else if (isAccountantRole) {
-        navigate(getDestination('/accounts/dashboard'), { replace: true });
       } else {
         navigate(getDestination('/workspace'), { replace: true });
       }
