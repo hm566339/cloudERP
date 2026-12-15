@@ -36,6 +36,7 @@ import OwnerLayout from './OwnerLayout'
 import { useSidebar } from './SidebarContext'
 import ThemeToggle from '../components/common/ThemeToggle'
 import { useChatNavigation } from '../features/chat/hooks/useChatNavigation'
+import { performSafeAutoCheckOut } from '../api/hr/hr.api'
 import { useKeyboardShortcuts } from '../context/ShortcutContext'
 
 export default function AccountantLayout() {
@@ -180,6 +181,9 @@ export default function AccountantLayout() {
   const [logoutApi] = useLogoutApiMutation();
 
   const handleLogout = useCallback(async () => {
+    // 0) Best-effort idempotent HR auto punch-out before clearing tokens
+    await performSafeAutoCheckOut(companyId || selectedCompany?.id);
+
     // 1) Call logout endpoint FIRST while we still have the auth token
     try {
       await logoutApi().unwrap();

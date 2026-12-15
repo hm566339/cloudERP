@@ -32,4 +32,16 @@ public class AttendanceAutoCheckInController {
         );
         return ResponseEntity.ok(ApiResponse.ok(result, "Auto check-in processed"));
     }
+
+    @PostMapping("/auto-checkout")
+    public ResponseEntity<ApiResponse<AutoCheckInResponse>> autoCheckOut(
+            @RequestBody(required = false) DataRequest<AutoCheckInRequest> request) {
+        AutoCheckInResponse result = autoCheckInService.autoCheckOutForUser(
+                CompanyContextHolder.getCompanyId(),
+                CurrentUserContext.getUserId(),
+                CurrentUserContext.getUsername(),
+                request != null ? request.getData() : null
+        );
+        return ResponseEntity.ok(ApiResponse.ok(result, "Auto check-out processed"));
+    }
 }

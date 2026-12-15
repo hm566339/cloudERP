@@ -28,6 +28,7 @@ import { removeCookie, clearLegacyAuthCookies } from '../utils/cookieHelper';
 import ThemeToggle from '../components/common/ThemeToggle';
 import NotificationBell from '../components/common/NotificationBell';
 import { useChatNavigation } from '../features/chat/hooks/useChatNavigation';
+import { performSafeAutoCheckOut } from '../api/hr/hr.api';
 
 /**
  * Top Header component for Owner Dashboard Layout matching Company Dashboard visual system.
@@ -122,6 +123,7 @@ export default function OwnerTopHeader({
   };
 
   const handleLogout = useCallback(async () => {
+    await performSafeAutoCheckOut(activeCompanyId);
     try {
       await logoutApi().unwrap();
     } catch {

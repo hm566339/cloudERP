@@ -54,6 +54,7 @@ public class AutoCheckInService {
     private final ShiftRepository shiftRepository;
     private final HrCompanySettingsRepository companySettingsRepository;
     private final GeofenceValidationService geofenceValidationService;
+    private final AttendanceRollupService rollupService;
 
     @Transactional
     public AutoCheckInResponse autoCheckInForUser(UUID companyId, UUID userId, String usernameOrEmail) {
@@ -82,14 +83,7 @@ public class AutoCheckInService {
                     .build();
         }
 
-        Optional<Employee> empOpt = Optional.empty();
-        if (userId != null) {
-            empOpt = employeeRepository.findFirstByCompanyIdAndAuthUserIdAndIsDeletedFalse(companyId, userId);
-        }
-        if (empOpt.isEmpty() && StringUtils.hasText(usernameOrEmail) && usernameOrEmail.contains("@")) {
-            empOpt = employeeRepository.findFirstByCompanyIdAndWorkEmailIgnoreCaseAndIsDeletedFalse(
-                    companyId, usernameOrEmail.trim());
-        }
+        Optional<Employee> empOpt = resolveEmployeeForUser(companyId, userId, usernameOrEmail);
 
         if (empOpt.isEmpty()) {
             log.debug("Auto check-in skipped: no active Employee profile for companyId={}, userId={}", companyId, userId);
@@ -218,6 +212,152 @@ public class AutoCheckInService {
                 .geofenceStatus(geo.getGeofenceStatus())
                 .branchId(geo.getBranchId())
                 .build();
+    }
+
+    @Transactional
+    public AutoCheckInResponse autoCheckOutForUser(UUID companyId, UUID userId, String usernameOrEmail,
+                                                     AutoCheckInRequest request) {
+        if (companyId == null) {
+            return AutoCheckInResponse.builder()
+                    .checkedOut(false)
+                    .alreadyCheckedOut(false)
+                    .status("SKIPPED")
+                    .reason("NO_COMPANY_CONTEXT")
+                    .build();
+        }
+
+        if (!hasHrModuleEntitlement()) {
+            log.debug("Auto check-out skipped: companyId={} is not subscribed to HR/Payroll module", companyId);
+            return AutoCheckInResponse.builder()
+                    .checkedOut(false)
+                    .alreadyCheckedOut(false)
+                    .status("SKIPPED")
+                    .reason("HR_MODULE_NOT_SUBSCRIBED")
+                    .build();
+        }
+
+        Optional<Employee> empOpt = resolveEmployeeForUser(companyId, userId, usernameOrEmail);
+        if (empOpt.isEmpty()) {
+            log.debug("Auto check-out skipped: no active Employee profile for companyId={}, userId={}", companyId, userId);
+            return AutoCheckInResponse.builder()
+                    .checkedOut(false)
+                    .alreadyCheckedOut(false)
+                    .status("SKIPPED")
+                    .reason("NO_EMPLOYEE_PROFILE")
+                    .build();
+        }
+
+        Employee employee = empOpt.get();
+        ZoneOffset zoneOffset = ZoneOffset.UTC;
+        OffsetDateTime now = OffsetDateTime.now(zoneOffset);
+        LocalDate today = now.toLocalDate();
+        String idempotencyKey = "auto-checkout:" + employee.getId() + ":" + today;
+
+        Optional<AttendancePunch> existingPunchOpt = punchRepository
+                .findByCompanyIdAndIdempotencyKey(companyId, idempotencyKey);
+        if (existingPunchOpt.isPresent()) {
+            AttendancePunch existingPunch = existingPunchOpt.get();
+            return AutoCheckInResponse.builder()
+                    .checkedOut(false)
+                    .alreadyCheckedOut(true)
+                    .attendanceRecordId(existingPunch.getAttendanceRecordId())
+                    .employeeId(employee.getId())
+                    .attendanceDate(today)
+                    .checkOutTime(existingPunch.getPunchTime())
+                    .status("PRESENT")
+                    .reason("ALREADY_CHECKED_OUT")
+                    .branchId(existingPunch.getBranchId())
+                    .build();
+        }
+
+        Optional<AttendanceRecord> existingOpt = recordRepository
+                .findByCompanyIdAndEmployeeIdAndAttendanceDateAndIsDeletedFalse(companyId, employee.getId(), today);
+        if (existingOpt.isEmpty() || existingOpt.get().getCheckInTime() == null) {
+            return AutoCheckInResponse.builder()
+                    .checkedOut(false)
+                    .alreadyCheckedOut(false)
+                    .employeeId(employee.getId())
+                    .attendanceDate(today)
+                    .status("SKIPPED")
+                    .reason("NO_OPEN_CHECKIN")
+                    .build();
+        }
+
+        AttendanceRecord record = existingOpt.get();
+        if (record.getCheckOutTime() != null) {
+            return AutoCheckInResponse.builder()
+                    .checkedOut(false)
+                    .alreadyCheckedOut(true)
+                    .attendanceRecordId(record.getId())
+                    .employeeId(employee.getId())
+                    .attendanceDate(today)
+                    .checkInTime(record.getCheckInTime())
+                    .checkOutTime(record.getCheckOutTime())
+                    .status(record.getStatus() != null ? record.getStatus().name() : AttendanceStatus.PRESENT.name())
+                    .reason("ALREADY_CHECKED_OUT")
+                    .branchId(record.getBranchId())
+                    .build();
+        }
+
+        Double lat = request != null ? request.getLatitude() : null;
+        Double lng = request != null ? request.getLongitude() : null;
+        Double accuracy = request != null ? request.getAccuracyMeters() : null;
+        UUID targetBranchId = record.getBranchId() != null ? record.getBranchId() : employee.getBranchId();
+
+        GeofenceValidationService.GeofenceResult geo = geofenceValidationService.validate(
+                companyId, employee, targetBranchId, lat, lng);
+
+        int existingPunchCount = record.getTotalPunchCount() != null ? record.getTotalPunchCount() : 1;
+        AttendancePunch outPunch = AttendancePunch.builder()
+                .companyId(companyId)
+                .employeeId(employee.getId())
+                .attendanceRecordId(record.getId())
+                .branchId(geo.getBranchId() != null ? geo.getBranchId() : targetBranchId)
+                .punchTime(now)
+                .punchType(PunchType.OUT)
+                .punchSequence(existingPunchCount + 1)
+                .source(PunchSource.WEB_ESS)
+                .idempotencyKey(idempotencyKey)
+                .isDuplicateIgnored(false)
+                .latitude(lat)
+                .longitude(lng)
+                .accuracyMeters(accuracy)
+                .distanceMeters(geo.getDistanceMeters())
+                .geofenceStatus(geo.getGeofenceStatus())
+                .build();
+        punchRepository.save(outPunch);
+
+        AttendanceRecord updatedRecord = rollupService.rollupAttendanceForDate(companyId, employee.getId(), today);
+        log.info("Auto check-out recorded on logout: companyId={}, employeeId={}, date={}, status={}, workingHours={}",
+                companyId, employee.getId(), today, updatedRecord.getStatus(), updatedRecord.getWorkingHours());
+
+        return AutoCheckInResponse.builder()
+                .checkedOut(true)
+                .alreadyCheckedOut(false)
+                .attendanceRecordId(updatedRecord.getId())
+                .employeeId(employee.getId())
+                .attendanceDate(today)
+                .checkInTime(updatedRecord.getCheckInTime())
+                .checkOutTime(updatedRecord.getCheckOutTime() != null ? updatedRecord.getCheckOutTime() : now)
+                .status(updatedRecord.getStatus() != null ? updatedRecord.getStatus().name() : AttendanceStatus.PRESENT.name())
+                .reason(geo.isAllowed() ? "CHECKED_OUT" : "CHECKED_OUT_OUTSIDE_GEOFENCE")
+                .distanceMeters(geo.getDistanceMeters())
+                .allowedRadiusMeters(geo.getAllowedRadiusMeters())
+                .geofenceStatus(geo.getGeofenceStatus())
+                .branchId(outPunch.getBranchId())
+                .build();
+    }
+
+    private Optional<Employee> resolveEmployeeForUser(UUID companyId, UUID userId, String usernameOrEmail) {
+        Optional<Employee> empOpt = Optional.empty();
+        if (userId != null) {
+            empOpt = employeeRepository.findFirstByCompanyIdAndAuthUserIdAndIsDeletedFalse(companyId, userId);
+        }
+        if (empOpt.isEmpty() && StringUtils.hasText(usernameOrEmail) && usernameOrEmail.contains("@")) {
+            empOpt = employeeRepository.findFirstByCompanyIdAndWorkEmailIgnoreCaseAndIsDeletedFalse(
+                    companyId, usernameOrEmail.trim());
+        }
+        return empOpt;
     }
 
     private Shift resolveShift(UUID companyId, Employee employee) {

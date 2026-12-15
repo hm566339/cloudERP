@@ -26,6 +26,7 @@ import MarkLogo from '../components/common/MarkLogo'
 import AppFooter from '../components/common/AppFooter'
 import NotificationBell from '../components/common/NotificationBell'
 import { useChatNavigation } from '../features/chat/hooks/useChatNavigation'
+import { performSafeAutoCheckOut } from '../api/hr/hr.api'
 
 import { useRBAC } from '../utils/rbac'
 import { useRoutePath } from '../hooks/useRoutePath'
@@ -239,6 +240,9 @@ export default function CompanyLayout() {
   const [logoutApi] = useLogoutApiMutation()
 
   const handleLogout = useCallback(async () => {
+    // 0) Best-effort idempotent HR auto punch-out before clearing tokens
+    await performSafeAutoCheckOut(effectiveCompanyId);
+
     // 1) Call logout endpoint FIRST while we still have the auth token
     try {
       await logoutApi().unwrap()

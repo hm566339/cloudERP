@@ -14,10 +14,13 @@ import java.util.UUID;
 public class AutoCheckInResponse {
     private boolean checkedIn;
     private boolean alreadyCheckedIn;
+    private boolean checkedOut;
+    private boolean alreadyCheckedOut;
     private UUID attendanceRecordId;
     private UUID employeeId;
     private LocalDate attendanceDate;
     private OffsetDateTime checkInTime;
+    private OffsetDateTime checkOutTime;
     private String status;
     private String reason;
     private Double distanceMeters;

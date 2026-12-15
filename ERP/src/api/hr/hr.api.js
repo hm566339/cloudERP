@@ -1,5 +1,13 @@
 import { baseApi } from '../common/baseApi';
 import apiClient from '../common/client';
+import {
+  buildGeoPayload,
+  getBrowserGeoCoordinates,
+  clearAutoCheckInSessionGuards,
+  performSafeAutoCheckOut as performSafeAutoCheckOutBase,
+} from './hrAutoAttendanceUtils.js';
+
+export { getBrowserGeoCoordinates, clearAutoCheckInSessionGuards };
 
 /**
  * Helper to generate standard Strapi-envelope CRUD endpoints for an hrms-service resource.
@@ -517,37 +525,27 @@ export async function downloadPayslipPdf({ id, inline = false, companyId, fileNa
 
 export async function triggerAutoCheckIn(companyId, coords = {}) {
   if (!companyId) return null;
-  const payload = {};
-  if (typeof coords?.latitude === 'number' && typeof coords?.longitude === 'number') {
-    payload.latitude = coords.latitude;
-    payload.longitude = coords.longitude;
-    if (typeof coords?.accuracyMeters === 'number') {
-      payload.accuracyMeters = coords.accuracyMeters;
-    }
-  }
   const response = await apiClient.post(
     '/api/hr/attendance/auto-checkin',
-    { data: payload },
+    { data: buildGeoPayload(coords) },
     { headers: { 'X-Company-Id': companyId } }
   );
   return response?.data?.data || response?.data || null;
 }
 
-export function getBrowserGeoCoordinates(options = { enableHighAccuracy: true, timeout: 8000, maximumAge: 60000 }) {
-  return new Promise((resolve) => {
-    if (typeof navigator === 'undefined' || !navigator.geolocation) {
-      resolve({});
-      return;
-    }
-    navigator.geolocation.getCurrentPosition(
-      (pos) =>
-        resolve({
-          latitude: pos.coords.latitude,
-          longitude: pos.coords.longitude,
-          accuracyMeters: pos.coords.accuracy,
-        }),
-      () => resolve({}),
-      options
-    );
+export async function triggerAutoCheckOut(companyId, coords = {}) {
+  if (!companyId) return null;
+  const response = await apiClient.post(
+    '/api/hr/attendance/auto-checkout',
+    { data: buildGeoPayload(coords) },
+    { headers: { 'X-Company-Id': companyId } }
+  );
+  return response?.data?.data || response?.data || null;
+}
+
+export async function performSafeAutoCheckOut(companyId, options = {}) {
+  return performSafeAutoCheckOutBase(companyId, {
+    checkOutFn: triggerAutoCheckOut,
+    ...options,
   });
 }
