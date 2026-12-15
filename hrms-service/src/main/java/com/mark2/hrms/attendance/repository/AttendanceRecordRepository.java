@@ -18,7 +18,7 @@ public interface AttendanceRecordRepository extends JpaRepository<AttendanceReco
     @Query("""
             SELECT ar FROM AttendanceRecord ar
             LEFT JOIN com.mark2.hrms.employee.entity.Employee e
-              ON e.id = ar.employeeId AND e.companyId = ar.companyId AND e.isDeletedFalse = true
+              ON e.id = ar.employeeId AND e.companyId = ar.companyId AND e.isDeleted = false
             WHERE ar.companyId = :companyId
               AND ar.isDeleted = false
               AND (
