@@ -99,4 +99,15 @@ describe('HR Role & Template Permission Sync Suite', () => {
       'NotAuthorized.jsx should resolve the first accessible dashboard path'
     );
   });
+
+  it('RolePermissionsSettings.jsx does not drop HR/ERP actions via validActionSet during handleSave', () => {
+    const rpsPath = path.join(erpRoot, 'src/pages/settings/RolePermissionsSettings.jsx');
+    const source = fs.readFileSync(rpsPath, 'utf8');
+
+    assert.equal(
+      source.includes('if (!validActionSet.has(action)) return;'),
+      false,
+      'RolePermissionsSettings.jsx should preserve catalog actions like MANAGE, SUBMIT_APPROVAL, POST, REVERSE'
+    );
+  });
 });
