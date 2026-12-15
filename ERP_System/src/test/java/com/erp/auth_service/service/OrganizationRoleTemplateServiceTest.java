@@ -365,5 +365,54 @@ class OrganizationRoleTemplateServiceTest {
         ForbiddenException ex = assertThrows(ForbiddenException.class, () -> service.createTemplate(orgId, req));
         assertTrue(ex.getMessage().contains("Organization owner or admin permission required"));
     }
+
+    @Test
+    @DisplayName("9. Merges missing HR permissions into existing company role when overwriteExisting is false")
+    void testApplyTemplateMergesWhenOverwriteFalse() {
+        mockActiveActor();
+        UUID templateId = UUID.randomUUID();
+
+        FeaturePermission fpPay = FeaturePermission.builder().id(UUID.randomUUID()).permissionCode("PAYMENTS:READ").build();
+        FeaturePermission fpHr = FeaturePermission.builder().id(UUID.randomUUID()).permissionCode("HR:MANAGE").build();
+        FeaturePermission fpPayroll = FeaturePermission.builder().id(UUID.randomUUID()).permissionCode("PAYROLL:SUBMIT_APPROVAL").build();
+
+        OrganizationRoleTemplate template = OrganizationRoleTemplate.builder()
+                .id(templateId)
+                .organization(organization)
+                .name("Accountant")
+                .description("Accountant with HR")
+                .build();
+        template.setPermissions(List.of(
+                OrganizationRoleTemplatePermission.builder().roleTemplate(template).permission(fpPay).build(),
+                OrganizationRoleTemplatePermission.builder().roleTemplate(template).permission(fpHr).build(),
+                OrganizationRoleTemplatePermission.builder().roleTemplate(template).permission(fpPayroll).build()));
+
+        when(templateRepository.findByIdWithPermissions(orgId, templateId)).thenReturn(Optional.of(template));
+        when(companyRepository.findByIdAndOrganization_IdAndActiveTrue(companyId, orgId)).thenReturn(Optional.of(company));
+
+        Role existingRole = Role.builder()
+                .id(UUID.randomUUID())
+                .name("Accountant")
+                .company(company)
+                .build();
+        when(roleRepository.findByCompany_IdAndNameIgnoreCase(companyId, "Accountant")).thenReturn(Optional.of(existingRole));
+        when(userRoleRepository.countByRole_Id(existingRole.getId())).thenReturn(2L);
+        when(rolePermissionRepository.findByRole_Id(existingRole.getId()))
+                .thenReturn(List.of(RolePermission.builder().role(existingRole).permission(fpPay).build()));
+
+        ApplyTemplateRequest req = ApplyTemplateRequest.builder()
+                .companyIds(List.of(companyId))
+                .overwriteExisting(false)
+                .build();
+
+        ApplyTemplateResultDto result = service.applyTemplate(orgId, templateId, req);
+
+        assertNotNull(result);
+        assertEquals(1, result.getUpdatedCount());
+        assertEquals(0, result.getSkippedCount());
+        assertEquals("UPDATED", result.getDetails().get(0).getAction());
+        verify(rolePermissionRepository, never()).deleteByRole_Id(existingRole.getId());
+        verify(rolePermissionRepository, times(2)).save(any(RolePermission.class));
+    }
 }
 

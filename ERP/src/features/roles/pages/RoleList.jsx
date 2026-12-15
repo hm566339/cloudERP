@@ -305,14 +305,9 @@ export default function RoleList() {
     if (!selectedRole?.id) return
     setIsSavingPermissions(true)
     try {
-      // Build the full permission sync payload from the catalog (filter canonical actions only)
-      const validActions = new Set([
-        'READ', 'CREATE', 'UPDATE', 'WRITE', 'DELETE',
-        'APPROVE', 'REJECT', 'RETURN', 'DELEGATE', 'CANCEL',
-        'ACTIVATE', 'DEACTIVATE', 'EXPORT'
-      ]);
+      // Build the full permission sync payload from the catalog without dropping valid HR/ERP actions
       const permissionsPayload = allPermissions
-        .filter(p => p.featureCode && p.action && validActions.has(String(p.action).toUpperCase().trim()))
+        .filter(p => p.featureCode && p.action)
         .map(p => ({
           featureCode: String(p.featureCode).toUpperCase().trim(),
           action: String(p.action).toUpperCase().trim(),

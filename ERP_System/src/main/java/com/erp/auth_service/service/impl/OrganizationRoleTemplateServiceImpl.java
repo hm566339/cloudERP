@@ -346,15 +346,61 @@ public class OrganizationRoleTemplateServiceImpl implements OrganizationRoleTemp
                                 long userCount = userRoleRepository.countByRole_Id(existingRole.getId());
 
                                 if (!request.isOverwriteExisting()) {
-                                        skippedCount++;
+                                        existingRole.setTemplate(template);
+                                        roleRepository.save(existingRole);
+
+                                        List<RolePermission> currentRolePerms = rolePermissionRepository
+                                                        .findByRole_Id(existingRole.getId());
+                                        Set<String> existingCodes = new HashSet<>();
+                                        for (RolePermission crp : currentRolePerms) {
+                                                if (crp.getPermission() != null
+                                                                && crp.getPermission().getPermissionCode() != null) {
+                                                        existingCodes.add(crp.getPermission().getPermissionCode()
+                                                                        .toUpperCase(Locale.ROOT));
+                                                }
+                                        }
+
+                                        int addedCount = 0;
+                                        for (OrganizationRoleTemplatePermission tp : template.getPermissions()) {
+                                                if (tp.getPermission() == null
+                                                                || tp.getPermission().getPermissionCode() == null) {
+                                                        continue;
+                                                }
+                                                String permCode = tp.getPermission().getPermissionCode()
+                                                                .toUpperCase(Locale.ROOT);
+                                                if (existingCodes.add(permCode)) {
+                                                        rolePermissionRepository.save(RolePermission.builder()
+                                                                        .role(existingRole)
+                                                                        .permission(tp.getPermission())
+                                                                        .grantedBy(actor.getUser().getId())
+                                                                        .build());
+                                                        addedCount++;
+                                                }
+                                        }
+                                        for (String baseCode : com.erp.auth_service.utility.BaselineCorePermissions.CODES) {
+                                                if (existingCodes.add(baseCode.toUpperCase(Locale.ROOT))) {
+                                                        featurePermissionRepository
+                                                                        .findByPermissionCodeIgnoreCase(baseCode)
+                                                                        .ifPresent(fp -> rolePermissionRepository.save(
+                                                                                        RolePermission.builder()
+                                                                                                        .role(existingRole)
+                                                                                                        .permission(fp)
+                                                                                                        .grantedBy(actor.getUser().getId())
+                                                                                                        .build()));
+                                                        addedCount++;
+                                                }
+                                        }
+
+                                        updatedCount++;
                                         details.add(ApplyCompanyDetailDto.builder()
                                                         .companyId(company.getId())
                                                         .companyName(company.getCompanyName())
-                                                        .action("SKIPPED")
-                                                        .message("Role already exists. Overwrite not requested.")
+                                                        .action("UPDATED")
+                                                        .message("Safely merged " + addedCount
+                                                                        + " new permissions from template ("
+                                                                        + existingCodes.size() + " total)")
                                                         .userAssignmentsPreserved((int) userCount)
-                                                        .permissionCount(rolePermissionRepository
-                                                                        .findByRole_Id(existingRole.getId()).size())
+                                                        .permissionCount(existingCodes.size())
                                                         .build());
                                 } else {
                                         existingRole.setTemplate(template);

@@ -1944,11 +1944,10 @@ export default function OrgRolesView({ organization, companies = [] }) {
                 0;
               const previewUpdated =
                 applyPreview.updatedCount ??
-                (applyOverwrite ? applyPreview.companies?.filter((c) => c.hasRole)?.length : 0) ??
+                applyPreview.companies?.filter((c) => c.hasRole)?.length ??
                 0;
               const previewSkipped =
                 applyPreview.skippedCount ??
-                (!applyOverwrite ? applyPreview.companies?.filter((c) => c.hasRole)?.length : 0) ??
                 0;
 
               return (

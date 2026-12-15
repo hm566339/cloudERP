@@ -17,7 +17,20 @@ public enum PermissionAction {
     CANCEL,
     ACTIVATE,
     DEACTIVATE,
-    EXPORT;
+    EXPORT,
+    MANAGE,
+    SUBMIT_APPROVAL,
+    SUBMIT,
+    POST,
+    REVERSE,
+    COMPLETE,
+    CONSUME,
+    RESERVE,
+    ASSIGN,
+    ONBOARD,
+    CLOSE,
+    SEND,
+    EXECUTE;
 
     public static final Set<String> NAMES = Arrays.stream(values())
             .map(Enum::name)
