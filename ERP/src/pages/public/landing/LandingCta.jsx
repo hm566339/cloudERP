@@ -1,75 +1,91 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { Sparkles, ArrowRight, ShieldCheck, CheckCircle2 } from 'lucide-react';
+import { ArrowUpRight, CheckCircle2 } from 'lucide-react';
 import RevealOnScroll from './RevealOnScroll';
+
+const TRIAL_HIGHLIGHTS = [
+  {
+    title: 'Up to 4 Companies Included',
+    detail: 'Test multi-subsidiary switching with separate GSTINs and ledgers.',
+  },
+  {
+    title: '10 Users per Company',
+    detail: 'Invite finance, sales, warehouse, and approval reviewers.',
+  },
+  {
+    title: 'Full 11-Module Access',
+    detail: 'No credit card required during your 30-day evaluation.',
+  },
+];
 
 export default function LandingCta({ onOpenSignIn }) {
   return (
-    <section className="py-20 bg-[#ECEFF2] dark:bg-[#17191D] border-t border-[#CBD3DC] dark:border-[#343A43] relative transition-colors duration-300">
-      <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+    <section className="py-16 sm:py-20 bg-[#ECEFF2] dark:bg-[#17191D] border-t border-[#CBD3DC] dark:border-[#2E343D] transition-colors duration-300">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <RevealOnScroll>
-        <div className="bg-[#344454] dark:bg-[#22262C] text-white rounded-3xl p-7 sm:p-12 md:p-16 relative overflow-hidden shadow-2xl border border-[#283542] dark:border-[#343A43]">
-          {/* Subtle ambient lighting */}
-          <div className="absolute top-0 right-0 w-80 h-80 bg-[#8B9BB4]/15 dark:bg-[#34B68A]/20 rounded-full blur-[100px] pointer-events-none" />
-          <div className="absolute bottom-0 left-0 w-80 h-80 bg-[#D8DFE6]/10 dark:bg-[#34B68A]/15 rounded-full blur-[100px] pointer-events-none" />
+          <div className="bg-[#F6F8FA] dark:bg-[#1C1F24] text-[#344454] dark:text-[#E5E7EB] rounded-2xl p-7 sm:p-10 lg:p-12 border border-[#CBD3DC] dark:border-[#2E343D] shadow-sm transition-colors duration-300">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+              {/* Left Column: Calm Editorial Copy & Actions */}
+              <div className="lg:col-span-7 space-y-4 text-left">
+                <span className="inline-block text-xs font-semibold tracking-wide uppercase text-[#475768] dark:text-[#8B9BB4]">
+                  30-Day Enterprise Trial
+                </span>
 
-          <div className="relative z-10 space-y-4 max-w-2xl mx-auto">
-            <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-[#475768] dark:bg-[#22262C] text-[#D8DFE6] dark:text-[#8B9BB4] border border-[#8B9BB4]/30 dark:border-[#34B68A]/30 text-xs font-semibold">
-              <Sparkles size={13} className="text-[#8B9BB4] dark:text-[#34B68A]" />
-              <span>Self-Provision in Under 60 Seconds</span>
-            </span>
+                <h2 className="text-2xl sm:text-3xl lg:text-4xl font-display font-bold tracking-tight leading-snug text-[#344454] dark:text-[#F3F4F6]">
+                  Launch your unified ERP workspace in under a minute
+                </h2>
 
-            <h2 className="text-3xl sm:text-4xl lg:text-5xl font-display font-black tracking-tight text-white">
-              Launch Your 30-Day Enterprise Free Trial
-            </h2>
+                <p className="text-sm sm:text-base text-[#475768] dark:text-[#9CA3AF] leading-relaxed max-w-xl">
+                  Evaluate accounting, order-to-cash, procure-to-pay, multi-warehouse stock,
+                  and Indian GST compliance with your team before committing.
+                </p>
 
-            <p className="text-sm text-[#ECEFF2] dark:text-[#8B9BB4] leading-relaxed max-w-xl mx-auto">
-              No credit card required. Experience unified accounts, order-to-cash, procure-to-pay,
-              multi-warehouse stock, and Indian statutory GST compliance today.
-            </p>
+                <div className="pt-2 flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+                  <Link
+                    to="/try-free"
+                    className="inline-flex items-center justify-center gap-2 px-6 h-11 rounded-lg bg-[#344454] hover:bg-[#283542] dark:bg-[#2D9F78] dark:hover:bg-[#268B68] text-white dark:text-[#0F1714] text-sm font-semibold transition-colors"
+                  >
+                    <span>Start Free Trial</span>
+                    <ArrowUpRight size={16} />
+                  </Link>
 
-            <div className="pt-4 flex flex-col sm:flex-row items-center justify-center gap-3">
-              <Link
-                to="/try-free"
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 h-12 rounded-xl bg-[#F6F8FA] dark:bg-[#34B68A] text-[#344454] dark:text-[#17191D] text-sm font-bold hover:bg-white dark:hover:bg-[#34B68A] active:bg-[#E2E7EC] transition-all duration-150 active:scale-[0.98] shadow-md dark:shadow-[0_0_25px_rgba(16,185,129,0.3)] group animate-cta-glow"
-              >
-                <span>Start Free Trial</span>
-                <ArrowRight size={16} className="group-hover:translate-x-1 transition-transform" />
-              </Link>
+                  {onOpenSignIn ? (
+                    <button
+                      type="button"
+                      onClick={onOpenSignIn}
+                      className="inline-flex items-center justify-center gap-2 px-6 h-11 rounded-lg bg-white dark:bg-[#22262C] border border-[#CBD3DC] dark:border-[#343A43] text-[#344454] dark:text-[#E5E7EB] text-sm font-medium hover:bg-[#ECEFF2] dark:hover:bg-[#292E35] transition-colors cursor-pointer"
+                    >
+                      <span>Sign In to Portal</span>
+                    </button>
+                  ) : (
+                    <Link
+                      to="/"
+                      className="inline-flex items-center justify-center gap-2 px-6 h-11 rounded-lg bg-white dark:bg-[#22262C] border border-[#CBD3DC] dark:border-[#343A43] text-[#344454] dark:text-[#E5E7EB] text-sm font-medium hover:bg-[#ECEFF2] dark:hover:bg-[#292E35] transition-colors"
+                    >
+                      <span>Sign In</span>
+                    </Link>
+                  )}
+                </div>
+              </div>
 
-              {onOpenSignIn ? (
-                <button
-                  type="button"
-                  onClick={onOpenSignIn}
-                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 h-12 rounded-xl border border-[#8B9BB4] dark:border-[#34B68A]/60 text-white text-sm font-semibold hover:bg-[#475768] dark:hover:bg-[#1A281E] transition-colors active:scale-[0.98]"
-                >
-                  <span>Sign In to Portal</span>
-                </button>
-              ) : (
-                <Link
-                  to="/"
-                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 h-12 rounded-xl border border-[#8B9BB4] dark:border-[#34B68A]/60 text-white text-sm font-semibold hover:bg-[#475768] dark:hover:bg-[#1A281E] transition-colors active:scale-[0.98]"
-                >
-                  <span>Sign In</span>
-                </Link>
-              )}
-            </div>
-
-            <div className="pt-4 flex flex-wrap items-center justify-center gap-4 text-[11px] text-[#D8DFE6] dark:text-[#8B9BB4]">
-              <span className="flex items-center gap-1">
-                <CheckCircle2 size={13} className="text-[#8B9BB4] dark:text-[#34B68A]" /> Up to 4 companies on trial
-              </span>
-              <span>&bull;</span>
-              <span className="flex items-center gap-1">
-                <CheckCircle2 size={13} className="text-[#8B9BB4] dark:text-[#34B68A]" /> 10 users per company
-              </span>
-              <span>&bull;</span>
-              <span className="flex items-center gap-1">
-                <ShieldCheck size={13} className="text-[#8B9BB4] dark:text-[#34B68A]" /> Strict multi-tenant isolation
-              </span>
+              {/* Right Column: Clean, Low-Glare Trial Summary */}
+              <div className="lg:col-span-5 bg-[#ECEFF2]/80 dark:bg-[#22262C] rounded-xl border border-[#CBD3DC] dark:border-[#2E343D] p-5 sm:p-6 space-y-4">
+                {TRIAL_HIGHLIGHTS.map((item) => (
+                  <div key={item.title} className="flex items-start gap-3">
+                    <CheckCircle2 size={17} className="text-[#2D9F78] dark:text-[#34B68A] shrink-0 mt-0.5" />
+                    <div>
+                      <div className="text-xs sm:text-sm font-semibold text-[#344454] dark:text-[#E5E7EB]">
+                        {item.title}
+                      </div>
+                      <p className="text-xs text-[#475768] dark:text-[#9CA3AF] mt-0.5 leading-relaxed">
+                        {item.detail}
+                      </p>
+                    </div>
+                  </div>
+                ))}
+              </div>
             </div>
           </div>
-        </div>
         </RevealOnScroll>
       </div>
     </section>

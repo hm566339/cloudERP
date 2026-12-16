@@ -31,6 +31,8 @@ import {
 } from '../../api/billing/billingApi';
 import { getSafeErrorMessage } from '../../utils/apiErrorHelper';
 import MarkLogo from '../../components/common/MarkLogo';
+import ThemeToggle from '../../components/common/ThemeToggle';
+import LandingSignInModal from './landing/LandingSignInModal';
 
 const loadRazorpayScript = () =>
   new Promise((resolve) => {
@@ -119,6 +121,7 @@ export default function TrialSignupPage() {
   const [signupSuccessData, setSignupSuccessData] = useState(null);
   const [copiedCode, setCopiedCode] = useState(false);
   const [copiedLoginUrl, setCopiedLoginUrl] = useState(false);
+  const [signInModalOpen, setSignInModalOpen] = useState(false);
 
   const {
     register,
@@ -147,8 +150,24 @@ export default function TrialSignupPage() {
     },
   });
 
+  const watchFullName = watch('fullName');
+  const watchEmail = watch('email');
+  const watchPassword = watch('password');
+  const watchConfirmPassword = watch('confirmPassword');
+  const watchOrganizationName = watch('organizationName');
   const watchCompanyName = watch('companyName');
   const watchCompanyCode = watch('companyCode');
+  const watchBaseCurrency = watch('baseCurrency');
+
+  const step1Done = Boolean(
+    watchFullName?.trim() &&
+    watchEmail?.trim() &&
+    watchPassword?.length >= 8 &&
+    watchPassword === watchConfirmPassword
+  );
+  const step2Done = Boolean(watchOrganizationName?.trim());
+  const step3Done = Boolean(watchCompanyName?.trim() && watchCompanyCode?.trim());
+  const completedSteps = [step1Done, step2Done, step3Done].filter(Boolean).length;
 
   // Auto-generate company code suggestion if companyCode is empty or follows previous auto-suggestion
   const handleCompanyNameChange = (e) => {
@@ -287,84 +306,95 @@ export default function TrialSignupPage() {
   };
 
   return (
-    <div className="min-h-screen bg-zinc-50 dark:bg-[#0F1117] relative flex flex-col justify-between font-sans selection:bg-primary/20 selection:text-zinc-900 overflow-x-hidden">
-      {/* Background Ambience */}
-      <div className="fixed inset-0 pointer-events-none z-0 overflow-hidden">
-        <div className="absolute top-[-15%] right-[-10%] w-[55vw] h-[55vw] rounded-full bg-primary/5 blur-[120px] mix-blend-multiply" />
-        <div className="absolute bottom-[-15%] left-[-10%] w-[50vw] h-[50vw] rounded-full bg-blue-500/5 blur-[120px] mix-blend-multiply" />
-        <div className="absolute inset-0 bg-[url('/noise.svg')] opacity-10 mix-blend-overlay" />
-      </div>
-
+    <div className="min-h-screen bg-[#ECEFF2] dark:bg-[#17191D] text-[#344454] dark:text-[#E5E7EB] relative flex flex-col justify-between font-sans selection:bg-[#34B68A]/20 overflow-x-clip transition-colors duration-300">
       {/* Top Navbar */}
-      <header className="relative z-10 w-full border-b border-zinc-200/80 dark:border-[#2A2F3D] bg-white/80 dark:bg-[#161922]/80 backdrop-blur-md">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-          <Link to="/" className="flex items-center gap-3 group">
+      <header className="sticky top-0 z-30 w-full border-b border-[#CBD3DC] dark:border-[#2E343D] bg-[#F6F8FA]/95 dark:bg-[#1C1F24]/95 backdrop-blur-md">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+          <Link to="/" className="flex items-center gap-2.5 sm:gap-3 group">
             <MarkLogo
-              variant="light"
+              variant="auto"
               alt="Mark2 ERP"
-              className="h-9 w-auto object-contain"
+              className="h-8 w-auto object-contain"
             />
-            <span className="hidden sm:inline-block text-xs font-semibold text-zinc-500 dark:text-[#A0A6B5] border-l border-zinc-200 dark:border-[#2A2F3D] pl-3">
-              30-Day Free Trial
-            </span>
+            <div className="flex items-center gap-2.5">
+              <span className="font-display font-bold text-sm sm:text-base text-[#344454] dark:text-[#F3F4F6] tracking-tight leading-none">
+                Mark2 ERP
+              </span>
+              <span className="hidden sm:inline-block h-4 w-px bg-[#CBD3DC] dark:bg-[#343A43]" />
+              <span className="hidden sm:inline-flex items-center px-2 py-0.5 rounded-md bg-[#E2E7EC] dark:bg-[#22262C] border border-[#CBD3DC] dark:border-[#343A43] text-[11px] font-semibold text-[#344454] dark:text-[#34B68A]">
+                {isPaidPlan ? `${requestedPlan} Plan Setup` : '30-Day Free Trial'}
+              </span>
+            </div>
           </Link>
-          <div className="flex items-center gap-3">
-            <span className="text-xs text-zinc-500 dark:text-[#A0A6B5] hidden sm:inline">Already have an account?</span>
+
+          <div className="flex items-center gap-2.5 sm:gap-3">
             <Link
               to="/"
-              className="inline-flex items-center justify-center px-3.5 py-1.5 rounded-lg text-xs font-semibold text-zinc-700 dark:text-[#E6E8EE] bg-zinc-100 dark:bg-[#1D212C] hover:bg-zinc-200 dark:hover:bg-[#222736] transition-colors"
+              className="hidden sm:inline-flex items-center text-xs font-medium text-[#475768] dark:text-[#9CA3AF] hover:text-[#344454] dark:hover:text-[#F3F4F6] transition-colors"
+            >
+              Back to Home
+            </Link>
+            <span className="hidden sm:inline-block h-4 w-px bg-[#CBD3DC] dark:bg-[#343A43]" />
+            <ThemeToggle size="sm" />
+            <span className="text-xs text-[#6D7E8F] dark:text-[#9CA3AF] hidden md:inline">
+              Already have an account?
+            </span>
+            <button
+              type="button"
+              onClick={() => setSignInModalOpen(true)}
+              className="inline-flex items-center justify-center px-4 h-9 rounded-lg text-xs font-semibold bg-[#344454] hover:bg-[#283542] text-white dark:bg-[#22262C] dark:hover:bg-[#292E35] dark:text-[#E5E7EB] border border-transparent dark:border-[#343A43] transition-colors cursor-pointer"
             >
               Sign In
-            </Link>
+            </button>
           </div>
         </div>
       </header>
 
       {/* Main Container */}
-      <main className="relative z-10 flex-1 flex items-center justify-center py-10 px-4 sm:px-6 lg:px-8">
-        <div className="w-full max-w-2xl">
+      <main className="relative z-10 flex-1 py-8 sm:py-12 px-4 sm:px-6 lg:px-8">
+        <div className={signupSuccessData ? 'max-w-2xl mx-auto' : 'max-w-6xl mx-auto'}>
           {signupSuccessData ? (
             /* ── Success Screen ── */
-            <div className="bg-white/95 dark:bg-[#161922]/95 backdrop-blur-2xl border border-white dark:border-[#2A2F3D] shadow-[0_12px_40px_rgb(0,0,0,0.06)] rounded-3xl p-8 sm:p-12 animate-fade-in-up">
-              <div className="text-center space-y-3 mb-8">
-                <div className="w-16 h-16 rounded-2xl bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 border border-emerald-100 dark:border-emerald-800/40 flex items-center justify-center mx-auto shadow-sm">
-                  <CheckCircle2 size={36} />
+            <div className="bg-[#F6F8FA] dark:bg-[#1C1F24] border border-[#CBD3DC] dark:border-[#2E343D] shadow-sm rounded-2xl p-8 sm:p-10 animate-fade-in-up">
+              <div className="text-center space-y-3 mb-7">
+                <div className="w-14 h-14 rounded-2xl bg-[#2D9F78]/10 text-[#2D9F78] dark:text-[#34B68A] border border-[#2D9F78]/25 flex items-center justify-center mx-auto">
+                  <CheckCircle2 size={30} />
                 </div>
-                <h1 className="text-2xl sm:text-3xl font-display font-black text-zinc-900 dark:text-[#E6E8EE] tracking-tight">
-                  Your Account is Ready!
+                <h1 className="text-2xl sm:text-3xl font-display font-bold text-[#344454] dark:text-[#F3F4F6] tracking-tight">
+                  Your Workspace is Ready!
                 </h1>
-                <p className="text-sm text-zinc-600 dark:text-[#A0A6B5] max-w-md mx-auto leading-relaxed">
-                  Your 30-day free trial has been created. Your enterprise organization and primary company are active and ready.
+                <p className="text-sm text-[#475768] dark:text-[#9CA3AF] max-w-md mx-auto leading-relaxed">
+                  Your 30-day free trial has been created. Your organization and primary company are active and ready to use.
                 </p>
               </div>
 
-              {/* Account Provisioning Summary (from real OrganizationSignupResponse) */}
-              <div className="bg-zinc-50 rounded-2xl border border-zinc-200/80 p-6 space-y-4 mb-8">
-                <div className="flex items-center justify-between pb-3 border-b border-zinc-200/60 text-xs">
-                  <span className="text-zinc-500 font-medium">Trial Plan Status</span>
-                  <span className="inline-flex items-center gap-1 font-bold text-emerald-700 bg-emerald-100/60 px-2.5 py-0.5 rounded-full uppercase text-[10px] tracking-wide">
+              {/* Account Provisioning Summary */}
+              <div className="bg-[#ECEFF2] dark:bg-[#22262C] rounded-xl border border-[#CBD3DC] dark:border-[#343A43] p-5 sm:p-6 space-y-4 mb-7">
+                <div className="flex items-center justify-between pb-3 border-b border-[#CBD3DC] dark:border-[#343A43] text-xs">
+                  <span className="text-[#475768] dark:text-[#9CA3AF] font-medium">Trial Plan Status</span>
+                  <span className="inline-flex items-center gap-1 font-bold text-[#227D5E] dark:text-[#34B68A] bg-[#34B68A]/15 px-2.5 py-0.5 rounded-md uppercase text-[10px] tracking-wide">
                     <Sparkles size={11} /> {signupSuccessData?.subscription?.status || 'TRIALING'}
                   </span>
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
                   <div>
-                    <span className="text-zinc-400 block font-medium mb-1">Organization</span>
-                    <span className="text-zinc-900 font-bold text-sm block">
+                    <span className="text-[#6D7E8F] dark:text-[#9CA3AF] block font-medium mb-1">Organization</span>
+                    <span className="text-[#344454] dark:text-[#F3F4F6] font-bold text-sm block">
                       {signupSuccessData?.organization?.name || 'Your Organization'}
                     </span>
-                    <span className="text-zinc-500 font-mono text-[11px]">
+                    <span className="text-[#475768] dark:text-[#9CA3AF] font-mono text-[11px]">
                       Code: {signupSuccessData?.organization?.code || '—'}
                     </span>
                   </div>
 
                   <div>
-                    <span className="text-zinc-400 block font-medium mb-1">Primary Company</span>
-                    <span className="text-zinc-900 font-bold text-sm block">
+                    <span className="text-[#6D7E8F] dark:text-[#9CA3AF] block font-medium mb-1">Primary Company</span>
+                    <span className="text-[#344454] dark:text-[#F3F4F6] font-bold text-sm block">
                       {signupSuccessData?.company?.name || 'Your Company'}
                     </span>
                     <div className="flex items-center gap-1.5 mt-0.5">
-                      <span className="text-zinc-500 font-mono text-[11px]">
+                      <span className="text-[#475768] dark:text-[#9CA3AF] font-mono text-[11px]">
                         Code: {signupSuccessData?.company?.code || '—'}
                       </span>
                       {signupSuccessData?.company?.code && (
@@ -373,9 +403,9 @@ export default function TrialSignupPage() {
                           onClick={() => handleCopy(signupSuccessData?.company?.code, 'code')}
                           title="Copy Company Code"
                           aria-label="Copy Company Code"
-                          className="text-zinc-400 hover:text-zinc-700 p-0.5"
+                          className="text-[#6D7E8F] hover:text-[#344454] dark:hover:text-white p-0.5 cursor-pointer"
                         >
-                          {copiedCode ? <Check size={12} className="text-emerald-600" /> : <Copy size={12} />}
+                          {copiedCode ? <Check size={12} className="text-[#2D9F78]" /> : <Copy size={12} />}
                         </button>
                       )}
                     </div>
@@ -383,9 +413,9 @@ export default function TrialSignupPage() {
                 </div>
 
                 {signupSuccessData?.subscription?.trialEndsAt && (
-                  <div className="pt-2 border-t border-zinc-200/60 text-[11px] text-zinc-500 flex items-center justify-between">
+                  <div className="pt-2 border-t border-[#CBD3DC] dark:border-[#343A43] text-[11px] text-[#475768] dark:text-[#9CA3AF] flex items-center justify-between">
                     <span>Trial Expiration Date:</span>
-                    <span className="font-semibold text-zinc-700">
+                    <span className="font-semibold text-[#344454] dark:text-[#E5E7EB]">
                       {new Date(signupSuccessData.subscription.trialEndsAt).toLocaleDateString(undefined, {
                         year: 'numeric',
                         month: 'short',
@@ -395,21 +425,20 @@ export default function TrialSignupPage() {
                   </div>
                 )}
 
-                {/* Organization-specific login URL if provided by backend */}
                 {signupSuccessData?.login?.url && (
-                  <div className="pt-2 border-t border-zinc-200/60 text-[11px] text-zinc-500 space-y-1">
-                    <span className="text-zinc-400 block font-medium">Organization Login Portal:</span>
-                    <div className="flex items-center justify-between bg-white dark:bg-surface-dark px-2.5 py-1.5 rounded-lg border border-zinc-200 dark:border-border-dark text-zinc-800 dark:text-zinc-200">
-                      <span className="font-mono text-zinc-800 text-[10px] truncate max-w-[280px]">
+                  <div className="pt-2 border-t border-[#CBD3DC] dark:border-[#343A43] text-[11px] text-[#475768] dark:text-[#9CA3AF] space-y-1">
+                    <span className="block font-medium">Organization Login Portal:</span>
+                    <div className="flex items-center justify-between bg-white dark:bg-[#17191D] px-3 py-2 rounded-lg border border-[#CBD3DC] dark:border-[#343A43] text-[#344454] dark:text-[#E5E7EB]">
+                      <span className="font-mono text-[11px] truncate max-w-[320px]">
                         {signupSuccessData.login.url}
                       </span>
                       <button
                         type="button"
                         onClick={() => handleCopy(signupSuccessData.login.url, 'url')}
                         aria-label="Copy Login URL"
-                        className="text-zinc-400 hover:text-zinc-700 p-0.5 ml-2"
+                        className="text-[#6D7E8F] hover:text-[#344454] dark:hover:text-white p-0.5 ml-2 cursor-pointer"
                       >
-                        {copiedLoginUrl ? <Check size={12} className="text-emerald-600" /> : <Copy size={12} />}
+                        {copiedLoginUrl ? <Check size={12} className="text-[#2D9F78]" /> : <Copy size={12} />}
                       </button>
                     </div>
                   </div>
@@ -440,287 +469,389 @@ export default function TrialSignupPage() {
                     }
                     navigate('/');
                   }}
-                  className="w-full h-11 inline-flex items-center justify-center gap-2 rounded-xl bg-zinc-900 text-white text-sm font-semibold hover:bg-zinc-800 transition-all shadow-sm group"
+                  className="w-full h-11 inline-flex items-center justify-center gap-2 rounded-lg bg-[#344454] hover:bg-[#283542] dark:bg-[#2D9F78] dark:hover:bg-[#268B68] text-white dark:text-[#0F1714] text-sm font-semibold transition-colors group cursor-pointer"
                 >
                   <span>Continue to Sign In</span>
-                  <ArrowRight size={16} className="group-hover:translate-x-1 transition-transform" />
+                  <ArrowRight size={16} className="group-hover:translate-x-0.5 transition-transform" />
                 </button>
-                <p className="text-center text-xs text-zinc-400">
+                <p className="text-center text-xs text-[#6D7E8F] dark:text-[#9CA3AF]">
                   Sign in with your credentials to access your organization workspace and company ({signupSuccessData?.company?.code || 'primary company'}).
                 </p>
               </div>
             </div>
           ) : (
-            /* ── Trial Signup Form ── */
-            <div className="bg-white/95 dark:bg-[#161922]/95 backdrop-blur-2xl border border-white dark:border-[#2A2F3D] shadow-[0_12px_40px_rgb(0,0,0,0.06)] rounded-3xl p-6 sm:p-10 animate-fade-in-up">
-              <div className="text-center space-y-2 mb-8">
-                <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 text-xs font-semibold mb-1">
-                  <Sparkles size={13} className="text-emerald-600 dark:text-emerald-400" />
-                  <span>30-Day Free Trial • Instant Organization Setup</span>
-                </div>
-                <h1 className="text-2xl sm:text-3xl font-display font-black text-zinc-900 dark:text-[#E6E8EE] tracking-tight">
-                  Start Your 30-Day Free Trial
-                </h1>
-                <p className="text-xs sm:text-sm text-zinc-500 dark:text-[#A0A6B5] max-w-md mx-auto">
-                  Set up your organization and first company in seconds. No credit card required to get started.
-                </p>
-              </div>
-
-              {serverError && (
-                <div
-                  role="alert"
-                  className="mb-6 p-3.5 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200/80 dark:border-rose-800/40 text-rose-800 dark:text-rose-300 text-xs font-medium flex items-start gap-2.5 animate-slide-up"
-                >
-                  <AlertCircle size={16} className="text-rose-600 dark:text-rose-400 shrink-0 mt-0.5" />
-                  <div className="flex-1">{serverError}</div>
-                </div>
-              )}
-
-              <form onSubmit={handleSubmit(onSubmit)} className="space-y-6" noValidate>
-                {/* ── SECTION 1: Your Account ── */}
-                <div className="space-y-4">
-                  <div className="flex items-center gap-2 pb-2 border-b border-zinc-100 dark:border-[#2A2F3D]">
-                    <User size={16} className="text-zinc-700 dark:text-[#A0A6B5]" />
-                    <h2 className="text-sm font-bold text-zinc-900 dark:text-[#E6E8EE]">1. Your Administrator Account</h2>
+            /* ── Modern 2-Column Trial Registration Layout ── */
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+              {/* Left Column: Clear Setup Guide */}
+              <aside className="lg:col-span-4 lg:sticky lg:top-24 space-y-5">
+                <div className="bg-[#F6F8FA] dark:bg-[#1C1F24] border border-[#CBD3DC] dark:border-[#2E343D] rounded-2xl p-6 space-y-5">
+                  <div className="space-y-2">
+                    <span className="inline-block text-[11px] font-semibold uppercase tracking-wider text-[#2D9F78] dark:text-[#34B68A]">
+                      {isPaidPlan ? `${requestedPlan} Plan` : '30-Day Free Trial'}
+                    </span>
+                    <h1 className="text-2xl font-display font-bold text-[#344454] dark:text-[#F3F4F6] tracking-tight leading-snug">
+                      Create your Mark2 ERP workspace
+                    </h1>
+                    <p className="text-xs sm:text-sm text-[#475768] dark:text-[#9CA3AF] leading-relaxed">
+                      Set up your administrator account, organization umbrella, and first company in one quick step.
+                    </p>
                   </div>
 
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    {/* Full Name */}
-                    <div className="space-y-1">
-                      <label htmlFor="signup-fullName" className="text-xs font-semibold text-zinc-700 block">
-                        Full Name <span className="text-rose-500">*</span>
-                      </label>
-                      <div className="relative">
-                        <span className="absolute inset-y-0 left-0 pl-3 flex items-center text-zinc-400 pointer-events-none">
-                          <User size={15} />
-                        </span>
-                        <input
-                          id="signup-fullName"
-                          type="text"
-                          {...register('fullName')}
-                          disabled={isSubmitting}
-                          placeholder="e.g. Rahul Sharma"
-                          aria-invalid={!!errors.fullName}
-                          aria-describedby={errors.fullName ? 'fullName-error' : undefined}
-                          className={`w-full pl-9 pr-3 py-2 bg-white dark:bg-surface-dark border dark:border-border-dark text-zinc-900 dark:text-zinc-100 ${errors.fullName ? 'border-rose-300 focus:border-rose-500' : 'border-zinc-200 focus:border-zinc-900'} rounded-xl text-xs text-zinc-900 placeholder:text-zinc-400 focus:outline-none focus:ring-1 focus:ring-zinc-900 transition-all`}
-                        />
-                      </div>
-                      {errors.fullName && (
-                        <p id="fullName-error" className="text-[11px] text-rose-600 font-medium">
-                          {errors.fullName.message}
-                        </p>
-                      )}
+                  {/* 3-Step Hierarchy Guide with Live Completion State */}
+                  <div className="space-y-3.5 pt-4 border-t border-[#CBD3DC] dark:border-[#2E343D]">
+                    <div className="flex items-center justify-between text-[11px] font-semibold text-[#475768] dark:text-[#9CA3AF]">
+                      <span>Setup Progress</span>
+                      <span className="font-mono text-[#2D9F78] dark:text-[#34B68A]">{completedSteps} / 3 Ready</span>
+                    </div>
+                    <div className="h-1.5 w-full rounded-full bg-[#E2E7EC] dark:bg-[#22262C] overflow-hidden">
+                      <div
+                        className="h-full bg-[#2D9F78] dark:bg-[#34B68A] transition-all duration-300"
+                        style={{ width: `${(completedSteps / 3) * 100}%` }}
+                      />
                     </div>
 
-                    {/* Email */}
-                    <div className="space-y-1">
-                      <label htmlFor="signup-email" className="text-xs font-semibold text-zinc-700 block">
-                        Work Email <span className="text-rose-500">*</span>
-                      </label>
-                      <div className="relative">
-                        <span className="absolute inset-y-0 left-0 pl-3 flex items-center text-zinc-400 pointer-events-none">
-                          <Mail size={15} />
-                        </span>
-                        <input
-                          id="signup-email"
-                          type="email"
-                          {...register('email')}
-                          disabled={isSubmitting}
-                          placeholder="you@company.com"
-                          aria-invalid={!!errors.email}
-                          aria-describedby={errors.email ? 'email-error' : undefined}
-                          className={`w-full pl-9 pr-3 py-2 bg-white dark:bg-surface-dark border dark:border-border-dark text-zinc-900 dark:text-zinc-100 ${errors.email ? 'border-rose-300 focus:border-rose-500' : 'border-zinc-200 focus:border-zinc-900'} rounded-xl text-xs text-zinc-900 placeholder:text-zinc-400 focus:outline-none focus:ring-1 focus:ring-zinc-900 transition-all`}
-                        />
-                      </div>
-                      {errors.email && (
-                        <p id="email-error" className="text-[11px] text-rose-600 font-medium">
-                          {errors.email.message}
-                        </p>
-                      )}
-                    </div>
-                  </div>
-
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    {/* Password */}
-                    <div className="space-y-1">
-                      <label htmlFor="signup-password" className="text-xs font-semibold text-zinc-700 block">
-                        Password <span className="text-rose-500">*</span>
-                      </label>
-                      <div className="relative">
-                        <span className="absolute inset-y-0 left-0 pl-3 flex items-center text-zinc-400 pointer-events-none">
-                          <Lock size={15} />
-                        </span>
-                        <input
-                          id="signup-password"
-                          type={showPassword ? 'text' : 'password'}
-                          {...register('password')}
-                          disabled={isSubmitting}
-                          placeholder="Min. 8 characters"
-                          aria-invalid={!!errors.password}
-                          aria-describedby={errors.password ? 'password-error' : undefined}
-                          className={`w-full pl-9 pr-9 py-2 bg-white dark:bg-surface-dark border dark:border-border-dark text-zinc-900 dark:text-zinc-100 ${errors.password ? 'border-rose-300 focus:border-rose-500' : 'border-zinc-200 focus:border-zinc-900'} rounded-xl text-xs text-zinc-900 placeholder:text-zinc-400 focus:outline-none focus:ring-1 focus:ring-zinc-900 transition-all`}
-                        />
-                        <button
-                          type="button"
-                          onClick={() => setShowPassword(!showPassword)}
-                          aria-label="Toggle password visibility"
-                          className="absolute inset-y-0 right-0 pr-3 flex items-center text-zinc-400 hover:text-zinc-600 transition-colors"
-                        >
-                          {showPassword ? <EyeOff size={15} /> : <Eye size={15} />}
-                        </button>
-                      </div>
-                      {errors.password && (
-                        <p id="password-error" className="text-[11px] text-rose-600 font-medium">
-                          {errors.password.message}
-                        </p>
-                      )}
-                    </div>
-
-                    {/* Confirm Password */}
-                    <div className="space-y-1">
-                      <label htmlFor="signup-confirmPassword" className="text-xs font-semibold text-zinc-700 block">
-                        Confirm Password <span className="text-rose-500">*</span>
-                      </label>
-                      <div className="relative">
-                        <span className="absolute inset-y-0 left-0 pl-3 flex items-center text-zinc-400 pointer-events-none">
-                          <Lock size={15} />
-                        </span>
-                        <input
-                          id="signup-confirmPassword"
-                          type={showConfirmPassword ? 'text' : 'password'}
-                          {...register('confirmPassword')}
-                          disabled={isSubmitting}
-                          placeholder="Re-enter password"
-                          aria-invalid={!!errors.confirmPassword}
-                          aria-describedby={errors.confirmPassword ? 'confirmPassword-error' : undefined}
-                          className={`w-full pl-9 pr-9 py-2 bg-white dark:bg-surface-dark border dark:border-border-dark text-zinc-900 dark:text-zinc-100 ${errors.confirmPassword ? 'border-rose-300 focus:border-rose-500' : 'border-zinc-200 focus:border-zinc-900'} rounded-xl text-xs text-zinc-900 placeholder:text-zinc-400 focus:outline-none focus:ring-1 focus:ring-zinc-900 transition-all`}
-                        />
-                        <button
-                          type="button"
-                          onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                          aria-label="Toggle confirm password visibility"
-                          className="absolute inset-y-0 right-0 pr-3 flex items-center text-zinc-400 hover:text-zinc-600 transition-colors"
-                        >
-                          {showConfirmPassword ? <EyeOff size={15} /> : <Eye size={15} />}
-                        </button>
-                      </div>
-                      {errors.confirmPassword && (
-                        <p id="confirmPassword-error" className="text-[11px] text-rose-600 font-medium">
-                          {errors.confirmPassword.message}
-                        </p>
-                      )}
-                    </div>
-                  </div>
-                </div>
-
-                {/* ── SECTION 2: Organization / Business ── */}
-                <div className="space-y-4 pt-2">
-                  <div className="flex items-center gap-2 pb-2 border-b border-zinc-100 dark:border-[#2A2F3D]">
-                    <Building2 size={16} className="text-zinc-700 dark:text-[#A0A6B5]" />
-                    <h2 className="text-sm font-bold text-zinc-900 dark:text-[#E6E8EE]">2. Organization & Business Details</h2>
-                  </div>
-
-                  {/* Organization Name */}
-                  <div className="space-y-1">
-                    <label htmlFor="signup-organizationName" className="text-xs font-semibold text-zinc-700 dark:text-[#E6E8EE] block">
-                      Organization / Business Name <span className="text-rose-500">*</span>
-                    </label>
-                    <div className="relative">
-                      <span className="absolute inset-y-0 left-0 pl-3 flex items-center text-zinc-400 dark:text-[#6B7184] pointer-events-none">
-                        <Building2 size={15} />
+                    <div className="flex items-start gap-3 pt-1">
+                      <span className={`w-6 h-6 rounded-full border text-[11px] font-bold flex items-center justify-center shrink-0 mt-0.5 transition-colors ${
+                        step1Done
+                          ? 'bg-[#2D9F78] border-[#2D9F78] text-white'
+                          : 'bg-[#E2E7EC] dark:bg-[#22262C] border-[#CBD3DC] dark:border-[#343A43] text-[#344454] dark:text-[#34B68A]'
+                      }`}>
+                        {step1Done ? <Check size={12} /> : '1'}
                       </span>
-                      <input
-                        id="signup-organizationName"
-                        type="text"
-                        {...register('organizationName')}
-                        disabled={isSubmitting}
-                        placeholder="e.g. Apex Global Enterprises"
-                        aria-invalid={!!errors.organizationName}
-                        aria-describedby={errors.organizationName ? 'orgName-error' : undefined}
-                        className={`w-full pl-9 pr-3 py-2 bg-white dark:bg-[#1D212C] border ${errors.organizationName ? 'border-rose-300 focus:border-rose-500' : 'border-zinc-200 dark:border-[#2A2F3D] focus:border-zinc-900 dark:focus:border-zinc-500'} rounded-xl text-xs text-zinc-900 dark:text-[#E6E8EE] placeholder:text-zinc-400 dark:placeholder:text-[#6B7184] focus:outline-none focus:ring-1 focus:ring-zinc-900 transition-all`}
-                      />
+                      <div>
+                        <div className="text-xs font-semibold text-[#344454] dark:text-[#E5E7EB]">Administrator Account</div>
+                        <p className="text-[11px] text-[#475768] dark:text-[#9CA3AF] leading-relaxed">Your personal owner login &amp; password.</p>
+                      </div>
                     </div>
-                    {errors.organizationName ? (
-                      <p id="orgName-error" className="text-[11px] text-rose-600 dark:text-rose-400 font-medium">
-                        {errors.organizationName.message}
-                      </p>
-                    ) : (
-                      <p className="text-[10px] text-zinc-400 dark:text-[#6B7184]">
-                        Top-level enterprise tenant that holds your companies and user accounts.
-                      </p>
-                    )}
+                    <div className="flex items-start gap-3">
+                      <span className={`w-6 h-6 rounded-full border text-[11px] font-bold flex items-center justify-center shrink-0 mt-0.5 transition-colors ${
+                        step2Done
+                          ? 'bg-[#2D9F78] border-[#2D9F78] text-white'
+                          : 'bg-[#E2E7EC] dark:bg-[#22262C] border-[#CBD3DC] dark:border-[#343A43] text-[#344454] dark:text-[#34B68A]'
+                      }`}>
+                        {step2Done ? <Check size={12} /> : '2'}
+                      </span>
+                      <div>
+                        <div className="text-xs font-semibold text-[#344454] dark:text-[#E5E7EB]">Organization Umbrella</div>
+                        <p className="text-[11px] text-[#475768] dark:text-[#9CA3AF] leading-relaxed">Holds your billing, users, and up to 4 companies.</p>
+                      </div>
+                    </div>
+                    <div className="flex items-start gap-3">
+                      <span className={`w-6 h-6 rounded-full border text-[11px] font-bold flex items-center justify-center shrink-0 mt-0.5 transition-colors ${
+                        step3Done
+                          ? 'bg-[#2D9F78] border-[#2D9F78] text-white'
+                          : 'bg-[#E2E7EC] dark:bg-[#22262C] border-[#CBD3DC] dark:border-[#343A43] text-[#344454] dark:text-[#34B68A]'
+                      }`}>
+                        {step3Done ? <Check size={12} /> : '3'}
+                      </span>
+                      <div>
+                        <div className="text-xs font-semibold text-[#344454] dark:text-[#E5E7EB]">Primary Company Unit</div>
+                        <p className="text-[11px] text-[#475768] dark:text-[#9CA3AF] leading-relaxed">Your first operating company with its own currency &amp; GSTIN.</p>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Live Workspace Preview Card */}
+                  <div className="p-3.5 rounded-xl bg-[#ECEFF2] dark:bg-[#22262C] border border-[#CBD3DC] dark:border-[#343A43] space-y-2.5">
+                    <span className="text-[10px] font-semibold uppercase tracking-wider text-[#6D7E8F] dark:text-[#9CA3AF] block">
+                      Live Workspace Preview
+                    </span>
+                    <div className="space-y-1.5 text-xs">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-[#6D7E8F] dark:text-[#9CA3AF]">Organization</span>
+                        <span className="font-semibold text-[#344454] dark:text-[#E5E7EB] truncate">
+                          {watchOrganizationName?.trim() || 'Apex Global'}
+                        </span>
+                      </div>
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-[#6D7E8F] dark:text-[#9CA3AF]">Company</span>
+                        <span className="font-semibold text-[#344454] dark:text-[#E5E7EB] truncate">
+                          {watchCompanyName?.trim() || 'Apex India'} ({watchBaseCurrency || 'INR'})
+                        </span>
+                      </div>
+                      <div className="flex items-center justify-between gap-2 pt-1 border-t border-[#CBD3DC]/70 dark:border-[#343A43]">
+                        <span className="text-[#6D7E8F] dark:text-[#9CA3AF]">Login Path</span>
+                        <span className="font-mono text-[11px] text-[#2D9F78] dark:text-[#34B68A] truncate">
+                          /c/{watchCompanyCode ? watchCompanyCode.toLowerCase() : 'apex01'}/login
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Included Highlights */}
+                  <div className="space-y-2 pt-2 border-t border-[#CBD3DC] dark:border-[#2E343D] text-xs text-[#475768] dark:text-[#9CA3AF]">
+                    <div className="flex items-center gap-2">
+                      <CheckCircle2 size={14} className="text-[#2D9F78] dark:text-[#34B68A] shrink-0" />
+                      <span>No credit card required</span>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <CheckCircle2 size={14} className="text-[#2D9F78] dark:text-[#34B68A] shrink-0" />
+                      <span>All 11 ERP modules unlocked</span>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <ShieldCheck size={14} className="text-[#2D9F78] dark:text-[#34B68A] shrink-0" />
+                      <span>10 users per company included</span>
+                    </div>
                   </div>
                 </div>
+              </aside>
 
-                {/* ── SECTION 3: First Company ── */}
-                <div className="space-y-4 pt-2">
-                  <div className="flex items-center gap-2 pb-2 border-b border-zinc-100 dark:border-[#2A2F3D]">
-                    <Briefcase size={16} className="text-zinc-700 dark:text-[#A0A6B5]" />
-                    <h2 className="text-sm font-bold text-zinc-900 dark:text-[#E6E8EE]">3. Primary Company Unit</h2>
+              {/* Right Column: Registration Form */}
+              <div className="lg:col-span-8 bg-[#F6F8FA] dark:bg-[#1C1F24] border border-[#CBD3DC] dark:border-[#2E343D] shadow-sm rounded-2xl p-6 sm:p-8 animate-fade-in-up">
+                {serverError && (
+                  <div
+                    role="alert"
+                    className="mb-6 p-3.5 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900/60 text-rose-700 dark:text-rose-300 text-xs font-medium flex items-start gap-2.5 animate-slide-up"
+                  >
+                    <AlertCircle size={16} className="text-rose-600 dark:text-rose-400 shrink-0 mt-0.5" />
+                    <div className="flex-1">{serverError}</div>
                   </div>
+                )}
 
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    {/* Company Name */}
-                    <div className="space-y-1">
-                      <label htmlFor="signup-companyName" className="text-xs font-semibold text-zinc-700 dark:text-[#E6E8EE] block">
-                        Company Name <span className="text-rose-500">*</span>
-                      </label>
-                      <input
-                        id="signup-companyName"
-                        type="text"
-                        {...register('companyName')}
-                        onChange={handleCompanyNameChange}
-                        disabled={isSubmitting}
-                        placeholder="e.g. Apex India Pvt Ltd"
-                        aria-invalid={!!errors.companyName}
-                        aria-describedby={errors.companyName ? 'compName-error' : undefined}
-                        className={`w-full px-3 py-2 bg-white dark:bg-surface-dark border dark:border-border-dark text-zinc-900 dark:text-zinc-100 ${errors.companyName ? 'border-rose-300 focus:border-rose-500' : 'border-zinc-200 focus:border-zinc-900'} rounded-xl text-xs text-zinc-900 placeholder:text-zinc-400 focus:outline-none focus:ring-1 focus:ring-zinc-900 transition-all`}
-                      />
-                      {errors.companyName && (
-                        <p id="compName-error" className="text-[11px] text-rose-600 font-medium">
-                          {errors.companyName.message}
-                        </p>
-                      )}
+                <form onSubmit={handleSubmit(onSubmit)} className="space-y-6" noValidate>
+                  {/* ── SECTION 1: Your Account ── */}
+                  <div className="space-y-4">
+                    <div className="flex items-center gap-2 pb-2 border-b border-[#CBD3DC] dark:border-[#2E343D]">
+                      <User size={16} className="text-[#2D9F78] dark:text-[#34B68A]" />
+                      <h2 className="text-sm font-bold text-[#344454] dark:text-[#F3F4F6]">1. Administrator Account</h2>
                     </div>
 
-                    {/* Company Code */}
-                    <div className="space-y-1">
-                      <label htmlFor="signup-companyCode" className="text-xs font-semibold text-zinc-700 block">
-                        Company Code <span className="text-rose-500">*</span>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                      {/* Full Name */}
+                      <div className="space-y-1.5">
+                        <label htmlFor="signup-fullName" className="text-xs font-semibold text-[#344454] dark:text-[#E5E7EB] block">
+                          Full Name <span className="text-rose-500">*</span>
+                        </label>
+                        <div className="relative">
+                          <span className="absolute inset-y-0 left-0 pl-3 flex items-center text-[#6D7E8F] dark:text-[#9CA3AF] pointer-events-none">
+                            <User size={15} />
+                          </span>
+                          <input
+                            id="signup-fullName"
+                            type="text"
+                            {...register('fullName')}
+                            disabled={isSubmitting}
+                            placeholder="e.g. Rahul Sharma"
+                            aria-invalid={!!errors.fullName}
+                            aria-describedby={errors.fullName ? 'fullName-error' : undefined}
+                            className={`w-full pl-9 pr-3 py-2.5 bg-white dark:bg-[#17191D] border text-[#344454] dark:text-[#E5E7EB] ${errors.fullName ? 'border-rose-400 focus:border-rose-500' : 'border-[#CBD3DC] dark:border-[#343A43] focus:border-[#344454] dark:focus:border-[#2D9F78]'} rounded-lg text-sm placeholder:text-[#8B9BB4] dark:placeholder:text-[#6B7280] focus:outline-none focus:ring-2 focus:ring-[#2D9F78]/15 transition-colors`}
+                          />
+                        </div>
+                        {errors.fullName && (
+                          <p id="fullName-error" className="text-[11px] text-rose-600 dark:text-rose-400 font-medium">
+                            {errors.fullName.message}
+                          </p>
+                        )}
+                      </div>
+
+                      {/* Email */}
+                      <div className="space-y-1.5">
+                        <label htmlFor="signup-email" className="text-xs font-semibold text-[#344454] dark:text-[#E5E7EB] block">
+                          Work Email <span className="text-rose-500">*</span>
+                        </label>
+                        <div className="relative">
+                          <span className="absolute inset-y-0 left-0 pl-3 flex items-center text-[#6D7E8F] dark:text-[#9CA3AF] pointer-events-none">
+                            <Mail size={15} />
+                          </span>
+                          <input
+                            id="signup-email"
+                            type="email"
+                            {...register('email')}
+                            disabled={isSubmitting}
+                            placeholder="you@company.com"
+                            aria-invalid={!!errors.email}
+                            aria-describedby={errors.email ? 'email-error' : undefined}
+                            className={`w-full pl-9 pr-3 py-2.5 bg-white dark:bg-[#17191D] border text-[#344454] dark:text-[#E5E7EB] ${errors.email ? 'border-rose-400 focus:border-rose-500' : 'border-[#CBD3DC] dark:border-[#343A43] focus:border-[#344454] dark:focus:border-[#2D9F78]'} rounded-lg text-sm placeholder:text-[#8B9BB4] dark:placeholder:text-[#6B7280] focus:outline-none focus:ring-2 focus:ring-[#2D9F78]/15 transition-colors`}
+                          />
+                        </div>
+                        {errors.email && (
+                          <p id="email-error" className="text-[11px] text-rose-600 dark:text-rose-400 font-medium">
+                            {errors.email.message}
+                          </p>
+                        )}
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                      {/* Password */}
+                      <div className="space-y-1.5">
+                        <label htmlFor="signup-password" className="text-xs font-semibold text-[#344454] dark:text-[#E5E7EB] block">
+                          Password <span className="text-rose-500">*</span>
+                        </label>
+                        <div className="relative">
+                          <span className="absolute inset-y-0 left-0 pl-3 flex items-center text-[#6D7E8F] dark:text-[#9CA3AF] pointer-events-none">
+                            <Lock size={15} />
+                          </span>
+                          <input
+                            id="signup-password"
+                            type={showPassword ? 'text' : 'password'}
+                            {...register('password')}
+                            disabled={isSubmitting}
+                            placeholder="Min. 8 characters"
+                            aria-invalid={!!errors.password}
+                            aria-describedby={errors.password ? 'password-error' : undefined}
+                            className={`w-full pl-9 pr-9 py-2.5 bg-white dark:bg-[#17191D] border text-[#344454] dark:text-[#E5E7EB] ${errors.password ? 'border-rose-400 focus:border-rose-500' : 'border-[#CBD3DC] dark:border-[#343A43] focus:border-[#344454] dark:focus:border-[#2D9F78]'} rounded-lg text-sm placeholder:text-[#8B9BB4] dark:placeholder:text-[#6B7280] focus:outline-none focus:ring-2 focus:ring-[#2D9F78]/15 transition-colors`}
+                          />
+                          <button
+                            type="button"
+                            onClick={() => setShowPassword(!showPassword)}
+                            aria-label="Toggle password visibility"
+                            className="absolute inset-y-0 right-0 pr-3 flex items-center text-[#6D7E8F] dark:text-[#9CA3AF] hover:text-[#344454] dark:hover:text-[#E5E7EB] transition-colors cursor-pointer"
+                          >
+                            {showPassword ? <EyeOff size={15} /> : <Eye size={15} />}
+                          </button>
+                        </div>
+                        {errors.password && (
+                          <p id="password-error" className="text-[11px] text-rose-600 dark:text-rose-400 font-medium">
+                            {errors.password.message}
+                          </p>
+                        )}
+                      </div>
+
+                      {/* Confirm Password */}
+                      <div className="space-y-1.5">
+                        <label htmlFor="signup-confirmPassword" className="text-xs font-semibold text-[#344454] dark:text-[#E5E7EB] block">
+                          Confirm Password <span className="text-rose-500">*</span>
+                        </label>
+                        <div className="relative">
+                          <span className="absolute inset-y-0 left-0 pl-3 flex items-center text-[#6D7E8F] dark:text-[#9CA3AF] pointer-events-none">
+                            <Lock size={15} />
+                          </span>
+                          <input
+                            id="signup-confirmPassword"
+                            type={showConfirmPassword ? 'text' : 'password'}
+                            {...register('confirmPassword')}
+                            disabled={isSubmitting}
+                            placeholder="Re-enter password"
+                            aria-invalid={!!errors.confirmPassword}
+                            aria-describedby={errors.confirmPassword ? 'confirmPassword-error' : undefined}
+                            className={`w-full pl-9 pr-9 py-2.5 bg-white dark:bg-[#17191D] border text-[#344454] dark:text-[#E5E7EB] ${errors.confirmPassword ? 'border-rose-400 focus:border-rose-500' : 'border-[#CBD3DC] dark:border-[#343A43] focus:border-[#344454] dark:focus:border-[#2D9F78]'} rounded-lg text-sm placeholder:text-[#8B9BB4] dark:placeholder:text-[#6B7280] focus:outline-none focus:ring-2 focus:ring-[#2D9F78]/15 transition-colors`}
+                          />
+                          <button
+                            type="button"
+                            onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                            aria-label="Toggle confirm password visibility"
+                            className="absolute inset-y-0 right-0 pr-3 flex items-center text-[#6D7E8F] dark:text-[#9CA3AF] hover:text-[#344454] dark:hover:text-[#E5E7EB] transition-colors cursor-pointer"
+                          >
+                            {showConfirmPassword ? <EyeOff size={15} /> : <Eye size={15} />}
+                          </button>
+                        </div>
+                        {errors.confirmPassword && (
+                          <p id="confirmPassword-error" className="text-[11px] text-rose-600 dark:text-rose-400 font-medium">
+                            {errors.confirmPassword.message}
+                          </p>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* ── SECTION 2: Organization / Business ── */}
+                  <div className="space-y-4 pt-2">
+                    <div className="flex items-center gap-2 pb-2 border-b border-[#CBD3DC] dark:border-[#2E343D]">
+                      <Building2 size={16} className="text-[#2D9F78] dark:text-[#34B68A]" />
+                      <h2 className="text-sm font-bold text-[#344454] dark:text-[#F3F4F6]">2. Organization Details</h2>
+                    </div>
+
+                    {/* Organization Name */}
+                    <div className="space-y-1.5">
+                      <label htmlFor="signup-organizationName" className="text-xs font-semibold text-[#344454] dark:text-[#E5E7EB] block">
+                        Organization / Business Group Name <span className="text-rose-500">*</span>
                       </label>
-                      <input
-                        id="signup-companyCode"
-                        type="text"
-                        {...register('companyCode')}
-                        disabled={isSubmitting}
-                        placeholder="e.g. APEX01"
-                        aria-invalid={!!errors.companyCode}
-                        aria-describedby={errors.companyCode ? 'compCode-error' : undefined}
-                        className={`w-full px-3 py-2 bg-white font-mono uppercase border ${errors.companyCode ? 'border-rose-300 focus:border-rose-500' : 'border-zinc-200 focus:border-zinc-900'} rounded-xl text-xs text-zinc-900 placeholder:text-zinc-400 focus:outline-none focus:ring-1 focus:ring-zinc-900 transition-all`}
-                      />
-                      {errors.companyCode ? (
-                        <p id="compCode-error" className="text-[11px] text-rose-600 font-medium">
-                          {errors.companyCode.message}
+                      <div className="relative">
+                        <span className="absolute inset-y-0 left-0 pl-3 flex items-center text-[#6D7E8F] dark:text-[#9CA3AF] pointer-events-none">
+                          <Building2 size={15} />
+                        </span>
+                        <input
+                          id="signup-organizationName"
+                          type="text"
+                          {...register('organizationName')}
+                          disabled={isSubmitting}
+                          placeholder="e.g. Apex Global Enterprises"
+                          aria-invalid={!!errors.organizationName}
+                          aria-describedby={errors.organizationName ? 'orgName-error' : undefined}
+                          className={`w-full pl-9 pr-3 py-2.5 bg-white dark:bg-[#17191D] border text-[#344454] dark:text-[#E5E7EB] ${errors.organizationName ? 'border-rose-400 focus:border-rose-500' : 'border-[#CBD3DC] dark:border-[#343A43] focus:border-[#344454] dark:focus:border-[#2D9F78]'} rounded-lg text-sm placeholder:text-[#8B9BB4] dark:placeholder:text-[#6B7280] focus:outline-none focus:ring-2 focus:ring-[#2D9F78]/15 transition-colors`}
+                        />
+                      </div>
+                      {errors.organizationName ? (
+                        <p id="orgName-error" className="text-[11px] text-rose-600 dark:text-rose-400 font-medium">
+                          {errors.organizationName.message}
                         </p>
                       ) : (
-                        <p className="text-[10px] text-zinc-400">Used for tenant login and company identification.</p>
+                        <p className="text-[11px] text-[#6D7E8F] dark:text-[#9CA3AF]">
+                          Top-level account that holds your companies, billing, and team members.
+                        </p>
                       )}
                     </div>
                   </div>
 
-                  {/* Currency Selection */}
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div className="space-y-1">
-                      <label htmlFor="signup-baseCurrency" className="text-xs font-semibold text-zinc-700 block">
-                        Base Currency <span className="text-rose-500">*</span>
-                      </label>
-                      <div className="relative">
+                  {/* ── SECTION 3: First Company ── */}
+                  <div className="space-y-4 pt-2">
+                    <div className="flex items-center gap-2 pb-2 border-b border-[#CBD3DC] dark:border-[#2E343D]">
+                      <Briefcase size={16} className="text-[#2D9F78] dark:text-[#34B68A]" />
+                      <h2 className="text-sm font-bold text-[#344454] dark:text-[#F3F4F6]">3. Primary Company Unit</h2>
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                      {/* Company Name */}
+                      <div className="space-y-1.5">
+                        <label htmlFor="signup-companyName" className="text-xs font-semibold text-[#344454] dark:text-[#E5E7EB] block">
+                          Company Name <span className="text-rose-500">*</span>
+                        </label>
+                        <input
+                          id="signup-companyName"
+                          type="text"
+                          {...register('companyName')}
+                          onChange={handleCompanyNameChange}
+                          disabled={isSubmitting}
+                          placeholder="e.g. Apex India Pvt Ltd"
+                          aria-invalid={!!errors.companyName}
+                          aria-describedby={errors.companyName ? 'compName-error' : undefined}
+                          className={`w-full px-3.5 py-2.5 bg-white dark:bg-[#17191D] border text-[#344454] dark:text-[#E5E7EB] ${errors.companyName ? 'border-rose-400 focus:border-rose-500' : 'border-[#CBD3DC] dark:border-[#343A43] focus:border-[#344454] dark:focus:border-[#2D9F78]'} rounded-lg text-sm placeholder:text-[#8B9BB4] dark:placeholder:text-[#6B7280] focus:outline-none focus:ring-2 focus:ring-[#2D9F78]/15 transition-colors`}
+                        />
+                        {errors.companyName && (
+                          <p id="compName-error" className="text-[11px] text-rose-600 dark:text-rose-400 font-medium">
+                            {errors.companyName.message}
+                          </p>
+                        )}
+                      </div>
+
+                      {/* Company Code */}
+                      <div className="space-y-1.5">
+                        <label htmlFor="signup-companyCode" className="text-xs font-semibold text-[#344454] dark:text-[#E5E7EB] block">
+                          Company Code <span className="text-rose-500">*</span>
+                        </label>
+                        <input
+                          id="signup-companyCode"
+                          type="text"
+                          {...register('companyCode')}
+                          disabled={isSubmitting}
+                          placeholder="e.g. APEX01"
+                          aria-invalid={!!errors.companyCode}
+                          aria-describedby={errors.companyCode ? 'compCode-error' : undefined}
+                          className={`w-full px-3.5 py-2.5 bg-white dark:bg-[#17191D] font-mono uppercase border text-[#344454] dark:text-[#E5E7EB] ${errors.companyCode ? 'border-rose-400 focus:border-rose-500' : 'border-[#CBD3DC] dark:border-[#343A43] focus:border-[#344454] dark:focus:border-[#2D9F78]'} rounded-lg text-sm placeholder:text-[#8B9BB4] dark:placeholder:text-[#6B7280] focus:outline-none focus:ring-2 focus:ring-[#2D9F78]/15 transition-colors`}
+                        />
+                        {errors.companyCode ? (
+                          <p id="compCode-error" className="text-[11px] text-rose-600 dark:text-rose-400 font-medium">
+                            {errors.companyCode.message}
+                          </p>
+                        ) : (
+                          <p className="text-[11px] text-[#6D7E8F] dark:text-[#9CA3AF]">Short ID used for team login.</p>
+                        )}
+                      </div>
+                    </div>
+
+                    {/* Currency Selection */}
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                      <div className="space-y-1.5">
+                        <label htmlFor="signup-baseCurrency" className="text-xs font-semibold text-[#344454] dark:text-[#E5E7EB] block">
+                          Base Currency <span className="text-rose-500">*</span>
+                        </label>
                         <select
                           id="signup-baseCurrency"
                           {...register('baseCurrency')}
                           disabled={isSubmitting}
                           aria-invalid={!!errors.baseCurrency}
-                          className="w-full px-3 py-2 bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-xl text-xs text-zinc-900 focus:outline-none focus:border-zinc-900 focus:ring-1 focus:ring-zinc-900 transition-all"
+                          className="w-full px-3.5 py-2.5 bg-white dark:bg-[#17191D] border border-[#CBD3DC] dark:border-[#343A43] rounded-lg text-sm text-[#344454] dark:text-[#E5E7EB] focus:outline-none focus:border-[#344454] dark:focus:border-[#2D9F78] focus:ring-2 focus:ring-[#2D9F78]/15 transition-colors"
                         >
                           <option value="INR">INR — Indian Rupee (₹)</option>
                           <option value="USD">USD — US Dollar ($)</option>
@@ -729,161 +860,166 @@ export default function TrialSignupPage() {
                           <option value="AED">AED — UAE Dirham</option>
                           <option value="SGD">SGD — Singapore Dollar</option>
                         </select>
+                        {errors.baseCurrency && (
+                          <p className="text-[11px] text-rose-600 dark:text-rose-400 font-medium">{errors.baseCurrency.message}</p>
+                        )}
                       </div>
-                      {errors.baseCurrency && (
-                        <p className="text-[11px] text-rose-600 font-medium">{errors.baseCurrency.message}</p>
+
+                      <div className="space-y-1.5">
+                        <label htmlFor="signup-legalName" className="text-xs font-semibold text-[#344454] dark:text-[#E5E7EB] block">
+                          Legal Business Name <span className="text-[#6D7E8F] dark:text-[#9CA3AF] font-normal">(Optional)</span>
+                        </label>
+                        <input
+                          id="signup-legalName"
+                          type="text"
+                          {...register('legalName')}
+                          disabled={isSubmitting}
+                          placeholder="Registered legal entity name"
+                          className="w-full px-3.5 py-2.5 bg-white dark:bg-[#17191D] border border-[#CBD3DC] dark:border-[#343A43] rounded-lg text-sm text-[#344454] dark:text-[#E5E7EB] placeholder:text-[#8B9BB4] dark:placeholder:text-[#6B7280] focus:outline-none focus:border-[#344454] dark:focus:border-[#2D9F78] focus:ring-2 focus:ring-[#2D9F78]/15 transition-colors"
+                        />
+                      </div>
+                    </div>
+
+                    {/* Optional Details Collapsible Toggle */}
+                    <div className="pt-1">
+                      <button
+                        type="button"
+                        onClick={() => setShowOptionalDetails(!showOptionalDetails)}
+                        className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#475768] dark:text-[#9CA3AF] hover:text-[#344454] dark:hover:text-[#F3F4F6] transition-colors cursor-pointer"
+                      >
+                        {showOptionalDetails ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
+                        <span>{showOptionalDetails ? 'Hide' : 'Add'} Tax &amp; Location Details (Optional)</span>
+                      </button>
+
+                      {showOptionalDetails && (
+                        <div className="mt-3 p-4 rounded-xl bg-[#ECEFF2] dark:bg-[#22262C] border border-[#CBD3DC] dark:border-[#343A43] space-y-3 animate-fade-in">
+                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div className="space-y-1">
+                              <label htmlFor="signup-gstin" className="text-[11px] font-semibold text-[#344454] dark:text-[#E5E7EB] block">
+                                GSTIN
+                              </label>
+                              <input
+                                id="signup-gstin"
+                                type="text"
+                                {...register('gstin')}
+                                disabled={isSubmitting}
+                                placeholder="22AAAAA0000A1Z5"
+                                className="w-full px-3 py-2 bg-white dark:bg-[#17191D] font-mono uppercase border border-[#CBD3DC] dark:border-[#343A43] rounded-lg text-xs text-[#344454] dark:text-[#E5E7EB] focus:outline-none focus:border-[#344454] dark:focus:border-[#2D9F78]"
+                              />
+                            </div>
+                            <div className="space-y-1">
+                              <label htmlFor="signup-pan" className="text-[11px] font-semibold text-[#344454] dark:text-[#E5E7EB] block">
+                                PAN
+                              </label>
+                              <input
+                                id="signup-pan"
+                                type="text"
+                                {...register('pan')}
+                                disabled={isSubmitting}
+                                placeholder="AAAAA0000A"
+                                className="w-full px-3 py-2 bg-white dark:bg-[#17191D] font-mono uppercase border border-[#CBD3DC] dark:border-[#343A43] rounded-lg text-xs text-[#344454] dark:text-[#E5E7EB] focus:outline-none focus:border-[#344454] dark:focus:border-[#2D9F78]"
+                              />
+                            </div>
+                          </div>
+
+                          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                            <div className="space-y-1">
+                              <label htmlFor="signup-phone" className="text-[11px] font-semibold text-[#344454] dark:text-[#E5E7EB] block">
+                                Phone
+                              </label>
+                              <input
+                                id="signup-phone"
+                                type="text"
+                                {...register('phone')}
+                                disabled={isSubmitting}
+                                placeholder="10-15 digits"
+                                aria-invalid={!!errors.phone}
+                                className="w-full px-3 py-2 bg-white dark:bg-[#17191D] border border-[#CBD3DC] dark:border-[#343A43] rounded-lg text-xs text-[#344454] dark:text-[#E5E7EB] focus:outline-none focus:border-[#344454] dark:focus:border-[#2D9F78]"
+                              />
+                              {errors.phone && (
+                                <p className="text-[10px] text-rose-600 dark:text-rose-400 font-medium">{errors.phone.message}</p>
+                              )}
+                            </div>
+                            <div className="space-y-1">
+                              <label htmlFor="signup-city" className="text-[11px] font-semibold text-[#344454] dark:text-[#E5E7EB] block">
+                                City
+                              </label>
+                              <input
+                                id="signup-city"
+                                type="text"
+                                {...register('city')}
+                                disabled={isSubmitting}
+                                placeholder="e.g. Mumbai"
+                                className="w-full px-3 py-2 bg-white dark:bg-[#17191D] border border-[#CBD3DC] dark:border-[#343A43] rounded-lg text-xs text-[#344454] dark:text-[#E5E7EB] focus:outline-none focus:border-[#344454] dark:focus:border-[#2D9F78]"
+                              />
+                            </div>
+                            <div className="space-y-1">
+                              <label htmlFor="signup-state" className="text-[11px] font-semibold text-[#344454] dark:text-[#E5E7EB] block">
+                                State
+                              </label>
+                              <input
+                                id="signup-state"
+                                type="text"
+                                {...register('state')}
+                                disabled={isSubmitting}
+                                placeholder="e.g. Maharashtra"
+                                className="w-full px-3 py-2 bg-white dark:bg-[#17191D] border border-[#CBD3DC] dark:border-[#343A43] rounded-lg text-xs text-[#344454] dark:text-[#E5E7EB] focus:outline-none focus:border-[#344454] dark:focus:border-[#2D9F78]"
+                              />
+                            </div>
+                          </div>
+                        </div>
                       )}
                     </div>
-
-                    <div className="space-y-1">
-                      <label htmlFor="signup-legalName" className="text-xs font-semibold text-zinc-700 block">
-                        Legal Business Name <span className="text-zinc-400 font-normal">(Optional)</span>
-                      </label>
-                      <input
-                        id="signup-legalName"
-                        type="text"
-                        {...register('legalName')}
-                        disabled={isSubmitting}
-                        placeholder="Registered legal entity name"
-                        className="w-full px-3 py-2 bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-xl text-xs text-zinc-900 placeholder:text-zinc-400 focus:outline-none focus:border-zinc-900 focus:ring-1 focus:ring-zinc-900 transition-all"
-                      />
-                    </div>
                   </div>
 
-                  {/* Optional Details Collapsible Toggle */}
-                  <div className="pt-1">
+                  {/* Submit Action */}
+                  <div className="pt-4 border-t border-[#CBD3DC] dark:border-[#2E343D] space-y-3">
                     <button
-                      type="button"
-                      onClick={() => setShowOptionalDetails(!showOptionalDetails)}
-                      className="inline-flex items-center gap-1.5 text-xs font-semibold text-zinc-600 dark:text-[#A0A6B5] hover:text-zinc-900 dark:hover:text-white transition-colors"
+                      type="submit"
+                      disabled={isSubmitting}
+                      className="w-full h-11 inline-flex items-center justify-center gap-2 rounded-lg bg-[#344454] hover:bg-[#283542] dark:bg-[#2D9F78] dark:hover:bg-[#268B68] text-white dark:text-[#0F1714] text-sm font-semibold disabled:opacity-60 disabled:cursor-not-allowed transition-colors cursor-pointer"
                     >
-                      {showOptionalDetails ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
-                      <span>{showOptionalDetails ? 'Hide' : 'Add'} Tax & Location Details (Optional)</span>
+                      {isSubmitting ? (
+                        <>
+                          <Loader2 size={16} className="animate-spin" />
+                          <span>Creating your workspace...</span>
+                        </>
+                      ) : (
+                        <>
+                          <span>
+                            {isPaidPlan ? `Proceed to ${requestedPlan} Checkout (${billingCycle})` : 'Start 30-Day Free Trial'}
+                          </span>
+                          <ArrowRight size={16} />
+                        </>
+                      )}
                     </button>
 
-                    {showOptionalDetails && (
-                      <div className="mt-3 p-4 rounded-2xl bg-zinc-50 dark:bg-[#1D212C] border border-zinc-200/80 dark:border-[#2A2F3D] space-y-3 animate-fade-in">
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                          <div className="space-y-1">
-                            <label htmlFor="signup-gstin" className="text-[11px] font-semibold text-zinc-700 dark:text-[#E6E8EE] block">
-                              GSTIN
-                            </label>
-                            <input
-                              id="signup-gstin"
-                              type="text"
-                              {...register('gstin')}
-                              disabled={isSubmitting}
-                              placeholder="22AAAAA0000A1Z5"
-                              className="w-full px-3 py-1.5 bg-white dark:bg-[#161922] font-mono uppercase border border-zinc-200 dark:border-[#2A2F3D] rounded-lg text-xs text-zinc-900 dark:text-[#E6E8EE] focus:outline-none focus:border-zinc-900 dark:focus:border-zinc-500"
-                            />
-                          </div>
-                          <div className="space-y-1">
-                            <label htmlFor="signup-pan" className="text-[11px] font-semibold text-zinc-700 dark:text-[#E6E8EE] block">
-                              PAN
-                            </label>
-                            <input
-                              id="signup-pan"
-                              type="text"
-                              {...register('pan')}
-                              disabled={isSubmitting}
-                              placeholder="AAAAA0000A"
-                              className="w-full px-3 py-1.5 bg-white dark:bg-[#161922] font-mono uppercase border border-zinc-200 dark:border-[#2A2F3D] rounded-lg text-xs text-zinc-900 dark:text-[#E6E8EE] focus:outline-none focus:border-zinc-900 dark:focus:border-zinc-500"
-                            />
-                          </div>
-                        </div>
-
-                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                          <div className="space-y-1">
-                            <label htmlFor="signup-phone" className="text-[11px] font-semibold text-zinc-700 dark:text-[#E6E8EE] block">
-                              Phone
-                            </label>
-                            <input
-                              id="signup-phone"
-                              type="text"
-                              {...register('phone')}
-                              disabled={isSubmitting}
-                              placeholder="10-15 digits"
-                              aria-invalid={!!errors.phone}
-                              className="w-full px-3 py-1.5 bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-lg text-xs text-zinc-900 dark:text-[#E6E8EE] focus:outline-none focus:border-zinc-900 dark:focus:border-zinc-500"
-                            />
-                            {errors.phone && (
-                              <p className="text-[10px] text-rose-600 dark:text-rose-400 font-medium">{errors.phone.message}</p>
-                            )}
-                          </div>
-                          <div className="space-y-1">
-                            <label htmlFor="signup-city" className="text-[11px] font-semibold text-zinc-700 dark:text-[#E6E8EE] block">
-                              City
-                            </label>
-                            <input
-                              id="signup-city"
-                              type="text"
-                              {...register('city')}
-                              disabled={isSubmitting}
-                              placeholder="e.g. Mumbai"
-                              className="w-full px-3 py-1.5 bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-lg text-xs text-zinc-900 dark:text-[#E6E8EE] focus:outline-none focus:border-zinc-900 dark:focus:border-zinc-500"
-                            />
-                          </div>
-                          <div className="space-y-1">
-                            <label htmlFor="signup-state" className="text-[11px] font-semibold text-zinc-700 dark:text-[#E6E8EE] block">
-                              State
-                            </label>
-                            <input
-                              id="signup-state"
-                              type="text"
-                              {...register('state')}
-                              disabled={isSubmitting}
-                              placeholder="e.g. Maharashtra"
-                              className="w-full px-3 py-1.5 bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-lg text-xs text-zinc-900 dark:text-[#E6E8EE] focus:outline-none focus:border-zinc-900 dark:focus:border-zinc-500"
-                            />
-                          </div>
-                        </div>
-                      </div>
-                    )}
+                    <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-[11px] text-[#6D7E8F] dark:text-[#9CA3AF] pt-1">
+                      <span className="flex items-center gap-1">
+                        <ShieldCheck size={13} className="text-[#2D9F78] dark:text-[#34B68A]" /> Multi-tenant isolation
+                      </span>
+                      <span>&bull;</span>
+                      <span>No credit card required</span>
+                      <span>&bull;</span>
+                      <span>Cancel anytime</span>
+                    </div>
                   </div>
-                </div>
-
-                {/* Submit Action */}
-                <div className="pt-4 border-t border-zinc-100 dark:border-[#2A2F3D] space-y-3">
-                  <button
-                    type="submit"
-                    disabled={isSubmitting}
-                    className="w-full h-11 inline-flex items-center justify-center gap-2 rounded-xl bg-zinc-900 dark:bg-[#4C8DFF] text-white text-sm font-semibold hover:bg-zinc-800 dark:hover:bg-[#6AA1FF] disabled:bg-zinc-400 dark:disabled:bg-zinc-700 disabled:cursor-not-allowed transition-all shadow-sm focus:ring-2 focus:ring-zinc-900 dark:focus:ring-[#4C8DFF] focus:outline-none"
-                  >
-                    {isSubmitting ? (
-                      <>
-                        <Loader2 size={16} className="animate-spin" />
-                        <span>Submitting...</span>
-                      </>
-                    ) : (
-                      <>
-                        <span>
-                          {isPaidPlan ? `Proceed to ${requestedPlan} Checkout (${billingCycle})` : 'Start 30-Day Free Trial'}
-                        </span>
-                        <ArrowRight size={16} />
-                      </>
-                    )}
-                  </button>
-
-                  <div className="flex items-center justify-center gap-4 text-[11px] text-zinc-500 pt-1">
-                    <span className="flex items-center gap-1">
-                      <ShieldCheck size={13} className="text-emerald-600" /> Enterprise-grade security
-                    </span>
-                    <span>•</span>
-                    <span>No credit card required to get started</span>
-                    <span>•</span>
-                    <span>Cancel anytime</span>
-                  </div>
-                </div>
-              </form>
+                </form>
+              </div>
             </div>
           )}
         </div>
       </main>
 
       {/* Footer */}
-      <footer className="relative z-10 w-full border-t border-zinc-200/80 bg-white/60 dark:bg-card-dark/60 py-4 text-center text-xs text-zinc-500 dark:text-zinc-400 border-zinc-200/80 dark:border-border-dark">
-        © {new Date().getFullYear()} Mark2 ERP Platform. All rights reserved.
+      <footer className="relative z-10 w-full border-t border-[#CBD3DC] dark:border-[#2E343D] bg-[#F6F8FA] dark:bg-[#1C1F24] py-4 text-center text-xs text-[#475768] dark:text-[#9CA3AF]">
+        &copy; {new Date().getFullYear()} Mark2 ERP Platform. All rights reserved.
       </footer>
+
+      <LandingSignInModal
+        isOpen={signInModalOpen}
+        onClose={() => setSignInModalOpen(false)}
+      />
     </div>
   );
 }

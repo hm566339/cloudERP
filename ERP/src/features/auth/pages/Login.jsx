@@ -465,51 +465,52 @@ export default function Login() {
   const orgDisplayCode = orgData?.code || organizationCode;
 
   return (
-    <div className="w-full max-w-[410px] mx-auto animate-fade-in-up">
-      <div className="bg-[#F6F8FA] dark:bg-[#22262C] rounded-3xl p-7 sm:p-9 shadow-xl dark:shadow-[0_24px_60px_rgba(0,0,0,0.45)] border border-[#CBD3DC] dark:border-[#343A43] relative overflow-hidden">
-        {/* Subtle Top Emerald Accent Bar */}
-        <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-[#344454] via-[#34B68A] to-[#8B9BB4]" />
+    <div className="w-full max-w-[420px] mx-auto animate-fade-in-up">
+      <div className="bg-[#F6F8FA] dark:bg-[#1C1F24] rounded-2xl p-7 sm:p-9 shadow-sm border border-[#CBD3DC] dark:border-[#2E343D] transition-colors duration-300">
 
-        {/* Back Link */}
-        <Link
-          to={isOrgMode ? buildPath('/try-free') : buildPath('/')}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#E2E7EC] dark:bg-[#292E35] hover:bg-[#D8DFE6] dark:hover:bg-[#343A43] text-[#475768] dark:text-[#8B9BB4] hover:text-[#344454] dark:hover:text-[#E5E7EB] text-xs font-semibold transition-colors mb-6 border border-[#CBD3DC]/70 dark:border-[#343A43]"
-        >
-          <ChevronLeft size={15} />
-          <span>{isOrgMode ? 'Back to Signup' : 'Back to Home'}</span>
-        </Link>
+        {/* Top Navigation Row */}
+        <div className="flex items-center justify-between gap-3 mb-6">
+          <Link
+            to={isOrgMode ? buildPath('/try-free') : buildPath('/')}
+            className="inline-flex items-center gap-1 text-xs font-medium text-[#475768] dark:text-[#9CA3AF] hover:text-[#344454] dark:hover:text-[#F3F4F6] transition-colors"
+          >
+            <ChevronLeft size={15} />
+            <span>{isOrgMode ? 'Back to Signup' : 'Back to Home'}</span>
+          </Link>
 
-        {/* Title Header */}
-        <div className="space-y-2.5 mb-7">
           {isOrgMode && (
-            <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#34B68A]/10 text-[#344454] dark:text-[#34B68A] text-[11px] font-bold border border-[#34B68A]/30">
-              <Building2 size={12} className="text-[#34B68A]" />
-              <span>Organization Owner Portal</span>
-            </div>
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#E2E7EC] dark:bg-[#22262C] text-[#344454] dark:text-[#34B68A] text-[11px] font-semibold border border-[#CBD3DC] dark:border-[#343A43]">
+              <Building2 size={12} className="text-[#2D9F78] dark:text-[#34B68A]" />
+              <span>Owner Portal</span>
+            </span>
           )}
           {isCompanyMode && (
-            <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#34B68A]/10 text-[#344454] dark:text-[#34B68A] text-[11px] font-bold border border-[#34B68A]/30">
-              <Building2 size={12} className="text-[#34B68A]" />
-              <span>Company Portal: {routeCompanyCode}</span>
-            </div>
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#E2E7EC] dark:bg-[#22262C] text-[#344454] dark:text-[#34B68A] text-[11px] font-semibold border border-[#CBD3DC] dark:border-[#343A43] uppercase">
+              <Building2 size={12} className="text-[#2D9F78] dark:text-[#34B68A]" />
+              <span>{routeCompanyCode}</span>
+            </span>
           )}
-          <h2 className="text-2xl sm:text-3xl font-display font-black text-[#344454] dark:text-white tracking-tight">
-            {isOrgMode ? 'Organization Owner Sign In' : 'Workspace Sign In'}
+        </div>
+
+        {/* Title Header */}
+        <div className="space-y-1.5 mb-6">
+          <h2 className="text-2xl font-display font-bold text-[#344454] dark:text-[#F3F4F6] tracking-tight">
+            {isOrgMode ? 'Organization Sign In' : 'Sign in to your workspace'}
           </h2>
-          <p className="text-xs sm:text-sm text-[#475768] dark:text-[#8B9BB4] font-medium leading-relaxed">
+          <p className="text-xs sm:text-sm text-[#475768] dark:text-[#9CA3AF] leading-relaxed">
             {isOrgMode ? (
-              <>Access multi-company administration, billing, and user permissions for <span className="text-[#344454] dark:text-white font-bold capitalize">{orgDisplayName}</span>.</>
+              <>For organization owners managing <span className="text-[#344454] dark:text-[#F3F4F6] font-semibold capitalize">{orgDisplayName}</span>.</>
             ) : isCompanyMode ? (
-              <>Sign in to <span className="text-[#344454] dark:text-white font-bold uppercase">{routeCompanyCode}</span> to access your assigned ERP modules.</>
+              <>Enter your team credentials for <span className="text-[#344454] dark:text-[#F3F4F6] font-semibold uppercase">{routeCompanyCode}</span>.</>
             ) : (
-              `Enter your credentials to sign in to ${moduleName}.`
+              `Enter your credentials to continue to ${moduleName}.`
             )}
           </p>
         </div>
 
         {/* In-form error display */}
         {formError && (
-          <div className="mb-5 p-3.5 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200/80 dark:border-rose-900/60 text-rose-700 dark:text-rose-400 text-xs font-medium flex items-start gap-2.5 animate-slide-up">
+          <div className="mb-5 p-3.5 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900/60 text-rose-700 dark:text-rose-400 text-xs font-medium flex items-start gap-2.5 animate-slide-up">
             <AlertCircle size={16} className="shrink-0 mt-0.5 text-rose-600 dark:text-rose-400" />
             <span className="leading-relaxed">{formError}</span>
           </div>
@@ -519,11 +520,11 @@ export default function Login() {
 
           {/* Email or Username */}
           <div className="space-y-1.5">
-            <label className="text-xs font-bold text-[#344454] dark:text-[#E5E7EB] block">
+            <label className="text-xs font-semibold text-[#344454] dark:text-[#E5E7EB] block">
               {isOrgMode ? 'Email or Username' : 'Username'}
             </label>
             <div className="relative group">
-              <span className="absolute inset-y-0 left-0 pl-3.5 flex items-center text-[#6D7E8F] dark:text-[#8B9BB4] group-focus-within:text-[#34B68A] transition-colors pointer-events-none">
+              <span className="absolute inset-y-0 left-0 pl-3.5 flex items-center text-[#6D7E8F] dark:text-[#9CA3AF] group-focus-within:text-[#2D9F78] dark:group-focus-within:text-[#34B68A] transition-colors pointer-events-none">
                 <User size={16} />
               </span>
               <input
@@ -531,8 +532,8 @@ export default function Login() {
                 required
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
-                className="w-full pl-10 pr-4 py-3 bg-[#FFFFFF] dark:bg-[#1C1F24] border border-[#CBD3DC] dark:border-[#343A43] focus:outline-none focus:border-[#344454] dark:focus:border-[#34B68A] focus:ring-2 focus:ring-[#34B68A]/20 rounded-xl text-xs sm:text-sm font-medium text-[#344454] dark:text-[#E5E7EB] placeholder:text-[#6D7E8F] dark:placeholder:text-[#6B7280] shadow-xs transition-all"
-                placeholder={isOrgMode ? 'owner@company.com or username' : 'Enter your assigned username'}
+                className="w-full pl-10 pr-4 py-2.5 bg-white dark:bg-[#17191D] border border-[#CBD3DC] dark:border-[#343A43] focus:outline-none focus:border-[#344454] dark:focus:border-[#2D9F78] focus:ring-2 focus:ring-[#2D9F78]/15 rounded-lg text-sm text-[#344454] dark:text-[#E5E7EB] placeholder:text-[#8B9BB4] dark:placeholder:text-[#6B7280] transition-colors"
+                placeholder={isOrgMode ? 'owner@company.com or username' : 'Enter your username'}
                 autoComplete="username"
               />
             </div>
@@ -541,19 +542,19 @@ export default function Login() {
           {/* Optional Company Code (for company users on global login) */}
           {!isOrgMode && !isCompanyMode && (
             <div className="space-y-1.5">
-              <label className="text-xs font-bold text-[#344454] dark:text-[#E5E7EB] block">
-                Company Code <span className="text-[#6D7E8F] dark:text-[#8B9BB4] font-normal">(Optional for Admin)</span>
+              <label className="text-xs font-semibold text-[#344454] dark:text-[#E5E7EB] block">
+                Company Code <span className="text-[#6D7E8F] dark:text-[#9CA3AF] font-normal">(Optional)</span>
               </label>
               <div className="relative group">
-                <span className="absolute inset-y-0 left-0 pl-3.5 flex items-center text-[#6D7E8F] dark:text-[#8B9BB4] group-focus-within:text-[#34B68A] transition-colors pointer-events-none">
+                <span className="absolute inset-y-0 left-0 pl-3.5 flex items-center text-[#6D7E8F] dark:text-[#9CA3AF] group-focus-within:text-[#2D9F78] dark:group-focus-within:text-[#34B68A] transition-colors pointer-events-none">
                   <Building2 size={16} />
                 </span>
                 <input
                   type="text"
                   value={companyCode}
                   onChange={(e) => setCompanyCode(e.target.value.toUpperCase())}
-                  className="w-full pl-10 pr-4 py-3 bg-[#FFFFFF] dark:bg-[#1C1F24] border border-[#CBD3DC] dark:border-[#343A43] focus:outline-none focus:border-[#344454] dark:focus:border-[#34B68A] focus:ring-2 focus:ring-[#34B68A]/20 rounded-xl text-xs sm:text-sm font-medium text-[#344454] dark:text-[#E5E7EB] placeholder:text-[#6D7E8F] dark:placeholder:text-[#6B7280] shadow-xs transition-all uppercase placeholder:normal-case font-mono"
-                  placeholder="e.g. MOHIT, KASERA (leave blank for Admin)"
+                  className="w-full pl-10 pr-4 py-2.5 bg-white dark:bg-[#17191D] border border-[#CBD3DC] dark:border-[#343A43] focus:outline-none focus:border-[#344454] dark:focus:border-[#2D9F78] focus:ring-2 focus:ring-[#2D9F78]/15 rounded-lg text-sm text-[#344454] dark:text-[#E5E7EB] placeholder:text-[#8B9BB4] dark:placeholder:text-[#6B7280] transition-colors uppercase placeholder:normal-case font-mono"
+                  placeholder="e.g. APEX, HQ"
                   autoComplete="organization"
                 />
               </div>
@@ -563,16 +564,16 @@ export default function Login() {
           {/* Password with Visibility Toggle */}
           <div className="space-y-1.5">
             <div className="flex items-center justify-between">
-              <label className="text-xs font-bold text-[#344454] dark:text-[#E5E7EB] block">Password</label>
+              <label className="text-xs font-semibold text-[#344454] dark:text-[#E5E7EB] block">Password</label>
               <Link
                 to={buildPath('/forgot-password')}
-                className="text-[11px] font-bold text-[#475768] dark:text-[#34B68A] hover:underline transition-colors"
+                className="text-xs font-medium text-[#475768] dark:text-[#34B68A] hover:underline transition-colors"
               >
                 Forgot password?
               </Link>
             </div>
             <div className="relative group">
-              <span className="absolute inset-y-0 left-0 pl-3.5 flex items-center text-[#6D7E8F] dark:text-[#8B9BB4] group-focus-within:text-[#34B68A] transition-colors pointer-events-none">
+              <span className="absolute inset-y-0 left-0 pl-3.5 flex items-center text-[#6D7E8F] dark:text-[#9CA3AF] group-focus-within:text-[#2D9F78] dark:group-focus-within:text-[#34B68A] transition-colors pointer-events-none">
                 <Lock size={16} />
               </span>
               <input
@@ -580,8 +581,8 @@ export default function Login() {
                 required
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                className="w-full pl-10 pr-11 py-3 bg-[#FFFFFF] dark:bg-[#1C1F24] border border-[#CBD3DC] dark:border-[#343A43] focus:outline-none focus:border-[#344454] dark:focus:border-[#34B68A] focus:ring-2 focus:ring-[#34B68A]/20 rounded-xl text-xs sm:text-sm font-medium text-[#344454] dark:text-[#E5E7EB] placeholder:text-[#6D7E8F] dark:placeholder:text-[#6B7280] shadow-xs transition-all"
-                placeholder="Enter your workspace password"
+                className="w-full pl-10 pr-11 py-2.5 bg-white dark:bg-[#17191D] border border-[#CBD3DC] dark:border-[#343A43] focus:outline-none focus:border-[#344454] dark:focus:border-[#2D9F78] focus:ring-2 focus:ring-[#2D9F78]/15 rounded-lg text-sm text-[#344454] dark:text-[#E5E7EB] placeholder:text-[#8B9BB4] dark:placeholder:text-[#6B7280] transition-colors"
+                placeholder="Enter your password"
                 autoComplete="current-password"
               />
               <button
@@ -589,7 +590,7 @@ export default function Login() {
                 onClick={() => setShowPassword(!showPassword)}
                 tabIndex={-1}
                 aria-label={showPassword ? 'Hide password' : 'Show password'}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-[#6D7E8F] dark:text-[#8B9BB4] hover:text-[#344454] dark:hover:text-[#E5E7EB] transition-colors p-1 cursor-pointer"
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-[#6D7E8F] dark:text-[#9CA3AF] hover:text-[#344454] dark:hover:text-[#E5E7EB] transition-colors p-1 cursor-pointer"
               >
                 {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
               </button>
@@ -600,49 +601,44 @@ export default function Login() {
           <button
             type="submit"
             disabled={isLoading}
-            className="w-full flex justify-center items-center gap-2 px-4 py-3.5 bg-[#344454] dark:bg-[#34B68A] hover:bg-[#475768] dark:hover:bg-[#2da37b] text-white dark:text-[#17191D] text-sm font-bold rounded-xl transition-all duration-200 active:scale-[0.99] shadow-md disabled:opacity-70 disabled:cursor-not-allowed group mt-6 cursor-pointer"
+            className="w-full flex justify-center items-center gap-2 px-4 h-11 bg-[#344454] hover:bg-[#283542] dark:bg-[#2D9F78] dark:hover:bg-[#268B68] text-white dark:text-[#0F1714] text-sm font-semibold rounded-lg transition-colors disabled:opacity-70 disabled:cursor-not-allowed group mt-5 cursor-pointer"
           >
             {isLoading ? (
-              <div className="w-5 h-5 border-2 border-white/40 dark:border-[#17191D]/40 border-t-white dark:border-t-[#17191D] rounded-full animate-spin" />
+              <div className="w-5 h-5 border-2 border-white/40 dark:border-[#0F1714]/40 border-t-white dark:border-t-[#0F1714] rounded-full animate-spin" />
             ) : (
               <>
-                <span>{isOrgMode ? 'Sign In to Organization' : 'Sign In to Workspace'}</span>
-                <ArrowRight size={17} className="group-hover:translate-x-1 transition-transform" />
+                <span>{isOrgMode ? 'Sign In to Organization' : 'Sign In'}</span>
+                <ArrowRight size={16} className="group-hover:translate-x-0.5 transition-transform" />
               </>
             )}
           </button>
         </form>
 
-        {/* Organization Information Badge */}
-        {isOrgMode && (
-          <div className="mt-6 pt-5 border-t border-[#CBD3DC] dark:border-[#343A43] space-y-2">
-            <div className="flex items-center justify-between text-xs">
-              <span className="text-[#6D7E8F] dark:text-[#8B9BB4] font-medium">Organization</span>
-              <span className="text-[#344454] dark:text-[#E5E7EB] font-bold capitalize flex items-center gap-1.5">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#34B68A]" />
-                {orgDisplayName}
-              </span>
-            </div>
-            <div className="flex items-center justify-between text-[11px] text-[#6D7E8F] dark:text-[#8B9BB4]">
-              <span>Portal Code</span>
-              <span className="font-mono text-[#344454] dark:text-[#34B68A] font-bold uppercase px-2 py-0.5 rounded bg-[#E2E7EC] dark:bg-[#292E35]">
+        {/* Portal Footer Summary */}
+        <div className="mt-6 pt-5 border-t border-[#CBD3DC] dark:border-[#2E343D] space-y-2 text-xs">
+          {isOrgMode && (
+            <div className="flex items-center justify-between">
+              <span className="text-[#475768] dark:text-[#9CA3AF]">Organization Code</span>
+              <span className="font-mono text-[#344454] dark:text-[#34B68A] font-semibold uppercase px-2 py-0.5 rounded bg-[#E2E7EC] dark:bg-[#22262C]">
                 {orgDisplayCode}
               </span>
             </div>
-          </div>
-        )}
-
-        {/* Company Portal Information Badge */}
-        {isCompanyMode && (
-          <div className="mt-6 pt-5 border-t border-[#CBD3DC] dark:border-[#343A43] space-y-2">
-            <div className="flex items-center justify-between text-xs">
-              <span className="text-[#6D7E8F] dark:text-[#8B9BB4] font-medium">Company Workspace</span>
-              <span className="font-mono text-[#344454] dark:text-[#34B68A] font-bold uppercase px-2 py-0.5 rounded bg-[#E2E7EC] dark:bg-[#292E35]">
+          )}
+          {isCompanyMode && (
+            <div className="flex items-center justify-between">
+              <span className="text-[#475768] dark:text-[#9CA3AF]">Company Workspace</span>
+              <span className="font-mono text-[#344454] dark:text-[#34B68A] font-semibold uppercase px-2 py-0.5 rounded bg-[#E2E7EC] dark:bg-[#22262C]">
                 {routeCompanyCode}
               </span>
             </div>
+          )}
+          <div className="flex items-center justify-between text-[11px] text-[#6D7E8F] dark:text-[#9CA3AF] pt-1">
+            <span>New to Mark2 ERP?</span>
+            <Link to="/try-free" className="font-semibold text-[#344454] dark:text-[#34B68A] hover:underline">
+              Start 30-day free trial &rarr;
+            </Link>
           </div>
-        )}
+        </div>
       </div>
     </div>
   );
