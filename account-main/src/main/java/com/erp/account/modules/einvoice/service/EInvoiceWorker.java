@@ -51,6 +51,8 @@ import java.util.UUID;
 @Slf4j
 public class EInvoiceWorker {
 
+    private static final int MAX_RETRY_ATTEMPTS = 5;
+
     private final EInvoiceJobRepository jobRepository;
     private final SalesInvoiceRepository salesInvoiceRepository;
     private final GstRegistrationRepository gstRegistrationRepository;
@@ -166,9 +168,24 @@ public class EInvoiceWorker {
             return null;
         }
 
-        // Idempotency: If already in final state, skip duplicate RabbitMQ delivery
-        if (job.getStatus() == EinvoiceStatus.GENERATED || job.getStatus() == EinvoiceStatus.CANCELLED) {
-            log.info("e-Invoice job {} is already in final state: {}. Duplicate message safely acknowledged.", job.getId(), job.getStatus());
+        // Idempotency: If already in final or reconciliation-required state, skip duplicate RabbitMQ delivery
+        if (job.getStatus() == EinvoiceStatus.GENERATED
+                || job.getStatus() == EinvoiceStatus.CANCELLED
+                || job.getStatus() == EinvoiceStatus.RECONCILIATION_REQUIRED) {
+            log.info("e-Invoice job {} is already in terminal/reconciliation state: {}. Duplicate message safely acknowledged.", job.getId(), job.getStatus());
+            return null;
+        }
+
+        if (job.getRetryCount() >= MAX_RETRY_ATTEMPTS) {
+            log.warn("e-Invoice job {} reached max retry attempts ({}). Marking FAILED.", job.getId(), MAX_RETRY_ATTEMPTS);
+            SalesInvoice inv = salesInvoiceRepository.findById(message.getInvoiceId()).orElse(null);
+            if (inv != null && inv.getCompanyId().equals(job.getCompanyId())) {
+                failJob(job, inv, "Maximum retry attempts (" + MAX_RETRY_ATTEMPTS + ") exceeded", "MAX_RETRIES_EXCEEDED");
+            } else {
+                job.setStatus(EinvoiceStatus.FAILED);
+                job.setFailureReason("Maximum retry attempts (" + MAX_RETRY_ATTEMPTS + ") exceeded");
+                jobRepository.save(job);
+            }
             return null;
         }
 
@@ -350,24 +367,26 @@ public class EInvoiceWorker {
     }
 
     private void handleAmbiguousOutcome(EInvoiceJob job, SalesInvoice invoice, String providerName, String reason) {
+        String sanitizedReason = PayloadSanitizer.sanitize(reason);
         job.setStatus(EinvoiceStatus.RECONCILIATION_REQUIRED);
-        job.setFailureReason(reason);
+        job.setFailureReason(sanitizedReason);
         jobRepository.save(job);
 
         invoice.setEinvoiceStatus(EinvoiceStatus.RECONCILIATION_REQUIRED);
-        invoice.setEinvoiceFailureReason(reason);
+        invoice.setEinvoiceFailureReason(sanitizedReason);
         salesInvoiceRepository.save(invoice);
 
-        recordAudit(job, invoice, EInvoiceAction.SYNC_STATUS, providerName, null, null, "TIMEOUT_AMBIGUOUS", reason, 0L);
+        recordAudit(job, invoice, EInvoiceAction.SYNC_STATUS, providerName, null, null, "TIMEOUT_AMBIGUOUS", sanitizedReason, 0L);
     }
 
     private void failJob(EInvoiceJob job, SalesInvoice invoice, String reason, String errorCode) {
+        String sanitizedReason = PayloadSanitizer.sanitize(reason);
         job.setStatus(EinvoiceStatus.FAILED);
-        job.setFailureReason(reason);
+        job.setFailureReason(sanitizedReason);
         jobRepository.save(job);
 
         invoice.setEinvoiceStatus(EinvoiceStatus.FAILED);
-        invoice.setEinvoiceFailureReason(reason);
+        invoice.setEinvoiceFailureReason(sanitizedReason);
         salesInvoiceRepository.save(invoice);
     }
 
@@ -381,7 +400,7 @@ public class EInvoiceWorker {
                 .requestPayload(PayloadSanitizer.sanitize(req))
                 .responsePayload(PayloadSanitizer.sanitize(resp))
                 .errorCode(errCode)
-                .errorMessage(errMsg)
+                .errorMessage(PayloadSanitizer.sanitize(errMsg))
                 .executionDurationMs(duration)
                 .createdAt(LocalDateTime.now())
                 .build());

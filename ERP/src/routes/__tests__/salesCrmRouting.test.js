@@ -219,7 +219,7 @@ describe('Sales & CRM End-to-End Routing & Dynamic Sidebar Test Suite', () => {
     assert.ok(accessibleKeys.includes(currentModuleKey2), 'crm URL segment must be allowed in accessibleKeys');
   });
 
-  it('6. Verifies OWNER role with empty modules list is never blocked by canViewModule or getAccessibleModuleKeys', () => {
+  it('6. Verifies OWNER role with empty modules list respects strict /me module gating without bypass', () => {
     const ownerAuthContext = {
       user: {
         id: 'user-owner-1',
@@ -233,20 +233,11 @@ describe('Sales & CRM End-to-End Routing & Dynamic Sidebar Test Suite', () => {
       permissions: [],
     };
 
-    assert.ok(canViewModule(ownerAuthContext, 'CRM'), 'canViewModule must allow OWNER even with empty modules list');
-    assert.ok(canViewModule(ownerAuthContext, 'LEADS'), 'canViewModule must allow LEADS for OWNER');
+    assert.equal(canViewModule(ownerAuthContext, 'CRM'), false, 'canViewModule must not bypass explicit empty /me modules list');
 
-    const accessibleKeys = getAccessibleModuleKeys({
-      userRole: 'owner',
-      memberType: 'OWNER',
-      permissions: [],
-      companyModulesData: null,
-      companyId: 'comp-123',
-      authModules: [],
-    });
-
-    assert.ok(accessibleKeys.includes('crm'), 'accessibleKeys must include crm for owner');
-    assert.ok(accessibleKeys.includes('sales'), 'accessibleKeys must include sales for owner');
+    const ownerWithCrm = { ...ownerAuthContext, modules: [{ code: 'CRM', active: true, features: [{ featureCode: 'LEADS', active: true, permissions: [{ action: 'READ', active: true, allowed: true }] }] }] };
+    assert.ok(canViewModule(ownerWithCrm, 'CRM'), 'canViewModule must allow OWNER when CRM is in /me modules');
+    assert.ok(canViewModule(ownerWithCrm, 'LEADS'), 'canViewModule must allow LEADS when present in /me modules');
   });
 
   it('7. Verifies OWNER with memberType only in companies array (no role property in payload) resolves role and allows CRM', () => {
@@ -290,8 +281,10 @@ describe('Sales & CRM End-to-End Routing & Dynamic Sidebar Test Suite', () => {
     assert.equal(authContext.user.role, 'owner', 'User role must resolve to owner from company membership');
     assert.ok(isOwnerUser(authContext), 'isOwnerUser must be true for company memberType=OWNER');
     assert.equal(authContext.membership?.memberType, 'OWNER');
-    assert.ok(canViewModule(authContext, 'CRM'), 'canViewModule must allow CRM');
-    assert.ok(canViewModule(authContext, 'LEADS'), 'canViewModule must allow LEADS');
+
+    const withCrm = { ...authContext, modules: [{ code: 'CRM', active: true, features: [{ featureCode: 'LEADS', active: true, permissions: [{ action: 'READ', active: true, allowed: true }] }] }] };
+    assert.ok(canViewModule(withCrm, 'CRM'), 'canViewModule must allow CRM when present in /me modules');
+    assert.ok(canViewModule(withCrm, 'LEADS'), 'canViewModule must allow LEADS when present in /me modules');
 
     const accessibleKeys = getAccessibleModuleKeys({
       userRole: authContext.user.role,
@@ -299,9 +292,9 @@ describe('Sales & CRM End-to-End Routing & Dynamic Sidebar Test Suite', () => {
       permissions: [],
       companyModulesData: null,
       companyId: 'd0efa9db-0672-44d3-9b07-8ccf5f42cc7c',
-      authModules: [],
+      authModules: withCrm.modules,
       isOwner: isOwnerUser(authContext),
-      authContext,
+      authContext: withCrm,
     });
 
     assert.ok(accessibleKeys.includes('crm'), 'accessibleKeys must include crm');

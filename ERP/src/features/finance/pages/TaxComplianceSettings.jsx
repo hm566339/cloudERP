@@ -749,13 +749,19 @@ export default function TaxComplianceSettings() {
             </form>
 
             <div className="border-t border-slate-100 pt-3 space-y-2">
-              <p className="text-xs font-semibold text-slate-700">Verified Integrator Approval</p>
+              <p className="text-xs font-semibold text-slate-700">
+                Internal Two-Person Approval Workflow (Does Not Verify Live IRIS Portal)
+              </p>
+              <p className="text-xs text-slate-500">
+                A second System Admin (different from the creator/last updater) must supply a verified approval
+                reference. Checking confirmation alone does not grant approval.
+              </p>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3 items-center">
                 <input
                   type="text"
                   value={platformForm.approvalReference}
                   onChange={(e) => setPlatformForm((p) => ({ ...p, approvalReference: e.target.value }))}
-                  placeholder="IRIS Approval Reference / Ticket ID"
+                  placeholder="Mandatory IRIS Approval Reference / Ticket ID"
                   className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
                 />
                 <label className="inline-flex items-center gap-2 text-xs text-slate-700">
@@ -767,7 +773,7 @@ export default function TaxComplianceSettings() {
                     }
                     className="rounded border-slate-300 text-indigo-600"
                   />
-                  Confirm verified IRIS approval record exists
+                  Acknowledge internal two-person approval review
                 </label>
               </div>
               <div className="flex gap-2 justify-end">
@@ -782,10 +788,15 @@ export default function TaxComplianceSettings() {
                 <button
                   type="button"
                   onClick={() => handleUpdatePlatformApproval('VERIFIED_APPROVED')}
-                  disabled={isUpdatingPlatformApproval || !platformIris?.configured}
+                  disabled={
+                    isUpdatingPlatformApproval ||
+                    !platformIris?.configured ||
+                    !platformForm.approvalReference.trim() ||
+                    !platformForm.verifiedApprovalRecordConfirmed
+                  }
                   className="px-3 py-1.5 text-xs font-medium rounded-lg bg-emerald-600 text-white hover:bg-emerald-700 disabled:opacity-50"
                 >
-                  Mark Verified Approved
+                  Approve (Second System Admin)
                 </button>
               </div>
             </div>

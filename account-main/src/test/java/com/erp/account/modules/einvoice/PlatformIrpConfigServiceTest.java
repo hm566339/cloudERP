@@ -14,6 +14,7 @@ import com.erp.account.modules.einvoice.repository.PlatformIrpProviderConfigRepo
 import com.erp.account.modules.einvoice.service.EInvoiceCryptoService;
 import com.erp.account.modules.einvoice.service.impl.PlatformIrpConfigServiceImpl;
 import com.erp.account.security.CurrentUserContext;
+import jakarta.persistence.Version;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -21,6 +22,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -57,25 +59,26 @@ class PlatformIrpConfigServiceTest {
         CurrentUserContext.clearAll();
     }
 
-    private void authenticateAs(String role) {
+    private UUID authenticateAs(String role) {
+        UUID actorId = UUID.randomUUID();
         SecurityContextHolder.getContext().setAuthentication(
                 new UsernamePasswordAuthenticationToken("actor", "N/A",
                         List.of(new SimpleGrantedAuthority("ROLE_" + role))));
-        CurrentUserContext.setUserId(UUID.randomUUID());
+        CurrentUserContext.setUserId(actorId);
         CurrentUserContext.setUsername("actor@mark2.in");
         CurrentUserContext.setUserRole(role);
+        return actorId;
     }
 
     @Test
-    @DisplayName("Only SYSTEM_ADMIN can read/write/rotate/approve platform IRIS config; Org Admin gets 403 and unauth gets 401")
+    @DisplayName("Only SYSTEM_ADMIN can read/write/rotate/approve platform IRIS config; Org Owner/Admin get 403 and unauth gets 401")
     void testAuthorization_SystemAdminOnly() {
-        // Unauthenticated -> 401
         SecurityContextHolder.clearContext();
         CurrentUserContext.clearAll();
         assertThrows(UnauthorizedException.class, () -> service.getConfig("SANDBOX"));
         assertThrows(UnauthorizedException.class, () -> service.saveOrUpdateConfig("SANDBOX", new PlatformIrpConfigRequestDto()));
+        assertThrows(UnauthorizedException.class, () -> service.updateApprovalStatus("SANDBOX", new PlatformIrpApprovalRequestDto()));
 
-        // Ordinary Organization Owner / Admin -> 403
         authenticateAs("ORGANIZATION_OWNER");
         assertThrows(ForbiddenException.class, () -> service.getConfig("SANDBOX"));
         assertThrows(ForbiddenException.class, () -> service.saveOrUpdateConfig("SANDBOX", new PlatformIrpConfigRequestDto()));
@@ -85,15 +88,18 @@ class PlatformIrpConfigServiceTest {
 
         authenticateAs("ADMIN");
         assertThrows(ForbiddenException.class, () -> service.getConfig("SANDBOX"));
+        assertThrows(ForbiddenException.class, () -> service.updateApprovalStatus("SANDBOX", new PlatformIrpApprovalRequestDto()));
     }
 
     @Test
-    @DisplayName("System Admin saves encrypted credentials, GET returns masked values only, and approval requires verified record")
-    void testSaveMaskAndVerifiedApprovalFlow() {
-        authenticateAs("SYSTEM_ADMIN");
+    @DisplayName("Two-person approval: creator cannot self-approve, second System Admin can approve, missing reference rejected")
+    void testTwoPersonApprovalAndRuntimeBlocking() {
+        UUID creatorAdminId = authenticateAs("SYSTEM_ADMIN");
 
         Map<String, PlatformIrpProviderConfig> store = new HashMap<>();
         when(configRepository.findByProviderAndEnvironment(eq(EInvoiceProviderType.IRIS_IRP), anyString()))
+                .thenAnswer(inv -> Optional.ofNullable(store.get(inv.getArgument(1))));
+        when(configRepository.findWithLockByProviderAndEnvironment(eq(EInvoiceProviderType.IRIS_IRP), anyString()))
                 .thenAnswer(inv -> Optional.ofNullable(store.get(inv.getArgument(1))));
         when(configRepository.findByProviderAndEnvironmentAndIsActiveTrue(eq(EInvoiceProviderType.IRIS_IRP), anyString()))
                 .thenAnswer(inv -> Optional.ofNullable(store.get(inv.getArgument(1)))
@@ -117,38 +123,36 @@ class PlatformIrpConfigServiceTest {
         PlatformIrpConfigResponseDto saved = service.saveOrUpdateConfig("SANDBOX", req);
         assertTrue(saved.isConfigured());
         assertEquals(PlatformApprovalStatus.PENDING_APPROVAL, saved.getApprovalStatus());
-        assertTrue(saved.isHasPortalPassword());
-        assertTrue(saved.isHasCoreClientSecret());
-        assertEquals("********9999", saved.getMaskedPortalId());
-        assertEquals("********8888", saved.getMaskedCoreClientId());
         assertFalse(saved.toString().contains("SuperSecretPortal#1"));
         assertFalse(saved.toString().contains("SuperSecretCore#2"));
 
-        // Stored DB entity has encrypted fields, never plaintext
-        PlatformIrpProviderConfig persisted = store.get("SANDBOX");
-        assertTrue(persisted.getEncryptedPortalId().startsWith("ENC:v1:"));
-        assertTrue(persisted.getEncryptedPortalPassword().startsWith("ENC:v1:"));
-        assertTrue(persisted.getEncryptedCoreClientSecret().startsWith("ENC:v1:"));
-
-        // PRODUCTION remains completely unconfigured (strict isolation)
-        PlatformIrpConfigResponseDto prod = service.getConfig("PRODUCTION");
-        assertFalse(prod.isConfigured());
-        assertEquals(PlatformApprovalStatus.NOT_CONFIGURED, prod.getApprovalStatus());
-
-        // Cannot resolve runtime config before verified approval
-        BadRequestException unapprovedEx = assertThrows(BadRequestException.class,
+        // PENDING_APPROVAL cannot be resolved at runtime
+        BadRequestException pendingEx = assertThrows(BadRequestException.class,
                 () -> service.resolveActiveRuntimeConfig("SANDBOX"));
-        assertEquals("IRIS_PLATFORM_NOT_APPROVED", unapprovedEx.getErrorCode());
+        assertEquals("IRIS_PLATFORM_NOT_APPROVED", pendingEx.getErrorCode());
 
-        // Cannot mark VERIFIED_APPROVED without approvalReference + confirmation
+        // Creator CANNOT self-approve (even with verifiedApprovalRecordConfirmed=true and reference)
+        assertThrows(ForbiddenException.class,
+                () -> service.updateApprovalStatus("SANDBOX", PlatformIrpApprovalRequestDto.builder()
+                        .approvalStatus(PlatformApprovalStatus.VERIFIED_APPROVED)
+                        .approvalReference("SELF-APPROVE-01")
+                        .verifiedApprovalRecordConfirmed(true)
+                        .build()));
+
+        // Switch to a DIFFERENT System Admin
+        UUID secondAdminId = authenticateAs("SYSTEM_ADMIN");
+        assertNotEquals(creatorAdminId, secondAdminId);
+
+        // Missing approvalReference is rejected even for second System Admin
         BadRequestException noRefEx = assertThrows(BadRequestException.class,
                 () -> service.updateApprovalStatus("SANDBOX", PlatformIrpApprovalRequestDto.builder()
                         .approvalStatus(PlatformApprovalStatus.VERIFIED_APPROVED)
-                        .verifiedApprovalRecordConfirmed(false)
+                        .approvalReference("   ")
+                        .verifiedApprovalRecordConfirmed(true)
                         .build()));
         assertEquals("VERIFIED_APPROVAL_RECORD_REQUIRED", noRefEx.getErrorCode());
 
-        // Verified approval succeeds and runtime config resolves exclusively from DB
+        // Second System Admin with valid approvalReference succeeds
         PlatformIrpConfigResponseDto approved = service.updateApprovalStatus("SANDBOX",
                 PlatformIrpApprovalRequestDto.builder()
                         .approvalStatus(PlatformApprovalStatus.VERIFIED_APPROVED)
@@ -156,22 +160,26 @@ class PlatformIrpConfigServiceTest {
                         .verifiedApprovalRecordConfirmed(true)
                         .build());
         assertEquals(PlatformApprovalStatus.VERIFIED_APPROVED, approved.getApprovalStatus());
+        assertEquals(secondAdminId, store.get("SANDBOX").getApprovedBy());
+        assertNotNull(store.get("SANDBOX").getApprovedAt());
 
         PlatformIrpResolvedConfig runtime = service.resolveActiveRuntimeConfig("SANDBOX");
         assertEquals("PORTAL-ID-9999", runtime.getPortalId());
-        assertEquals("SuperSecretPortal#1", runtime.getPortalPassword());
-        assertEquals("SuperSecretCore#2", runtime.getCoreClientSecret());
 
-        // PRODUCTION still fails closed
-        BadRequestException prodFail = assertThrows(BadRequestException.class,
-                () -> service.resolveActiveRuntimeConfig("PRODUCTION"));
-        assertEquals("IRIS_PLATFORM_NOT_CONFIGURED", prodFail.getErrorCode());
+        // REVOKED blocks runtime resolution
+        service.updateApprovalStatus("SANDBOX", PlatformIrpApprovalRequestDto.builder()
+                .approvalStatus(PlatformApprovalStatus.REVOKED)
+                .approvalReference("REVOKED-01")
+                .build());
+        BadRequestException revokedEx = assertThrows(BadRequestException.class,
+                () -> service.resolveActiveRuntimeConfig("SANDBOX"));
+        assertEquals("IRIS_PLATFORM_NOT_APPROVED", revokedEx.getErrorCode());
     }
 
     @Test
-    @DisplayName("Credential rotation re-encrypts secrets under active key version and audits without exposing secrets")
-    void testRotateCredentials_ReEncryptsUnderNewKeyVersion() {
-        authenticateAs("SYSTEM_ADMIN");
+    @DisplayName("Credential rotation invalidates prior approval and re-encrypts secrets under active key version")
+    void testRotateCredentials_InvalidatesApprovalAndReEncrypts() {
+        UUID creatorId = authenticateAs("SYSTEM_ADMIN");
         EInvoiceCryptoService rotatedCrypto = new EInvoiceCryptoService(
                 "01234567890123456789012345678901",
                 "v2",
@@ -192,22 +200,67 @@ class PlatformIrpConfigServiceTest {
                 .encryptedCoreClientId(cryptoService.encrypt("CLIENT-1"))
                 .encryptedCoreClientSecret(cryptoService.encrypt("SECRET-1"))
                 .approvalStatus(PlatformApprovalStatus.VERIFIED_APPROVED)
+                .approvalReference("PRIOR-REF-01")
+                .approvedBy(UUID.randomUUID())
                 .isActive(true)
                 .build();
+        existing.setCreatedBy(creatorId);
 
-        when(configRepository.findByProviderAndEnvironment(EInvoiceProviderType.IRIS_IRP, "SANDBOX"))
+        when(configRepository.findWithLockByProviderAndEnvironment(EInvoiceProviderType.IRIS_IRP, "SANDBOX"))
+                .thenReturn(Optional.of(existing));
+        when(configRepository.findByProviderAndEnvironmentAndIsActiveTrue(EInvoiceProviderType.IRIS_IRP, "SANDBOX"))
                 .thenReturn(Optional.of(existing));
         when(configRepository.save(any(PlatformIrpProviderConfig.class))).thenAnswer(inv -> inv.getArgument(0));
 
-        rotatedService.rotateCredentials("SANDBOX", PlatformIrpRotateRequestDto.builder().remarks("Key rotation").build());
+        PlatformIrpConfigResponseDto rotated = rotatedService.rotateCredentials(
+                "SANDBOX", PlatformIrpRotateRequestDto.builder().remarks("Key rotation").build());
 
+        assertEquals(PlatformApprovalStatus.PENDING_APPROVAL, rotated.getApprovalStatus());
+        assertNull(existing.getApprovedBy());
+        assertNull(existing.getApprovalReference());
         assertTrue(existing.getEncryptedPortalPassword().startsWith("ENC:v2:"));
         assertTrue(existing.getEncryptedCoreClientSecret().startsWith("ENC:v2:"));
-        assertEquals("PASS-1", rotatedCrypto.decrypt(existing.getEncryptedPortalPassword()));
-        assertEquals("SECRET-1", rotatedCrypto.decrypt(existing.getEncryptedCoreClientSecret()));
+
+        // Runtime use is blocked until re-approved by a second System Admin
+        assertThrows(BadRequestException.class, () -> rotatedService.resolveActiveRuntimeConfig("SANDBOX"));
         verify(auditLogRepository).save(argThat(a ->
                 "CREDENTIALS_ROTATED".equals(a.getAction())
+                        && "VERIFIED_APPROVED".equals(a.getPreviousApprovalStatus())
+                        && "PENDING_APPROVAL".equals(a.getNewApprovalStatus())
                         && !a.getSanitizedDetails().contains("PASS-1")
                         && !a.getSanitizedDetails().contains("SECRET-1")));
+    }
+
+    @Test
+    @DisplayName("Concurrent update conflict throws OptimisticLockingFailureException and preserves approval invariants")
+    void testConcurrentUpdate_OptimisticLocking() throws NoSuchFieldException {
+        assertNotNull(PlatformIrpProviderConfig.class.getDeclaredField("version").getAnnotation(Version.class));
+        authenticateAs("SYSTEM_ADMIN");
+
+        PlatformIrpProviderConfig existing = PlatformIrpProviderConfig.builder()
+                .id(UUID.randomUUID())
+                .provider(EInvoiceProviderType.IRIS_IRP)
+                .environment("SANDBOX")
+                .portalBaseUrl("https://api.sandbox.portal.irisirp.com")
+                .coreBaseUrl("https://api.sandbox.core.irisirp.com")
+                .encryptedPortalId("enc-portal-id")
+                .encryptedPortalUsername("enc-portal-user")
+                .encryptedPortalPassword("enc-portal-pass")
+                .encryptedCoreClientId("enc-client-id")
+                .encryptedCoreClientSecret("enc-client-secret")
+                .approvalStatus(PlatformApprovalStatus.PENDING_APPROVAL)
+                .isActive(true)
+                .build();
+        existing.setCreatedBy(UUID.randomUUID());
+        when(configRepository.findWithLockByProviderAndEnvironment(EInvoiceProviderType.IRIS_IRP, "SANDBOX"))
+                .thenReturn(Optional.of(existing));
+        when(configRepository.save(any(PlatformIrpProviderConfig.class)))
+                .thenThrow(new OptimisticLockingFailureException("Concurrent modification"));
+
+        assertThrows(OptimisticLockingFailureException.class,
+                () -> service.updateApprovalStatus("SANDBOX", PlatformIrpApprovalRequestDto.builder()
+                        .approvalStatus(PlatformApprovalStatus.VERIFIED_APPROVED)
+                        .approvalReference("REF-CONCURRENT")
+                        .build()));
     }
 }

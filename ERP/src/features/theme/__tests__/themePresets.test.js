@@ -461,10 +461,10 @@ describe('Global Appearance & Themes Theme Studio Test Suite', () => {
       // Call landing page lock
       applyLandingSageTheme();
 
-      // Brand background must be #E8E9DF
-      assert.strictEqual(styles['--color-bg-base'].toUpperCase(), '#E8E9DF');
-      // Primary accent must be Forest Green #2E3D28
-      assert.strictEqual(styles['--color-primary'].toUpperCase(), '#2E3D28');
+      // Brand background must match Slate Professional light (#ECEFF2)
+      assert.strictEqual(styles['--color-bg-base'].toUpperCase(), '#ECEFF2');
+      // Primary accent must match Slate Professional (#344454)
+      assert.strictEqual(styles['--color-primary'].toUpperCase(), '#344454');
       // Data theme must be locked to sage
       assert.strictEqual(attributes['data-theme'], 'sage');
       // Dark mode class must be absent

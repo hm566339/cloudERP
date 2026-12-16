@@ -14,6 +14,7 @@ import {
 import {
   isEInvoiceFeatureEnabled,
   canGenerateEInvoiceForInvoice,
+  getEInvoiceStatusMeta,
 } from '../../../utils/einvoiceHelper';
 import { useApiQuery, useApiMutation } from '../../../hooks/useApi';
 import InvoiceFormModal from '../components/InvoiceFormModal';
@@ -460,6 +461,15 @@ export default function SalesInvoices() {
       label: 'Payment Status',
       align: 'center',
       render: (val, row) => <DataTableStatusBadge status={row.paymentStatus || 'UNPAID'} label={formatStatusLabel(row.paymentStatus || 'UNPAID')} showIcon={false} />
+    },
+    {
+      id: 'einvoiceStatus',
+      label: 'E-Invoice',
+      align: 'center',
+      render: (val, row) => {
+        const meta = getEInvoiceStatusMeta(row.einvoiceStatus);
+        return <DataTableStatusBadge status={row.einvoiceStatus || 'NOT_REQUESTED'} label={meta.label} showIcon={false} />;
+      }
     }
   ], []);
 

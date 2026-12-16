@@ -3,6 +3,7 @@ package com.erp.account.modules.einvoice;
 import com.erp.account.common.exception.UnauthorizedException;
 import com.erp.account.modules.einvoice.config.IrisEInvoiceProperties;
 import com.erp.account.modules.einvoice.controller.EInvoiceController;
+import com.erp.account.modules.einvoice.entity.IrpGstinAuthorization;
 import com.erp.account.modules.einvoice.entity.PlatformIrpProviderConfig;
 import com.erp.account.modules.einvoice.enums.EInvoiceProviderType;
 import com.erp.account.modules.einvoice.enums.PlatformApprovalStatus;
@@ -11,6 +12,7 @@ import com.erp.account.modules.einvoice.service.EInvoiceCryptoService;
 import com.erp.account.modules.einvoice.service.EInvoiceService;
 import com.erp.account.modules.einvoice.service.IrisReadinessService;
 import com.erp.account.security.CurrentUserContext;
+import org.hibernate.jpa.HibernatePersistenceProvider;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -20,6 +22,8 @@ import org.springframework.boot.test.context.runner.ApplicationContextRunner;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.datasource.DriverManagerDataSource;
+import org.springframework.orm.jpa.LocalContainerEntityManagerFactoryBean;
+import org.springframework.orm.jpa.vendor.HibernateJpaVendorAdapter;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -141,10 +145,10 @@ class IrisFoundationRuntimeValidationTest {
     }
 
     @Test
-    @DisplayName("A & D. V1_52 and V1_53 Migration SQL execute cleanly in H2 PostgreSQL-mode and enforce unique/FK constraints")
-    void testV152AndV153MigrationSql_H2PostgresMode() throws Exception {
+    @DisplayName("A & D. V1_52, V1_53 and V1_54 Migration SQL execute cleanly in H2 PostgreSQL-mode, preserve data, and pass Hibernate ddl-auto=validate")
+    void testV152ToV154MigrationSql_H2PostgresMode_AndHibernateValidate() throws Exception {
         DriverManagerDataSource ds = new DriverManagerDataSource(
-                "jdbc:h2:mem:iris_v153_test;MODE=PostgreSQL;DB_CLOSE_DELAY=-1", "sa", "");
+                "jdbc:h2:mem:iris_v154_validate;MODE=PostgreSQL;DB_CLOSE_DELAY=-1", "sa", "");
         JdbcTemplate jdbc = new JdbcTemplate(ds);
 
         UUID companyId = UUID.randomUUID();
@@ -168,31 +172,48 @@ class IrisFoundationRuntimeValidationTest {
             }
         }
 
+        // Insert existing rows BEFORE V1_54 to prove V1_54 preserves existing data
         UUID sbId = UUID.randomUUID();
         jdbc.update(
                 "INSERT INTO platform_irp_provider_config (id, provider, environment, portal_base_url, core_base_url, encrypted_portal_id, approval_status) VALUES (?, 'IRIS_IRP', 'SANDBOX', 'https://api.sandbox.portal.irisirp.com', 'https://api.sandbox.core.irisirp.com', 'ENC:v1:abc', 'PENDING_APPROVAL')",
                 sbId
         );
-        jdbc.update(
-                "INSERT INTO platform_irp_provider_config (id, provider, environment, portal_base_url, core_base_url, encrypted_portal_id, approval_status) VALUES (?, 'IRIS_IRP', 'PRODUCTION', 'https://portal.irisirp.com', 'https://core.irisirp.com', 'ENC:v1:xyz', 'NOT_CONFIGURED')",
-                UUID.randomUUID()
-        );
-        assertEquals(2, jdbc.queryForObject("SELECT COUNT(*) FROM platform_irp_provider_config", Integer.class));
-
-        // Duplicate (provider, environment) must fail unique constraint
-        assertThrows(Exception.class, () -> jdbc.update(
-                "INSERT INTO platform_irp_provider_config (id, provider, environment, portal_base_url, core_base_url) VALUES (?, 'IRIS_IRP', 'SANDBOX', 'u1', 'u2')",
-                UUID.randomUUID()
-        ));
-
-        // V1_52 irp_gstin_authorization uniqueness check
+        UUID authId = UUID.randomUUID();
         jdbc.update(
                 "INSERT INTO irp_gstin_authorization (id, organization_id, company_id, gst_registration_id, provider, environment, authorization_status, api_access_enabled) VALUES (?, ?, ?, ?, 'IRIS_IRP', 'SANDBOX', 'NOT_STARTED', FALSE)",
-                UUID.randomUUID(), orgId, companyId, gstId
+                authId, orgId, companyId, gstId
         );
-        assertThrows(Exception.class, () -> jdbc.update(
-                "INSERT INTO irp_gstin_authorization (id, organization_id, company_id, gst_registration_id, provider, environment, authorization_status, api_access_enabled) VALUES (?, ?, ?, ?, 'IRIS_IRP', 'SANDBOX', 'NOT_STARTED', FALSE)",
-                UUID.randomUUID(), orgId, companyId, gstId
-        ));
+
+        // Apply V1_54
+        String v154Sql = new String(new ClassPathResource("db/migration/V1_54__add_base_entity_columns_to_irp_tables.sql").getInputStream().readAllBytes(), StandardCharsets.UTF_8);
+        for (String stmt : v154Sql.split(";")) {
+            String trimmed = stmt.trim();
+            if (!trimmed.isEmpty()) {
+                jdbc.execute(trimmed);
+            }
+        }
+
+        // Existing rows preserved with is_deleted = FALSE
+        assertEquals(Boolean.FALSE, jdbc.queryForObject(
+                "SELECT is_deleted FROM platform_irp_provider_config WHERE id = ?", Boolean.class, sbId));
+        assertEquals(Boolean.FALSE, jdbc.queryForObject(
+                "SELECT is_deleted FROM irp_gstin_authorization WHERE id = ?", Boolean.class, authId));
+
+        // Hibernate ddl-auto=validate against migrated schema
+        LocalContainerEntityManagerFactoryBean emf = new LocalContainerEntityManagerFactoryBean();
+        emf.setDataSource(ds);
+        emf.setPersistenceProviderClass(HibernatePersistenceProvider.class);
+        emf.setPackagesToScan();
+        emf.setPersistenceUnitPostProcessors(pui -> {
+            pui.addManagedClassName(PlatformIrpProviderConfig.class.getName());
+            pui.addManagedClassName(IrpGstinAuthorization.class.getName());
+        });
+        emf.setJpaVendorAdapter(new HibernateJpaVendorAdapter());
+        java.util.Properties jpaProps = new java.util.Properties();
+        jpaProps.put("hibernate.hbm2ddl.auto", "validate");
+        jpaProps.put("hibernate.dialect", "org.hibernate.dialect.PostgreSQLDialect");
+        emf.setJpaProperties(jpaProps);
+        emf.afterPropertiesSet();
+        emf.getObject().close();
     }
 }

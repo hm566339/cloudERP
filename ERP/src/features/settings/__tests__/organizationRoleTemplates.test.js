@@ -57,7 +57,7 @@ describe('Organization-Level Role & Permission Management System Test Suite', ()
         assert.strictEqual(hasRoles, false, 'Role Management should be removed from SSO sidebar');
         assert.strictEqual(hasPortalAccess, false, 'Portal Access should be removed from SSO sidebar');
 
-        const expectedSsoIds = ['admin-dashboard', 'users', 'sessions', 'workflow-approval-requests', 'workflow-approvals'];
+        const expectedSsoIds = ['admin-dashboard', 'users', 'sessions', 'workflow-approval-requests', 'workflow-approvals', 'admin-automation-studio'];
         assert.deepStrictEqual(ssoItems.map((item) => item.id), expectedSsoIds);
       });
     });

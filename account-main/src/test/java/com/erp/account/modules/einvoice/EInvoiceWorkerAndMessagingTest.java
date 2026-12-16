@@ -363,4 +363,78 @@ class EInvoiceWorkerAndMessagingTest {
         assertTrue(queuedJob.getFailureReason().contains("PRODUCTION"));
         assertEquals(EinvoiceStatus.FAILED, salesInvoice.getEinvoiceStatus());
     }
+
+    @Test
+    @DisplayName("9. Idempotent skip for RECONCILIATION_REQUIRED and bounded retry limit enforcement")
+    void testWorker_SkipsReconciliationRequired_AndEnforcesMaxRetryBound() {
+        queuedJob.setStatus(EinvoiceStatus.RECONCILIATION_REQUIRED);
+        when(jobRepository.findById(jobId)).thenReturn(Optional.of(queuedJob));
+
+        EInvoiceQueueMessage msg = EInvoiceQueueMessage.builder()
+                .jobId(jobId)
+                .companyId(companyId)
+                .invoiceId(invoiceId)
+                .gstRegistrationId(gstRegId)
+                .build();
+
+        worker.processEInvoiceGeneration(msg);
+        verify(salesInvoiceRepository, never()).findById(any());
+
+        // Bounded retry test
+        queuedJob.setStatus(EinvoiceStatus.QUEUED);
+        queuedJob.setRetryCount(5);
+        when(salesInvoiceRepository.findById(invoiceId)).thenReturn(Optional.of(salesInvoice));
+
+        worker.processEInvoiceGeneration(msg);
+
+        assertEquals(EinvoiceStatus.FAILED, queuedJob.getStatus());
+        assertTrue(queuedJob.getFailureReason().contains("Maximum retry attempts"));
+        assertEquals(EinvoiceStatus.FAILED, salesInvoice.getEinvoiceStatus());
+    }
+
+    @Test
+    @DisplayName("10. Crash recovery: Crash before provider fails safely; redelivery when invoice already GENERATED syncs job without duplicate provider call")
+    void testWorker_CrashRecoveryAndRedelivery() {
+        // Case A: Crash before provider execution (payload builder failure)
+        when(jobRepository.findById(jobId)).thenReturn(Optional.of(queuedJob));
+        when(salesInvoiceRepository.findById(invoiceId)).thenReturn(Optional.of(salesInvoice));
+        when(gstRegistrationRepository.findById(gstRegId)).thenReturn(Optional.of(gstRegistration));
+
+        EInvoicePayloadBuilder crashingBuilder = new EInvoicePayloadBuilder() {
+            @Override
+            public com.erp.account.modules.einvoice.provider.dto.EInvoiceCanonicalPayload build(
+                    com.erp.account.modules.salesinvoice.entity.SalesInvoice inv,
+                    com.erp.account.modules.gst.entity.GstRegistration reg) {
+                throw new RuntimeException("Simulated worker crash before provider");
+            }
+        };
+        EInvoiceWorker crashingWorker = new EInvoiceWorker(
+                jobRepository, salesInvoiceRepository, gstRegistrationRepository,
+                configRepository, auditLogRepository, crashingBuilder,
+                List.of(mockProvider), null);
+        crashingWorker.setOrganizationSettingRepository(organizationSettingRepository);
+        crashingWorker.setCompanyRepository(companyRepository);
+
+        EInvoiceQueueMessage msg = EInvoiceQueueMessage.builder()
+                .jobId(jobId)
+                .companyId(companyId)
+                .invoiceId(invoiceId)
+                .gstRegistrationId(gstRegId)
+                .build();
+
+        crashingWorker.processEInvoiceGeneration(msg);
+        assertEquals(EinvoiceStatus.FAILED, queuedJob.getStatus());
+        assertTrue(queuedJob.getFailureReason().contains("Simulated worker crash before provider"));
+
+        // Case B: Redelivery after invoice was already marked GENERATED -> job syncs without calling provider again
+        queuedJob.setStatus(EinvoiceStatus.PROCESSING);
+        salesInvoice.setEinvoiceStatus(EinvoiceStatus.GENERATED);
+        salesInvoice.setIrn("MOCK-IRN-RECOVERED");
+        salesInvoice.setAckNo("ACK-999");
+
+        worker.processEInvoiceGeneration(msg);
+        assertEquals(EinvoiceStatus.GENERATED, queuedJob.getStatus());
+        assertEquals("MOCK-IRN-RECOVERED", queuedJob.getIrn());
+        verify(auditLogRepository, never()).save(any());
+    }
 }

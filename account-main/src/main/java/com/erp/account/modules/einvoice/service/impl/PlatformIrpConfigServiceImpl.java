@@ -60,11 +60,12 @@ public class PlatformIrpConfigServiceImpl implements PlatformIrpConfigService {
         ensureMasterKeyConfigured();
         String env = normalizeEnvironment(environment);
 
-        PlatformIrpProviderConfig existing = configRepository
-                .findByProviderAndEnvironment(EInvoiceProviderType.IRIS_IRP, env)
+        PlatformIrpProviderConfig existing = findForUpdate(env)
                 .orElse(null);
 
         boolean isCreate = (existing == null);
+        UUID actorId = CurrentUserContext.getUserId();
+        String actorName = resolveActorName();
         PlatformIrpProviderConfig config = isCreate
                 ? PlatformIrpProviderConfig.builder()
                         .provider(EInvoiceProviderType.IRIS_IRP)
@@ -73,6 +74,13 @@ public class PlatformIrpConfigServiceImpl implements PlatformIrpConfigService {
                         .isActive(true)
                         .build()
                 : existing;
+
+        if (isCreate) {
+            config.setCreatedBy(actorId);
+            config.setCreatedByUsername(actorName);
+        }
+        config.setUpdatedBy(actorId);
+        config.setUpdatedByUsername(actorName);
 
         String prevStatus = config.getApprovalStatus().name();
 
@@ -121,14 +129,19 @@ public class PlatformIrpConfigServiceImpl implements PlatformIrpConfigService {
 
         if (isAllCredentialsConfigured(config)) {
             if (isCreate || credentialsChanged || config.getApprovalStatus() == PlatformApprovalStatus.NOT_CONFIGURED) {
-                // Credential changes require re-verification of approval
+                // Credential changes invalidate any prior approval and require two-person re-approval
                 config.setApprovalStatus(PlatformApprovalStatus.PENDING_APPROVAL);
+                config.setApprovalReference(null);
                 config.setApprovedAt(null);
                 config.setApprovedBy(null);
                 config.setApprovedByName(null);
             }
         } else {
             config.setApprovalStatus(PlatformApprovalStatus.NOT_CONFIGURED);
+            config.setApprovalReference(null);
+            config.setApprovedAt(null);
+            config.setApprovedBy(null);
+            config.setApprovedByName(null);
         }
 
         PlatformIrpProviderConfig saved = configRepository.save(config);
@@ -145,8 +158,7 @@ public class PlatformIrpConfigServiceImpl implements PlatformIrpConfigService {
         ensureMasterKeyConfigured();
         String env = normalizeEnvironment(environment);
 
-        PlatformIrpProviderConfig config = configRepository
-                .findByProviderAndEnvironment(EInvoiceProviderType.IRIS_IRP, env)
+        PlatformIrpProviderConfig config = findForUpdate(env)
                 .orElseThrow(() -> new BadRequestException(
                         "Platform IRIS configuration does not exist for environment: " + env,
                         "IRIS_PLATFORM_NOT_CONFIGURED"
@@ -160,6 +172,15 @@ public class PlatformIrpConfigServiceImpl implements PlatformIrpConfigService {
         config.setEncryptedCoreClientId(rotateField(request != null ? request.getCoreClientId() : null, config.getEncryptedCoreClientId()));
         config.setEncryptedCoreClientSecret(rotateField(request != null ? request.getCoreClientSecret() : null, config.getEncryptedCoreClientSecret()));
 
+        // Rotating credentials invalidates prior approval and requires two-person re-approval
+        config.setApprovalStatus(PlatformApprovalStatus.PENDING_APPROVAL);
+        config.setApprovalReference(null);
+        config.setApprovedAt(null);
+        config.setApprovedBy(null);
+        config.setApprovedByName(null);
+        config.setUpdatedBy(CurrentUserContext.getUserId());
+        config.setUpdatedByUsername(resolveActorName());
+
         PlatformIrpProviderConfig saved = configRepository.save(config);
         String details = "Platform IRIS credentials rotated under keyVersion=" + cryptoService.getActiveKeyVersion()
                 + (request != null && StringUtils.hasText(request.getRemarks()) ? "; remarks=" + request.getRemarks() : "");
@@ -172,10 +193,13 @@ public class PlatformIrpConfigServiceImpl implements PlatformIrpConfigService {
     @Transactional
     public PlatformIrpConfigResponseDto updateApprovalStatus(String environment, PlatformIrpApprovalRequestDto request) {
         ensureSystemAdmin();
+        UUID approverId = CurrentUserContext.getUserId();
+        if (approverId == null) {
+            throw new UnauthorizedException("Authenticated System Admin user ID is required for approval");
+        }
         String env = normalizeEnvironment(environment);
 
-        PlatformIrpProviderConfig config = configRepository
-                .findByProviderAndEnvironment(EInvoiceProviderType.IRIS_IRP, env)
+        PlatformIrpProviderConfig config = findForUpdate(env)
                 .orElseThrow(() -> new BadRequestException(
                         "Platform IRIS configuration does not exist for environment: " + env,
                         "IRIS_PLATFORM_NOT_CONFIGURED"
@@ -189,20 +213,39 @@ public class PlatformIrpConfigServiceImpl implements PlatformIrpConfigService {
                         "IRIS_PLATFORM_NOT_CONFIGURED"
                 );
             }
-            if (!request.isVerifiedApprovalRecordConfirmed() || !StringUtils.hasText(request.getApprovalReference())) {
+            if (config.getApprovalStatus() != PlatformApprovalStatus.PENDING_APPROVAL
+                    && config.getApprovalStatus() != PlatformApprovalStatus.PENDING_VERIFICATION) {
                 throw new BadRequestException(
-                        "Cannot mark IRIS platform as VERIFIED_APPROVED without a verified approval reference and explicit confirmation.",
+                        "Configuration must be in PENDING_APPROVAL or PENDING_VERIFICATION state before approval.",
+                        "INVALID_APPROVAL_TRANSITION"
+                );
+            }
+            // Two-person control: creator or last updater cannot approve their own configuration
+            if ((config.getCreatedBy() != null && config.getCreatedBy().equals(approverId))
+                    || (config.getUpdatedBy() != null && config.getUpdatedBy().equals(approverId))) {
+                throw new ForbiddenException(
+                        "Two-person approval required: the configuration creator or last updater cannot approve their own configuration"
+                );
+            }
+            if (!StringUtils.hasText(request.getApprovalReference())) {
+                throw new BadRequestException(
+                        "Cannot mark IRIS platform as VERIFIED_APPROVED without a mandatory approval reference.",
                         "VERIFIED_APPROVAL_RECORD_REQUIRED"
                 );
             }
             config.setApprovalReference(request.getApprovalReference().trim());
-            config.setApprovedBy(CurrentUserContext.getUserId());
+            config.setApprovedBy(approverId);
             config.setApprovedByName(resolveActorName());
             config.setApprovedAt(LocalDateTime.now());
-        } else if (targetStatus == PlatformApprovalStatus.REVOKED || targetStatus == PlatformApprovalStatus.PENDING_APPROVAL) {
+        } else if (targetStatus == PlatformApprovalStatus.REVOKED
+                || targetStatus == PlatformApprovalStatus.PENDING_APPROVAL
+                || targetStatus == PlatformApprovalStatus.PENDING_VERIFICATION) {
             config.setApprovedAt(null);
             config.setApprovedBy(null);
             config.setApprovedByName(null);
+            if (targetStatus == PlatformApprovalStatus.REVOKED && StringUtils.hasText(request.getApprovalReference())) {
+                config.setApprovalReference(request.getApprovalReference().trim());
+            }
         } else if (targetStatus == PlatformApprovalStatus.NOT_CONFIGURED) {
             throw new BadRequestException("Cannot manually transition to NOT_CONFIGURED", "INVALID_APPROVAL_TRANSITION");
         }
@@ -216,6 +259,15 @@ public class PlatformIrpConfigServiceImpl implements PlatformIrpConfigService {
                         + (StringUtils.hasText(request.getRemarks()) ? "; remarks=" + request.getRemarks() : ""));
 
         return toMaskedDto(saved);
+    }
+
+    private java.util.Optional<PlatformIrpProviderConfig> findForUpdate(String env) {
+        java.util.Optional<PlatformIrpProviderConfig> locked =
+                configRepository.findWithLockByProviderAndEnvironment(EInvoiceProviderType.IRIS_IRP, env);
+        if (locked != null && locked.isPresent()) {
+            return locked;
+        }
+        return configRepository.findByProviderAndEnvironment(EInvoiceProviderType.IRIS_IRP, env);
     }
 
     @Override

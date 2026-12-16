@@ -27,7 +27,7 @@ public class WorkflowCallbackController {
 
     private final WorkflowDocumentRegistry documentRegistry;
 
-    @Value("${workflow.callback.secret:erp-workflow-internal-callback-secret}")
+    @Value("${workflow.callback.secret:}")
     private String expectedSecret;
 
     @PostMapping({"/callback", ""})

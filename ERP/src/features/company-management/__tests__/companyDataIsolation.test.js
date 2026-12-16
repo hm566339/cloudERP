@@ -873,7 +873,7 @@ describe('Company-Level Data Isolation & Query Parameter Injection Tests', () =>
       });
     });
 
-    it('Documented endpoints intentionally retain companyId (e.g. SSO role API)', () => {
+    it('Global /api/sso/role endpoint strips companyId query parameter for non-owner roles', () => {
       localStorageMock.setItem('auth_user', JSON.stringify({
         id: 'user-acc-1',
         role: 'ACCOUNTANT',
@@ -882,7 +882,7 @@ describe('Company-Level Data Isolation & Query Parameter Injection Tests', () =>
 
       const axiosMock = createMockAxiosInstance();
 
-      // /api/sso/role is an explicit global endpoint that manages roles per company
+      // /api/sso/role is a global endpoint where companyId query param is stripped by interceptor
       const config = axiosMock.execute({
         url: '/api/sso/role',
         method: 'GET',
@@ -891,8 +891,8 @@ describe('Company-Level Data Isolation & Query Parameter Injection Tests', () =>
 
       assert.strictEqual(
         config.params?.companyId,
-        'ea811382-0afc-4908-a209-9bedcc63c445',
-        'Explicit SSO role management endpoint intentionally retains companyId'
+        undefined,
+        'Global /api/sso/role endpoint strips companyId query param'
       );
     });
   });

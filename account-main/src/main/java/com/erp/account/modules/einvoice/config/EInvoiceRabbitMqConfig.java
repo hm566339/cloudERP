@@ -1,5 +1,6 @@
 package com.erp.account.modules.einvoice.config;
 
+import com.erp.account.modules.einvoice.service.EInvoiceOutboxConfirmationTracker;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
@@ -82,7 +83,10 @@ public class EInvoiceRabbitMqConfig {
     }
 
     @Bean
-    public RabbitTemplate einvoiceRabbitTemplate(ConnectionFactory connectionFactory, MessageConverter einvoiceMessageConverter) {
+    public RabbitTemplate einvoiceRabbitTemplate(
+            ConnectionFactory connectionFactory,
+            MessageConverter einvoiceMessageConverter,
+            EInvoiceOutboxConfirmationTracker confirmationTracker) {
         RabbitTemplate template = new RabbitTemplate(connectionFactory);
         template.setMessageConverter(einvoiceMessageConverter);
         template.setMandatory(true);
@@ -90,15 +94,23 @@ public class EInvoiceRabbitMqConfig {
         template.setConfirmCallback((correlationData, ack, cause) -> {
             String id = correlationData != null ? correlationData.getId() : "unknown";
             if (ack) {
-                log.debug("RabbitMQ broker ACK for e-Invoice job | correlationId={}", id);
+                log.debug("RabbitMQ broker ACK for e-Invoice outbox correlationId={}", id);
             } else {
-                log.error("RabbitMQ broker NACK for e-Invoice job | correlationId={} | cause={}", id, cause);
+                log.error("RabbitMQ broker NACK for e-Invoice outbox correlationId={} | cause={}", id, cause);
             }
         });
 
         template.setReturnsCallback(returned -> {
-            log.error("RabbitMQ unroutable e-Invoice message returned! code={} reason={} exchange={} key={}",
-                    returned.getReplyCode(), returned.getReplyText(), returned.getExchange(), returned.getRoutingKey());
+            Object header = returned.getMessage() != null && returned.getMessage().getMessageProperties() != null
+                    ? returned.getMessage().getMessageProperties().getHeader(EInvoiceOutboxConfirmationTracker.CORRELATION_HEADER)
+                    : null;
+            String correlationId = header != null ? String.valueOf(header) : null;
+            String reason = "Unroutable message returned: code=" + returned.getReplyCode()
+                    + " reason=" + returned.getReplyText()
+                    + " exchange=" + returned.getExchange()
+                    + " key=" + returned.getRoutingKey();
+            confirmationTracker.markReturned(correlationId, reason);
+            log.error("RabbitMQ unroutable e-Invoice message returned! correlationId={} | {}", correlationId, reason);
         });
 
         return template;

@@ -282,6 +282,25 @@ export default function SalesInvoiceDetails() {
     ackDate: eInvoiceLive?.ackDate || rawEInvoiceInfo.ackDate || inv.ackDate,
     signedQrCode: eInvoiceLive?.signedQrCode || rawEInvoiceInfo.signedQrCode || inv.signedQrCode,
     einvoiceStatus: eInvoiceLive?.einvoiceStatus || rawEInvoiceInfo.einvoiceStatus || inv.einvoiceStatus,
+    failureReason: eInvoiceLive?.failureReason || rawEInvoiceInfo.failureReason || inv.einvoiceFailureReason,
+  };
+
+  const handleDownloadPdf = async (filenamePrefix = 'Sales_Invoice') => {
+    try {
+      const response = await salesInvoicesApi.downloadPdf(inv.id, companyId);
+      const blob = new Blob([response.data], { type: 'application/pdf' });
+      const url = window.URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.setAttribute('download', `${filenamePrefix}_${inv.invoiceNumber || inv.id}.pdf`);
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.URL.revokeObjectURL(url);
+      dispatch(addAlert({ type: 'success', message: 'PDF downloaded successfully' }));
+    } catch (err) {
+      dispatch(addAlert({ type: 'error', message: err?.response?.data?.message || 'Failed to download PDF' }));
+    }
   };
   const auditInfo = inv.auditInformation || {};
   const attachments = Array.isArray(inv.attachments) ? inv.attachments : [];
@@ -339,8 +358,8 @@ export default function SalesInvoiceDetails() {
           <button onClick={() => window.print()} className="btn-secondary flex items-center gap-2">
             <Printer size={16} /> <span className="hidden sm:inline">Print</span>
           </button>
-          <button onClick={() => window.print()} className="btn-secondary flex items-center gap-2">
-            <Download size={16} /> <span className="hidden sm:inline">Export PDF</span>
+          <button onClick={() => handleDownloadPdf('Sales_Invoice')} className="btn-secondary flex items-center gap-2">
+            <Download size={16} /> <span className="hidden sm:inline">Download PDF</span>
           </button>
           {outstandingAmount > 0 && (
             <button
@@ -371,22 +390,8 @@ export default function SalesInvoiceDetails() {
                 <button onClick={() => window.print()} className="w-full text-left px-4 py-2 hover:bg-zinc-50 dark:hover:bg-[#222736] flex items-center gap-2 text-zinc-700 dark:text-[#E6E8EE] font-medium">
                   <Printer size={14} className="text-zinc-400 dark:text-[#6B7184]" /> Print Invoice
                 </button>
-                <button onClick={async () => {
-                  try {
-                    const response = await salesInvoicesApi.downloadPdf(inv.id, companyId);
-                    const blob = new Blob([response.data], { type: 'application/pdf' });
-                    const url = window.URL.createObjectURL(blob);
-                    const link = document.createElement('a');
-                    link.href = url;
-                    link.setAttribute('download', `Sales_Invoice_${inv.invoiceNumber || inv.id}.pdf`);
-                    document.body.appendChild(link);
-                    link.click();
-                    link.remove();
-                    window.URL.revokeObjectURL(url);
-                    dispatch(addAlert({ type: 'success', message: 'PDF downloaded successfully' }));
-                  } catch (err) {
-                    dispatch(addAlert({ type: 'error', message: 'Failed to download PDF' }));
-                  }
+                <button onClick={() => {
+                  handleDownloadPdf('Sales_Invoice');
                   setShowMoreActions(false);
                 }} className="w-full text-left px-4 py-2 hover:bg-zinc-50 dark:hover:bg-[#222736] flex items-center gap-2 text-zinc-700 dark:text-[#E6E8EE] font-medium">
                   <Download size={14} className="text-zinc-400 dark:text-[#6B7184]" /> Download PDF
@@ -402,9 +407,14 @@ export default function SalesInvoiceDetails() {
                 }} className="w-full text-left px-4 py-2 hover:bg-zinc-50 dark:hover:bg-[#222736] flex items-center gap-2 text-zinc-700 dark:text-[#E6E8EE] font-medium">
                   <Mail size={14} className="text-zinc-400 dark:text-[#6B7184]" /> Email Invoice
                 </button>
-                <button onClick={() => window.print()} className="w-full text-left px-4 py-2 hover:bg-zinc-50 dark:hover:bg-[#222736] flex items-center gap-2 text-zinc-700 dark:text-[#E6E8EE] font-medium">
-                  <QrCode size={14} className="text-zinc-400 dark:text-[#6B7184]" /> Download eInvoice
-                </button>
+                {einvoiceEnabled && (eInvoiceInfo?.irn || eInvoiceInfo?.einvoiceStatus === 'GENERATED') && (
+                  <button onClick={() => {
+                    handleDownloadPdf('EInvoice');
+                    setShowMoreActions(false);
+                  }} className="w-full text-left px-4 py-2 hover:bg-zinc-50 dark:hover:bg-[#222736] flex items-center gap-2 text-zinc-700 dark:text-[#E6E8EE] font-medium">
+                    <QrCode size={14} className="text-zinc-400 dark:text-[#6B7184]" /> Download E-Invoice PDF
+                  </button>
+                )}
                 <button onClick={() => alert("Share link copied")} className="w-full text-left px-4 py-2 hover:bg-zinc-50 dark:hover:bg-[#222736] flex items-center gap-2 text-zinc-700 dark:text-[#E6E8EE] font-medium">
                   <Share2 size={14} className="text-zinc-400 dark:text-[#6B7184]" /> Share Invoice
                 </button>
@@ -527,8 +537,10 @@ export default function SalesInvoiceDetails() {
                   { icon: <Edit size={16} className="text-zinc-400 dark:text-[#6B7184]" />, label: 'Edit Invoice', onClick: handleOpenEditModal },
                   { icon: <CreditCard size={16} className="text-emerald-500" />, label: 'Record Payment', onClick: () => setSelectedInvoiceForPayment(inv) },
                   { icon: <Printer size={16} className="text-zinc-400 dark:text-[#6B7184]" />, label: 'Print Invoice', onClick: () => window.print() },
-                  { icon: <Download size={16} className="text-zinc-400 dark:text-[#6B7184]" />, label: 'Download PDF', onClick: () => window.print() },
-                  { icon: <QrCode size={16} className="text-zinc-400 dark:text-[#6B7184]" />, label: 'Download eInvoice', onClick: () => window.print() },
+                  { icon: <Download size={16} className="text-zinc-400 dark:text-[#6B7184]" />, label: 'Download PDF', onClick: () => handleDownloadPdf('Sales_Invoice') },
+                  ...(einvoiceEnabled && (eInvoiceInfo?.irn || eInvoiceInfo?.einvoiceStatus === 'GENERATED')
+                    ? [{ icon: <QrCode size={16} className="text-indigo-500" />, label: 'Download E-Invoice PDF', onClick: () => handleDownloadPdf('EInvoice') }]
+                    : []),
                   ...(canGenerateEInvoiceForInvoice(einvoiceEnabled, { ...inv, einvoiceStatus: eInvoiceInfo.einvoiceStatus })
                     ? [{ icon: <QrCode size={16} className="text-indigo-500" />, label: isGeneratingIrn ? 'Generating IRN...' : 'Generate IRN', onClick: handleGenerateIrn }]
                     : []),
@@ -581,6 +593,13 @@ export default function SalesInvoiceDetails() {
                 customerInfo={customerInfo}
                 deliveryInfo={deliveryInfo}
                 eInvoiceInfo={eInvoiceInfo}
+                einvoiceEnabled={einvoiceEnabled}
+                onGenerateIrn={handleGenerateIrn}
+                onReconcileIrn={handleReconcileIrn}
+                onCancelIrn={() => setCancelIrnModalOpen(true)}
+                onDownloadEInvoicePdf={() => handleDownloadPdf('EInvoice')}
+                isGeneratingIrn={isGeneratingIrn}
+                isReconcilingIrn={isReconcilingIrn}
                 curr={curr}
                 fmt={fmt}
                 StatusBadge={StatusBadge}

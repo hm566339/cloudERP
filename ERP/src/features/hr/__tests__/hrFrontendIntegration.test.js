@@ -8,6 +8,8 @@ import { hasHrModuleEntitlement } from '../utils/hrEntitlement.js';
 import { buildHrPayload, extractHrApiError, extractEntityRecords, applySsoUserAutoFill } from '../components/hrCrudUtils.js';
 import fs from 'node:fs';
 import path from 'node:path';
+
+const resolveErp = (rel) => path.resolve(import.meta.dirname, '../../../../../', rel);
 import {
   getEndpointContract,
   normalizeRequestParams,
@@ -101,7 +103,7 @@ describe('HR & Payroll Frontend Architecture & Integration Suite', () => {
   });
 
   it('6. ModuleTabs enables HR automation badges and HR pages wire HrWorkflowCell', () => {
-    const moduleTabsSrc = fs.readFileSync(path.resolve('ERP/src/components/module-tabs/ModuleTabs.jsx'), 'utf8');
+    const moduleTabsSrc = fs.readFileSync(resolveErp('ERP/src/components/module-tabs/ModuleTabs.jsx'), 'utf8');
     assert.match(moduleTabsSrc, /supportsAutomationBadges[\s\S]*'HR'/);
 
     for (const rel of [
@@ -109,7 +111,7 @@ describe('HR & Payroll Frontend Architecture & Integration Suite', () => {
       'ERP/src/features/hr/pages/LeaveManagement.jsx',
       'ERP/src/features/hr/pages/AttendancePage.jsx',
     ]) {
-      const src = fs.readFileSync(path.resolve(rel), 'utf8');
+      const src = fs.readFileSync(resolveErp(rel), 'utf8');
       assert.match(src, /useHrTabWorkflows/);
       assert.match(src, /HrWorkflowCell/);
     }
@@ -125,21 +127,21 @@ describe('HR & Payroll Frontend Architecture & Integration Suite', () => {
     assert.equal(hasHrModuleEntitlement({ activeCompanyId: 'c1', currentCompany: { id: 'c1', modules: [{ code: 'HR', active: true }] }, subscription: { status: 'ACTIVE' } }), true);
     assert.equal(hasHrModuleEntitlement({ activeCompanyId: 'c1', modules: ['HRMS'] }), true);
 
-    const appRoutesSrc = fs.readFileSync(path.resolve('ERP/src/routes/AppRoutes.jsx'), 'utf8');
+    const appRoutesSrc = fs.readFileSync(resolveErp('ERP/src/routes/AppRoutes.jsx'), 'utf8');
     assert.match(appRoutesSrc, /hasHrModuleEntitlement\(authContext\)/);
     assert.match(appRoutesSrc, /getBrowserGeoCoordinates/);
   });
 
   it('8. Geofencing fields and Web Check-In (GPS) are wired in HR UI pages', () => {
-    const orgSrc = fs.readFileSync(path.resolve('ERP/src/features/hr/pages/HrOrganizationPage.jsx'), 'utf8');
+    const orgSrc = fs.readFileSync(resolveErp('ERP/src/features/hr/pages/HrOrganizationPage.jsx'), 'utf8');
     assert.match(orgSrc, /geofenceRadiusMeters/);
     assert.match(orgSrc, /geofencingEnabled/);
     assert.match(orgSrc, /defaultGeofenceRadiusMeters/);
 
-    const empSrc = fs.readFileSync(path.resolve('ERP/src/features/hr/pages/EmployeeList.jsx'), 'utf8');
+    const empSrc = fs.readFileSync(resolveErp('ERP/src/features/hr/pages/EmployeeList.jsx'), 'utf8');
     assert.match(empSrc, /geofenceExempt/);
 
-    const attSrc = fs.readFileSync(path.resolve('ERP/src/features/hr/pages/AttendancePage.jsx'), 'utf8');
+    const attSrc = fs.readFileSync(resolveErp('ERP/src/features/hr/pages/AttendancePage.jsx'), 'utf8');
     assert.match(attSrc, /Web Check-In \(GPS\)/);
     assert.match(attSrc, /OUTSIDE_GEOFENCE/);
   });
@@ -206,7 +208,7 @@ describe('HR & Payroll Frontend Architecture & Integration Suite', () => {
   });
 
   it('10. HrCrudModal preserves form state across parent re-renders and extracts field-level errors', () => {
-    const modalSrc = fs.readFileSync(path.resolve('ERP/src/features/hr/components/HrCrudModal.jsx'), 'utf8');
+    const modalSrc = fs.readFileSync(resolveErp('ERP/src/features/hr/components/HrCrudModal.jsx'), 'utf8');
     assert.match(modalSrc, /prevInitKeyRef/);
     assert.doesNotMatch(modalSrc, /\},\s*\[isOpen,\s*initialData,\s*fields\]\)/);
 
@@ -350,8 +352,8 @@ describe('HR & Payroll Frontend Architecture & Integration Suite', () => {
   });
 
   it('16. PayrollPage Employee Salaries tab enriches rows with employeeCode and employeeName via transformRows', () => {
-    const payrollSrc = fs.readFileSync(path.resolve('ERP/src/features/hr/pages/PayrollPage.jsx'), 'utf8');
-    const tabSrc = fs.readFileSync(path.resolve('ERP/src/features/hr/components/HrResourceTab.jsx'), 'utf8');
+    const payrollSrc = fs.readFileSync(resolveErp('ERP/src/features/hr/pages/PayrollPage.jsx'), 'utf8');
+    const tabSrc = fs.readFileSync(resolveErp('ERP/src/features/hr/components/HrResourceTab.jsx'), 'utf8');
     assert.ok(payrollSrc.includes('useGetEmployeesQuery'), 'PayrollPage should fetch employees directory');
     assert.ok(payrollSrc.includes('transformRows={enrichSalaryRows}'), 'Employee Salaries tab should enrich rows');
     assert.ok(payrollSrc.includes("id: 'employeeCode'"), 'Employee Salaries table should use employeeCode column');

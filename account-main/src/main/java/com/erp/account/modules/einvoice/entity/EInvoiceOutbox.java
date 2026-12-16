@@ -45,7 +45,13 @@ public class EInvoiceOutbox implements Serializable {
 
     @Column(name = "status", nullable = false, length = 20)
     @Builder.Default
-    private String status = "PENDING"; // PENDING, PUBLISHED, FAILED
+    private String status = "PENDING"; // PENDING, PUBLISHING, PUBLISHED, FAILED
+
+    @Column(name = "correlation_id", length = 64)
+    private String correlationId;
+
+    @Column(name = "lease_expires_at")
+    private LocalDateTime leaseExpiresAt;
 
     @Column(name = "retry_count", nullable = false)
     @Builder.Default
@@ -60,4 +66,9 @@ public class EInvoiceOutbox implements Serializable {
 
     @Column(name = "published_at")
     private LocalDateTime publishedAt;
+
+    @Version
+    @Column(name = "version", nullable = false)
+    @Builder.Default
+    private Long version = 0L;
 }

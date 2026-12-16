@@ -11,6 +11,7 @@ import {
   canGenerateEInvoiceForInvoice,
   canCancelEInvoiceForInvoice,
   canReconcileEInvoiceForInvoice,
+  getEInvoiceStatusMeta,
   isSystemAdminUser,
 } from '../../../utils/einvoiceHelper.js';
 
@@ -91,4 +92,47 @@ test('isSystemAdminUser grants System Admin only and excludes Organization Admin
   assert.equal(isSystemAdminUser({ role: 'ACCOUNTANT' }, null), false);
   assert.equal(isSystemAdminUser({ role: 'SYSTEM_ADMIN' }, null), true);
   assert.equal(isSystemAdminUser(null, { user: { roles: ['ROLE_SYSTEM_ADMIN'] } }), true);
+});
+
+test('TaxComplianceSettings gates approval behind isSystemAdmin and documents two-person internal approval', () => {
+  const pagePath = path.resolve(import.meta.dirname, '../pages/TaxComplianceSettings.jsx');
+  const source = fs.readFileSync(pagePath, 'utf8');
+  assert.match(source, /\{isSystemAdmin && \(/);
+  assert.match(source, /Internal Two-Person Approval Workflow/);
+  assert.match(source, /Does Not Verify Live IRIS Portal/);
+  assert.match(source, /platformIris\?\.approvalStatus \|\| 'NOT_CONFIGURED'/);
+  assert.match(source, /!platformForm\.approvalReference\.trim\(\)/);
+});
+
+test('getEInvoiceStatusMeta maps all 7 E-Invoice lifecycle statuses clearly', () => {
+  assert.equal(getEInvoiceStatusMeta('NOT_REQUESTED').label, 'Not Generated');
+  assert.equal(getEInvoiceStatusMeta('QUEUED').label, 'Queued');
+  assert.equal(getEInvoiceStatusMeta('PROCESSING').label, 'Processing');
+  assert.equal(getEInvoiceStatusMeta('GENERATED').label, 'Generated');
+  assert.equal(getEInvoiceStatusMeta('FAILED').label, 'Failed');
+  assert.equal(getEInvoiceStatusMeta('RECONCILIATION_REQUIRED').label, 'Unknown / Reconciliation Required');
+  assert.equal(getEInvoiceStatusMeta('CANCELLED').label, 'Cancelled');
+});
+
+test('canGenerateEInvoiceForInvoice blocks QUEUED, PROCESSING, and RECONCILIATION_REQUIRED; canReconcile allows RECONCILIATION_REQUIRED without IRN', () => {
+  assert.equal(canGenerateEInvoiceForInvoice(true, { status: 'POSTED', einvoiceStatus: 'QUEUED' }), false);
+  assert.equal(canGenerateEInvoiceForInvoice(true, { status: 'POSTED', einvoiceStatus: 'PROCESSING' }), false);
+  assert.equal(canGenerateEInvoiceForInvoice(true, { status: 'POSTED', einvoiceStatus: 'RECONCILIATION_REQUIRED' }), false);
+  assert.equal(canGenerateEInvoiceForInvoice(true, { status: 'POSTED', einvoiceStatus: 'FAILED' }), true);
+
+  assert.equal(canReconcileEInvoiceForInvoice(true, { einvoiceStatus: 'RECONCILIATION_REQUIRED', irn: null }), true);
+  assert.equal(canReconcileEInvoiceForInvoice(true, { einvoiceStatus: 'CANCELLED', irn: 'IRN-1' }), false);
+});
+
+test('SalesInvoiceDetails downloads real PDF instead of calling window.print() for Download PDF / E-Invoice PDF', () => {
+  const detailsPath = path.resolve(import.meta.dirname, '../../sales/pages/SalesInvoiceDetails.jsx');
+  const overviewPath = path.resolve(import.meta.dirname, '../../sales/components/sales-invoice-details/SalesInvoiceOverviewTab.jsx');
+  const detailsSrc = fs.readFileSync(detailsPath, 'utf8');
+  const overviewSrc = fs.readFileSync(overviewPath, 'utf8');
+
+  assert.match(detailsSrc, /salesInvoicesApi\.downloadPdf\(inv\.id, companyId\)/);
+  assert.doesNotMatch(detailsSrc, /label:\s*'Download PDF',\s*onClick:\s*\(\)\s*=>\s*window\.print\(\)/);
+  assert.doesNotMatch(detailsSrc, /Download eInvoice/);
+  assert.match(overviewSrc, /Signed QR Code Payload/);
+  assert.match(overviewSrc, /getEInvoiceStatusMeta/);
 });

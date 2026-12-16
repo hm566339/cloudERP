@@ -1,0 +1,42 @@
+# Production profile hardening for account-main
+# Enforces strict schema validation, disables SQL/bind parameter logging,
+# and removes all hardcoded default credentials.
+spring:
+  datasource:
+    password: ${DB_PASSWORD}
+  mail:
+    password: ${MAIL_PASSWORD:}
+  jpa:
+    show-sql: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        format_sql: false
+
+erp:
+  einvoice:
+    security:
+      master-key: ${ERP_EINVOICE_SECURITY_MASTER_KEY}
+
+workflow:
+  callback:
+    secret: ${WORKFLOW_CALLBACK_SECRET}
+
+logging:
+  level:
+    org.hibernate.SQL: WARN
+    org.hibernate.orm.jdbc.bind: "OFF"
+    org.hibernate.type.descriptor.sql.BasicBinder: "OFF"
+
+springdoc:
+  api-docs:
+    enabled: false
+  swagger-ui:
+    enabled: false
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health

@@ -22,12 +22,28 @@ export const getDefaultProviderForEnvironment = (environment = 'SANDBOX') => {
   return normalized === 'PRODUCTION' ? 'NIC_DIRECT' : 'MOCK';
 };
 
+export const EINVOICE_STATUS_META = {
+  NOT_REQUESTED: { label: 'Not Generated', tone: 'neutral' },
+  QUEUED: { label: 'Queued', tone: 'info' },
+  PENDING: { label: 'Queued', tone: 'info' },
+  PROCESSING: { label: 'Processing', tone: 'info' },
+  GENERATED: { label: 'Generated', tone: 'success' },
+  FAILED: { label: 'Failed', tone: 'danger' },
+  RECONCILIATION_REQUIRED: { label: 'Unknown / Reconciliation Required', tone: 'warning' },
+  CANCELLED: { label: 'Cancelled', tone: 'muted' },
+};
+
+export const getEInvoiceStatusMeta = (status) => {
+  const key = String(status || 'NOT_REQUESTED').trim().toUpperCase();
+  return EINVOICE_STATUS_META[key] || EINVOICE_STATUS_META.NOT_REQUESTED;
+};
+
 export const canGenerateEInvoiceForInvoice = (einvoiceEnabled, invoice = {}) => {
   if (!einvoiceEnabled) return false;
   const eligibleStatuses = ['APPROVED', 'POSTED', 'PARTIALLY_PAID', 'PAID'];
   if (!eligibleStatuses.includes(invoice.status)) return false;
-  const einvStatus = invoice.einvoiceStatus;
-  return einvStatus !== 'GENERATED' && einvStatus !== 'CANCELLED';
+  const einvStatus = String(invoice.einvoiceStatus || 'NOT_REQUESTED').trim().toUpperCase();
+  return !['QUEUED', 'PENDING', 'PROCESSING', 'GENERATED', 'CANCELLED', 'RECONCILIATION_REQUIRED'].includes(einvStatus);
 };
 
 export const canCancelEInvoiceForInvoice = (einvoiceEnabled, eInvoiceInfo = {}) => {
@@ -37,7 +53,9 @@ export const canCancelEInvoiceForInvoice = (einvoiceEnabled, eInvoiceInfo = {}) 
 
 export const canReconcileEInvoiceForInvoice = (einvoiceEnabled, eInvoiceInfo = {}) => {
   if (!einvoiceEnabled) return false;
-  return Boolean(eInvoiceInfo?.irn) && eInvoiceInfo?.einvoiceStatus !== 'CANCELLED';
+  const status = String(eInvoiceInfo?.einvoiceStatus || '').trim().toUpperCase();
+  if (status === 'RECONCILIATION_REQUIRED') return true;
+  return Boolean(eInvoiceInfo?.irn) && status !== 'CANCELLED';
 };
 
 export const isSystemAdminUser = (user = null, authContext = null) => {
