@@ -1,7 +1,8 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { Modal, FormField, Input, Select, Textarea, Button } from '../../../components/common';
 import ComboBox from '../../../components/common/ComboBox';
-import { Phone, Users, FileText, Mail, AlertCircle, Plus, Link2 } from 'lucide-react';
+import { Phone, Users, FileText, Mail, AlertCircle, Plus, Link2, Clock, User, Calendar } from 'lucide-react';
+import { useAppSelector } from '../../../app/hooks';
 import {
   useLogCrmActivityMutation,
   useGetLeadsQuery,
@@ -54,6 +55,8 @@ const buildRecordOption = (type, item) => {
   return null;
 };
 
+const DURATION_CHIPS = [2, 5, 10, 15, 30];
+
 export default function ActivityFormModal({
   isOpen,
   onClose,
@@ -61,24 +64,34 @@ export default function ActivityFormModal({
   defaultEntityType = null,
   defaultEntityId = '',
   defaultEntityLabel = '',
+  defaultEntityPhone = '',
+  defaultActivityType = 'CALL',
   entityType = null,
   entityId = '',
   entityLabel = '',
   onSuccess,
 }) {
+  const authUser = useAppSelector((state) => state.auth?.user);
+  const currentEmployeeName =
+    authUser?.fullName || authUser?.name || authUser?.username || authUser?.email || 'Current Employee';
+  const currentEmployeeId = authUser?.id || authUser?.userId || null;
+
   const resolvedDefaultType = (defaultEntityType || entityType || '').toUpperCase();
   const resolvedDefaultId = defaultEntityId || entityId || '';
   const resolvedDefaultLabel = defaultEntityLabel || entityLabel || '';
+  const resolvedDefaultActivityType = (defaultActivityType || 'CALL').toUpperCase();
   const isPrelinked = Boolean(resolvedDefaultType && resolvedDefaultId);
 
   const [relatedEntityType, setRelatedEntityType] = useState(resolvedDefaultType || 'LEAD');
   const [relatedEntityId, setRelatedEntityId] = useState(resolvedDefaultId || '');
+  const [scheduleFollowUp, setScheduleFollowUp] = useState(false);
+  const [nextFollowUpDate, setNextFollowUpDate] = useState('');
   const [formData, setFormData] = useState({
-    activityType: 'CALL',
+    activityType: resolvedDefaultActivityType,
     subject: '',
     description: '',
     outcome: 'CONNECTED',
-    durationMinutes: 10,
+    durationMinutes: 5,
   });
 
   const [errorMsg, setErrorMsg] = useState(null);
@@ -88,16 +101,21 @@ export default function ActivityFormModal({
     if (isOpen) {
       setRelatedEntityType(resolvedDefaultType || 'LEAD');
       setRelatedEntityId(resolvedDefaultId || '');
+      setScheduleFollowUp(false);
+      setNextFollowUpDate('');
       setFormData({
-        activityType: 'CALL',
-        subject: '',
+        activityType: resolvedDefaultActivityType,
+        subject:
+          resolvedDefaultActivityType === 'CALL' && resolvedDefaultLabel
+            ? `Call with ${resolvedDefaultLabel}`
+            : '',
         description: '',
         outcome: 'CONNECTED',
-        durationMinutes: 10,
+        durationMinutes: 5,
       });
       setErrorMsg(null);
     }
-  }, [isOpen, resolvedDefaultType, resolvedDefaultId]);
+  }, [isOpen, resolvedDefaultType, resolvedDefaultId, resolvedDefaultActivityType, resolvedDefaultLabel]);
 
   const activeType = isPrelinked ? resolvedDefaultType : relatedEntityType;
   const needLookupForLabel = !isPrelinked || !resolvedDefaultLabel;
@@ -153,26 +171,40 @@ export default function ActivityFormModal({
       return;
     }
 
-    if (!formData.subject.trim()) {
+    const resolvedSubject =
+      formData.subject.trim() ||
+      (formData.activityType === 'CALL' ? `Outbound Call - ${formData.outcome}` : '');
+
+    if (!resolvedSubject) {
       setErrorMsg('Activity subject is required.');
       return;
     }
 
     try {
       setErrorMsg(null);
+      const payload = {
+        entityType: targetEntityType,
+        entityId: targetEntityId,
+        relatedEntityType: targetEntityType,
+        relatedEntityId: targetEntityId,
+        activityType: formData.activityType,
+        subject: resolvedSubject,
+        description: formData.description.trim(),
+        performedByUserId: currentEmployeeId || undefined,
+        performedByName: currentEmployeeName,
+      };
+      if (formData.activityType === 'CALL') {
+        payload.outcome = formData.outcome;
+        payload.callOutcome = formData.outcome;
+        payload.durationMinutes = Math.max(0, Number(formData.durationMinutes) || 0);
+      }
+      if (scheduleFollowUp && nextFollowUpDate) {
+        payload.nextFollowUpDate =
+          nextFollowUpDate.length === 16 ? `${nextFollowUpDate}:00` : nextFollowUpDate;
+      }
       await logActivity({
         companyId,
-        data: {
-          entityType: targetEntityType,
-          entityId: targetEntityId,
-          relatedEntityType: targetEntityType,
-          relatedEntityId: targetEntityId,
-          activityType: formData.activityType,
-          subject: formData.subject.trim(),
-          description: formData.description.trim(),
-          outcome: formData.outcome,
-          durationMinutes: Number(formData.durationMinutes) || 0,
-        },
+        data: payload,
       }).unwrap();
       onSuccess?.();
       onClose();
@@ -289,27 +321,85 @@ export default function ActivityFormModal({
         </FormField>
 
         {formData.activityType === 'CALL' && (
-          <div className="grid grid-cols-2 gap-3">
-            <FormField label="Call Outcome">
-              <Select
-                value={formData.outcome}
-                onChange={(e) => setFormData({ ...formData, outcome: e.target.value })}
-              >
-                <option value="CONNECTED">Connected / Discussed</option>
-                <option value="BUSY">Line Busy</option>
-                <option value="NO_ANSWER">No Answer</option>
-                <option value="LEFT_VOICEMAIL">Left Voicemail</option>
-                <option value="WRONG_NUMBER">Wrong Number</option>
-              </Select>
-            </FormField>
-            <FormField label="Duration (Minutes)">
-              <Input
-                type="number"
-                min="1"
-                value={formData.durationMinutes}
-                onChange={(e) => setFormData({ ...formData, durationMinutes: e.target.value })}
-              />
-            </FormField>
+          <div className="space-y-3 p-3 rounded-xl bg-zinc-50/80 dark:bg-[#1C202B] border border-zinc-200/80 dark:border-[#2A2F3D]">
+            <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-zinc-600 dark:text-[#A0A6B5]">
+              <span className="inline-flex items-center gap-1.5 font-medium">
+                <User size={12} className="text-primary" />
+                Called By: <strong className="text-zinc-900 dark:text-white">{currentEmployeeName}</strong>
+              </span>
+              {defaultEntityPhone && (
+                <span className="inline-flex items-center gap-1 font-mono text-zinc-700 dark:text-zinc-200">
+                  <Phone size={11} className="text-emerald-600" />
+                  {defaultEntityPhone}
+                </span>
+              )}
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <FormField label="Call Outcome">
+                <Select
+                  value={formData.outcome}
+                  onChange={(e) => setFormData({ ...formData, outcome: e.target.value })}
+                >
+                  <option value="CONNECTED">Connected / Discussed</option>
+                  <option value="NO_ANSWER">No Answer</option>
+                  <option value="BUSY">Line Busy</option>
+                  <option value="LEFT_VOICEMAIL">Left Voicemail</option>
+                  <option value="CALLBACK_REQUESTED">Callback Requested</option>
+                  <option value="NOT_INTERESTED">Not Interested</option>
+                  <option value="WRONG_NUMBER">Wrong Number</option>
+                </Select>
+              </FormField>
+              <FormField label="Call Duration (Minutes)">
+                <Input
+                  type="number"
+                  min="0"
+                  step="1"
+                  value={formData.durationMinutes}
+                  onChange={(e) => setFormData({ ...formData, durationMinutes: e.target.value })}
+                />
+              </FormField>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-1.5">
+              <span className="text-[11px] text-zinc-500 dark:text-[#A0A6B5] inline-flex items-center gap-1 mr-1">
+                <Clock size={11} /> Quick duration:
+              </span>
+              {DURATION_CHIPS.map((mins) => (
+                <button
+                  key={mins}
+                  type="button"
+                  onClick={() => setFormData({ ...formData, durationMinutes: mins })}
+                  className={`px-2 py-0.5 rounded-full text-[11px] font-semibold border transition-colors ${
+                    Number(formData.durationMinutes) === mins
+                      ? 'bg-primary text-white border-primary'
+                      : 'bg-white dark:bg-[#161922] text-zinc-600 dark:text-[#A0A6B5] border-zinc-200 dark:border-[#2A2F3D] hover:border-primary/50'
+                  }`}
+                >
+                  {mins} min
+                </button>
+              ))}
+            </div>
+
+            <div className="pt-1 border-t border-zinc-200/70 dark:border-[#2A2F3D] space-y-2">
+              <label className="inline-flex items-center gap-2 text-xs font-medium text-zinc-700 dark:text-[#E6E8EE] cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={scheduleFollowUp}
+                  onChange={(e) => setScheduleFollowUp(e.target.checked)}
+                  className="rounded border-zinc-300 text-primary focus:ring-primary"
+                />
+                <Calendar size={13} className="text-primary" />
+                <span>Schedule Next Follow-up</span>
+              </label>
+              {scheduleFollowUp && (
+                <Input
+                  type="datetime-local"
+                  value={nextFollowUpDate}
+                  onChange={(e) => setNextFollowUpDate(e.target.value)}
+                />
+              )}
+            </div>
           </div>
         )}
 

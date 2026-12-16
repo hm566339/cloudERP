@@ -33,6 +33,7 @@ import {
 import LeadFormModal from '../components/LeadFormModal';
 import LeadConvertModal from '../components/LeadConvertModal';
 import LeadAssignModal from '../components/LeadAssignModal';
+import ActivityFormModal from '../components/ActivityFormModal';
 import LeadImportModal from '../components/LeadImportModal';
 import useCrmPermissions from '../hooks/useCrmPermissions';
 
@@ -58,6 +59,7 @@ export default function LeadsPage() {
   const [editingLead, setEditingLead] = useState(null);
   const [convertingLead, setConvertingLead] = useState(null);
   const [assigningLead, setAssigningLead] = useState(null);
+  const [callingLead, setCallingLead] = useState(null);
   const [deletingLead, setDeletingLead] = useState(null);
 
   const {
@@ -271,6 +273,14 @@ export default function LeadsPage() {
         tooltip: 'View Details',
         className: 'hover:text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-950/40',
       });
+      actions.push({
+        key: 'log-call',
+        label: 'Log Call',
+        icon: Phone,
+        onClick: (row) => setCallingLead(row),
+        tooltip: 'Log Phone Call',
+        className: 'hover:text-emerald-600 hover:bg-emerald-50 dark:hover:bg-emerald-950/40',
+      });
     }
     if (leadsPerms.canAssign) {
       actions.push({
@@ -434,6 +444,24 @@ export default function LeadsPage() {
         onClose={() => setAssigningLead(null)}
         lead={assigningLead}
         companyId={companyId}
+        onSuccess={() => refetch()}
+      />
+
+      <ActivityFormModal
+        isOpen={!!callingLead}
+        onClose={() => setCallingLead(null)}
+        companyId={companyId}
+        defaultActivityType="CALL"
+        defaultEntityType="LEAD"
+        defaultEntityId={callingLead?.id || ''}
+        defaultEntityLabel={
+          callingLead?.displayName ||
+          callingLead?.fullName ||
+          [callingLead?.firstName, callingLead?.lastName].filter(Boolean).join(' ') ||
+          callingLead?.organizationName ||
+          ''
+        }
+        defaultEntityPhone={callingLead?.normalizedPhone || callingLead?.phone || ''}
         onSuccess={() => refetch()}
       />
 

@@ -26,6 +26,12 @@ public class ActivityResponse {
     private String description;
     private LocalDateTime activityAt;
     private UUID performedByUserId;
+    private String performedByName;
+    private String createdByName;
+    private Integer durationMinutes;
+    private Integer durationSeconds;
+    private String outcome;
+    private String callOutcome;
     private LocalDateTime createdAt;
 }
 

@@ -1,5 +1,6 @@
 package com.erp.crm.modules.activity.service.serviceImpl;
 
+import com.erp.crm.common.security.CurrentUserContext;
 import com.erp.crm.common.util.TenantUtils;
 import com.erp.crm.modules.account.entity.CrmAccount;
 import com.erp.crm.modules.account.entity.CrmContact;
@@ -60,28 +61,80 @@ public class CrmActivityServiceImpl implements CrmActivityService {
         }
 
         String normalizedEntityType = rawEntityType.trim().toUpperCase();
+        String normalizedActivityType = request.getActivityType().trim().toUpperCase();
         String resolvedDesc = (request.getDescription() != null && !request.getDescription().isBlank())
                 ? request.getDescription()
                 : request.getNotes();
-        UUID performedBy = TenantUtils.getCurrentUserId();
+        UUID performedBy = request.getPerformedByUserId() != null
+                ? request.getPerformedByUserId()
+                : TenantUtils.getCurrentUserId();
         if (performedBy == null || Boolean.TRUE.equals(request.getIsAutomated())) {
             performedBy = SYSTEM_USER_FALLBACK;
         }
 
-        log.info("Logging CRM Activity: {} for {}/{}", request.getActivityType(), normalizedEntityType, resolvedEntityId);
+        String resolvedPerformerName = request.getPerformedByName();
+        if (resolvedPerformerName == null || resolvedPerformerName.isBlank()) {
+            resolvedPerformerName = CurrentUserContext.getUserFullName();
+        }
+        if (resolvedPerformerName == null || resolvedPerformerName.isBlank()) {
+            resolvedPerformerName = CurrentUserContext.getUsername();
+        }
+        if (Boolean.TRUE.equals(request.getIsAutomated()) && (resolvedPerformerName == null || resolvedPerformerName.isBlank())) {
+            resolvedPerformerName = "System Automation";
+        }
+
+        String resolvedOutcome = (request.getCallOutcome() != null && !request.getCallOutcome().isBlank())
+                ? request.getCallOutcome().trim().toUpperCase()
+                : (request.getOutcome() != null && !request.getOutcome().isBlank()
+                        ? request.getOutcome().trim().toUpperCase()
+                        : null);
+
+        Integer durationSeconds = request.getDurationSeconds() != null && request.getDurationSeconds() >= 0
+                ? request.getDurationSeconds()
+                : null;
+        Integer durationMinutes = request.getDurationMinutes() != null && request.getDurationMinutes() >= 0
+                ? request.getDurationMinutes()
+                : (durationSeconds != null && durationSeconds > 0
+                        ? Math.max(1, (durationSeconds + 59) / 60)
+                        : null);
+
+        LocalDateTime activityTimestamp = request.getActivityAt() != null ? request.getActivityAt() : LocalDateTime.now();
+
+        log.info("Logging CRM Activity: {} for {}/{} (duration={}m, outcome={}, by={})",
+                normalizedActivityType, normalizedEntityType, resolvedEntityId,
+                durationMinutes, resolvedOutcome, resolvedPerformerName);
 
         CrmActivity activity = CrmActivity.builder()
                 .entityType(normalizedEntityType)
                 .entityId(resolvedEntityId)
-                .activityType(request.getActivityType().trim().toUpperCase())
+                .activityType(normalizedActivityType)
                 .subject(request.getSubject())
                 .description(resolvedDesc)
-                .activityAt(request.getActivityAt() != null ? request.getActivityAt() : LocalDateTime.now())
+                .activityAt(activityTimestamp)
                 .performedByUserId(performedBy)
+                .performedByName(resolvedPerformerName)
+                .durationMinutes(durationMinutes)
+                .durationSeconds(durationSeconds)
+                .callOutcome(resolvedOutcome)
                 .build();
         activity.setCompanyId(companyId);
 
         CrmActivity saved = activityRepository.save(activity);
+
+        // Update Lead lastContactedAt & optional nextFollowUpDate when logging a CALL or outreach
+        if ("LEAD".equals(normalizedEntityType) && leadRepository != null
+                && ("CALL".equals(normalizedActivityType) || "EMAIL".equals(normalizedActivityType)
+                        || "MEETING".equals(normalizedActivityType))) {
+            leadRepository.findByCompanyIdAndIdAndIsDeletedFalse(companyId, resolvedEntityId)
+                    .ifPresent(lead -> {
+                        lead.setLastContactedAt(activityTimestamp);
+                        if (request.getNextFollowUpDate() != null) {
+                            lead.setNextFollowUpDate(request.getNextFollowUpDate());
+                        }
+                        leadRepository.save(lead);
+                    });
+        }
+
         return mapToResponse(saved);
     }
 
@@ -224,6 +277,12 @@ public class CrmActivityServiceImpl implements CrmActivityService {
                     .description(a.getDescription())
                     .activityAt(a.getActivityAt())
                     .performedByUserId(a.getPerformedByUserId())
+                    .performedByName(a.getPerformedByName())
+                    .createdByName(a.getPerformedByName())
+                    .durationMinutes(a.getDurationMinutes())
+                    .durationSeconds(a.getDurationSeconds())
+                    .outcome(a.getCallOutcome())
+                    .callOutcome(a.getCallOutcome())
                     .createdAt(a.getCreatedAt())
                     .build());
         }

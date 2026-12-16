@@ -35,5 +35,19 @@ public class ActivityRequest {
     private Boolean isAutomated;
 
     private LocalDateTime activityAt;
+
+    private Integer durationMinutes;
+
+    private Integer durationSeconds;
+
+    private String outcome;
+
+    private String callOutcome;
+
+    private UUID performedByUserId;
+
+    private String performedByName;
+
+    private LocalDateTime nextFollowUpDate;
 }
 

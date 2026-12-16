@@ -39,10 +39,13 @@ const getOutcomeBadgeClass = (outcome) => {
       return 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-400';
     case 'NO_ANSWER':
     case 'BUSY':
+    case 'LEFT_VOICEMAIL':
+    case 'CALLBACK_REQUESTED':
     case 'RESCHEDULED':
       return 'bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-400';
     case 'CANCELLED':
     case 'WRONG_NUMBER':
+    case 'NOT_INTERESTED':
     case 'LOST':
       return 'bg-rose-100 text-rose-700 dark:bg-rose-900/40 dark:text-rose-400';
     default:
@@ -53,7 +56,7 @@ const getOutcomeBadgeClass = (outcome) => {
 /**
  * Activity Timeline Section for Lead Details.
  */
-export default function LeadActivitiesSection({ activities = [], onLogActivity }) {
+export default function LeadActivitiesSection({ activities = [], onLogActivity, onLogCall }) {
   const count = activities.length;
 
   return (
@@ -61,12 +64,22 @@ export default function LeadActivitiesSection({ activities = [], onLogActivity }
       title="Activity & Interaction Trail"
       count={count}
       action={
-        <button
-          onClick={onLogActivity}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-primary text-white rounded-lg text-xs font-semibold hover:bg-primary/90 transition-colors shadow-sm"
-        >
-          <Plus size={14} /> Log Activity
-        </button>
+        <div className="flex items-center gap-2">
+          {onLogCall && (
+            <button
+              onClick={onLogCall}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-emerald-600 text-white rounded-lg text-xs font-semibold hover:bg-emerald-700 transition-colors shadow-sm"
+            >
+              <Phone size={13} /> Log Call
+            </button>
+          )}
+          <button
+            onClick={onLogActivity}
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-primary text-white rounded-lg text-xs font-semibold hover:bg-primary/90 transition-colors shadow-sm"
+          >
+            <Plus size={14} /> Log Activity
+          </button>
+        </div>
       }
     >
       {count === 0 ? (
@@ -81,12 +94,15 @@ export default function LeadActivitiesSection({ activities = [], onLogActivity }
         <div className="relative pl-6 space-y-6 before:absolute before:left-2.5 before:top-2 before:bottom-2 before:w-0.5 before:bg-zinc-200 dark:before:bg-[#2A2F3D]">
           {activities.map((act, index) => {
             const Icon = getActivityIcon(act.activityType);
-            const dateStr = act.createdAt
-              ? new Date(act.createdAt).toLocaleString(undefined, {
+            const rawTimestamp = act.activityAt || act.createdAt;
+            const dateStr = rawTimestamp
+              ? new Date(rawTimestamp).toLocaleString(undefined, {
                   dateStyle: 'medium',
                   timeStyle: 'short',
                 })
               : 'Recently';
+            const outcomeVal = act.callOutcome || act.outcome;
+            const performer = act.performedByName || act.createdByName;
 
             return (
               <div key={act.id || index} className="relative group">
@@ -105,13 +121,13 @@ export default function LeadActivitiesSection({ activities = [], onLogActivity }
                       <h4 className="text-sm font-bold text-zinc-900 dark:text-[#E6E8EE]">
                         {act.subject || 'Activity Note'}
                       </h4>
-                      {act.outcome && (
+                      {outcomeVal && (
                         <span
                           className={`text-[10px] font-bold px-2 py-0.5 rounded-full uppercase ${getOutcomeBadgeClass(
-                            act.outcome
+                            outcomeVal
                           )}`}
                         >
-                          {act.outcome}
+                          {outcomeVal.replace(/_/g, ' ')}
                         </span>
                       )}
                     </div>
@@ -126,12 +142,12 @@ export default function LeadActivitiesSection({ activities = [], onLogActivity }
                     </p>
                   )}
 
-                  <div className="flex items-center gap-4 pt-1 text-[11px] text-zinc-400 dark:text-[#6B7184]">
+                  <div className="flex flex-wrap items-center gap-4 pt-1 text-[11px] text-zinc-500 dark:text-[#A0A6B5]">
                     {act.durationMinutes > 0 && (
-                      <span>Duration: {act.durationMinutes} min</span>
+                      <span>Duration: <strong className="text-zinc-700 dark:text-[#E6E8EE]">{act.durationMinutes} mins</strong></span>
                     )}
-                    {act.createdByName && (
-                      <span>Logged by: {act.createdByName}</span>
+                    {performer && (
+                      <span>Called / Logged by: <strong className="text-zinc-700 dark:text-[#E6E8EE]">{performer}</strong></span>
                     )}
                   </div>
                 </div>

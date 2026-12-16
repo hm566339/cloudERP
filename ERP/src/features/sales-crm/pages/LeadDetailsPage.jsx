@@ -82,6 +82,7 @@ export default function LeadDetailsPage() {
   const [isAssignOpen, setIsAssignOpen] = useState(false);
   const [isConvertOpen, setIsConvertOpen] = useState(false);
   const [isActivityOpen, setIsActivityOpen] = useState(false);
+  const [activityInitialType, setActivityInitialType] = useState('CALL');
   const [isTaskOpen, setIsTaskOpen] = useState(false);
 
   /* ── 1. Fetch Lead Data (with multi-tenant header & param resolution) ── */
@@ -233,6 +234,15 @@ export default function LeadDetailsPage() {
 
   /* ── Header Actions ── */
   const headerActions = [
+    {
+      label: 'Log Call',
+      icon: Phone,
+      variant: 'secondary',
+      onClick: () => {
+        setActivityInitialType('CALL');
+        setIsActivityOpen(true);
+      },
+    },
     {
       label: 'Edit',
       icon: Edit2,
@@ -502,6 +512,7 @@ export default function LeadDetailsPage() {
       <ActivityFormModal
         isOpen={isActivityOpen}
         onClose={() => setIsActivityOpen(false)}
+        defaultActivityType={activityInitialType}
         defaultEntityType="LEAD"
         defaultEntityId={lead.id}
         defaultEntityLabel={
@@ -512,9 +523,11 @@ export default function LeadDetailsPage() {
           lead.email ||
           ''
         }
+        defaultEntityPhone={lead.normalizedPhone || lead.phone || ''}
         companyId={companyId}
         onSuccess={() => {
           refetchActivities();
+          refetchLead();
           dispatch(addAlert({ type: 'success', message: 'Activity logged successfully.' }));
         }}
       />
@@ -562,7 +575,14 @@ export default function LeadDetailsPage() {
       {activeTab === 'activities' && (
         <LeadActivitiesSection
           activities={activities}
-          onLogActivity={() => setIsActivityOpen(true)}
+          onLogCall={() => {
+            setActivityInitialType('CALL');
+            setIsActivityOpen(true);
+          }}
+          onLogActivity={() => {
+            setActivityInitialType('NOTE');
+            setIsActivityOpen(true);
+          }}
         />
       )}
 

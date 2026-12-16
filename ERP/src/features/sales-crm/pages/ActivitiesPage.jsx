@@ -194,7 +194,7 @@ export default function ActivitiesPage() {
                           )}
                         </div>
                         <span className="text-[11px] font-mono text-zinc-400 shrink-0">
-                          {new Date(a.createdAt || Date.now()).toLocaleString()}
+                          {new Date(a.activityAt || a.createdAt || Date.now()).toLocaleString()}
                         </span>
                       </div>
                       {a.description && (
@@ -202,10 +202,17 @@ export default function ActivitiesPage() {
                           {a.description}
                         </p>
                       )}
-                      <div className="flex items-center gap-4 text-[11px] text-zinc-500 pt-1">
+                      <div className="flex flex-wrap items-center gap-4 text-[11px] text-zinc-500 pt-1">
                         <span>Type: <strong className="uppercase">{a.activityType}</strong></span>
-                        {a.outcome && <span>Outcome: <strong className="text-zinc-700 dark:text-[#E6E8EE]">{a.outcome}</strong></span>}
-                        {a.durationMinutes > 0 && <span>Duration: <strong>{a.durationMinutes} mins</strong></span>}
+                        {(a.callOutcome || a.outcome) && (
+                          <span>Outcome: <strong className="text-zinc-700 dark:text-[#E6E8EE]">{(a.callOutcome || a.outcome).replace(/_/g, ' ')}</strong></span>
+                        )}
+                        {a.durationMinutes > 0 && (
+                          <span>Duration: <strong className="text-zinc-700 dark:text-[#E6E8EE]">{a.durationMinutes} mins</strong></span>
+                        )}
+                        {(a.performedByName || a.createdByName) && (
+                          <span>By: <strong className="text-zinc-700 dark:text-[#E6E8EE]">{a.performedByName || a.createdByName}</strong></span>
+                        )}
                       </div>
                     </div>
                   </div>

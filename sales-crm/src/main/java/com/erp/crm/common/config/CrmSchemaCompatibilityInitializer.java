@@ -82,6 +82,13 @@ public class CrmSchemaCompatibilityInitializer implements ApplicationRunner {
                     ADD COLUMN IF NOT EXISTS working_timezone VARCHAR(64) NOT NULL DEFAULT 'Asia/Kolkata',
                     ADD COLUMN IF NOT EXISTS notify_assignee_on_lead_or_task BOOLEAN NOT NULL DEFAULT TRUE,
                     ADD COLUMN IF NOT EXISTS activity_reminder_minutes_before INT NOT NULL DEFAULT 30
+                """,
+                """
+                ALTER TABLE crm_activity
+                    ADD COLUMN IF NOT EXISTS duration_minutes INT,
+                    ADD COLUMN IF NOT EXISTS duration_seconds INT,
+                    ADD COLUMN IF NOT EXISTS call_outcome VARCHAR(50),
+                    ADD COLUMN IF NOT EXISTS performed_by_name VARCHAR(150)
                 """
         };
 

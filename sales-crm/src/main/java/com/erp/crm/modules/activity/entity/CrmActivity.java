@@ -41,5 +41,17 @@ public class CrmActivity extends BaseEntity {
 
     @Column(name = "performed_by_user_id", nullable = false)
     private UUID performedByUserId;
+
+    @Column(name = "performed_by_name", length = 150)
+    private String performedByName;
+
+    @Column(name = "duration_minutes")
+    private Integer durationMinutes;
+
+    @Column(name = "duration_seconds")
+    private Integer durationSeconds;
+
+    @Column(name = "call_outcome", length = 50)
+    private String callOutcome;
 }
 
