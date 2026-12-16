@@ -24,20 +24,56 @@ public interface EInvoiceService {
     /**
      * Cancels an existing e-Invoice and IRN.
      */
-    EInvoiceStatusResponseDto cancelEInvoice(UUID invoiceId, EInvoiceCancelRequestDto request, UUID companyId);
+    default EInvoiceStatusResponseDto cancelEInvoice(UUID invoiceId, EInvoiceCancelRequestDto request, UUID companyId) {
+        return cancelEInvoice(invoiceId, request, companyId, request != null ? request.getEnvironment() : null);
+    }
+
+    /**
+     * Cancels an existing e-Invoice and IRN within an explicit environment.
+     */
+    EInvoiceStatusResponseDto cancelEInvoice(UUID invoiceId, EInvoiceCancelRequestDto request, UUID companyId, String environment);
 
     /**
      * Queries provider and reconciles an uncertain/timeout e-Invoice status.
      */
-    EInvoiceStatusResponseDto reconcileStatus(UUID invoiceId, UUID companyId);
+    default EInvoiceStatusResponseDto reconcileStatus(UUID invoiceId, UUID companyId) {
+        return reconcileStatus(invoiceId, companyId, null);
+    }
+
+    /**
+     * Queries provider and reconciles an uncertain/timeout e-Invoice status within an explicit environment.
+     */
+    EInvoiceStatusResponseDto reconcileStatus(UUID invoiceId, UUID companyId, String environment);
 
     /**
      * Retrieves company/GSTIN provider configuration.
      */
-    CompanyEInvoiceConfigDto getConfig(UUID companyId, UUID gstRegistrationId);
+    default CompanyEInvoiceConfigDto getConfig(UUID companyId, UUID gstRegistrationId) {
+        return getConfig(companyId, gstRegistrationId, "SANDBOX");
+    }
+
+    /**
+     * Retrieves company/GSTIN provider configuration for a specific environment (SANDBOX or PRODUCTION).
+     */
+    CompanyEInvoiceConfigDto getConfig(UUID companyId, UUID gstRegistrationId, String environment);
 
     /**
      * Saves company/GSTIN provider configuration.
      */
     CompanyEInvoiceConfigDto saveConfig(CompanyEInvoiceConfigDto dto, UUID companyId);
+
+    /**
+     * Retrieves organization-level E-Invoice enable/disable setting (default OFF/false).
+     */
+    OrganizationEInvoiceSettingDto getOrganizationSetting(UUID companyId);
+
+    /**
+     * Updates organization-level E-Invoice enable/disable setting with audit & concurrency safety.
+     */
+    OrganizationEInvoiceSettingDto updateOrganizationSetting(UUID companyId, boolean enabled, String reason);
+
+    /**
+     * Returns true if E-Invoice is enabled at the organization level for the given company.
+     */
+    boolean isOrganizationEInvoiceEnabled(UUID companyId);
 }

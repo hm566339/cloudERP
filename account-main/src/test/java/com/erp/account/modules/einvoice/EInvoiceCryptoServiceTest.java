@@ -140,5 +140,28 @@ class EInvoiceCryptoServiceTest {
     void testPrimaryConstructor_InitializesMasterKey() {
         EInvoiceCryptoService service = new EInvoiceCryptoService(MASTER_KEY_32);
         assertTrue(service.isMasterKeyConfigured());
+        assertEquals("v1", service.getActiveKeyVersion());
+    }
+
+    @Test
+    @DisplayName("10. Versioned key-ring preserves ENC:v1: backward compatibility when v2 is active")
+    void testVersionedKeyRotation_BackwardCompatibility() {
+        String v1Cipher = cryptoService.encrypt("LegacySecret#2026");
+        assertTrue(v1Cipher.startsWith("ENC:v1:"));
+
+        String v2Key = "98765432109876543210987654321098";
+        EInvoiceCryptoService rotated = new EInvoiceCryptoService(
+                MASTER_KEY_32,
+                "v2",
+                java.util.Map.of("v2", v2Key)
+        );
+        assertEquals("v2", rotated.getActiveKeyVersion());
+        assertEquals("LegacySecret#2026", rotated.decrypt(v1Cipher));
+
+        String v2Cipher = rotated.encrypt("NewSecret#2026");
+        assertTrue(v2Cipher.startsWith("ENC:v2:"));
+        assertEquals("NewSecret#2026", rotated.decrypt(v2Cipher));
+
+        assertThrows(SecurityException.class, () -> rotated.decrypt("ENC:v99:AAAA"));
     }
 }

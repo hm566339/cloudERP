@@ -23,4 +23,10 @@ public class EInvoiceGenerateRequestDto {
      * Optional client idempotency key to prevent double submissions across retries.
      */
     private String idempotencyKey;
+
+    /**
+     * Optional target environment ("SANDBOX" or "PRODUCTION").
+     * Strictly enforced with zero cross-environment fallback.
+     */
+    private String environment;
 }

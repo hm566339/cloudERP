@@ -106,6 +106,7 @@ const BudgetManagement = lazy(() => import("../features/finance/pages/BudgetMana
 const ApprovalWorkflow = lazy(() => import("../features/purchase/pages/ApprovalWorkflow"));
 const AuditLogsPage = lazy(() => import("../features/audit/pages/AuditLogsPage"));
 const SalesSettings = lazy(() => import("../features/finance/pages/SalesSettings"));
+const TaxComplianceSettings = lazy(() => import("../features/finance/pages/TaxComplianceSettings"));
 const ExpenseTracking = lazy(() => import("../features/finance/pages/ExpenseTracking"));
 
 export const SharedAccountsRoutes = ({ prefix = '' }) => {
@@ -1100,6 +1101,7 @@ export const SharedAccountsRoutes = ({ prefix = '' }) => {
 
       {/* Settings */}
       <Route path={`${prefix}settings/sales`} element={<ProtectedRoute module="FINANCE"><SalesSettings /></ProtectedRoute>} />
+      <Route path={`${prefix}settings/tax-compliance`} element={<ProtectedRoute module="SETTINGS"><TaxComplianceSettings /></ProtectedRoute>} />
       <Route path={`${prefix}settings/workflow`} element={<ProtectedRoute module="APPROVALS"><ApprovalWorkflow /></ProtectedRoute>} />
       <Route path={`${prefix}settings/audit-logs`} element={<ProtectedRoute module="AUDIT_LOGS"><AuditLogsPage moduleFilter="Accounts" /></ProtectedRoute>} />
 

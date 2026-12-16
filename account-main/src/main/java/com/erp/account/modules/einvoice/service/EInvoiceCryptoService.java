@@ -14,7 +14,12 @@ import java.nio.ByteBuffer;
 import java.nio.charset.StandardCharsets;
 import java.security.SecureRandom;
 import java.util.Base64;
+import java.util.Collections;
+import java.util.HashMap;
 import java.util.HexFormat;
+import java.util.Map;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /**
  * Enterprise-grade cryptographic service for e-Invoice API credentials, secrets, and auth tokens.
@@ -34,26 +39,46 @@ public class EInvoiceCryptoService {
     private static final int GCM_IV_LENGTH_BYTES = 12;
     private static final int GCM_TAG_LENGTH_BITS = 128;
     private static final String CIPHER_PREFIX_V1 = "ENC:v1:";
+    private static final Pattern VERSIONED_CIPHER_PATTERN = Pattern.compile("^ENC:(v\\d+):(.+)$", Pattern.DOTALL);
 
     private final SecretKey masterKey;
+    private final String activeKeyVersion;
+    private final Map<String, SecretKey> keyRing;
     private final SecureRandom secureRandom;
     private final boolean configured;
 
     /**
      * Primary Spring dependency injection constructor.
-     * Explicitly marked with @Autowired to instruct Spring to use this constructor
-     * when multiple constructors exist in the class.
+     * Preserves ENC:v1: backward compatibility while preparing versioned key-ring support for future v2 rotation.
      */
     @Autowired
     public EInvoiceCryptoService(@Value("${erp.einvoice.security.master-key:}") String masterKeyProperty) {
+        this(masterKeyProperty, "v1", Collections.emptyMap());
+    }
+
+    public EInvoiceCryptoService(
+            String primaryMasterKeyProperty,
+            String activeKeyVersion,
+            Map<String, String> additionalVersionedKeys) {
         this.secureRandom = new SecureRandom();
-        if (StringUtils.hasText(masterKeyProperty)) {
-            this.masterKey = resolveKey(masterKeyProperty.trim());
-            this.configured = true;
-            log.info("EInvoiceCryptoService successfully initialized with externally configured AES-256 master key.");
+        this.activeKeyVersion = StringUtils.hasText(activeKeyVersion) ? activeKeyVersion.trim() : "v1";
+        Map<String, SecretKey> keys = new HashMap<>();
+        if (StringUtils.hasText(primaryMasterKeyProperty)) {
+            keys.put("v1", resolveKey(primaryMasterKeyProperty.trim()));
+        }
+        if (additionalVersionedKeys != null) {
+            additionalVersionedKeys.forEach((ver, rawKey) -> {
+                if (StringUtils.hasText(ver) && StringUtils.hasText(rawKey)) {
+                    keys.put(ver.trim(), resolveKey(rawKey.trim()));
+                }
+            });
+        }
+        this.keyRing = Collections.unmodifiableMap(keys);
+        this.masterKey = this.keyRing.getOrDefault(this.activeKeyVersion, this.keyRing.get("v1"));
+        this.configured = this.masterKey != null;
+        if (this.configured) {
+            log.info("EInvoiceCryptoService successfully initialized with externally configured AES-256 master key (activeVersion={}).", this.activeKeyVersion);
         } else {
-            this.masterKey = null;
-            this.configured = false;
             log.warn("EInvoiceCryptoService: No master encryption key configured ('erp.einvoice.security.master-key' is empty). " +
                     "Production secrets cannot be encrypted. Only MOCK mode is permitted until master key is supplied.");
         }
@@ -71,13 +96,21 @@ public class EInvoiceCryptoService {
      */
     EInvoiceCryptoService(byte[] rawKeyBytes) {
         this.secureRandom = new SecureRandom();
+        this.activeKeyVersion = "v1";
         if (rawKeyBytes != null && rawKeyBytes.length == 32) {
-            this.masterKey = new SecretKeySpec(rawKeyBytes, ALGORITHM);
+            SecretKey key = new SecretKeySpec(rawKeyBytes, ALGORITHM);
+            this.masterKey = key;
+            this.keyRing = Collections.singletonMap("v1", key);
             this.configured = true;
         } else {
             this.masterKey = null;
+            this.keyRing = Collections.emptyMap();
             this.configured = false;
         }
+    }
+
+    public String getActiveKeyVersion() {
+        return activeKeyVersion;
     }
 
     public boolean isMasterKeyConfigured() {
@@ -116,7 +149,7 @@ public class EInvoiceCryptoService {
             byteBuffer.put(iv);
             byteBuffer.put(cipherText);
 
-            return CIPHER_PREFIX_V1 + Base64.getEncoder().encodeToString(byteBuffer.array());
+            return "ENC:" + activeKeyVersion + ":" + Base64.getEncoder().encodeToString(byteBuffer.array());
         } catch (Exception e) {
             log.error("Failed to encrypt sensitive e-Invoice credential: {}", e.getMessage());
             throw new SecurityException("Cryptographic encryption failure", e);
@@ -135,21 +168,27 @@ public class EInvoiceCryptoService {
             return cipherText;
         }
 
-        if (!cipherText.startsWith(CIPHER_PREFIX_V1)) {
-            // Not encrypted with v1 prefix (e.g. legacy plain record or unencrypted test fixture)
-            log.warn("Attempting to read credential without ENC:v1: prefix. Treating as legacy unencrypted string.");
+        Matcher matcher = VERSIONED_CIPHER_PATTERN.matcher(cipherText);
+        if (!matcher.matches()) {
+            // Not encrypted with ENC:vN: prefix (e.g. legacy plain record or unencrypted test fixture)
+            log.warn("Attempting to read credential without ENC:vN: prefix. Treating as legacy unencrypted string.");
             return cipherText;
         }
 
-        if (!isMasterKeyConfigured()) {
-            throw new IllegalStateException(
-                    "Cannot decrypt credential: e-Invoice master key is not configured. " +
-                    "Supply 'erp.einvoice.security.master-key' to decrypt credentials."
-            );
+        String keyVersion = matcher.group(1);
+        String base64Payload = matcher.group(2);
+        SecretKey decryptionKey = keyRing.get(keyVersion);
+        if (decryptionKey == null) {
+            if (!isMasterKeyConfigured()) {
+                throw new IllegalStateException(
+                        "Cannot decrypt credential: e-Invoice master key is not configured. " +
+                        "Supply 'erp.einvoice.security.master-key' to decrypt credentials."
+                );
+            }
+            throw new SecurityException("Unknown or unconfigured encryption key version: " + keyVersion);
         }
 
         try {
-            String base64Payload = cipherText.substring(CIPHER_PREFIX_V1.length());
             byte[] decoded = Base64.getDecoder().decode(base64Payload);
 
             if (decoded.length < GCM_IV_LENGTH_BYTES + (GCM_TAG_LENGTH_BITS / 8)) {
@@ -165,7 +204,7 @@ public class EInvoiceCryptoService {
 
             Cipher cipher = Cipher.getInstance(CIPHER_TRANSFORMATION);
             GCMParameterSpec parameterSpec = new GCMParameterSpec(GCM_TAG_LENGTH_BITS, iv);
-            cipher.init(Cipher.DECRYPT_MODE, masterKey, parameterSpec);
+            cipher.init(Cipher.DECRYPT_MODE, decryptionKey, parameterSpec);
 
             byte[] decrypted = cipher.doFinal(encryptedBytes);
             return new String(decrypted, StandardCharsets.UTF_8);

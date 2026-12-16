@@ -152,6 +152,8 @@ erp:
       connect-timeout-ms: ${NIC_EINVOICE_CONNECT_TIMEOUT_MS:10000}
       read-timeout-ms: ${NIC_EINVOICE_READ_TIMEOUT_MS:30000}
       public-key-path: ${NIC_EINVOICE_PUBLIC_KEY_PATH:}
+    iris:
+      security-master-key-reference: ERP_EINVOICE_SECURITY_MASTER_KEY
     rabbitmq:
       exchange: ${ERP_EINVOICE_RABBITMQ_EXCHANGE:erp.einvoice.exchange}
       dlx-exchange: ${ERP_EINVOICE_RABBITMQ_DLX:erp.einvoice.dlx}

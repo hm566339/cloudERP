@@ -3,10 +3,18 @@ import useListQuery from '../../../hooks/useListQuery';
 import SearchInput from '../../../components/common/SearchInput';
 import {
   FileText, Plus, Download, Mail, Edit, Trash2, CheckCircle, XCircle,
-  ArrowRightCircle, CheckSquare, RefreshCw, Eye
+  ArrowRightCircle, CheckSquare, RefreshCw, Eye, QrCode
 } from 'lucide-react';
 import { useParams, useLocation, useNavigate, Link } from 'react-router-dom';
 import { salesInvoicesApi, customersApi } from '../../../api/account';
+import {
+  useGetOrgEInvoiceSettingQuery,
+  useGenerateEInvoiceMutation,
+} from '../../../api/account/accounting.api';
+import {
+  isEInvoiceFeatureEnabled,
+  canGenerateEInvoiceForInvoice,
+} from '../../../utils/einvoiceHelper';
 import { useApiQuery, useApiMutation } from '../../../hooks/useApi';
 import InvoiceFormModal from '../components/InvoiceFormModal';
 import CustomerFormModal from '../../account/components/CustomerFormModal';
@@ -227,6 +235,10 @@ export default function SalesInvoices() {
       label: customer.customerName || customer.name || customer.customerCode || customer.id,
       value: customer.id
     })), [customers]);
+
+  const { data: orgEInvoiceRes } = useGetOrgEInvoiceSettingQuery({ companyId }, { skip: !companyId });
+  const einvoiceEnabled = isEInvoiceFeatureEnabled(orgEInvoiceRes?.data || orgEInvoiceRes);
+  const [generateEInvoice] = useGenerateEInvoiceMutation();
 
   // Mutations
   const { mutateAsync: createInvoice, isLoading: isCreating } = useApiMutation(salesInvoicesApi.create, {
@@ -709,6 +721,25 @@ export default function SalesInvoices() {
                 isDestructive: true
               })) {
                 handleAction(cancelInvoice, item.id, 'Invoice cancelled');
+              }
+            }
+          });
+        }
+
+        if (canGenerateEInvoiceForInvoice(einvoiceEnabled, item) && canEdit()) {
+          actions.push({
+            key: 'generate-einvoice',
+            label: 'Generate IRN',
+            tooltip: 'Generate E-Invoice IRN',
+            'aria-label': 'Generate E-Invoice IRN',
+            icon: QrCode,
+            onClick: async () => {
+              try {
+                await generateEInvoice({ companyId, invoiceId: item.id }).unwrap();
+                dispatch(addAlert({ type: 'success', message: 'E-Invoice generation queued' }));
+                refetch();
+              } catch (err) {
+                dispatch(addAlert({ type: 'error', message: err?.data?.message || 'Failed to generate E-Invoice' }));
               }
             }
           });

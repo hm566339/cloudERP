@@ -5,5 +5,9 @@ public enum EInvoiceAction {
     GENERATE,
     CANCEL,
     RECONCILE,
-    SYNC_STATUS
+    SYNC_STATUS,
+    ORG_ENABLED,
+    ORG_DISABLED,
+    CONFIG_UPDATED,
+    BLOCKED_DISABLED
 }

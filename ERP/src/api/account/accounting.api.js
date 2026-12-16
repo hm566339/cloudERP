@@ -632,6 +632,110 @@ export const accountingApiSlice = baseApi.injectEndpoints({
       },
       invalidatesTags: ['Accounting'],
     }),
+    getOrgEInvoiceSetting: builder.query({
+      query: ({ companyId } = {}) => ({
+        url: '/api/account/v1/einvoice/organization-setting',
+        headers: companyId ? { 'X-Company-Id': companyId } : undefined,
+      }),
+      providesTags: ['Accounting'],
+    }),
+    updateOrgEInvoiceSetting: builder.mutation({
+      query: ({ companyId, enabled, reason }) => ({
+        url: '/api/account/v1/einvoice/organization-setting',
+        method: 'PUT',
+        headers: companyId ? { 'X-Company-Id': companyId } : undefined,
+        data: { enabled, reason },
+      }),
+      invalidatesTags: ['Accounting'],
+    }),
+    getEInvoiceConfig: builder.query({
+      query: ({ companyId, gstRegistrationId, environment = 'SANDBOX' }) => ({
+        url: '/api/account/v1/einvoice/config',
+        params: { gstRegistrationId, environment },
+        headers: companyId ? { 'X-Company-Id': companyId } : undefined,
+      }),
+      providesTags: ['Accounting'],
+    }),
+    saveEInvoiceConfig: builder.mutation({
+      query: ({ companyId, ...data }) => ({
+        url: '/api/account/v1/einvoice/config',
+        method: 'PUT',
+        headers: companyId ? { 'X-Company-Id': companyId } : undefined,
+        data,
+      }),
+      invalidatesTags: ['Accounting'],
+    }),
+    generateEInvoice: builder.mutation({
+      query: ({ companyId, invoiceId, gstRegistrationId, idempotencyKey }) => ({
+        url: `/api/account/v1/einvoice/invoices/${invoiceId}/generate`,
+        method: 'POST',
+        headers: companyId ? { 'X-Company-Id': companyId } : undefined,
+        data: { gstRegistrationId, idempotencyKey },
+      }),
+      invalidatesTags: ['Accounting'],
+    }),
+    getEInvoiceStatus: builder.query({
+      query: ({ companyId, invoiceId }) => ({
+        url: `/api/account/v1/einvoice/invoices/${invoiceId}/status`,
+        headers: companyId ? { 'X-Company-Id': companyId } : undefined,
+      }),
+      providesTags: ['Accounting'],
+    }),
+    cancelEInvoice: builder.mutation({
+      query: ({ companyId, invoiceId, cancelReason, remarks }) => ({
+        url: `/api/account/v1/einvoice/invoices/${invoiceId}/cancel`,
+        method: 'POST',
+        headers: companyId ? { 'X-Company-Id': companyId } : undefined,
+        data: { cancelReason, remarks },
+      }),
+      invalidatesTags: ['Accounting'],
+    }),
+    reconcileEInvoice: builder.mutation({
+      query: ({ companyId, invoiceId }) => ({
+        url: `/api/account/v1/einvoice/invoices/${invoiceId}/reconcile`,
+        method: 'POST',
+        headers: companyId ? { 'X-Company-Id': companyId } : undefined,
+      }),
+      invalidatesTags: ['Accounting'],
+    }),
+    getIrisReadiness: builder.query({
+      query: ({ companyId, environment = 'SANDBOX' } = {}) => ({
+        url: '/api/account/v1/einvoice/iris/readiness',
+        params: { environment },
+        headers: companyId ? { 'X-Company-Id': companyId } : undefined,
+      }),
+      providesTags: ['Accounting'],
+    }),
+    getPlatformIrpConfig: builder.query({
+      query: ({ environment = 'SANDBOX' } = {}) => ({
+        url: `/api/account/v1/admin/einvoice/iris/platform-config/${environment}`,
+      }),
+      providesTags: ['Accounting'],
+    }),
+    savePlatformIrpConfig: builder.mutation({
+      query: ({ environment = 'SANDBOX', ...data }) => ({
+        url: `/api/account/v1/admin/einvoice/iris/platform-config/${environment}`,
+        method: 'PUT',
+        data,
+      }),
+      invalidatesTags: ['Accounting'],
+    }),
+    rotatePlatformIrpCredentials: builder.mutation({
+      query: ({ environment = 'SANDBOX', ...data }) => ({
+        url: `/api/account/v1/admin/einvoice/iris/platform-config/${environment}/rotate`,
+        method: 'POST',
+        data,
+      }),
+      invalidatesTags: ['Accounting'],
+    }),
+    updatePlatformIrpApproval: builder.mutation({
+      query: ({ environment = 'SANDBOX', ...data }) => ({
+        url: `/api/account/v1/admin/einvoice/iris/platform-config/${environment}/approval`,
+        method: 'POST',
+        data,
+      }),
+      invalidatesTags: ['Accounting'],
+    }),
   }),
 })
 
@@ -693,5 +797,18 @@ export const {
   useCreateGstRegistrationMutation,
   useUpdateGstRegistrationMutation,
   useDeleteGstRegistrationMutation,
+  useGetOrgEInvoiceSettingQuery,
+  useUpdateOrgEInvoiceSettingMutation,
+  useGetEInvoiceConfigQuery,
+  useSaveEInvoiceConfigMutation,
+  useGenerateEInvoiceMutation,
+  useGetEInvoiceStatusQuery,
+  useCancelEInvoiceMutation,
+  useReconcileEInvoiceMutation,
+  useGetIrisReadinessQuery,
+  useGetPlatformIrpConfigQuery,
+  useSavePlatformIrpConfigMutation,
+  useRotatePlatformIrpCredentialsMutation,
+  useUpdatePlatformIrpApprovalMutation,
 } = accountingApiSlice
 

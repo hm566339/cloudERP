@@ -1,10 +1,13 @@
 package com.erp.account.modules.einvoice.service;
 
 import com.erp.account.enums.EinvoiceStatus;
+import com.erp.account.modules.company.entity.Company;
+import com.erp.account.modules.company.repository.CompanyRepository;
 import com.erp.account.modules.einvoice.dto.EInvoiceQueueMessage;
 import com.erp.account.modules.einvoice.entity.CompanyEInvoiceConfig;
 import com.erp.account.modules.einvoice.entity.EInvoiceAuditLog;
 import com.erp.account.modules.einvoice.entity.EInvoiceJob;
+import com.erp.account.modules.einvoice.entity.OrganizationEInvoiceSetting;
 import com.erp.account.modules.einvoice.enums.EInvoiceAction;
 import com.erp.account.modules.einvoice.enums.EInvoiceProviderType;
 import com.erp.account.modules.einvoice.provider.EInvoiceProvider;
@@ -13,6 +16,7 @@ import com.erp.account.modules.einvoice.provider.dto.EInvoiceProviderResult;
 import com.erp.account.modules.einvoice.repository.CompanyEInvoiceConfigRepository;
 import com.erp.account.modules.einvoice.repository.EInvoiceAuditLogRepository;
 import com.erp.account.modules.einvoice.repository.EInvoiceJobRepository;
+import com.erp.account.modules.einvoice.repository.OrganizationEInvoiceSettingRepository;
 import com.erp.account.modules.gst.entity.GstRegistration;
 import com.erp.account.modules.gst.repository.GstRegistrationRepository;
 import com.erp.account.modules.salesinvoice.entity.SalesInvoice;
@@ -24,6 +28,7 @@ import org.springframework.amqp.rabbit.annotation.RabbitListener;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.support.TransactionTemplate;
+import org.springframework.util.StringUtils;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -54,6 +59,20 @@ public class EInvoiceWorker {
     private final EInvoicePayloadBuilder payloadBuilder;
     private final List<EInvoiceProvider> providers;
     private final TransactionTemplate transactionTemplate;
+
+    @Autowired(required = false)
+    private OrganizationEInvoiceSettingRepository organizationSettingRepository;
+
+    @Autowired(required = false)
+    private CompanyRepository companyRepository;
+
+    public void setOrganizationSettingRepository(OrganizationEInvoiceSettingRepository organizationSettingRepository) {
+        this.organizationSettingRepository = organizationSettingRepository;
+    }
+
+    public void setCompanyRepository(CompanyRepository companyRepository) {
+        this.companyRepository = companyRepository;
+    }
 
     @Autowired
     public EInvoiceWorker(
@@ -185,6 +204,30 @@ public class EInvoiceWorker {
             return null;
         }
 
+        if (!isOrganizationEInvoiceEnabled(job.getCompanyId())) {
+            log.warn("Organization E-Invoice is disabled; blocking queued job {} for invoice {} without calling provider",
+                    job.getId(), invoice.getId());
+            job.setStatus(EinvoiceStatus.FAILED);
+            job.setFailureReason("Organization E-Invoice is disabled");
+            jobRepository.save(job);
+
+            if (invoice.getEinvoiceStatus() != EinvoiceStatus.GENERATED) {
+                invoice.setEinvoiceStatus(EinvoiceStatus.FAILED);
+                invoice.setEinvoiceFailureReason("Organization E-Invoice is disabled");
+                salesInvoiceRepository.save(invoice);
+            }
+
+            auditLogRepository.save(EInvoiceAuditLog.builder()
+                    .jobId(job.getId())
+                    .companyId(job.getCompanyId())
+                    .invoiceId(invoice.getId())
+                    .action(EInvoiceAction.BLOCKED_DISABLED)
+                    .provider("SYSTEM")
+                    .errorMessage("Organization E-Invoice is disabled")
+                    .build());
+            return null;
+        }
+
         // Mark Job and Invoice as PROCESSING
         job.setStatus(EinvoiceStatus.PROCESSING);
         job.setRetryCount(job.getRetryCount() + 1);
@@ -208,9 +251,14 @@ public class EInvoiceWorker {
             return null;
         }
 
-        // Resolve Provider & Config
-        CompanyEInvoiceConfig config = configRepository.findByCompanyIdAndGstRegistrationIdAndIsActiveTrue(job.getCompanyId(), supplierReg.getId())
-                .orElse(null);
+        // Resolve Provider & Config strictly for requested environment (zero cross-environment fallback)
+        CompanyEInvoiceConfig config;
+        try {
+            config = resolveActiveConfig(job.getCompanyId(), supplierReg.getId(), message.getEnvironment());
+        } catch (IllegalStateException ex) {
+            failJob(job, invoice, PayloadSanitizer.sanitize(ex.getMessage()), "MISSING_ENVIRONMENT_CONFIG");
+            return null;
+        }
 
         EInvoiceProviderType providerType = config != null ? config.getProviderName() : EInvoiceProviderType.MOCK;
         EInvoiceProvider provider = resolveProvider(providerType);
@@ -337,6 +385,44 @@ public class EInvoiceWorker {
                 .executionDurationMs(duration)
                 .createdAt(LocalDateTime.now())
                 .build());
+    }
+
+    private boolean isOrganizationEInvoiceEnabled(UUID companyId) {
+        if (organizationSettingRepository == null || companyId == null) {
+            return false;
+        }
+        UUID organizationId = companyRepository != null
+                ? companyRepository.findById(companyId).map(Company::getOrganizationId).orElse(companyId)
+                : companyId;
+        return organizationSettingRepository.findByOrganizationId(organizationId)
+                .map(s -> Boolean.TRUE.equals(s.getEinvoiceEnabled()))
+                .orElse(false);
+    }
+
+    private CompanyEInvoiceConfig resolveActiveConfig(UUID companyId, UUID gstRegistrationId, String requestedEnvironment) {
+        if (gstRegistrationId == null) {
+            return null;
+        }
+        if (StringUtils.hasText(requestedEnvironment)) {
+            String normalizedEnv = requestedEnvironment.trim().toUpperCase();
+            if (!"SANDBOX".equals(normalizedEnv) && !"PRODUCTION".equals(normalizedEnv)) {
+                throw new IllegalStateException("Invalid environment: " + normalizedEnv);
+            }
+            return configRepository
+                    .findByCompanyIdAndGstRegistrationIdAndEnvironmentAndIsActiveTrue(companyId, gstRegistrationId, normalizedEnv)
+                    .orElseThrow(() -> new IllegalStateException(
+                            "No active E-Invoice configuration found for environment: " + normalizedEnv));
+        }
+        List<CompanyEInvoiceConfig> activeConfigs = configRepository
+                .findAllByCompanyIdAndGstRegistrationIdAndIsActiveTrue(companyId, gstRegistrationId);
+        if (activeConfigs == null || activeConfigs.isEmpty()) {
+            return null;
+        }
+        if (activeConfigs.size() > 1) {
+            throw new IllegalStateException(
+                    "Multiple active E-Invoice configurations found across environments. Specify environment explicitly.");
+        }
+        return activeConfigs.get(0);
     }
 
     private EInvoiceProvider resolveProvider(EInvoiceProviderType type) {

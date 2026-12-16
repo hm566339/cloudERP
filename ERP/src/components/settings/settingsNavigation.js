@@ -135,7 +135,7 @@ export const MODULE_SETTINGS_CONFIG = [
     label: 'Accounting Module',
     shortLabel: 'Accounting',
     path: '/settings/sales',
-    aliases: ['/settings/sales', '/accounts/settings/sales', '/settings/account', '/accounts/settings'],
+    aliases: ['/settings/sales', '/accounts/settings/sales', '/accounts/settings/tax-compliance', '/settings/tax-compliance', '/settings/account', '/accounts/settings'],
     icon: Calculator,
     description: 'Quotation terms, delivery conditions, warranty terms, and billing rules',
     category: 'module',

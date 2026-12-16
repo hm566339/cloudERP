@@ -22,6 +22,7 @@ public class EInvoiceQueueMessage implements Serializable {
     private UUID invoiceId;
     private UUID gstRegistrationId;
     private String idempotencyKey;
+    private String environment;
     private int attempt;
     private LocalDateTime timestamp;
 }

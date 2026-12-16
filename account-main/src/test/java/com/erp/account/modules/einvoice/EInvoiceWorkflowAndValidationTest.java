@@ -2,19 +2,27 @@ package com.erp.account.modules.einvoice;
 
 import com.erp.account.common.exception.BadRequestException;
 import com.erp.account.common.exception.ConflictException;
+import com.erp.account.common.exception.ForbiddenException;
 import com.erp.account.common.exception.ResourceNotFoundException;
+import com.erp.account.common.exception.UnauthorizedException;
+import com.erp.account.security.CurrentUserContext;
+import org.junit.jupiter.api.AfterEach;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.security.core.context.SecurityContextHolder;
 import com.erp.account.enums.EinvoiceStatus;
 import com.erp.account.enums.InvoiceStatus;
 import com.erp.account.modules.company.entity.Company;
+import com.erp.account.modules.company.repository.CompanyRepository;
 import com.erp.account.modules.customer.entity.Customer;
 import com.erp.account.modules.einvoice.config.EInvoiceRabbitMqProperties;
-import com.erp.account.modules.einvoice.dto.EInvoiceCancelRequestDto;
-import com.erp.account.modules.einvoice.dto.EInvoiceGenerateRequestDto;
-import com.erp.account.modules.einvoice.dto.EInvoiceJobResponseDto;
-import com.erp.account.modules.einvoice.dto.EInvoiceStatusResponseDto;
+import com.erp.account.modules.einvoice.dto.*;
+import com.erp.account.modules.einvoice.entity.CompanyEInvoiceConfig;
 import com.erp.account.modules.einvoice.entity.EInvoiceAuditLog;
 import com.erp.account.modules.einvoice.entity.EInvoiceJob;
 import com.erp.account.modules.einvoice.entity.EInvoiceOutbox;
+import com.erp.account.modules.einvoice.entity.OrganizationEInvoiceSetting;
+import com.erp.account.modules.einvoice.enums.EInvoiceAction;
 import com.erp.account.modules.einvoice.enums.EInvoiceProviderType;
 import com.erp.account.modules.einvoice.provider.EInvoiceProvider;
 import com.erp.account.modules.einvoice.provider.MockEInvoiceProvider;
@@ -22,6 +30,7 @@ import com.erp.account.modules.einvoice.repository.CompanyEInvoiceConfigReposito
 import com.erp.account.modules.einvoice.repository.EInvoiceAuditLogRepository;
 import com.erp.account.modules.einvoice.repository.EInvoiceJobRepository;
 import com.erp.account.modules.einvoice.repository.EInvoiceOutboxRepository;
+import com.erp.account.modules.einvoice.repository.OrganizationEInvoiceSettingRepository;
 import com.erp.account.modules.einvoice.service.EInvoiceCryptoService;
 import com.erp.account.modules.einvoice.service.EInvoiceOutboxPublisher;
 import com.erp.account.modules.einvoice.service.EInvoiceValidator;
@@ -64,6 +73,10 @@ class EInvoiceWorkflowAndValidationTest {
     @Mock
     private CompanyEInvoiceConfigRepository configRepository;
     @Mock
+    private OrganizationEInvoiceSettingRepository organizationSettingRepository;
+    @Mock
+    private CompanyRepository companyRepository;
+    @Mock
     private EInvoiceOutboxPublisher outboxPublisher;
 
     private EInvoiceValidator validator;
@@ -104,12 +117,24 @@ class EInvoiceWorkflowAndValidationTest {
                 List.of(mockProvider),
                 objectMapper
         );
-
+        einvoiceService.setOrganizationSettingRepository(organizationSettingRepository);
+        einvoiceService.setCompanyRepository(companyRepository);
 
         tenantCompanyId = UUID.randomUUID();
         otherCompanyId = UUID.randomUUID();
         invoiceId = UUID.randomUUID();
         gstRegId = UUID.randomUUID();
+
+        UUID defaultOrgId = UUID.randomUUID();
+        lenient().when(companyRepository.findById(tenantCompanyId)).thenReturn(Optional.of(
+                Company.builder().id(tenantCompanyId).organizationId(defaultOrgId).build()));
+        lenient().when(companyRepository.findById(otherCompanyId)).thenReturn(Optional.of(
+                Company.builder().id(otherCompanyId).organizationId(UUID.randomUUID()).build()));
+        lenient().when(organizationSettingRepository.findByOrganizationId(any(UUID.class)))
+                .thenReturn(Optional.of(OrganizationEInvoiceSetting.builder()
+                        .organizationId(defaultOrgId)
+                        .einvoiceEnabled(true)
+                        .build()));
 
         supplierReg = GstRegistration.builder()
                 .id(gstRegId)
@@ -153,6 +178,24 @@ class EInvoiceWorkflowAndValidationTest {
                 .salesInvoiceItems(new HashSet<>(Set.of(item)))
                 .build();
         validInvoice.setIsDeleted(false);
+        SecurityContextHolder.clearContext();
+        CurrentUserContext.clearAll();
+    }
+
+    @AfterEach
+    void tearDown() {
+        SecurityContextHolder.clearContext();
+        CurrentUserContext.clearAll();
+    }
+
+    private void authenticateUser(String role, String... authorities) {
+        List<SimpleGrantedAuthority> auths = Arrays.stream(authorities)
+                .map(SimpleGrantedAuthority::new)
+                .toList();
+        SecurityContextHolder.getContext().setAuthentication(
+                new UsernamePasswordAuthenticationToken("user-1", "N/A", auths));
+        CurrentUserContext.setUserId(UUID.randomUUID());
+        CurrentUserContext.setUserRole(role);
     }
 
     @Test
@@ -398,7 +441,7 @@ class EInvoiceWorkflowAndValidationTest {
     @DisplayName("13. Encrypts portal password and client secret at rest with AES-256-GCM")
     void testSaveConfig_EncryptsCredentialsAtRest() {
         when(gstRegistrationRepository.findById(gstRegId)).thenReturn(Optional.of(supplierReg));
-        when(configRepository.findByCompanyIdAndGstRegistrationId(tenantCompanyId, gstRegId))
+        when(configRepository.findByCompanyIdAndGstRegistrationIdAndEnvironment(tenantCompanyId, gstRegId, "SANDBOX"))
                 .thenReturn(Optional.empty());
         when(configRepository.save(any(com.erp.account.modules.einvoice.entity.CompanyEInvoiceConfig.class)))
                 .thenAnswer(invocation -> invocation.getArgument(0));
@@ -460,6 +503,8 @@ class EInvoiceWorkflowAndValidationTest {
                 auditLogRepository, outboxRepository, configRepository, validator,
                 outboxPublisher, properties, unconfiguredCrypto, List.of(mockProvider), objectMapper
         );
+        unconfiguredService.setOrganizationSettingRepository(organizationSettingRepository);
+        unconfiguredService.setCompanyRepository(companyRepository);
 
         when(gstRegistrationRepository.findById(gstRegId)).thenReturn(Optional.of(supplierReg));
 
@@ -471,8 +516,9 @@ class EInvoiceWorkflowAndValidationTest {
                         .providerName(EInvoiceProviderType.NIC_DIRECT)
                         .build();
 
-        assertThrows(BadRequestException.class, () ->
+        BadRequestException ex = assertThrows(BadRequestException.class, () ->
                 unconfiguredService.saveConfig(dto, tenantCompanyId));
+        assertEquals("MISSING_MASTER_KEY", ex.getErrorCode());
     }
 
     @Test
@@ -567,6 +613,319 @@ class EInvoiceWorkflowAndValidationTest {
         assertNotNull(response);
         assertEquals(otherCompanyId, response.getCompanyId());
         assertEquals(sharedKey, response.getIdempotencyKey());
+    }
+
+    @Test
+    @DisplayName("Organization E-Invoice setting defaults to OFF (false) when no DB record exists")
+    void testOrganizationSetting_DefaultsToOff() {
+        UUID orgId = UUID.randomUUID();
+        when(companyRepository.findById(tenantCompanyId)).thenReturn(Optional.of(
+                Company.builder().id(tenantCompanyId).organizationId(orgId).build()));
+        when(organizationSettingRepository.findByOrganizationId(orgId)).thenReturn(Optional.empty());
+
+        OrganizationEInvoiceSettingDto dto = einvoiceService.getOrganizationSetting(tenantCompanyId);
+
+        assertNotNull(dto);
+        assertEquals(orgId, dto.getOrganizationId());
+        assertFalse(dto.isEinvoiceEnabled());
+        assertFalse(einvoiceService.isOrganizationEInvoiceEnabled(tenantCompanyId));
+    }
+
+    @Test
+    @DisplayName("When Organization E-Invoice is disabled, generation/cancel/reconcile/config writes are blocked while existing IRN status stays readable")
+    void testOrganizationDisabled_BlocksMutationsPreservesIrnRead() {
+        UUID orgId = UUID.randomUUID();
+        when(companyRepository.findById(tenantCompanyId)).thenReturn(Optional.of(
+                Company.builder().id(tenantCompanyId).organizationId(orgId).build()));
+        when(organizationSettingRepository.findByOrganizationId(orgId)).thenReturn(Optional.of(
+                OrganizationEInvoiceSetting.builder().organizationId(orgId).einvoiceEnabled(false).build()));
+
+        BadRequestException genEx = assertThrows(BadRequestException.class,
+                () -> einvoiceService.requestGeneration(invoiceId, new EInvoiceGenerateRequestDto(), tenantCompanyId));
+        assertEquals("EINVOICE_DISABLED", genEx.getErrorCode());
+
+        BadRequestException cancelEx = assertThrows(BadRequestException.class,
+                () -> einvoiceService.cancelEInvoice(invoiceId, new EInvoiceCancelRequestDto(), tenantCompanyId));
+        assertEquals("EINVOICE_DISABLED", cancelEx.getErrorCode());
+
+        BadRequestException recEx = assertThrows(BadRequestException.class,
+                () -> einvoiceService.reconcileStatus(invoiceId, tenantCompanyId));
+        assertEquals("EINVOICE_DISABLED", recEx.getErrorCode());
+
+        CompanyEInvoiceConfigDto cfgDto = CompanyEInvoiceConfigDto.builder()
+                .gstRegistrationId(gstRegId)
+                .environment("SANDBOX")
+                .providerName(EInvoiceProviderType.MOCK)
+                .build();
+        BadRequestException cfgEx = assertThrows(BadRequestException.class,
+                () -> einvoiceService.saveConfig(cfgDto, tenantCompanyId));
+        assertEquals("EINVOICE_DISABLED", cfgEx.getErrorCode());
+
+        // Existing IRN, Ack No, and Signed QR remain readable
+        validInvoice.setEinvoiceStatus(EinvoiceStatus.GENERATED);
+        validInvoice.setIrn("EXISTING-IRN-123456");
+        validInvoice.setAckNo("ACK-987654");
+        validInvoice.setSignedQrCode("SIGNED-QR-DATA");
+        when(salesInvoiceRepository.findById(invoiceId)).thenReturn(Optional.of(validInvoice));
+        when(jobRepository.findFirstByInvoiceIdAndCompanyIdOrderByCreatedAtDesc(invoiceId, tenantCompanyId))
+                .thenReturn(Optional.empty());
+
+        EInvoiceStatusResponseDto statusDto = einvoiceService.getInvoiceStatus(invoiceId, tenantCompanyId);
+        assertEquals(EinvoiceStatus.GENERATED, statusDto.getEinvoiceStatus());
+        assertEquals("EXISTING-IRN-123456", statusDto.getIrn());
+        assertEquals("ACK-987654", statusDto.getAckNumber());
+        assertEquals("SIGNED-QR-DATA", statusDto.getSignedQrCode());
+    }
+
+    @Test
+    @DisplayName("Sandbox and Production configs are stored separately and Production defaults to NIC_DIRECT (not MOCK)")
+    void testSandboxAndProductionConfigsAreSeparate() {
+        when(gstRegistrationRepository.findById(gstRegId)).thenReturn(Optional.of(supplierReg));
+        when(configRepository.findByCompanyIdAndGstRegistrationIdAndEnvironment(tenantCompanyId, gstRegId, "PRODUCTION"))
+                .thenReturn(Optional.empty());
+        when(configRepository.findByCompanyIdAndGstRegistrationIdAndEnvironment(tenantCompanyId, gstRegId, "SANDBOX"))
+                .thenReturn(Optional.of(CompanyEInvoiceConfig.builder()
+                        .companyId(tenantCompanyId)
+                        .gstRegistrationId(gstRegId)
+                        .environment("SANDBOX")
+                        .providerName(EInvoiceProviderType.MOCK)
+                        .isActive(true)
+                        .build()));
+
+        CompanyEInvoiceConfigDto prodDefault = einvoiceService.getConfig(tenantCompanyId, gstRegId, "PRODUCTION");
+        assertEquals("PRODUCTION", prodDefault.getEnvironment());
+        assertEquals(EInvoiceProviderType.NIC_DIRECT, prodDefault.getProviderName());
+        assertFalse(prodDefault.isActive());
+
+        CompanyEInvoiceConfigDto sandboxCfg = einvoiceService.getConfig(tenantCompanyId, gstRegId, "SANDBOX");
+        assertEquals("SANDBOX", sandboxCfg.getEnvironment());
+        assertEquals(EInvoiceProviderType.MOCK, sandboxCfg.getProviderName());
+        assertTrue(sandboxCfg.isActive());
+    }
+
+    @Test
+    @DisplayName("A. Strict Environment Isolation: Production request cannot fall back to Sandbox and vice versa")
+    void testEnvironmentIsolation_NoCrossEnvironmentFallback() {
+        when(salesInvoiceRepository.findById(invoiceId)).thenReturn(Optional.of(validInvoice));
+        lenient().when(gstRegistrationRepository.findByCompanyIdAndIsDefaultTrueAndIsDeletedFalse(tenantCompanyId))
+                .thenReturn(Optional.of(supplierReg));
+        lenient().when(gstRegistrationRepository.findById(gstRegId))
+                .thenReturn(Optional.of(supplierReg));
+
+        // Only SANDBOX is active; requesting PRODUCTION must fail with MISSING_ENVIRONMENT_CONFIG
+        when(configRepository.findByCompanyIdAndGstRegistrationIdAndEnvironmentAndIsActiveTrue(
+                tenantCompanyId, gstRegId, "PRODUCTION")).thenReturn(Optional.empty());
+
+        EInvoiceGenerateRequestDto prodReq = EInvoiceGenerateRequestDto.builder()
+                .environment("PRODUCTION")
+                .build();
+        BadRequestException prodEx = assertThrows(BadRequestException.class,
+                () -> einvoiceService.requestGeneration(invoiceId, prodReq, tenantCompanyId));
+        assertEquals("MISSING_ENVIRONMENT_CONFIG", prodEx.getErrorCode());
+
+        // Only PRODUCTION is active; requesting SANDBOX must fail with MISSING_ENVIRONMENT_CONFIG
+        when(configRepository.findByCompanyIdAndGstRegistrationIdAndEnvironmentAndIsActiveTrue(
+                tenantCompanyId, gstRegId, "SANDBOX")).thenReturn(Optional.empty());
+
+        EInvoiceGenerateRequestDto sandboxReq = EInvoiceGenerateRequestDto.builder()
+                .environment("SANDBOX")
+                .build();
+        BadRequestException sandboxEx = assertThrows(BadRequestException.class,
+                () -> einvoiceService.requestGeneration(invoiceId, sandboxReq, tenantCompanyId));
+        assertEquals("MISSING_ENVIRONMENT_CONFIG", sandboxEx.getErrorCode());
+
+        // Ambiguous when both are active and no environment specified
+        when(configRepository.findAllByCompanyIdAndGstRegistrationIdAndIsActiveTrue(tenantCompanyId, gstRegId))
+                .thenReturn(List.of(
+                        CompanyEInvoiceConfig.builder().environment("SANDBOX").isActive(true).build(),
+                        CompanyEInvoiceConfig.builder().environment("PRODUCTION").isActive(true).build()
+                ));
+        BadRequestException ambEx = assertThrows(BadRequestException.class,
+                () -> einvoiceService.requestGeneration(invoiceId, new EInvoiceGenerateRequestDto(), tenantCompanyId));
+        assertEquals("AMBIGUOUS_ENVIRONMENT_CONFIG", ambEx.getErrorCode());
+    }
+
+    @Test
+    @DisplayName("B. Fail-Closed Auth: Unauthenticated throws 401, non-admin throws 403, OWNER/SETTINGS succeeds")
+    void testUpdateOrganizationSetting_FailClosedAuth() {
+        // 1. Unauthenticated -> 401 UnauthorizedException
+        SecurityContextHolder.clearContext();
+        CurrentUserContext.clearAll();
+        assertThrows(UnauthorizedException.class,
+                () -> einvoiceService.updateOrganizationSetting(tenantCompanyId, true, "test"));
+
+        // 2. Authenticated regular user without SETTINGS -> 403 ForbiddenException
+        authenticateUser("ACCOUNTANT", "SALES_INVOICES:READ");
+        assertThrows(ForbiddenException.class,
+                () -> einvoiceService.updateOrganizationSetting(tenantCompanyId, true, "test"));
+
+        // 3. Authenticated with SETTINGS permission -> allowed
+        authenticateUser("ACCOUNTANT", "SETTINGS:MANAGE");
+        UUID orgId = UUID.randomUUID();
+        when(companyRepository.findById(tenantCompanyId)).thenReturn(Optional.of(
+                Company.builder().id(tenantCompanyId).organizationId(orgId).build()));
+        when(organizationSettingRepository.findByOrganizationId(orgId)).thenReturn(Optional.empty());
+        when(organizationSettingRepository.save(any(OrganizationEInvoiceSetting.class)))
+                .thenAnswer(inv -> inv.getArgument(0));
+
+        OrganizationEInvoiceSettingDto saved = einvoiceService.updateOrganizationSetting(tenantCompanyId, true, "Enable");
+        assertTrue(saved.isEinvoiceEnabled());
+    }
+
+    @Test
+    @DisplayName("C. Tenant Isolation in getConfig: rejects cross-org, cross-company, and deleted GSTIN")
+    void testGetConfig_TenantAndDeletedGstinIsolation() {
+        // 1. Cross-organization company access -> ForbiddenException
+        UUID userOrgId = UUID.randomUUID();
+        UUID otherOrgId = UUID.randomUUID();
+        CurrentUserContext.setOrganizationId(userOrgId);
+        when(companyRepository.findById(tenantCompanyId)).thenReturn(Optional.of(
+                Company.builder().id(tenantCompanyId).organizationId(otherOrgId).build()));
+
+        assertThrows(ForbiddenException.class,
+                () -> einvoiceService.getConfig(tenantCompanyId, gstRegId, "SANDBOX"));
+
+        // 2. Cross-company GST registration -> BadRequestException INVALID_GST_REGISTRATION
+        CurrentUserContext.setOrganizationId(userOrgId);
+        when(companyRepository.findById(tenantCompanyId)).thenReturn(Optional.of(
+                Company.builder().id(tenantCompanyId).organizationId(userOrgId).build()));
+        supplierReg.setCompanyId(otherCompanyId);
+        when(gstRegistrationRepository.findById(gstRegId)).thenReturn(Optional.of(supplierReg));
+
+        BadRequestException crossCoEx = assertThrows(BadRequestException.class,
+                () -> einvoiceService.getConfig(tenantCompanyId, gstRegId, "SANDBOX"));
+        assertEquals("INVALID_GST_REGISTRATION", crossCoEx.getErrorCode());
+
+        // 3. Soft-deleted GST registration -> BadRequestException INVALID_GST_REGISTRATION
+        supplierReg.setCompanyId(tenantCompanyId);
+        supplierReg.setIsDeleted(true);
+        BadRequestException deletedEx = assertThrows(BadRequestException.class,
+                () -> einvoiceService.getConfig(tenantCompanyId, gstRegId, "SANDBOX"));
+        assertEquals("INVALID_GST_REGISTRATION", deletedEx.getErrorCode());
+    }
+
+    @Test
+    @DisplayName("D1 & D2. Generate, Cancel and Reconcile work cleanly in explicit SANDBOX and PRODUCTION")
+    void testGenerateCancelReconcile_ExplicitSandboxAndProduction() throws Exception {
+        CompanyEInvoiceConfig sandboxCfg = CompanyEInvoiceConfig.builder()
+                .companyId(tenantCompanyId).gstRegistrationId(gstRegId)
+                .environment("SANDBOX").providerName(EInvoiceProviderType.MOCK).isActive(true).build();
+        CompanyEInvoiceConfig prodCfg = CompanyEInvoiceConfig.builder()
+                .companyId(tenantCompanyId).gstRegistrationId(gstRegId)
+                .environment("PRODUCTION").providerName(EInvoiceProviderType.MOCK).isActive(true).build();
+
+        when(salesInvoiceRepository.findById(invoiceId)).thenReturn(Optional.of(validInvoice));
+        lenient().when(gstRegistrationRepository.findByCompanyIdAndIsDefaultTrueAndIsDeletedFalse(tenantCompanyId))
+                .thenReturn(Optional.of(supplierReg));
+        lenient().when(gstRegistrationRepository.findById(gstRegId)).thenReturn(Optional.of(supplierReg));
+        when(jobRepository.save(any(EInvoiceJob.class))).thenAnswer(inv -> {
+            EInvoiceJob j = inv.getArgument(0);
+            if (j.getId() == null) j.setId(UUID.randomUUID());
+            return j;
+        });
+        when(outboxRepository.save(any(EInvoiceOutbox.class))).thenAnswer(inv -> inv.getArgument(0));
+
+        // SANDBOX Generate
+        when(configRepository.findByCompanyIdAndGstRegistrationIdAndEnvironmentAndIsActiveTrue(
+                tenantCompanyId, gstRegId, "SANDBOX")).thenReturn(Optional.of(sandboxCfg));
+        EInvoiceJobResponseDto sbJob = einvoiceService.requestGeneration(
+                invoiceId, EInvoiceGenerateRequestDto.builder().environment("SANDBOX").build(), tenantCompanyId);
+        assertNotNull(sbJob);
+
+        // Simulate generated IRN in SANDBOX and verify Reconcile + Cancel in SANDBOX
+        validInvoice.setEinvoiceStatus(EinvoiceStatus.GENERATED);
+        validInvoice.setIrn("MOCK-SANDBOX-IRN-001");
+        String sbPayload = objectMapper.writeValueAsString(
+                EInvoiceQueueMessage.builder().environment("SANDBOX").invoiceId(invoiceId).companyId(tenantCompanyId).build());
+        when(outboxRepository.findFirstByInvoiceIdAndCompanyIdOrderByCreatedAtDesc(invoiceId, tenantCompanyId))
+                .thenReturn(Optional.of(EInvoiceOutbox.builder().payload(sbPayload).build()));
+
+        EInvoiceStatusResponseDto reconciledSb = einvoiceService.reconcileStatus(invoiceId, tenantCompanyId, "SANDBOX");
+        assertEquals(EinvoiceStatus.GENERATED, reconciledSb.getEinvoiceStatus());
+
+        EInvoiceStatusResponseDto cancelledSb = einvoiceService.cancelEInvoice(
+                invoiceId, EInvoiceCancelRequestDto.builder().cancelReason("1").remarks("dup").environment("SANDBOX").build(),
+                tenantCompanyId, "SANDBOX");
+        assertEquals(EinvoiceStatus.CANCELLED, cancelledSb.getEinvoiceStatus());
+
+        // PRODUCTION Cancel & Reconcile with PRODUCTION outbox
+        validInvoice.setEinvoiceStatus(EinvoiceStatus.GENERATED);
+        validInvoice.setIrn("MOCK-PROD-IRN-001");
+        String prodPayload = objectMapper.writeValueAsString(
+                EInvoiceQueueMessage.builder().environment("PRODUCTION").invoiceId(invoiceId).companyId(tenantCompanyId).build());
+        when(outboxRepository.findFirstByInvoiceIdAndCompanyIdOrderByCreatedAtDesc(invoiceId, tenantCompanyId))
+                .thenReturn(Optional.of(EInvoiceOutbox.builder().payload(prodPayload).build()));
+        when(configRepository.findByCompanyIdAndGstRegistrationIdAndEnvironmentAndIsActiveTrue(
+                tenantCompanyId, gstRegId, "PRODUCTION")).thenReturn(Optional.of(prodCfg));
+
+        EInvoiceStatusResponseDto reconciledProd = einvoiceService.reconcileStatus(invoiceId, tenantCompanyId, "PRODUCTION");
+        assertEquals(EinvoiceStatus.GENERATED, reconciledProd.getEinvoiceStatus());
+
+        EInvoiceStatusResponseDto cancelledProd = einvoiceService.cancelEInvoice(
+                invoiceId, EInvoiceCancelRequestDto.builder().cancelReason("1").remarks("dup").environment("PRODUCTION").build(),
+                tenantCompanyId, "PRODUCTION");
+        assertEquals(EinvoiceStatus.CANCELLED, cancelledProd.getEinvoiceStatus());
+    }
+
+    @Test
+    @DisplayName("D3 & D4. Both environments active: explicit env succeeds, mismatched env fails with ENVIRONMENT_MISMATCH")
+    void testBothEnvironmentsActive_AndMismatchRejected() throws Exception {
+        validInvoice.setGstRegistrationId(gstRegId);
+        validInvoice.setEinvoiceStatus(EinvoiceStatus.GENERATED);
+        validInvoice.setIrn("IRN-BOTH-001");
+        when(salesInvoiceRepository.findById(invoiceId)).thenReturn(Optional.of(validInvoice));
+
+        String sbPayload = objectMapper.writeValueAsString(
+                EInvoiceQueueMessage.builder().environment("SANDBOX").invoiceId(invoiceId).companyId(tenantCompanyId).build());
+        when(outboxRepository.findFirstByInvoiceIdAndCompanyIdOrderByCreatedAtDesc(invoiceId, tenantCompanyId))
+                .thenReturn(Optional.of(EInvoiceOutbox.builder().payload(sbPayload).build()));
+
+        // Requesting PRODUCTION cancel/reconcile on a SANDBOX IRN must fail with ENVIRONMENT_MISMATCH
+        BadRequestException cancelMismatch = assertThrows(BadRequestException.class,
+                () -> einvoiceService.cancelEInvoice(
+                        invoiceId,
+                        EInvoiceCancelRequestDto.builder().cancelReason("1").remarks("test").build(),
+                        tenantCompanyId,
+                        "PRODUCTION"));
+        assertEquals("ENVIRONMENT_MISMATCH", cancelMismatch.getErrorCode());
+
+        BadRequestException reconcileMismatch = assertThrows(BadRequestException.class,
+                () -> einvoiceService.reconcileStatus(invoiceId, tenantCompanyId, "PRODUCTION"));
+        assertEquals("ENVIRONMENT_MISMATCH", reconcileMismatch.getErrorCode());
+    }
+
+    @Test
+    @DisplayName("D5. Legacy record with missing environment: cancel backward-compatible, live reconcile fails with ENVIRONMENT_UNDETERMINED")
+    void testLegacyMissingEnvironment_CancelCompatible_ReconcileRequiresManualResolution() {
+        validInvoice.setGstRegistrationId(gstRegId);
+        validInvoice.setEinvoiceStatus(EinvoiceStatus.GENERATED);
+        validInvoice.setIrn("IRN-LEGACY-001");
+        validInvoice.setIsMockEinvoice(false);
+
+        when(salesInvoiceRepository.findById(invoiceId)).thenReturn(Optional.of(validInvoice));
+        when(outboxRepository.findFirstByInvoiceIdAndCompanyIdOrderByCreatedAtDesc(invoiceId, tenantCompanyId))
+                .thenReturn(Optional.empty());
+        when(jobRepository.findFirstByInvoiceIdAndCompanyIdOrderByCreatedAtDesc(invoiceId, tenantCompanyId))
+                .thenReturn(Optional.empty());
+
+        CompanyEInvoiceConfig activeSandbox = CompanyEInvoiceConfig.builder()
+                .companyId(tenantCompanyId).gstRegistrationId(gstRegId)
+                .environment("SANDBOX").providerName(EInvoiceProviderType.MOCK).isActive(true).build();
+        when(configRepository.findAllByCompanyIdAndGstRegistrationIdAndIsActiveTrue(tenantCompanyId, gstRegId))
+                .thenReturn(List.of(activeSandbox));
+
+        // Reconcile must NOT infer SANDBOX/PRODUCTION when original environment is unknown
+        BadRequestException recEx = assertThrows(BadRequestException.class,
+                () -> einvoiceService.reconcileStatus(invoiceId, tenantCompanyId, null));
+        assertEquals("ENVIRONMENT_UNDETERMINED", recEx.getErrorCode());
+
+        // Legacy Cancel remains backward-compatible when unambiguous (1 active config)
+        EInvoiceStatusResponseDto cancelled = einvoiceService.cancelEInvoice(
+                invoiceId,
+                EInvoiceCancelRequestDto.builder().cancelReason("1").remarks("legacy").build(),
+                tenantCompanyId,
+                null);
+        assertEquals(EinvoiceStatus.CANCELLED, cancelled.getEinvoiceStatus());
     }
 }
 

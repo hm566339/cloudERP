@@ -3,12 +3,14 @@ package com.erp.account.modules.einvoice.controller;
 import com.erp.account.common.dto.response.ApiResponse;
 import com.erp.account.modules.einvoice.dto.*;
 import com.erp.account.modules.einvoice.service.EInvoiceService;
+import com.erp.account.modules.einvoice.service.IrisReadinessService;
 import com.erp.account.util.TenantUtils;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -16,13 +18,16 @@ import org.springframework.web.bind.annotation.*;
 import java.util.UUID;
 
 @RestController
-@RequestMapping("/api/v1/einvoice")
+@RequestMapping({"/api/v1/einvoice", "/api/account/v1/einvoice"})
 @RequiredArgsConstructor
 @Slf4j
 @Tag(name = "GST e-Invoice API", description = "Endpoints for GST e-Invoice generation, cancellation, status, and configuration")
 public class EInvoiceController {
 
     private final EInvoiceService einvoiceService;
+
+    @Autowired(required = false)
+    private IrisReadinessService irisReadinessService;
 
     @Operation(summary = "Request e-Invoice generation (Asynchronous via RabbitMQ)")
     @PostMapping("/invoices/{id}/generate")
@@ -63,9 +68,10 @@ public class EInvoiceController {
     public ResponseEntity<ApiResponse<EInvoiceStatusResponseDto>> cancelEInvoice(
             @PathVariable UUID id,
             @Valid @RequestBody EInvoiceCancelRequestDto request,
+            @RequestParam(required = false) String environment,
             @RequestParam(required = false) UUID companyId) {
         UUID effectiveCompanyId = TenantUtils.resolveCompanyId(companyId);
-        EInvoiceStatusResponseDto response = einvoiceService.cancelEInvoice(id, request, effectiveCompanyId);
+        EInvoiceStatusResponseDto response = einvoiceService.cancelEInvoice(id, request, effectiveCompanyId, environment);
         return ResponseEntity.ok(ApiResponse.success(response, "e-Invoice cancelled successfully"));
     }
 
@@ -73,9 +79,10 @@ public class EInvoiceController {
     @PostMapping("/invoices/{id}/reconcile")
     public ResponseEntity<ApiResponse<EInvoiceStatusResponseDto>> reconcileStatus(
             @PathVariable UUID id,
+            @RequestParam(required = false) String environment,
             @RequestParam(required = false) UUID companyId) {
         UUID effectiveCompanyId = TenantUtils.resolveCompanyId(companyId);
-        EInvoiceStatusResponseDto response = einvoiceService.reconcileStatus(id, effectiveCompanyId);
+        EInvoiceStatusResponseDto response = einvoiceService.reconcileStatus(id, effectiveCompanyId, environment);
         return ResponseEntity.ok(ApiResponse.success(response, "e-Invoice reconciled successfully"));
     }
 
@@ -83,9 +90,10 @@ public class EInvoiceController {
     @GetMapping("/config")
     public ResponseEntity<ApiResponse<CompanyEInvoiceConfigDto>> getConfig(
             @RequestParam UUID gstRegistrationId,
+            @RequestParam(required = false, defaultValue = "SANDBOX") String environment,
             @RequestParam(required = false) UUID companyId) {
         UUID effectiveCompanyId = TenantUtils.resolveCompanyId(companyId);
-        CompanyEInvoiceConfigDto config = einvoiceService.getConfig(effectiveCompanyId, gstRegistrationId);
+        CompanyEInvoiceConfigDto config = einvoiceService.getConfig(effectiveCompanyId, gstRegistrationId, environment);
         return ResponseEntity.ok(ApiResponse.success(config, "e-Invoice configuration retrieved successfully"));
     }
 
@@ -97,5 +105,43 @@ public class EInvoiceController {
         UUID effectiveCompanyId = TenantUtils.resolveCompanyId(companyId);
         CompanyEInvoiceConfigDto saved = einvoiceService.saveConfig(dto, effectiveCompanyId);
         return ResponseEntity.ok(ApiResponse.success(saved, "e-Invoice configuration saved successfully"));
+    }
+
+    @Operation(summary = "Get organization-level E-Invoice enable/disable setting (default OFF)")
+    @GetMapping("/organization-setting")
+    public ResponseEntity<ApiResponse<OrganizationEInvoiceSettingDto>> getOrganizationSetting(
+            @RequestParam(required = false) UUID companyId) {
+        UUID effectiveCompanyId = TenantUtils.resolveCompanyId(companyId);
+        OrganizationEInvoiceSettingDto setting = einvoiceService.getOrganizationSetting(effectiveCompanyId);
+        return ResponseEntity.ok(ApiResponse.success(setting, "Organization e-Invoice setting retrieved successfully"));
+    }
+
+    @Operation(summary = "Enable or disable E-Invoice at the organization level")
+    @PutMapping("/organization-setting")
+    public ResponseEntity<ApiResponse<OrganizationEInvoiceSettingDto>> updateOrganizationSetting(
+            @Valid @RequestBody OrganizationEInvoiceToggleRequestDto request,
+            @RequestParam(required = false) UUID companyId) {
+        UUID effectiveCompanyId = TenantUtils.resolveCompanyId(companyId);
+        OrganizationEInvoiceSettingDto saved = einvoiceService.updateOrganizationSetting(
+                effectiveCompanyId,
+                Boolean.TRUE.equals(request.getEnabled()),
+                request.getReason());
+        return ResponseEntity.ok(ApiResponse.success(saved,
+                Boolean.TRUE.equals(request.getEnabled())
+                        ? "E-Invoice enabled for organization"
+                        : "E-Invoice disabled for organization"));
+    }
+
+    @Operation(summary = "Check platform-level IRIS API Integrator readiness (no secrets returned)")
+    @GetMapping("/iris/readiness")
+    public ResponseEntity<ApiResponse<IrisReadinessDto>> getIrisReadiness(
+            @RequestParam(required = false, defaultValue = "SANDBOX") String environment,
+            @RequestParam(required = false) UUID companyId) {
+        TenantUtils.resolveCompanyId(companyId);
+        if (irisReadinessService == null) {
+            throw new IllegalStateException("IrisReadinessService is not configured");
+        }
+        IrisReadinessDto readiness = irisReadinessService.getReadiness(environment);
+        return ResponseEntity.ok(ApiResponse.success(readiness, readiness.getMessage()));
     }
 }

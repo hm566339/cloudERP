@@ -37,6 +37,12 @@ sso:
         - "/api/account/sales/invoices/**"
         - "/api/account/v1/sales-invoices"
         - "/api/account/v1/sales-invoices/**"
+        - "/api/v1/einvoice/invoices/**"
+        - "/api/v1/einvoice/jobs/**"
+        - "/api/account/v1/einvoice/invoices/**"
+        - "/api/account/v1/einvoice/jobs/**"
+        - "/api/v1/einvoice/organization-setting"
+        - "/api/account/v1/einvoice/organization-setting"
       SALES_ORDERS:
         - "/api/account/v1/sales-orders"
         - "/api/account/v1/sales-orders/**"
@@ -198,6 +204,14 @@ sso:
       SETTINGS:
         - "/api/account/v1/settings/**"
         - "/api/account/workflow/**"
+        - "/api/v1/einvoice/organization-setting"
+        - "/api/account/v1/einvoice/organization-setting"
+        - "/api/v1/einvoice/config"
+        - "/api/account/v1/einvoice/config"
+        - "/api/v1/einvoice/iris/**"
+        - "/api/account/v1/einvoice/iris/**"
+        - "/api/v1/admin/einvoice/**"
+        - "/api/account/v1/admin/einvoice/**"
       COMMUNICATION_CHAT:
         - "/api/communication/v1/chat"
         - "/api/communication/v1/chat/**"

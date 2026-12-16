@@ -23,4 +23,9 @@ public class EInvoiceCancelRequestDto {
     private String cancelReason;
 
     private String remarks;
+
+    /**
+     * Optional target environment ("SANDBOX" or "PRODUCTION").
+     */
+    private String environment;
 }

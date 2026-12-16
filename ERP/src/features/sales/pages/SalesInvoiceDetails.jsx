@@ -14,6 +14,20 @@ import Modal from '../../../components/common/Modal';
 import ErrorState from '../../../components/common/ErrorState';
 import { PageLoader } from '../../../components/common/SkeletonLoader';
 import { useAppDispatch } from '../../../app/hooks';
+import { addAlert } from '../../notifications/notificationSlice';
+import {
+  useGetOrgEInvoiceSettingQuery,
+  useGetEInvoiceStatusQuery,
+  useGenerateEInvoiceMutation,
+  useCancelEInvoiceMutation,
+  useReconcileEInvoiceMutation,
+} from '../../../api/account/accounting.api';
+import {
+  isEInvoiceFeatureEnabled,
+  canGenerateEInvoiceForInvoice,
+  canCancelEInvoiceForInvoice,
+  canReconcileEInvoiceForInvoice,
+} from '../../../utils/einvoiceHelper';
 import { confirmDialog } from '../../../utils/confirmDialog';
 import PartialPaymentModal from '../components/PartialPaymentModal';
 import { useRoutePath } from "../../../hooks/useRoutePath";
@@ -39,6 +53,59 @@ export default function SalesInvoiceDetails() {
   const [showMoreActions, setShowMoreActions] = useState(false);
   const [selectedInvoiceForPayment, setSelectedInvoiceForPayment] = useState(null);
   const [expandedRows, setExpandedRows] = useState({});
+  const [cancelIrnModalOpen, setCancelIrnModalOpen] = useState(false);
+  const [cancelIrnReason, setCancelIrnReason] = useState('1');
+  const [cancelIrnRemarks, setCancelIrnRemarks] = useState('');
+
+  const { data: orgEInvoiceRes } = useGetOrgEInvoiceSettingQuery({ companyId }, { skip: !companyId });
+  const einvoiceEnabled = isEInvoiceFeatureEnabled(orgEInvoiceRes?.data || orgEInvoiceRes);
+
+  const { data: eInvoiceStatusRes, refetch: refetchEInvoiceStatus } = useGetEInvoiceStatusQuery(
+    { companyId, invoiceId },
+    { skip: !companyId || !invoiceId }
+  );
+  const eInvoiceLive = eInvoiceStatusRes?.data || eInvoiceStatusRes || null;
+
+  const [generateEInvoice, { isLoading: isGeneratingIrn }] = useGenerateEInvoiceMutation();
+  const [cancelEInvoice, { isLoading: isCancellingIrn }] = useCancelEInvoiceMutation();
+  const [reconcileEInvoice, { isLoading: isReconcilingIrn }] = useReconcileEInvoiceMutation();
+
+  const handleGenerateIrn = async () => {
+    try {
+      await generateEInvoice({ companyId, invoiceId }).unwrap();
+      dispatch(addAlert({ type: 'success', message: 'E-Invoice IRN generation queued' }));
+      refetchEInvoiceStatus();
+    } catch (err) {
+      dispatch(addAlert({ type: 'error', message: err?.data?.message || 'Failed to generate E-Invoice IRN' }));
+    }
+  };
+
+  const handleReconcileIrn = async () => {
+    try {
+      await reconcileEInvoice({ companyId, invoiceId }).unwrap();
+      dispatch(addAlert({ type: 'success', message: 'E-Invoice status reconciled' }));
+      refetchEInvoiceStatus();
+    } catch (err) {
+      dispatch(addAlert({ type: 'error', message: err?.data?.message || 'Failed to reconcile E-Invoice' }));
+    }
+  };
+
+  const handleConfirmCancelIrn = async () => {
+    try {
+      await cancelEInvoice({
+        companyId,
+        invoiceId,
+        cancelReason: cancelIrnReason,
+        remarks: cancelIrnRemarks.trim() || 'Cancelled from ERP',
+      }).unwrap();
+      dispatch(addAlert({ type: 'success', message: 'E-Invoice IRN cancelled' }));
+      setCancelIrnModalOpen(false);
+      setCancelIrnRemarks('');
+      refetchEInvoiceStatus();
+    } catch (err) {
+      dispatch(addAlert({ type: 'error', message: err?.data?.message || 'Failed to cancel E-Invoice IRN' }));
+    }
+  };
 
   const toggleRow = (idx) => {
     setExpandedRows(prev => ({ ...prev, [idx]: !prev[idx] }));
@@ -207,7 +274,15 @@ export default function SalesInvoiceDetails() {
   const inventoryInfo = inv.inventoryInformation || inv.inventory || {};
   const deliveryInfo = inv.deliveryInformation || inv.delivery || {};
   const approvalInfo = inv.approvalWorkflow || inv.approval || {};
-  const eInvoiceInfo = inv.eInvoiceAndEWayBill || inv.eInvoiceInformation || inv.eInvoice || {};
+  const rawEInvoiceInfo = inv.eInvoiceAndEWayBill || inv.eInvoiceInformation || inv.eInvoice || {};
+  const eInvoiceInfo = {
+    ...rawEInvoiceInfo,
+    irn: eInvoiceLive?.irn || rawEInvoiceInfo.irn || inv.irn,
+    ackNo: eInvoiceLive?.ackNumber || rawEInvoiceInfo.ackNo || inv.ackNo,
+    ackDate: eInvoiceLive?.ackDate || rawEInvoiceInfo.ackDate || inv.ackDate,
+    signedQrCode: eInvoiceLive?.signedQrCode || rawEInvoiceInfo.signedQrCode || inv.signedQrCode,
+    einvoiceStatus: eInvoiceLive?.einvoiceStatus || rawEInvoiceInfo.einvoiceStatus || inv.einvoiceStatus,
+  };
   const auditInfo = inv.auditInformation || {};
   const attachments = Array.isArray(inv.attachments) ? inv.attachments : [];
 
@@ -454,6 +529,15 @@ export default function SalesInvoiceDetails() {
                   { icon: <Printer size={16} className="text-zinc-400 dark:text-[#6B7184]" />, label: 'Print Invoice', onClick: () => window.print() },
                   { icon: <Download size={16} className="text-zinc-400 dark:text-[#6B7184]" />, label: 'Download PDF', onClick: () => window.print() },
                   { icon: <QrCode size={16} className="text-zinc-400 dark:text-[#6B7184]" />, label: 'Download eInvoice', onClick: () => window.print() },
+                  ...(canGenerateEInvoiceForInvoice(einvoiceEnabled, { ...inv, einvoiceStatus: eInvoiceInfo.einvoiceStatus })
+                    ? [{ icon: <QrCode size={16} className="text-indigo-500" />, label: isGeneratingIrn ? 'Generating IRN...' : 'Generate IRN', onClick: handleGenerateIrn }]
+                    : []),
+                  ...(canCancelEInvoiceForInvoice(einvoiceEnabled, eInvoiceInfo)
+                    ? [{ icon: <XCircle size={16} className="text-rose-500" />, label: 'Cancel IRN', onClick: () => setCancelIrnModalOpen(true) }]
+                    : []),
+                  ...(canReconcileEInvoiceForInvoice(einvoiceEnabled, eInvoiceInfo)
+                    ? [{ icon: <RefreshCw size={16} className="text-blue-500" />, label: isReconcilingIrn ? 'Reconciling...' : 'Reconcile IRN', onClick: handleReconcileIrn }]
+                    : []),
                   { icon: <User size={16} className="text-zinc-400 dark:text-[#6B7184]" />, label: 'View Customer Ledger', onClick: () => navigate(buildPath('/accounts/masters/customers')) },
                 ].map(({ icon, label, onClick }) => (
                   <button key={label} onClick={onClick} className="w-full flex items-center justify-between p-2.5 text-sm font-medium text-zinc-700 dark:text-[#E6E8EE] bg-zinc-50 dark:bg-[#1D212C] hover:bg-zinc-100 dark:hover:bg-[#222736] rounded-lg border border-zinc-200 dark:border-[#2A2F3D] transition-colors">
@@ -927,6 +1011,64 @@ export default function SalesInvoiceDetails() {
           onSuccess={() => refetch()}
         />
       )}
+
+      {/* Cancel IRN Modal */}
+      <Modal
+        isOpen={cancelIrnModalOpen}
+        onClose={() => setCancelIrnModalOpen(false)}
+        title="Cancel E-Invoice IRN"
+        onSave={handleConfirmCancelIrn}
+      >
+        <div className="space-y-4">
+          <p className="text-sm text-zinc-600 dark:text-[#A0A6B5]">
+            Cancel IRN <span className="font-mono font-semibold">{eInvoiceInfo?.irn}</span> with NIC IRP.
+          </p>
+          <div>
+            <label className="block text-xs font-medium text-zinc-700 dark:text-[#E6E8EE] mb-1">
+              Cancellation Reason
+            </label>
+            <select
+              value={cancelIrnReason}
+              onChange={(e) => setCancelIrnReason(e.target.value)}
+              className="w-full rounded-lg border border-zinc-300 dark:border-[#2A2F3D] bg-white dark:bg-[#1D212C] px-3 py-2 text-sm"
+            >
+              <option value="1">1 — Duplicate</option>
+              <option value="2">2 — Data Entry Mistake</option>
+              <option value="3">3 — Order Cancelled</option>
+              <option value="4">4 — Others</option>
+            </select>
+          </div>
+          <div>
+            <label className="block text-xs font-medium text-zinc-700 dark:text-[#E6E8EE] mb-1">
+              Remarks
+            </label>
+            <input
+              type="text"
+              value={cancelIrnRemarks}
+              onChange={(e) => setCancelIrnRemarks(e.target.value)}
+              placeholder="Enter cancellation remarks"
+              className="w-full rounded-lg border border-zinc-300 dark:border-[#2A2F3D] bg-white dark:bg-[#1D212C] px-3 py-2 text-sm"
+            />
+          </div>
+          <div className="flex justify-end gap-2 pt-2">
+            <button
+              type="button"
+              onClick={() => setCancelIrnModalOpen(false)}
+              className="px-4 py-2 text-sm font-medium rounded-lg border border-zinc-300 dark:border-[#2A2F3D]"
+            >
+              Close
+            </button>
+            <button
+              type="button"
+              onClick={handleConfirmCancelIrn}
+              disabled={isCancellingIrn}
+              className="px-4 py-2 text-sm font-medium rounded-lg bg-rose-600 text-white hover:bg-rose-700 disabled:opacity-50"
+            >
+              {isCancellingIrn ? 'Cancelling...' : 'Confirm Cancel IRN'}
+            </button>
+          </div>
+        </div>
+      </Modal>
     </div>
   );
 }

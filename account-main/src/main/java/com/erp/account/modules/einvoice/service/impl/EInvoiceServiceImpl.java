@@ -2,14 +2,21 @@ package com.erp.account.modules.einvoice.service.impl;
 
 import com.erp.account.common.exception.BadRequestException;
 import com.erp.account.common.exception.ConflictException;
+import com.erp.account.common.exception.ForbiddenException;
 import com.erp.account.common.exception.ResourceNotFoundException;
+import com.erp.account.common.exception.UnauthorizedException;
 import com.erp.account.enums.EinvoiceStatus;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
+import com.erp.account.modules.company.entity.Company;
+import com.erp.account.modules.company.repository.CompanyRepository;
 import com.erp.account.modules.einvoice.config.EInvoiceRabbitMqProperties;
 import com.erp.account.modules.einvoice.dto.*;
 import com.erp.account.modules.einvoice.entity.CompanyEInvoiceConfig;
 import com.erp.account.modules.einvoice.entity.EInvoiceAuditLog;
 import com.erp.account.modules.einvoice.entity.EInvoiceJob;
 import com.erp.account.modules.einvoice.entity.EInvoiceOutbox;
+import com.erp.account.modules.einvoice.entity.OrganizationEInvoiceSetting;
 import com.erp.account.modules.einvoice.enums.EInvoiceAction;
 import com.erp.account.modules.einvoice.enums.EInvoiceProviderType;
 import com.erp.account.modules.einvoice.provider.EInvoiceProvider;
@@ -19,6 +26,7 @@ import com.erp.account.modules.einvoice.repository.CompanyEInvoiceConfigReposito
 import com.erp.account.modules.einvoice.repository.EInvoiceAuditLogRepository;
 import com.erp.account.modules.einvoice.repository.EInvoiceJobRepository;
 import com.erp.account.modules.einvoice.repository.EInvoiceOutboxRepository;
+import com.erp.account.modules.einvoice.repository.OrganizationEInvoiceSettingRepository;
 import com.erp.account.modules.einvoice.service.EInvoiceCryptoService;
 import com.erp.account.modules.einvoice.service.EInvoiceOutboxPublisher;
 import com.erp.account.modules.einvoice.service.EInvoiceService;
@@ -28,9 +36,12 @@ import com.erp.account.modules.gst.entity.GstRegistration;
 import com.erp.account.modules.gst.repository.GstRegistrationRepository;
 import com.erp.account.modules.salesinvoice.entity.SalesInvoice;
 import com.erp.account.modules.salesinvoice.repository.SalesInvoiceRepository;
+import com.erp.account.security.CurrentUserContext;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
@@ -38,6 +49,7 @@ import org.springframework.util.StringUtils;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 import java.util.regex.Pattern;
 
@@ -61,9 +73,25 @@ public class EInvoiceServiceImpl implements EInvoiceService {
     private final List<EInvoiceProvider> providers;
     private final ObjectMapper objectMapper;
 
+    @Autowired(required = false)
+    private OrganizationEInvoiceSettingRepository organizationSettingRepository;
+
+    @Autowired(required = false)
+    private CompanyRepository companyRepository;
+
+    public void setOrganizationSettingRepository(OrganizationEInvoiceSettingRepository organizationSettingRepository) {
+        this.organizationSettingRepository = organizationSettingRepository;
+    }
+
+    public void setCompanyRepository(CompanyRepository companyRepository) {
+        this.companyRepository = companyRepository;
+    }
+
     @Override
     @Transactional
     public EInvoiceJobResponseDto requestGeneration(UUID invoiceId, EInvoiceGenerateRequestDto request, UUID companyId) {
+        ensureOrganizationEInvoiceEnabled(companyId);
+
         SalesInvoice invoice = salesInvoiceRepository.findById(invoiceId)
                 .filter(inv -> inv.getCompanyId().equals(companyId) && !inv.getIsDeleted())
                 .orElseThrow(() -> new ResourceNotFoundException("Sales invoice not found or not accessible"));
@@ -114,6 +142,15 @@ public class EInvoiceServiceImpl implements EInvoiceService {
             idempotencyKey = "EINVOICE:GEN:" + companyId + ":" + invoice.getId();
         }
 
+        String requestedEnv = request != null ? request.getEnvironment() : null;
+        CompanyEInvoiceConfig activeConfig = resolveConfig(companyId, supplierReg.getId(), requestedEnv);
+        EInvoiceProviderType resolvedProviderType = activeConfig != null && activeConfig.getProviderName() != null
+                ? activeConfig.getProviderName()
+                : EInvoiceProviderType.MOCK;
+        String resolvedEnv = activeConfig != null
+                ? activeConfig.getEnvironment()
+                : (StringUtils.hasText(requestedEnv) ? normalizeEnvironment(requestedEnv) : null);
+
         // Check if job already exists with same idempotency key for this tenant
         var existingJobOpt = jobRepository.findByCompanyIdAndIdempotencyKey(companyId, idempotencyKey);
         if (existingJobOpt.isPresent()) {
@@ -130,13 +167,14 @@ public class EInvoiceServiceImpl implements EInvoiceService {
                 existingJob.setStatus(EinvoiceStatus.QUEUED);
                 existingJob.setRetryCount(0);
                 existingJob.setFailureReason(null);
+                existingJob.setIsMock(resolvedProviderType == EInvoiceProviderType.MOCK);
                 existingJob = jobRepository.save(existingJob);
 
                 invoice.setEinvoiceStatus(EinvoiceStatus.QUEUED);
                 invoice.setEinvoiceFailureReason(null);
                 salesInvoiceRepository.save(invoice);
 
-                dispatchOutboxMessage(existingJob, invoice, supplierReg, idempotencyKey, companyId);
+                dispatchOutboxMessage(existingJob, invoice, supplierReg, idempotencyKey, companyId, resolvedProviderType.name(), resolvedEnv);
                 return mapJobToDto(existingJob);
             }
         }
@@ -150,7 +188,7 @@ public class EInvoiceServiceImpl implements EInvoiceService {
                 .idempotencyKey(idempotencyKey)
                 .retryCount(0)
                 .maxRetries(3)
-                .isMock(true) // Phase 1 is strictly mock-safe
+                .isMock(resolvedProviderType == EInvoiceProviderType.MOCK)
                 .build();
         job = jobRepository.save(job);
 
@@ -160,18 +198,19 @@ public class EInvoiceServiceImpl implements EInvoiceService {
         salesInvoiceRepository.save(invoice);
 
         // 3. Dispatch outbox
-        dispatchOutboxMessage(job, invoice, supplierReg, idempotencyKey, companyId);
+        dispatchOutboxMessage(job, invoice, supplierReg, idempotencyKey, companyId, resolvedProviderType.name(), resolvedEnv);
 
         return mapJobToDto(job);
     }
 
-    private void dispatchOutboxMessage(EInvoiceJob job, SalesInvoice invoice, GstRegistration supplierReg, String idempotencyKey, UUID companyId) {
+    private void dispatchOutboxMessage(EInvoiceJob job, SalesInvoice invoice, GstRegistration supplierReg, String idempotencyKey, UUID companyId, String providerName, String environment) {
         EInvoiceQueueMessage queueMessage = EInvoiceQueueMessage.builder()
                 .jobId(job.getId())
                 .companyId(companyId)
                 .invoiceId(invoice.getId())
                 .gstRegistrationId(supplierReg.getId())
                 .idempotencyKey(idempotencyKey)
+                .environment(environment)
                 .attempt(1)
                 .timestamp(LocalDateTime.now())
                 .build();
@@ -200,7 +239,7 @@ public class EInvoiceServiceImpl implements EInvoiceService {
                 .companyId(companyId)
                 .invoiceId(invoice.getId())
                 .action(EInvoiceAction.QUEUED)
-                .provider("MOCK")
+                .provider(providerName)
                 .requestPayload(PayloadSanitizer.sanitize(payloadJson))
                 .build());
 
@@ -241,7 +280,9 @@ public class EInvoiceServiceImpl implements EInvoiceService {
 
     @Override
     @Transactional
-    public EInvoiceStatusResponseDto cancelEInvoice(UUID invoiceId, EInvoiceCancelRequestDto request, UUID companyId) {
+    public EInvoiceStatusResponseDto cancelEInvoice(UUID invoiceId, EInvoiceCancelRequestDto request, UUID companyId, String environment) {
+        ensureOrganizationEInvoiceEnabled(companyId);
+
         SalesInvoice invoice = salesInvoiceRepository.findById(invoiceId)
                 .filter(inv -> inv.getCompanyId().equals(companyId) && !inv.getIsDeleted())
                 .orElseThrow(() -> new ResourceNotFoundException("Sales invoice not found"));
@@ -250,7 +291,8 @@ public class EInvoiceServiceImpl implements EInvoiceService {
             throw new BadRequestException("Invoice does not have a generated IRN to cancel", "INVALID_CANCEL_STATE");
         }
 
-        CompanyEInvoiceConfig config = resolveConfig(companyId, invoice.getGstRegistrationId());
+        String requestedEnv = resolveRequestedEnvironment(environment, request != null ? request.getEnvironment() : null);
+        CompanyEInvoiceConfig config = resolveConfigForInvoiceMutation(invoice, companyId, requestedEnv, false);
         EInvoiceProvider provider = resolveProvider(config != null ? config.getProviderName() : EInvoiceProviderType.MOCK);
 
         EInvoiceCancelResult cancelResult = provider.cancelIrn(
@@ -282,7 +324,9 @@ public class EInvoiceServiceImpl implements EInvoiceService {
 
     @Override
     @Transactional
-    public EInvoiceStatusResponseDto reconcileStatus(UUID invoiceId, UUID companyId) {
+    public EInvoiceStatusResponseDto reconcileStatus(UUID invoiceId, UUID companyId, String environment) {
+        ensureOrganizationEInvoiceEnabled(companyId);
+
         SalesInvoice invoice = salesInvoiceRepository.findById(invoiceId)
                 .filter(inv -> inv.getCompanyId().equals(companyId) && !inv.getIsDeleted())
                 .orElseThrow(() -> new ResourceNotFoundException("Sales invoice not found"));
@@ -291,7 +335,7 @@ public class EInvoiceServiceImpl implements EInvoiceService {
             throw new BadRequestException("Cannot reconcile invoice without an existing or pending IRN reference", "NO_IRN");
         }
 
-        CompanyEInvoiceConfig config = resolveConfig(companyId, invoice.getGstRegistrationId());
+        CompanyEInvoiceConfig config = resolveConfigForInvoiceMutation(invoice, companyId, environment, true);
         EInvoiceProvider provider = resolveProvider(config != null ? config.getProviderName() : EInvoiceProviderType.MOCK);
 
         EInvoiceProviderResult result = provider.getIrnDetails(config, invoice.getIrn());
@@ -320,21 +364,45 @@ public class EInvoiceServiceImpl implements EInvoiceService {
     @Override
     @Transactional(readOnly = true)
     public CompanyEInvoiceConfigDto getConfig(UUID companyId, UUID gstRegistrationId) {
-        return configRepository.findByCompanyIdAndGstRegistrationId(companyId, gstRegistrationId)
-                .map(this::mapConfigToDto)
-                .orElse(CompanyEInvoiceConfigDto.builder()
-                        .companyId(companyId)
-                        .gstRegistrationId(gstRegistrationId)
-                        .providerName(EInvoiceProviderType.MOCK)
-                        .environment("SANDBOX")
-                        .isActive(true)
-                        .autoGenerateOnApproval(false)
-                        .build());
+        return getConfig(companyId, gstRegistrationId, "SANDBOX");
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public CompanyEInvoiceConfigDto getConfig(UUID companyId, UUID gstRegistrationId, String environment) {
+        resolveOrganizationId(companyId);
+        if (gstRegistrationId == null) {
+            throw new BadRequestException("GST registration ID is mandatory", "MISSING_GST_REGISTRATION_ID");
+        }
+        gstRegistrationRepository.findById(gstRegistrationId)
+                .filter(reg -> reg.getCompanyId().equals(companyId) && !Boolean.TRUE.equals(reg.getIsDeleted()))
+                .orElseThrow(() -> new BadRequestException(
+                        "GST registration not found or does not belong to company: " + gstRegistrationId,
+                        "INVALID_GST_REGISTRATION"
+                ));
+
+        String normalizedEnv = normalizeEnvironment(environment);
+        Optional<CompanyEInvoiceConfig> envConfig = configRepository
+                .findByCompanyIdAndGstRegistrationIdAndEnvironment(companyId, gstRegistrationId, normalizedEnv);
+        if (envConfig.isPresent()) {
+            return mapConfigToDto(envConfig.get());
+        }
+        return CompanyEInvoiceConfigDto.builder()
+                .companyId(companyId)
+                .gstRegistrationId(gstRegistrationId)
+                .providerName("PRODUCTION".equals(normalizedEnv) ? EInvoiceProviderType.NIC_DIRECT : EInvoiceProviderType.MOCK)
+                .environment(normalizedEnv)
+                .isActive(false)
+                .autoGenerateOnApproval(false)
+                .build();
     }
 
     @Override
     @Transactional
     public CompanyEInvoiceConfigDto saveConfig(CompanyEInvoiceConfigDto dto, UUID companyId) {
+        resolveOrganizationId(companyId);
+        ensureOrganizationEInvoiceEnabled(companyId);
+
         if (dto.getGstRegistrationId() == null) {
             throw new BadRequestException("GST registration ID is mandatory", "MISSING_GST_REGISTRATION_ID");
         }
@@ -347,7 +415,13 @@ public class EInvoiceServiceImpl implements EInvoiceService {
                         "INVALID_GST_REGISTRATION"
                 ));
 
-        EInvoiceProviderType provider = dto.getProviderName() != null ? dto.getProviderName() : EInvoiceProviderType.MOCK;
+        String normalizedEnv = normalizeEnvironment(dto.getEnvironment());
+        EInvoiceProviderType provider = dto.getProviderName();
+        if (provider == null) {
+            provider = "PRODUCTION".equals(normalizedEnv)
+                    ? EInvoiceProviderType.NIC_DIRECT
+                    : EInvoiceProviderType.MOCK;
+        }
 
         // Security check: Live provider requires active master key configuration
         if (provider != EInvoiceProviderType.MOCK) {
@@ -365,14 +439,16 @@ public class EInvoiceServiceImpl implements EInvoiceService {
             }
         }
 
-        CompanyEInvoiceConfig config = configRepository.findByCompanyIdAndGstRegistrationId(companyId, dto.getGstRegistrationId())
+        CompanyEInvoiceConfig config = configRepository
+                .findByCompanyIdAndGstRegistrationIdAndEnvironment(companyId, dto.getGstRegistrationId(), normalizedEnv)
                 .orElse(CompanyEInvoiceConfig.builder()
                         .companyId(companyId)
                         .gstRegistrationId(dto.getGstRegistrationId())
+                        .environment(normalizedEnv)
                         .build());
 
         config.setProviderName(provider);
-        config.setEnvironment(StringUtils.hasText(dto.getEnvironment()) ? dto.getEnvironment() : "SANDBOX");
+        config.setEnvironment(normalizedEnv);
         config.setClientId(dto.getClientId());
         config.setPortalUsername(dto.getPortalUsername());
         config.setAutoGenerateOnApproval(dto.isAutoGenerateOnApproval());
@@ -387,15 +463,277 @@ public class EInvoiceServiceImpl implements EInvoiceService {
         }
 
         config = configRepository.save(config);
+        log.info("E-Invoice provider config saved | companyId={} | gstRegistrationId={} | environment={} | provider={} | active={}",
+                companyId, dto.getGstRegistrationId(), normalizedEnv, config.getProviderName(), config.getIsActive());
         return mapConfigToDto(config);
     }
 
-    private CompanyEInvoiceConfig resolveConfig(UUID companyId, UUID gstRegistrationId) {
+    @Override
+    @Transactional(readOnly = true)
+    public OrganizationEInvoiceSettingDto getOrganizationSetting(UUID companyId) {
+        UUID organizationId = resolveOrganizationId(companyId);
+        if (organizationSettingRepository == null) {
+            return OrganizationEInvoiceSettingDto.builder()
+                    .organizationId(organizationId)
+                    .einvoiceEnabled(false)
+                    .build();
+        }
+        return organizationSettingRepository.findByOrganizationId(organizationId)
+                .map(this::mapOrgSettingToDto)
+                .orElseGet(() -> OrganizationEInvoiceSettingDto.builder()
+                        .organizationId(organizationId)
+                        .einvoiceEnabled(false)
+                        .build());
+    }
+
+    @Override
+    @Transactional
+    public OrganizationEInvoiceSettingDto updateOrganizationSetting(UUID companyId, boolean enabled, String reason) {
+        ensureCanManageOrganizationSetting();
+        UUID organizationId = resolveOrganizationId(companyId);
+        if (organizationSettingRepository == null) {
+            throw new IllegalStateException("OrganizationEInvoiceSettingRepository is not configured");
+        }
+
+        UUID actorId = CurrentUserContext.getUserId();
+        String actorName = StringUtils.hasText(CurrentUserContext.getUserFullName())
+                ? CurrentUserContext.getUserFullName()
+                : CurrentUserContext.getUsername();
+
+        OrganizationEInvoiceSetting setting = organizationSettingRepository.findByOrganizationId(organizationId)
+                .orElseGet(() -> OrganizationEInvoiceSetting.builder()
+                        .organizationId(organizationId)
+                        .einvoiceEnabled(false)
+                        .build());
+
+        boolean previous = Boolean.TRUE.equals(setting.getEinvoiceEnabled());
+        setting.setEinvoiceEnabled(enabled);
+        setting.setUpdatedBy(actorId);
+        setting.setUpdatedByName(actorName);
+
+        OrganizationEInvoiceSetting saved;
+        try {
+            saved = organizationSettingRepository.save(setting);
+        } catch (DataIntegrityViolationException ex) {
+            OrganizationEInvoiceSetting existing = organizationSettingRepository.findByOrganizationId(organizationId)
+                    .orElseThrow(() -> ex);
+            existing.setEinvoiceEnabled(enabled);
+            existing.setUpdatedBy(actorId);
+            existing.setUpdatedByName(actorName);
+            saved = organizationSettingRepository.save(existing);
+        }
+
+        EInvoiceAction action = enabled ? EInvoiceAction.ORG_ENABLED : EInvoiceAction.ORG_DISABLED;
+        log.info("AUDIT | action={} | organizationId={} | companyId={} | previous={} | enabled={} | actorId={} | actorName={} | reason={}",
+                action, organizationId, companyId, previous, enabled, actorId, actorName, reason);
+
+        return mapOrgSettingToDto(saved);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public boolean isOrganizationEInvoiceEnabled(UUID companyId) {
+        UUID organizationId = resolveOrganizationId(companyId);
+        if (organizationSettingRepository == null || organizationId == null) {
+            return false;
+        }
+        return organizationSettingRepository.findByOrganizationId(organizationId)
+                .map(s -> Boolean.TRUE.equals(s.getEinvoiceEnabled()))
+                .orElse(false);
+    }
+
+    private void ensureOrganizationEInvoiceEnabled(UUID companyId) {
+        if (!isOrganizationEInvoiceEnabled(companyId)) {
+            throw new BadRequestException(
+                    "E-Invoice is disabled for this organization. Enable it in Account Settings -> Tax & Compliance.",
+                    "EINVOICE_DISABLED"
+            );
+        }
+    }
+
+    private UUID resolveOrganizationId(UUID companyId) {
+        UUID contextOrgId = CurrentUserContext.getOrganizationId();
+        if (companyRepository != null && companyId != null) {
+            Optional<UUID> companyOrgOpt = companyRepository.findById(companyId)
+                    .map(Company::getOrganizationId);
+            if (companyOrgOpt.isPresent()) {
+                UUID companyOrgId = companyOrgOpt.get();
+                if (contextOrgId != null && !CurrentUserContext.isSystemAdmin() && !companyOrgId.equals(contextOrgId)) {
+                    throw new ForbiddenException("Access denied: company does not belong to the active organization");
+                }
+                return companyOrgId;
+            }
+        }
+        if (contextOrgId != null) {
+            return contextOrgId;
+        }
+        return companyId;
+    }
+
+    private void ensureCanManageOrganizationSetting() {
+        if (!CurrentUserContext.isAuthenticated()) {
+            throw new UnauthorizedException("Authentication is required to update E-Invoice organization settings");
+        }
+        if (CurrentUserContext.isSystemAdmin() || CurrentUserContext.isOwner()) {
+            return;
+        }
+        String role = CurrentUserContext.getUserRole();
+        if (StringUtils.hasText(role)) {
+            String normalized = role.trim().toUpperCase();
+            if ("OWNER".equals(normalized)
+                    || "ORGANIZATION_OWNER".equals(normalized)
+                    || "ORG_OWNER".equals(normalized)
+                    || "ADMIN".equals(normalized)
+                    || "SYSTEM_ADMIN".equals(normalized)) {
+                return;
+            }
+        }
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        if (authentication != null && authentication.getAuthorities() != null) {
+            boolean hasSettingsPermission = authentication.getAuthorities().stream()
+                    .map(a -> a.getAuthority() != null ? a.getAuthority().trim().toUpperCase() : "")
+                    .anyMatch(auth -> auth.equals("SETTINGS")
+                            || auth.equals("SETTINGS:UPDATE")
+                            || auth.equals("SETTINGS:WRITE")
+                            || auth.equals("SETTINGS:MANAGE"));
+            if (hasSettingsPermission) {
+                return;
+            }
+        }
+        throw new ForbiddenException("Only organization owners, administrators, or users with SETTINGS permission can update E-Invoice organization settings");
+    }
+
+    private String normalizeEnvironment(String environment) {
+        if (!StringUtils.hasText(environment)) {
+            return "SANDBOX";
+        }
+        String normalized = environment.trim().toUpperCase();
+        if (!"SANDBOX".equals(normalized) && !"PRODUCTION".equals(normalized)) {
+            throw new BadRequestException("Invalid environment. Must be SANDBOX or PRODUCTION.", "INVALID_ENVIRONMENT");
+        }
+        return normalized;
+    }
+
+    private OrganizationEInvoiceSettingDto mapOrgSettingToDto(OrganizationEInvoiceSetting setting) {
+        return OrganizationEInvoiceSettingDto.builder()
+                .organizationId(setting.getOrganizationId())
+                .einvoiceEnabled(Boolean.TRUE.equals(setting.getEinvoiceEnabled()))
+                .version(setting.getVersion())
+                .updatedBy(setting.getUpdatedBy())
+                .updatedByName(setting.getUpdatedByName())
+                .updatedAt(setting.getUpdatedAt())
+                .build();
+    }
+
+    private String resolveRequestedEnvironment(String paramEnv, String bodyEnv) {
+        String normalizedParam = StringUtils.hasText(paramEnv) ? normalizeEnvironment(paramEnv) : null;
+        String normalizedBody = StringUtils.hasText(bodyEnv) ? normalizeEnvironment(bodyEnv) : null;
+        if (normalizedParam != null && normalizedBody != null && !normalizedParam.equals(normalizedBody)) {
+            throw new BadRequestException(
+                    "Conflicting environment values specified (" + normalizedParam + " vs " + normalizedBody + ")",
+                    "ENVIRONMENT_MISMATCH"
+            );
+        }
+        return normalizedParam != null ? normalizedParam : normalizedBody;
+    }
+
+    private CompanyEInvoiceConfig resolveConfigForInvoiceMutation(
+            SalesInvoice invoice,
+            UUID companyId,
+            String requestedEnvironment,
+            boolean requireDeterminableForLive) {
+        String normalizedReqEnv = StringUtils.hasText(requestedEnvironment)
+                ? normalizeEnvironment(requestedEnvironment)
+                : null;
+        String recordedEnv = resolveRecordedEnvironment(invoice.getId(), companyId);
+
+        if (normalizedReqEnv != null && recordedEnv != null && !normalizedReqEnv.equals(recordedEnv)) {
+            throw new BadRequestException(
+                    "Environment mismatch: original IRN was processed in " + recordedEnv + ", cannot execute in " + normalizedReqEnv,
+                    "ENVIRONMENT_MISMATCH"
+            );
+        }
+
+        String effectiveEnv = normalizedReqEnv != null ? normalizedReqEnv : recordedEnv;
+        if (effectiveEnv != null) {
+            return resolveConfig(companyId, invoice.getGstRegistrationId(), effectiveEnv);
+        }
+
+        if (requireDeterminableForLive) {
+            List<CompanyEInvoiceConfig> activeConfigs = invoice.getGstRegistrationId() != null
+                    ? configRepository.findAllByCompanyIdAndGstRegistrationIdAndIsActiveTrue(companyId, invoice.getGstRegistrationId())
+                    : List.of();
+            if ((activeConfigs == null || activeConfigs.isEmpty()) && Boolean.TRUE.equals(invoice.getIsMockEinvoice())) {
+                return null;
+            }
+            throw new BadRequestException(
+                    "Original E-Invoice environment cannot be determined safely. Specify environment explicitly or resolve manually.",
+                    "ENVIRONMENT_UNDETERMINED"
+            );
+        }
+
+        return resolveConfig(companyId, invoice.getGstRegistrationId(), null);
+    }
+
+    private String resolveRecordedEnvironment(UUID invoiceId, UUID companyId) {
+        Optional<EInvoiceOutbox> outboxOpt = outboxRepository.findFirstByInvoiceIdAndCompanyIdOrderByCreatedAtDesc(invoiceId, companyId);
+        if (outboxOpt.isPresent()) {
+            String env = extractEnvironmentFromPayload(outboxOpt.get().getPayload());
+            if (env != null) {
+                return env;
+            }
+        }
+        Optional<EInvoiceJob> jobOpt = jobRepository.findFirstByInvoiceIdAndCompanyIdOrderByCreatedAtDesc(invoiceId, companyId);
+        if (jobOpt.isPresent()) {
+            Optional<EInvoiceOutbox> jobOutboxOpt = outboxRepository.findFirstByJobIdOrderByCreatedAtDesc(jobOpt.get().getId());
+            if (jobOutboxOpt.isPresent()) {
+                return extractEnvironmentFromPayload(jobOutboxOpt.get().getPayload());
+            }
+        }
+        return null;
+    }
+
+    private String extractEnvironmentFromPayload(String payloadJson) {
+        if (!StringUtils.hasText(payloadJson)) {
+            return null;
+        }
+        try {
+            EInvoiceQueueMessage msg = objectMapper.readValue(payloadJson, EInvoiceQueueMessage.class);
+            if (msg != null && StringUtils.hasText(msg.getEnvironment())) {
+                return normalizeEnvironment(msg.getEnvironment());
+            }
+        } catch (Exception ignored) {
+            // Legacy or malformed outbox payload without environment
+        }
+        return null;
+    }
+
+    private CompanyEInvoiceConfig resolveConfig(UUID companyId, UUID gstRegistrationId, String requestedEnvironment) {
         if (gstRegistrationId == null) {
             return null;
         }
-        return configRepository.findByCompanyIdAndGstRegistrationIdAndIsActiveTrue(companyId, gstRegistrationId)
-                .orElse(null);
+        if (StringUtils.hasText(requestedEnvironment)) {
+            String normalizedEnv = normalizeEnvironment(requestedEnvironment);
+            return configRepository
+                    .findByCompanyIdAndGstRegistrationIdAndEnvironmentAndIsActiveTrue(companyId, gstRegistrationId, normalizedEnv)
+                    .orElseThrow(() -> new BadRequestException(
+                            "No active E-Invoice configuration found for environment: " + normalizedEnv,
+                            "MISSING_ENVIRONMENT_CONFIG"
+                    ));
+        }
+
+        List<CompanyEInvoiceConfig> activeConfigs = configRepository
+                .findAllByCompanyIdAndGstRegistrationIdAndIsActiveTrue(companyId, gstRegistrationId);
+        if (activeConfigs == null || activeConfigs.isEmpty()) {
+            return null;
+        }
+        if (activeConfigs.size() > 1) {
+            throw new BadRequestException(
+                    "Multiple active E-Invoice configurations found across environments. Specify environment explicitly.",
+                    "AMBIGUOUS_ENVIRONMENT_CONFIG"
+            );
+        }
+        return activeConfigs.get(0);
     }
 
     private EInvoiceProvider resolveProvider(EInvoiceProviderType type) {

@@ -13,7 +13,7 @@ import java.util.UUID;
 
 @Entity
 @Table(name = "company_einvoice_config", uniqueConstraints = {
-        @UniqueConstraint(name = "uq_company_einvoice_gstin", columnNames = {"company_id", "gst_registration_id"})
+        @UniqueConstraint(name = "uq_company_einvoice_gstin_env", columnNames = {"company_id", "gst_registration_id", "environment"})
 })
 @Getter
 @Setter

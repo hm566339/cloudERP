@@ -2,15 +2,19 @@ package com.erp.account.modules.einvoice;
 
 import com.erp.account.enums.EinvoiceStatus;
 import com.erp.account.enums.InvoiceStatus;
+import com.erp.account.modules.company.entity.Company;
+import com.erp.account.modules.company.repository.CompanyRepository;
 import com.erp.account.modules.customer.entity.Customer;
 import com.erp.account.modules.einvoice.dto.EInvoiceQueueMessage;
 import com.erp.account.modules.einvoice.entity.EInvoiceAuditLog;
 import com.erp.account.modules.einvoice.entity.EInvoiceJob;
+import com.erp.account.modules.einvoice.entity.OrganizationEInvoiceSetting;
 import com.erp.account.modules.einvoice.enums.EInvoiceAction;
 import com.erp.account.modules.einvoice.provider.MockEInvoiceProvider;
 import com.erp.account.modules.einvoice.repository.CompanyEInvoiceConfigRepository;
 import com.erp.account.modules.einvoice.repository.EInvoiceAuditLogRepository;
 import com.erp.account.modules.einvoice.repository.EInvoiceJobRepository;
+import com.erp.account.modules.einvoice.repository.OrganizationEInvoiceSettingRepository;
 import com.erp.account.modules.einvoice.service.EInvoicePayloadBuilder;
 import com.erp.account.modules.einvoice.service.EInvoiceWorker;
 import com.erp.account.modules.gst.entity.GstRegistration;
@@ -48,6 +52,10 @@ class EInvoiceWorkerAndMessagingTest {
     private CompanyEInvoiceConfigRepository configRepository;
     @Mock
     private EInvoiceAuditLogRepository auditLogRepository;
+    @Mock
+    private OrganizationEInvoiceSettingRepository organizationSettingRepository;
+    @Mock
+    private CompanyRepository companyRepository;
 
     private EInvoicePayloadBuilder payloadBuilder;
     private MockEInvoiceProvider mockProvider;
@@ -79,8 +87,15 @@ class EInvoiceWorkerAndMessagingTest {
                 payloadBuilder,
                 List.of(mockProvider)
         );
+        worker.setOrganizationSettingRepository(organizationSettingRepository);
+        worker.setCompanyRepository(companyRepository);
 
         companyId = UUID.randomUUID();
+        UUID orgId = UUID.randomUUID();
+        lenient().when(companyRepository.findById(companyId)).thenReturn(Optional.of(
+                Company.builder().id(companyId).organizationId(orgId).build()));
+        lenient().when(organizationSettingRepository.findByOrganizationId(orgId)).thenReturn(Optional.of(
+                OrganizationEInvoiceSetting.builder().organizationId(orgId).einvoiceEnabled(true).build()));
         invoiceId = UUID.randomUUID();
         jobId = UUID.randomUUID();
         gstRegId = UUID.randomUUID();
@@ -145,7 +160,8 @@ class EInvoiceWorkerAndMessagingTest {
         when(jobRepository.findById(jobId)).thenReturn(Optional.of(queuedJob));
         when(salesInvoiceRepository.findById(invoiceId)).thenReturn(Optional.of(salesInvoice));
         when(gstRegistrationRepository.findById(gstRegId)).thenReturn(Optional.of(gstRegistration));
-        when(configRepository.findByCompanyIdAndGstRegistrationIdAndIsActiveTrue(companyId, gstRegId)).thenReturn(Optional.empty());
+        when(configRepository.findAllByCompanyIdAndGstRegistrationIdAndIsActiveTrue(companyId, gstRegId))
+                .thenReturn(Collections.emptyList());
 
         EInvoiceQueueMessage msg = EInvoiceQueueMessage.builder()
                 .jobId(jobId)
@@ -294,5 +310,57 @@ class EInvoiceWorkerAndMessagingTest {
         verify(jobRepository).save(queuedJob);
         // Provider should never have been invoked because audit log is never created
         verify(auditLogRepository, never()).save(any());
+    }
+
+    @Test
+    @DisplayName("7. Queued job when Organization E-Invoice is disabled: fails job safely without calling provider or corrupting invoice")
+    void testWorker_OrganizationDisabled_BlocksQueuedJobSafely() {
+        UUID orgId = UUID.randomUUID();
+        when(companyRepository.findById(companyId)).thenReturn(Optional.of(
+                Company.builder().id(companyId).organizationId(orgId).build()));
+        when(organizationSettingRepository.findByOrganizationId(orgId)).thenReturn(Optional.of(
+                OrganizationEInvoiceSetting.builder().organizationId(orgId).einvoiceEnabled(false).build()));
+
+        when(jobRepository.findById(jobId)).thenReturn(Optional.of(queuedJob));
+        when(salesInvoiceRepository.findById(invoiceId)).thenReturn(Optional.of(salesInvoice));
+
+        EInvoiceQueueMessage msg = EInvoiceQueueMessage.builder()
+                .jobId(jobId)
+                .companyId(companyId)
+                .invoiceId(invoiceId)
+                .gstRegistrationId(gstRegId)
+                .build();
+
+        worker.processEInvoiceGeneration(msg);
+
+        assertEquals(EinvoiceStatus.FAILED, queuedJob.getStatus());
+        assertEquals("Organization E-Invoice is disabled", queuedJob.getFailureReason());
+        assertEquals(EinvoiceStatus.FAILED, salesInvoice.getEinvoiceStatus());
+        verify(auditLogRepository).save(argThat(log -> log.getAction() == EInvoiceAction.BLOCKED_DISABLED));
+        verify(gstRegistrationRepository, never()).findById(any());
+    }
+
+    @Test
+    @DisplayName("8. Worker strict environment isolation: PRODUCTION message does not fall back to SANDBOX config")
+    void testWorker_StrictEnvironmentIsolation_NoFallback() {
+        when(jobRepository.findById(jobId)).thenReturn(Optional.of(queuedJob));
+        when(salesInvoiceRepository.findById(invoiceId)).thenReturn(Optional.of(salesInvoice));
+        when(gstRegistrationRepository.findById(gstRegId)).thenReturn(Optional.of(gstRegistration));
+        when(configRepository.findByCompanyIdAndGstRegistrationIdAndEnvironmentAndIsActiveTrue(
+                companyId, gstRegId, "PRODUCTION")).thenReturn(Optional.empty());
+
+        EInvoiceQueueMessage msg = EInvoiceQueueMessage.builder()
+                .jobId(jobId)
+                .companyId(companyId)
+                .invoiceId(invoiceId)
+                .gstRegistrationId(gstRegId)
+                .environment("PRODUCTION")
+                .build();
+
+        worker.processEInvoiceGeneration(msg);
+
+        assertEquals(EinvoiceStatus.FAILED, queuedJob.getStatus());
+        assertTrue(queuedJob.getFailureReason().contains("PRODUCTION"));
+        assertEquals(EinvoiceStatus.FAILED, salesInvoice.getEinvoiceStatus());
     }
 }
