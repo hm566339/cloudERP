@@ -1103,7 +1103,8 @@ public class TwoTierIntegrationServiceImpl implements TwoTierIntegrationService 
     }
 
     @Override
-    public SyncTriggerResponse triggerSync(UUID id, UUID companyId) {
+    public SyncTriggerResponse triggerSync(UUID id, UUID companyId, java.time.LocalDate fromDate,
+            java.time.LocalDate toDate, java.time.LocalDate date) {
         UUID tenantId = CurrentUserContext.resolveCompanyId(companyId);
 
         TenantIntegrationEntity entity = tenantIntegrationRepository.findByIdAndTenantIdAndIsDeletedFalse(id, tenantId)
@@ -1125,8 +1126,9 @@ public class TwoTierIntegrationServiceImpl implements TwoTierIntegrationService 
                     syncMessage = "IndiaMART inquiry sync completed. " + queuedRecords + " record(s) processed.";
                 }
                 case TRADEINDIA -> {
-                    log.info("[TwoTierIntegration] [Sync] Executing sync for TradeIndia integration [{}]", id);
-                    queuedRecords = syncTradeIndiaInquiries(entity, tenantId);
+                    log.info("[TwoTierIntegration] [Sync] Executing sync for TradeIndia integration [{}] (fromDate={}, toDate={}, date={})",
+                            id, fromDate, toDate, date);
+                    queuedRecords = syncTradeIndiaInquiries(entity, tenantId, fromDate, toDate, date);
                     syncMessage = "TradeIndia inquiries and RFQ sync completed. " + queuedRecords + " record(s) processed.";
                 }
                 case FACEBOOK -> {
@@ -1498,7 +1500,9 @@ public class TwoTierIntegrationServiceImpl implements TwoTierIntegrationService 
         }
     }
 
-    private int syncTradeIndiaInquiries(TenantIntegrationEntity entity, UUID tenantId) {
+    private int syncTradeIndiaInquiries(TenantIntegrationEntity entity, UUID tenantId,
+            java.time.LocalDate requestedFromDate, java.time.LocalDate requestedToDate,
+            java.time.LocalDate requestedDate) {
         Map<String, Object> creds = parseJsonToMap(entity.getCredentialsJson());
         String userid = creds.get("userid") != null ? String.valueOf(creds.get("userid")).trim() : "";
         String profileId = creds.get("profile_id") != null ? String.valueOf(creds.get("profile_id")).trim() : "";
@@ -1510,53 +1514,39 @@ public class TwoTierIntegrationServiceImpl implements TwoTierIntegrationService 
                     "TradeIndia pull sync cannot run: missing or masked credentials (userid, profile_id, key).");
         }
 
+        java.time.LocalDate today = java.time.LocalDate.now();
+        java.time.LocalDate startDate;
+        java.time.LocalDate endDate;
+
+        if (requestedDate != null) {
+            startDate = requestedDate;
+            endDate = requestedDate;
+        } else if (requestedFromDate != null || requestedToDate != null) {
+            startDate = requestedFromDate != null ? requestedFromDate : requestedToDate;
+            endDate = requestedToDate != null ? requestedToDate : requestedFromDate;
+        } else {
+            endDate = today;
+            startDate = entity.getLastSyncedAt() != null
+                    ? entity.getLastSyncedAt().toLocalDate()
+                    : today;
+            if (startDate.isAfter(endDate)) {
+                startDate = endDate;
+            }
+            if (java.time.temporal.ChronoUnit.DAYS.between(startDate, endDate) > 14) {
+                startDate = endDate.minusDays(14);
+            }
+        }
+
+        if (startDate.isAfter(endDate)) {
+            throw new BusinessValidationException("fromDate cannot be after toDate for TradeIndia sync.");
+        }
+        if (java.time.temporal.ChronoUnit.DAYS.between(startDate, endDate) > 30) {
+            throw new BusinessValidationException(
+                    "TradeIndia sync range cannot exceed 30 days at once; please sync in smaller date ranges.");
+        }
+
         String pullUrl = resolveTradeIndiaPullUrl();
-
-        LocalDateTime end = LocalDateTime.now();
-        LocalDateTime start = entity.getLastSyncedAt() != null
-                ? entity.getLastSyncedAt().minusDays(1)
-                : end.minusDays(14);
-
         java.time.format.DateTimeFormatter dtf = java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd");
-        String fromDate = start.format(dtf);
-        String toDate = end.format(dtf);
-
-        String fullUrl = String.format("%s?userid=%s&profile_id=%s&key=%s&from_date=%s&to_date=%s",
-                pullUrl,
-                URLEncoder.encode(userid, StandardCharsets.UTF_8),
-                URLEncoder.encode(profileId, StandardCharsets.UTF_8),
-                URLEncoder.encode(key, StandardCharsets.UTF_8),
-                URLEncoder.encode(fromDate, StandardCharsets.UTF_8),
-                URLEncoder.encode(toDate, StandardCharsets.UTF_8));
-
-        int maxAttempts = Math.max(1, tradeIndiaMaxRetryAttempts);
-        HttpResponseData response = null;
-        int attemptsMade = 0;
-
-        for (int attempt = 1; attempt <= maxAttempts; attempt++) {
-            attemptsMade = attempt;
-            response = httpGetDetailed(fullUrl, 15);
-            if (response.isSuccess()) {
-                break;
-            }
-            boolean retryable = isRetryableTradeIndiaStatus(response.statusCode());
-            if (!retryable || attempt == maxAttempts) {
-                throw new TradeIndiaSyncException(
-                        response.statusCode(),
-                        retryable,
-                        attemptsMade,
-                        buildTradeIndiaErrorMessage(response.statusCode(), response.errorBody(), attemptsMade));
-            }
-            log.warn("TradeIndia Pull API attempt {}/{} returned HTTP [{}]; retrying with exponential backoff...",
-                    attempt, maxAttempts, response.statusCode());
-            sleepWithBackoff(attempt);
-        }
-
-        String body = response != null ? response.body() : null;
-        if (body == null || body.isBlank()) {
-            throw new TradeIndiaSyncException(200, false, attemptsMade,
-                    "TradeIndia Pull API returned an empty response body. Verify User ID, Profile ID, and API Key.");
-        }
 
         Map<String, Object> routingCfg = parseJsonToMap(entity.getRoutingConfigJson());
         UUID poolId = null;
@@ -1569,6 +1559,57 @@ public class TwoTierIntegrationServiceImpl implements TwoTierIntegrationService 
         }
         Boolean autoQualify = routingCfg.get("autoQualify") instanceof Boolean b ? b : null;
 
+        int totalCount = 0;
+        UUID sourceId = getOrCreateLeadSourceId(tenantId, "TRADEINDIA", "TradeIndia");
+        int maxAttempts = Math.max(1, tradeIndiaMaxRetryAttempts);
+
+        // TradeIndia my_inquiry.html rejects ranges > 24 hours; chunk into single-day (<= 24h) windows.
+        for (java.time.LocalDate cursor = startDate; !cursor.isAfter(endDate); cursor = cursor.plusDays(1)) {
+            String dayStr = cursor.format(dtf);
+            String fullUrl = String.format("%s?userid=%s&profile_id=%s&key=%s&from_date=%s&to_date=%s",
+                    pullUrl,
+                    URLEncoder.encode(userid, StandardCharsets.UTF_8),
+                    URLEncoder.encode(profileId, StandardCharsets.UTF_8),
+                    URLEncoder.encode(key, StandardCharsets.UTF_8),
+                    URLEncoder.encode(dayStr, StandardCharsets.UTF_8),
+                    URLEncoder.encode(dayStr, StandardCharsets.UTF_8));
+
+            HttpResponseData response = null;
+            int attemptsMade = 0;
+
+            for (int attempt = 1; attempt <= maxAttempts; attempt++) {
+                attemptsMade = attempt;
+                response = httpGetDetailed(fullUrl, 15);
+                if (response.isSuccess()) {
+                    break;
+                }
+                boolean retryable = isRetryableTradeIndiaStatus(response.statusCode());
+                if (!retryable || attempt == maxAttempts) {
+                    throw new TradeIndiaSyncException(
+                            response.statusCode(),
+                            retryable,
+                            attemptsMade,
+                            buildTradeIndiaErrorMessage(response.statusCode(), response.errorBody(), attemptsMade));
+                }
+                log.warn("TradeIndia Pull API attempt {}/{} returned HTTP [{}] for {}; retrying with exponential backoff...",
+                        attempt, maxAttempts, response.statusCode(), dayStr);
+                sleepWithBackoff(attempt);
+            }
+
+            String body = response != null ? response.body() : null;
+            if (body == null || body.isBlank()) {
+                throw new TradeIndiaSyncException(200, false, attemptsMade,
+                        "TradeIndia Pull API returned an empty response body. Verify User ID, Profile ID, and API Key.");
+            }
+
+            totalCount += ingestTradeIndiaResponseBody(body, entity, tenantId, sourceId, poolId, autoQualify);
+        }
+
+        return totalCount;
+    }
+
+    private int ingestTradeIndiaResponseBody(String body, TenantIntegrationEntity entity, UUID tenantId,
+            UUID sourceId, UUID poolId, Boolean autoQualify) {
         int count = 0;
         try {
             JsonNode root = objectMapper.readTree(body);
@@ -1584,7 +1625,6 @@ public class TwoTierIntegrationServiceImpl implements TwoTierIntegrationService 
                 inquiryNodes.add(root);
             }
 
-            UUID sourceId = getOrCreateLeadSourceId(tenantId, "TRADEINDIA", "TradeIndia");
             CurrentUserContext.setCompanyId(tenantId);
             try {
                 for (JsonNode item : inquiryNodes) {

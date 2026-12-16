@@ -743,11 +743,18 @@ export const crmApiSlice = baseApi.injectEndpoints({
     }),
 
     triggerCrmIntegrationSync: builder.mutation({
-      query: ({ id, companyId }) => ({
-        url: `/api/crm/integrations/${id}/sync`,
-        method: 'POST',
-        headers: companyId ? { 'X-Company-Id': companyId } : undefined,
-      }),
+      query: ({ id, companyId, fromDate, toDate, date }) => {
+        const params = {};
+        if (date) params.date = date;
+        if (fromDate) params.fromDate = fromDate;
+        if (toDate) params.toDate = toDate;
+        return {
+          url: `/api/crm/integrations/${id}/sync`,
+          method: 'POST',
+          params: Object.keys(params).length > 0 ? params : undefined,
+          headers: companyId ? { 'X-Company-Id': companyId } : undefined,
+        };
+      },
       invalidatesTags: ['CRM_INTEGRATIONS'],
     }),
 

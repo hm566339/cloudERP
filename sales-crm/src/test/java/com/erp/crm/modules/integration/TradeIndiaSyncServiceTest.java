@@ -289,4 +289,82 @@ class TradeIndiaSyncServiceTest {
         assertFalse(res.isVerified());
         assertTrue(res.getMessage().contains("HTTP 403"));
     }
+
+    @Test
+    void triggerSync_defaultWithoutCustomDates_queriesSingleDayWindowWithin24Hours() {
+        when(tenantIntegrationRepository.findByIdAndTenantIdAndIsDeletedFalse(integrationId, tenantId))
+                .thenReturn(Optional.of(tradeIndiaEntity));
+        when(providerRepository.findByCode(IntegrationProviderCode.TRADEINDIA))
+                .thenReturn(Optional.of(IntegrationProviderEntity.builder()
+                        .code(IntegrationProviderCode.TRADEINDIA)
+                        .isEnabled(true)
+                        .build()));
+        when(leadSourceRepository.findByCompanyIdAndSourceCodeAndIsDeletedFalse(tenantId, "TRADEINDIA"))
+                .thenReturn(Optional.of(CrmLeadSource.builder().id(sourceId).sourceCode("TRADEINDIA").build()));
+        when(tenantIntegrationRepository.save(any(TenantIntegrationEntity.class)))
+                .thenAnswer(inv -> inv.getArgument(0));
+
+        List<String> calledUrls = new java.util.ArrayList<>();
+        service.setHttpHandler(url -> {
+            calledUrls.add(url);
+            return new TwoTierIntegrationServiceImpl.HttpResponseData(200, "[]", null);
+        });
+
+        SyncTriggerResponse response = service.triggerSync(integrationId, tenantId);
+
+        assertEquals("TRIGGERED", response.getSyncStatus());
+        assertEquals(0, response.getQueuedRecords());
+        assertEquals(1, calledUrls.size());
+        String todayStr = java.time.LocalDate.now().format(java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd"));
+        assertTrue(calledUrls.get(0).contains("from_date=" + todayStr));
+        assertTrue(calledUrls.get(0).contains("to_date=" + todayStr));
+    }
+
+    @Test
+    void triggerSync_multiDayRange_chunksInto24HourSingleDayRequests() {
+        when(tenantIntegrationRepository.findByIdAndTenantIdAndIsDeletedFalse(integrationId, tenantId))
+                .thenReturn(Optional.of(tradeIndiaEntity));
+        when(providerRepository.findByCode(IntegrationProviderCode.TRADEINDIA))
+                .thenReturn(Optional.of(IntegrationProviderEntity.builder()
+                        .code(IntegrationProviderCode.TRADEINDIA)
+                        .isEnabled(true)
+                        .build()));
+        when(leadSourceRepository.findByCompanyIdAndSourceCodeAndIsDeletedFalse(tenantId, "TRADEINDIA"))
+                .thenReturn(Optional.of(CrmLeadSource.builder().id(sourceId).sourceCode("TRADEINDIA").build()));
+        when(leadRepository.existsByCompanyIdAndExternalLeadIdAndIsDeletedFalse(eq(tenantId), anyString()))
+                .thenReturn(false);
+        when(leadService.createLead(any(LeadCreateRequest.class), eq(tenantId)))
+                .thenAnswer(inv -> LeadResponse.builder().id(UUID.randomUUID()).build());
+        when(tenantIntegrationRepository.save(any(TenantIntegrationEntity.class)))
+                .thenAnswer(inv -> inv.getArgument(0));
+
+        List<String> calledUrls = new java.util.ArrayList<>();
+        service.setHttpHandler(url -> {
+            calledUrls.add(url);
+            String rfi = url.contains("2026-12-14") ? "TI-DAY-1" : "TI-DAY-2";
+            String json = "[{\"rfi_id\":\"" + rfi + "\",\"sender_name\":\"Buyer\",\"sender_mobile\":\"9999999999\"}]";
+            return new TwoTierIntegrationServiceImpl.HttpResponseData(200, json, null);
+        });
+
+        java.time.LocalDate from = java.time.LocalDate.of(2026, 12, 14);
+        java.time.LocalDate to = java.time.LocalDate.of(2026, 12, 15);
+        SyncTriggerResponse response = service.triggerSync(integrationId, tenantId, from, to, null);
+
+        assertEquals(2, calledUrls.size());
+        assertTrue(calledUrls.get(0).contains("from_date=2026-12-14&to_date=2026-12-14"));
+        assertTrue(calledUrls.get(1).contains("from_date=2026-12-15&to_date=2026-12-15"));
+        assertEquals(2, response.getQueuedRecords());
+    }
+
+    @Test
+    void triggerSync_invertedDateRange_throwsBusinessValidationException() {
+        when(tenantIntegrationRepository.findByIdAndTenantIdAndIsDeletedFalse(integrationId, tenantId))
+                .thenReturn(Optional.of(tradeIndiaEntity));
+
+        java.time.LocalDate from = java.time.LocalDate.of(2026, 12, 16);
+        java.time.LocalDate to = java.time.LocalDate.of(2026, 12, 14);
+
+        assertThrows(com.erp.crm.common.exception.BusinessValidationException.class,
+                () -> service.triggerSync(integrationId, tenantId, from, to, null));
+    }
 }

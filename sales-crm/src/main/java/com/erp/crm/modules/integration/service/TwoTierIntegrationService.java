@@ -57,7 +57,12 @@ public interface TwoTierIntegrationService {
         return triggerSync(id, null);
     }
 
-    SyncTriggerResponse triggerSync(UUID id, UUID companyId);
+    default SyncTriggerResponse triggerSync(UUID id, UUID companyId) {
+        return triggerSync(id, companyId, null, null, null);
+    }
+
+    SyncTriggerResponse triggerSync(UUID id, UUID companyId, java.time.LocalDate fromDate,
+            java.time.LocalDate toDate, java.time.LocalDate date);
 
     // --- Facebook / Instagram Lead Ads Specialization ---
     Map<String, Object> subscribeFacebookPage(String pageId, boolean subscribe, UUID companyId);

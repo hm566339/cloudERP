@@ -39,6 +39,7 @@ import {
   useGetCrmAutomationRulesQuery,
 } from '../../../api/sales-crm/crm.api';
 import IntegrationFormModal from '../components/IntegrationFormModal';
+import IntegrationSyncModal from '../components/IntegrationSyncModal';
 import SystemAdminProvidersModal from '../components/SystemAdminProvidersModal';
 import IntegrationProviderLogo from '../components/IntegrationProviderLogo';
 import IntegrationsCampaignsHeader from '../components/IntegrationsCampaignsHeader';
@@ -73,6 +74,8 @@ export default function IntegrationsPage() {
   const [modalChannel, setModalChannel] = useState(null);
   const [copiedId, setCopiedId] = useState(null);
   const [syncingId, setSyncingId] = useState(null);
+  const [syncTarget, setSyncTarget] = useState(null);
+  const [syncModalError, setSyncModalError] = useState(null);
   const [deleteItem, setDeleteItem] = useState(null);
   const [isBatchDeleteOpen, setIsBatchDeleteOpen] = useState(false);
   const [selectedRows, setSelectedRows] = useState([]);
@@ -310,15 +313,25 @@ export default function IntegrationsPage() {
     setTimeout(() => setCopiedId(null), 2000);
   };
 
-  const handleManualSync = async (integrationId) => {
+  const handleOpenSyncModal = (row) => {
+    setSyncModalError(null);
+    setSyncTarget(row);
+  };
+
+  const handleManualSync = async ({ integrationId, fromDate, toDate, date }) => {
     try {
+      setSyncModalError(null);
       setSyncingId(integrationId);
-      await triggerSync({ id: integrationId, companyId }).unwrap();
-      dispatch(addAlert({ type: 'success', message: 'Manual sync triggered successfully.' }));
+      const res = await triggerSync({ id: integrationId, companyId, fromDate, toDate, date }).unwrap();
+      const msg = res?.data?.message || res?.message || 'Manual sync triggered successfully.';
+      dispatch(addAlert({ type: 'success', message: msg }));
+      setSyncTarget(null);
       refetch();
     } catch (err) {
       console.error('Manual sync failed', err);
-      dispatch(addAlert({ type: 'error', message: err?.data?.message || err?.message || 'Manual sync failed.' }));
+      const errMsg = err?.data?.message || err?.message || 'Manual sync failed.';
+      setSyncModalError(errMsg);
+      dispatch(addAlert({ type: 'error', message: errMsg }));
     } finally {
       setSyncingId(null);
     }
@@ -519,8 +532,8 @@ export default function IntegrationsPage() {
       key: 'sync',
       label: 'Sync Now',
       icon: (row) => <RotateCw size={14} className={syncingId === row?.id ? 'animate-spin text-emerald-500' : ''} />,
-      tooltip: 'Trigger Pull Sync / Refresh',
-      onClick: (row) => handleManualSync(row.id),
+      tooltip: 'Select Date Range & Trigger Pull Sync',
+      onClick: (row) => handleOpenSyncModal(row),
     },
     ...(canManageIntegrations
       ? [
@@ -731,6 +744,19 @@ export default function IntegrationsPage() {
         companyId={companyId}
         availableProviders={availableProviders}
         onSuccess={() => refetch()}
+      />
+
+      {/* Integration Pull Sync Date Range Modal */}
+      <IntegrationSyncModal
+        isOpen={Boolean(syncTarget)}
+        onClose={() => {
+          setSyncTarget(null);
+          setSyncModalError(null);
+        }}
+        integration={syncTarget}
+        isSyncing={Boolean(syncTarget && syncingId === syncTarget.id)}
+        apiError={syncModalError}
+        onConfirmSync={handleManualSync}
       />
 
       {/* Layer 1: SystemAdmin Global Provider Defaults Modal */}

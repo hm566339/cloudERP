@@ -17,11 +17,13 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.io.IOException;
+import java.time.LocalDate;
 import java.util.*;
 
 @Slf4j
@@ -431,14 +433,17 @@ public class CrmIntegrationController {
 
     @PostMapping("/{id}/sync")
     @Operation(summary = "Trigger Manual Pull Sync for Polling Channels")
-
     public ResponseEntity<ApiResponse<SyncTriggerResponse>> triggerSync(
             @PathVariable UUID id,
-            @RequestParam(required = false) UUID companyId) {
-        log.info("[Integration Controller] Triggering manual sync for integration [{}] (companyId: {})", id, companyId);
+            @RequestParam(required = false) UUID companyId,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fromDate,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate toDate,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date) {
+        log.info("[Integration Controller] Triggering manual sync for integration [{}] (companyId: {}, fromDate: {}, toDate: {}, date: {})",
+                id, companyId, fromDate, toDate, date);
         SyncTriggerResponse response;
         try {
-            response = twoTierIntegrationService.triggerSync(id, companyId);
+            response = twoTierIntegrationService.triggerSync(id, companyId, fromDate, toDate, date);
         } catch (ResourceNotFoundException ex) {
             log.info(
                     "[Integration Controller] Integration [{}] not found in 2-tier integrations; falling back to legacy integrationService.triggerSync",
