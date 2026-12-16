@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { createPortal } from 'react-dom';
 import { 
   useGetPaymentTermsQuery, 
@@ -40,6 +41,7 @@ import { useDispatch } from 'react-redux';
 import PageHeader from '../../../components/common/PageHeader';
 import ConfirmModal from '../../../components/common/ConfirmModal';
 import SettingsNavbar from '../../../components/settings/SettingsNavbar';
+import TaxComplianceSettings from './TaxComplianceSettings';
 
 const DOCUMENT_TYPES = [
   { value: 'QUOTATION', label: 'Quotation' },
@@ -48,16 +50,61 @@ const DOCUMENT_TYPES = [
   { value: 'INVOICE', label: 'Sales Invoice' },
 ];
 
+const SALES_SETTINGS_TABS = [
+  ...DOCUMENT_TYPES,
+  { value: 'TAX_COMPLIANCE', label: 'Tax & Compliance' },
+];
+
+const TAB_QUERY_ALIASES = {
+  quotation: 'QUOTATION',
+  sales_order: 'SALES_ORDER',
+  'sales-order': 'SALES_ORDER',
+  proforma_invoice: 'PROFORMA_INVOICE',
+  'proforma-invoice': 'PROFORMA_INVOICE',
+  invoice: 'INVOICE',
+  'sales-invoice': 'INVOICE',
+  tax_compliance: 'TAX_COMPLIANCE',
+  'tax-compliance': 'TAX_COMPLIANCE',
+  einvoice: 'TAX_COMPLIANCE',
+  'e-invoice': 'TAX_COMPLIANCE',
+};
+
 export default function SalesSettings() {
   const dispatch = useDispatch();
+  const [searchParams, setSearchParams] = useSearchParams();
   const companyId = useAppSelector(s => s.company.selectedCompany?.id);
-  const [docType, setDocType] = useState('QUOTATION');
 
-  // Queries
-  const { data: ptData, isLoading: isLoadingPt } = useGetPaymentTermsQuery({ documentType: docType, companyId }, { skip: !companyId });
-  const { data: tcData, isLoading: isLoadingTc } = useGetTermsConditionsQuery({ documentType: docType, companyId }, { skip: !companyId });
-  const { data: dtData, isLoading: isLoadingDt } = useGetDeliveryTermsQuery({ documentType: docType, companyId }, { skip: !companyId });
-  const { data: wtData, isLoading: isLoadingWt } = useGetWarrantyTermsQuery({ documentType: docType, companyId }, { skip: !companyId });
+  const resolveInitialTab = () => {
+    const rawParam = searchParams.get('tab') || (typeof window !== 'undefined' ? window.location.hash.replace('#', '') : '');
+    const normalized = String(rawParam || '').trim().toLowerCase();
+    return TAB_QUERY_ALIASES[normalized] || 'QUOTATION';
+  };
+
+  const [docType, setDocType] = useState(resolveInitialTab);
+  const isTaxComplianceTab = docType === 'TAX_COMPLIANCE';
+
+  useEffect(() => {
+    const rawParam = searchParams.get('tab');
+    if (rawParam) {
+      const mapped = TAB_QUERY_ALIASES[rawParam.trim().toLowerCase()];
+      if (mapped && mapped !== docType) {
+        setDocType(mapped);
+      }
+    }
+  }, [searchParams]);
+
+  const handleSelectTab = (nextTab) => {
+    setDocType(nextTab);
+    const nextParams = new URLSearchParams(searchParams);
+    nextParams.set('tab', nextTab.toLowerCase().replace(/_/g, '-'));
+    setSearchParams(nextParams, { replace: true });
+  };
+
+  // Queries (skipped when Tax & Compliance tab is active)
+  const { data: ptData, isLoading: isLoadingPt } = useGetPaymentTermsQuery({ documentType: docType, companyId }, { skip: !companyId || isTaxComplianceTab });
+  const { data: tcData, isLoading: isLoadingTc } = useGetTermsConditionsQuery({ documentType: docType, companyId }, { skip: !companyId || isTaxComplianceTab });
+  const { data: dtData, isLoading: isLoadingDt } = useGetDeliveryTermsQuery({ documentType: docType, companyId }, { skip: !companyId || isTaxComplianceTab });
+  const { data: wtData, isLoading: isLoadingWt } = useGetWarrantyTermsQuery({ documentType: docType, companyId }, { skip: !companyId || isTaxComplianceTab });
 
   const paymentTerms = Array.isArray(ptData) ? ptData : (ptData?.data || []);
   const termsConditions = Array.isArray(tcData) ? tcData : (tcData?.data || []);
@@ -127,13 +174,13 @@ export default function SalesSettings() {
         className="shrink-0 bg-[#F7F7F0] dark:bg-[#161922] border-b border-[#D5D8CA] dark:border-[#2A2F3D]"
       >
         <div className="flex items-center gap-1.5 p-1 bg-[#EDEEE4] dark:bg-[#1D212C] rounded-lg border border-[#D5D8CA] dark:border-[#2A2F3D] overflow-x-auto max-w-full">
-          {DOCUMENT_TYPES.map(dt => {
+          {SALES_SETTINGS_TABS.map(dt => {
             const isSelected = docType === dt.value;
             return (
               <button
                 key={dt.value}
                 type="button"
-                onClick={() => setDocType(dt.value)}
+                onClick={() => handleSelectTab(dt.value)}
                 className={`px-3 py-1 text-xs font-semibold rounded-md transition-all whitespace-nowrap cursor-pointer ${
                   isSelected
                     ? 'bg-[var(--color-primary)] text-white shadow-2xs'
@@ -147,8 +194,11 @@ export default function SalesSettings() {
         </div>
       </PageHeader>
 
-      {/* ── 4-Panel Grid Content ── */}
+      {/* ── Content Area ── */}
       <div className="flex-1 min-h-0 p-4 overflow-y-auto">
+        {isTaxComplianceTab ? (
+          <TaxComplianceSettings embedded />
+        ) : (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 h-full min-h-[640px]">
 
           {/* 1. Payment Terms Section */}
@@ -371,6 +421,7 @@ export default function SalesSettings() {
           </SectionCard>
 
         </div>
+        )}
       </div>
 
       {/* ── Modals ── */}

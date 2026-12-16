@@ -136,3 +136,20 @@ test('SalesInvoiceDetails downloads real PDF instead of calling window.print() f
   assert.match(overviewSrc, /Signed QR Code Payload/);
   assert.match(overviewSrc, /getEInvoiceStatusMeta/);
 });
+
+test('SalesSettings includes Tax & Compliance tab and embeds TaxComplianceSettings cleanly', () => {
+  const salesSettingsPath = path.resolve(import.meta.dirname, '../pages/SalesSettings.jsx');
+  const taxPagePath = path.resolve(import.meta.dirname, '../pages/TaxComplianceSettings.jsx');
+  const salesSrc = fs.readFileSync(salesSettingsPath, 'utf8');
+  const taxSrc = fs.readFileSync(taxPagePath, 'utf8');
+
+  assert.match(salesSrc, /value:\s*'TAX_COMPLIANCE',\s*label:\s*'Tax & Compliance'/);
+  assert.match(salesSrc, /isTaxComplianceTab/);
+  assert.match(salesSrc, /<TaxComplianceSettings\s+embedded\s*\/>/);
+  assert.match(salesSrc, /useSearchParams/);
+  assert.match(taxSrc, /export default function TaxComplianceSettings\(\{\s*embedded\s*=\s*false\s*\}\s*=\s*\{\}\)/);
+  assert.doesNotMatch(taxSrc, /\b(indigo|purple|violet)-\d+/);
+  assert.match(taxSrc, /import Button from '\.\.\/\.\.\/\.\.\/components\/common\/Button'/);
+  assert.match(taxSrc, /import \{ Card \} from '\.\.\/\.\.\/\.\.\/components\/common\/Card'/);
+  assert.match(taxSrc, /import Badge from '\.\.\/\.\.\/\.\.\/components\/common\/Badge'/);
+});

@@ -16,6 +16,9 @@ import { selectCurrentUser, selectAuthContext } from '../../auth/authSlice';
 import { selectSelectedCompany } from '../../company-management/companySlice';
 import { SettingsNavbar } from '../../../components/settings/SettingsNavbar';
 import Modal from '../../../components/common/Modal';
+import Button from '../../../components/common/Button';
+import Badge from '../../../components/common/Badge';
+import { Card } from '../../../components/common/Card';
 import {
   isEInvoiceFeatureEnabled,
   getDefaultProviderForEnvironment,
@@ -36,7 +39,7 @@ import {
   useUpdatePlatformIrpApprovalMutation,
 } from '../../../api/account/accounting.api';
 
-export default function TaxComplianceSettings() {
+export default function TaxComplianceSettings({ embedded = false } = {}) {
   const dispatch = useAppDispatch();
   const currentUser = useAppSelector(selectCurrentUser);
   const authContext = useAppSelector(selectAuthContext);
@@ -301,44 +304,30 @@ export default function TaxComplianceSettings() {
   const providerOptions = environment === 'PRODUCTION' ? PRODUCTION_PROVIDER_OPTIONS : SANDBOX_PROVIDER_OPTIONS;
   const orgName = authContext?.organization?.name || selectedCompany?.name || 'Current Organization';
 
-  return (
-    <div className="min-h-screen bg-slate-50 pb-12">
-      <SettingsNavbar />
-
-      <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 space-y-6">
+  const content = (
+    <>
+    <div className={embedded ? 'max-w-6xl mx-auto space-y-5' : 'max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 space-y-6'}>
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <div>
-            <h1 className="text-2xl font-bold text-slate-900 flex items-center gap-2">
-              <FileCheck2 className="w-6 h-6 text-indigo-600" />
-              Tax & Compliance — E-Invoice
+            <h1 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-[#E6E8EE] flex items-center gap-2">
+              <FileCheck2 className="w-6 h-6 text-emerald-600 dark:text-emerald-400" />
+              Tax &amp; Compliance — E-Invoice
             </h1>
-            <p className="text-sm text-slate-600 mt-1">
+            <p className="text-sm text-slate-600 dark:text-[#A0A6B5] mt-1">
               Manage organization-wide E-Invoice activation and company-specific GSTIN / NIC credentials.
             </p>
           </div>
-          <span
-            className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold border ${
-              einvoiceEnabled
-                ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
-                : 'bg-slate-100 text-slate-700 border-slate-300'
-            }`}
+          <Badge
+            variant={einvoiceEnabled ? 'success' : 'secondary'}
+            icon={einvoiceEnabled ? <CheckCircle2 className="w-3.5 h-3.5" /> : <Lock className="w-3.5 h-3.5" />}
+            className="px-3 py-1 rounded-full"
           >
-            {einvoiceEnabled ? (
-              <>
-                <CheckCircle2 className="w-3.5 h-3.5" />
-                E-Invoice Enabled
-              </>
-            ) : (
-              <>
-                <Lock className="w-3.5 h-3.5" />
-                E-Invoice Disabled (Default)
-              </>
-            )}
-          </span>
+            {einvoiceEnabled ? 'E-Invoice Enabled' : 'E-Invoice Disabled (Default)'}
+          </Badge>
         </div>
 
         {/* Organization-Level Toggle Card */}
-        <div className="bg-white rounded-xl border border-slate-200 shadow-sm p-6">
+        <Card bodyClassName="p-6">
           <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
             <div className="space-y-1">
               <div className="flex items-center gap-2">
@@ -347,11 +336,11 @@ export default function TaxComplianceSettings() {
                 ) : (
                   <ShieldAlert className="w-5 h-5 text-amber-600" />
                 )}
-                <h2 className="text-base font-semibold text-slate-900">
+                <h2 className="text-base font-semibold text-slate-900 dark:text-[#E6E8EE]">
                   Organization E-Invoice Activation ({orgName})
                 </h2>
               </div>
-              <p className="text-sm text-slate-600 max-w-2xl">
+              <p className="text-sm text-slate-600 dark:text-[#A0A6B5] max-w-2xl">
                 This setting applies across all companies in your organization. By default, E-Invoice is{' '}
                 <strong>OFF</strong>. Disabling E-Invoice blocks all new IRN generation, cancellation, and
                 reconciliation requests while preserving existing IRNs, signed QR codes, and audit history.
@@ -368,51 +357,52 @@ export default function TaxComplianceSettings() {
               {isLoadingSetting || isFetchingSetting ? (
                 <span className="text-xs text-slate-500">Loading...</span>
               ) : einvoiceEnabled ? (
-                <button
+                <Button
                   type="button"
+                  variant="danger"
                   onClick={() => openToggleConfirm(false)}
                   disabled={isToggling}
-                  className="px-4 py-2 text-sm font-medium rounded-lg border border-red-300 text-red-700 bg-red-50 hover:bg-red-100 transition disabled:opacity-50"
                 >
                   Disable E-Invoice
-                </button>
+                </Button>
               ) : (
-                <button
+                <Button
                   type="button"
+                  variant="primary"
                   onClick={() => openToggleConfirm(true)}
                   disabled={isToggling}
-                  className="px-4 py-2 text-sm font-medium rounded-lg bg-indigo-600 text-white hover:bg-indigo-700 transition disabled:opacity-50"
+                  className="!bg-emerald-600 hover:!bg-emerald-700 !text-white"
                 >
                   Enable E-Invoice
-                </button>
+                </Button>
               )}
             </div>
           </div>
-        </div>
+        </Card>
 
         {/* Company GSTIN & Provider Configuration Card */}
-        <div className="bg-white rounded-xl border border-slate-200 shadow-sm p-6 space-y-5">
-          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-slate-100 pb-4">
+        <Card bodyClassName="p-6 space-y-5">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-slate-100 dark:border-[#2A2F3D] pb-4">
             <div>
-              <h2 className="text-base font-semibold text-slate-900 flex items-center gap-2">
-                <Building2 className="w-5 h-5 text-indigo-600" />
+              <h2 className="text-base font-semibold text-slate-900 dark:text-[#E6E8EE] flex items-center gap-2">
+                <Building2 className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
                 Company GSTIN &amp; NIC Provider Credentials
               </h2>
-              <p className="text-xs text-slate-500 mt-0.5">
+              <p className="text-xs text-slate-500 dark:text-[#A0A6B5] mt-0.5">
                 Configure separate Sandbox and Production IRP/GSP credentials per company GSTIN.
               </p>
             </div>
 
-            <div className="inline-flex rounded-lg border border-slate-200 bg-slate-100 p-0.5">
+            <div className="inline-flex rounded-lg border border-slate-200 dark:border-[#2A2F3D] bg-slate-100 dark:bg-[#1D212C] p-0.5">
               {['SANDBOX', 'PRODUCTION'].map((env) => (
                 <button
                   key={env}
                   type="button"
                   onClick={() => setEnvironment(env)}
-                  className={`px-3 py-1.5 text-xs font-semibold rounded-md transition ${
+                  className={`px-3 py-1.5 text-xs font-semibold rounded-md transition cursor-pointer ${
                     environment === env
-                      ? 'bg-white text-indigo-700 shadow-sm'
-                      : 'text-slate-600 hover:text-slate-900'
+                      ? 'bg-emerald-600 text-white shadow-sm'
+                      : 'text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-[#E6E8EE]'
                   }`}
                 >
                   {env === 'SANDBOX' ? 'Sandbox' : 'Production'}
@@ -543,18 +533,18 @@ export default function TaxComplianceSettings() {
             </div>
 
             <div className="flex flex-wrap items-center gap-6 pt-2">
-              <label className="inline-flex items-center gap-2 text-sm text-slate-700 cursor-pointer">
+              <label className="inline-flex items-center gap-2 text-sm text-slate-700 dark:text-[#E6E8EE] cursor-pointer">
                 <input
                   type="checkbox"
                   checked={formState.isActive}
                   onChange={(e) => setFormState((p) => ({ ...p, isActive: e.target.checked }))}
                   disabled={!einvoiceEnabled}
-                  className="rounded border-slate-300 text-indigo-600"
+                  className="rounded border-slate-300 text-emerald-600 focus:ring-emerald-500"
                 />
                 Active for {environment}
               </label>
 
-              <label className="inline-flex items-center gap-2 text-sm text-slate-700 cursor-pointer">
+              <label className="inline-flex items-center gap-2 text-sm text-slate-700 dark:text-[#E6E8EE] cursor-pointer">
                 <input
                   type="checkbox"
                   checked={formState.autoGenerateOnApproval}
@@ -562,65 +552,64 @@ export default function TaxComplianceSettings() {
                     setFormState((p) => ({ ...p, autoGenerateOnApproval: e.target.checked }))
                   }
                   disabled={!einvoiceEnabled}
-                  className="rounded border-slate-300 text-indigo-600"
+                  className="rounded border-slate-300 text-emerald-600 focus:ring-emerald-500"
                 />
                 Auto-generate IRN on invoice approval
               </label>
             </div>
 
             <div className="flex justify-end pt-2">
-              <button
+              <Button
                 type="submit"
+                variant="primary"
                 disabled={!einvoiceEnabled || isSavingConfig || !selectedGstId}
-                className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium rounded-lg bg-indigo-600 text-white hover:bg-indigo-700 transition disabled:opacity-50"
+                loading={isSavingConfig}
+                icon={<Save className="w-4 h-4" />}
+                className="!bg-emerald-600 hover:!bg-emerald-700 !text-white"
               >
-                <Save className="w-4 h-4" />
                 {isSavingConfig ? 'Saving...' : `Save ${environment} Config`}
-              </button>
+              </Button>
             </div>
           </form>
-        </div>
+        </Card>
 
         {/* IRIS IRP Platform Readiness Card (Phase 2 Foundation - Read-Only) */}
-        <div className="bg-white rounded-xl border border-slate-200 shadow-sm p-6 space-y-3">
+        <Card bodyClassName="p-6 space-y-3">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
             <div>
-              <h2 className="text-base font-semibold text-slate-900">
+              <h2 className="text-base font-semibold text-slate-900 dark:text-[#E6E8EE]">
                 IRIS IRP Platform Integrator Readiness ({environment})
               </h2>
-              <p className="text-xs text-slate-500 mt-0.5">
+              <p className="text-xs text-slate-500 dark:text-[#A0A6B5] mt-0.5">
                 Platform API Integrator credentials and approval status (separate from customer GSTIN credentials).
               </p>
             </div>
-            <span
-              className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold border ${
-                irisReadiness?.readyForOnboarding
-                  ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
-                  : 'bg-amber-50 text-amber-800 border-amber-200'
-              }`}
+            <Badge
+              variant={irisReadiness?.readyForOnboarding ? 'success' : 'warning'}
+              className="px-3 py-1 rounded-full"
             >
               {isFetchingIrisReadiness
                 ? 'Checking...'
                 : irisReadiness?.readyForOnboarding
                 ? 'Platform Ready'
                 : irisReadiness?.statusCode || 'IRIS_PLATFORM_NOT_CONFIGURED'}
-            </span>
+            </Badge>
           </div>
 
-          <p className="text-sm text-slate-700">
+          <p className="text-sm text-slate-700 dark:text-[#E6E8EE]">
             {irisReadiness?.message ||
               'Platform IRIS API Integrator onboarding is not yet configured or approved.'}
           </p>
 
           {Array.isArray(irisReadiness?.missingConfigurationFields) &&
             irisReadiness.missingConfigurationFields.length > 0 && (
-              <div className="p-3 rounded-lg bg-slate-50 border border-slate-200 text-xs text-slate-700">
+              <div className="p-3 rounded-lg bg-slate-50 dark:bg-[#1D212C] border border-slate-200 dark:border-[#2A2F3D] text-xs text-slate-700 dark:text-[#E6E8EE]">
                 <p className="font-semibold mb-1">Missing Platform Configuration Fields:</p>
                 <div className="flex flex-wrap gap-1.5">
                   {irisReadiness.missingConfigurationFields.map((field) => (
                     <code
                       key={field}
-                      className="px-2 py-0.5 rounded bg-white border border-slate-200 text-slate-800"
+                      className="px-2 py-0.5 rounded bg-white dark:bg-[#161922] border border-slate-200 dark:border-[#2A2F3D] text-slate-800 dark:text-[#E6E8EE]"
                     >
                       {field}
                     </code>
@@ -628,23 +617,23 @@ export default function TaxComplianceSettings() {
                 </div>
               </div>
             )}
-        </div>
+        </Card>
 
         {/* System Admin-only Platform IRIS Configuration */}
         {isSystemAdmin && (
-          <div className="bg-white rounded-xl border border-indigo-200 shadow-sm p-6 space-y-4">
-            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-slate-100 pb-3">
+          <Card className="!border-emerald-200 dark:!border-emerald-800/40" bodyClassName="p-6 space-y-4">
+            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-slate-100 dark:border-[#2A2F3D] pb-3">
               <div>
-                <h2 className="text-base font-semibold text-slate-900">
+                <h2 className="text-base font-semibold text-slate-900 dark:text-[#E6E8EE]">
                   System Admin: Platform IRIS IRP Integrator Configuration ({environment})
                 </h2>
-                <p className="text-xs text-slate-500 mt-0.5">
+                <p className="text-xs text-slate-500 dark:text-[#A0A6B5] mt-0.5">
                   Encrypted at rest in database. Only configured flags and masked values are returned.
                 </p>
               </div>
-              <span className="px-2.5 py-1 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200">
+              <Badge variant="success" className="px-2.5 py-1 rounded-full">
                 {platformIris?.approvalStatus || 'NOT_CONFIGURED'}
-              </span>
+              </Badge>
             </div>
 
             <form onSubmit={handleSavePlatformIris} className="space-y-3">
@@ -730,21 +719,24 @@ export default function TaxComplianceSettings() {
               </div>
 
               <div className="flex flex-wrap gap-2 justify-end">
-                <button
+                <Button
                   type="button"
+                  variant="secondary"
+                  size="sm"
                   onClick={handleRotatePlatformIris}
                   disabled={isRotatingPlatformIris || !platformIris?.configured}
-                  className="px-3 py-2 text-xs font-medium rounded-lg border border-slate-300 text-slate-700 hover:bg-slate-50 disabled:opacity-50"
                 >
                   {isRotatingPlatformIris ? 'Rotating...' : 'Rotate Credentials'}
-                </button>
-                <button
+                </Button>
+                <Button
                   type="submit"
+                  variant="primary"
+                  size="sm"
                   disabled={isSavingPlatformIris}
-                  className="px-4 py-2 text-xs font-medium rounded-lg bg-indigo-600 text-white hover:bg-indigo-700 disabled:opacity-50"
+                  className="!bg-emerald-600 hover:!bg-emerald-700 !text-white"
                 >
                   {isSavingPlatformIris ? 'Saving...' : `Save ${environment} Platform Config`}
-                </button>
+                </Button>
               </div>
             </form>
 
@@ -771,22 +763,25 @@ export default function TaxComplianceSettings() {
                     onChange={(e) =>
                       setPlatformForm((p) => ({ ...p, verifiedApprovalRecordConfirmed: e.target.checked }))
                     }
-                    className="rounded border-slate-300 text-indigo-600"
+                    className="rounded border-slate-300 text-emerald-600 focus:ring-emerald-500"
                   />
                   Acknowledge internal two-person approval review
                 </label>
               </div>
               <div className="flex gap-2 justify-end">
-                <button
+                <Button
                   type="button"
+                  variant="danger"
+                  size="sm"
                   onClick={() => handleUpdatePlatformApproval('REVOKED')}
                   disabled={isUpdatingPlatformApproval}
-                  className="px-3 py-1.5 text-xs font-medium rounded-lg border border-red-300 text-red-700 hover:bg-red-50"
                 >
                   Revoke Approval
-                </button>
-                <button
+                </Button>
+                <Button
                   type="button"
+                  variant="primary"
+                  size="sm"
                   onClick={() => handleUpdatePlatformApproval('VERIFIED_APPROVED')}
                   disabled={
                     isUpdatingPlatformApproval ||
@@ -794,13 +789,13 @@ export default function TaxComplianceSettings() {
                     !platformForm.approvalReference.trim() ||
                     !platformForm.verifiedApprovalRecordConfirmed
                   }
-                  className="px-3 py-1.5 text-xs font-medium rounded-lg bg-emerald-600 text-white hover:bg-emerald-700 disabled:opacity-50"
+                  className="!bg-emerald-600 hover:!bg-emerald-700 !text-white"
                 >
                   Approve (Second System Admin)
-                </button>
+                </Button>
               </div>
             </div>
-          </div>
+          </Card>
         )}
       </div>
 
@@ -813,7 +808,7 @@ export default function TaxComplianceSettings() {
       >
         <div className="space-y-4">
           <div className="flex items-start gap-3 p-3 rounded-lg bg-slate-50 border border-slate-200 text-sm text-slate-700">
-            <KeyRound className="w-5 h-5 text-indigo-600 shrink-0 mt-0.5" />
+            <KeyRound className="w-5 h-5 text-emerald-600 shrink-0 mt-0.5" />
             <p>
               {pendingEnableValue
                 ? 'Enabling E-Invoice allows authorized users across all companies in this organization to configure GSTIN provider credentials and generate, cancel, or reconcile IRNs on eligible Sales Invoices.'
@@ -843,32 +838,40 @@ export default function TaxComplianceSettings() {
           </div>
 
           <div className="flex justify-end gap-2 pt-2">
-            <button
+            <Button
               type="button"
+              variant="secondary"
               onClick={() => setConfirmOpen(false)}
-              className="px-4 py-2 text-sm font-medium rounded-lg border border-slate-300 text-slate-700 hover:bg-slate-50"
             >
               Cancel
-            </button>
-            <button
+            </Button>
+            <Button
               type="button"
+              variant={pendingEnableValue ? 'primary' : 'danger'}
               onClick={handleConfirmToggle}
               disabled={isToggling}
-              className={`px-4 py-2 text-sm font-medium rounded-lg text-white disabled:opacity-50 ${
-                pendingEnableValue
-                  ? 'bg-indigo-600 hover:bg-indigo-700'
-                  : 'bg-red-600 hover:bg-red-700'
-              }`}
+              className={pendingEnableValue ? '!bg-emerald-600 hover:!bg-emerald-700 !text-white' : ''}
             >
               {isToggling
                 ? 'Updating...'
                 : pendingEnableValue
                 ? 'Confirm Enable'
                 : 'Confirm Disable'}
-            </button>
+            </Button>
           </div>
         </div>
       </Modal>
+    </>
+  );
+
+  if (embedded) {
+    return content;
+  }
+
+  return (
+    <div className="min-h-screen bg-slate-50 pb-12">
+      <SettingsNavbar />
+      {content}
     </div>
   );
 }
