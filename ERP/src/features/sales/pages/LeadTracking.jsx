@@ -8,6 +8,7 @@ import ApiFilterBar from '../../../components/common/ApiFilterBar'
 import SortableHeader from '../../../components/common/SortableHeader'
 import Pagination from '../../../components/common/Pagination'
 import useApiFilters from '../../../hooks/useApiFilters'
+import { extractPaginationMeta } from '../../../utils/paginationHelper'
 import FILTER_CONFIGS from '../../../constants/filterConfigs'
 import { getSerialNumber } from '../../../utils/serialNumberHelper'
 import { useAppDispatch } from '../../../app/hooks'
@@ -44,12 +45,11 @@ export default function LeadsPage() {
   }
 
   const leads = Array.isArray(apiResponse) ? apiResponse : (apiResponse?.data || apiResponse?.content || []);
-  const serverPagination = apiResponse?.pagination || {};
-  const totalElements = serverPagination.totalElements || serverPagination.totalCount || leads.length;
-  const totalPages = serverPagination.totalPages || Math.max(1, Math.ceil(leads.length / pageSize));
+  const serverPagination = apiResponse?._pageInfo || apiResponse?.pagination || {};
+  const { totalElements, totalPages } = extractPaginationMeta(apiResponse, leads.length, pageSize);
 
   // Fallback: if server didn't paginate, we slice it. If it did, we use as-is.
-  const isServerPaginated = !!serverPagination.totalPages;
+  const isServerPaginated = Boolean(serverPagination.totalPages || serverPagination.totalElements || serverPagination.totalCount);
   const paginatedLeads = isServerPaginated ? leads : leads.slice(page * pageSize, (page + 1) * pageSize);
 
   const getStageBadge = (stage) => {

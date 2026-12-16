@@ -106,8 +106,9 @@ export function useResourceList(resourceKey, options = {}) {
 
       if (Array.isArray(data)) {
         extractedItems = data;
-        extractedTotal = data.length;
-        extractedPages = Math.ceil(data.length / pageSize) || 1;
+        const pageMeta = envelope?.pagination || envelope?._pageInfo;
+        extractedTotal = pageMeta?.totalElements ?? pageMeta?.totalCount ?? data.length;
+        extractedPages = pageMeta?.totalPages ?? (Math.ceil(extractedTotal / pageSize) || 1);
       } else if (data?.content && Array.isArray(data.content)) {
         extractedItems = data.content;
         extractedTotal = data.totalElements !== undefined ? data.totalElements : data.content.length;

@@ -20,6 +20,7 @@ import PageHeader from '../../../components/common/PageHeader';
 import ModuleTabs, { crmCoreTabs } from '../../../components/module-tabs';
 import DataTable from '../../../components/data-table';
 import useUrlFilters from '../../../hooks/useUrlFilters';
+import { extractPaginationMeta } from '../../../utils/paginationHelper';
 import ConfirmModal from '../../../components/common/ConfirmModal';
 import {
   useGetCrmAccountsQuery,
@@ -84,7 +85,7 @@ export default function AccountsPage() {
   };
 
   const accounts = toArray(accountsRes);
-  const totalElements = accountsRes?.data?.totalElements || accountsRes?.totalElements || accounts.length;
+  const { totalElements, totalPages } = extractPaginationMeta(accountsRes, accounts.length, apiParams.size || 10);
 
   const handleReset = () => {
     resetFilters();
@@ -327,8 +328,8 @@ export default function AccountsPage() {
           pagination={{
             page,
             pageSize: apiParams.size || 10,
-            totalPages: Math.ceil(totalElements / (apiParams.size || 10)) || 1,
-            totalElements: totalElements
+            totalPages,
+            totalElements
           }}
           pageIndexBase={0}
           onPageChange={setPage}

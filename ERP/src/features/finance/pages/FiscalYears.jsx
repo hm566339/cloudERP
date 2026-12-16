@@ -8,6 +8,7 @@ import { useRoutePath } from '../../../hooks/useRoutePath';
 import { useApiQuery, useApiMutation } from '../../../hooks/useApi';
 import { fiscalYearsApi } from '../../../api/account';
 import useUrlFilters from '../../../hooks/useUrlFilters';
+import { extractPaginationMeta } from '../../../utils/paginationHelper';
 import { useAppDispatch, useAppSelector } from '../../../app/hooks';
 import { selectSelectedCompany } from '../../company-management/companySlice';
 import { addAlert } from '../../notifications/notificationSlice';
@@ -517,8 +518,7 @@ export default function FiscalYears() {
           pagination={{
             page,
             pageSize: apiParams.size || 10,
-            totalPages: pageInfo?.totalPages || 1,
-            totalElements: pageInfo?.totalElements || fiscalYears.length
+            ...extractPaginationMeta(responseData, fiscalYears.length, apiParams.size || 10)
           }}
           pageIndexBase={0}
           onPageChange={setPage}

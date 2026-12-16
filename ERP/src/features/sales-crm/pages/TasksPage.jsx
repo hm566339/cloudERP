@@ -75,7 +75,7 @@ export default function TasksPage() {
   const pageSize = apiParams.size || 10;
   const totalPages = Math.ceil(totalElements / pageSize) || 1;
   const paginatedTasks = useMemo(() => {
-    const start = ((page || 1) - 1) * pageSize;
+    const start = Math.max(0, page || 0) * pageSize;
     return filteredTasks.slice(start, start + pageSize);
   }, [filteredTasks, page, pageSize]);
 

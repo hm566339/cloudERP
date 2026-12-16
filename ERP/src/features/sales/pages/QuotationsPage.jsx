@@ -8,6 +8,7 @@ import PIConversionFormModal from '../components/PIConversionFormModal';
 import ActionableSearchInput from '../../../components/common/ActionableSearchInput';
 import FILTER_CONFIGS from '../../../constants/filterConfigs';
 import useApiFilters from '../../../hooks/useApiFilters';
+import { extractPaginationMeta } from '../../../utils/paginationHelper';
 import { useAppDispatch } from '../../../app/hooks';
 import { addAlert } from '../../notifications/notificationSlice';
 import { useRBAC } from '../../../utils/rbac';
@@ -282,9 +283,7 @@ export default function QuotationsPage() {
   const quotes = Array.isArray(apiResponse)
     ? apiResponse
     : (apiResponse?.data?.content || apiResponse?.content || (Array.isArray(apiResponse?.data) ? apiResponse.data : []));
-  const serverPagination = apiResponse?.pagination || apiResponse?.page || (apiResponse?.data && !Array.isArray(apiResponse.data) ? apiResponse.data : {});
-  const totalElements = apiResponse?.data?.totalElements ?? apiResponse?.totalElements ?? serverPagination.totalElements ?? serverPagination.totalCount ?? quotes.length;
-  const totalPages = apiResponse?.data?.totalPages ?? apiResponse?.totalPages ?? serverPagination.totalPages ?? Math.max(1, Math.ceil(totalElements / (pageSize || 10)));
+  const { totalElements, totalPages } = extractPaginationMeta(apiResponse, quotes.length, pageSize || 10);
 
   const finalFilterBarProps = {
     ...filterBarProps,

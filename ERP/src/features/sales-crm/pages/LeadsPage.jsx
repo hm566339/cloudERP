@@ -22,6 +22,7 @@ import PageHeader from '../../../components/common/PageHeader';
 import ModuleTabs, { crmCoreTabs } from '../../../components/module-tabs';
 import DataTable from '../../../components/data-table';
 import useUrlFilters from '../../../hooks/useUrlFilters';
+import { extractPaginationMeta } from '../../../utils/paginationHelper';
 import ConfirmModal from '../../../components/common/ConfirmModal';
 import {
   useGetLeadsQuery,
@@ -89,7 +90,7 @@ export default function LeadsPage() {
   };
 
   const leads = toArray(leadsRes);
-  const totalElements = leadsRes?.data?.totalElements || leadsRes?.totalElements || leads.length;
+  const { totalElements, totalPages } = extractPaginationMeta(leadsRes, leads.length, apiParams.size || 10);
   const sources = toArray(sourcesRes);
   const statuses = toArray(statusesRes);
 
@@ -386,8 +387,8 @@ export default function LeadsPage() {
           pagination={{
             page,
             pageSize: apiParams.size || 10,
-            totalPages: Math.ceil(totalElements / (apiParams.size || 10)) || 1,
-            totalElements: totalElements
+            totalPages,
+            totalElements
           }}
           pageIndexBase={0}
           onPageChange={setPage}

@@ -22,6 +22,7 @@ import ExportModal from '../../../components/common/ExportModal';
 import Modal from '../../../components/common/Modal';
 import StockMovementForm from '../components/StockMovementForm';
 import useUrlFilters from '../../../hooks/useUrlFilters';
+import { extractPaginationMeta } from '../../../utils/paginationHelper';
 import { useRoutePath } from '../../../hooks/useRoutePath';
 
 const MOVEMENT_TYPES = [
@@ -385,8 +386,7 @@ export default function StockMovementManagement() {
           pagination={{
             page,
             pageSize: apiParams.size || 10,
-            totalPages: pageInfo?.totalPages || 1,
-            totalElements: pageInfo?.totalElements || stockMovements?.length || 0
+            ...extractPaginationMeta(pageInfo, stockMovements?.length || 0, apiParams.size || 10)
           }}
           pageIndexBase={0}
           onPageChange={setPage}

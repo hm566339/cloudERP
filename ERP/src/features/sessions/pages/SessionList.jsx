@@ -2,6 +2,7 @@ import React, { useState, useEffect, useCallback } from 'react'
 import { Monitor, Smartphone, LogOut, RefreshCw, AlertTriangle, Shield, Trash2, ShieldAlert, Building2 } from 'lucide-react'
 import { useAppDispatch, useAppSelector } from '../../../app/hooks'
 import { addAlert } from '../../notifications/notificationSlice'
+import { extractPaginationMeta } from '../../../utils/paginationHelper'
 import {
   getMySessions,
   getCompanySessions,
@@ -65,9 +66,7 @@ export default function SessionList() {
       try {
         const data = await getOrganizationSessions(orgId, { page, pageSize })
         const sessionsArray = Array.isArray(data) ? data : data.sessions || []
-        const pagination = data._pageInfo || data.pagination || null
-        const totalPages = pagination?.totalPages || data.totalPages || 1
-        const totalCount = pagination?.totalCount || pagination?.totalElements || sessionsArray.length
+        const { totalPages, totalElements: totalCount } = extractPaginationMeta(data, sessionsArray.length, pageSize)
 
         setCompanySessionsData({ sessions: sessionsArray, totalPages, totalCount })
       } catch (error) {
@@ -83,9 +82,7 @@ export default function SessionList() {
     try {
       const data = await getCompanySessions(selectedCompany.id, { page, pageSize })
       const sessionsArray = Array.isArray(data) ? data : data.sessions || []
-      const pagination = data._pageInfo || data.pagination || null
-      const totalPages = pagination?.totalPages || data.totalPages || 1
-      const totalCount = pagination?.totalCount || pagination?.totalElements || sessionsArray.length
+      const { totalPages, totalElements: totalCount } = extractPaginationMeta(data, sessionsArray.length, pageSize)
 
       setCompanySessionsData({ sessions: sessionsArray, totalPages, totalCount })
     } catch (error) {

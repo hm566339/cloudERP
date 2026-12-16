@@ -16,6 +16,7 @@ import {
 import { useAppDispatch } from '../../../app/hooks';
 import { addAlert } from '../../notifications/notificationSlice';
 import useUrlFilters from '../../../hooks/useUrlFilters';
+import { extractPaginationMeta } from '../../../utils/paginationHelper';
 import RequirePermission from '../../../components/common/RequirePermission';
 import { confirmDialog } from '../../../utils/confirmDialog';
 import ProductForm from '../components/ProductForm';
@@ -383,8 +384,7 @@ export default function ProductManagement() {
           pagination={{
             page,
             pageSize: apiParams.size,
-            totalPages: pageInfo?.totalPages || 1,
-            totalElements: pageInfo?.totalElements || products?.length || 0
+            ...extractPaginationMeta(pageInfo, products?.length || 0, apiParams.size || 10)
           }}
           pageIndexBase={0}
           onPageChange={setPage}

@@ -10,6 +10,7 @@ import { useApiQuery, useApiMutation } from '../../../hooks/useApi';
 import { useAppDispatch } from '../../../app/hooks';
 import { addAlert } from '../../notifications/notificationSlice';
 import useUrlFilters from '../../../hooks/useUrlFilters';
+import { extractPaginationMeta } from '../../../utils/paginationHelper';
 import RequirePermission from '../../../components/common/RequirePermission';
 import { confirmDialog } from '../../../utils/confirmDialog';
 import CustomerFormModal from '../components/CustomerFormModal';
@@ -549,8 +550,7 @@ export default function CustomerManagement() {
                   pagination={{
                     page,
                     pageSize: apiParams.size,
-                    totalPages: pageInfo?.totalPages || 1,
-                    totalElements: pageInfo?.totalElements || customers.length
+                    ...extractPaginationMeta(responseData, customers.length, apiParams.size || 10)
                   }}
                   pageIndexBase={0}
                   onPageChange={setPage}

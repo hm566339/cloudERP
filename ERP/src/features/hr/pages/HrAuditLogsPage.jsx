@@ -3,6 +3,7 @@ import { useParams } from 'react-router-dom';
 import { ShieldCheck, Eye } from 'lucide-react';
 import PageHeader from '../../../components/common/PageHeader';
 import DataTable from '../../../components/data-table';
+import { extractPaginationMeta } from '../../../utils/paginationHelper';
 import { FormField, Input, Modal } from '../../../components/common';
 import HrStatusBadge from '../components/HrStatusBadge';
 import { useGetHrmsAuditLogsQuery, useGetHrmsAuditLogByIdQuery } from '../../../api/hr';
@@ -35,9 +36,7 @@ export default function HrAuditLogsPage() {
     : Array.isArray(logsRes?.data)
       ? logsRes.data
       : [];
-  const pageInfo = logsRes?._pageInfo || logsRes?.pagination || {};
-  const totalElements = pageInfo.totalElements ?? rows.length;
-  const totalPages = pageInfo.totalPages ?? Math.max(1, Math.ceil(totalElements / size));
+  const { totalElements, totalPages } = extractPaginationMeta(logsRes, rows.length, size);
   const detail = detailRes?.data || detailRes;
 
   const handleResetFilters = () => {

@@ -10,6 +10,7 @@ import { useRoutePath } from '../../../hooks/useRoutePath';
 import { useAppDispatch } from '../../../app/hooks';
 import { addAlert } from '../../notifications/notificationSlice';
 import useUrlFilters from '../../../hooks/useUrlFilters';
+import { extractPaginationMeta } from '../../../utils/paginationHelper';
 import RequirePermission from '../../../components/common/RequirePermission';
 import { confirmDialog } from '../../../utils/confirmDialog';
 import PageHeader from '../../../components/common/PageHeader';
@@ -407,8 +408,7 @@ export default function WarehouseManagement() {
           pagination={{
             page,
             pageSize: apiParams.size || pageSize || 10,
-            totalPages: pagination?.totalPages || 1,
-            totalElements: pagination?.totalElements || warehouses?.length || 0
+            ...extractPaginationMeta(pagination, warehouses?.length || 0, apiParams.size || pageSize || 10)
           }}
           pageIndexBase={0}
           onPageChange={setPage}

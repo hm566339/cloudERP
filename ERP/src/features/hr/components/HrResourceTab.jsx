@@ -3,6 +3,7 @@ import { Plus, Edit2, Trash2 } from 'lucide-react';
 import { useAppDispatch } from '../../../app/hooks';
 import { addAlert } from '../../notifications/notificationSlice';
 import DataTable from '../../../components/data-table';
+import { extractPaginationMeta } from '../../../utils/paginationHelper';
 import ConfirmModal from '../../../components/common/ConfirmModal';
 import { Button } from '../../../components/common';
 import HrCrudModal, { extractHrApiError } from './HrCrudModal';
@@ -76,9 +77,7 @@ export default function HrResourceTab({
     return raw.filter((r) => JSON.stringify(r).toLowerCase().includes(q));
   }, [listRes, searchTerm, transformRows]);
 
-  const pageInfo = listRes?._pageInfo || listRes?.pagination || {};
-  const totalElements = pageInfo.totalElements ?? rows.length;
-  const totalPages = pageInfo.totalPages ?? Math.max(1, Math.ceil(totalElements / size));
+  const { totalElements, totalPages } = extractPaginationMeta(listRes, rows.length, size);
 
   const handleSave = async (payload, meta = {}) => {
     if (editingRow?.id && updateItem) {

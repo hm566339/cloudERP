@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import { useApiQuery, useApiMutation } from '../../../hooks/useApi';
 import { productsApi } from '../products';
+import { extractPaginationMeta } from '../../../utils/paginationHelper';
 
 /**
  * @fileoverview Products data hooks — Inventory module.
@@ -33,7 +34,8 @@ export function useProductList(filter = {}, pageable = {}, options = {}) {
 
   // getList returns full response.data: { success, data[], pagination }
   const products = responseData?.data || (Array.isArray(responseData) ? responseData : []);
-  const pagination = responseData?.pagination || null;
+  const paginationMeta = extractPaginationMeta(responseData, products.length, pageable?.size || 10);
+  const pagination = responseData ? { ...(responseData?.pagination || {}), ...paginationMeta } : null;
 
   return { products, pagination, isLoading, isFetching, error, refetch };
 }

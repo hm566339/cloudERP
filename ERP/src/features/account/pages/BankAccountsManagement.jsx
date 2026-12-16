@@ -9,6 +9,7 @@ import { useApiQuery, useApiMutation } from '../../../hooks/useApi';
 import { useAppDispatch } from '../../../app/hooks';
 import { addAlert } from '../../notifications/notificationSlice';
 import useUrlFilters from '../../../hooks/useUrlFilters';
+import { extractPaginationMeta } from '../../../utils/paginationHelper';
 import RequirePermission from '../../../components/common/RequirePermission';
 import { confirmDialog } from '../../../utils/confirmDialog';
 import BankAccountFormModal from '../components/BankAccountFormModal';
@@ -377,8 +378,7 @@ export default function BankAccountsManagement() {
           pagination={{
             page,
             pageSize: apiParams.pageSize,
-            totalPages: pageInfo?.totalPages || 1,
-            totalElements: pageInfo?.totalElements || accounts.length
+            ...extractPaginationMeta(responseData, accounts.length, apiParams.pageSize || 10)
           }}
           pageIndexBase={0}
           onPageChange={setPage}

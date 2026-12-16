@@ -15,6 +15,7 @@ import PageHeader from '../../../components/common/PageHeader';
 import ModuleTabs, { crmCoreTabs } from '../../../components/module-tabs';
 import DataTable from '../../../components/data-table';
 import useUrlFilters from '../../../hooks/useUrlFilters';
+import { extractPaginationMeta } from '../../../utils/paginationHelper';
 import {
   useGetCrmContactsQuery,
   useGetCrmAccountsQuery,
@@ -51,6 +52,8 @@ export default function ContactsPage() {
     companyId,
     search: filters.searchKey || undefined,
     role: filters.role || undefined,
+    page,
+    size: apiParams.size || 10,
   });
 
   const toArray = (res) => {
@@ -63,7 +66,7 @@ export default function ContactsPage() {
   const { data: accountsRes } = useGetCrmAccountsQuery({ companyId, page: 0, size: 100 });
   const accounts = toArray(accountsRes);
   const contacts = toArray(contactsRes);
-  const totalElements = contactsRes?.data?.totalElements || contactsRes?.totalElements || contacts.length;
+  const { totalElements, totalPages } = extractPaginationMeta(contactsRes, contacts.length, apiParams.size || 10);
 
   const handleReset = () => {
     resetFilters();
@@ -271,8 +274,8 @@ export default function ContactsPage() {
           pagination={{
             page,
             pageSize: apiParams.size || 10,
-            totalPages: Math.ceil(totalElements / (apiParams.size || 10)) || 1,
-            totalElements: totalElements
+            totalPages,
+            totalElements
           }}
           pageIndexBase={0}
           onPageChange={setPage}

@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router-dom';
 import { useApiQuery, useApiMutation } from '../../../hooks/useApi';
 import { gstSlabsApi } from '../../../api/account';
 import useUrlFilters from '../../../hooks/useUrlFilters';
+import { extractPaginationMeta } from '../../../utils/paginationHelper';
 
 import { useRoutePath } from "../../../hooks/useRoutePath";
 import ExportModal from '../../../components/common/ExportModal';
@@ -372,8 +373,7 @@ const GstSlabs = () => {
           pagination={{
             page: pageInfo.page || 0,
             pageSize: pageInfo.size || 10,
-            totalPages: pageInfo.totalPages || 1,
-            totalElements: pageInfo.totalElements || gstSlabs.length
+            ...extractPaginationMeta(slabsData, gstSlabs.length, pageInfo.size || 10)
           }}
           pageIndexBase={0}
           onPageChange={handlePageChange}

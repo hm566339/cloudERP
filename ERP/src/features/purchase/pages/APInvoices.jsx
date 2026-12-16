@@ -12,6 +12,7 @@ import { apInvoicesApi, vendorsApi } from '../../../api/account';
 import { useAppDispatch, useAppSelector } from '../../../app/hooks';
 import { addAlert } from '../../notifications/notificationSlice';
 import useUrlFilters from '../../../hooks/useUrlFilters';
+import { extractPaginationMeta } from '../../../utils/paginationHelper';
 import usePermission from '../../../hooks/usePermission';
 import RequirePermission from '../../../components/common/RequirePermission';
 import PageHeader from '../../../components/common/PageHeader';
@@ -250,14 +251,14 @@ export default function APInvoices() {
     allInvoices = allInvoices.filter(inv => inv.status === filters.status);
   }
 
-  const extractedTotalElements = apiData?.data?.pagination?.totalElements || apiData?.pagination?.totalElements || allInvoices.length;
-  const actualTotalElements = allInvoices.length < extractedTotalElements ? allInvoices.length : extractedTotalElements;
-
   const currentSize = pageSize || 10;
-  const totalPages = Math.ceil(actualTotalElements / currentSize) || 1;
+  const { totalElements: extractedTotalElements, totalPages: extractedTotalPages } = extractPaginationMeta(apiData, allInvoices.length, currentSize);
+  const hasLocalFilter = Boolean(debouncedSearch || filters.status);
+  const actualTotalElements = hasLocalFilter ? allInvoices.length : extractedTotalElements;
+  const totalPages = hasLocalFilter ? (Math.ceil(actualTotalElements / currentSize) || 1) : extractedTotalPages;
 
-  const isFullyLoaded = (Array.isArray(apiData) || allInvoices.length === extractedTotalElements) && allInvoices.length > 0;
-  const shouldSlice = isFullyLoaded || debouncedSearch || filters.status;
+  const isFullyLoaded = (Array.isArray(apiData) && !apiData?._pageInfo) || (allInvoices.length === extractedTotalElements && allInvoices.length > 0);
+  const shouldSlice = isFullyLoaded || hasLocalFilter;
 
   const invoices = shouldSlice
     ? allInvoices.slice(page * currentSize, (page + 1) * currentSize)

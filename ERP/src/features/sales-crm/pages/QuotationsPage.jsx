@@ -14,6 +14,7 @@ import PageHeader from '../../../components/common/PageHeader';
 import DataTable, { DataTableStatusBadge } from '../../../components/data-table';
 import ConfirmModal from '../../../components/common/ConfirmModal';
 import useUrlFilters from '../../../hooks/useUrlFilters';
+import { extractPaginationMeta } from '../../../utils/paginationHelper';
 import {
   useGetCrmQuotationsQuery,
   useConvertQuotationToOrderMutation,
@@ -77,8 +78,7 @@ export default function QuotationsPage() {
   const [rejectQuote, { isLoading: isRejectingDirect }] = useRejectCrmQuotationMutation();
 
   const quotations = toArray(quotesRes);
-  const totalElements = quotesRes?.data?.totalElements || quotesRes?.totalElements || quotations.length;
-  const totalPages = quotesRes?.data?.totalPages || Math.ceil(totalElements / (apiParams.size || 10)) || 1;
+  const { totalElements, totalPages } = extractPaginationMeta(quotesRes, quotations.length, apiParams.size || 10);
 
   const handleConvertOrderConfirm = async () => {
     if (!convertingQuote) return;

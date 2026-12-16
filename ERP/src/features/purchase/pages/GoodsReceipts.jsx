@@ -13,6 +13,7 @@ import {
 import api from '../../../api/common/client';
 import { useGetWarehousesQuery } from '../../../api/inventory/inventory.api';
 import useUrlFilters from '../../../hooks/useUrlFilters';
+import { extractPaginationMeta } from '../../../utils/paginationHelper';
 import PageHeader from '../../../components/common/PageHeader';
 import ModuleTabs, { purchaseTabs } from '../../../components/module-tabs';
 import DataTable from '../../../components/data-table';
@@ -313,8 +314,11 @@ export default function GoodsReceipts() {
     });
   }, [filteredList, sortBy, sortOrder, warehouseMap]);
 
-  const totalElements = backendPage?.totalElements ?? apiResponse?.data?.totalElements ?? filteredList.length;
-  const totalPages = backendPage?.totalPages ?? apiResponse?.data?.totalPages ?? Math.max(1, Math.ceil(totalElements / pageSize));
+  const { totalElements, totalPages } = extractPaginationMeta(
+    apiResponse,
+    filteredList.length,
+    pageSize
+  );
 
   const handleConfirm = async (grn) => {
     const confirmed = await confirmDialog({

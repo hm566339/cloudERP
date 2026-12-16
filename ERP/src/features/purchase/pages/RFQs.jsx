@@ -12,6 +12,7 @@ import { useAppDispatch } from '../../../app/hooks';
 import { addAlert } from '../../notifications/notificationSlice';
 import { useRBAC } from '../../../utils/rbac';
 import useUrlFilters from '../../../hooks/useUrlFilters';
+import { extractPaginationMeta } from '../../../utils/paginationHelper';
 import { useRoutePath } from '../../../hooks/useRoutePath';
 import PageHeader from '../../../components/common/PageHeader';
 import ModuleTabs, { purchaseTabs } from '../../../components/module-tabs';
@@ -207,9 +208,8 @@ export default function RFQs() {
 
   let allRfqs = Array.isArray(apiData) ? apiData : apiData?.data?.content || apiData?.content || [];
 
-  const backendPage = apiData?.data?.page || apiData?.page || null;
-  const totalElements = backendPage?.totalElements ?? allRfqs.length;
-  const totalPages = backendPage?.totalPages ?? (Math.ceil(totalElements / (apiParams.size || 10)) || 1);
+  const backendPage = apiData?._pageInfo || apiData?.data?.page || apiData?.page || null;
+  const { totalElements, totalPages } = extractPaginationMeta(apiData, allRfqs.length, apiParams.size || 10);
   const currentPageSize = backendPage?.size || apiParams.size || 10;
 
   const rfqs = allRfqs;

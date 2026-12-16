@@ -11,6 +11,7 @@ import { useApiQuery, useApiMutation } from '../../../hooks/useApi';
 import { useAppDispatch, useAppSelector } from '../../../app/hooks';
 import { addAlert } from '../../notifications/notificationSlice';
 import useUrlFilters from '../../../hooks/useUrlFilters';
+import { extractPaginationMeta } from '../../../utils/paginationHelper';
 import RequirePermission from '../../../components/common/RequirePermission';
 import { confirmDialog } from '../../../utils/confirmDialog';
 import { getCreditNoteWorkflowActions } from '../../../utils/creditNotePermissions';
@@ -867,8 +868,7 @@ export default function CreditNotes() {
           pagination={{
             page: page,
             pageSize: pageSize,
-            totalPages: (pageInfo?.totalPages ?? Math.ceil((pageInfo?.totalElements ?? creditNotes.length) / pageSize)) || 1,
-            totalElements: pageInfo?.totalElements ?? creditNotes.length
+            ...extractPaginationMeta(responseData, creditNotes.length, pageSize || 10)
           }}
           pageIndexBase={0}
           onPageChange={setPage}

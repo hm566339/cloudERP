@@ -9,6 +9,7 @@ import { accountCategoriesApi } from '../../../api/account/accountCategories';
 import { useAppDispatch } from '../../../app/hooks';
 import { addAlert } from '../../notifications/notificationSlice';
 import useUrlFilters from '../../../hooks/useUrlFilters';
+import { extractPaginationMeta } from '../../../utils/paginationHelper';
 import Modal from '../../../components/common/Modal';
 import AccountCategoryForm from '../components/AccountCategoryForm';
 import { useRoutePath } from '../../../hooks/useRoutePath';
@@ -384,8 +385,7 @@ export default function AccountCategories() {
           pagination={{
             page,
             pageSize: apiParams.size || 10,
-            totalPages: pageInfo?.totalPages || 1,
-            totalElements: pageInfo?.totalElements || categories.length
+            ...extractPaginationMeta(apiData, categories.length, apiParams.size || 10)
           }}
           pageIndexBase={0}
           onPageChange={setPage}

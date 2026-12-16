@@ -15,6 +15,7 @@ import IntegrationsCampaignsHeader from '../components/IntegrationsCampaignsHead
 import StatCard from '../../../components/common/StatCard';
 import DataTable, { DataTableStatusBadge } from '../../../components/data-table';
 import useUrlFilters from '../../../hooks/useUrlFilters';
+import { extractPaginationMeta } from '../../../utils/paginationHelper';
 import { useGetCrmCampaignsQuery } from '../../../api/sales-crm/crm.api';
 import CampaignFormModal from '../components/CampaignFormModal';
 import useCrmPermissions from '../hooks/useCrmPermissions';
@@ -55,8 +56,7 @@ export default function CampaignsPage() {
   };
 
   const campaigns = toArray(campaignsRes);
-  const totalElements = campaignsRes?.data?.totalElements || campaignsRes?.totalElements || campaigns.length;
-  const totalPages = campaignsRes?.data?.totalPages || Math.ceil(totalElements / (apiParams.size || 10)) || 1;
+  const { totalElements, totalPages } = extractPaginationMeta(campaignsRes, campaigns.length, apiParams.size || 10);
 
   const totalBudget = campaigns.reduce((acc, c) => acc + (Number(c.budget) || 0), 0);
   const totalRevenue = campaigns.reduce((acc, c) => acc + (Number(c.actualRevenueWon) || 0), 0);

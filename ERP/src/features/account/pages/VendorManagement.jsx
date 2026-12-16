@@ -11,6 +11,7 @@ import { useApiQuery, useApiMutation } from '../../../hooks/useApi';
 import { useAppDispatch } from '../../../app/hooks';
 import { addAlert } from '../../notifications/notificationSlice';
 import useUrlFilters from '../../../hooks/useUrlFilters';
+import { extractPaginationMeta } from '../../../utils/paginationHelper';
 import RequirePermission from '../../../components/common/RequirePermission';
 import { confirmDialog } from '../../../utils/confirmDialog';
 import VendorFormModal from '../components/VendorFormModal';
@@ -503,8 +504,7 @@ export default function VendorManagement() {
           pagination={{
             page,
             pageSize: apiParams.size,
-            totalPages: pageInfo?.totalPages || 1,
-            totalElements: pageInfo?.totalElements || vendors.length
+            ...extractPaginationMeta(responseData, vendors.length, apiParams.size || 10)
           }}
           pageIndexBase={0}
           onPageChange={setPage}

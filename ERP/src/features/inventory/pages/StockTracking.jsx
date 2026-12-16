@@ -6,6 +6,7 @@ import { useNavigate, useLocation } from 'react-router-dom';
 import { useAppDispatch, useAppSelector } from '../../../app/hooks';
 import { addAlert } from '../../notifications/notificationSlice';
 import useUrlFilters from '../../../hooks/useUrlFilters';
+import { extractPaginationMeta } from '../../../utils/paginationHelper';
 import RequirePermission from '../../../components/common/RequirePermission';
 import { confirmDialog } from '../../../utils/confirmDialog';
 import PageHeader from '../../../components/common/PageHeader';
@@ -469,8 +470,7 @@ export default function StockTracking() {
           pagination={{
             page,
             pageSize: apiParams.size || 10,
-            totalPages: pageInfo?.totalPages || 1,
-            totalElements: pageInfo?.totalElements || stocks?.length || 0
+            ...extractPaginationMeta(pageInfo, stocks?.length || 0, apiParams.size || 10)
           }}
           pageIndexBase={0}
           onPageChange={setPage}

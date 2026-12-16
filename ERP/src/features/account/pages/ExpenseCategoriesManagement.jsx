@@ -9,6 +9,7 @@ import { useApiQuery, useApiMutation } from '../../../hooks/useApi';
 import { useAppDispatch } from '../../../app/hooks';
 import { addAlert } from '../../notifications/notificationSlice';
 import useUrlFilters from '../../../hooks/useUrlFilters';
+import { extractPaginationMeta } from '../../../utils/paginationHelper';
 import { confirmDialog } from '../../../utils/confirmDialog';
 import ExpenseCategoryFormModal from '../components/ExpenseCategoryFormModal';
 import ExportModal from '../../../components/common/ExportModal';
@@ -341,8 +342,7 @@ export default function ExpenseCategoriesManagement() {
           pagination={{
             page,
             pageSize: apiParams.size || 10,
-            totalPages: pageInfo?.totalPages || 1,
-            totalElements: pageInfo?.totalElements || categories.length
+            ...extractPaginationMeta(responseData, categories.length, apiParams.size || 10)
           }}
           pageIndexBase={0}
           onPageChange={setPage}

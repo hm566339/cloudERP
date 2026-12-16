@@ -13,6 +13,7 @@ import { purchaseRequisitionsApi } from '../../../api/account';
 import { useAppDispatch, useAppSelector } from '../../../app/hooks';
 import { addAlert } from '../../notifications/notificationSlice';
 import useUrlFilters from '../../../hooks/useUrlFilters';
+import { extractPaginationMeta } from '../../../utils/paginationHelper';
 import usePermission from '../../../hooks/usePermission';
 import { useRBAC } from '../../../utils/rbac';
 import PageHeader from '../../../components/common/PageHeader';
@@ -379,18 +380,18 @@ export default function PurchaseRequests() {
     allRequisitions = allRequisitions.filter(pr => pr.departmentName?.toLowerCase().includes(dep));
   }
 
-  const extractedTotalElements = apiData?.data?.pagination?.totalElements || apiData?.pagination?.totalElements || allRequisitions.length;
-  const actualTotalElements = allRequisitions.length < extractedTotalElements ? allRequisitions.length : extractedTotalElements;
-
   const currentSize = pageSize || 10;
+  const { totalElements: extractedTotalElements, totalPages: extractedTotalPages } = extractPaginationMeta(apiData, allRequisitions.length, currentSize);
+  const hasLocalFilter = Boolean(debouncedSearch || filters.status || filters.priority || filters.requiredDateFrom || filters.requiredDateTo || filters.departmentName || filters.createdDateFrom || filters.createdDateTo);
+  const actualTotalElements = hasLocalFilter ? allRequisitions.length : extractedTotalElements;
 
   const pageInfo = {
-    totalPages: Math.ceil(actualTotalElements / currentSize) || 1,
+    totalPages: hasLocalFilter ? (Math.ceil(actualTotalElements / currentSize) || 1) : extractedTotalPages,
     totalElements: actualTotalElements
   };
 
-  const isFullyLoaded = (Array.isArray(apiData) || allRequisitions.length === extractedTotalElements) && allRequisitions.length > 0;
-  const shouldSlice = isFullyLoaded || debouncedSearch || filters.status || filters.priority || filters.requiredDateFrom || filters.requiredDateTo || filters.departmentName || filters.createdDateFrom || filters.createdDateTo;
+  const isFullyLoaded = (Array.isArray(apiData) && !apiData?._pageInfo) || (allRequisitions.length === extractedTotalElements && allRequisitions.length > 0);
+  const shouldSlice = isFullyLoaded || hasLocalFilter;
 
   const requisitions = shouldSlice
     ? allRequisitions.slice(page * currentSize, (page + 1) * currentSize)

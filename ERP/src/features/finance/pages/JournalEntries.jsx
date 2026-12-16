@@ -38,6 +38,7 @@ import PageHeader from '../../../components/common/PageHeader';
 import ModuleTabs, { accountingTabs } from '../../../components/module-tabs';
 import DataTable from '../../../components/data-table';
 import useUrlFilters from '../../../hooks/useUrlFilters';
+import { extractPaginationMeta } from '../../../utils/paginationHelper';
 import { useKeyboardShortcuts } from '../../../context/ShortcutContext';
 
 const STATUS_OPTIONS = [
@@ -689,8 +690,7 @@ export default function JournalEntries() {
             pagination={{
               page: page,
               pageSize: pageSize,
-              totalPages: pageInfo.totalPages || 1,
-              totalElements: pageInfo.totalElements || journals.length
+              ...extractPaginationMeta(data, journals.length, pageSize || 10)
             }}
             pageIndexBase={0}
             onPageChange={setPage}

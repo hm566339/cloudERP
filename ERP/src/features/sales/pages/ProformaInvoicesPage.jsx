@@ -9,6 +9,7 @@ import { confirmDialog } from '../../../utils/confirmDialog';
 import ActionableSearchInput from '../../../components/common/ActionableSearchInput';
 import { SkeletonBox } from '../../../components/common/SkeletonLoader';
 import useApiFilters from '../../../hooks/useApiFilters';
+import { extractPaginationMeta } from '../../../utils/paginationHelper';
 import FILTER_CONFIGS from '../../../constants/filterConfigs';
 import SalesOrderFromPiModal from '../components/SalesOrderFromPiModal';
 import ProformaInvoiceFormModal from '../components/ProformaInvoiceFormModal';
@@ -416,9 +417,7 @@ export default function ProformaInvoicesPage() {
 
   const pageData = apiResponse?.data ?? apiResponse;
   const invoices = pageData?.content ?? (Array.isArray(apiResponse) ? apiResponse : []);
-  const serverPagination = apiResponse?._pageInfo || apiResponse?.pagination || pageData?.pagination || apiResponse?.page || pageData || {};
-  const totalElements = serverPagination.totalElements ?? serverPagination.totalCount ?? invoices.length;
-  const totalPages = serverPagination.totalPages ?? Math.max(1, Math.ceil(invoices.length / (pageSize || 10)));
+  const { totalElements, totalPages } = extractPaginationMeta(apiResponse, invoices.length, pageSize || 10);
 
   const customers = Array.isArray(customersResponse)
     ? customersResponse

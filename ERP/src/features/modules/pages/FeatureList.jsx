@@ -1,6 +1,7 @@
 import React, { useState, useMemo, useRef } from 'react';
 import { Plus, Edit2, Trash2, Box, ShieldCheck, Tag, Info, Globe } from 'lucide-react';
 import { useLocation } from 'react-router-dom';
+import { extractPaginationMeta } from '../../../utils/paginationHelper';
 import { featuresApi } from '../../../api/sso/feature';
 import { getAllPermissions, createPermission } from '../../../api/sso/permission';
 import { getModules } from '../../../api/sso/module';
@@ -241,12 +242,13 @@ export default function FeatureList() {
     return filteredFeatures.slice(start, start + apiParams.size);
   }, [isServerPaginated, rawFeatures, filteredFeatures, page, apiParams.size]);
 
+  const serverMeta = extractPaginationMeta(responseData, rawFeatures.length, apiParams.size || 10);
   const totalPages = isServerPaginated
-    ? pageInfo?.totalPages || 1
+    ? serverMeta.totalPages
     : Math.ceil(filteredFeatures.length / apiParams.size) || 1;
 
   const totalElements = isServerPaginated
-    ? pageInfo?.totalElements || rawFeatures.length
+    ? serverMeta.totalElements
     : filteredFeatures.length;
 
   // Reset all filters

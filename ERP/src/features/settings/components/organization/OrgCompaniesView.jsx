@@ -1,4 +1,5 @@
 import React, { useState, useMemo, useCallback } from 'react';
+import { extractPaginationMeta } from '../../../../utils/paginationHelper';
 import {
   Briefcase,
   Plus,
@@ -137,9 +138,7 @@ export default function OrgCompaniesView({
       });
     }, [companiesData, initialCompanies, filterValues]);
 
-    const pageInfo = companiesData?._pageInfo || companiesData?.pagination || null;
-    const totalPages = pageInfo?.totalPages || Math.ceil((companiesData?.totalElements || companies.length) / pageSize) || 1;
-    const totalElements = pageInfo?.totalElements || companiesData?.totalElements || companies.length;
+    const { totalElements, totalPages } = extractPaginationMeta(companiesData, companies.length, pageSize);
 
     const resetForm = useCallback(() => {
       setEditingId(null);

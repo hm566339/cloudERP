@@ -10,6 +10,7 @@ import { useParams, useNavigate, useLocation } from 'react-router-dom';
 import { useAppDispatch } from '../../../app/hooks';
 import { addAlert } from '../../notifications/notificationSlice';
 import useUrlFilters from '../../../hooks/useUrlFilters';
+import { extractPaginationMeta } from '../../../utils/paginationHelper';
 import PageHeader from '../../../components/common/PageHeader';
 import ModuleTabs, { purchaseTabs } from '../../../components/module-tabs';
 import DataTable from '../../../components/data-table';
@@ -151,14 +152,12 @@ export default function PurchaseOrders() {
     });
   }, [allOrders, sortBy, sortOrder]);
 
-  const extractedTotalElements = apiData?.data?.pagination?.totalElements || apiData?.pagination?.totalElements || apiData?.data?.totalElements || sortedOrders.length;
-  const actualTotalElements = sortedOrders.length < extractedTotalElements ? sortedOrders.length : extractedTotalElements;
   const currentSize = apiParams.size || 10;
-
-  const totalElements = actualTotalElements;
-  const totalPages = Math.ceil(totalElements / currentSize) || 1;
-
-  const orders = sortedOrders.slice(page * currentSize, (page + 1) * currentSize);
+  const { totalElements, totalPages } = extractPaginationMeta(apiData, sortedOrders.length, currentSize);
+  const isServerPaginated = Boolean(apiData?._pageInfo || apiData?.pagination || apiData?.data?.pagination || apiData?.data?.totalElements !== undefined || apiData?.totalElements !== undefined);
+  const orders = isServerPaginated
+    ? sortedOrders
+    : sortedOrders.slice(page * currentSize, (page + 1) * currentSize);
 
   const [submitMutation] = useSubmitPurchaseOrderMutation();
   const [approveMutation] = useApprovePurchaseOrderMutation();

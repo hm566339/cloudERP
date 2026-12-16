@@ -34,6 +34,7 @@ import PageHeader from '../../../components/common/PageHeader';
 import ModuleTabs, { accountingTabs } from '../../../components/module-tabs';
 import DataTable from '../../../components/data-table';
 import useUrlFilters from '../../../hooks/useUrlFilters';
+import { extractPaginationMeta } from '../../../utils/paginationHelper';
 
 const STATUS_OPTIONS = [
   { value: 'false', label: 'Active' },
@@ -361,9 +362,7 @@ export default function JournalLines() {
   };
 
   const journalLines = data?.content || [];
-  const pageInfo = data || {};
-  const totalElements = pageInfo.totalElements || journalLines.length;
-  const totalPages = pageInfo.totalPages || 1;
+  const { totalElements, totalPages } = extractPaginationMeta(data, journalLines.length, pageSize || 10);
   const stats = data?.statistics || {};
 
   const totalLinesCount = totalElements;

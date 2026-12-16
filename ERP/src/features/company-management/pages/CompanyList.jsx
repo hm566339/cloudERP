@@ -1,5 +1,6 @@
 import React, { useState, useMemo, useCallback } from "react";
 import useListQuery from '../../../hooks/useListQuery';
+import { extractPaginationMeta } from '../../../utils/paginationHelper';
 import SearchInput from '../../../components/common/SearchInput';
 import {
   Building2,
@@ -86,9 +87,7 @@ export default function CompanyList() {
 
   const { data: companiesData, isLoading, isFetching, refetch } = useGetCompaniesQuery(queryParams);
   const tenants = Array.isArray(companiesData) ? companiesData : (companiesData?.companies || companiesData?.content || []);
-  const pageInfo = Array.isArray(companiesData) ? companiesData._pageInfo : (companiesData?.pagination || companiesData || {});
-  const totalPages = pageInfo?.totalPages || 0;
-  const totalElements = pageInfo?.totalCount || pageInfo?.totalElements || tenants.length;
+  const { totalElements, totalPages } = extractPaginationMeta(companiesData, tenants.length, apiParams.size || 10);
 
   const [createCompany] = useCreateCompanyMutation();
   const [updateCompany] = useUpdateCompanyMutation();

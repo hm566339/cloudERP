@@ -1,5 +1,6 @@
 import CustomSelect from '../../../components/common/CustomSelect';
 import useListQuery from '../../../hooks/useListQuery';
+import { extractPaginationMeta } from '../../../utils/paginationHelper';
 import SearchInput from '../../../components/common/SearchInput';
 import React, { useState, useEffect, useCallback, useMemo } from 'react'
 import {
@@ -56,9 +57,7 @@ export default function RoleList() {
     try {
       const data = await getRoles({ companyId, ...apiParams })
       const rolesArray = Array.isArray(data) ? data : data.roles || data.content || data.data?.content || data.data || []
-      const pagination = data._pageInfo || data.pagination || null
-      const totalPages = pagination?.totalPages || data.totalPages || data.data?.totalPages || 1
-      const totalCount = pagination?.totalCount || pagination?.totalElements || data.totalElements || data.data?.totalElements || rolesArray.length
+      const { totalPages, totalElements: totalCount } = extractPaginationMeta(data, rolesArray.length, apiParams.size || 10)
 
       setRolesData({
         roles: rolesArray.map(r => ({ ...r, active: r.status })),
@@ -853,8 +852,8 @@ export default function RoleList() {
             <div className="pt-4 mt-auto">
               <Pagination
                 page={assignedPage}
-                totalPages={selectedRoleData.pagination.totalPages || 1}
-                totalElements={selectedRoleData.pagination.totalCount || assignedUsers.length}
+                totalPages={extractPaginationMeta(selectedRoleData, assignedUsers.length, 10).totalPages}
+                totalElements={extractPaginationMeta(selectedRoleData, assignedUsers.length, 10).totalElements}
                 pageSize={10}
                 onPageChange={setAssignedPage}
                 itemName="assigned users"

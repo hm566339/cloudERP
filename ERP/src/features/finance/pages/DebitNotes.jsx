@@ -6,6 +6,7 @@ import { useApiQuery, useApiMutation } from '../../../hooks/useApi';
 import { useAppDispatch, useAppSelector } from '../../../app/hooks';
 import { addAlert } from '../../notifications/notificationSlice';
 import useUrlFilters from '../../../hooks/useUrlFilters';
+import { extractPaginationMeta } from '../../../utils/paginationHelper';
 import RequirePermission from '../../../components/common/RequirePermission';
 import { confirmDialog } from '../../../utils/confirmDialog';
 import { getDebitNoteWorkflowActions } from '../../../utils/debitNotePermissions';
@@ -827,8 +828,7 @@ export default function DebitNotes() {
           pagination={{
             page: page,
             pageSize: pageSize,
-            totalPages: (pageInfo?.totalPages ?? Math.ceil((pageInfo?.totalElements ?? debitNotes.length) / pageSize)) || 1,
-            totalElements: pageInfo?.totalElements ?? debitNotes.length
+            ...extractPaginationMeta(responseData, debitNotes.length, pageSize || 10)
           }}
           pageIndexBase={0}
           onPageChange={setPage}

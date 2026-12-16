@@ -12,6 +12,7 @@ import { useAppDispatch } from '../../../app/hooks';
 import { addAlert } from '../../notifications/notificationSlice';
 import { useRBAC } from '../../../utils/rbac';
 import useUrlFilters from '../../../hooks/useUrlFilters';
+import { extractPaginationMeta } from '../../../utils/paginationHelper';
 import { useRoutePath } from '../../../hooks/useRoutePath';
 import PageHeader from '../../../components/common/PageHeader';
 import ModuleTabs, { purchaseTabs } from '../../../components/module-tabs';
@@ -301,14 +302,12 @@ export default function SupplierQuotations() {
     });
   }, [allQuotations, sortBy, sortOrder]);
 
-  const extractedTotalElements = apiData?.data?.pagination?.totalElements || apiData?.pagination?.totalElements || sortedQuotations.length;
-  const actualTotalElements = sortedQuotations.length < extractedTotalElements ? sortedQuotations.length : extractedTotalElements;
   const currentSize = apiParams.size || 10;
-  
-  const totalElements = actualTotalElements;
-  const totalPages = Math.ceil(totalElements / currentSize) || 1;
-
-  const quotations = sortedQuotations.slice(page * currentSize, (page + 1) * currentSize);
+  const { totalElements, totalPages } = extractPaginationMeta(apiData, sortedQuotations.length, currentSize);
+  const isServerPaginated = Boolean(apiData?._pageInfo || apiData?.pagination || apiData?.data?.pagination || apiData?.data?.totalElements !== undefined || apiData?.totalElements !== undefined);
+  const quotations = isServerPaginated
+    ? sortedQuotations
+    : sortedQuotations.slice(page * currentSize, (page + 1) * currentSize);
 
   const handleReset = () => {
     resetFilters();
