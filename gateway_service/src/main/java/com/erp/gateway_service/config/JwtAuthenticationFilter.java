@@ -87,7 +87,9 @@ public class JwtAuthenticationFilter
                         "/api/sso/session/sso/logout",
                         "/api/sso/module-routes/internal/routes",
 
-                        // Billing webhooks
+                        // Public billing, trial, checkout & webhooks
+                        "/api/billing/v1/**",
+                        "/api/sso/billing/v1/**",
                         "/api/billing/webhook/**",
                         "/api/sso/billing/webhook/**",
 
