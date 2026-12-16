@@ -510,4 +510,39 @@ class ChatServiceTest {
         verify(messagingTemplate, times(1)).convertAndSend(eq("/topic/company." + companyId + ".channel." + channelId), any(Object.class));
         verify(mockNotificationService, times(2)).createAndSendNotification(any());
     }
+
+    @Test
+    @DisplayName("handleExternalQuotationEvent maps non-quotation alert/system events to SYSTEM without actionStatus")
+    void testHandleExternalSystemEventDoesNotCreateQuotationRequestCard() {
+        QuotationEventDto event = QuotationEventDto.builder()
+                .companyId(companyId)
+                .channelName("Quotations & Sales")
+                .senderName("Automation Studio")
+                .eventType("NOTIFICATION")
+                .content("First-touch SLA alert: New lead assigned.")
+                .build();
+
+        ChatChannel channel = ChatChannel.builder()
+                .id(channelId)
+                .companyId(companyId)
+                .name("Quotations & Sales")
+                .type(ChatChannelType.GROUP)
+                .build();
+
+        when(channelRepository.findByCompanyIdAndNameAndType(companyId, "Quotations & Sales", ChatChannelType.GROUP))
+                .thenReturn(Optional.of(channel));
+        when(messageRepository.save(any(ChatMessage.class))).thenAnswer(i -> {
+            ChatMessage m = i.getArgument(0);
+            m.setId(UUID.randomUUID());
+            m.setCreatedAt(LocalDateTime.now());
+            m.setUpdatedAt(LocalDateTime.now());
+            return m;
+        });
+
+        ChatMessageResponse response = chatService.handleExternalQuotationEvent(event);
+
+        assertNotNull(response);
+        assertEquals(ChatMessageType.SYSTEM_ALERT, response.getMessageType());
+        assertNull(response.getActionStatus());
+    }
 }

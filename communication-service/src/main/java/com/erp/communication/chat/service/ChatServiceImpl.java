@@ -328,10 +328,15 @@ public class ChatServiceImpl implements ChatService {
                             broadcastToChannel(companyId, channel.getId(), mapToMessageResponse(existingReq));
                         });
             }
-        } else {
-            // "QUOTATION_REQUEST", "QUOTATION_REQUESTED", or general request event
+        } else if (rawEventType.isEmpty()
+                || "QUOTATION_REQUEST".equals(rawEventType)
+                || "QUOTATION_REQUESTED".equals(rawEventType)) {
             msgType = ChatMessageType.QUOTATION_REQUEST;
             actionStatus = ChatActionStatus.OPEN;
+        } else {
+            // Non-quotation alerts/notifications (SYSTEM, ALERT, NOTIFICATION, TEXT)
+            msgType = ChatMessageType.SYSTEM_ALERT;
+            actionStatus = null;
         }
 
         String metadataJson = serializeMetadata(event.getMetadata());

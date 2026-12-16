@@ -538,4 +538,55 @@ class HttpRequestAndErpNodeHandlersTest {
         assertEquals(AutomationStepStatus.FAILED, output.getStatus());
         assertTrue(output.getErrorMessage().contains("Account invoice remote creation failed"));
     }
+
+    @Test
+    @DisplayName("CRM lead SLA notification node must NOT post QUOTATION_REQUEST cards to Company Chat")
+    void testNotificationNodeDoesNotPostQuotationRequestToChatByDefault() {
+        List<String> calledPaths = new java.util.ArrayList<>();
+        CommunicationServiceClient commClient = new CommunicationServiceClient(RestClient.builder().build()) {
+            @Override
+            public boolean postChatEvent(UUID companyId, String channelName, UUID senderId, String senderName,
+                    String eventType, UUID referenceId, String content, List<UUID> notifyUserIds,
+                    Boolean notifyChannelMembers, Boolean sendBellNotification, String notificationTitle,
+                    String notificationMessage, Map<String, Object> metadata) {
+                calledPaths.add("chat:" + eventType);
+                return true;
+            }
+
+            @Override
+            public boolean sendBellNotification(UUID tenantId, UUID recipientUserId, String type, String title,
+                    String message, UUID referenceId, String referenceType) {
+                calledPaths.add("bell:" + recipientUserId);
+                return true;
+            }
+        };
+
+        ErpActionNodeHandler commHandler = new ErpActionNodeHandler(expressionEvaluator);
+        org.springframework.test.util.ReflectionTestUtils.setField(commClient, "communicationServiceUrl", "http://comm.local");
+        org.springframework.test.util.ReflectionTestUtils.setField(commHandler, "communicationServiceClient", commClient);
+
+        UUID salesMgrId = UUID.randomUUID();
+        NodeExecutionContext ctx = NodeExecutionContext.builder()
+                .companyId(companyId)
+                .executionId(executionId)
+                .nodeId("notify_crm_lead_created")
+                .nodeType("connector:notification")
+                .fullContext(Map.of("$trigger", Map.of(
+                        "leadName", "TradeIndia Buyer",
+                        "salesManagerId", salesMgrId.toString())))
+                .build();
+
+        Map<String, Object> config = new HashMap<>();
+        config.put("postToChat", false);
+        config.put("moduleName", "CRM");
+        config.put("subject", "New Lead Created: TradeIndia Buyer");
+        config.put("content", "First-touch SLA alert: New lead TradeIndia Buyer has been assigned.");
+
+        NodeExecutionOutput output = commHandler.execute(ctx, config, Map.of());
+
+        assertEquals(AutomationStepStatus.COMPLETED, output.getStatus());
+        assertEquals(Boolean.FALSE, output.getOutputData().get("chatDispatched"));
+        assertTrue(calledPaths.stream().noneMatch(p -> p.startsWith("chat:")));
+        assertTrue(calledPaths.contains("bell:" + salesMgrId));
+    }
 }

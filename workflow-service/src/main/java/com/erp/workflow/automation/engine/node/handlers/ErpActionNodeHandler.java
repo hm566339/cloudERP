@@ -322,7 +322,23 @@ public class ErpActionNodeHandler implements NodeExecutionHandler {
             }
 
             boolean chatDispatched = false;
-            if (communicationServiceClient != null) {
+            boolean bellDispatched = false;
+            String configuredChatEventType = resolveString(configuration, "chatEventType", fullCtx,
+                    resolveString(configuration, "eventType", fullCtx, null));
+            boolean isExplicitQuotationEvent = "QUOTATION_REQUEST".equalsIgnoreCase(configuredChatEventType)
+                    || "QUOTATION_REQUESTED".equalsIgnoreCase(configuredChatEventType);
+            boolean postToChatDisabled = Boolean.FALSE.equals(configuration.get("postToChat"))
+                    || Boolean.FALSE.equals(configuration.get("sendToChat"));
+            boolean shouldPostToChat = !postToChatDisabled && (
+                    Boolean.TRUE.equals(configuration.get("postToChat"))
+                    || Boolean.TRUE.equals(configuration.get("sendToChat"))
+                    || nodeType.contains("chat")
+                    || isExplicitQuotationEvent);
+            String chatEventType = StringUtils.hasText(configuredChatEventType)
+                    ? configuredChatEventType.trim().toUpperCase(java.util.Locale.ROOT)
+                    : "SYSTEM";
+
+            if (communicationServiceClient != null && shouldPostToChat) {
                 Map<String, Object> chatMeta = new HashMap<>();
                 chatMeta.put("source", "AUTOMATION_STUDIO");
                 chatMeta.put("createdByName", creatorName);
@@ -347,7 +363,7 @@ public class ErpActionNodeHandler implements NodeExecutionHandler {
                         channelName,
                         creatorId,
                         creatorName,
-                        "QUOTATION_REQUEST",
+                        chatEventType,
                         refId,
                         content,
                         notifyIds,
@@ -357,6 +373,20 @@ public class ErpActionNodeHandler implements NodeExecutionHandler {
                         content,
                         chatMeta
                 );
+            } else if (communicationServiceClient != null && !notifyIds.isEmpty()) {
+                String refType = StringUtils.hasText(notifModule) ? notifModule.toUpperCase(java.util.Locale.ROOT) : "WORKFLOW";
+                for (UUID notifyUserId : notifyIds) {
+                    if (communicationServiceClient.sendBellNotification(
+                            context.getCompanyId(),
+                            notifyUserId,
+                            "WORKFLOW",
+                            subject,
+                            content,
+                            refId,
+                            refType)) {
+                        bellDispatched = true;
+                    }
+                }
             }
 
             boolean emailDispatched = false;

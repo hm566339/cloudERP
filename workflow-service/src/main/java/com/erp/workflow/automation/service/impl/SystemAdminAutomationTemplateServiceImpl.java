@@ -3498,12 +3498,13 @@ public class SystemAdminAutomationTemplateServiceImpl implements SystemAdminAuto
                     },
                     {
                       "id": "notify_crm_lead_created",
-                      "type": "connector:email",
+                      "type": "connector:notification",
                       "version": 1,
                       "label": "Notify Sales Manager & Rep",
                       "position": { "x": 360, "y": 350 },
                       "configuration": {
-                        "channelName": "Quotations & Sales",
+                        "postToChat": false,
+                        "moduleName": "CRM",
                         "recipient": "SALES_MANAGER",
                         "subject": "New Lead Created: {{ $trigger.leadName }} ({{ $trigger.documentNumber }})",
                         "content": "First-touch SLA alert: New lead {{ $trigger.leadName }} ({{ $trigger.email }}, {{ $trigger.phone }}) has been assigned. Follow up promptly."
