@@ -1,6 +1,6 @@
 import React, { useEffect } from 'react'
-import { Outlet } from 'react-router-dom'
-import { Shield, X, AlertCircle, CheckCircle, Info, AlertTriangle, Blocks, Zap, Sparkles } from 'lucide-react'
+import { Outlet, Link } from 'react-router-dom'
+import { X, AlertCircle, CheckCircle, Info, AlertTriangle, ArrowRight } from 'lucide-react'
 import { useAppDispatch, useAppSelector } from '../app/hooks'
 import { removeAlert } from '../features/notifications/notificationSlice'
 import MarkLogo from '../components/common/MarkLogo'
@@ -70,132 +70,114 @@ export function ToastNotification() {
 
 export default function AuthLayout() {
   return (
-    <div className="min-h-screen w-screen flex font-sans overflow-x-clip selection:bg-[#34B68A]/25 selection:text-[#344454] dark:selection:text-white bg-[#ECEFF2] dark:bg-[#17191D] text-[#344454] dark:text-[#E5E7EB] transition-colors duration-300">
+    <div className="min-h-screen w-screen flex font-sans overflow-x-clip selection:bg-[#34B68A]/20 selection:text-[#344454] dark:selection:text-white bg-[#ECEFF2] dark:bg-[#17191D] text-[#344454] dark:text-[#E5E7EB] transition-colors duration-300">
 
-      {/* ── Left Side: Mark2 ERP Enterprise Panel (Hidden on Mobile) ── */}
-      <div className="hidden lg:flex lg:w-[46%] xl:w-1/2 relative bg-[#17191D] text-[#E5E7EB] flex-col justify-between p-8 lg:p-11 overflow-hidden border-r border-[#343A43]">
-        {/* Dynamic Background */}
-        <div className="absolute inset-0 z-0 pointer-events-none">
-          <div className="absolute inset-0 hero-dot-grid opacity-30 [mask-image:radial-gradient(ellipse_75%_65%_at_40%_40%,black_30%,transparent_100%)]" />
-          <div className="absolute top-[-15%] left-[-10%] w-[65%] h-[65%] rounded-full bg-[#34B68A]/16 blur-[120px] animate-ambient-glow" />
-          <div className="absolute bottom-[-15%] right-[-10%] w-[55%] h-[55%] rounded-full bg-[#8B9BB4]/12 blur-[120px] animate-ambient-glow" style={{ animationDelay: '3s' }} />
-        </div>
-
-        {/* Top Header: Compact Brand + Status Pill */}
-        <div className="relative z-10 flex items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
-            <MarkLogo variant="dark" className="h-9 w-auto object-contain object-left" />
-            <div className="leading-none">
-              <span className="font-display font-black text-base tracking-tight text-white block">
-                Mark2 ERP
-              </span>
-              <span className="text-[10px] font-semibold tracking-wide text-[#34B68A]">
-                Enterprise Cloud
-              </span>
-            </div>
-          </div>
-          <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#22262C] border border-[#343A43] text-[10px] font-mono font-semibold text-[#8B9BB4]">
-            <span className="w-1.5 h-1.5 rounded-full bg-[#34B68A] animate-pulse" />
-            <span>SSO Protected</span>
-          </div>
-        </div>
-
-        {/* Middle Content */}
-        <div className="relative z-10 max-w-xl my-auto py-6">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#22262C] border border-[#343A43] text-[#E5E7EB] text-[11px] font-semibold mb-4 shadow-sm">
-            <span className="w-2 h-2 rounded-full bg-[#34B68A]" />
-            <span>Mark2 ERP Cloud Suite</span>
-          </div>
-          <h1 className="text-3xl lg:text-4xl xl:text-[42px] font-display font-black leading-[1.12] tracking-tight mb-3.5 text-white">
-            Run your entire enterprise on{' '}
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#34B68A] via-[#6ee7b7] to-[#8B9BB4]">
-              one unified ledger.
+      {/* ── Left Side: Calm, Easy-to-Understand Guide Panel (Hidden on Mobile) ── */}
+      <div className="hidden lg:flex lg:w-[44%] xl:w-[45%] relative bg-[#F6F8FA] dark:bg-[#1C1F24] text-[#344454] dark:text-[#E5E7EB] flex-col justify-between p-10 xl:p-14 border-r border-[#CBD3DC] dark:border-[#2E343D] transition-colors duration-300">
+        {/* Top Brand Lockup */}
+        <Link to="/" className="flex items-center gap-3 w-fit group">
+          <MarkLogo variant="auto" className="h-9 w-auto object-contain object-left" />
+          <div className="leading-none">
+            <span className="font-display font-bold text-base tracking-tight text-[#344454] dark:text-[#F3F4F6] block">
+              Mark2 ERP
             </span>
-          </h1>
-          <p className="text-sm text-[#8B9BB4] leading-relaxed mb-6">
-            Sign in to manage CRM pipelines, Quotation-to-Invoice, 3-way procurement, multi-warehouse FIFO stock, shop-floor BOMs, and GSTR-1/2B/3B filings.
-          </p>
+            <span className="text-[11px] font-medium text-[#475768] dark:text-[#9CA3AF]">
+              Enterprise Cloud
+            </span>
+          </div>
+        </Link>
 
-          {/* 3-Metric Architecture Strip */}
-          <div className="grid grid-cols-3 gap-3 mb-5">
-            <div className="p-3 rounded-2xl bg-[#22262C]/90 border border-[#343A43]">
-              <div className="text-lg font-display font-black text-white">11</div>
-              <div className="text-[11px] font-medium text-[#8B9BB4]">ERP Modules</div>
-            </div>
-            <div className="p-3 rounded-2xl bg-[#22262C]/90 border border-[#343A43]">
-              <div className="text-lg font-display font-black text-[#34B68A]">100%</div>
-              <div className="text-[11px] font-medium text-[#8B9BB4]">Double-Entry &amp; GST</div>
-            </div>
-            <div className="p-3 rounded-2xl bg-[#22262C]/90 border border-[#343A43]">
-              <div className="text-lg font-display font-black text-white">Multi-Co.</div>
-              <div className="text-[11px] font-medium text-[#8B9BB4]">Entity Isolation</div>
-            </div>
+        {/* Middle: Clear, Plain-English Orientation */}
+        <div className="max-w-md my-auto py-8 space-y-7">
+          <div className="space-y-3">
+            <span className="inline-block text-xs font-semibold uppercase tracking-wider text-[#2D9F78] dark:text-[#34B68A]">
+              Workspace Access
+            </span>
+            <h1 className="text-3xl xl:text-4xl font-display font-bold leading-snug tracking-tight text-[#344454] dark:text-[#F3F4F6]">
+              Sign in to your Mark2 ERP workspace
+            </h1>
+            <p className="text-sm text-[#475768] dark:text-[#9CA3AF] leading-relaxed">
+              Manage your company&apos;s accounting, GST filings, sales, inventory, and team operations from one clean dashboard.
+            </p>
           </div>
 
-          <div className="space-y-3">
-            <div className="flex items-start gap-3.5 p-3.5 rounded-2xl bg-[#22262C]/80 border border-[#343A43] hover:border-[#34B68A]/40 transition-colors">
-              <div className="w-9 h-9 rounded-xl bg-[#292E35] border border-[#343A43] flex items-center justify-center shrink-0">
-                <Shield size={17} className="text-[#34B68A]" />
-              </div>
+          <div className="space-y-4 pt-2 border-t border-[#CBD3DC] dark:border-[#2E343D]">
+            <div className="flex items-start gap-3.5 pt-2">
+              <span className="w-7 h-7 rounded-full bg-[#E2E7EC] dark:bg-[#22262C] border border-[#CBD3DC] dark:border-[#343A43] text-xs font-bold text-[#344454] dark:text-[#34B68A] flex items-center justify-center shrink-0 mt-0.5">
+                1
+              </span>
               <div>
-                <h3 className="font-bold text-[#E5E7EB] text-sm mb-0.5">Multi-Company SSO &amp; Role Security</h3>
-                <p className="text-xs text-[#8B9BB4] leading-relaxed">Switch sister companies under one login with isolated Chart of Accounts, GSTINs, and granular RBAC.</p>
+                <h3 className="text-sm font-semibold text-[#344454] dark:text-[#E5E7EB]">Organization Owners</h3>
+                <p className="text-xs text-[#475768] dark:text-[#9CA3AF] leading-relaxed mt-0.5">
+                  Manage your subscription, add sister companies, and control team permissions.
+                </p>
               </div>
             </div>
-            <div className="flex items-start gap-3.5 p-3.5 rounded-2xl bg-[#22262C]/80 border border-[#343A43] hover:border-[#34B68A]/40 transition-colors">
-              <div className="w-9 h-9 rounded-xl bg-[#292E35] border border-[#343A43] flex items-center justify-center shrink-0">
-                <Zap size={17} className="text-[#34B68A]" />
-              </div>
+
+            <div className="flex items-start gap-3.5">
+              <span className="w-7 h-7 rounded-full bg-[#E2E7EC] dark:bg-[#22262C] border border-[#CBD3DC] dark:border-[#343A43] text-xs font-bold text-[#344454] dark:text-[#34B68A] flex items-center justify-center shrink-0 mt-0.5">
+                2
+              </span>
               <div>
-                <h3 className="font-bold text-[#E5E7EB] text-sm mb-0.5">Order-to-Cash &amp; Procure-to-Pay</h3>
-                <p className="text-xs text-[#8B9BB4] leading-relaxed">Automated stock reservation, delivery challans, 3-way PO/GRN matching, and instant General Ledger posting.</p>
+                <h3 className="text-sm font-semibold text-[#344454] dark:text-[#E5E7EB]">Company Team Members</h3>
+                <p className="text-xs text-[#475768] dark:text-[#9CA3AF] leading-relaxed mt-0.5">
+                  Sign in with the username and password shared by your company admin.
+                </p>
               </div>
             </div>
-            <div className="flex items-start gap-3.5 p-3.5 rounded-2xl bg-[#22262C]/80 border border-[#343A43] hover:border-[#34B68A]/40 transition-colors">
-              <div className="w-9 h-9 rounded-xl bg-[#292E35] border border-[#343A43] flex items-center justify-center shrink-0">
-                <Blocks size={17} className="text-[#34B68A]" />
-              </div>
+
+            <div className="flex items-start gap-3.5">
+              <span className="w-7 h-7 rounded-full bg-[#E2E7EC] dark:bg-[#22262C] border border-[#CBD3DC] dark:border-[#343A43] text-xs font-bold text-[#344454] dark:text-[#34B68A] flex items-center justify-center shrink-0 mt-0.5">
+                3
+              </span>
               <div>
-                <h3 className="font-bold text-[#E5E7EB] text-sm mb-0.5">Indian GSTN &amp; Audit Compliance</h3>
-                <p className="text-xs text-[#8B9BB4] leading-relaxed">GSTR-1, GSTR-2B, and GSTR-3B reconciliation with HSN summaries, e-invoice printouts, and immutable audit logs.</p>
+                <h3 className="text-sm font-semibold text-[#344454] dark:text-[#E5E7EB]">Separate &amp; Secure Books</h3>
+                <p className="text-xs text-[#475768] dark:text-[#9CA3AF] leading-relaxed mt-0.5">
+                  Every company keeps its own GSTIN, ledgers, and role-based access rules.
+                </p>
               </div>
             </div>
           </div>
         </div>
 
         {/* Bottom Footer */}
-        <div className="relative z-10 flex items-center justify-between text-xs text-[#8B9BB4] font-medium pt-4 border-t border-[#343A43]/70">
-          <span>© {new Date().getFullYear()} Mark2 ERP. Enterprise Cloud Suite.</span>
-          <span className="font-mono text-[11px] text-[#34B68A]">GSTR-1/2B/3B • Multi-Tenant</span>
+        <div className="flex items-center justify-between text-xs text-[#475768] dark:text-[#9CA3AF] pt-5 border-t border-[#CBD3DC] dark:border-[#2E343D]">
+          <span>&copy; {new Date().getFullYear()} Mark2 ERP</span>
+          <Link
+            to="/try-free"
+            className="inline-flex items-center gap-1 font-semibold text-[#344454] dark:text-[#34B68A] hover:underline"
+          >
+            <span>Start 30-day free trial</span>
+            <ArrowRight size={13} />
+          </Link>
         </div>
       </div>
 
-      {/* ── Right Side: Auth Forms ── */}
-      <div className="flex-1 flex flex-col relative overflow-y-auto w-full lg:w-[54%] xl:w-1/2 bg-[#ECEFF2] dark:bg-[#17191D]">
+      {/* ── Right Side: Auth Form Canvas ── */}
+      <div className="flex-1 flex flex-col relative overflow-y-auto w-full lg:w-[56%] xl:w-[55%] bg-[#ECEFF2] dark:bg-[#17191D] transition-colors duration-300">
         {/* Top-Right Theme Toggle */}
-        <div className="absolute top-4 right-4 z-30">
+        <div className="absolute top-5 right-5 z-30">
           <ThemeToggle />
         </div>
 
-        {/* Subtle Right-Panel Backdrop */}
-        <div className="absolute inset-0 pointer-events-none z-0 overflow-hidden">
-          <div className="absolute inset-0 hero-dot-grid opacity-25 dark:opacity-20 [mask-image:radial-gradient(ellipse_75%_65%_at_50%_30%,black_30%,transparent_100%)]" />
-          <div className="absolute -top-24 -right-24 w-72 h-72 rounded-full bg-[#34B68A]/10 blur-[100px]" />
-        </div>
-
-        <div className="flex-1 flex flex-col items-center justify-center p-4 sm:p-8 relative z-10 w-full min-h-full">
+        <div className="flex-1 flex flex-col items-center justify-center p-5 sm:p-8 lg:p-12 w-full min-h-full">
           {/* Mobile Logo */}
-          <div className="lg:hidden mb-6 animate-fade-in-up">
-            <MarkLogo variant="auto" className="w-44 h-auto object-contain object-center" />
-          </div>
+          <Link to="/" className="lg:hidden mb-6 flex items-center gap-2.5">
+            <MarkLogo variant="auto" className="h-9 w-auto object-contain" />
+            <span className="font-display font-bold text-base text-[#344454] dark:text-[#F3F4F6]">
+              Mark2 ERP
+            </span>
+          </Link>
 
-          <div className="w-full flex justify-center px-2 sm:px-0 mx-auto">
+          <div className="w-full flex justify-center mx-auto">
             <Outlet />
           </div>
 
-          <p className="lg:hidden mt-12 text-xs font-medium text-zinc-500 text-center px-4 animate-fade-in-up">
-            © {new Date().getFullYear()} Mark2. All rights reserved.<br />
-            Protected by Enterprise-Grade Security
+          <p className="lg:hidden mt-10 text-xs text-[#475768] dark:text-[#9CA3AF] text-center px-4">
+            &copy; {new Date().getFullYear()} Mark2 ERP &bull;{' '}
+            <Link to="/try-free" className="font-semibold text-[#344454] dark:text-[#34B68A] hover:underline">
+              Start free trial
+            </Link>
           </p>
         </div>
       </div>
