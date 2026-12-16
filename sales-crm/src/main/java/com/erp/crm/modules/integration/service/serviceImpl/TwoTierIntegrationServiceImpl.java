@@ -1500,6 +1500,10 @@ public class TwoTierIntegrationServiceImpl implements TwoTierIntegrationService 
         }
     }
 
+    private int syncTradeIndiaInquiries(TenantIntegrationEntity entity, UUID tenantId) {
+        return syncTradeIndiaInquiries(entity, tenantId, null, null, null);
+    }
+
     private int syncTradeIndiaInquiries(TenantIntegrationEntity entity, UUID tenantId,
             java.time.LocalDate requestedFromDate, java.time.LocalDate requestedToDate,
             java.time.LocalDate requestedDate) {
