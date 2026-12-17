@@ -1,8 +1,6 @@
 spring:
   config:
     import: optional:file:.env[.properties]
-  cloud:
-    gateway:
 
 server:
   max-http-request-header-size: 32KB
