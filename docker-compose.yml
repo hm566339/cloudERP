@@ -499,6 +499,10 @@ services:
       COMMUNICATION_SERVICE_URL: http://communication-service:8084
       COMM_SERVICE_TOKEN: ${COMM_SERVICE_TOKEN:-mark2-internal-comm-secret-token}
       WORKFLOW_CALLBACK_SECRET: ${WORKFLOW_CALLBACK_SECRET}
+      SPRING_RABBITMQ_HOST: ${RABBITMQ_HOST:-rabbitmq}
+      SPRING_RABBITMQ_PORT: ${RABBITMQ_PORT:-5672}
+      SPRING_RABBITMQ_USERNAME: ${RABBITMQ_DEFAULT_USER:-mark2}
+      SPRING_RABBITMQ_PASSWORD: ${RABBITMQ_DEFAULT_PASS:-mark2secret}
     depends_on:
       db:
         condition: service_healthy

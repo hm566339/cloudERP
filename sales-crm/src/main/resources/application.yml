@@ -97,6 +97,19 @@ app:
   service-auth:
     internal-token: ${COMM_SERVICE_TOKEN:mark2-internal-comm-secret-token}
 
+spring:
+  rabbitmq:
+    host: ${SPRING_RABBITMQ_HOST:localhost}
+    port: ${SPRING_RABBITMQ_PORT:5672}
+    username: ${SPRING_RABBITMQ_USERNAME:mark2}
+    password: ${SPRING_RABBITMQ_PASSWORD:mark2secret}
+
+crm:
+  outbox:
+    rabbitmq:
+      exchange: ${CRM_RABBITMQ_EXCHANGE:erp.crm.exchange}
+      quotation-converted-routing-key: ${CRM_QUOTATION_CONVERTED_ROUTING_KEY:crm.quotation.converted}
+
 management:
   endpoints:
     web:

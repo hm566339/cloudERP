@@ -5,12 +5,20 @@ import com.erp.crm.modules.outbox.enums.OutboxStatus;
 import com.erp.crm.modules.outbox.repository.CrmOutboxRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.amqp.core.Message;
+import org.springframework.amqp.core.MessageBuilder;
+import org.springframework.amqp.core.MessageDeliveryMode;
+import org.springframework.amqp.core.MessageProperties;
+import org.springframework.amqp.rabbit.core.RabbitTemplate;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.nio.charset.StandardCharsets;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
@@ -21,6 +29,15 @@ import java.util.UUID;
 public class CrmOutboxService {
 
     private final CrmOutboxRepository outboxRepository;
+
+    @Autowired(required = false)
+    private RabbitTemplate rabbitTemplate;
+
+    @Value("${crm.outbox.rabbitmq.exchange:erp.crm.exchange}")
+    private String crmExchange = "erp.crm.exchange";
+
+    @Value("${crm.outbox.rabbitmq.quotation-converted-routing-key:crm.quotation.converted}")
+    private String quotationConvertedRoutingKey = "crm.quotation.converted";
 
     private static final int MAX_RETRIES = 5;
     private static final int BATCH_SIZE = 50;
@@ -95,9 +112,27 @@ public class CrmOutboxService {
     }
 
     private void dispatchEvent(CrmOutbox event) {
-        // Here we simulate or route to messaging broker / webhook listeners
-        // If simulated failure condition or specific integration, throw exception
-        log.debug("Dispatching event: aggregateType={}, aggregateId={}, eventType={}, payload={}",
-                event.getAggregateType(), event.getAggregateId(), event.getEventType(), event.getPayload());
+        log.debug("Dispatching event: aggregateType={}, aggregateId={}, eventType={}",
+                event.getAggregateType(), event.getAggregateId(), event.getEventType());
+        if ("QUOTATION_CONVERTED_TO_ORDER".equals(event.getEventType())) {
+            if (rabbitTemplate == null) {
+                throw new IllegalStateException(
+                        "RabbitTemplate is not configured; cannot dispatch QUOTATION_CONVERTED_TO_ORDER outbox event "
+                                + event.getId());
+            }
+            String jsonPayload = event.getPayload() != null ? event.getPayload() : "{}";
+            Message message = MessageBuilder
+                    .withBody(jsonPayload.getBytes(StandardCharsets.UTF_8))
+                    .setContentType(MessageProperties.CONTENT_TYPE_JSON)
+                    .setContentEncoding(StandardCharsets.UTF_8.name())
+                    .setDeliveryMode(MessageDeliveryMode.PERSISTENT)
+                    .setHeader("eventType", event.getEventType())
+                    .setHeader("companyId", event.getCompanyId() != null ? event.getCompanyId().toString() : "")
+                    .setHeader("outboxId", event.getId() != null ? event.getId().toString() : "")
+                    .build();
+            rabbitTemplate.send(crmExchange, quotationConvertedRoutingKey, message);
+            log.info("Published CRM outbox event {} [{}] to RabbitMQ exchange={} routingKey={}",
+                    event.getId(), event.getEventType(), crmExchange, quotationConvertedRoutingKey);
+        }
     }
 }

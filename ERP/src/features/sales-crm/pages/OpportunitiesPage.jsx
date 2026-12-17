@@ -10,7 +10,8 @@ import {
   TrendingUp,
   DollarSign,
   Filter,
-  Layers
+  Layers,
+  FileText
 } from 'lucide-react';
 import PageHeader from '../../../components/common/PageHeader';
 import ModuleTabs, { crmCoreTabs } from '../../../components/module-tabs';
@@ -22,6 +23,7 @@ import CrmKanbanBoard from '../components/CrmKanbanBoard';
 import OpportunityFormModal from '../components/OpportunityFormModal';
 import OpportunityDetailDrawer from '../components/OpportunityDetailDrawer';
 import TaskFormModal from '../components/TaskFormModal';
+import QuotationFormModal from '../components/QuotationFormModal';
 import useUrlFilters from '../../../hooks/useUrlFilters';
 import {
   useGetCrmPipelinesQuery,
@@ -57,6 +59,7 @@ export default function OpportunitiesPage() {
   const [stageOverrides, setStageOverrides] = useState({});
   const [selectedOpportunity, setSelectedOpportunity] = useState(null);
   const [quickTaskOpp, setQuickTaskOpp] = useState(null);
+  const [quoteTargetOpp, setQuoteTargetOpp] = useState(null);
 
   const dispatch = useAppDispatch();
 
@@ -302,7 +305,16 @@ const tableColumns = useMemo(() => [
 const { opportunities: oppPerms, can } = useCrmPermissions();
 
 const rowActions = useMemo(() => {
-  const actions = [];
+  const actions = [
+    {
+      key: 'create-quotation',
+      label: 'Create Quotation',
+      icon: FileText,
+      tooltip: 'Create Quotation',
+      className: 'hover:text-emerald-600 hover:bg-emerald-50 dark:hover:bg-emerald-950/20',
+      onClick: (row) => setQuoteTargetOpp(row),
+    },
+  ];
   if (oppPerms.canClose) {
     actions.push(
       {
@@ -422,6 +434,7 @@ return (
             onStageChange={handleStageChange}
             onOpportunityClick={(opp) => setSelectedOpportunity(opp)}
             onQuickAddTask={(opp) => setQuickTaskOpp(opp)}
+            onCreateQuotation={(opp) => setQuoteTargetOpp(opp)}
           />
         </div>
       ) : (
@@ -510,6 +523,10 @@ return (
         refetchKanban();
         refetchTable();
       }}
+      onCreateQuotation={(opp) => {
+        setSelectedOpportunity(null);
+        setQuoteTargetOpp(opp);
+      }}
     />
 
     <TaskFormModal
@@ -525,6 +542,26 @@ return (
           addAlert({
             type: 'success',
             message: `Follow-up task added to ${quickTaskOpp?.opportunityName || 'opportunity'}.`,
+          })
+        );
+      }}
+    />
+
+    <QuotationFormModal
+      isOpen={!!quoteTargetOpp}
+      onClose={() => setQuoteTargetOpp(null)}
+      companyId={companyId}
+      opportunities={effectiveOpportunities}
+      defaultAccountId={quoteTargetOpp?.accountId || ''}
+      defaultOpportunityId={quoteTargetOpp?.id || ''}
+      defaultOpportunity={quoteTargetOpp}
+      onSuccess={() => {
+        refetchKanban();
+        refetchTable();
+        dispatch(
+          addAlert({
+            type: 'success',
+            message: `Quotation created for ${quoteTargetOpp?.opportunityName || 'opportunity'}.`,
           })
         );
       }}

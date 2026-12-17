@@ -55,6 +55,9 @@ public class CrmQuotationServiceImpl implements CrmQuotationService {
         @org.springframework.beans.factory.annotation.Autowired(required = false)
         private com.erp.crm.modules.communication.client.CrmChatEventClient chatEventClient;
 
+        @org.springframework.beans.factory.annotation.Autowired(required = false)
+        private com.fasterxml.jackson.databind.ObjectMapper objectMapper;
+
         @Override
         public QuotationResponse createQuotation(QuotationCreateRequest request, UUID requestCompanyId) {
                 UUID companyId = TenantUtils.resolveCompanyId(requestCompanyId);
@@ -468,10 +471,11 @@ public class CrmQuotationServiceImpl implements CrmQuotationService {
         quotation.setAccountMainSalesOrderId(soId);
         quotationRepository.save(quotation);
 
-        // Publish event to Outbox for account-main to consume
+        // Publish rich event to Outbox for account-main to consume
+        String eventPayload = buildQuotationConvertedPayload(companyId, quotation, soId, soNumber);
         outboxService.publishEvent(companyId, "QUOTATION", quotation.getId(),
                 "QUOTATION_CONVERTED_TO_ORDER",
-                "{\"quotationId\":\"" + quotation.getId() + "\",\"salesOrderId\":\"" + soId + "\",\"soNumber\":\"" + soNumber + "\"}");
+                eventPayload);
 
         return ConvertToSalesOrderResponse.builder()
                 .quotationId(quotation.getId())
@@ -481,6 +485,93 @@ public class CrmQuotationServiceImpl implements CrmQuotationService {
                 .status("CONVERTED_TO_ORDER")
                 .build();
     }
+
+        private String buildQuotationConvertedPayload(UUID companyId, CrmQuotation quotation, UUID soId, String soNumber) {
+                Map<String, Object> payload = new LinkedHashMap<>();
+                payload.put("eventType", "QUOTATION_CONVERTED_TO_ORDER");
+                payload.put("companyId", companyId != null ? companyId.toString() : null);
+                payload.put("quotationId", quotation.getId() != null ? quotation.getId().toString() : null);
+                payload.put("quotationNumber", quotation.getQuotationNumber());
+                payload.put("quotationDate", quotation.getQuotationDate() != null ? quotation.getQuotationDate().toString() : null);
+                payload.put("validUntil", quotation.getValidUntil() != null ? quotation.getValidUntil().toString() : null);
+                payload.put("salesOrderId", soId != null ? soId.toString() : null);
+                payload.put("soNumber", soNumber);
+                payload.put("currency", quotation.getCurrency());
+                payload.put("exchangeRate", quotation.getExchangeRate());
+                payload.put("placeOfSupplyStateCode", quotation.getPlaceOfSupplyStateCode());
+                payload.put("subtotal", quotation.getSubtotal());
+                payload.put("discountAmount", quotation.getDiscountAmount());
+                payload.put("taxAmount", quotation.getTaxAmount());
+                payload.put("freightCharges", quotation.getFreightCharges());
+                payload.put("otherCharges", quotation.getOtherCharges());
+                payload.put("totalAmount", quotation.getTotalAmount());
+                payload.put("termsAndConditions", quotation.getTermsAndConditions());
+                payload.put("notes", quotation.getCustomerNotes());
+
+                Map<String, Object> customerMap = new LinkedHashMap<>();
+                customerMap.put("accountId", quotation.getAccountId() != null ? quotation.getAccountId().toString() : null);
+                if (quotation.getAccountId() != null) {
+                        accountRepository.findByCompanyIdAndIdAndIsDeletedFalse(companyId, quotation.getAccountId())
+                                        .ifPresent(acc -> {
+                                                customerMap.put("accountName", acc.getAccountName());
+                                                customerMap.put("gstin", acc.getGstin());
+                                                customerMap.put("pan", acc.getPan());
+                                                customerMap.put("email", acc.getEmail());
+                                                customerMap.put("phone", acc.getPhone());
+                                        });
+                }
+                if (!customerMap.containsKey("accountName") && quotation.getContactId() != null) {
+                        contactRepository.findByCompanyIdAndIdAndIsDeletedFalse(companyId, quotation.getContactId())
+                                        .ifPresent(contact -> {
+                                                customerMap.put("accountName", contact.getDisplayName());
+                                                customerMap.putIfAbsent("email", contact.getEmail());
+                                                customerMap.putIfAbsent("phone", contact.getPhone());
+                                        });
+                }
+                payload.put("customer", customerMap);
+
+                List<Map<String, Object>> itemList = new ArrayList<>();
+                List<CrmQuotationItem> items = itemRepository
+                                .findByCompanyIdAndQuotationIdAndIsDeletedFalseOrderByItemOrderAsc(companyId, quotation.getId());
+                for (CrmQuotationItem item : items) {
+                        Map<String, Object> itemMap = new LinkedHashMap<>();
+                        itemMap.put("itemOrder", item.getItemOrder());
+                        itemMap.put("productId", item.getProductId() != null ? item.getProductId().toString() : null);
+                        itemMap.put("productCode", item.getProductCode());
+                        itemMap.put("productName", item.getProductName());
+                        itemMap.put("hsnSacCode", item.getHsnSacCode());
+                        itemMap.put("description", item.getDescription());
+                        itemMap.put("quantity", item.getQuantity());
+                        itemMap.put("uom", item.getUom());
+                        itemMap.put("unitPrice", item.getUnitPrice());
+                        itemMap.put("discountPct", item.getDiscountPct());
+                        itemMap.put("discountAmount", item.getDiscountAmount());
+                        itemMap.put("taxableAmount", item.getTaxableAmount());
+                        itemMap.put("cgstRate", item.getCgstRate());
+                        itemMap.put("cgstAmount", item.getCgstAmount());
+                        itemMap.put("sgstRate", item.getSgstRate());
+                        itemMap.put("sgstAmount", item.getSgstAmount());
+                        itemMap.put("igstRate", item.getIgstRate());
+                        itemMap.put("igstAmount", item.getIgstAmount());
+                        itemMap.put("cessRate", item.getCessRate());
+                        itemMap.put("cessAmount", item.getCessAmount());
+                        itemMap.put("totalAmount", item.getTotalAmount());
+                        itemList.add(itemMap);
+                }
+                payload.put("items", itemList);
+
+                try {
+                        com.fasterxml.jackson.databind.ObjectMapper mapper = objectMapper != null
+                                        ? objectMapper
+                                        : new com.fasterxml.jackson.databind.ObjectMapper();
+                        return mapper.writeValueAsString(payload);
+                } catch (Exception e) {
+                        log.warn("Failed to serialize rich QUOTATION_CONVERTED_TO_ORDER payload, falling back to minimal JSON: {}",
+                                        e.getMessage());
+                        return "{\"quotationId\":\"" + quotation.getId() + "\",\"companyId\":\"" + companyId
+                                        + "\",\"salesOrderId\":\"" + soId + "\",\"soNumber\":\"" + soNumber + "\"}";
+                }
+        }
 
         private String generateQuotationNumber() {
                 return "QT-" + LocalDate.now().getYear() + "-"

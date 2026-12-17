@@ -176,9 +176,22 @@ const IntegrationSyncModal = ({
         )}
 
         {apiError && (
-          <div className="flex items-start gap-2 p-2.5 rounded-lg bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-800/50 text-xs text-rose-700 dark:text-rose-300">
-            <AlertCircle size={15} className="shrink-0 mt-0.5" />
-            <span>{apiError}</span>
+          <div className="flex items-start justify-between gap-2 p-2.5 rounded-lg bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-800/50 text-xs text-rose-700 dark:text-rose-300">
+            <div className="flex items-start gap-2 min-w-0">
+              <AlertCircle size={15} className="shrink-0 mt-0.5" />
+              <span className="break-words">{apiError}</span>
+            </div>
+            {validation.valid && (
+              <button
+                type="button"
+                disabled={isSyncing}
+                onClick={handleSubmit}
+                className="shrink-0 inline-flex items-center gap-1 px-2 py-1 rounded bg-rose-600 hover:bg-rose-700 text-white text-[11px] font-semibold disabled:opacity-50"
+              >
+                <RotateCw size={11} className={isSyncing ? 'animate-spin' : ''} />
+                Retry
+              </button>
+            )}
           </div>
         )}
 

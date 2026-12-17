@@ -76,6 +76,7 @@ export default function IntegrationsPage() {
   const [syncingId, setSyncingId] = useState(null);
   const [syncTarget, setSyncTarget] = useState(null);
   const [syncModalError, setSyncModalError] = useState(null);
+  const [syncErrorBanner, setSyncErrorBanner] = useState(null);
   const [deleteItem, setDeleteItem] = useState(null);
   const [isBatchDeleteOpen, setIsBatchDeleteOpen] = useState(false);
   const [selectedRows, setSelectedRows] = useState([]);
@@ -319,8 +320,10 @@ export default function IntegrationsPage() {
   };
 
   const handleManualSync = async ({ integrationId, fromDate, toDate, date }) => {
+    const matchedIntegration = integrations.find((i) => i.id === integrationId) || syncTarget;
     try {
       setSyncModalError(null);
+      setSyncErrorBanner(null);
       setSyncingId(integrationId);
       const res = await triggerSync({ id: integrationId, companyId, fromDate, toDate, date }).unwrap();
       const msg = res?.data?.message || res?.message || 'Manual sync triggered successfully.';
@@ -329,8 +332,14 @@ export default function IntegrationsPage() {
       refetch();
     } catch (err) {
       console.error('Manual sync failed', err);
-      const errMsg = err?.data?.message || err?.message || 'Manual sync failed.';
+      const rawMsg = err?.data?.message || err?.data?.error || err?.message || 'Manual sync failed.';
+      const errMsg = typeof rawMsg === 'string' && rawMsg.length > 260 ? `${rawMsg.slice(0, 260)}...` : rawMsg;
       setSyncModalError(errMsg);
+      setSyncErrorBanner({
+        integration: matchedIntegration,
+        message: errMsg,
+        lastParams: { integrationId, fromDate, toDate, date },
+      });
       dispatch(addAlert({ type: 'error', message: errMsg }));
     } finally {
       setSyncingId(null);
@@ -448,7 +457,9 @@ export default function IntegrationsPage() {
       render: (val, item) => {
         const st = String(item?.status || item?.syncStatus || 'CONNECTED').toUpperCase();
         const isConnected = st === 'CONNECTED' || st === 'ACTIVE';
-        const lastSyncText = formatLastSynced(item?.lastSyncedAt || item?.lastSyncAt);
+        const rawLastSync = item?.lastSyncedAt || item?.lastSyncAt;
+        const lastSyncText = rawLastSync ? formatLastSynced(rawLastSync) : 'Never synced';
+        const lastSyncFailed = String(item?.lastSyncStatus || '').toUpperCase() === 'FAILED';
 
         return (
           <div className="flex flex-col gap-0.5">
@@ -458,7 +469,17 @@ export default function IntegrationsPage() {
                 {isConnected ? 'Connected' : st}
               </span>
             </div>
-            <span className="text-[11px] text-zinc-500">{lastSyncText}</span>
+            <span className="text-[11px] text-zinc-500 dark:text-[#A0A6B5]" title={rawLastSync || undefined}>
+              Last sync: {lastSyncText}
+            </span>
+            {lastSyncFailed && (
+              <span
+                className="text-[10px] font-semibold text-rose-600 dark:text-rose-400 truncate max-w-[160px]"
+                title={item?.lastSyncError || 'Last sync attempt failed'}
+              >
+                Last attempt failed
+              </span>
+            )}
           </div>
         );
       },
@@ -693,6 +714,49 @@ export default function IntegrationsPage() {
             </div>
           )}
         </div>
+
+        {syncErrorBanner && (
+          <div
+            role="alert"
+            className="flex flex-wrap items-start justify-between gap-3 p-3.5 rounded-xl bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-800/50 text-xs text-rose-800 dark:text-rose-200 shrink-0"
+          >
+            <div className="flex items-start gap-2.5 min-w-0">
+              <AlertCircle size={16} className="shrink-0 mt-0.5 text-rose-600 dark:text-rose-400" />
+              <div className="space-y-0.5 min-w-0">
+                <p className="font-semibold">
+                  Sync failed for {syncErrorBanner.integration?.integrationName || syncErrorBanner.integration?.providerCode || 'Integration'}
+                </p>
+                <p className="text-[11px] text-rose-700 dark:text-rose-300 break-words">
+                  {syncErrorBanner.message}
+                </p>
+              </div>
+            </div>
+            <div className="flex items-center gap-2 shrink-0">
+              <button
+                type="button"
+                disabled={Boolean(syncingId)}
+                onClick={() => {
+                  if (syncErrorBanner.lastParams) {
+                    handleManualSync(syncErrorBanner.lastParams);
+                  } else if (syncErrorBanner.integration) {
+                    handleOpenSyncModal(syncErrorBanner.integration);
+                  }
+                }}
+                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-rose-600 hover:bg-rose-700 text-white disabled:opacity-50 cursor-pointer"
+              >
+                <RotateCw size={12} className={syncingId === syncErrorBanner.lastParams?.integrationId ? 'animate-spin' : ''} />
+                Retry Sync
+              </button>
+              <button
+                type="button"
+                onClick={() => setSyncErrorBanner(null)}
+                className="px-2 py-1.5 rounded-lg text-[11px] font-semibold text-rose-700 dark:text-rose-300 hover:bg-rose-100 dark:hover:bg-rose-900/40 cursor-pointer"
+              >
+                Dismiss
+              </button>
+            </div>
+          </div>
+        )}
 
         <div className="flex-1 flex flex-col min-h-[300px]">
           <div className="flex-1 min-h-[300px]">

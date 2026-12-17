@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Target, DollarSign, Calendar, User, MoreVertical, Plus, ChevronRight, CheckSquare, AlertTriangle } from 'lucide-react';
+import { Target, DollarSign, Calendar, User, MoreVertical, Plus, ChevronRight, CheckSquare, AlertTriangle, FileText } from 'lucide-react';
 import { StatusBadge } from '../../../components/common';
 
 /**
@@ -14,6 +14,7 @@ export default function CrmKanbanBoard({
   onCreateOpportunity,
   onOpportunityClick,
   onQuickAddTask,
+  onCreateQuotation,
 }) {
   const [draggingOppId, setDraggingOppId] = useState(null);
 
@@ -178,19 +179,34 @@ export default function CrmKanbanBoard({
                         <span className="text-[10px] text-zinc-400">No open tasks</span>
                       )}
 
-                      {onQuickAddTask && (
-                        <button
-                          type="button"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            onQuickAddTask(opp);
-                          }}
-                          className="inline-flex items-center gap-0.5 text-[10px] font-semibold text-zinc-500 hover:text-primary dark:text-[#A0A6B5] dark:hover:text-[#4C8DFF] px-1.5 py-0.5 rounded hover:bg-zinc-100 dark:hover:bg-[#222736] transition-colors"
-                          title="Add follow-up task"
-                        >
-                          <Plus size={10} /> Task
-                        </button>
-                      )}
+                      <div className="flex items-center gap-1">
+                        {onCreateQuotation && (
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              onCreateQuotation(opp);
+                            }}
+                            className="inline-flex items-center gap-0.5 text-[10px] font-semibold text-emerald-600 hover:text-emerald-700 dark:text-emerald-400 dark:hover:text-emerald-300 px-1.5 py-0.5 rounded hover:bg-emerald-50 dark:hover:bg-emerald-950/30 transition-colors"
+                            title="Create quotation for this opportunity"
+                          >
+                            <FileText size={10} /> Quote
+                          </button>
+                        )}
+                        {onQuickAddTask && (
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              onQuickAddTask(opp);
+                            }}
+                            className="inline-flex items-center gap-0.5 text-[10px] font-semibold text-zinc-500 hover:text-primary dark:text-[#A0A6B5] dark:hover:text-[#4C8DFF] px-1.5 py-0.5 rounded hover:bg-zinc-100 dark:hover:bg-[#222736] transition-colors"
+                            title="Add follow-up task"
+                          >
+                            <Plus size={10} /> Task
+                          </button>
+                        )}
+                      </div>
                     </div>
                   </div>
                 ))

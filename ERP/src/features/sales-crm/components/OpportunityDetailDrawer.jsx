@@ -10,6 +10,7 @@ import {
   TrendingUp,
   Clock,
   Activity,
+  FileText,
 } from 'lucide-react';
 import {
   useGetOpportunityTasksQuery,
@@ -24,6 +25,7 @@ export default function OpportunityDetailDrawer({
   opportunity,
   companyId,
   onTasksChanged,
+  onCreateQuotation,
 }) {
   const [title, setTitle] = useState('');
   const [priority, setPriority] = useState('MEDIUM');
@@ -118,13 +120,24 @@ export default function OpportunityDetailDrawer({
             </h2>
           </div>
 
-          <button
-            type="button"
-            onClick={onClose}
-            className="p-1.5 rounded-lg text-zinc-400 hover:text-zinc-700 dark:hover:text-white hover:bg-zinc-100 dark:hover:bg-[#1C202B]"
-          >
-            <X size={18} />
-          </button>
+          <div className="flex items-center gap-2 shrink-0">
+            {onCreateQuotation && (
+              <button
+                type="button"
+                onClick={() => onCreateQuotation(opportunity)}
+                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white transition-colors shadow-sm cursor-pointer"
+              >
+                <FileText size={13} /> Create Quotation
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={onClose}
+              className="p-1.5 rounded-lg text-zinc-400 hover:text-zinc-700 dark:hover:text-white hover:bg-zinc-100 dark:hover:bg-[#1C202B]"
+            >
+              <X size={18} />
+            </button>
+          </div>
         </div>
 
         {/* Body */}

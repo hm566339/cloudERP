@@ -1,10 +1,12 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect, useRef } from 'react';
 import { Modal, FormField, Input, Select, Textarea, Button } from '../../../components/common';
 import { Plus, Trash2, Calculator, AlertTriangle, FileCheck2 } from 'lucide-react';
 import {
   useCreateCrmQuotationMutation,
   useGetCrmAccountsQuery,
   useGetCrmOpportunitiesQuery,
+  useGetLeadByIdQuery,
+  useGetLeadsQuery,
 } from '../../../api/sales-crm/crm.api';
 
 const GST_SLABS = [0, 5, 12, 18, 28];
@@ -16,12 +18,26 @@ const toArray = (res) => {
   return [];
 };
 
+const DEFAULT_ITEM = {
+  description: '',
+  hsnCode: '',
+  quantity: 1,
+  unitPrice: 0,
+  discountPercent: 0,
+  gstRate: 18,
+};
+
 export default function QuotationFormModal({
   isOpen,
   onClose,
   companyId,
   accounts = [],
   opportunities = [],
+  defaultAccountId = '',
+  defaultOpportunityId = '',
+  defaultOpportunity = null,
+  defaultTitle = '',
+  defaultLeadId = '',
   onSuccess,
 }) {
   const [formData, setFormData] = useState({
@@ -55,42 +71,104 @@ export default function QuotationFormModal({
     return toArray(fetchedOppsRes);
   }, [opportunities, fetchedOppsRes]);
 
-  const [items, setItems] = useState([
-    {
-      description: '',
-      hsnCode: '',
-      quantity: 1,
-      unitPrice: 0,
-      discountPercent: 0,
-      gstRate: 18,
-    },
-  ]);
+  const [items, setItems] = useState([{ ...DEFAULT_ITEM }]);
+  const [prefilledFromLead, setPrefilledFromLead] = useState(false);
+  const itemsEditedRef = useRef(false);
 
   const [errorMsg, setErrorMsg] = useState(null);
   const [createQuotation, { isLoading }] = useCreateCrmQuotationMutation();
 
+  useEffect(() => {
+    if (!isOpen) return;
+    itemsEditedRef.current = false;
+    setPrefilledFromLead(false);
+    setErrorMsg(null);
+    const resolvedOppId = defaultOpportunityId || defaultOpportunity?.id || '';
+    const resolvedAccId = defaultAccountId || defaultOpportunity?.accountId || '';
+    const oppName = defaultOpportunity?.opportunityName || defaultOpportunity?.title || '';
+    const resolvedTitle = defaultTitle || (oppName ? `Quotation - ${oppName}` : '');
+    setFormData({
+      accountId: resolvedAccId,
+      opportunityId: resolvedOppId,
+      title: resolvedTitle,
+      validUntilDays: 30,
+      isInterState: false,
+      termsAndConditions: '1. Prices are valid for 30 days.\n2. Delivery within 14 business days from PO.\n3. Standard warranty applies.',
+      notes: '',
+    });
+    setItems([{ ...DEFAULT_ITEM }]);
+  }, [isOpen, defaultAccountId, defaultOpportunityId, defaultOpportunity?.id, defaultOpportunity?.accountId, defaultOpportunity?.opportunityName, defaultOpportunity?.title, defaultTitle]);
+
+  const activeOpportunity = useMemo(() => {
+    if (defaultOpportunity && (!formData.opportunityId || formData.opportunityId === defaultOpportunity.id)) {
+      return defaultOpportunity;
+    }
+    if (!formData.opportunityId) return null;
+    return availableOpportunities.find((o) => o.id === formData.opportunityId) || null;
+  }, [defaultOpportunity, formData.opportunityId, availableOpportunities]);
+
+  const directLeadId = defaultLeadId || activeOpportunity?.originLeadId || '';
+
+  const { data: leadsLookupRes } = useGetLeadsQuery(
+    { companyId, page: 0, size: 100 },
+    { skip: !isOpen || Boolean(directLeadId) || (!formData.opportunityId && !formData.accountId) }
+  );
+
+  const fallbackLeadId = useMemo(() => {
+    if (directLeadId) return directLeadId;
+    const leads = toArray(leadsLookupRes);
+    const match = leads.find(
+      (l) =>
+        (formData.opportunityId && l.convertedOpportunityId === formData.opportunityId) ||
+        (formData.accountId && l.convertedAccountId === formData.accountId)
+    );
+    return match?.id || '';
+  }, [directLeadId, leadsLookupRes, formData.opportunityId, formData.accountId]);
+
+  const { data: leadDetailRes } = useGetLeadByIdQuery(
+    { id: fallbackLeadId, companyId },
+    { skip: !isOpen || !fallbackLeadId }
+  );
+
+  useEffect(() => {
+    if (!isOpen || itemsEditedRef.current) return;
+    const leadData = leadDetailRes?.data || leadDetailRes;
+    const inquired = Array.isArray(leadData?.inquiredProducts) ? leadData.inquiredProducts : [];
+    if (inquired.length === 0) return;
+    const mapped = inquired
+      .filter((p) => p?.productName || p?.specifications)
+      .map((p) => ({
+        description: p.productName || p.specifications || '',
+        hsnCode: '',
+        quantity: Number(p.quantity) > 0 ? Number(p.quantity) : 1,
+        unitPrice: 0,
+        discountPercent: 0,
+        gstRate: 18,
+      }));
+    if (mapped.length > 0) {
+      setItems(mapped);
+      setPrefilledFromLead(true);
+    }
+  }, [isOpen, leadDetailRes]);
+
   const handleItemChange = (index, field, value) => {
+    itemsEditedRef.current = true;
     const updated = [...items];
     updated[index] = { ...updated[index], [field]: value };
     setItems(updated);
   };
 
   const addItem = () => {
+    itemsEditedRef.current = true;
     setItems([
       ...items,
-      {
-        description: '',
-        hsnCode: '',
-        quantity: 1,
-        unitPrice: 0,
-        discountPercent: 0,
-        gstRate: 18,
-      },
+      { ...DEFAULT_ITEM },
     ]);
   };
 
   const removeItem = (index) => {
     if (items.length <= 1) return;
+    itemsEditedRef.current = true;
     setItems(items.filter((_, i) => i !== index));
   };
 
@@ -196,6 +274,13 @@ export default function QuotationFormModal({
         {errorMsg && (
           <div className="p-3 bg-rose-50 dark:bg-rose-950/20 border border-rose-200 dark:border-rose-800 rounded-lg text-xs text-rose-700 dark:text-rose-400">
             {errorMsg}
+          </div>
+        )}
+
+        {prefilledFromLead && (
+          <div className="p-2.5 bg-emerald-50 dark:bg-emerald-950/20 border border-emerald-200 dark:border-emerald-800/40 rounded-lg text-xs text-emerald-700 dark:text-emerald-300 flex items-center gap-2">
+            <FileCheck2 size={14} className="shrink-0" />
+            <span>Product line items were pre-filled from the converted lead&apos;s inquiry. Enter unit prices, HSN codes, and GST rates as needed.</span>
           </div>
         )}
 
