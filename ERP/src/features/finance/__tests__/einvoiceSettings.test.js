@@ -152,4 +152,8 @@ test('SalesSettings includes Tax & Compliance tab and embeds TaxComplianceSettin
   assert.match(taxSrc, /import Button from '\.\.\/\.\.\/\.\.\/components\/common\/Button'/);
   assert.match(taxSrc, /import \{ Card \} from '\.\.\/\.\.\/\.\.\/components\/common\/Card'/);
   assert.match(taxSrc, /import Badge from '\.\.\/\.\.\/\.\.\/components\/common\/Badge'/);
+
+  const sidebarPath = path.resolve(import.meta.dirname, '../../../layouts/dynamicSidebarConfig.js');
+  const sidebarSrc = fs.readFileSync(sidebarPath, 'utf8');
+  assert.doesNotMatch(sidebarSrc, /acc-set-tax-compliance/);
 });

@@ -330,7 +330,6 @@ function getRawModuleNavigationBlueprint(moduleName, base, authContext) {
           children: [
             { id: 'acc-set-aud', label: 'Audit Logs', path: `${base}/accounts/settings/audit-logs`, icon: ScrollText, featureCode: 'AUDIT_LOGS', action: 'READ' },
             { id: 'acc-set-sales', label: 'Sales Settings', path: `${base}/accounts/settings/sales`, icon: Settings, featureCode: 'SETTINGS', action: 'READ' },
-            { id: 'acc-set-tax-compliance', label: 'Tax & Compliance', path: `${base}/accounts/settings/tax-compliance`, icon: ShieldCheck, featureCode: 'SETTINGS', action: 'READ' },
           ],
         },
       ];
