@@ -54,15 +54,16 @@ export default function HRDashboard() {
   ];
 
   return (
-    <div className="space-y-4">
+    <div className="flex flex-col min-h-full bg-[var(--color-bg)]">
       <PageHeader
         title="HR & Payroll"
         description="Manage organization masters, employees, attendance, leave, payroll runs, statutory compliance, and workforce allocations."
         icon={Users}
       />
 
-      <div className="px-3 sm:px-5 space-y-5 pb-6">
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="px-4 lg:px-5 py-4 flex-1">
+        <div className="max-w-[1440px] mx-auto space-y-5 pb-6">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
           {cards.map((c) => {
             const Icon = c.icon;
             return (
@@ -70,15 +71,15 @@ export default function HRDashboard() {
                 key={c.label}
                 type="button"
                 onClick={() => navigate(c.path)}
-                className="text-left p-4 rounded-xl border border-zinc-200 dark:border-[#2A2F3D] bg-white dark:bg-[#161922] hover:border-primary/50 transition-colors shadow-sm"
+                className="text-left p-3.5 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] hover:border-[var(--color-primary)]/50 transition-colors"
               >
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-semibold text-zinc-500 dark:text-[#A0A6B5]">{c.label}</span>
-                  <span className={`p-2 rounded-lg ${c.accent}`}>
-                    <Icon size={16} />
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-xs font-medium text-[var(--color-text-secondary)] truncate">{c.label}</span>
+                  <span className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 ${c.accent}`}>
+                    <Icon size={15} />
                   </span>
                 </div>
-                <div className="mt-2 text-2xl font-bold text-zinc-900 dark:text-[#E6E8EE]">{c.value}</div>
+                <div className="mt-1.5 text-xl font-bold text-[var(--color-text-primary)] tabular-nums">{c.value}</div>
               </button>
             );
           })}
@@ -92,40 +93,42 @@ export default function HRDashboard() {
                 key={q.label}
                 type="button"
                 onClick={() => navigate(q.path)}
-                className="flex items-center justify-between p-3.5 rounded-xl border border-zinc-200 dark:border-[#2A2F3D] bg-white dark:bg-[#161922] hover:bg-zinc-50 dark:hover:bg-[#1D212C] transition-colors text-left"
+                className="flex items-center justify-between px-3.5 py-3 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] hover:bg-[var(--color-surface-2)]/60 transition-colors text-left group"
               >
                 <div className="flex items-center gap-3 min-w-0">
-                  <Icon size={18} className="text-primary shrink-0" />
+                  <div className="w-8 h-8 rounded-lg bg-[var(--color-surface-2)] border border-[var(--color-border)] flex items-center justify-center text-[var(--color-primary)] shrink-0">
+                    <Icon size={15} />
+                  </div>
                   <div className="min-w-0">
-                    <div className="text-xs font-bold text-zinc-900 dark:text-[#E6E8EE] truncate">{q.label}</div>
-                    <div className="text-[11px] text-zinc-500 dark:text-[#A0A6B5] truncate">{q.desc}</div>
+                    <div className="text-xs font-semibold text-[var(--color-text-primary)] truncate">{q.label}</div>
+                    <div className="text-[11px] text-[var(--color-text-muted)] truncate">{q.desc}</div>
                   </div>
                 </div>
-                <ArrowRight size={14} className="text-zinc-400 shrink-0 ml-2" />
+                <ArrowRight size={14} className="text-[var(--color-text-muted)] opacity-60 group-hover:opacity-100 shrink-0 ml-2 transition-opacity" />
               </button>
             );
           })}
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-          <div className="rounded-xl border border-zinc-200 dark:border-[#2A2F3D] bg-white dark:bg-[#161922] p-4 space-y-3">
+          <div className="rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-4 space-y-3">
             <div className="flex items-center justify-between">
-              <h2 className="text-sm font-bold text-zinc-900 dark:text-[#E6E8EE]">Recent Leave Applications</h2>
-              <button type="button" onClick={() => navigate(`${hrBase}/leave`)} className="text-xs font-semibold text-primary hover:underline">
+              <h2 className="text-sm font-semibold text-[var(--color-text-primary)]">Recent Leave Applications</h2>
+              <button type="button" onClick={() => navigate(`${hrBase}/leave`)} className="text-xs font-semibold text-[var(--color-primary)] hover:underline">
                 View all
               </button>
             </div>
             {leaves.length === 0 ? (
-              <p className="text-xs text-zinc-500 dark:text-[#A0A6B5]">No leave applications yet.</p>
+              <p className="text-xs text-[var(--color-text-muted)]">No leave applications yet.</p>
             ) : (
-              <div className="divide-y divide-zinc-100 dark:divide-[#2A2F3D]">
+              <div className="divide-y divide-[var(--color-border)]">
                 {leaves.map((l) => (
                   <div key={l.id} className="py-2 flex items-center justify-between gap-2 text-xs">
                     <div className="min-w-0">
-                      <div className="font-semibold text-zinc-800 dark:text-[#E6E8EE] truncate">
+                      <div className="font-semibold text-[var(--color-text-primary)] truncate">
                         {l.fromDate} → {l.toDate} ({l.totalDays}d)
                       </div>
-                      <div className="text-[11px] text-zinc-500 truncate">{l.reason || 'Leave request'}</div>
+                      <div className="text-[11px] text-[var(--color-text-muted)] truncate">{l.reason || 'Leave request'}</div>
                     </div>
                     <HrStatusBadge status={l.status} />
                   </div>
@@ -134,24 +137,24 @@ export default function HRDashboard() {
             )}
           </div>
 
-          <div className="rounded-xl border border-zinc-200 dark:border-[#2A2F3D] bg-white dark:bg-[#161922] p-4 space-y-3">
+          <div className="rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-4 space-y-3">
             <div className="flex items-center justify-between">
-              <h2 className="text-sm font-bold text-zinc-900 dark:text-[#E6E8EE]">Recent Payroll Runs & Announcements</h2>
-              <button type="button" onClick={() => navigate(`${hrBase}/payroll`)} className="text-xs font-semibold text-primary hover:underline">
+              <h2 className="text-sm font-semibold text-[var(--color-text-primary)]">Recent Payroll Runs &amp; Announcements</h2>
+              <button type="button" onClick={() => navigate(`${hrBase}/payroll`)} className="text-xs font-semibold text-[var(--color-primary)] hover:underline">
                 Open Payroll
               </button>
             </div>
             {runs.length === 0 && announcements.length === 0 ? (
-              <p className="text-xs text-zinc-500 dark:text-[#A0A6B5]">No recent payroll runs or announcements.</p>
+              <p className="text-xs text-[var(--color-text-muted)]">No recent payroll runs or announcements.</p>
             ) : (
-              <div className="divide-y divide-zinc-100 dark:divide-[#2A2F3D]">
+              <div className="divide-y divide-[var(--color-border)]">
                 {runs.slice(0, 3).map((r) => (
                   <div key={r.id} className="py-2 flex items-center justify-between gap-2 text-xs">
                     <div>
-                      <div className="font-semibold text-zinc-800 dark:text-[#E6E8EE]">
+                      <div className="font-semibold text-[var(--color-text-primary)]">
                         Payroll {r.payrollMonth}/{r.payrollYear} ({r.runType || 'REGULAR'})
                       </div>
-                      <div className="text-[11px] text-zinc-500">{r.periodStart} to {r.periodEnd}</div>
+                      <div className="text-[11px] text-[var(--color-text-muted)]">{r.periodStart} to {r.periodEnd}</div>
                     </div>
                     <HrStatusBadge status={r.status} />
                   </div>
@@ -159,8 +162,8 @@ export default function HRDashboard() {
                 {announcements.slice(0, 2).map((a) => (
                   <div key={a.id} className="py-2 flex items-center justify-between gap-2 text-xs">
                     <div className="min-w-0">
-                      <div className="font-semibold text-zinc-800 dark:text-[#E6E8EE] truncate">{a.title}</div>
-                      <div className="text-[11px] text-zinc-500 truncate">{a.content}</div>
+                      <div className="font-semibold text-[var(--color-text-primary)] truncate">{a.title}</div>
+                      <div className="text-[11px] text-[var(--color-text-muted)] truncate">{a.content}</div>
                     </div>
                     <HrStatusBadge status={a.priority || 'INFO'} />
                   </div>
@@ -168,6 +171,7 @@ export default function HRDashboard() {
               </div>
             )}
           </div>
+        </div>
         </div>
       </div>
     </div>

@@ -53,15 +53,15 @@ function MetricCard({ label, value, type, icon }) {
     : value !== null && value !== undefined ? String(value) : "—";
 
   return (
-    <div className="bg-white dark:bg-[#161922] p-5 rounded-xl border border-zinc-200/80 dark:border-[#2A2F3D] shadow-2xs hover:shadow-xs transition-colors flex flex-col justify-between">
-      <div className="flex items-center justify-between w-full">
-        <p className="text-[10px] font-bold text-zinc-500 dark:text-[#A0A6B5] tracking-wider uppercase truncate">{label}</p>
-        <div className="w-9 h-9 rounded-lg bg-zinc-50 dark:bg-[#1D212C] flex items-center justify-center shrink-0 border border-zinc-200/60 dark:border-[#2A2F3D] text-zinc-600 dark:text-[#A0A6B5]">
-          <Icon size={18} />
+    <div className="bg-[var(--color-surface)] p-3.5 rounded-xl border border-[var(--color-border)] hover:border-[var(--color-primary)]/40 transition-colors flex flex-col justify-between min-w-0">
+      <div className="flex items-center justify-between w-full gap-2">
+        <p className="text-[11px] font-semibold text-[var(--color-text-muted)] tracking-wider uppercase truncate">{label}</p>
+        <div className="w-7 h-7 rounded-lg bg-[var(--color-surface-2)] flex items-center justify-center shrink-0 border border-[var(--color-border)] text-[var(--color-primary)]">
+          <Icon size={15} />
         </div>
       </div>
-      <div className="mt-3">
-        <p className="text-2xl font-bold text-zinc-900 dark:text-[#E6E8EE] tracking-tight leading-none font-mono">{displayValue}</p>
+      <div className="mt-2">
+        <p className="text-xl font-bold text-[var(--color-text-primary)] tracking-tight leading-none tabular-nums">{displayValue}</p>
       </div>
     </div>
   );

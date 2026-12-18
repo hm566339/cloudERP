@@ -94,7 +94,7 @@ export default function PurchaseDashboard() {
  <div className="overflow-x-auto">
  <table className="w-full text-left border-collapse text-sm">
  <thead>
- <tr className="text-[8px] font-bold uppercase tracking-wider text-zinc-400 dark:text-[#6B7184] border-b border-zinc-200 dark:border-[#2A2F3D] pb-3">
+ <tr className="text-[11px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5] border-b border-zinc-200 dark:border-[#2A2F3D] pb-3">
                 <th className="w-12 text-center">S.No.</th>
  <th className="pb-3 pr-4">Vendor Name</th>
  <th className="pb-3 px-4">Contact</th>
@@ -117,7 +117,7 @@ export default function PurchaseDashboard() {
  {v.category}
  </td>
  <td className="py-4 px-4 text-center">
- <span className={`badge font-bold text-[8px] ${v.active ? 'badge-success ' : 'bg-zinc-100 dark:bg-[#1D212C] text-zinc-500 dark:text-[#A0A6B5]'}`}>
+ <span className={`badge font-semibold text-[11px] ${v.active ? 'badge-success ' : 'bg-zinc-100 dark:bg-[#1D212C] text-zinc-500 dark:text-[#A0A6B5]'}`}>
  {v.active ? 'Active Supplier' : 'Suspended'}
  </span>
  </td>

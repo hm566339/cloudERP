@@ -72,20 +72,17 @@ export default function AdminDashboard() {
   }, [effectiveCompanyId]);
 
   return (
-    <div
-      className="w-full max-w-none px-6 sm:px-8 py-6 space-y-5 animate-fade-in pb-12"
-      style={{ width: '100%', maxWidth: 'none' }}
-    >
+    <div className="w-full max-w-[1440px] mx-auto px-4 sm:px-6 py-5 space-y-5 animate-fade-in pb-12">
       {/* ── Page Header ── */}
-      <div className="space-y-1 mb-6">
-        <h1 className="text-[24px] font-bold text-zinc-900 tracking-tight">Admin Dashboard</h1>
-        <p className="text-[13px] text-zinc-500">System overview and configuration</p>
+      <div className="space-y-1 mb-4">
+        <h1 className="text-xl font-bold text-[var(--color-text-primary)] tracking-tight">Admin Dashboard</h1>
+        <p className="text-xs text-[var(--color-text-muted)]">System overview and configuration</p>
       </div>
 
       {/* ── Top Status Cards (4-Column Responsive Grid) ── */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 mb-5">
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3.5 mb-5">
         {/* Backend Health */}
-        <div className="min-h-[140px] p-5 bg-white dark:bg-[#161922] rounded-xl border border-zinc-200 dark:border-[#2A2F3D] shadow-2xs flex flex-col justify-between transition-colors hover:border-zinc-300">
+        <div className="p-4 bg-[var(--color-surface)] rounded-xl border border-[var(--color-border)] flex flex-col justify-between transition-colors hover:border-[var(--color-primary)]/40">
           <div className="flex items-center justify-between">
             <div className="w-10 h-10 rounded-lg bg-[var(--color-primary-light)] border border-[var(--color-primary)]/40 flex items-center justify-center text-[var(--color-primary)] shrink-0">
               <Server size={18} strokeWidth={1.75} />

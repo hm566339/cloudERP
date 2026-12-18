@@ -36,7 +36,7 @@ import LeadFormModal from '../components/LeadFormModal';
 import OpportunityFormModal from '../components/OpportunityFormModal';
 import QuotationFormModal from '../components/QuotationFormModal';
 
-const PIE_COLORS = ['#6366F1', '#EC4899', '#F59E0B', '#10B981', '#3B82F6', '#8B5CF6'];
+const PIE_COLORS = ['#059669', '#0284C7', '#D97706', '#0D9488', '#E11D48', '#475569'];
 
 export default function CrmDashboardPage() {
   const { companyId } = useParams();

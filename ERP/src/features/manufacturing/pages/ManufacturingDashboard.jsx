@@ -60,60 +60,61 @@ export default function ManufacturingDashboard() {
 
       <ModuleTabs tabs={manufacturingTabs} />
 
-      <div className="flex-1 p-6 space-y-6 overflow-y-auto">
+      <div className="flex-1 p-4 lg:p-5 overflow-y-auto">
+        <div className="max-w-[1440px] mx-auto space-y-5">
         {/* KPI Cards Row */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
         {/* Active Orders */}
-        <div className="bg-white dark:bg-zinc-900 rounded-2xl border border-zinc-200 dark:border-zinc-800 p-5 shadow-2xs flex items-center justify-between">
-          <div>
-            <span className="text-[10px] font-bold uppercase tracking-wider text-zinc-400">
+        <div className="bg-[var(--color-surface)] rounded-xl border border-[var(--color-border)] p-4 flex items-center justify-between gap-3">
+          <div className="min-w-0">
+            <span className="text-[11px] font-semibold uppercase tracking-wider text-[var(--color-text-muted)]">
               Active Orders
             </span>
-            <p className="text-2xl font-bold text-zinc-900 dark:text-white mt-1">
+            <p className="text-xl font-bold text-[var(--color-text-primary)] mt-1 tabular-nums">
               {activeOrders}
             </p>
-            <span className="text-[11px] text-zinc-500 dark:text-zinc-400 font-medium">
+            <span className="text-[11px] text-[var(--color-text-secondary)] font-medium">
               {totalOrders} total scheduled
             </span>
           </div>
-          <div className="w-12 h-12 rounded-xl bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0">
-            <Factory size={22} />
+          <div className="w-9 h-9 rounded-lg bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0">
+            <Factory size={18} />
           </div>
         </div>
 
         {/* Completed Orders */}
-        <div className="bg-white dark:bg-zinc-900 rounded-2xl border border-zinc-200 dark:border-zinc-800 p-5 shadow-2xs flex items-center justify-between">
-          <div>
-            <span className="text-[10px] font-bold uppercase tracking-wider text-zinc-400">
+        <div className="bg-[var(--color-surface)] rounded-xl border border-[var(--color-border)] p-4 flex items-center justify-between gap-3">
+          <div className="min-w-0">
+            <span className="text-[11px] font-semibold uppercase tracking-wider text-[var(--color-text-muted)]">
               Completed Orders
             </span>
-            <p className="text-2xl font-bold text-emerald-600 dark:text-emerald-400 mt-1">
+            <p className="text-xl font-bold text-emerald-600 dark:text-emerald-400 mt-1 tabular-nums">
               {completedOrders}
             </p>
-            <span className="text-[11px] text-zinc-500 dark:text-zinc-400 font-medium">
+            <span className="text-[11px] text-[var(--color-text-secondary)] font-medium">
               {completionRate}% order completion
             </span>
           </div>
-          <div className="w-12 h-12 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
-            <CheckCircle2 size={22} />
+          <div className="w-9 h-9 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
+            <CheckCircle2 size={18} />
           </div>
         </div>
 
         {/* Real Production Yield Rate */}
-        <div className="bg-white dark:bg-zinc-900 rounded-2xl border border-zinc-200 dark:border-zinc-800 p-5 shadow-2xs flex items-center justify-between">
-          <div>
-            <span className="text-[10px] font-bold uppercase tracking-wider text-zinc-400">
+        <div className="bg-[var(--color-surface)] rounded-xl border border-[var(--color-border)] p-4 flex items-center justify-between gap-3">
+          <div className="min-w-0">
+            <span className="text-[11px] font-semibold uppercase tracking-wider text-[var(--color-text-muted)]">
               Production Yield
             </span>
-            <p className="text-2xl font-bold text-[var(--color-primary)] dark:text-[var(--color-primary)] mt-1">
+            <p className="text-xl font-bold text-[var(--color-primary)] mt-1 tabular-nums">
               {yieldRate}%
             </p>
-            <span className="text-[11px] text-zinc-500 dark:text-zinc-400 font-medium">
+            <span className="text-[11px] text-[var(--color-text-secondary)] font-medium">
               {totalProduced} / {totalPlanned} units produced
             </span>
           </div>
-          <div className="w-12 h-12 rounded-xl bg-[var(--color-primary-light)] dark:bg-[var(--color-primary-light)] text-[var(--color-primary)] dark:text-[var(--color-primary)] flex items-center justify-center shrink-0">
-            <Activity size={22} />
+          <div className="w-9 h-9 rounded-lg bg-[var(--color-primary-light)] text-[var(--color-primary)] flex items-center justify-center shrink-0">
+            <Activity size={18} />
           </div>
         </div>
 
@@ -247,6 +248,7 @@ export default function ManufacturingDashboard() {
             </Link>
           </div>
         </div>
+      </div>
       </div>
       </div>
     </div>

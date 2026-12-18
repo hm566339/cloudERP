@@ -5,14 +5,14 @@ function DashboardSection({ title, icon: Icon, description, action, children, cl
     <div className={`mb-5 min-w-0 ${className}`}>
       <div className="flex flex-col sm:flex-row sm:items-center justify-between mb-3 gap-2">
         <div>
-          <h2 className="text-base font-bold text-[#2E3D28] dark:text-[#E6E8EE] flex items-center gap-2">
-            {Icon && <Icon size={18} className="text-[#2E3D28]" />}
+          <h2 className="text-sm sm:text-base font-bold text-[var(--color-text-primary)] flex items-center gap-2">
+            {Icon && <Icon size={17} className="text-[var(--color-primary)] shrink-0" />}
             {title}
           </h2>
-          {description && <p className="text-sm text-[#485942] dark:text-[#A0A6B5] mt-1">{description}</p>}
+          {description && <p className="text-xs text-[var(--color-text-muted)] mt-0.5">{description}</p>}
         </div>
         {action && (
-          <div className="mt-3 sm:mt-0 flex-shrink-0">
+          <div className="mt-2 sm:mt-0 flex-shrink-0">
             {action}
           </div>
         )}

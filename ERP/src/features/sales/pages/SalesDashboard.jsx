@@ -79,21 +79,21 @@ export default function SalesDashboard() {
  {(canViewModule('sales_analytics') || canViewModule('sales') || canViewModule('crm')) && (
  <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
  <div className="card dark:bg-[#161922] dark:border-[#2A2F3D] p-4">
- <span className="text-[8px] font-bold text-zinc-400 dark:text-[#6B7184] uppercase tracking-widest block">
+ <span className="text-[11px] font-semibold text-zinc-500 dark:text-[#A0A6B5] uppercase tracking-wider block">
  Pipeline Volume
  </span>
  <p className="currency text-xl font-bold text-zinc-900 dark:text-[#E6E8EE] mt-1"> ₹{leads.reduce((acc, c) => acc + (c.value || 0), 0).toLocaleString()}
  </p>
  </div>
  <div className="card dark:bg-[#161922] dark:border-[#2A2F3D] p-4">
- <span className="text-[8px] font-bold text-zinc-400 dark:text-[#6B7184] uppercase tracking-widest block">
+ <span className="text-[11px] font-semibold text-zinc-500 dark:text-[#A0A6B5] uppercase tracking-wider block">
  Total Won Leads
  </span>
  <p className="currency text-xl font-bold text-zinc-900 dark:text-[#E6E8EE] mt-1"> ₹{leads.filter((l) => l.stage === 'Won').reduce((acc, c) => acc + (c.value || 0), 0).toLocaleString()}
  </p>
  </div>
  <div className="card dark:bg-[#161922] dark:border-[#2A2F3D] p-4">
- <span className="text-[8px] font-bold text-zinc-400 dark:text-[#6B7184] uppercase tracking-widest block">
+ <span className="text-[11px] font-semibold text-zinc-500 dark:text-[#A0A6B5] uppercase tracking-wider block">
  Active Accounts
  </span>
  <p className="text-xl font-bold text-zinc-900 dark:text-[#E6E8EE] mt-1">
@@ -112,7 +112,7 @@ export default function SalesDashboard() {
  <div key={stage} className="card bg-zinc-50 dark:bg-[#161922] dark:border-[#2A2F3D] p-4 space-y-4">
  <div className="flex justify-between items-center pb-2 border-b border-zinc-200 dark:border-[#2A2F3D]">
  <span className="text-xs font-bold text-zinc-600 dark:text-[#E6E8EE] uppercase tracking-wider">{stage}</span>
- <span className="text-[8px] font-bold bg-zinc-200 dark:bg-[#1D212C] text-zinc-500 dark:text-[#A0A6B5] px-2 py-0.5 rounded-full">
+ <span className="text-[11px] font-bold bg-zinc-200 dark:bg-[#1D212C] text-zinc-600 dark:text-[#A0A6B5] px-2 py-0.5 rounded-full">
  {items.length}
  </span>
  </div>

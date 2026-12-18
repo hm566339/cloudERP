@@ -17,40 +17,41 @@ export default function SalesCRMDashboard() {
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
         {/* Total Customers */}
-        <div className="card dark:bg-[#161922] dark:border-[#2A2F3D] p-4 -500">
+        <div className="card bg-[var(--color-surface)] border border-[var(--color-border)] p-4">
           <div className="flex justify-between items-start mb-2">
-            <span className="text-[8px] font-bold text-zinc-400 dark:text-[#6B7184] uppercase tracking-widest">
+            <span className="text-[11px] font-semibold text-[var(--color-text-muted)] uppercase tracking-wider">
               Total Customers
             </span>
             <Users size={16} className="text-[var(--color-primary)]" />
           </div>
-          <p className="text-2xl font-bold text-zinc-900 dark:text-[#E6E8EE]">
+          <p className="text-xl font-bold text-[var(--color-text-primary)] tabular-nums">
             1,248
           </p>
         </div>
 
         {/* Active Leads */}
-        <div className="card dark:bg-[#161922] dark:border-[#2A2F3D] p-4 -500">
+        <div className="card bg-[var(--color-surface)] border border-[var(--color-border)] p-4">
           <div className="flex justify-between items-start mb-2">
-            <span className="text-[8px] font-bold text-zinc-400 dark:text-[#6B7184] uppercase tracking-widest">
+            <span className="text-[11px] font-semibold text-[var(--color-text-muted)] uppercase tracking-wider">
               Active Leads
             </span>
             <TrendingUp size={16} className="text-emerald-500" />
           </div>
-          <p className="text-2xl font-bold text-zinc-900 dark:text-[#E6E8EE]">
+          <p className="text-xl font-bold text-[var(--color-text-primary)] tabular-nums">
             342
           </p>
         </div>
 
         {/* Total Sales */}
-        <div className="card dark:bg-[#161922] dark:border-[#2A2F3D] p-4 -500">
+        <div className="card bg-[var(--color-surface)] border border-[var(--color-border)] p-4">
           <div className="flex justify-between items-start mb-2">
-            <span className="text-[8px] font-bold text-zinc-400 dark:text-[#6B7184] uppercase tracking-widest">
+            <span className="text-[11px] font-semibold text-[var(--color-text-muted)] uppercase tracking-wider">
               Sales Volume (MTD)
             </span>
             <ShoppingCart size={16} className="text-amber-500" />
           </div>
-          <p className="text-2xl font-bold text-zinc-900 dark:text-[#E6E8EE]"> ₹45,200
+          <p className="text-xl font-bold text-[var(--color-text-primary)] tabular-nums">
+            ₹45,200
           </p>
         </div>
       </div>
