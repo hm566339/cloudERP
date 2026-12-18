@@ -1,25 +1,8 @@
 import apiClient from '../api/common/client'
-import store from '../app/store'
-import { addAlert } from '../features/notifications/notificationSlice'
 import { getActiveCompanyId, isOwnerOrSystemAdminUser } from '../api/common/roleCompanyContext'
 
 export const API = apiClient
 export default apiClient
-
-// Keep legacy global error alerts for 500s
-API.interceptors.response.use(
- (response) => response,
- (error) => {
- const status = error?.response?.status
-
- if (status >= 500) {
- console.error('Server error. Please try again later.')
- store.dispatch(addAlert({ type: 'error', message: 'Server error. Please try again later.' }))
- }
-
- return Promise.reject(error)
- }
-)
 
 export const getCompanies = async (page = 0, pageSize = 10, search = '') => {
  const params = { page, pageSize }

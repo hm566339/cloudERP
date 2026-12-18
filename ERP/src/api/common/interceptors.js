@@ -557,6 +557,18 @@ export const attachResponseInterceptor = (instance) => {
       // 403 means "you don't have permission" — NOT "your token expired".
       // Only 401 should trigger token refresh.
       if (error.response?.status !== 401) {
+        if (error.response?.status >= 500 && !originalRequest?._skipGlobal5xxAlert) {
+          console.error('Server error. Please try again later.');
+          try {
+            const reduxStore = typeof window !== 'undefined' ? window.__REDUX_STORE__ : null;
+            if (reduxStore?.dispatch) {
+              reduxStore.dispatch({
+                type: 'notifications/addAlert',
+                payload: { type: 'error', message: 'Server error. Please try again later.' },
+              });
+            }
+          } catch (_) {}
+        }
         return Promise.reject(error);
       }
 
