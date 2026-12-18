@@ -131,7 +131,7 @@ export default function DataTableBody({
     return (
       <div className={`flex-1 min-h-0 min-w-0 flex flex-col ${tableClassName}`}>
         {/* ── DESKTOP & TABLET TABLE (>= 640px, EXACT ORIGINAL PRESERVED) ── */}
-        <div className="hidden sm:block flex-1 overflow-auto min-h-0 min-w-0 custom-scrollbar touch-scroll">
+        <div className="hidden sm:block flex-1 overflow-auto min-h-0 min-w-0 custom-scrollbar">
           <table className="w-full text-left text-sm whitespace-nowrap" aria-label="Data table">
             <thead className="bg-[var(--color-table-header)] dark:bg-[#161922] border-b border-[var(--color-border)] dark:border-[#2A2F3D] text-[var(--color-text-primary)] dark:text-[#A0A6B5] font-semibold sticky top-0 z-20">
               <tr>

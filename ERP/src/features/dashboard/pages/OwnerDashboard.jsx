@@ -783,7 +783,7 @@ function OwnerDashboardContent() {
           </div>
 
           {/* Desktop Table View (md and up: 768px+) */}
-          <div className="hidden md:block overflow-x-auto touch-scroll">
+          <div className="hidden md:block overflow-x-auto">
             <table className="w-full text-left text-xs min-w-full">
               <thead className="bg-[var(--color-table-header)] border-b border-[var(--color-border)] text-[var(--color-text-primary)] font-bold uppercase tracking-wider text-[10px]">
                 <tr>
