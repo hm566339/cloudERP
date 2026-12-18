@@ -332,7 +332,8 @@ function AccountDashboard() {
         </div>
       </PageHeader>
 
-      <div className="flex-1 overflow-auto space-y-5 p-4 lg:p-5">
+      <div className="flex-1 overflow-auto p-4 lg:p-5">
+        <div className="max-w-[1440px] mx-auto space-y-5">
         {/* Compact Account & Security Strip */}
         <div className="bg-[var(--color-surface)] rounded-xl border border-[var(--color-border)] px-4 py-3 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
@@ -422,49 +423,75 @@ function AccountDashboard() {
                   const liquidityCards = enriched.filter((c) => c.meta.group === 'liquidity');
                   const operationCards = enriched.filter((c) => c.meta.group === 'operations');
 
-                  const renderCardGroup = (items, gridColsClass, compact = false) => (
-                    <div className={`grid ${gridColsClass} gap-2.5`}>
-                      {items.map(({ card, idx, variant, trend, trendDir, formattedValue }) => (
-                        <StatCard
-                          key={card.id || idx}
-                          title={card.title}
-                          value={<span className="tabular-nums">{formattedValue}</span>}
-                          icon={getIconForWidget(card)}
-                          trend={trend ? trendDir : null}
-                          trendValue={trend ? `${trend.value}%` : null}
-                          variant={variant}
-                          compact={compact}
-                        />
-                      ))}
+                  const renderStructuredPanel = (title, items) => (
+                    <div className="bg-[var(--color-surface)] rounded-xl border border-[var(--color-border)] overflow-hidden">
+                      <div className="px-4 py-2.5 border-b border-[var(--color-border)] bg-[var(--color-surface-2)]/50 flex items-center justify-between">
+                        <h3 className="text-xs font-semibold uppercase tracking-wider text-[var(--color-text-secondary)]">
+                          {title}
+                        </h3>
+                        <span className="text-[11px] font-medium text-[var(--color-text-muted)]">
+                          {items.length} metrics
+                        </span>
+                      </div>
+                      <div className="grid grid-cols-2 sm:grid-cols-3 gap-px bg-[var(--color-border)]">
+                        {items.map(({ card, idx, variant, formattedValue }) => {
+                          const Icon = getIconForWidget(card);
+                          const accentClass =
+                            variant === 'success'
+                              ? 'text-emerald-600 dark:text-emerald-400'
+                              : variant === 'warning'
+                                ? 'text-amber-600 dark:text-amber-400'
+                                : variant === 'danger'
+                                  ? 'text-red-600 dark:text-red-400'
+                                  : variant === 'info'
+                                    ? 'text-sky-600 dark:text-sky-400'
+                                    : 'text-[var(--color-primary)]';
+
+                          return (
+                            <div
+                              key={card.id || idx}
+                              className="bg-[var(--color-surface)] px-3.5 py-2.5 flex items-center gap-2.5 min-w-0 hover:bg-[var(--color-surface-2)]/40 transition-colors"
+                            >
+                              <div className={`w-7 h-7 rounded-md bg-[var(--color-surface-2)] flex items-center justify-center shrink-0 ${accentClass}`}>
+                                <Icon size={14} />
+                              </div>
+                              <div className="min-w-0">
+                                <p className="text-[11px] text-[var(--color-text-muted)] truncate leading-tight">
+                                  {card.title}
+                                </p>
+                                <p className="text-sm font-bold text-[var(--color-text-primary)] tabular-nums leading-tight mt-0.5 truncate">
+                                  {formattedValue}
+                                </p>
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </div>
                     </div>
                   );
 
                   return (
                     <div className="space-y-3.5">
                       {primaryCards.length > 0 && (
-                        <div>
-                          <p className="text-[11px] font-semibold uppercase tracking-wider text-[var(--color-text-muted)] mb-1.5">
-                            Financial Overview
-                          </p>
-                          {renderCardGroup(primaryCards, 'grid-cols-1 xs:grid-cols-2 lg:grid-cols-4', false)}
+                        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+                          {primaryCards.map(({ card, idx, variant, trend, trendDir, formattedValue }) => (
+                            <StatCard
+                              key={card.id || idx}
+                              title={card.title}
+                              value={<span className="tabular-nums">{formattedValue}</span>}
+                              icon={getIconForWidget(card)}
+                              trend={trend ? trendDir : null}
+                              trendValue={trend ? `${trend.value}%` : null}
+                              variant={variant}
+                            />
+                          ))}
                         </div>
                       )}
 
-                      {liquidityCards.length > 0 && (
-                        <div>
-                          <p className="text-[11px] font-semibold uppercase tracking-wider text-[var(--color-text-muted)] mb-1.5">
-                            Cash, Banking &amp; Tax
-                          </p>
-                          {renderCardGroup(liquidityCards, 'grid-cols-1 xs:grid-cols-2 sm:grid-cols-3 lg:grid-cols-5', true)}
-                        </div>
-                      )}
-
-                      {operationCards.length > 0 && (
-                        <div>
-                          <p className="text-[11px] font-semibold uppercase tracking-wider text-[var(--color-text-muted)] mb-1.5">
-                            Operations &amp; Controls
-                          </p>
-                          {renderCardGroup(operationCards, 'grid-cols-1 xs:grid-cols-2 sm:grid-cols-3 lg:grid-cols-4', true)}
+                      {(liquidityCards.length > 0 || operationCards.length > 0) && (
+                        <div className={`grid grid-cols-1 ${liquidityCards.length > 0 && operationCards.length > 0 ? 'lg:grid-cols-2' : ''} gap-3.5`}>
+                          {liquidityCards.length > 0 && renderStructuredPanel('Cash, Banking & Tax', liquidityCards)}
+                          {operationCards.length > 0 && renderStructuredPanel('Operations & Controls', operationCards)}
                         </div>
                       )}
                     </div>
@@ -502,9 +529,8 @@ function AccountDashboard() {
                 icon={PieChart}
                 description="Visualized financial insights."
               >
-                <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
                   {charts.map((chart, idx) => {
-                    const isLastOdd = charts.length % 2 === 1 && idx === charts.length - 1;
                     const titleLower = (chart.title || chart.id || '').toLowerCase();
                     const chartType =
                       titleLower.includes('aging') || titleLower.includes('cash')
@@ -521,7 +547,7 @@ function AccountDashboard() {
                             : DEFAULT_CHART_COLORS;
 
                     return (
-                      <div key={chart.id || idx} className={isLastOdd ? 'lg:col-span-2' : ''}>
+                      <div key={chart.id || idx} className="min-w-0">
                       <ChartCard
                         title={chart.title}
                         type={chartType}
@@ -583,6 +609,7 @@ function AccountDashboard() {
             <p className="text-sm text-zinc-500 mt-1">Please select a company to view its accounting dashboard.</p>
           </div>
         )}
+        </div>
       </div>
     </div>
   );
