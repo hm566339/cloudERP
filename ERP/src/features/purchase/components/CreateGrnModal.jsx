@@ -505,7 +505,7 @@ export default function CreateGrnModal({ isOpen, onClose, purchaseOrder, company
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-3 sm:p-4 animate-fade-in">
-      <div className="bg-white dark:bg-card-dark rounded-2xl shadow-2xl max-w-[1240px] w-full max-h-[92vh] flex flex-col overflow-hidden border border-zinc-200 dark:border-border-dark">
+      <div className="bg-white dark:bg-card-dark rounded-2xl shadow-sm max-w-[1240px] w-full max-h-[92vh] flex flex-col overflow-hidden border border-zinc-200 dark:border-border-dark">
 
         {/* ── Modal Header ── */}
         <div className="flex items-center justify-between px-6 py-4 border-b border-zinc-200 dark:border-border-dark bg-white dark:bg-card-dark">

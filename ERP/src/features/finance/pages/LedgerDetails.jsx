@@ -218,8 +218,8 @@ export default function LedgerDetails() {
     {
       label: 'View Ledger',
       icon: BookOpen,
-      iconBg: 'bg-purple-50',
-      iconColor: 'text-purple-600',
+      iconBg: 'bg-[var(--color-primary-light)]',
+      iconColor: 'text-[var(--color-primary)]',
       onClick: () => setActiveTab('ledger')
     },
     {
@@ -265,7 +265,7 @@ export default function LedgerDetails() {
               </div>
             </InfoCard>
 
-            <InfoCard title="Parent Account" icon={Network} iconBg="bg-purple-50 dark:bg-purple-950/40" iconColor="text-purple-600 dark:text-purple-400">
+            <InfoCard title="Parent Account" icon={Network} iconBg="bg-[var(--color-primary-light)] dark:bg-[var(--color-primary-light)]" iconColor="text-[var(--color-primary)] dark:text-[var(--color-primary)]">
               <div className="space-y-4">
                 <InfoField label="Parent Code" value={account.parentAccountCode} mono />
                 <InfoField label="Parent Name" value={account.parentAccountName} />
@@ -283,7 +283,7 @@ export default function LedgerDetails() {
                   <button
                     key={tab.id}
                     onClick={() => setActiveTab(tab.id)}
-                    className={`flex items-center justify-center gap-2 px-2 py-2 text-xs xl:text-sm font-semibold rounded-md transition-all outline-none ${
+                    className={`flex items-center justify-center gap-2 px-2 py-2 text-xs xl:text-sm font-semibold rounded-md transition-colors outline-none ${
                       activeTab === tab.id 
                         ? 'bg-white dark:bg-[#161922] text-zinc-900 dark:text-zinc-100 shadow-[0_1px_3px_rgba(0,0,0,0.05)] border border-zinc-200/60 dark:border-[#2A2F3D]' 
                         : 'text-zinc-500 dark:text-zinc-400 hover:text-zinc-800 dark:hover:text-zinc-200 hover:bg-zinc-100/80 dark:hover:bg-[#222736] border border-transparent'
@@ -324,15 +324,15 @@ export default function LedgerDetails() {
                     <div className="grid grid-cols-2 md:grid-cols-4 gap-6 mt-8 pt-6 border-t border-zinc-100 dark:border-[#2A2F3D]">
                        <div>
                          <p className="text-[8px] font-bold uppercase tracking-wider text-zinc-400 dark:text-zinc-500">Current Balance</p>
-                         <p className="text-lg font-black text-blue-600 dark:text-blue-400 mt-1">₹{fmt(bs.currentBalance ?? account.currentBalance ?? account.openingBalance)}</p>
+                         <p className="text-lg font-bold text-blue-600 dark:text-blue-400 mt-1">₹{fmt(bs.currentBalance ?? account.currentBalance ?? account.openingBalance)}</p>
                        </div>
                        <div>
                          <p className="text-[8px] font-bold uppercase tracking-wider text-zinc-400 dark:text-zinc-500">Opening Balance</p>
-                         <p className="text-lg font-black text-zinc-900 dark:text-zinc-100 mt-1">₹{fmt(bs.openingBalance ?? account.openingBalance)}</p>
+                         <p className="text-lg font-bold text-zinc-900 dark:text-zinc-100 mt-1">₹{fmt(bs.openingBalance ?? account.openingBalance)}</p>
                        </div>
                        <div>
                          <p className="text-[8px] font-bold uppercase tracking-wider text-zinc-400 dark:text-zinc-500">Closing Balance</p>
-                         <p className="text-lg font-black text-zinc-900 dark:text-zinc-100 mt-1">₹{fmt(bs.closingBalance ?? account.closingBalance ?? account.openingBalance)}</p>
+                         <p className="text-lg font-bold text-zinc-900 dark:text-zinc-100 mt-1">₹{fmt(bs.closingBalance ?? account.closingBalance ?? account.openingBalance)}</p>
                        </div>
                     </div>
                   </div>
@@ -352,7 +352,7 @@ export default function LedgerDetails() {
                     ].map(({ label, val, color, border }) => (
                       <div key={label} className={`p-6 rounded-md border ${border} bg-white dark:bg-[#161922] shadow-sm flex flex-col`}>
                         <p className="text-[10px] font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 mb-2">{label}</p>
-                        <p className={`text-2xl font-black ${color}`}>₹{fmt(val)}</p>
+                        <p className={`text-2xl font-bold ${color}`}>₹{fmt(val)}</p>
                       </div>
                     ))}
                   </div>
@@ -393,7 +393,7 @@ export default function LedgerDetails() {
                               <td className="px-6 py-4 font-mono text-xs text-zinc-500 dark:text-zinc-400">{tx.referenceNumber || '-'}</td>
                               <td className="px-6 py-4 text-right text-rose-600 dark:text-rose-400 font-bold">₹{fmt(tx.debit)}</td>
                               <td className="px-6 py-4 text-right text-emerald-600 dark:text-emerald-400 font-bold">₹{fmt(tx.credit)}</td>
-                              <td className="px-6 py-4 text-right font-black text-zinc-900 dark:text-zinc-100">₹{fmt(tx.runningBalance)}</td>
+                              <td className="px-6 py-4 text-right font-bold text-zinc-900 dark:text-zinc-100">₹{fmt(tx.runningBalance)}</td>
                             </tr>
                           ))}
                         </tbody>
@@ -478,7 +478,7 @@ export default function LedgerDetails() {
                             <span className="font-mono text-[10px] bg-zinc-100 dark:bg-[#222736] px-1.5 py-0.5 rounded border border-zinc-200 dark:border-[#2A2F3D] text-zinc-600 dark:text-zinc-300">{child.accountCode}</span>
                           </h4>
                           <div className="flex justify-between items-end mt-4">
-                            <span className="text-lg font-black text-blue-700 dark:text-blue-400">₹{fmt(child.currentBalance)}</span>
+                            <span className="text-lg font-bold text-blue-700 dark:text-blue-400">₹{fmt(child.currentBalance)}</span>
                             <button
                               onClick={() => navigate(buildPath(`/accounts/masters/chart-of-accounts/${child.id}`))}
                               className="text-blue-600 dark:text-blue-400 font-semibold hover:text-blue-800 dark:hover:text-blue-300 text-xs flex items-center gap-1"
@@ -504,7 +504,7 @@ export default function LedgerDetails() {
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                       {[
                         { key: 'salesInvoices', label: 'Sales Invoices', icon: ShoppingCart, color: 'text-blue-600 dark:text-blue-400', bg: 'bg-blue-50 dark:bg-blue-950/40' },
-                        { key: 'purchaseBills', label: 'Purchase Bills', icon: Package, color: 'text-purple-600 dark:text-purple-400', bg: 'bg-purple-50 dark:bg-purple-950/40' },
+                        { key: 'purchaseBills', label: 'Purchase Bills', icon: Package, color: 'text-[var(--color-primary)] dark:text-[var(--color-primary)]', bg: 'bg-[var(--color-primary-light)] dark:bg-[var(--color-primary-light)]' },
                         { key: 'receipts', label: 'Receipt Vouchers', icon: CreditCard, color: 'text-emerald-600 dark:text-emerald-400', bg: 'bg-emerald-50 dark:bg-emerald-950/40' },
                         { key: 'payments', label: 'Payment Vouchers', icon: CreditCard, color: 'text-rose-600 dark:text-rose-400', bg: 'bg-rose-50 dark:bg-rose-950/40' },
                         { key: 'creditNotes', label: 'Credit Notes', icon: FileText, color: 'text-emerald-600 dark:text-emerald-400', bg: 'bg-emerald-50 dark:bg-emerald-950/40' },
@@ -553,7 +553,7 @@ export default function LedgerDetails() {
                     ].map(({ label, val, color, border }) => (
                       <div key={label} className={`p-6 rounded-md border ${border} bg-white dark:bg-[#161922] shadow-sm flex flex-col`}>
                         <p className="text-[10px] font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 mb-2">{label}</p>
-                        <p className={`text-2xl font-black ${color}`}>₹{fmt(val)}</p>
+                        <p className={`text-2xl font-bold ${color}`}>₹{fmt(val)}</p>
                       </div>
                     ))}
                   </div>
@@ -600,7 +600,7 @@ export default function LedgerDetails() {
                 <div className="bg-white dark:bg-[#161922] rounded-md shadow-sm border border-zinc-200 dark:border-[#2A2F3D] p-8 animate-in fade-in max-w-2xl">
                   <h3 className="text-sm font-bold text-zinc-800 dark:text-zinc-100 uppercase tracking-wider mb-8 pb-4 border-b border-zinc-100 dark:border-[#2A2F3D] text-center">Account Hierarchy</h3>
                   <div className="flex flex-col items-center space-y-4 font-medium text-sm">
-                    <div className="p-3 px-6 bg-purple-50 dark:bg-purple-950/40 text-purple-800 dark:text-purple-300 rounded-md border border-purple-200 dark:border-purple-800/60 text-center font-bold shadow-sm">
+                    <div className="p-3 px-6 bg-[var(--color-primary-light)] dark:bg-[var(--color-primary-light)] text-[var(--color-primary)] dark:text-[var(--color-primary)] rounded-md border border-[var(--color-primary)]/40 dark:border-[var(--color-primary)]/40 text-center font-bold shadow-sm">
                       Category: {group.categoryName || account.categoryName || 'Chart of Accounts'}
                     </div>
                     <div className="w-0.5 h-6 bg-zinc-300 dark:bg-zinc-700" />
@@ -760,14 +760,14 @@ export default function LedgerDetails() {
             <button
               type="button"
               onClick={() => setIsEditModalOpen(false)}
-              className="px-5 py-2 text-sm font-semibold text-zinc-700 dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-zinc-100 hover:bg-zinc-50 dark:hover:bg-[#222736] bg-white dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] rounded-md transition-all active:scale-95 disabled:opacity-50"
+              className="px-5 py-2 text-sm font-semibold text-zinc-700 dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-zinc-100 hover:bg-zinc-50 dark:hover:bg-[#222736] bg-white dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] rounded-md transition-colors active:scale-95 disabled:opacity-50"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={updateMutation.isLoading}
-              className="flex items-center justify-center gap-2 px-5 py-2 text-sm font-semibold text-white bg-zinc-900 dark:bg-blue-600 hover:bg-zinc-800 dark:hover:bg-blue-700 rounded-md transition-all active:scale-95 disabled:opacity-50"
+              className="flex items-center justify-center gap-2 px-5 py-2 text-sm font-semibold text-white bg-zinc-900 dark:bg-blue-600 hover:bg-zinc-800 dark:hover:bg-blue-700 rounded-md transition-colors active:scale-95 disabled:opacity-50"
             >
               {updateMutation.isLoading && (
                 <span className="animate-spin w-4 h-4 border-2 border-white border-t-transparent rounded-full" />

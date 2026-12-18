@@ -92,7 +92,7 @@ export default function SystemAdminProvidersModal({ isOpen, onClose }) {
       onClose={onClose}
       title={
         <div className="flex items-center gap-2.5">
-          <div className="p-1.5 rounded-lg bg-indigo-500/10 text-indigo-600 dark:text-indigo-400">
+          <div className="p-1.5 rounded-lg bg-[var(--color-primary-light)] text-[var(--color-primary)] dark:text-[var(--color-primary)]">
             <Shield className="w-5 h-5" />
           </div>
           <div>
@@ -132,7 +132,7 @@ export default function SystemAdminProvidersModal({ isOpen, onClose }) {
                 key={code}
                 type="button"
                 onClick={() => setSelectedCode(code)}
-                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-2 cursor-pointer ${
+                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-colors flex items-center gap-2 cursor-pointer ${
                   selectedCode === code
                     ? 'bg-primary text-white shadow-sm'
                     : 'text-zinc-600 dark:text-[#A0A6B5] hover:bg-zinc-100 dark:hover:bg-[#1C202B]'
@@ -176,7 +176,7 @@ export default function SystemAdminProvidersModal({ isOpen, onClose }) {
             <div className="p-3.5 rounded-xl border border-zinc-200 dark:border-[#2A2F3D] bg-zinc-50/50 dark:bg-[#161922] space-y-2">
               <div className="flex items-center justify-between">
                 <label className="text-xs font-bold text-zinc-800 dark:text-zinc-200 flex items-center gap-1.5">
-                  <Image className="w-3.5 h-3.5 text-indigo-500" />
+                  <Image className="w-3.5 h-3.5 text-[var(--color-primary)]" />
                   <span>Provider Brand Logo URL (Optional)</span>
                 </label>
                 <span className="text-[10px] text-zinc-400">Live Preview</span>

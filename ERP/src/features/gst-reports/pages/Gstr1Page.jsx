@@ -253,7 +253,7 @@ export default function Gstr1Page() {
                 <CustomSelect
                   value={filters.invoiceType}
                   onChange={(e) => handleFilterChange('invoiceType', e.target.value)}
-                  className="w-full h-9 px-3 bg-white dark:bg-surface-dark border border-zinc-200 dark:border-border-dark rounded-lg text-xs font-medium text-zinc-800 dark:text-[#E6E8EE] focus:border-primary outline-none transition-all cursor-pointer"
+                  className="w-full h-9 px-3 bg-white dark:bg-surface-dark border border-zinc-200 dark:border-border-dark rounded-lg text-xs font-medium text-zinc-800 dark:text-[#E6E8EE] focus:border-primary outline-none transition-colors cursor-pointer"
                 >
                   <option value="">All Types</option>
                   <option value="B2B">B2B (Business to Business)</option>
@@ -272,7 +272,7 @@ export default function Gstr1Page() {
                   onChange={(e) => handleFilterChange('stateCode', e.target.value)}
                   placeholder="e.g. 27"
                   maxLength={2}
-                  className="w-full h-9 px-3 bg-white dark:bg-surface-dark border border-zinc-200 dark:border-border-dark rounded-lg text-xs font-medium text-zinc-800 dark:text-[#E6E8EE] focus:border-primary outline-none transition-all"
+                  className="w-full h-9 px-3 bg-white dark:bg-surface-dark border border-zinc-200 dark:border-border-dark rounded-lg text-xs font-medium text-zinc-800 dark:text-[#E6E8EE] focus:border-primary outline-none transition-colors"
                 />
               </div>
 
@@ -285,7 +285,7 @@ export default function Gstr1Page() {
                   value={filters.gstRate}
                   onChange={(e) => handleFilterChange('gstRate', e.target.value)}
                   placeholder="e.g. 18"
-                  className="w-full h-9 px-3 bg-white dark:bg-surface-dark border border-zinc-200 dark:border-border-dark rounded-lg text-xs font-medium text-zinc-800 dark:text-[#E6E8EE] focus:border-primary outline-none transition-all"
+                  className="w-full h-9 px-3 bg-white dark:bg-surface-dark border border-zinc-200 dark:border-border-dark rounded-lg text-xs font-medium text-zinc-800 dark:text-[#E6E8EE] focus:border-primary outline-none transition-colors"
                 />
               </div>
 
@@ -298,7 +298,7 @@ export default function Gstr1Page() {
                   value={filters.hsn}
                   onChange={(e) => handleFilterChange('hsn', e.target.value)}
                   placeholder="e.g. 998311"
-                  className="w-full h-9 px-3 bg-white dark:bg-surface-dark border border-zinc-200 dark:border-border-dark rounded-lg text-xs font-medium text-zinc-800 dark:text-[#E6E8EE] focus:border-primary outline-none transition-all"
+                  className="w-full h-9 px-3 bg-white dark:bg-surface-dark border border-zinc-200 dark:border-border-dark rounded-lg text-xs font-medium text-zinc-800 dark:text-[#E6E8EE] focus:border-primary outline-none transition-colors"
                 />
               </div>
 
@@ -311,7 +311,7 @@ export default function Gstr1Page() {
                   value={filters.customerId}
                   onChange={(e) => handleFilterChange('customerId', e.target.value)}
                   placeholder="Search customer ID"
-                  className="w-full h-9 px-3 bg-white dark:bg-surface-dark border border-zinc-200 dark:border-border-dark rounded-lg text-xs font-medium text-zinc-800 dark:text-[#E6E8EE] focus:border-primary outline-none transition-all"
+                  className="w-full h-9 px-3 bg-white dark:bg-surface-dark border border-zinc-200 dark:border-border-dark rounded-lg text-xs font-medium text-zinc-800 dark:text-[#E6E8EE] focus:border-primary outline-none transition-colors"
                 />
               </div>
             </div>

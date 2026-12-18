@@ -123,7 +123,7 @@ export default function CrmKanbanBoard({
                     draggable
                     onDragStart={(e) => handleDragStart(e, opp.id)}
                     onClick={() => onOpportunityClick && onOpportunityClick(opp)}
-                    className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40 p-3 bg-white dark:bg-[#1D212C] rounded-lg border border-zinc-200/80 dark:border-[#2A2F3D] shadow-xs hover:shadow-md hover:border-zinc-300 dark:hover:border-[#3A4154] transition-all cursor-grab active:cursor-grabbing group"
+                    className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40 p-3 bg-white dark:bg-[#1D212C] rounded-lg border border-zinc-200/80 dark:border-[#2A2F3D] shadow-xs hover:shadow-md hover:border-zinc-300 dark:hover:border-[#3A4154] transition-colors cursor-grab active:cursor-grabbing group"
                    role="button" tabIndex={0} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); (() => onOpportunityClick && onOpportunityClick(opp))(e); } }}>
                     <div className="flex items-start justify-between gap-2 mb-1.5">
                       <span className="text-xs font-bold text-zinc-900 dark:text-[#E6E8EE] line-clamp-1 group-hover:text-primary dark:group-hover:text-[#4C8DFF] transition-colors">

@@ -35,7 +35,7 @@ export function ToastAlert({ alert, onClose }) {
 
   return (
     <div
-      className={`flex items-start gap-3 p-4 rounded-xl border shadow-xl shadow-slate-200/50 dark:shadow-none animate-slide-up ${bgColor} ${textColor} transition-all duration-300 backdrop-blur-xl`}
+      className={`flex items-start gap-3 p-4 rounded-xl border shadow-sm shadow-slate-200/50 dark:shadow-none animate-slide-up ${bgColor} ${textColor} transition-colors duration-300`}
     >
       <div className="flex-shrink-0 mt-0.5">{icon}</div>
       <div className="flex-grow text-xs font-medium leading-relaxed">{alert.message}</div>

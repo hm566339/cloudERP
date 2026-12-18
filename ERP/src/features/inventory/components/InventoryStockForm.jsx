@@ -176,7 +176,7 @@ export default function InventoryStockForm({
               placeholder="Search product..."
               required={true}
               serverSideSearch={true}
-              inputClassName={`w-full h-9 pl-8 pr-8 rounded-md border text-xs transition-all outline-none focus:ring-2 focus:ring-primary/20 ${
+              inputClassName={`w-full h-9 pl-8 pr-8 rounded-md border text-xs transition-colors outline-none focus:ring-2 focus:ring-primary/20 ${
                 initialData?.productId ? 'bg-zinc-100 text-zinc-500 border-zinc-200 pointer-events-none' : 'bg-white dark:bg-surface-dark border-zinc-200 dark:border-border-dark text-zinc-900 dark:text-zinc-100 focus:border-primary'
               } ${errors.productId ? 'border-rose-300 focus:border-rose-500' : ''}`}
             />
@@ -202,7 +202,7 @@ export default function InventoryStockForm({
               placeholder="Search warehouse..."
               required={true}
               serverSideSearch={true}
-              inputClassName={`w-full h-9 pl-8 pr-8 rounded-md border text-xs transition-all outline-none focus:ring-2 focus:ring-primary/20 ${
+              inputClassName={`w-full h-9 pl-8 pr-8 rounded-md border text-xs transition-colors outline-none focus:ring-2 focus:ring-primary/20 ${
                 initialData?.id ? 'bg-zinc-100 text-zinc-500 border-zinc-200 pointer-events-none' : 'bg-white dark:bg-surface-dark border-zinc-200 dark:border-border-dark text-zinc-900 dark:text-zinc-100 focus:border-primary'
               } ${errors.warehouseId ? 'border-rose-300 focus:border-rose-500' : ''}`}
             />
@@ -227,7 +227,7 @@ export default function InventoryStockForm({
               }))}
               placeholder="Search location..."
               serverSideSearch={true}
-              inputClassName={`w-full h-9 pl-8 pr-8 rounded-md border border-zinc-200 text-xs transition-all outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 ${
+              inputClassName={`w-full h-9 pl-8 pr-8 rounded-md border border-zinc-200 text-xs transition-colors outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 ${
                 initialData?.id ? 'bg-zinc-100 text-zinc-500 pointer-events-none' : 'bg-white dark:bg-surface-dark text-zinc-900 dark:text-zinc-100'
               }`}
             />
@@ -247,7 +247,7 @@ export default function InventoryStockForm({
               }))}
               placeholder="Search batch..."
               serverSideSearch={true}
-              inputClassName={`w-full h-9 pl-8 pr-8 rounded-md border border-zinc-200 text-xs transition-all outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 ${
+              inputClassName={`w-full h-9 pl-8 pr-8 rounded-md border border-zinc-200 text-xs transition-colors outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 ${
                 initialData?.id ? 'bg-zinc-100 text-zinc-500 pointer-events-none' : 'bg-white dark:bg-surface-dark text-zinc-900 dark:text-zinc-100'
               }`}
             />
@@ -266,7 +266,7 @@ export default function InventoryStockForm({
               name="quantity"
               value={formData.quantity}
               onChange={handleChange}
-              className={`w-full h-9 px-3 rounded-md border dark:border-border-dark text-xs bg-white dark:bg-surface-dark text-zinc-900 dark:text-zinc-100 transition-all outline-none focus:ring-2 focus:ring-primary/20 ${
+              className={`w-full h-9 px-3 rounded-md border dark:border-border-dark text-xs bg-white dark:bg-surface-dark text-zinc-900 dark:text-zinc-100 transition-colors outline-none focus:ring-2 focus:ring-primary/20 ${
                 errors.quantity ? 'border-rose-300 focus:border-rose-500' : 'border-zinc-200 focus:border-primary'
               }`}
             />
@@ -286,7 +286,7 @@ export default function InventoryStockForm({
               name="reservedQuantity"
               value={formData.reservedQuantity}
               onChange={handleChange}
-              className={`w-full h-9 px-3 rounded-md border dark:border-border-dark text-xs bg-white dark:bg-surface-dark text-zinc-900 dark:text-zinc-100 transition-all outline-none focus:ring-2 focus:ring-primary/20 ${
+              className={`w-full h-9 px-3 rounded-md border dark:border-border-dark text-xs bg-white dark:bg-surface-dark text-zinc-900 dark:text-zinc-100 transition-colors outline-none focus:ring-2 focus:ring-primary/20 ${
                 errors.reservedQuantity ? 'border-rose-300 focus:border-rose-500' : 'border-zinc-200 focus:border-primary'
               }`}
             />
@@ -323,7 +323,7 @@ export default function InventoryStockForm({
               name="averageCost"
               value={formData.averageCost}
               onChange={handleChange}
-              className={`w-full h-9 px-3 rounded-md border dark:border-border-dark text-xs bg-white dark:bg-surface-dark text-zinc-900 dark:text-zinc-100 transition-all outline-none focus:ring-2 focus:ring-primary/20 ${
+              className={`w-full h-9 px-3 rounded-md border dark:border-border-dark text-xs bg-white dark:bg-surface-dark text-zinc-900 dark:text-zinc-100 transition-colors outline-none focus:ring-2 focus:ring-primary/20 ${
                 errors.averageCost ? 'border-rose-300 focus:border-rose-500' : 'border-zinc-200 focus:border-primary'
               }`}
             />

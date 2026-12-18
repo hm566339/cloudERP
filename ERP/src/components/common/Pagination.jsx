@@ -67,7 +67,7 @@ function Pagination({
             onClick={() => canPrev && onPageChange(actualPage - 1)}
             disabled={!canPrev}
             aria-label="Previous page"
-            className="h-8 px-2 flex items-center justify-center rounded-lg border border-zinc-200 dark:border-[#2A2F3D] text-zinc-500 dark:text-[#A0A6B5] hover:bg-zinc-50 dark:hover:bg-[#222736] disabled:opacity-40 disabled:cursor-not-allowed transition-all"
+            className="h-8 px-2 flex items-center justify-center rounded-lg border border-zinc-200 dark:border-[#2A2F3D] text-zinc-500 dark:text-[#A0A6B5] hover:bg-zinc-50 dark:hover:bg-[#222736] disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
           >
             <ChevronLeft size={14} />
           </button>
@@ -75,7 +75,7 @@ function Pagination({
             onClick={() => canNext && onPageChange(actualPage + 1)}
             disabled={!canNext}
             aria-label="Next page"
-            className="h-8 px-2 flex items-center justify-center rounded-lg border border-zinc-200 dark:border-[#2A2F3D] text-zinc-500 dark:text-[#A0A6B5] hover:bg-zinc-50 dark:hover:bg-[#222736] disabled:opacity-40 disabled:cursor-not-allowed transition-all"
+            className="h-8 px-2 flex items-center justify-center rounded-lg border border-zinc-200 dark:border-[#2A2F3D] text-zinc-500 dark:text-[#A0A6B5] hover:bg-zinc-50 dark:hover:bg-[#222736] disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
           >
             <ChevronRight size={14} />
           </button>
@@ -118,7 +118,7 @@ function Pagination({
             onClick={() => canPrev && onPageChange(actualPage - 1)}
             disabled={!canPrev}
             aria-label="Previous page"
-            className="h-8 px-2 flex items-center justify-center rounded-lg border border-zinc-200 dark:border-[#2A2F3D] text-zinc-500 dark:text-[#A0A6B5] hover:bg-zinc-50 dark:hover:bg-[#222736] hover:border-zinc-300 dark:hover:border-[#3A4154] disabled:opacity-40 disabled:cursor-not-allowed transition-all duration-150"
+            className="h-8 px-2 flex items-center justify-center rounded-lg border border-zinc-200 dark:border-[#2A2F3D] text-zinc-500 dark:text-[#A0A6B5] hover:bg-zinc-50 dark:hover:bg-[#222736] hover:border-zinc-300 dark:hover:border-[#3A4154] disabled:opacity-40 disabled:cursor-not-allowed transition-colors duration-150"
           >
             <ChevronLeft size={15} />
           </button>
@@ -132,7 +132,7 @@ function Pagination({
               <button
                 key={p}
                 onClick={() => p !== displayPage && onPageChange(p - 1)}
-                className={`h-8 min-w-8 px-1 flex items-center justify-center rounded-lg text-sm font-semibold transition-all duration-150 ${
+                className={`h-8 min-w-8 px-1 flex items-center justify-center rounded-lg text-sm font-semibold transition-colors duration-150 ${
                   p === displayPage
                     ? 'bg-zinc-900 dark:bg-[#4C8DFF] text-white border border-zinc-900 dark:border-[#4C8DFF] shadow-xs'
                     : 'border border-zinc-200 dark:border-[#2A2F3D] text-zinc-600 dark:text-[#A0A6B5] hover:bg-zinc-50 dark:hover:bg-[#222736] hover:border-zinc-300 dark:hover:border-[#3A4154] dark:hover:text-[#E6E8EE]'
@@ -147,7 +147,7 @@ function Pagination({
             onClick={() => canNext && onPageChange(actualPage + 1)}
             disabled={!canNext}
             aria-label="Next page"
-            className="h-8 px-2 flex items-center justify-center rounded-lg border border-zinc-200 dark:border-[#2A2F3D] text-zinc-500 dark:text-[#A0A6B5] hover:bg-zinc-50 dark:hover:bg-[#222736] hover:border-zinc-300 dark:hover:border-[#3A4154] disabled:opacity-40 disabled:cursor-not-allowed transition-all duration-150"
+            className="h-8 px-2 flex items-center justify-center rounded-lg border border-zinc-200 dark:border-[#2A2F3D] text-zinc-500 dark:text-[#A0A6B5] hover:bg-zinc-50 dark:hover:bg-[#222736] hover:border-zinc-300 dark:hover:border-[#3A4154] disabled:opacity-40 disabled:cursor-not-allowed transition-colors duration-150"
           >
             <ChevronRight size={15} />
           </button>

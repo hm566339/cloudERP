@@ -40,7 +40,7 @@ export default function AmountSummary({ pi }) {
           <div className="pt-4 mt-2 border-t border-zinc-100 dark:border-[#2A2F3D]">
             <div className="flex justify-between items-center bg-zinc-50 dark:bg-[#1D212C] p-4 rounded-lg border border-zinc-200 dark:border-[#2A2F3D]">
               <span className="font-bold text-zinc-900 dark:text-[#E6E8EE] text-base">Grand Total</span>
-              <span className="font-bold text-xl text-indigo-700 dark:text-indigo-400">{curr} {fmt(pi.totalAmount)}</span>
+              <span className="font-bold text-xl text-[var(--color-primary)] dark:text-[var(--color-primary)]">{curr} {fmt(pi.totalAmount)}</span>
             </div>
           </div>
         </div>

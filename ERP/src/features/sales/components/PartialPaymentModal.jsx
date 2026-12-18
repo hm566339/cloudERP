@@ -41,7 +41,7 @@ export default function PartialPaymentModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-zinc-950/60 backdrop-blur-sm px-3 py-6 sm:px-4 sm:py-8">
-      <div className="card my-auto w-full max-w-md max-h-[calc(100vh-3rem)] sm:max-h-[calc(100vh-4rem)] overflow-hidden animate-slide-up flex flex-col bg-white dark:bg-[#161922] border border-transparent dark:border-[#2A2F3D] shadow-xl">
+      <div className="card my-auto w-full max-w-md max-h-[calc(100vh-3rem)] sm:max-h-[calc(100vh-4rem)] overflow-hidden animate-slide-up flex flex-col bg-white dark:bg-[#161922] border border-transparent dark:border-[#2A2F3D] shadow-sm">
         {/* Header */}
         <div className="flex justify-between items-center p-6 border-b border-zinc-100 dark:border-[#2A2F3D] bg-zinc-50/50 dark:bg-[#1D212C]">
           <div className="flex items-center gap-3">

@@ -83,7 +83,7 @@ export default function LandingRoiCalculator() {
                         setTeamSize(preset.team);
                         setCompaniesCount(preset.companies);
                       }}
-                      className={`px-3 py-1.5 rounded-xl text-[11px] font-bold transition-all cursor-pointer ${
+                      className={`px-3 py-1.5 rounded-xl text-[11px] font-bold transition-colors cursor-pointer ${
                         isActive
                           ? 'bg-[#344454] dark:bg-[#34B68A] text-white dark:text-[#17191D] shadow-xs'
                           : 'bg-[#F6F8FA] dark:bg-[#292E35] text-[#475768] dark:text-[#8B9BB4] border border-[#CBD3DC] dark:border-[#343A43] hover:border-[#8B9BB4] dark:hover:border-[#34B68A]/50'
@@ -180,7 +180,7 @@ export default function LandingRoiCalculator() {
             </div>
 
             {/* RIGHT: Results Display Panel */}
-            <div className="lg:col-span-5 bg-[#344454] dark:bg-[#1C1F24] rounded-2xl p-6 sm:p-8 text-white flex flex-col justify-between border border-[#283542] dark:border-[#343A43] shadow-xl">
+            <div className="lg:col-span-5 bg-[#344454] dark:bg-[#1C1F24] rounded-2xl p-6 sm:p-8 text-white flex flex-col justify-between border border-[#283542] dark:border-[#343A43] shadow-sm">
               <div>
                 <div className="flex items-center justify-between pb-3 border-b border-[#475768] dark:border-[#343A43] text-xs">
                   <span className="text-[#D8DFE6] dark:text-[#8B9BB4] font-semibold flex items-center gap-1.5">

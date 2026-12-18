@@ -34,7 +34,7 @@ function DynamicInput({ field, value, onChange, error, disabled }) {
         onChange={(e) => onChange(field.name, e.target.value)}
         disabled={disabled || field.readOnly}
         required={field.required}
-        className={`w-full text-xs rounded-lg border px-3 py-2 bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-zinc-900/10/20 transition-all ${
+        className={`w-full text-xs rounded-lg border px-3 py-2 bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-zinc-900/10/20 transition-colors ${
           error ? 'border-rose-500' : 'border-zinc-300 dark:border-zinc-700'
         }`}
       >
@@ -58,7 +58,7 @@ function DynamicInput({ field, value, onChange, error, disabled }) {
           checked={Boolean(value)}
           onChange={(e) => onChange(field.name, e.target.checked)}
           disabled={disabled || field.readOnly}
-          className="w-4 h-4 text-indigo-600 rounded border-zinc-300 dark:border-zinc-700 focus:ring-zinc-900/10"
+          className="w-4 h-4 text-[var(--color-primary)] rounded border-zinc-300 dark:border-zinc-700 focus:ring-zinc-900/10"
         />
         <span className="text-xs text-zinc-700 dark:text-zinc-300">{field.label}</span>
       </label>
@@ -75,7 +75,7 @@ function DynamicInput({ field, value, onChange, error, disabled }) {
         onChange={(e) => onChange(field.name, e.target.value)}
         disabled={disabled || field.readOnly}
         placeholder={field.placeholder || `Enter ${field.label}...`}
-        className={`w-full text-xs rounded-lg border px-3 py-2 bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-zinc-900/10/20 transition-all ${
+        className={`w-full text-xs rounded-lg border px-3 py-2 bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-zinc-900/10/20 transition-colors ${
           error ? 'border-rose-500' : 'border-zinc-300 dark:border-zinc-700'
         }`}
       />
@@ -105,7 +105,7 @@ function DynamicInput({ field, value, onChange, error, disabled }) {
       required={field.required}
       maxLength={field.maxLength}
       placeholder={field.placeholder || `Enter ${field.label}...`}
-      className={`w-full text-xs rounded-lg border px-3 py-2 bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-zinc-900/10/20 transition-all ${
+      className={`w-full text-xs rounded-lg border px-3 py-2 bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-zinc-900/10/20 transition-colors ${
         error ? 'border-rose-500' : 'border-zinc-300 dark:border-zinc-700'
       }`}
     />
@@ -246,7 +246,7 @@ export default function ResourceForm({
   if (fetchingDetail) {
     return (
       <div className="p-12 text-center text-zinc-400 flex items-center justify-center gap-2">
-        <Loader2 className="w-5 h-5 animate-spin text-indigo-600" />
+        <Loader2 className="w-5 h-5 animate-spin text-[var(--color-primary)]" />
         <span className="text-xs font-medium">Loading {config?.name || 'record'} details...</span>
       </div>
     );

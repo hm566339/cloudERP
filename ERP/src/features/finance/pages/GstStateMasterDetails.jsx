@@ -11,7 +11,7 @@ const SummaryCard = ({ title, value, icon: Icon, colorClass }) => (
       <p className="text-xs font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider">{title}</p>
       {Icon && <Icon size={16} className="text-zinc-400 dark:text-zinc-500" />}
     </div>
-    <p className={`text-xl font-black ${colorClass || 'text-zinc-900 dark:text-[#E6E8EE]'} truncate`} title={value}>
+    <p className={`text-xl font-bold ${colorClass || 'text-zinc-900 dark:text-[#E6E8EE]'} truncate`} title={value}>
       {value || '-'}
     </p>
   </div>
@@ -124,7 +124,7 @@ export default function GstStateMasterDetails() {
               </button>
               <div>
                 <div className="flex items-center gap-3">
-                  <h1 className="text-2xl font-black text-zinc-900 dark:text-[#E6E8EE] tracking-tight flex items-center gap-3">
+                  <h1 className="text-2xl font-bold text-zinc-900 dark:text-[#E6E8EE] tracking-tight flex items-center gap-3">
                     GST State Details
                   </h1>
                 </div>

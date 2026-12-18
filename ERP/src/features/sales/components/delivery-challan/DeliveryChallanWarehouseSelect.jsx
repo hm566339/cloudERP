@@ -22,7 +22,7 @@ export default function DeliveryChallanWarehouseSelect({
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <label htmlFor="dc-warehouse-select" className="text-xs font-bold text-zinc-800 dark:text-[#E6E8EE] uppercase tracking-wider flex items-center gap-1.5">
-            <Warehouse size={15} className="text-indigo-600 dark:text-[#4C8DFF]" />
+            <Warehouse size={15} className="text-[var(--color-primary)] dark:text-[#4C8DFF]" />
             Dispatch Warehouse <span className="text-red-500">*</span>
           </label>
           <p className="text-[11px] text-zinc-500 dark:text-[#6B7184] mt-0.5">
@@ -60,7 +60,7 @@ export default function DeliveryChallanWarehouseSelect({
               value={selectedWarehouseId}
               onChange={onWarehouseChange}
               disabled={isSubmittingInProgress || !isStatusConfirmed}
-              className={`w-full px-3 py-2 text-sm rounded-lg border bg-white dark:bg-[#1D212C] text-zinc-800 dark:text-[#E6E8EE] font-medium transition-all outline-none ${
+              className={`w-full px-3 py-2 text-sm rounded-lg border bg-white dark:bg-[#1D212C] text-zinc-800 dark:text-[#E6E8EE] font-medium transition-colors outline-none ${
                 !selectedWarehouseId && validationErrors.length > 0
                   ? 'border-red-400 dark:border-red-500 bg-red-50/30 dark:bg-red-950/30 focus:border-red-500 focus:ring-1 focus:ring-red-500'
                   : 'border-zinc-300 dark:border-[#2A2F3D] focus:border-zinc-400 focus:ring-1 focus:ring-zinc-900/10'

@@ -356,7 +356,7 @@ export default function SubscriptionPlansSettings() {
               <button
                 type="button"
                 onClick={handleOpenCreateModal}
-                className="inline-flex items-center gap-2 px-4 py-2 bg-zinc-900 dark:bg-blue-600 hover:bg-zinc-800 dark:hover:bg-blue-500 text-white rounded-xl text-xs font-bold shadow-xs hover:shadow transition-all shrink-0 active:scale-95"
+                className="inline-flex items-center gap-2 px-4 py-2 bg-zinc-900 dark:bg-blue-600 hover:bg-zinc-800 dark:hover:bg-blue-500 text-white rounded-xl text-xs font-bold shadow-xs hover:shadow transition-colors shrink-0 active:scale-95"
               >
                 <Plus size={15} />
                 <span>Create Plan</span>
@@ -426,7 +426,7 @@ export default function SubscriptionPlansSettings() {
                 <Lock size={12} className={effectiveAccessMode === 'FULL' ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-600 dark:text-amber-400'} />
                 <span>Access Mode</span>
               </div>
-              <div className="text-sm font-black text-zinc-900 dark:text-zinc-100">{effectiveAccessMode}</div>
+              <div className="text-sm font-bold text-zinc-900 dark:text-zinc-100">{effectiveAccessMode}</div>
               <p className="text-[10px] text-zinc-400 dark:text-zinc-500">All features operational</p>
             </div>
 
@@ -435,7 +435,7 @@ export default function SubscriptionPlansSettings() {
                 <Clock size={12} className="text-zinc-700 dark:text-zinc-300" />
                 <span>Validity / Cycle</span>
               </div>
-              <div className="text-sm font-black text-zinc-900 dark:text-zinc-100">
+              <div className="text-sm font-bold text-zinc-900 dark:text-zinc-100">
                 {daysRemaining !== null && daysRemaining !== undefined ? `${daysRemaining} Days Left` : '30-Day Billing Cycle'}
               </div>
               <p className="text-[10px] text-zinc-400 dark:text-zinc-500">
@@ -448,7 +448,7 @@ export default function SubscriptionPlansSettings() {
                 <Building2 size={12} className="text-zinc-700 dark:text-zinc-300" />
                 <span>Companies Quota</span>
               </div>
-              <div className="text-sm font-black text-zinc-900 dark:text-zinc-100">
+              <div className="text-sm font-bold text-zinc-900 dark:text-zinc-100">
                 {companiesCount} / {formatPlanLimit(maxCompaniesQuota, 'companies')}
               </div>
               <p className="text-[10px] text-zinc-400 dark:text-zinc-500">Active legal companies</p>
@@ -459,7 +459,7 @@ export default function SubscriptionPlansSettings() {
                 <Users size={12} className="text-zinc-700 dark:text-zinc-300" />
                 <span>Users / Company</span>
               </div>
-              <div className="text-sm font-black text-zinc-900 dark:text-zinc-100">
+              <div className="text-sm font-bold text-zinc-900 dark:text-zinc-100">
                 {formatPlanLimit(maxUsersQuota, 'users')}
               </div>
               <p className="text-[10px] text-zinc-400 dark:text-zinc-500">Seats per company workspace</p>
@@ -476,7 +476,7 @@ export default function SubscriptionPlansSettings() {
               value={searchFilter}
               onChange={(e) => setSearchFilter(e.target.value)}
               placeholder="Search plans by name, code or description..."
-              className="w-full pl-9 pr-3 py-2 bg-zinc-50 dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] rounded-xl text-xs text-zinc-800 dark:text-zinc-200 placeholder-zinc-400 dark:placeholder-zinc-500 focus:outline-none focus:ring-2 focus:ring-zinc-900/10 dark:focus:ring-blue-500/20 focus:border-zinc-900 dark:focus:border-blue-500 focus:bg-white dark:focus:bg-[#1D212C] transition-all shadow-2xs"
+              className="w-full pl-9 pr-3 py-2 bg-zinc-50 dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] rounded-xl text-xs text-zinc-800 dark:text-zinc-200 placeholder-zinc-400 dark:placeholder-zinc-500 focus:outline-none focus:ring-2 focus:ring-zinc-900/10 dark:focus:ring-blue-500/20 focus:border-zinc-900 dark:focus:border-blue-500 focus:bg-white dark:focus:bg-[#1D212C] transition-colors shadow-2xs"
             />
             {searchFilter && (
               <button
@@ -494,7 +494,7 @@ export default function SubscriptionPlansSettings() {
               <button
                 type="button"
                 onClick={() => setStatusFilter('ALL')}
-                className={`px-3 py-1 rounded-lg transition-all ${
+                className={`px-3 py-1 rounded-lg transition-colors ${
                   statusFilter === 'ALL'
                     ? 'bg-white dark:bg-[#161922] text-zinc-900 dark:text-zinc-100 font-bold shadow-2xs'
                     : 'text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100'
@@ -505,7 +505,7 @@ export default function SubscriptionPlansSettings() {
               <button
                 type="button"
                 onClick={() => setStatusFilter('ACTIVE')}
-                className={`px-3 py-1 rounded-lg transition-all ${
+                className={`px-3 py-1 rounded-lg transition-colors ${
                   statusFilter === 'ACTIVE'
                     ? 'bg-white dark:bg-[#161922] text-emerald-700 dark:text-emerald-400 font-bold shadow-2xs'
                     : 'text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100'
@@ -516,7 +516,7 @@ export default function SubscriptionPlansSettings() {
               <button
                 type="button"
                 onClick={() => setStatusFilter('INACTIVE')}
-                className={`px-3 py-1 rounded-lg transition-all ${
+                className={`px-3 py-1 rounded-lg transition-colors ${
                   statusFilter === 'INACTIVE'
                     ? 'bg-white dark:bg-[#161922] text-zinc-800 dark:text-zinc-200 font-bold shadow-2xs'
                     : 'text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100'
@@ -530,7 +530,7 @@ export default function SubscriptionPlansSettings() {
               <button
                 type="button"
                 onClick={() => setViewMode('grid')}
-                className={`p-1.5 rounded-lg transition-all ${
+                className={`p-1.5 rounded-lg transition-colors ${
                   viewMode === 'grid'
                     ? 'bg-white dark:bg-[#161922] text-zinc-900 dark:text-zinc-100 font-bold shadow-2xs'
                     : 'text-zinc-400 dark:text-zinc-500 hover:text-zinc-700 dark:hover:text-zinc-300'
@@ -542,7 +542,7 @@ export default function SubscriptionPlansSettings() {
               <button
                 type="button"
                 onClick={() => setViewMode('table')}
-                className={`p-1.5 rounded-lg transition-all ${
+                className={`p-1.5 rounded-lg transition-colors ${
                   viewMode === 'table'
                     ? 'bg-white dark:bg-[#161922] text-zinc-900 dark:text-zinc-100 font-bold shadow-2xs'
                     : 'text-zinc-400 dark:text-zinc-500 hover:text-zinc-700 dark:hover:text-zinc-300'

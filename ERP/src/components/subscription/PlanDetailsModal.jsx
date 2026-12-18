@@ -33,7 +33,7 @@ export default function PlanDetailsModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-zinc-900/60 backdrop-blur-xs animate-fade-in">
-      <div className="bg-white dark:bg-[#161922] rounded-2xl shadow-2xl border border-zinc-200 dark:border-[#2A2F3D] w-full max-w-lg max-h-[90vh] flex flex-col overflow-hidden animate-scale-up">
+      <div className="bg-white dark:bg-[#161922] rounded-2xl shadow-sm border border-zinc-200 dark:border-[#2A2F3D] w-full max-w-lg max-h-[90vh] flex flex-col overflow-hidden animate-scale-up">
         {/* Header */}
         <div className="px-6 py-4 border-b border-zinc-100 dark:border-[#2A2F3D] flex items-center justify-between bg-zinc-50/70 dark:bg-[#1D212C]/60">
           <div className="flex items-center gap-2.5">
@@ -97,13 +97,13 @@ export default function PlanDetailsModal({
             <div className="grid grid-cols-2 gap-4">
               <div>
                 <span className="text-xs font-semibold text-zinc-500 dark:text-[#6B7184] block">Companies Quota</span>
-                <span className="text-sm font-black text-zinc-900 dark:text-[#E6E8EE]">
+                <span className="text-sm font-bold text-zinc-900 dark:text-[#E6E8EE]">
                   {formatPlanLimit(plan.maxCompanies, 'companies')}
                 </span>
               </div>
               <div>
                 <span className="text-xs font-semibold text-zinc-500 dark:text-[#6B7184] block">Users / Company Quota</span>
-                <span className="text-sm font-black text-zinc-900 dark:text-[#E6E8EE]">
+                <span className="text-sm font-bold text-zinc-900 dark:text-[#E6E8EE]">
                   {formatPlanLimit(plan.maxUsersPerCompany, 'users')}
                 </span>
               </div>

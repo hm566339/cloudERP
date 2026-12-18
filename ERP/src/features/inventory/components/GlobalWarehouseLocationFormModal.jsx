@@ -79,7 +79,7 @@ export default function GlobalWarehouseLocationFormModal({ isOpen, onClose, onSu
 
   return (
     <div className="fixed inset-0 z-[400] flex items-center justify-center bg-zinc-900/60 backdrop-blur-sm p-4">
-      <div className="bg-white dark:bg-card-dark w-full max-w-lg rounded-md shadow-2xl flex flex-col overflow-hidden animate-slide-up border border-zinc-200 dark:border-border-dark">
+      <div className="bg-white dark:bg-card-dark w-full max-w-lg rounded-md shadow-sm flex flex-col overflow-hidden animate-slide-up border border-zinc-200 dark:border-border-dark">
         
         {/* Header */}
         <div className="flex justify-between items-center px-5 py-3 border-b border-zinc-200 dark:border-border-dark bg-zinc-50/80 dark:bg-hover-dark shrink-0">
@@ -105,7 +105,7 @@ export default function GlobalWarehouseLocationFormModal({ isOpen, onClose, onSu
                 name="warehouseId"
                 value={formData.warehouseId}
                 onChange={handleChange}
-                className="w-full h-8 px-3 bg-zinc-50 dark:bg-surface-dark border border-zinc-200 dark:border-border-dark rounded-md text-xs font-medium text-zinc-900 dark:text-zinc-100 focus:bg-white dark:focus:bg-card-dark focus:border-zinc-900 dark:focus:border-primary focus:ring-0 outline-none transition-all"
+                className="w-full h-8 px-3 bg-zinc-50 dark:bg-surface-dark border border-zinc-200 dark:border-border-dark rounded-md text-xs font-medium text-zinc-900 dark:text-zinc-100 focus:bg-white dark:focus:bg-card-dark focus:border-zinc-900 dark:focus:border-primary focus:ring-0 outline-none transition-colors"
                 required
                 disabled={isLoadingWarehouses || !!initialData}
               >
@@ -121,7 +121,7 @@ export default function GlobalWarehouseLocationFormModal({ isOpen, onClose, onSu
               <input 
                 type="text" 
                 name="locationName"
-                className="w-full h-8 px-3 bg-zinc-50 dark:bg-surface-dark border border-zinc-200 dark:border-border-dark rounded-md text-xs font-medium text-zinc-900 dark:text-zinc-100 focus:bg-white dark:focus:bg-card-dark focus:border-zinc-900 dark:focus:border-primary focus:ring-0 outline-none transition-all placeholder:text-zinc-400 dark:placeholder:text-zinc-500"
+                className="w-full h-8 px-3 bg-zinc-50 dark:bg-surface-dark border border-zinc-200 dark:border-border-dark rounded-md text-xs font-medium text-zinc-900 dark:text-zinc-100 focus:bg-white dark:focus:bg-card-dark focus:border-zinc-900 dark:focus:border-primary focus:ring-0 outline-none transition-colors placeholder:text-zinc-400 dark:placeholder:text-zinc-500"
                 value={formData.locationName}
                 onChange={handleChange}
                 placeholder="e.g., Zone A, Rack 1"
@@ -135,7 +135,7 @@ export default function GlobalWarehouseLocationFormModal({ isOpen, onClose, onSu
                 name="locationType"
                 value={formData.locationType}
                 onChange={handleChange}
-                className="w-full h-8 px-3 bg-zinc-50 dark:bg-surface-dark border border-zinc-200 dark:border-border-dark rounded-md text-xs font-medium text-zinc-900 dark:text-zinc-100 focus:bg-white dark:focus:bg-card-dark focus:border-zinc-900 dark:focus:border-primary focus:ring-0 outline-none transition-all"
+                className="w-full h-8 px-3 bg-zinc-50 dark:bg-surface-dark border border-zinc-200 dark:border-border-dark rounded-md text-xs font-medium text-zinc-900 dark:text-zinc-100 focus:bg-white dark:focus:bg-card-dark focus:border-zinc-900 dark:focus:border-primary focus:ring-0 outline-none transition-colors"
                 required
               >
                 <option value="" disabled>Select Type</option>
@@ -151,7 +151,7 @@ export default function GlobalWarehouseLocationFormModal({ isOpen, onClose, onSu
                 name="parentLocationId"
                 value={formData.parentLocationId}
                 onChange={handleChange}
-                className="w-full h-8 px-3 bg-zinc-50 dark:bg-surface-dark border border-zinc-200 dark:border-border-dark rounded-md text-xs font-medium text-zinc-900 dark:text-zinc-100 focus:bg-white dark:focus:bg-card-dark focus:border-zinc-900 dark:focus:border-primary focus:ring-0 outline-none transition-all"
+                className="w-full h-8 px-3 bg-zinc-50 dark:bg-surface-dark border border-zinc-200 dark:border-border-dark rounded-md text-xs font-medium text-zinc-900 dark:text-zinc-100 focus:bg-white dark:focus:bg-card-dark focus:border-zinc-900 dark:focus:border-primary focus:ring-0 outline-none transition-colors"
                 disabled={!formData.warehouseId || isLoadingLocations}
               >
                 <option value="">None (Top-Level Location)</option>
@@ -173,7 +173,7 @@ export default function GlobalWarehouseLocationFormModal({ isOpen, onClose, onSu
                   <input
                     type="checkbox"
                     name="isActive"
-                    className="peer appearance-none w-4 h-4 border border-zinc-300 dark:border-border-dark rounded bg-white dark:bg-card-dark checked:bg-zinc-900 dark:checked:bg-primary checked:border-zinc-900 dark:checked:border-primary focus:outline-none focus:ring-2 focus:ring-zinc-900/20 dark:focus:ring-primary/20 transition-all cursor-pointer"
+                    className="peer appearance-none w-4 h-4 border border-zinc-300 dark:border-border-dark rounded bg-white dark:bg-card-dark checked:bg-zinc-900 dark:checked:bg-primary checked:border-zinc-900 dark:checked:border-primary focus:outline-none focus:ring-2 focus:ring-zinc-900/20 dark:focus:ring-primary/20 transition-colors cursor-pointer"
                     checked={formData.isActive}
                     onChange={handleChange}
                   />

@@ -132,7 +132,7 @@ export default function OrganizationList() {
                 key={s}
                 type="button"
                 onClick={() => list.setFilter('status', s === 'ALL' ? '' : s)}
-                className={`px-3 py-1 rounded-md text-[11px] font-semibold transition-all ${
+                className={`px-3 py-1 rounded-md text-[11px] font-semibold transition-colors ${
                   isSelected
                     ? 'bg-white dark:bg-[#161922] text-zinc-900 dark:text-[#E6E8EE] shadow-sm border border-zinc-200/60 dark:border-[#2A2F3D]'
                     : 'text-zinc-500 dark:text-[#A0A6B5] hover:text-zinc-700 dark:hover:text-[#E6E8EE]'
@@ -282,7 +282,7 @@ function OrgRow({ org, serialNumber, buildPath, onStatusToggle }) {
         <div className="flex items-center justify-end gap-2">
           <Link
             to={buildPath(detailPath)}
-            className="h-7 px-2.5 rounded-md text-[11px] font-semibold text-zinc-600 dark:text-[#A0A6B5] border border-zinc-200 dark:border-[#2A2F3D] bg-white dark:bg-[#1D212C] hover:border-zinc-300 dark:hover:border-zinc-700 hover:text-zinc-900 dark:hover:text-[#E6E8EE] hover:bg-zinc-50 dark:hover:bg-[#222736] transition-all inline-flex items-center gap-1"
+            className="h-7 px-2.5 rounded-md text-[11px] font-semibold text-zinc-600 dark:text-[#A0A6B5] border border-zinc-200 dark:border-[#2A2F3D] bg-white dark:bg-[#1D212C] hover:border-zinc-300 dark:hover:border-zinc-700 hover:text-zinc-900 dark:hover:text-[#E6E8EE] hover:bg-zinc-50 dark:hover:bg-[#222736] transition-colors inline-flex items-center gap-1"
           >
             <Eye size={12} />
             View
@@ -291,7 +291,7 @@ function OrgRow({ org, serialNumber, buildPath, onStatusToggle }) {
           <button
             type="button"
             onClick={() => onStatusToggle(org)}
-            className={`h-7 px-2.5 rounded-md text-[11px] font-semibold border transition-all inline-flex items-center gap-1 ${
+            className={`h-7 px-2.5 rounded-md text-[11px] font-semibold border transition-colors inline-flex items-center gap-1 ${
               org.status === 'ACTIVE'
                 ? 'text-rose-600 dark:text-rose-400 border-rose-200 dark:border-rose-900/60 bg-rose-50 dark:bg-rose-950/40 hover:bg-rose-100 dark:hover:bg-rose-900/60'
                 : 'text-emerald-700 dark:text-emerald-400 border-emerald-200 dark:border-emerald-800/60 bg-emerald-50 dark:bg-emerald-950/40 hover:bg-emerald-100 dark:hover:bg-emerald-900/60'

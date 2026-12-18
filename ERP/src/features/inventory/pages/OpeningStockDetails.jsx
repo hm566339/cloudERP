@@ -287,7 +287,7 @@ export default function OpeningStockDetails() {
                 value={formData.openingStockNo}
                 onChange={handleChange}
                 placeholder="e.g. OS-2026-001"
-                className={`w-full h-9 px-3 rounded-md border text-xs outline-none transition-all focus:ring-2 focus:ring-primary/20 ${
+                className={`w-full h-9 px-3 rounded-md border text-xs outline-none transition-colors focus:ring-2 focus:ring-primary/20 ${
                   errors.openingStockNo ? 'border-rose-300 focus:border-rose-500' : 'border-zinc-200 focus:border-primary'
                 }`}
               />
@@ -302,7 +302,7 @@ export default function OpeningStockDetails() {
                 name="warehouseId"
                 value={formData.warehouseId}
                 onChange={handleChange}
-                className={`w-full h-9 px-3 rounded-md border text-xs outline-none transition-all focus:ring-2 focus:ring-primary/20 ${
+                className={`w-full h-9 px-3 rounded-md border text-xs outline-none transition-colors focus:ring-2 focus:ring-primary/20 ${
                   errors.warehouseId ? 'border-rose-300 focus:border-rose-500' : 'border-zinc-200 focus:border-primary'
                 }`}
               >
@@ -325,7 +325,7 @@ export default function OpeningStockDetails() {
                 name="openingDate"
                 value={formData.openingDate}
                 onChange={handleChange}
-                className={`w-full h-9 px-3 rounded-md border text-xs outline-none transition-all focus:ring-2 focus:ring-primary/20 ${
+                className={`w-full h-9 px-3 rounded-md border text-xs outline-none transition-colors focus:ring-2 focus:ring-primary/20 ${
                   errors.openingDate ? 'border-rose-300 focus:border-rose-500' : 'border-zinc-200 focus:border-primary'
                 }`}
               />
@@ -337,7 +337,7 @@ export default function OpeningStockDetails() {
                 name="status"
                 value={formData.status}
                 onChange={handleChange}
-                className="w-full h-9 px-3 rounded-md border border-zinc-200 text-xs outline-none transition-all focus:border-primary focus:ring-2 focus:ring-primary/20"
+                className="w-full h-9 px-3 rounded-md border border-zinc-200 text-xs outline-none transition-colors focus:border-primary focus:ring-2 focus:ring-primary/20"
               >
                 <option value="DRAFT">Draft</option>
                 <option value="SUBMITTED">Submitted</option>
@@ -353,7 +353,7 @@ export default function OpeningStockDetails() {
                 onChange={handleChange}
                 rows={3}
                 placeholder="Add any notes here..."
-                className="w-full p-3 rounded-md border border-zinc-200 text-xs outline-none transition-all focus:border-primary focus:ring-2 focus:ring-primary/20 resize-none"
+                className="w-full p-3 rounded-md border border-zinc-200 text-xs outline-none transition-colors focus:border-primary focus:ring-2 focus:ring-primary/20 resize-none"
               />
             </div>
           </div>

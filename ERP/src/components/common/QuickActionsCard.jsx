@@ -38,7 +38,7 @@ import RequirePermission from './RequirePermission';
  *     actions={[
  *       { label: "Create Invoice", icon: FileText, iconBg: "bg-blue-50", iconColor: "text-blue-600", trailingIcon: Plus, onClick: ... },
  *       { label: "Record Receipt", icon: Receipt, iconBg: "bg-emerald-50", iconColor: "text-emerald-600", trailingIcon: Plus, onClick: ... },
- *       { label: "View Ledger", icon: BookOpen, iconBg: "bg-purple-50", iconColor: "text-purple-600", trailingIcon: ExternalLink, onClick: ... },
+ *       { label: "View Ledger", icon: BookOpen, iconBg: "bg-[var(--color-primary-light)]", iconColor: "text-[var(--color-primary)]", trailingIcon: ExternalLink, onClick: ... },
  *     ]}
  *   />
  */

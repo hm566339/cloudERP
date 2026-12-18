@@ -153,11 +153,11 @@ export default function ManageMembersModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs">
-      <div className="bg-white dark:bg-[#161922] w-full max-w-lg rounded-xl border border-zinc-200 dark:border-[#2A2F3D] shadow-xl overflow-hidden animate-in fade-in zoom-in-95 duration-150 flex flex-col max-h-[85vh]">
+      <div className="bg-white dark:bg-[#161922] w-full max-w-lg rounded-xl border border-zinc-200 dark:border-[#2A2F3D] shadow-sm overflow-hidden animate-in fade-in zoom-in-95 duration-150 flex flex-col max-h-[85vh]">
         {/* Header */}
         <div className="flex items-center justify-between px-5 py-3.5 border-b border-zinc-100 dark:border-[#2A2F3D] shrink-0">
           <div className="flex items-center gap-2">
-            <Users className="w-4 h-4 text-indigo-500" />
+            <Users className="w-4 h-4 text-[var(--color-primary)]" />
             <div>
               <h3 className="text-sm font-bold text-zinc-900 dark:text-white">
                 Group Members ({members.length})

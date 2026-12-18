@@ -534,7 +534,7 @@ export default function BankLedger() {
           <div className="shadow-sm overflow-hidden border border-zinc-200 dark:border-[#2A2F3D] rounded-xl bg-white dark:bg-[#161922]">
             <div className="overflow-x-auto">
               <table className="w-full text-left text-sm whitespace-nowrap">
-                <thead className="bg-zinc-50/90 dark:bg-[#1D212C]/90 border-b border-zinc-200 dark:border-[#2A2F3D] text-zinc-600 dark:text-zinc-400 uppercase tracking-wider text-[10px] font-bold sticky top-0 z-10 backdrop-blur-sm">
+                <thead className="bg-zinc-50/90 dark:bg-[#1D212C]/90 border-b border-zinc-200 dark:border-[#2A2F3D] text-zinc-600 dark:text-zinc-400 uppercase tracking-wider text-[10px] font-bold sticky top-0 z-10">
                   <tr>
                     <th className="px-4 py-3.5 w-28">DATE</th>
                     <th className="px-4 py-3.5 w-44">REF / UTR NO.</th>
@@ -689,7 +689,7 @@ export default function BankLedger() {
                       <td className="px-4 py-3.5 text-right font-bold text-emerald-700 dark:text-emerald-400 bg-emerald-50/30 dark:bg-emerald-950/30 text-xs md:text-sm">
                         {formatCurrency(ledgerData.totalCredits || 0)}
                       </td>
-                      <td className="px-4 py-3.5 text-right font-black text-blue-900 dark:text-blue-300 text-sm md:text-base bg-blue-100/40 dark:bg-blue-900/30 border-l border-blue-200 dark:border-blue-800">
+                      <td className="px-4 py-3.5 text-right font-bold text-blue-900 dark:text-blue-300 text-sm md:text-base bg-blue-100/40 dark:bg-blue-900/30 border-l border-blue-200 dark:border-blue-800">
                         {formatCurrency(ledgerData.closingBalance || 0)}
                       </td>
                       <td className="px-4 py-3.5 bg-blue-100/20 dark:bg-blue-900/20"></td>

@@ -24,8 +24,8 @@ export default function ModulesTab({ organizationId, globalModules, buildPath })
       name: 'Inventory & Warehousing',
       desc: 'Stock movements, multi-location warehouses, Delivery Challans, and item valuations.',
       category: 'Operations',
-      color: 'bg-purple-50 text-purple-700 border-purple-200',
-      iconColor: 'bg-purple-100 text-purple-700',
+      color: 'bg-[var(--color-primary-light)] text-[var(--color-primary)] border-[var(--color-primary)]/40',
+      iconColor: 'bg-[var(--color-primary-light)] text-[var(--color-primary)]',
     },
     {
       code: 'WORKFLOW',
@@ -48,8 +48,8 @@ export default function ModulesTab({ organizationId, globalModules, buildPath })
       name: 'Identity & Access Mesh',
       desc: 'Single sign-on tokens, RBAC roles, tenant isolation schemas, and token refresh.',
       category: 'Platform',
-      color: 'bg-indigo-50 text-indigo-700 border-indigo-200',
-      iconColor: 'bg-indigo-100 text-indigo-700',
+      color: 'bg-[var(--color-primary-light)] text-[var(--color-primary)] border-[var(--color-primary)]/40',
+      iconColor: 'bg-[var(--color-primary-light)] text-[var(--color-primary)]',
     },
     {
       code: 'PURCHASE',
@@ -138,7 +138,7 @@ export default function ModulesTab({ organizationId, globalModules, buildPath })
             {filteredModules.map((mod) => (
               <div
                 key={mod.code}
-                className="rounded-xl border border-zinc-200/80 dark:border-[#2A2F3D] p-4 bg-zinc-50/40 dark:bg-[#1D212C]/50 hover:bg-white dark:hover:bg-[#1D212C] hover:shadow-xs hover:border-zinc-300 dark:hover:border-zinc-700 transition-all space-y-3 flex flex-col justify-between"
+                className="rounded-xl border border-zinc-200/80 dark:border-[#2A2F3D] p-4 bg-zinc-50/40 dark:bg-[#1D212C]/50 hover:bg-white dark:hover:bg-[#1D212C] hover:shadow-xs hover:border-zinc-300 dark:hover:border-zinc-700 transition-colors space-y-3 flex flex-col justify-between"
               >
                 <div>
                   <div className="flex items-center justify-between mb-2">

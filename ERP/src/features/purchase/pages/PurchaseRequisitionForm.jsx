@@ -855,7 +855,7 @@ export default function PurchaseRequisitionForm() {
       ═══════════════════════════════════════════════════════════════════ */}
       {showDiscardModal && (
         <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/40">
-          <div className="w-full max-w-sm bg-white dark:bg-card-dark rounded-xl shadow-xl border border-zinc-200 dark:border-border-dark p-6 animate-fade-in">
+          <div className="w-full max-w-sm bg-white dark:bg-card-dark rounded-xl shadow-sm border border-zinc-200 dark:border-border-dark p-6 animate-fade-in">
             <h2 className="text-base font-semibold text-zinc-900 dark:text-zinc-100">Discard unsaved changes?</h2>
             <p className="mt-2 text-sm text-zinc-500 dark:text-zinc-400">
               Your changes will be lost if you leave without saving.
@@ -883,7 +883,7 @@ export default function PurchaseRequisitionForm() {
       ═══════════════════════════════════════════════════════════════════ */}
       {isCreateProductOpen && (
         <div className="fixed inset-0 z-[400] flex items-center justify-center bg-zinc-900/60 backdrop-blur-sm p-4">
-          <div className="bg-white dark:bg-card-dark w-full max-w-2xl h-[95vh] max-h-[95vh] rounded-xl shadow-2xl flex flex-col overflow-hidden animate-in zoom-in-95 duration-200 border border-zinc-200 dark:border-border-dark">
+          <div className="bg-white dark:bg-card-dark w-full max-w-2xl h-[95vh] max-h-[95vh] rounded-xl shadow-sm flex flex-col overflow-hidden animate-in zoom-in-95 duration-200 border border-zinc-200 dark:border-border-dark">
             <div className="flex justify-between items-center px-5 py-4 border-b border-zinc-200 dark:border-border-dark bg-zinc-50/80 dark:bg-card-dark shrink-0">
               <div className="flex items-center gap-2">
                 <div className="w-8 h-8 rounded-lg bg-zinc-100 dark:bg-surface-dark flex items-center justify-center border border-zinc-200 dark:border-border-dark text-zinc-700 dark:text-zinc-200">

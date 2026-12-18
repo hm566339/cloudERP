@@ -107,7 +107,7 @@ function CustomEdge({
             onClick={handleRemoveEdge}
             title="Remove connection"
             aria-label="Remove connection"
-            className={`w-4 h-4 rounded-full flex items-center justify-center bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 text-slate-500 hover:text-rose-600 hover:border-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950 shadow-xs transition-all ${
+            className={`w-4 h-4 rounded-full flex items-center justify-center bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 text-slate-500 hover:text-rose-600 hover:border-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950 shadow-xs transition-colors ${
               selected ? 'opacity-100' : 'opacity-65 hover:opacity-100'
             }`}
           >

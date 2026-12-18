@@ -363,7 +363,7 @@ export default function DataTableBody({
                         <div
                           key={key}
                           onClick={onRowClick ? (e) => onRowClick(row, index, e) : undefined}
-                          className={`focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40 p-3.5 rounded-xl border bg-white dark:bg-[#161922] shadow-2xs space-y-2.5 transition-all ${onRowClick ? 'cursor-pointer active:scale-[0.99]' : ''
+                          className={`focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40 p-3.5 rounded-xl border bg-white dark:bg-[#161922] shadow-2xs space-y-2.5 transition-colors ${onRowClick ? 'cursor-pointer active:scale-[0.99]' : ''
                             } ${isSelected
                               ? 'border-primary dark:border-[#4C8DFF] ring-2 ring-primary/20 dark:ring-[#4C8DFF]/20 bg-primary/[0.02] dark:bg-[#4C8DFF]/[0.03]'
                               : 'border-zinc-200/80 dark:border-[#2A2F3D] hover:border-zinc-300 dark:hover:border-[#3A4154]'

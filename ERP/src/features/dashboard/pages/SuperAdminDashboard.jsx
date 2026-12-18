@@ -328,7 +328,7 @@ export default function SuperAdminDashboard() {
               type="button"
               onClick={handleRefreshAll}
               disabled={liveStatsLoading}
-              className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold bg-white/10 hover:bg-white/20 text-white border border-white/15 transition-all shadow-xs backdrop-blur-sm active:scale-95 disabled:opacity-50"
+              className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold bg-white/10 hover:bg-white/20 text-white border border-white/15 transition-colors shadow-xs active:scale-95 disabled:opacity-50"
               title="Refresh all metrics and live telemetry"
             >
               <RefreshCw size={13} className={liveStatsLoading ? 'animate-spin text-blue-300' : 'text-zinc-300'} />
@@ -337,7 +337,7 @@ export default function SuperAdminDashboard() {
 
             <Link
               to={buildPath('/super-admin/organizations/provision')}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold bg-white text-zinc-900 hover:bg-zinc-100 dark:bg-[#4C8DFF] dark:text-white dark:hover:bg-[#6AA1FF] transition-all shadow-sm active:scale-95"
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold bg-white text-zinc-900 hover:bg-zinc-100 dark:bg-[#4C8DFF] dark:text-white dark:hover:bg-[#6AA1FF] transition-colors shadow-sm active:scale-95"
             >
               <Plus size={14} className="text-zinc-900 dark:text-white stroke-[2.5]" />
               <span>New Organization</span>
@@ -362,14 +362,14 @@ export default function SuperAdminDashboard() {
         {/* Metric 1: Organizations */}
         <Link
           to={buildPath('/super-admin/organizations')}
-          className="group relative bg-white dark:bg-[#161922] rounded-2xl p-5 border border-zinc-200/80 dark:border-[#2A2F3D] shadow-2xs hover:shadow-md hover:border-blue-200 dark:hover:border-[#3A4154] transition-all duration-200 flex flex-col justify-between"
+          className="group relative bg-white dark:bg-[#161922] rounded-2xl p-5 border border-zinc-200/80 dark:border-[#2A2F3D] shadow-2xs hover:shadow-md hover:border-blue-200 dark:hover:border-[#3A4154] transition-colors duration-200 flex flex-col justify-between"
         >
           <div>
             <div className="flex items-center justify-between mb-3">
               <span className="text-[11px] font-bold text-zinc-500 dark:text-[#A0A6B5] uppercase tracking-wider group-hover:text-blue-600 dark:group-hover:text-[#4C8DFF] transition-colors">
                 Organizations
               </span>
-              <div className="w-10 h-10 rounded-xl bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 border border-blue-100/80 dark:border-blue-900/60 flex items-center justify-center group-hover:scale-105 group-hover:bg-zinc-900 dark:group-hover:bg-[#4C8DFF] group-hover:text-white transition-all shadow-2xs">
+              <div className="w-10 h-10 rounded-xl bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 border border-blue-100/80 dark:border-blue-900/60 flex items-center justify-center group-hover:scale-105 group-hover:bg-zinc-900 dark:group-hover:bg-[#4C8DFF] group-hover:text-white transition-colors shadow-2xs">
                 <Building2 size={18} />
               </div>
             </div>
@@ -398,14 +398,14 @@ export default function SuperAdminDashboard() {
         {/* Metric 2: Companies */}
         <Link
           to={buildPath('/super-admin/companies')}
-          className="group relative bg-white dark:bg-[#161922] rounded-2xl p-5 border border-zinc-200/80 dark:border-[#2A2F3D] shadow-2xs hover:shadow-md hover:border-emerald-300 dark:hover:border-[#3E5242] transition-all duration-200 flex flex-col justify-between"
+          className="group relative bg-white dark:bg-[#161922] rounded-2xl p-5 border border-zinc-200/80 dark:border-[#2A2F3D] shadow-2xs hover:shadow-md hover:border-emerald-300 dark:hover:border-[#3E5242] transition-colors duration-200 flex flex-col justify-between"
         >
           <div>
             <div className="flex items-center justify-between mb-3">
               <span className="text-[11px] font-bold text-zinc-500 dark:text-[#A0A6B5] uppercase tracking-wider group-hover:text-emerald-700 dark:group-hover:text-[#8FA87B] transition-colors">
                 Workspaces
               </span>
-              <div className="w-10 h-10 rounded-xl bg-emerald-50 dark:bg-[#202922] text-emerald-700 dark:text-[#8FA87B] border border-emerald-100/80 dark:border-[#2E3D31] flex items-center justify-center group-hover:scale-105 group-hover:bg-[#2E3D28] dark:group-hover:bg-[#8FA87B] group-hover:text-white dark:group-hover:text-[#101411] transition-all shadow-2xs">
+              <div className="w-10 h-10 rounded-xl bg-emerald-50 dark:bg-[#202922] text-emerald-700 dark:text-[#8FA87B] border border-emerald-100/80 dark:border-[#2E3D31] flex items-center justify-center group-hover:scale-105 group-hover:bg-[#2E3D28] dark:group-hover:bg-[#8FA87B] group-hover:text-white dark:group-hover:text-[#101411] transition-colors shadow-2xs">
                 <Briefcase size={18} />
               </div>
             </div>
@@ -438,7 +438,7 @@ export default function SuperAdminDashboard() {
               <span className="text-[11px] font-bold text-zinc-500 dark:text-[#A0A6B5] uppercase tracking-wider">
                 Total Members
               </span>
-              <div className="w-10 h-10 rounded-xl bg-indigo-50 dark:bg-indigo-950/40 text-indigo-600 dark:text-indigo-400 border border-indigo-100/80 dark:border-indigo-900/60 flex items-center justify-center shadow-2xs">
+              <div className="w-10 h-10 rounded-xl bg-[var(--color-primary-light)] dark:bg-[var(--color-primary-light)] text-[var(--color-primary)] dark:text-[var(--color-primary)] border border-[var(--color-primary)]/40 dark:border-[var(--color-primary)]/40 flex items-center justify-center shadow-2xs">
                 <Users size={18} />
               </div>
             </div>
@@ -454,8 +454,8 @@ export default function SuperAdminDashboard() {
             </div>
           </div>
           <div className="mt-3 pt-3 border-t border-zinc-100 dark:border-[#2A2F3D] flex items-center justify-between text-xs">
-            <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-50 dark:bg-indigo-950/40 text-indigo-700 dark:text-indigo-400 border border-indigo-200/60 dark:border-indigo-900/60">
-              <span className="w-1.5 h-1.5 rounded-full bg-indigo-500" />
+            <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-bold bg-[var(--color-primary-light)] dark:bg-[var(--color-primary-light)] text-[var(--color-primary)] dark:text-[var(--color-primary)] border border-[var(--color-primary)]/40 dark:border-[var(--color-primary)]/40">
+              <span className="w-1.5 h-1.5 rounded-full bg-[var(--color-primary)]" />
               Active Accounts
             </span>
             <span className="text-[11px] text-zinc-400 dark:text-[#6B7184] font-medium">Platform-wide</span>
@@ -465,14 +465,14 @@ export default function SuperAdminDashboard() {
         {/* Metric 4: Module Deployments */}
         <Link
           to={buildPath('/super-admin/modules')}
-          className="group relative bg-white dark:bg-[#161922] rounded-2xl p-5 border border-zinc-200/80 dark:border-[#2A2F3D] shadow-2xs hover:shadow-md hover:border-emerald-200 dark:hover:border-[#3A4154] transition-all duration-200 flex flex-col justify-between"
+          className="group relative bg-white dark:bg-[#161922] rounded-2xl p-5 border border-zinc-200/80 dark:border-[#2A2F3D] shadow-2xs hover:shadow-md hover:border-emerald-200 dark:hover:border-[#3A4154] transition-colors duration-200 flex flex-col justify-between"
         >
           <div>
             <div className="flex items-center justify-between mb-3">
               <span className="text-[11px] font-bold text-zinc-500 dark:text-[#A0A6B5] uppercase tracking-wider group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors">
                 Module Deployments
               </span>
-              <div className="w-10 h-10 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 border border-emerald-100/80 dark:border-emerald-900/60 flex items-center justify-center group-hover:scale-105 group-hover:bg-emerald-600 group-hover:text-white transition-all shadow-2xs">
+              <div className="w-10 h-10 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 border border-emerald-100/80 dark:border-emerald-900/60 flex items-center justify-center group-hover:scale-105 group-hover:bg-emerald-600 group-hover:text-white transition-colors shadow-2xs">
                 <Layers size={18} />
               </div>
             </div>
@@ -542,7 +542,7 @@ export default function SuperAdminDashboard() {
                     value={orgSearch}
                     onChange={(e) => setOrgSearch(e.target.value)}
                     placeholder="Search organizations by name or code..."
-                    className="w-full h-9 pl-9 pr-3 text-xs bg-zinc-50/70 hover:bg-zinc-50 focus:bg-white dark:bg-[#1D212C] dark:hover:bg-[#1D212C] dark:focus:bg-[#161922] dark:text-[#E6E8EE] rounded-lg border border-zinc-200 dark:border-[#2A2F3D] focus:border-zinc-400 dark:focus:border-[#4C8DFF] focus:ring-1 focus:ring-zinc-900/10 dark:focus:ring-[#4C8DFF]/20 outline-none transition-all placeholder:text-zinc-400 dark:placeholder:text-[#6B7184]"
+                    className="w-full h-9 pl-9 pr-3 text-xs bg-zinc-50/70 hover:bg-zinc-50 focus:bg-white dark:bg-[#1D212C] dark:hover:bg-[#1D212C] dark:focus:bg-[#161922] dark:text-[#E6E8EE] rounded-lg border border-zinc-200 dark:border-[#2A2F3D] focus:border-zinc-400 dark:focus:border-[#4C8DFF] focus:ring-1 focus:ring-zinc-900/10 dark:focus:ring-[#4C8DFF]/20 outline-none transition-colors placeholder:text-zinc-400 dark:placeholder:text-[#6B7184]"
                   />
                   {orgSearch && (
                     <button
@@ -561,7 +561,7 @@ export default function SuperAdminDashboard() {
                       key={filter}
                       type="button"
                       onClick={() => setOrgFilter(filter)}
-                      className={`flex-1 sm:flex-initial px-3 py-1 rounded-md text-[11px] font-semibold transition-all ${
+                      className={`flex-1 sm:flex-initial px-3 py-1 rounded-md text-[11px] font-semibold transition-colors ${
                         orgFilter === filter
                           ? 'bg-white dark:bg-[#161922] text-zinc-900 dark:text-[#E6E8EE] shadow-2xs'
                           : 'text-zinc-500 dark:text-[#A0A6B5] hover:text-zinc-900 dark:hover:text-[#E6E8EE]'
@@ -606,8 +606,8 @@ export default function SuperAdminDashboard() {
                         const initial = org?.name?.charAt(0)?.toUpperCase() || 'O';
                         const colorThemes = [
                           'bg-blue-100 dark:bg-blue-950/40 text-blue-700 dark:text-blue-400 border-blue-200 dark:border-blue-900/60',
-                          'bg-indigo-100 dark:bg-indigo-950/40 text-indigo-700 dark:text-indigo-400 border-indigo-200 dark:border-indigo-900/60',
-                          'bg-violet-100 dark:bg-violet-950/40 text-violet-700 dark:text-violet-400 border-violet-200 dark:border-violet-900/60',
+                          'bg-[var(--color-primary-light)] dark:bg-[var(--color-primary-light)] text-[var(--color-primary)] dark:text-[var(--color-primary)] border-[var(--color-primary)]/40 dark:border-[var(--color-primary)]/40',
+                          'bg-[var(--color-primary-light)] dark:bg-[var(--color-primary-light)] text-[var(--color-primary)] dark:text-[var(--color-primary)] border-[var(--color-primary)]/40 dark:border-[var(--color-primary)]/40',
                           'bg-emerald-100 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 border-emerald-200 dark:border-emerald-900/60',
                           'bg-cyan-100 dark:bg-cyan-950/40 text-cyan-700 dark:text-cyan-400 border-cyan-200 dark:border-cyan-900/60',
                         ];
@@ -763,7 +763,7 @@ export default function SuperAdminDashboard() {
                     value={moduleSearch}
                     onChange={(e) => setModuleSearch(e.target.value)}
                     placeholder="Search company or module (e.g. ACCOUNT, INVENTORY)..."
-                    className="w-full h-9 pl-9 pr-3 text-xs bg-zinc-50/70 dark:bg-[#1D212C] hover:bg-zinc-50 dark:hover:bg-[#222736] focus:bg-white dark:focus:bg-[#1D212C] text-zinc-900 dark:text-[#E6E8EE] rounded-lg border border-zinc-200 dark:border-[#2A2F3D] focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 outline-none transition-all placeholder:text-zinc-400 dark:placeholder:text-[#6B7184]"
+                    className="w-full h-9 pl-9 pr-3 text-xs bg-zinc-50/70 dark:bg-[#1D212C] hover:bg-zinc-50 dark:hover:bg-[#222736] focus:bg-white dark:focus:bg-[#1D212C] text-zinc-900 dark:text-[#E6E8EE] rounded-lg border border-zinc-200 dark:border-[#2A2F3D] focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 outline-none transition-colors placeholder:text-zinc-400 dark:placeholder:text-[#6B7184]"
                   />
                   {moduleSearch && (
                     <button
@@ -781,7 +781,7 @@ export default function SuperAdminDashboard() {
                     <button
                       type="button"
                       onClick={() => setSelectedModuleFilter('ALL')}
-                      className={`px-2.5 py-1 rounded-md text-[10px] font-bold transition-all ${
+                      className={`px-2.5 py-1 rounded-md text-[10px] font-bold transition-colors ${
                         selectedModuleFilter === 'ALL'
                           ? 'bg-zinc-900 text-white dark:bg-[#4C8DFF] dark:text-white shadow-2xs'
                           : 'bg-zinc-100 dark:bg-[#1D212C] text-zinc-600 dark:text-[#A0A6B5] hover:bg-zinc-200 dark:hover:bg-[#222736]'
@@ -794,7 +794,7 @@ export default function SuperAdminDashboard() {
                         key={mName}
                         type="button"
                         onClick={() => setSelectedModuleFilter(mName)}
-                        className={`px-2.5 py-1 rounded-md text-[10px] font-bold uppercase transition-all whitespace-nowrap ${
+                        className={`px-2.5 py-1 rounded-md text-[10px] font-bold uppercase transition-colors whitespace-nowrap ${
                           selectedModuleFilter.toUpperCase() === mName.toUpperCase()
                             ? 'bg-zinc-900 text-white dark:bg-[#4C8DFF] dark:text-white shadow-2xs'
                             : 'bg-zinc-100 dark:bg-[#1D212C] text-zinc-600 dark:text-[#A0A6B5] hover:bg-zinc-200 dark:hover:bg-[#222736]'
@@ -844,10 +844,10 @@ export default function SuperAdminDashboard() {
                         const getModuleBadge = (name) => {
                           const n = String(name).toUpperCase();
                           if (n.includes('ACCOUNT')) return 'bg-blue-50 dark:bg-blue-950/40 text-blue-700 dark:text-blue-300 border-blue-200 dark:border-blue-800/50';
-                          if (n.includes('INVENTORY')) return 'bg-purple-50 dark:bg-purple-950/40 text-purple-700 dark:text-purple-300 border-purple-200 dark:border-purple-800/50';
+                          if (n.includes('INVENTORY')) return 'bg-[var(--color-primary-light)] dark:bg-[var(--color-primary-light)] text-[var(--color-primary)] dark:text-[var(--color-primary)] border-[var(--color-primary)]/40 dark:border-[var(--color-primary)]/40';
                           if (n.includes('WORKFLOW')) return 'bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border-amber-200 dark:border-amber-800/50';
                           if (n.includes('CRM')) return 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800/50';
-                          if (n.includes('SSO')) return 'bg-indigo-50 dark:bg-indigo-950/40 text-indigo-700 dark:text-indigo-300 border-indigo-200 dark:border-indigo-800/50';
+                          if (n.includes('SSO')) return 'bg-[var(--color-primary-light)] dark:bg-[var(--color-primary-light)] text-[var(--color-primary)] dark:text-[var(--color-primary)] border-[var(--color-primary)]/40 dark:border-[var(--color-primary)]/40';
                           return 'bg-zinc-100 dark:bg-[#1D212C] text-zinc-700 dark:text-[#A0A6B5] border-zinc-200 dark:border-[#2A2F3D]';
                         };
 
@@ -906,7 +906,7 @@ export default function SuperAdminDashboard() {
                                     dispatch(addAlert({ type: 'error', message: 'Failed to update status' }));
                                   }
                                 }}
-                                className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider border cursor-pointer hover:shadow-2xs transition-all ${
+                                className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider border cursor-pointer hover:shadow-2xs transition-colors ${
                                   isActive
                                     ? 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 border-emerald-200 dark:border-emerald-800/40 hover:bg-emerald-100 dark:hover:bg-emerald-950/60'
                                     : 'bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-400 border-rose-200 dark:border-rose-800/40 hover:bg-rose-100 dark:hover:bg-rose-950/60'
@@ -1121,13 +1121,13 @@ export default function SuperAdminDashboard() {
                   label: 'All Organizations',
                   path: '/super-admin/organizations',
                   icon: Building2,
-                  color: 'bg-indigo-50 dark:bg-indigo-950/40 text-indigo-600 dark:text-indigo-400 border-indigo-100 dark:border-indigo-800/40',
+                  color: 'bg-[var(--color-primary-light)] dark:bg-[var(--color-primary-light)] text-[var(--color-primary)] dark:text-[var(--color-primary)] border-[var(--color-primary)]/40 dark:border-[var(--color-primary)]/40',
                 },
                 {
                   label: 'Manage Companies & Workspaces',
                   path: '/super-admin/companies',
                   icon: Briefcase,
-                  color: 'bg-violet-50 dark:bg-violet-950/40 text-violet-600 dark:text-violet-400 border-violet-100 dark:border-violet-800/40',
+                  color: 'bg-[var(--color-primary-light)] dark:bg-[var(--color-primary-light)] text-[var(--color-primary)] dark:text-[var(--color-primary)] border-[var(--color-primary)]/40 dark:border-[var(--color-primary)]/40',
                 },
                 {
                   label: 'Module Registry',
@@ -1147,7 +1147,7 @@ export default function SuperAdminDashboard() {
                   <Link
                     key={act.path}
                     to={buildPath(act.path)}
-                    className="flex items-center justify-between h-12 px-3 rounded-xl border border-transparent hover:border-zinc-200/80 dark:hover:border-[#2A2F3D] hover:bg-zinc-50 dark:hover:bg-[#1D212C] transition-all duration-150 group"
+                    className="flex items-center justify-between h-12 px-3 rounded-xl border border-transparent hover:border-zinc-200/80 dark:hover:border-[#2A2F3D] hover:bg-zinc-50 dark:hover:bg-[#1D212C] transition-colors duration-150 group"
                   >
                     <div className="flex items-center gap-3">
                       <div className={`w-8 h-8 rounded-lg flex items-center justify-center border ${act.color} group-hover:scale-105 transition-transform shadow-2xs`}>
@@ -1163,7 +1163,7 @@ export default function SuperAdminDashboard() {
                           {act.badge}
                         </span>
                       )}
-                      <ChevronRight size={14} className="text-zinc-400 dark:text-[#6B7184] group-hover:text-zinc-700 dark:group-hover:text-[#E6E8EE] group-hover:translate-x-0.5 transition-all" />
+                      <ChevronRight size={14} className="text-zinc-400 dark:text-[#6B7184] group-hover:text-zinc-700 dark:group-hover:text-[#E6E8EE] group-hover:translate-x-0.5 transition-colors" />
                     </div>
                   </Link>
                 );

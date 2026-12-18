@@ -78,7 +78,7 @@ const ProformaInvoiceOverview = ({ pi, isLoading, isError, onRetry }) => {
       ) : isError ? (
         <div className="flex flex-col items-center justify-center py-10 text-center">
           <p className="text-sm font-medium text-zinc-600 dark:text-[#A0A6B5]">Unable to load Proforma Invoice details.</p>
-          <button onClick={onRetry} className="mt-3 h-9 px-3 text-xs font-semibold text-zinc-600 dark:text-[#A0A6B5] hover:text-zinc-900 dark:hover:text-[#E6E8EE] bg-white dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] rounded-lg hover:bg-zinc-50 dark:hover:bg-[#222736] transition-all flex items-center gap-2">
+          <button onClick={onRetry} className="mt-3 h-9 px-3 text-xs font-semibold text-zinc-600 dark:text-[#A0A6B5] hover:text-zinc-900 dark:hover:text-[#E6E8EE] bg-white dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] rounded-lg hover:bg-zinc-50 dark:hover:bg-[#222736] transition-colors flex items-center gap-2">
             <RefreshCw size={14} /> Retry
           </button>
         </div>
@@ -209,8 +209,8 @@ const ProformaInvoiceOverview = ({ pi, isLoading, isError, onRetry }) => {
             <div className="mb-6">
               <h4 className="text-xs font-bold uppercase tracking-wider text-zinc-500 dark:text-[#6B7184] mb-3">Payment Details</h4>
               <div className="space-y-3 text-sm">
-                <div className="flex justify-between items-center bg-indigo-50 dark:bg-indigo-950/20 p-3 rounded-lg border border-indigo-100 dark:border-indigo-900/30">
-                  <span className="font-semibold text-indigo-900 dark:text-indigo-300">Advance Required</span>
+                <div className="flex justify-between items-center bg-[var(--color-primary-light)] dark:bg-[var(--color-primary-light)] p-3 rounded-lg border border-[var(--color-primary)]/40 dark:border-[var(--color-primary)]/40">
+                  <span className="font-semibold text-indigo-900 dark:text-[var(--color-primary)]">Advance Required</span>
                   <span className={`font-bold ${pi.advanceRequired ? 'text-emerald-600 dark:text-emerald-400' : 'text-zinc-500 dark:text-[#6B7184]'}`}>
                     {pi.advanceRequired ? 'Yes' : 'No'}
                   </span>
@@ -583,7 +583,7 @@ export default function ProformaInvoicesPage() {
         'aria-label': 'View Proforma Invoice Details',
         icon: <FileText size={14} />,
         onClick: () => navigate(`/accounts/transactions/proforma-invoices/${pi.id}`),
-        className: 'text-zinc-600 hover:text-indigo-600'
+        className: 'text-zinc-600 hover:text-[var(--color-primary)]'
       },
       {
         key: 'audit',

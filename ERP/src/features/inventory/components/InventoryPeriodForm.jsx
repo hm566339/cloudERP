@@ -60,7 +60,7 @@ export default function InventoryPeriodForm({
             value={formData.periodName}
             onChange={handleChange}
             placeholder="e.g. Q1 2026, March 2026"
-            className={`w-full h-9 px-3 rounded-md border dark:border-border-dark text-xs bg-white dark:bg-surface-dark text-zinc-900 dark:text-zinc-100 transition-all outline-none focus:ring-2 focus:ring-primary/20 ${
+            className={`w-full h-9 px-3 rounded-md border dark:border-border-dark text-xs bg-white dark:bg-surface-dark text-zinc-900 dark:text-zinc-100 transition-colors outline-none focus:ring-2 focus:ring-primary/20 ${
               errors.periodName ? 'border-rose-300 focus:border-rose-500' : 'border-zinc-200 focus:border-primary'
             }`}
             autoFocus
@@ -83,7 +83,7 @@ export default function InventoryPeriodForm({
               name="startDate"
               value={formData.startDate}
               onChange={handleChange}
-              className={`w-full h-9 px-3 rounded-md border dark:border-border-dark text-xs bg-white dark:bg-surface-dark text-zinc-900 dark:text-zinc-100 transition-all outline-none focus:ring-2 focus:ring-primary/20 ${
+              className={`w-full h-9 px-3 rounded-md border dark:border-border-dark text-xs bg-white dark:bg-surface-dark text-zinc-900 dark:text-zinc-100 transition-colors outline-none focus:ring-2 focus:ring-primary/20 ${
                 errors.startDate ? 'border-rose-300 focus:border-rose-500' : 'border-zinc-200 focus:border-primary'
               }`}
             />
@@ -104,7 +104,7 @@ export default function InventoryPeriodForm({
               name="endDate"
               value={formData.endDate}
               onChange={handleChange}
-              className={`w-full h-9 px-3 rounded-md border dark:border-border-dark text-xs bg-white dark:bg-surface-dark text-zinc-900 dark:text-zinc-100 transition-all outline-none focus:ring-2 focus:ring-primary/20 ${
+              className={`w-full h-9 px-3 rounded-md border dark:border-border-dark text-xs bg-white dark:bg-surface-dark text-zinc-900 dark:text-zinc-100 transition-colors outline-none focus:ring-2 focus:ring-primary/20 ${
                 errors.endDate ? 'border-rose-300 focus:border-rose-500' : 'border-zinc-200 focus:border-primary'
               }`}
             />
@@ -123,7 +123,7 @@ export default function InventoryPeriodForm({
             name="status"
             value={formData.status}
             onChange={handleChange}
-            className="w-full h-9 px-3 rounded-md border border-zinc-200 text-xs bg-white transition-all outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+            className="w-full h-9 px-3 rounded-md border border-zinc-200 text-xs bg-white transition-colors outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
           >
             <option value="Open">Open</option>
             <option value="Closed">Closed</option>

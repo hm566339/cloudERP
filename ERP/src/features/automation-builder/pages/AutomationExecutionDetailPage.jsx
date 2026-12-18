@@ -274,7 +274,7 @@ export function AutomationExecutionDetailPage() {
                     return (
                       <div
                         key={stepKey}
-                        className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-sm transition-all"
+                        className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-sm transition-colors"
                       >
                         <div
                           onClick={() => toggleStep(stepKey)}

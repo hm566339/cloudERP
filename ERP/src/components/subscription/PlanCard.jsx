@@ -42,7 +42,7 @@ export default function PlanCard({
 
   return (
     <div
-      className={`bg-white dark:bg-[#161922] rounded-2xl border p-6 flex flex-col justify-between transition-all duration-200 hover:shadow-md ${
+      className={`bg-white dark:bg-[#161922] rounded-2xl border p-6 flex flex-col justify-between transition-colors duration-200 hover:shadow-md ${
         isCurrent
           ? 'border-emerald-300 dark:border-emerald-500/50 ring-2 ring-emerald-500/15 shadow-xs'
           : 'border-zinc-200/80 dark:border-[#2A2F3D] shadow-2xs hover:border-zinc-300 dark:hover:border-zinc-600'
@@ -92,7 +92,7 @@ export default function PlanCard({
 
           {/* Right: Price & Duration */}
           <div className="text-right shrink-0">
-            <div className="text-xl sm:text-2xl font-black text-zinc-900 dark:text-zinc-100 tracking-tight">
+            <div className="text-xl sm:text-2xl font-bold text-zinc-900 dark:text-zinc-100 tracking-tight">
               {priceDisplay}
             </div>
             <div className="text-xs font-semibold text-zinc-400 dark:text-zinc-500 flex items-center justify-end gap-1 mt-0.5">
@@ -231,7 +231,7 @@ export default function PlanCard({
               <button
                 type="button"
                 onClick={() => onCheckout(plan)}
-                className="inline-flex items-center gap-1.5 text-xs font-bold text-white bg-zinc-900 dark:bg-blue-600 hover:bg-zinc-800 dark:hover:bg-blue-500 border border-zinc-900 dark:border-blue-600 px-3.5 py-1.5 rounded-xl transition-all shadow-2xs active:scale-95 hover:shadow-xs"
+                className="inline-flex items-center gap-1.5 text-xs font-bold text-white bg-zinc-900 dark:bg-blue-600 hover:bg-zinc-800 dark:hover:bg-blue-500 border border-zinc-900 dark:border-blue-600 px-3.5 py-1.5 rounded-xl transition-colors shadow-2xs active:scale-95 hover:shadow-xs"
               >
                 <CreditCard size={13} />
                 <span>{plan.isTrial ? 'Choose Trial' : 'Upgrade Plan'}</span>

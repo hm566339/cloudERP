@@ -165,7 +165,7 @@ export default function SystemLogsPage() {
         <div className="flex items-center gap-2.5 shrink-0 self-start sm:self-auto">
           <button
             onClick={handleExport}
-            className="inline-flex items-center gap-1.5 h-9 px-3.5 bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] hover:bg-zinc-50 text-zinc-700 rounded-lg text-xs font-semibold transition-all shadow-2xs active:scale-95"
+            className="inline-flex items-center gap-1.5 h-9 px-3.5 bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] hover:bg-zinc-50 text-zinc-700 rounded-lg text-xs font-semibold transition-colors shadow-2xs active:scale-95"
             title="Export logs as CSV"
           >
             <Download size={14} />
@@ -173,7 +173,7 @@ export default function SystemLogsPage() {
           </button>
           <button
             onClick={handleClear}
-            className="inline-flex items-center gap-1.5 h-9 px-3.5 bg-rose-50 border border-rose-200 hover:bg-rose-100 text-rose-700 rounded-lg text-xs font-semibold transition-all shadow-2xs active:scale-95"
+            className="inline-flex items-center gap-1.5 h-9 px-3.5 bg-rose-50 border border-rose-200 hover:bg-rose-100 text-rose-700 rounded-lg text-xs font-semibold transition-colors shadow-2xs active:scale-95"
             title="Clear all logs"
           >
             <Trash2 size={14} />
@@ -197,7 +197,7 @@ export default function SystemLogsPage() {
                 value={searchQuery}
                 onChange={(e) => filterBarProps.onSearchChange(e.target.value)}
                 placeholder="Search logs by message or context..."
-                className="w-full h-10 pl-9 pr-8 bg-zinc-50/50 hover:bg-white focus:bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] focus:border-zinc-400 focus:ring-2 focus:ring-zinc-900/10/15 rounded-lg text-xs font-medium text-zinc-800 placeholder:text-zinc-400 outline-none transition-all"
+                className="w-full h-10 pl-9 pr-8 bg-zinc-50/50 hover:bg-white focus:bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] focus:border-zinc-400 focus:ring-2 focus:ring-zinc-900/10/15 rounded-lg text-xs font-medium text-zinc-800 placeholder:text-zinc-400 outline-none transition-colors"
               />
               {searchQuery && (
                 <button
@@ -221,7 +221,7 @@ export default function SystemLogsPage() {
             <CustomSelect
               value={filterLevel}
               onChange={(e) => filterBarProps.onFilterChange('level', e.target.value)}
-              className="w-full h-10 px-3 bg-zinc-50/50 hover:bg-white focus:bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-lg text-xs font-medium text-zinc-800 outline-none focus:border-zinc-400 focus:ring-2 focus:ring-zinc-900/10/15 transition-all cursor-pointer"
+              className="w-full h-10 px-3 bg-zinc-50/50 hover:bg-white focus:bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-lg text-xs font-medium text-zinc-800 outline-none focus:border-zinc-400 focus:ring-2 focus:ring-zinc-900/10/15 transition-colors cursor-pointer"
             >
               <option value="all">All Levels</option>
               <option value="debug">Debug</option>
@@ -237,7 +237,7 @@ export default function SystemLogsPage() {
             <button
               type="button"
               onClick={filterBarProps.onClearAll}
-              className="h-10 px-4 border border-zinc-200 dark:border-border-dark bg-white dark:bg-surface-dark hover:bg-zinc-50 dark:hover:bg-hover-dark/40 text-zinc-700 dark:text-zinc-300 rounded-lg text-xs font-medium transition-all shadow-2xs flex items-center justify-center gap-1.5 whitespace-nowrap"
+              className="h-10 px-4 border border-zinc-200 dark:border-border-dark bg-white dark:bg-surface-dark hover:bg-zinc-50 dark:hover:bg-hover-dark/40 text-zinc-700 dark:text-zinc-300 rounded-lg text-xs font-medium transition-colors shadow-2xs flex items-center justify-center gap-1.5 whitespace-nowrap"
               title="Reset filters"
             >
               <RotateCcw size={14} />

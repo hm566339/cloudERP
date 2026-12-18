@@ -318,7 +318,7 @@ export default function WorkflowActionButtons({
             type="button"
             disabled={submittingAction}
             onClick={() => setActiveModal('ACCEPT_BY_CUSTOMER')}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white hover:bg-indigo-700 transition-colors shadow-xs disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[var(--color-primary)] text-white hover:bg-[var(--color-primary-hover)] transition-colors shadow-xs disabled:opacity-50"
           >
             <CheckCircle2 size={13} />
             Accept by Customer
@@ -341,7 +341,7 @@ export default function WorkflowActionButtons({
                 }
                 handleTransitionClick(t);
               }}
-              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-zinc-900 text-white hover:bg-zinc-800 transition-all shadow-xs disabled:opacity-50 disabled:cursor-not-allowed"
+              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-zinc-900 text-white hover:bg-zinc-800 transition-colors shadow-xs disabled:opacity-50 disabled:cursor-not-allowed"
             >
               <FileText size={13} />
               {t.label || t.buttonLabel || `Convert to ${(t.targetDocumentType || t.targetDocType || '').replace('_', ' ')}`}
@@ -354,7 +354,7 @@ export default function WorkflowActionButtons({
       {/* Confirmation Modal */}
       {activeModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-xs p-4">
-          <div className="bg-white rounded-xl shadow-xl max-w-sm w-full p-5 space-y-4 animate-in fade-in zoom-in-95 duration-150">
+          <div className="bg-white rounded-xl shadow-sm max-w-sm w-full p-5 space-y-4 animate-in fade-in zoom-in-95 duration-150">
             <div className="flex items-center justify-between border-b border-zinc-100 dark:border-[#2A2F3D] pb-3">
               <h4 className="text-sm font-bold text-zinc-900">
                 Confirm {activeModal.replace(/_/g, ' ')}

@@ -15,7 +15,7 @@ export default function ExpenseAccountingModal({ isOpen, onClose, expense = null
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-zinc-950/60 backdrop-blur-sm p-4 animate-in fade-in duration-150">
-      <div className="bg-white dark:bg-[#161922] rounded-xl shadow-2xl border border-zinc-200 dark:border-[#2A2F3D] w-full max-w-2xl overflow-hidden animate-in zoom-in-95 duration-200">
+      <div className="bg-white dark:bg-[#161922] rounded-xl shadow-sm border border-zinc-200 dark:border-[#2A2F3D] w-full max-w-2xl overflow-hidden animate-in zoom-in-95 duration-200">
         <div className="flex items-center justify-between px-6 py-4 border-b border-zinc-200 dark:border-[#2A2F3D] bg-zinc-50/50 dark:bg-[#1D212C]">
           <div className="flex items-center gap-2.5">
             <div className="w-8 h-8 rounded-lg bg-zinc-900 text-white flex items-center justify-center">
@@ -79,7 +79,7 @@ export default function ExpenseAccountingModal({ isOpen, onClose, expense = null
                     <td className="p-3">
                       <span className={`px-2 py-0.5 rounded text-[8px] font-semibold border ${
                         line.nature === 'EXPENSE' ? 'bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-400 border-amber-200 dark:border-amber-800' :
-                        line.nature === 'LIABILITY' ? 'bg-purple-50 dark:bg-purple-950/40 text-purple-700 dark:text-purple-400 border-purple-200 dark:border-purple-800' :
+                        line.nature === 'LIABILITY' ? 'bg-[var(--color-primary-light)] dark:bg-[var(--color-primary-light)] text-[var(--color-primary)] dark:text-[var(--color-primary)] border-[var(--color-primary)]/40 dark:border-[var(--color-primary)]/40' :
                         'bg-blue-50 dark:bg-blue-950/40 text-blue-700 dark:text-[#4C8DFF] border-blue-200 dark:border-blue-800'
                       }`}>
                         {line.nature}

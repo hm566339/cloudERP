@@ -263,7 +263,7 @@ export default function AccountantLayout() {
 
       {/* Workspace context footer */}
       {selectedCompany && (
-        <div className="shrink-0 px-3 py-3 border-t border-zinc-100 dark:border-[#2A2F3D] bg-zinc-50/50 dark:bg-[#161922]/50 backdrop-blur-sm">
+        <div className="shrink-0 px-3 py-3 border-t border-zinc-100 dark:border-[#2A2F3D] bg-zinc-50/50 dark:bg-[#161922]/50">
           <div className="relative" ref={workspaceRef}>
             <WorkspaceCard onClick={() => { setSwitchTenantPopupOpen(false); setWorkspacePopupOpen(prev => !prev); }} isOpen={workspacePopupOpen} />
             <CompanyDetailsPopup open={workspacePopupOpen} />
@@ -276,7 +276,7 @@ export default function AccountantLayout() {
             <button
               type="button"
               onClick={() => { setWorkspacePopupOpen(false); setSwitchTenantPopupOpen(prev => !prev); }}
-              className="w-full flex items-center justify-center gap-2 text-[11px] font-semibold py-2 rounded-xl border border-zinc-200 dark:border-[#2A2F3D] bg-white dark:bg-[#1D212C] hover:bg-zinc-50 dark:hover:bg-[#222736] hover:border-zinc-300 dark:hover:border-[#3A4154] text-zinc-600 dark:text-[#E6E8EE] transition-all duration-200 shadow-sm active:scale-[0.98] cursor-pointer"
+              className="w-full flex items-center justify-center gap-2 text-[11px] font-semibold py-2 rounded-xl border border-zinc-200 dark:border-[#2A2F3D] bg-white dark:bg-[#1D212C] hover:bg-zinc-50 dark:hover:bg-[#222736] hover:border-zinc-300 dark:hover:border-[#3A4154] text-zinc-600 dark:text-[#E6E8EE] transition-colors duration-200 shadow-sm active:scale-[0.98] cursor-pointer"
             >
               <ArrowLeftRight size={14} />
               Switch Tenant
@@ -337,7 +337,7 @@ export default function AccountantLayout() {
         <div className="flex flex-col flex-1 h-full min-h-0 min-w-0 overflow-hidden">
 
           {/* Top Header */}
-          <header className="h-[56px] flex-none bg-white/80 dark:bg-zinc-900/80 backdrop-blur-md border-b border-zinc-200/80 dark:border-zinc-800/80 flex items-center justify-between px-3 sm:px-6 sticky top-0 z-50 shadow-[0_4px_20px_-10px_rgba(0,0,0,0.05)]">
+          <header className="h-[56px] flex-none bg-white/80 dark:bg-zinc-900/80 border-b border-zinc-200/80 dark:border-zinc-800/80 flex items-center justify-between px-3 sm:px-6 sticky top-0 z-50 shadow-[0_4px_20px_-10px_rgba(0,0,0,0.05)]">
             <div className="flex items-center gap-4">
               <button
                 onClick={handleToggleSidebar}
@@ -434,7 +434,7 @@ export default function AccountantLayout() {
                   title="Subscription Active"
                   className="hidden md:inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-700 dark:text-zinc-300 border border-zinc-200/80 dark:border-zinc-700/80 transition-colors shrink-0"
                 >
-                  <Sparkles size={11} className="text-indigo-600 dark:text-indigo-400" />
+                  <Sparkles size={11} className="text-[var(--color-primary)] dark:text-[var(--color-primary)]" />
                   <span>Active</span>
                 </Link>
               )}
@@ -484,9 +484,9 @@ export default function AccountantLayout() {
               <div className="relative">
                 <button
                   onClick={() => setProfileOpen(!profileOpen)}
-                  className="flex shrink-0 items-center gap-2.5 px-1.5 sm:px-2 py-1.5 hover:bg-zinc-50 dark:hover:bg-[#222736] rounded-xl transition-all duration-200 border border-transparent hover:border-zinc-200 dark:hover:border-[#2A2F3D] hover:shadow-sm group"
+                  className="flex shrink-0 items-center gap-2.5 px-1.5 sm:px-2 py-1.5 hover:bg-zinc-50 dark:hover:bg-[#222736] rounded-xl transition-colors duration-200 border border-transparent hover:border-zinc-200 dark:hover:border-[#2A2F3D] hover:shadow-sm group"
                 >
-                  <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-zinc-900 to-zinc-700 dark:from-blue-600 dark:to-indigo-600 text-white font-bold flex items-center justify-center text-xs shadow-sm group-hover:shadow transition-all">
+                  <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-zinc-900 to-zinc-700 dark:from-blue-600 dark:to-indigo-600 text-white font-bold flex items-center justify-center text-xs shadow-sm group-hover:shadow transition-colors">
                     {currentUser?.fullName?.charAt(0)?.toUpperCase() || currentUser?.username?.charAt(0)?.toUpperCase() || 'U'}
                   </div>
                   <div className="hidden md:block text-left">
@@ -499,7 +499,7 @@ export default function AccountantLayout() {
                 {profileOpen && (
                   <>
                     <div aria-hidden="true" className="fixed inset-0 z-30" onClick={() => setProfileOpen(false)} />
-                    <div className="absolute right-0 top-[110%] w-72 bg-white/90 dark:bg-[#161922]/95 backdrop-blur-xl border border-zinc-200/80 dark:border-[#2A2F3D] rounded-2xl shadow-[0_10px_40px_-10px_rgba(0,0,0,0.1)] py-2 z-40 animate-slide-up origin-top-right">
+                    <div className="absolute right-0 top-[110%] w-72 bg-white/90 dark:bg-[#161922]/95 border border-zinc-200/80 dark:border-[#2A2F3D] rounded-2xl shadow-[0_10px_40px_-10px_rgba(0,0,0,0.1)] py-2 z-40 animate-slide-up origin-top-right">
                       <div className="px-4 py-3.5 border-b border-zinc-100/80 dark:border-[#2A2F3D] mb-2 bg-zinc-50/50 dark:bg-[#1D212C] mx-2 rounded-xl space-y-1">
                         <p className="text-sm font-bold text-zinc-900 dark:text-[#E6E8EE] truncate">{currentUser?.fullName || currentUser?.username || 'User'}</p>
                         <p className="text-[10px] font-semibold text-zinc-500 dark:text-[#A0A6B5] capitalize truncate">{userRole.replace(/_/g, ' ')}</p>

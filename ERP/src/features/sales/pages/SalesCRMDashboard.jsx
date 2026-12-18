@@ -22,7 +22,7 @@ export default function SalesCRMDashboard() {
             <span className="text-[8px] font-bold text-zinc-400 dark:text-[#6B7184] uppercase tracking-widest">
               Total Customers
             </span>
-            <Users size={16} className="text-indigo-500" />
+            <Users size={16} className="text-[var(--color-primary)]" />
           </div>
           <p className="text-2xl font-bold text-zinc-900 dark:text-[#E6E8EE]">
             1,248

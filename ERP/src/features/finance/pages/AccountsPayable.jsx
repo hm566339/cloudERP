@@ -254,7 +254,7 @@ export default function AccountsPayable() {
                               icon: <ArrowRightCircle size={16} />,
                               tooltip: "Post to GL",
                               onClick: () => handleAction(vendorApiSlice.endpoints.postAPInvoice.initiate, bill.id, 'Invoice posted to GL'),
-                              className: "text-purple-600 dark:text-purple-400 hover:bg-purple-50 dark:hover:bg-purple-950/50 hover:text-purple-700"
+                              className: "text-[var(--color-primary)] dark:text-[var(--color-primary)] hover:bg-[var(--color-primary-light)] dark:hover:bg-[var(--color-primary-light)] hover:text-[var(--color-primary)]"
                             }
                           ] : []),
                           ...((bill.status === 'POSTED' || bill.status === 'PARTIAL_PAID' || bill.status === 'OUTSTANDING') && canUpdate && bill.outstandingAmount > 0 ? [

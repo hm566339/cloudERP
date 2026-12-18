@@ -132,7 +132,7 @@ export default function SuperAdminSettingsPage() {
                   key={id}
                   type="button"
                   onClick={() => dispatch(setThemeMode(id))}
-                  className={`flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl border text-xs font-semibold transition-all cursor-pointer ${
+                  className={`flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl border text-xs font-semibold transition-colors cursor-pointer ${
                     isActive
                       ? 'bg-[var(--color-primary)] text-white border-[var(--color-primary)] shadow-xs'
                       : 'bg-[var(--color-surface-2)] text-[var(--color-text-secondary)] border-[var(--color-border)] hover:text-[var(--color-text-primary)]'
@@ -195,7 +195,7 @@ export default function SuperAdminSettingsPage() {
               <Link
                 key={item.path}
                 to={item.path}
-                className="group rounded-2xl bg-[var(--color-surface)] border border-[var(--color-border)] hover:border-[var(--color-primary)]/60 p-5 transition-all flex flex-col justify-between gap-3"
+                className="group rounded-2xl bg-[var(--color-surface)] border border-[var(--color-border)] hover:border-[var(--color-primary)]/60 p-5 transition-colors flex flex-col justify-between gap-3"
               >
                 <div className="flex items-start justify-between gap-3">
                   <div className="w-9 h-9 rounded-xl bg-[var(--color-surface-2)] border border-[var(--color-border)] flex items-center justify-center text-[var(--color-primary)]">
@@ -203,7 +203,7 @@ export default function SuperAdminSettingsPage() {
                   </div>
                   <ArrowUpRight
                     size={15}
-                    className="text-[var(--color-text-secondary)] group-hover:text-[var(--color-primary)] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all"
+                    className="text-[var(--color-text-secondary)] group-hover:text-[var(--color-primary)] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-colors"
                   />
                 </div>
                 <div>

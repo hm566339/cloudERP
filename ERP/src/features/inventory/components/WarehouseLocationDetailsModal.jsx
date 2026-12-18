@@ -11,7 +11,7 @@ export default function WarehouseLocationDetailsModal({ isOpen, onClose, locatio
 
   return (
     <div className="fixed inset-0 z-[400] flex items-center justify-center bg-zinc-900/60 backdrop-blur-sm p-4">
-      <div className="bg-white dark:bg-card-dark w-full max-w-lg rounded-md shadow-2xl flex flex-col overflow-hidden animate-slide-up border border-zinc-200 dark:border-border-dark">
+      <div className="bg-white dark:bg-card-dark w-full max-w-lg rounded-md shadow-sm flex flex-col overflow-hidden animate-slide-up border border-zinc-200 dark:border-border-dark">
         
         {/* Header */}
         <div className="flex justify-between items-center px-5 py-3 border-b border-zinc-200 bg-zinc-50/80 shrink-0">

@@ -225,7 +225,7 @@ export default function ReportView({
           </div>
         ) : loading ? (
           <div className="p-12 text-center text-zinc-400">
-            <RefreshCw className="w-5 h-5 animate-spin mx-auto mb-2 text-indigo-600" />
+            <RefreshCw className="w-5 h-5 animate-spin mx-auto mb-2 text-[var(--color-primary)]" />
             <p className="text-xs">Generating report data...</p>
           </div>
         ) : data.length === 0 ? (

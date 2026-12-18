@@ -156,7 +156,7 @@ export default function ApPayments() {
             <p className="text-sm font-medium text-zinc-500 dark:text-zinc-400">Page Total Allocated</p>
             <p className="text-2xl font-bold text-zinc-900 dark:text-[#E6E8EE] mt-1">{formatCurrency(summaries.totalAllocated)}</p>
           </div>
-          <div className="w-10 h-10 bg-purple-50 dark:bg-purple-950/40 rounded-full flex items-center justify-center text-purple-600 dark:text-purple-400">
+          <div className="w-10 h-10 bg-[var(--color-primary-light)] dark:bg-[var(--color-primary-light)] rounded-full flex items-center justify-center text-[var(--color-primary)] dark:text-[var(--color-primary)]">
             <FileText size={20} />
           </div>
         </div>

@@ -351,8 +351,8 @@ export default function RFQForm() {
   const cardHead = 'flex items-center justify-between pb-1.5 border-b border-zinc-100 dark:border-[#2A2F3D]';
   const cardTitle = 'text-[11px] font-bold text-zinc-800 dark:text-zinc-200 uppercase tracking-wider';
   const label = 'text-[11px] font-semibold text-zinc-700 dark:text-zinc-300 block mb-1';
-  const field = (hasErr = false) => `input-field w-full h-8 text-[11px] text-zinc-700 dark:text-zinc-200 bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-md px-2 focus:ring-1 focus:ring-zinc-900/10 focus:border-zinc-400 outline-none transition-all ${hasErr ? 'border-rose-300' : ''}`;
-  const tableField = (hasErr = false) => `input-field w-full h-8 text-[11px] text-zinc-700 dark:text-zinc-200 bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-md px-1.5 focus:ring-1 focus:ring-zinc-900/10 focus:border-zinc-400 outline-none transition-all ${hasErr ? 'border-rose-300' : ''}`;
+  const field = (hasErr = false) => `input-field w-full h-8 text-[11px] text-zinc-700 dark:text-zinc-200 bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-md px-2 focus:ring-1 focus:ring-zinc-900/10 focus:border-zinc-400 outline-none transition-colors ${hasErr ? 'border-rose-300' : ''}`;
+  const tableField = (hasErr = false) => `input-field w-full h-8 text-[11px] text-zinc-700 dark:text-zinc-200 bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-md px-1.5 focus:ring-1 focus:ring-zinc-900/10 focus:border-zinc-400 outline-none transition-colors ${hasErr ? 'border-rose-300' : ''}`;
   const errText = 'text-[10px] text-rose-600 dark:text-rose-400 mt-0.5 font-medium';
   const btnSecondary = 'px-4 py-2 text-xs font-semibold text-zinc-600 dark:text-zinc-300 bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-md hover:bg-zinc-50 dark:hover:bg-[#222736] shadow-xs transition-colors flex items-center gap-2';
   const btnPrimary = 'px-4 py-2 text-xs font-bold text-white bg-primary rounded-md hover:bg-primary/90 shadow-xs disabled:opacity-50 disabled:cursor-not-allowed transition-colors flex items-center gap-2';
@@ -500,7 +500,7 @@ export default function RFQForm() {
                     }}
                     onFocus={() => setIsVendorDropdownOpen(true)}
                     placeholder="Add a vendor..."
-                    className={`w-full h-8 pl-8 pr-2 text-[11px] text-zinc-700 dark:text-zinc-200 bg-white dark:bg-surface-dark border dark:border-border-dark rounded-md outline-none transition-all ${errors.vendors ? 'border-rose-300 dark:border-rose-500' : 'border-zinc-200 dark:border-border-dark focus:border-zinc-400 dark:focus:border-primary/50 focus:ring-1 focus:ring-zinc-900/10'}`}
+                    className={`w-full h-8 pl-8 pr-2 text-[11px] text-zinc-700 dark:text-zinc-200 bg-white dark:bg-surface-dark border dark:border-border-dark rounded-md outline-none transition-colors ${errors.vendors ? 'border-rose-300 dark:border-rose-500' : 'border-zinc-200 dark:border-border-dark focus:border-zinc-400 dark:focus:border-primary/50 focus:ring-1 focus:ring-zinc-900/10'}`}
                   />
                 </div>
 

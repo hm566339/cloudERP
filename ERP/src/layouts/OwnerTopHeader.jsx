@@ -140,7 +140,7 @@ export default function OwnerTopHeader({
   }, [activeCompanyId, logoutApi, dispatch, navigate]);
 
   return (
-    <header className="h-[56px] flex-none bg-[var(--color-surface)]/90 backdrop-blur-md border-b border-[var(--color-border)] px-3 sm:px-6 sticky top-0 z-50 shadow-[0_4px_20px_-10px_rgba(0,0,0,0.05)] flex items-center justify-between gap-2 sm:gap-4">
+    <header className="h-[56px] flex-none bg-[var(--color-surface)]/90 border-b border-[var(--color-border)] px-3 sm:px-6 sticky top-0 z-50 shadow-[0_4px_20px_-10px_rgba(0,0,0,0.05)] flex items-center justify-between gap-2 sm:gap-4">
       {/* ── Left: Hamburger + Collapse Toggle + Breadcrumbs ── */}
       <div className="flex items-center gap-2 sm:gap-3 min-w-0">
         {/* Mobile Hamburger Button */}
@@ -194,7 +194,7 @@ export default function OwnerTopHeader({
             onChange={(e) => setSearchQuery(e.target.value)}
             onKeyDown={handleSearchKeyDown}
             placeholder="Search modules, companies, settings..."
-            className="w-full pl-9 pr-3 py-1.5 text-xs bg-white dark:bg-[#1D212C] border border-[var(--color-border)] rounded-xl placeholder:text-[var(--color-text-muted)] text-[var(--color-text-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)]/20 focus:border-[var(--color-primary)] dark:focus:bg-[#1D212C] transition-all shadow-xs"
+            className="w-full pl-9 pr-3 py-1.5 text-xs bg-white dark:bg-[#1D212C] border border-[var(--color-border)] rounded-xl placeholder:text-[var(--color-text-muted)] text-[var(--color-text-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)]/20 focus:border-[var(--color-primary)] dark:focus:bg-[#1D212C] transition-colors shadow-xs"
           />
         </div>
       </div>
@@ -228,7 +228,7 @@ export default function OwnerTopHeader({
           <Link
             to="/subscription"
             title="Subscription Active — All Modules Enabled"
-            className="hidden md:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 dark:bg-[#34C38F]/15 hover:bg-emerald-100 dark:hover:bg-[#34C38F]/25 text-emerald-700 dark:text-[#34C38F] border border-emerald-200/80 dark:border-[#34C38F]/30 transition-all shrink-0 shadow-sm"
+            className="hidden md:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 dark:bg-[#34C38F]/15 hover:bg-emerald-100 dark:hover:bg-[#34C38F]/25 text-emerald-700 dark:text-[#34C38F] border border-emerald-200/80 dark:border-[#34C38F]/30 transition-colors shrink-0 shadow-sm"
           >
             <CheckCircle2 size={12} className="text-emerald-600 dark:text-[#34C38F]" />
             <span>Active Plan</span>
@@ -354,9 +354,9 @@ export default function OwnerTopHeader({
           aria-label="User menu"
           aria-expanded={profileDropdownOpen}
           onClick={() => setProfileDropdownOpen(!profileDropdownOpen)}
-          className="flex items-center gap-2.5 px-2 py-1.5 hover:bg-zinc-50 dark:hover:bg-[#222736] rounded-xl transition-all duration-200 border border-transparent hover:border-zinc-200 dark:hover:border-[#2A2F3D] hover:shadow-xs group"
+          className="flex items-center gap-2.5 px-2 py-1.5 hover:bg-zinc-50 dark:hover:bg-[#222736] rounded-xl transition-colors duration-200 border border-transparent hover:border-zinc-200 dark:hover:border-[#2A2F3D] hover:shadow-xs group"
         >
-          <div className="w-8 h-8 rounded-xl bg-[var(--color-primary)] text-white font-bold flex items-center justify-center text-xs shadow-xs group-hover:shadow transition-all">
+          <div className="w-8 h-8 rounded-xl bg-[var(--color-primary)] text-white font-bold flex items-center justify-center text-xs shadow-xs group-hover:shadow transition-colors">
             {ownerName.charAt(0).toUpperCase()}
           </div>
           <div className="hidden md:block text-left">
@@ -373,7 +373,7 @@ export default function OwnerTopHeader({
               onClick={() => setProfileDropdownOpen(false)}
               aria-hidden="true"
             />
-            <div className="absolute right-0 top-[110%] w-72 max-w-[calc(100vw-1.5rem)] bg-[var(--color-surface)] backdrop-blur-xl border border-[var(--color-border)] rounded-2xl shadow-[0_10px_40px_-10px_rgba(0,0,0,0.1)] dark:shadow-2xl py-2 z-40 animate-slide-up origin-top-right">
+            <div className="absolute right-0 top-[110%] w-72 max-w-[calc(100vw-1.5rem)] bg-[var(--color-surface)] border border-[var(--color-border)] rounded-2xl shadow-[0_10px_40px_-10px_rgba(0,0,0,0.1)] dark:shadow-2xl py-2 z-40 animate-slide-up origin-top-right">
               {/* User Info Header */}
               <div className="px-4 py-3.5 border-b border-[var(--color-border)] mb-2 bg-[var(--color-surface-2)] mx-2 rounded-xl space-y-1">
                 <p className="text-sm font-bold text-[var(--color-text-primary)] truncate">{ownerName}</p>

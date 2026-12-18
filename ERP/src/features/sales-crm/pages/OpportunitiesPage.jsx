@@ -386,7 +386,7 @@ return (
         <div className="flex items-center bg-zinc-100 dark:bg-[#1C202B] p-0.5 rounded-lg border border-zinc-200 dark:border-[#2A2F3D]">
           <button
             onClick={() => setViewMode('kanban')}
-            className={`px-2.5 py-1 rounded-md text-xs font-semibold flex items-center gap-1.5 transition-all ${viewMode === 'kanban'
+            className={`px-2.5 py-1 rounded-md text-xs font-semibold flex items-center gap-1.5 transition-colors ${viewMode === 'kanban'
                 ? 'bg-white dark:bg-[#161922] shadow text-primary'
                 : 'text-zinc-500'
               }`}
@@ -395,7 +395,7 @@ return (
           </button>
           <button
             onClick={() => setViewMode('table')}
-            className={`px-2.5 py-1 rounded-md text-xs font-semibold flex items-center gap-1.5 transition-all ${viewMode === 'table'
+            className={`px-2.5 py-1 rounded-md text-xs font-semibold flex items-center gap-1.5 transition-colors ${viewMode === 'table'
                 ? 'bg-white dark:bg-[#161922] shadow text-primary'
                 : 'text-zinc-500'
               }`}

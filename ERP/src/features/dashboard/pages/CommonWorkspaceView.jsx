@@ -155,7 +155,7 @@ export default function CommonWorkspaceView() {
   return (
     <div className="min-h-screen bg-[#E8E9DF] dark:bg-[#0F1117] flex flex-col font-sans text-zinc-900 dark:text-[#E6E8EE] selection:bg-zinc-900 selection:text-white">
       {/* ── Top Bar / Global Header ── */}
-      <header className="sticky top-0 z-30 bg-[#F7F7F0]/95 dark:bg-card-dark/95 backdrop-blur-md border-b border-[#D5D8CA] dark:border-border-dark shadow-xs transition-all">
+      <header className="sticky top-0 z-30 bg-[#F7F7F0]/95 dark:bg-card-dark/95 border-b border-[#D5D8CA] dark:border-border-dark shadow-xs transition-colors">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
 
           {/* Brand Logo & Organization Context */}
@@ -167,7 +167,7 @@ export default function CommonWorkspaceView() {
             <div className="flex items-center gap-2">
               <div className="flex flex-col">
                 <div className="flex items-center gap-2">
-                  <span className="text-sm font-display font-black text-zinc-900 tracking-tight capitalize">
+                  <span className="text-sm font-display font-bold text-zinc-900 tracking-tight capitalize">
                     {orgName}
                   </span>
                   {orgCode && (
@@ -256,7 +256,7 @@ export default function CommonWorkspaceView() {
               <button
                 type="button"
                 onClick={() => setProfileDropdownOpen(!profileDropdownOpen)}
-                className="flex items-center gap-2 px-2.5 py-1.5 rounded-xl border border-zinc-200/90 dark:border-border-dark hover:bg-zinc-50 dark:hover:bg-hover-dark/40 bg-white dark:bg-surface-dark transition-all shadow-2xs group"
+                className="flex items-center gap-2 px-2.5 py-1.5 rounded-xl border border-zinc-200/90 dark:border-border-dark hover:bg-zinc-50 dark:hover:bg-hover-dark/40 bg-white dark:bg-surface-dark transition-colors shadow-2xs group"
               >
                 <div className="w-7 h-7 rounded-lg bg-zinc-900 text-white font-bold text-xs flex items-center justify-center shadow-xs">
                   {userName.charAt(0).toUpperCase()}
@@ -415,7 +415,7 @@ export default function CommonWorkspaceView() {
                   <div className="pt-5 mt-4 border-t border-zinc-100">
                     <Link
                       to={mod.path}
-                      className={`w-full h-10 inline-flex items-center justify-center gap-2 rounded-xl text-xs font-bold transition-all shadow-xs group-hover:shadow-md ${mod.buttonBg}`}
+                      className={`w-full h-10 inline-flex items-center justify-center gap-2 rounded-xl text-xs font-bold transition-colors shadow-xs group-hover:shadow-md ${mod.buttonBg}`}
                     >
                       <span>Open {mod.name.split(' ')[0]}</span>
                       <ArrowRight size={14} className="group-hover:translate-x-1 transition-transform" />

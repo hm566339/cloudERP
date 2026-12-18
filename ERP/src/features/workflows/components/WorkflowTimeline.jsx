@@ -8,7 +8,7 @@ const ACTION_ICONS = {
   APPROVE: { icon: CheckCircle2, color: 'text-emerald-500 bg-emerald-50 border-emerald-200' },
   REJECT: { icon: XCircle, color: 'text-red-500 bg-red-50 border-red-200' },
   RETURN: { icon: RotateCcw, color: 'text-amber-500 bg-amber-50 border-amber-200' },
-  DELEGATE: { icon: User, color: 'text-indigo-500 bg-indigo-50 border-indigo-200' },
+  DELEGATE: { icon: User, color: 'text-[var(--color-primary)] bg-[var(--color-primary-light)] border-[var(--color-primary)]/40' },
   CANCEL: { icon: XCircle, color: 'text-zinc-500 bg-zinc-50 border-zinc-200' },
 };
 

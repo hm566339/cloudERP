@@ -166,7 +166,7 @@ export default function SalesOrderDetails() {
                 {canCreate('DELIVERY_CHALLANS') && (
                   <button
                     onClick={() => setDcOpen(true)}
-                    className="px-4 py-2 text-sm font-semibold text-white bg-zinc-900 dark:bg-[#4C8DFF] rounded-lg hover:bg-zinc-800 dark:hover:bg-[#6AA1FF] transition-all flex items-center gap-2 shadow-sm"
+                    className="px-4 py-2 text-sm font-semibold text-white bg-zinc-900 dark:bg-[#4C8DFF] rounded-lg hover:bg-zinc-800 dark:hover:bg-[#6AA1FF] transition-colors flex items-center gap-2 shadow-sm"
                   >
                     <Truck size={15} /> Delivery Challan
                   </button>
@@ -175,7 +175,7 @@ export default function SalesOrderDetails() {
                   onClick={handleGenerateInvoice}
                   disabled={!invoiceEligibility.allowed}
                   title={invoiceEligibility.allowed ? 'Generate Sales Invoice from Order' : invoiceEligibility.reason}
-                  className="px-4 py-2 text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-lg transition-all flex items-center gap-2 shadow-sm disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="px-4 py-2 text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-lg transition-colors flex items-center gap-2 shadow-sm disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   <FileText size={15} /> Generate Invoice
                 </button>
@@ -187,7 +187,7 @@ export default function SalesOrderDetails() {
               audit={order.audit}
               className="!w-9 !h-9 bg-white dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] shadow-sm hover:bg-zinc-50 dark:hover:bg-[#222736]"
             />
-            <button className="w-9 h-9 flex items-center justify-center text-zinc-500 dark:text-[#6B7184] hover:text-zinc-700 dark:hover:text-[#E6E8EE] bg-white dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] rounded-lg hover:bg-zinc-50 dark:hover:bg-[#222736] transition-all shadow-sm">
+            <button className="w-9 h-9 flex items-center justify-center text-zinc-500 dark:text-[#6B7184] hover:text-zinc-700 dark:hover:text-[#E6E8EE] bg-white dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] rounded-lg hover:bg-zinc-50 dark:hover:bg-[#222736] transition-colors shadow-sm">
               <Edit size={16} />
             </button>
           </div>
@@ -281,7 +281,7 @@ export default function SalesOrderDetails() {
       {items.length > 0 && (
         <div className="bg-white dark:bg-[#161922] rounded-xl border border-zinc-200 dark:border-[#2A2F3D] shadow-sm overflow-hidden mb-6">
           <div className="px-5 py-3 border-b border-zinc-100 dark:border-[#2A2F3D] bg-zinc-50/80 dark:bg-[#1D212C] flex items-center gap-2">
-            <span className="text-indigo-500"><Package size={15} /></span>
+            <span className="text-[var(--color-primary)]"><Package size={15} /></span>
             <h2 className="text-xs font-bold text-zinc-700 dark:text-[#E6E8EE] uppercase tracking-wider">Order Items</h2>
           </div>
           <div className="overflow-x-auto min-w-0 max-w-full custom-scrollbar">
@@ -317,7 +317,7 @@ export default function SalesOrderDetails() {
                             <span className="cursor-help flex items-center gap-1 text-zinc-700 dark:text-[#A0A6B5]">
                               {fmt(taxes.taxAmount)} <HelpCircle size={12} className="text-zinc-400 dark:text-[#6B7184]" />
                             </span>
-                            <div className="absolute bottom-full right-0 mb-2 w-44 p-2 bg-zinc-800 text-white text-xs rounded shadow-lg opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all z-50">
+                            <div className="absolute bottom-full right-0 mb-2 w-44 p-2 bg-zinc-800 text-white text-xs rounded shadow-lg opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-colors z-50">
                               {taxes.cgstAmount > 0 && <div className="flex justify-between py-0.5"><span>CGST</span><span>{fmt(taxes.cgstAmount)}</span></div>}
                               {taxes.sgstAmount > 0 && <div className="flex justify-between py-0.5"><span>SGST</span><span>{fmt(taxes.sgstAmount)}</span></div>}
                               {taxes.igstAmount > 0 && <div className="flex justify-between py-0.5"><span>IGST</span><span>{fmt(taxes.igstAmount)}</span></div>}
@@ -393,7 +393,7 @@ export default function SalesOrderDetails() {
                 <span className="text-base font-bold text-zinc-900 dark:text-[#E6E8EE] uppercase tracking-wide">Grand Total</span>
                 <div className="text-right">
                   <span className="text-sm text-zinc-500 dark:text-[#6B7184] mr-1">{order.currency || 'INR'}</span>
-                  <span className="text-2xl font-black text-indigo-700 dark:text-indigo-400">{fmt(amounts.total)}</span>
+                  <span className="text-2xl font-bold text-[var(--color-primary)] dark:text-[var(--color-primary)]">{fmt(amounts.total)}</span>
                 </div>
               </div>
             </div>

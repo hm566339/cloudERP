@@ -64,7 +64,7 @@ export default function LeadConversionSection({ lead, companyId, onOpenConvert }
 
           <button
             onClick={onOpenConvert}
-            className="inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-primary hover:bg-primary/90 text-white rounded-xl text-xs font-bold transition-all shadow-sm shrink-0"
+            className="inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-primary hover:bg-primary/90 text-white rounded-xl text-xs font-bold transition-colors shadow-sm shrink-0"
           >
             <ArrowRightLeft size={15} /> Convert Lead to Deal
           </button>

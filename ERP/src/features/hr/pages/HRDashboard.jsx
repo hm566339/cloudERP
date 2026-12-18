@@ -43,7 +43,7 @@ export default function HRDashboard() {
     { label: 'Total Employees', value: empTotal, icon: Users, path: `${hrBase}/employees`, accent: 'text-blue-600 bg-blue-50 dark:bg-blue-950/30 dark:text-blue-400' },
     { label: 'Attendance Records', value: attTotal, icon: Clock, path: `${hrBase}/attendance`, accent: 'text-emerald-600 bg-emerald-50 dark:bg-emerald-950/30 dark:text-emerald-400' },
     { label: 'Leave Applications', value: leaveTotal, icon: Calendar, path: `${hrBase}/leave`, accent: 'text-amber-600 bg-amber-50 dark:bg-amber-950/30 dark:text-amber-400' },
-    { label: 'Payroll Runs', value: runTotal, icon: Wallet, path: `${hrBase}/payroll`, accent: 'text-purple-600 bg-purple-50 dark:bg-purple-950/30 dark:text-purple-400' },
+    { label: 'Payroll Runs', value: runTotal, icon: Wallet, path: `${hrBase}/payroll`, accent: 'text-[var(--color-primary)] bg-[var(--color-primary-light)] dark:bg-[var(--color-primary-light)] dark:text-[var(--color-primary)]' },
   ];
 
   const quickLinks = [

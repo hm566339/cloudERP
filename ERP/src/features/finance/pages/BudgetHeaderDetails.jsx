@@ -28,7 +28,7 @@ const ProgressBar = ({ allocated, utilized }) => {
   const colorClass = pct > 100 ? 'bg-red-500' : pct > 85 ? 'bg-amber-500' : 'bg-emerald-500';
   return (
     <div className="w-full h-2 rounded-full bg-zinc-100 dark:bg-[#222736] overflow-hidden">
-      <div className={`${colorClass} h-full transition-all duration-500`} style={{ width: `${pct}%` }} />
+      <div className={`${colorClass} h-full transition-colors duration-500`} style={{ width: `${pct}%` }} />
     </div>
   );
 };
@@ -321,7 +321,7 @@ export default function BudgetHeaderDetails() {
                     <span className="font-semibold text-emerald-700 dark:text-emerald-400">{formatPct(metrics.overallUtilization)}</span>
                   </div>
                   <div className="h-2 rounded-full bg-zinc-100 dark:bg-[#222736] overflow-hidden">
-                    <div className="h-full bg-emerald-500 transition-all duration-500" style={{ width: `${Math.min(metrics.overallUtilization, 100)}%` }} />
+                    <div className="h-full bg-emerald-500 transition-colors duration-500" style={{ width: `${Math.min(metrics.overallUtilization, 100)}%` }} />
                   </div>
                 </div>
                 <div className="space-y-2">
@@ -330,7 +330,7 @@ export default function BudgetHeaderDetails() {
                     <span className="font-semibold text-teal-700 dark:text-teal-400">{formatPct(metrics.overallAllocation)}</span>
                   </div>
                   <div className="h-2 rounded-full bg-zinc-100 dark:bg-[#222736] overflow-hidden">
-                    <div className="h-full bg-teal-600 transition-all duration-500" style={{ width: `${Math.min(metrics.overallAllocation, 100)}%` }} />
+                    <div className="h-full bg-teal-600 transition-colors duration-500" style={{ width: `${Math.min(metrics.overallAllocation, 100)}%` }} />
                   </div>
                 </div>
                 <div className="space-y-2">
@@ -339,7 +339,7 @@ export default function BudgetHeaderDetails() {
                     <span className="font-semibold text-amber-700 dark:text-amber-400">{formatPct(metrics.overallRemaining)}</span>
                   </div>
                   <div className="h-2 rounded-full bg-zinc-100 dark:bg-[#222736] overflow-hidden">
-                    <div className="h-full bg-amber-500 transition-all duration-500" style={{ width: `${Math.min(metrics.overallRemaining, 100)}%` }} />
+                    <div className="h-full bg-amber-500 transition-colors duration-500" style={{ width: `${Math.min(metrics.overallRemaining, 100)}%` }} />
                   </div>
                 </div>
               </div>
@@ -399,7 +399,7 @@ export default function BudgetHeaderDetails() {
                         <div className="text-xs uppercase tracking-[0.18em] text-zinc-500 dark:text-zinc-400">{formatPct(utilization)}</div>
                       </div>
                       <div className="h-3 rounded-full bg-zinc-100 dark:bg-[#222736] overflow-hidden">
-                        <div className={`h-full ${utilization > 100 ? 'bg-red-500' : 'bg-emerald-500'} transition-all duration-500`} style={{ width: `${Math.min(utilization, 100)}%` }} />
+                        <div className={`h-full ${utilization > 100 ? 'bg-red-500' : 'bg-emerald-500'} transition-colors duration-500`} style={{ width: `${Math.min(utilization, 100)}%` }} />
                       </div>
                     </div>
                   );

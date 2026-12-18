@@ -364,8 +364,8 @@ export default function LeadDetailsPage() {
     {
       label: 'Add Task',
       icon: CheckSquare,
-      iconBg: 'bg-purple-50',
-      iconColor: 'text-purple-600',
+      iconBg: 'bg-[var(--color-primary-light)]',
+      iconColor: 'text-[var(--color-primary)]',
       trailingIcon: Plus,
       onClick: () => setIsTaskOpen(true),
     },

@@ -302,7 +302,7 @@ const columns = useMemo(() => [
         CREATE: 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-300 dark:border-emerald-900/40',
         UPDATE: 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/40 dark:text-amber-300 dark:border-amber-900/40',
         DELETE: 'bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-950/40 dark:text-rose-300 dark:border-rose-900/40',
-        APPROVE: 'bg-purple-50 text-purple-700 border-purple-200 dark:bg-purple-950/40 dark:text-purple-300 dark:border-purple-900/40',
+        APPROVE: 'bg-[var(--color-primary-light)] text-[var(--color-primary)] border-[var(--color-primary)]/40 dark:bg-[var(--color-primary-light)] dark:text-[var(--color-primary)] dark:border-[var(--color-primary)]/40',
         EXPORT: 'bg-cyan-50 text-cyan-700 border-cyan-200 dark:bg-cyan-950/40 dark:text-cyan-300 dark:border-cyan-900/40',
       };
       const colorCls = actionColors[row.permissionType] || 'bg-zinc-100 text-zinc-700 border-zinc-200';
@@ -388,7 +388,7 @@ const rowActions = useMemo(() => [
     icon: Edit2,
     onClick: (row) => handleOpenEdit(row),
     tooltip: 'Edit Permission',
-    className: 'hover:text-indigo-600 hover:bg-indigo-50 dark:hover:bg-indigo-950/40',
+    className: 'hover:text-[var(--color-primary)] hover:bg-[var(--color-primary-light)] dark:hover:bg-[var(--color-primary-light)]',
   },
   {
     key: 'delete',

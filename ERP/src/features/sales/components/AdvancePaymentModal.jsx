@@ -129,9 +129,9 @@ export default function AdvancePaymentModal({ isOpen, onClose, pi, companyId, on
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-zinc-900/50 backdrop-blur-sm animate-in fade-in duration-200">
-      <div className="bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-xl shadow-xl w-full max-w-2xl overflow-hidden flex flex-col max-h-[90vh] animate-in zoom-in-95 duration-200">
+      <div className="bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-xl shadow-sm w-full max-w-2xl overflow-hidden flex flex-col max-h-[90vh] animate-in zoom-in-95 duration-200">
         <div className="flex items-center justify-between px-6 py-4 border-b border-zinc-100 dark:border-[#2A2F3D]">
-          <div className="flex items-center gap-2 text-indigo-600 dark:text-indigo-400">
+          <div className="flex items-center gap-2 text-[var(--color-primary)] dark:text-[var(--color-primary)]">
             <Banknote size={20} />
             <h2 className="text-lg font-bold text-zinc-900 dark:text-[#E6E8EE]">Record Advance Payment</h2>
           </div>
@@ -141,8 +141,8 @@ export default function AdvancePaymentModal({ isOpen, onClose, pi, companyId, on
         </div>
 
         <div className="overflow-y-auto flex-1 p-6 bg-zinc-50/50 dark:bg-[#0F1117]">
-          <div className="mb-6 p-4 bg-indigo-50/50 dark:bg-indigo-950/20 border border-indigo-100 dark:border-indigo-900/30 rounded-lg">
-            <h3 className="text-xs font-bold text-indigo-800 dark:text-indigo-400 uppercase tracking-wider mb-3">Proforma Invoice Details</h3>
+          <div className="mb-6 p-4 bg-[var(--color-primary-light)]/50 dark:bg-[var(--color-primary-light)] border border-[var(--color-primary)]/40 dark:border-[var(--color-primary)]/40 rounded-lg">
+            <h3 className="text-xs font-bold text-[var(--color-primary)] dark:text-[var(--color-primary)] uppercase tracking-wider mb-3">Proforma Invoice Details</h3>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
               <div>
                 <span className="block text-zinc-500 dark:text-[#A0A6B5] mb-1">PI Number</span>
@@ -157,8 +157,8 @@ export default function AdvancePaymentModal({ isOpen, onClose, pi, companyId, on
                 <span className="font-semibold text-zinc-900 dark:text-[#E6E8EE]">{curr} {fmt(pi.totalAmount)}</span>
               </div>
               <div>
-                <span className="block text-indigo-600 dark:text-indigo-400 font-medium mb-1">Advance Required</span>
-                <span className="font-bold text-indigo-700 dark:text-indigo-400">{curr} {fmt(pi.advanceAmount)}</span>
+                <span className="block text-[var(--color-primary)] dark:text-[var(--color-primary)] font-medium mb-1">Advance Required</span>
+                <span className="font-bold text-[var(--color-primary)] dark:text-[var(--color-primary)]">{curr} {fmt(pi.advanceAmount)}</span>
               </div>
             </div>
           </div>

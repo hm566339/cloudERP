@@ -45,7 +45,7 @@ function CopyButton({ text, label, dispatch }) {
   return (
     <button
       onClick={handleCopy}
-      className={`p-1.5 rounded-md border transition-all ${
+      className={`p-1.5 rounded-md border transition-colors ${
         copied
           ? 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-800 text-emerald-600 dark:text-emerald-400'
           : 'bg-white dark:bg-[#1D212C] border-zinc-200 dark:border-[#2A2F3D] text-zinc-400 dark:text-[#A0A6B5] hover:text-zinc-700 dark:hover:text-[#E6E8EE] shadow-sm'
@@ -209,7 +209,7 @@ export default function ModuleDetails() {
           <button
             type="button"
             onClick={handleToggleStatus}
-            className={`h-8 px-3 rounded-lg text-xs font-semibold border transition-all inline-flex items-center gap-1.5 shadow-2xs ${
+            className={`h-8 px-3 rounded-lg text-xs font-semibold border transition-colors inline-flex items-center gap-1.5 shadow-2xs ${
               isActive
                 ? 'text-amber-700 border-amber-200 bg-amber-50/70 hover:bg-amber-100'
                 : 'text-emerald-700 border-emerald-200 bg-emerald-50/70 hover:bg-emerald-100'
@@ -221,7 +221,7 @@ export default function ModuleDetails() {
           <button
             type="button"
             onClick={handleDelete}
-            className="h-8 px-3 rounded-lg text-xs font-semibold text-rose-700 border border-rose-200 bg-rose-50/70 hover:bg-rose-100 transition-all inline-flex items-center gap-1.5 shadow-2xs"
+            className="h-8 px-3 rounded-lg text-xs font-semibold text-rose-700 border border-rose-200 bg-rose-50/70 hover:bg-rose-100 transition-colors inline-flex items-center gap-1.5 shadow-2xs"
           >
             <Trash2 size={13} />
             <span>Delete</span>
@@ -234,7 +234,7 @@ export default function ModuleDetails() {
         <div className="flex flex-col md:flex-row md:items-start justify-between gap-5">
           {/* Avatar & Title */}
           <div className="flex items-start gap-4 sm:gap-5">
-            <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-blue-600 via-indigo-600 to-indigo-700 flex items-center justify-center text-white text-2xl font-black shrink-0 shadow-sm border border-indigo-200 dark:border-indigo-800">
+            <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-blue-600 via-indigo-600 to-indigo-700 flex items-center justify-center text-white text-2xl font-bold shrink-0 shadow-sm border border-[var(--color-primary)]/40 dark:border-[var(--color-primary)]/40">
               <Layers size={28} />
             </div>
 
@@ -294,7 +294,7 @@ export default function ModuleDetails() {
                   </span>
                 )}
 
-                <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-indigo-700 bg-indigo-50 border border-indigo-200/80 px-2.5 py-0.5 rounded-full">
+                <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[var(--color-primary)] bg-[var(--color-primary-light)] border border-[var(--color-primary)]/40 px-2.5 py-0.5 rounded-full">
                   <Cpu size={12} />
                   System Service
                 </span>
@@ -383,7 +383,7 @@ export default function ModuleDetails() {
           {/* Audit & Telemetry */}
           <div className="bg-white dark:bg-[#161922] rounded-2xl border border-zinc-200/90 dark:border-[#2A2F3D] shadow-2xs overflow-hidden">
             <div className="p-4 border-b border-zinc-100 dark:border-[#2A2F3D] bg-white dark:bg-[#1D212C] flex items-center gap-2.5">
-              <div className="w-8 h-8 rounded-lg bg-indigo-50 dark:bg-indigo-950/40 text-indigo-700 dark:text-indigo-400 flex items-center justify-center border border-indigo-100 dark:border-indigo-900/40">
+              <div className="w-8 h-8 rounded-lg bg-[var(--color-primary-light)] dark:bg-[var(--color-primary-light)] text-[var(--color-primary)] dark:text-[var(--color-primary)] flex items-center justify-center border border-[var(--color-primary)]/40 dark:border-[var(--color-primary)]/40">
                 <Clock size={15} />
               </div>
               <div>

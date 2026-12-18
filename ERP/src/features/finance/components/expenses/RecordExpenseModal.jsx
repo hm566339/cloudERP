@@ -380,7 +380,7 @@ export default function RecordExpenseModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-zinc-950/60 backdrop-blur-sm p-4 animate-in fade-in duration-150">
-      <div className="bg-white dark:bg-[#161922] rounded-xl shadow-2xl border border-zinc-200 dark:border-[#2A2F3D] w-full max-w-4xl max-h-[92vh] flex flex-col overflow-hidden animate-in zoom-in-95 duration-200">
+      <div className="bg-white dark:bg-[#161922] rounded-xl shadow-sm border border-zinc-200 dark:border-[#2A2F3D] w-full max-w-4xl max-h-[92vh] flex flex-col overflow-hidden animate-in zoom-in-95 duration-200">
         {/* Header */}
         <div className="flex items-center justify-between px-6 py-4 border-b border-zinc-200 dark:border-[#2A2F3D] bg-zinc-50/50 dark:bg-[#1D212C] shrink-0">
           <div className="flex items-center gap-2.5">
@@ -560,7 +560,7 @@ export default function RecordExpenseModal({
             const isExceeded = totalAmount > remAmt;
 
             return (
-              <div className={`p-3.5 rounded-xl border text-xs transition-all ${
+              <div className={`p-3.5 rounded-xl border text-xs transition-colors ${
                 isExceeded
                   ? 'bg-rose-50/70 dark:bg-rose-950/30 border-rose-200 dark:border-rose-800/40'
                   : 'bg-zinc-50/80 dark:bg-[#1D212C] border-zinc-200 dark:border-[#2A2F3D]'

@@ -333,7 +333,7 @@ export default function PaymentVouchers() {
                       type="date"
                       value={filters.voucherDateFrom || ''}
                       onChange={(e) => setFilter('voucherDateFrom', e.target.value)}
-                      className="w-full h-9 px-3 bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-lg text-xs font-medium text-zinc-800 focus:border-zinc-400 focus:ring-1 focus:ring-zinc-900/10 outline-none transition-all"
+                      className="w-full h-9 px-3 bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-lg text-xs font-medium text-zinc-800 focus:border-zinc-400 focus:ring-1 focus:ring-zinc-900/10 outline-none transition-colors"
                     />
                   </div>
                   
@@ -346,7 +346,7 @@ export default function PaymentVouchers() {
                       type="date"
                       value={filters.voucherDateTo || ''}
                       onChange={(e) => setFilter('voucherDateTo', e.target.value)}
-                      className="w-full h-9 px-3 bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-lg text-xs font-medium text-zinc-800 focus:border-zinc-400 focus:ring-1 focus:ring-zinc-900/10 outline-none transition-all"
+                      className="w-full h-9 px-3 bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-lg text-xs font-medium text-zinc-800 focus:border-zinc-400 focus:ring-1 focus:ring-zinc-900/10 outline-none transition-colors"
                     />
                   </div>
 
@@ -358,7 +358,7 @@ export default function PaymentVouchers() {
                     <CustomSelect
                       value={filters.paymentStatuses || ''}
                       onChange={(e) => setFilter('paymentStatuses', e.target.value)}
-                      className="w-full h-9 px-3 bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-lg text-xs font-medium text-zinc-800 focus:border-zinc-400 focus:ring-1 focus:ring-zinc-900/10 outline-none transition-all cursor-pointer"
+                      className="w-full h-9 px-3 bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-lg text-xs font-medium text-zinc-800 focus:border-zinc-400 focus:ring-1 focus:ring-zinc-900/10 outline-none transition-colors cursor-pointer"
                     >
                       <option value="">All Statuses</option>
                       <option value="DRAFT">DRAFT</option>
@@ -378,7 +378,7 @@ export default function PaymentVouchers() {
                   <button
                     type="button"
                     onClick={handleClearFilters}
-                    className="h-9 px-3 text-xs font-semibold text-zinc-600 hover:text-zinc-900 bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-lg hover:bg-zinc-50 transition-all flex items-center gap-1.5 active:scale-95"
+                    className="h-9 px-3 text-xs font-semibold text-zinc-600 hover:text-zinc-900 bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-lg hover:bg-zinc-50 transition-colors flex items-center gap-1.5 active:scale-95"
                     title="Reset All Filters"
                   >
                     <RotateCcw size={14} />
@@ -388,7 +388,7 @@ export default function PaymentVouchers() {
                   <button
                     type="button"
                     onClick={() => setShowAdvancedFilters(!showAdvancedFilters)}
-                    className={`h-9 px-3 text-xs font-semibold rounded-lg border transition-all flex items-center gap-1.5 active:scale-95 ${
+                    className={`h-9 px-3 text-xs font-semibold rounded-lg border transition-colors flex items-center gap-1.5 active:scale-95 ${
                       showAdvancedFilters || activeAdvancedFilterCount > 0
                         ? 'bg-zinc-100 border-zinc-300 text-zinc-900 shadow-sm'
                         : 'bg-white dark:bg-surface-dark border-zinc-200 dark:border-border-dark text-zinc-700 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-hover-dark/40'
@@ -407,7 +407,7 @@ export default function PaymentVouchers() {
                   <button
                     type="button"
                     onClick={() => refetch()}
-                    className="h-9 w-9 text-zinc-500 hover:text-zinc-800 bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-lg hover:bg-zinc-50 flex items-center justify-center transition-all active:scale-95"
+                    className="h-9 w-9 text-zinc-500 hover:text-zinc-800 bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-lg hover:bg-zinc-50 flex items-center justify-center transition-colors active:scale-95"
                     title="Refresh List"
                   >
                     <RefreshCw size={14} className={isLoading || isFetching ? 'animate-spin' : ''} />
@@ -524,7 +524,7 @@ export default function PaymentVouchers() {
           {/* Table */}
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm whitespace-nowrap">
-              <thead className="bg-zinc-50/80 sticky top-0 z-10 backdrop-blur-xs border-b border-zinc-200 text-zinc-500 font-medium">
+              <thead className="bg-zinc-50/80 sticky top-0 z-10 border-b border-zinc-200 text-zinc-500 font-medium">
                 <tr>
                   <th className="p-4 w-12 text-center">#</th>
                   {visibleColumns.includes('voucherNo') && (
@@ -607,7 +607,7 @@ export default function PaymentVouchers() {
                       )}
 
                       {visibleColumns.includes('paymentAmount') && (
-                        <td className="p-4 text-right font-black text-emerald-600">
+                        <td className="p-4 text-right font-bold text-emerald-600">
                           {voucher.paymentAmount?.toLocaleString(undefined, { minimumFractionDigits: 2 })}
                         </td>
                       )}
@@ -673,7 +673,7 @@ export default function PaymentVouchers() {
                                 icon: <ArrowRightCircle size={16} />,
                                 tooltip: "Post to GL",
                                 onClick: () => handleAction('Post', postMutation, voucher.id, 'Are you sure you want to post this voucher to the General Ledger?'),
-                                className: "text-zinc-500 hover:text-purple-600 hover:bg-purple-50"
+                                className: "text-zinc-500 hover:text-[var(--color-primary)] hover:bg-[var(--color-primary-light)]"
                               }
                             ] : []),
                             ...((voucher.paymentStatus === 'DRAFT' || voucher.paymentStatus === 'PENDING_APPROVAL' || voucher.paymentStatus === 'APPROVED') && (canUpdate || canDelete) ? [
@@ -689,7 +689,7 @@ export default function PaymentVouchers() {
                                 icon: <BookOpen size={16} />,
                                 tooltip: "View Vendor Ledger",
                                 onClick: () => navigate(buildPath(`/accounts/ledger/vendor/${voucher.vendorId}`)),
-                                className: "text-zinc-500 hover:text-indigo-600 hover:bg-indigo-50 border-t border-zinc-100"
+                                className: "text-zinc-500 hover:text-[var(--color-primary)] hover:bg-[var(--color-primary-light)] border-t border-zinc-100"
                               }
                             ] : []),
                             ...(voucher.paymentStatus !== 'DRAFT' && voucher.paymentStatus !== 'PENDING_APPROVAL' && canReadBankRecon ? [

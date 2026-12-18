@@ -76,7 +76,7 @@ function CreditUtilizationSection({ outstanding, ledgerInfo }) {
         <div className="overflow-hidden h-3 rounded-full bg-emerald-100">
           <div
             style={{ width: `${pct}%` }}
-            className="h-full bg-rose-500 rounded-full transition-all duration-1000"
+            className="h-full bg-rose-500 rounded-full transition-colors duration-1000"
           />
         </div>
         <div className="flex justify-between text-xs font-bold text-zinc-500 uppercase tracking-wider mt-2">
@@ -103,7 +103,7 @@ function CreditUtilizationSection({ outstanding, ledgerInfo }) {
             <p className="text-[8px] font-bold uppercase tracking-wider text-zinc-400 dark:text-[#6B7184]">
               {m.label}
             </p>
-            <p className={`text-lg font-black mt-1 ${m.color}`}>{m.value}</p>
+            <p className={`text-lg font-bold mt-1 ${m.color}`}>{m.value}</p>
           </div>
         ))}
       </div>
@@ -125,7 +125,7 @@ function DetailTabs({ activeTab, onChange }) {
             <button
               key={tab.id}
               onClick={() => onChange(tab.id)}
-              className={`flex items-center justify-center gap-2 px-2 py-2 text-xs xl:text-sm font-semibold rounded-lg transition-all outline-none ${
+              className={`flex items-center justify-center gap-2 px-2 py-2 text-xs xl:text-sm font-semibold rounded-lg transition-colors outline-none ${
                 isActive
                   ? 'bg-white dark:bg-[#1D212C] text-zinc-900 dark:text-[#E6E8EE] shadow-sm border border-zinc-200/60 dark:border-[#2A2F3D]'
                   : 'text-zinc-500 dark:text-[#A0A6B5] hover:text-zinc-800 dark:hover:text-[#E6E8EE] hover:bg-zinc-100/80 dark:hover:bg-[#222736] border border-transparent'
@@ -385,8 +385,8 @@ export default function CustomerDetails() {
     {
       label:       'View Ledger',
       icon:        BookOpen,
-      iconBg:      'bg-purple-50',
-      iconColor:   'text-purple-600',
+      iconBg:      'bg-[var(--color-primary-light)]',
+      iconColor:   'text-[var(--color-primary)]',
       trailingIcon: ExternalLink,
       permission:  { module: 'GENERAL_LEDGER', action: 'READ' },
       onClick: () => setActiveTab('ledger'),
@@ -460,7 +460,7 @@ export default function CustomerDetails() {
                           }
                         }}
                       />
-                      <div className="w-9 h-5 bg-zinc-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[1.6px] after:left-[1.6px] after:bg-white after:border-zinc-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-emerald-500" />
+                      <div className="w-9 h-5 bg-zinc-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[1.6px] after:left-[1.6px] after:bg-white after:border-zinc-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-colors peer-checked:bg-emerald-500" />
                       <span className="ml-2 text-sm font-bold text-zinc-700 group-hover:text-zinc-900 dark:text-[#E6E8EE] dark:group-hover:text-white transition-colors">
                         {customer.isActive ? 'Active' : 'Inactive'}
                       </span>
@@ -652,7 +652,7 @@ export default function CustomerDetails() {
                                   <p className="text-xs font-semibold text-zinc-500 dark:text-[#A0A6B5] mt-1">{tx.date}</p>
                                 </div>
                                 <div className="text-right">
-                                  <p className="text-base font-black text-zinc-900 dark:text-[#E6E8EE]">{formatCurrency(tx.amount)}</p>
+                                  <p className="text-base font-bold text-zinc-900 dark:text-[#E6E8EE]">{formatCurrency(tx.amount)}</p>
                                   <span className={`inline-block mt-1 px-2 py-0.5 rounded-lg text-[8px] font-bold uppercase tracking-wider ${tx.status === 'DRAFT' ? 'bg-zinc-100 dark:bg-[#1D212C] text-zinc-600 dark:text-[#A0A6B5]' : 'bg-emerald-100 dark:bg-[#34C38F]/15 text-emerald-700 dark:text-[#34C38F]'}`}>
                                     {tx.status}
                                   </span>
@@ -703,7 +703,7 @@ export default function CustomerDetails() {
                                 <td className="px-6 py-4 font-mono font-medium text-zinc-500 dark:text-[#A0A6B5]">{entry.voucherNumber}</td>
                                 <td className="px-6 py-4 font-bold text-zinc-900 dark:text-[#E6E8EE] text-right">{entry.debit > 0 ? formatCurrency(entry.debit) : '–'}</td>
                                 <td className="px-6 py-4 font-bold text-zinc-900 dark:text-[#E6E8EE] text-right">{entry.credit > 0 ? formatCurrency(entry.credit) : '–'}</td>
-                                <td className="px-6 py-4 font-black text-zinc-900 dark:text-[#E6E8EE] text-right bg-zinc-50/50 dark:bg-[#1D212C]">{formatCurrency(entry.balance)}</td>
+                                <td className="px-6 py-4 font-bold text-zinc-900 dark:text-[#E6E8EE] text-right bg-zinc-50/50 dark:bg-[#1D212C]">{formatCurrency(entry.balance)}</td>
                               </tr>
                             ))}
                           </tbody>

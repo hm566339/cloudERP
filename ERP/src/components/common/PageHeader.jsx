@@ -109,7 +109,7 @@ function PageHeader({
                 disabled={disabled || loading}
                 title={btnTitle || label}
                 aria-label={btnTitle || label}
-                className={`inline-flex items-center justify-center gap-1.5 font-medium rounded-lg transition-all duration-150 active:scale-[0.98] disabled:opacity-50 disabled:pointer-events-none ${isPrimary ? 'flex-1 sm:flex-none' : ''} ${baseStyle} ${btnCustomClass}`}
+                className={`inline-flex items-center justify-center gap-1.5 font-medium rounded-lg transition-colors duration-150 active:scale-[0.98] disabled:opacity-50 disabled:pointer-events-none ${isPrimary ? 'flex-1 sm:flex-none' : ''} ${baseStyle} ${btnCustomClass}`}
                 {...restProps}
               >
                 {ActionIcon && (

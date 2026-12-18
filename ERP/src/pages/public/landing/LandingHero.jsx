@@ -190,7 +190,7 @@ export default function LandingHero({ children, onSelectModule }) {
               <a
                 href="#roi-calculator"
                 onClick={handleScrollToRoi}
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 h-12 rounded-xl bg-[#F6F8FA] dark:bg-white/5 text-[#344454] dark:text-[#F6F8FA] text-sm font-semibold border border-[#CBD3DC] dark:border-white/20 hover:bg-white dark:hover:bg-white/10 hover:border-[#34B68A]/50 transition-all cursor-pointer shadow-xs backdrop-blur-sm"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 h-12 rounded-xl bg-[#F6F8FA] dark:bg-white/5 text-[#344454] dark:text-[#F6F8FA] text-sm font-semibold border border-[#CBD3DC] dark:border-white/20 hover:bg-white dark:hover:bg-white/10 hover:border-[#34B68A]/50 transition-colors cursor-pointer shadow-xs"
               >
                 <Calculator size={16} className="text-[#34B68A] dark:text-[#34B68A]" />
                 <span>Calculate Savings</span>
@@ -238,11 +238,11 @@ export default function LandingHero({ children, onSelectModule }) {
             className="lg:col-span-6 animate-hero-stagger"
             style={{ animationDelay: '220ms' }}
           >
-            <div className="rounded-2xl bg-[#F6F8FA]/95 dark:bg-[#22262C]/95 border border-[#CBD3DC] dark:border-[#343A43] p-5 sm:p-6 shadow-2xl dark:shadow-[0_24px_60px_rgba(0,0,0,0.55)] backdrop-blur-md space-y-4 relative overflow-hidden">
+            <div className="rounded-2xl bg-[#F6F8FA]/95 dark:bg-[#22262C]/95 border border-[#CBD3DC] dark:border-[#343A43] p-5 sm:p-6 shadow-sm dark:shadow-[0_24px_60px_rgba(0,0,0,0.55)] space-y-4 relative overflow-hidden">
               {/* Top Auto-Advance Progress Line */}
               <div className="absolute top-0 left-0 right-0 h-1 bg-[#E2E7EC] dark:bg-[#292E35]">
                 <div
-                  className="h-full bg-gradient-to-r from-[#34B68A] to-[#34B68A] transition-all duration-75"
+                  className="h-full bg-gradient-to-r from-[#34B68A] to-[#34B68A] transition-colors duration-75"
                   style={{ width: `${isRolePaused ? 100 : progress}%` }}
                 />
               </div>
@@ -258,7 +258,7 @@ export default function LandingHero({ children, onSelectModule }) {
                         key={item.id}
                         type="button"
                         onClick={() => handleRoleSelect(idx)}
-                        className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-[11px] font-bold transition-all cursor-pointer ${
+                        className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-[11px] font-bold transition-colors cursor-pointer ${
                           isActive
                             ? 'bg-[#344454] dark:bg-[#34B68A] text-white dark:text-[#17191D] shadow-xs'
                             : 'text-[#475768] dark:text-[#8B9BB4] hover:bg-[#E2E7EC] dark:hover:bg-[#292E35] hover:text-[#344454] dark:hover:text-white'
@@ -325,7 +325,7 @@ export default function LandingHero({ children, onSelectModule }) {
                       {activeSpotlight.bars.map((heightPct, i) => (
                         <div
                           key={i}
-                          className="flex-1 rounded-t bg-[#34B68A]/80 dark:bg-[#34B68A]/80 transition-all duration-500 ease-out"
+                          className="flex-1 rounded-t bg-[#34B68A]/80 dark:bg-[#34B68A]/80 transition-colors duration-500 ease-out"
                           style={{ height: `${heightPct}%` }}
                         />
                       ))}

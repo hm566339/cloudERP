@@ -26,7 +26,7 @@ const STEP_TYPES = [
   { id: 'approval', label: 'Approval', icon: ShieldCheck, color: 'text-emerald-700 bg-emerald-50 border-emerald-200 dark:text-[#34C38F] dark:bg-[#34C38F]/15 dark:border-[#34C38F]/30' },
   { id: 'review', label: 'Review', icon: Eye, color: 'text-blue-700 bg-blue-50 border-blue-200 dark:text-[#4C8DFF] dark:bg-[#4C8DFF]/15 dark:border-[#4C8DFF]/30' },
   { id: 'condition', label: 'Condition', icon: GitBranch, color: 'text-amber-700 bg-amber-50 border-amber-200 dark:text-[#F5B544] dark:bg-[#F5B544]/15 dark:border-[#F5B544]/30' },
-  { id: 'notification', label: 'Notification', icon: Bell, color: 'text-purple-700 bg-purple-50 border-purple-200 dark:text-purple-300 dark:bg-purple-950/30 dark:border-purple-800/40' },
+  { id: 'notification', label: 'Notification', icon: Bell, color: 'text-[var(--color-primary)] bg-[var(--color-primary-light)] border-[var(--color-primary)]/40 dark:text-[var(--color-primary)] dark:bg-[var(--color-primary-light)] dark:border-[var(--color-primary)]/40' },
 ];
 
 export default function WorkflowDiagram({
@@ -114,7 +114,7 @@ export default function WorkflowDiagram({
             <div key={step.id || `step-${index}`} className="relative flex items-start gap-3">
               {/* Sequence number badge */}
               <div
-                className={`z-10 mt-2.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full border-2 bg-white dark:bg-[#161922] text-xs font-bold transition-all ${
+                className={`z-10 mt-2.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full border-2 bg-white dark:bg-[#161922] text-xs font-bold transition-colors ${
                   step.active !== false
                     ? 'border-zinc-900 dark:border-[#E6E8EE] text-zinc-900 dark:text-[#E6E8EE] shadow-sm'
                     : 'border-zinc-300 dark:border-[#2A2F3D] text-zinc-400 dark:text-zinc-500'
@@ -125,7 +125,7 @@ export default function WorkflowDiagram({
 
               {/* Step Card */}
               <div
-                className={`min-w-0 flex-1 rounded-xl border bg-white dark:bg-[#161922] shadow-sm transition-all ${
+                className={`min-w-0 flex-1 rounded-xl border bg-white dark:bg-[#161922] shadow-sm transition-colors ${
                   isEditing
                     ? 'border-zinc-900 dark:border-primary ring-1 ring-zinc-900/10 dark:ring-primary/20'
                     : 'border-zinc-200 dark:border-[#2A2F3D] hover:border-zinc-300 dark:hover:border-zinc-600 hover:shadow'
@@ -178,7 +178,7 @@ export default function WorkflowDiagram({
 
                         {/* Notification info badge */}
                         {currentStepType === 'notification' && (
-                          <span className="inline-flex items-center gap-1 bg-purple-50 dark:bg-purple-950/30 text-purple-800 dark:text-purple-300 border border-purple-200 dark:border-purple-800/40 px-2 py-0.5 rounded-md text-[10px] font-medium">
+                          <span className="inline-flex items-center gap-1 bg-[var(--color-primary-light)] dark:bg-[var(--color-primary-light)] text-[var(--color-primary)] dark:text-[var(--color-primary)] border border-[var(--color-primary)]/40 dark:border-[var(--color-primary)]/40 px-2 py-0.5 rounded-md text-[10px] font-medium">
                             <Mail size={10} />
                             {step.notificationChannel === 'EMAIL'
                               ? 'Email'
@@ -316,7 +316,7 @@ export default function WorkflowDiagram({
                               key={type.id}
                               disabled={!canEdit}
                               onClick={() => onUpdateStep(step.id, { type: type.id })}
-                              className={`flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold border transition-all ${
+                              className={`flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold border transition-colors ${
                                 isSelected
                                   ? 'border-zinc-900 dark:border-primary bg-zinc-900 dark:bg-primary text-white shadow-sm'
                                   : 'border-zinc-200 dark:border-[#2A2F3D] bg-white dark:bg-[#161922] text-zinc-700 dark:text-[#A0A6B5] hover:bg-zinc-50 dark:hover:bg-[#222736] hover:border-zinc-300 dark:hover:border-zinc-600'

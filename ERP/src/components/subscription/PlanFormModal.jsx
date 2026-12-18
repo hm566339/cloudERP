@@ -228,7 +228,7 @@ export default function PlanFormModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-zinc-900/60 backdrop-blur-xs animate-fade-in overflow-y-auto">
-      <div className="bg-white dark:bg-[#161922] rounded-2xl shadow-2xl border border-zinc-200 dark:border-[#2A2F3D] w-full max-w-4xl max-h-[92vh] flex flex-col overflow-hidden animate-scale-up my-auto">
+      <div className="bg-white dark:bg-[#161922] rounded-2xl shadow-sm border border-zinc-200 dark:border-[#2A2F3D] w-full max-w-4xl max-h-[92vh] flex flex-col overflow-hidden animate-scale-up my-auto">
         {/* Modal Header */}
         <div className="px-6 py-4 border-b border-zinc-100 dark:border-[#2A2F3D] flex items-center justify-between bg-zinc-50/70 dark:bg-[#1D212C]/60">
           <div>
@@ -638,7 +638,7 @@ export default function PlanFormModal({
                     </span>
                   </div>
                   <div className="text-right">
-                    <div className="text-base font-black text-zinc-900 dark:text-[#E6E8EE] font-mono">
+                    <div className="text-base font-bold text-zinc-900 dark:text-[#E6E8EE] font-mono">
                       {formData.price > 0
                         ? `${formData.currency === 'INR' ? '₹' : formData.currency + ' '}${Number(formData.price).toLocaleString('en-IN')}`
                         : 'Free'}

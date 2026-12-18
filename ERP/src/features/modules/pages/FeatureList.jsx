@@ -392,7 +392,7 @@ export default function FeatureList() {
         sortable: true,
         render: (val, row) => (
           <div className="flex items-center gap-1.5 text-zinc-800 dark:text-[#E6E8EE] text-xs font-semibold">
-            <Box size={13} className="text-indigo-500 shrink-0" />
+            <Box size={13} className="text-[var(--color-primary)] shrink-0" />
             <span>{row.moduleName || '-'}</span>
           </div>
         )
@@ -518,7 +518,7 @@ export default function FeatureList() {
         icon: Edit2,
         onClick: (row) => handleEdit(row),
         tooltip: 'Edit Feature',
-        className: 'hover:text-indigo-600 hover:bg-indigo-50'
+        className: 'hover:text-[var(--color-primary)] hover:bg-[var(--color-primary-light)]'
       },
       {
         key: 'delete',
@@ -619,8 +619,8 @@ export default function FeatureList() {
         description="Global system features and module permissions master catalog."
       >
         <div className="flex items-center gap-3">
-          <div className="hidden sm:inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-indigo-50 border border-indigo-200 text-indigo-700 text-xs font-medium">
-            <Globe size={14} className="text-indigo-600" />
+          <div className="hidden sm:inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-[var(--color-primary-light)] border border-[var(--color-primary)]/40 text-[var(--color-primary)] text-xs font-medium">
+            <Globe size={14} className="text-[var(--color-primary)]" />
             <span>Global System Feature — Available to all organizations and companies</span>
           </div>
           <PermissionGuard permission="FEATURE:CREATE">
@@ -639,9 +639,9 @@ export default function FeatureList() {
 
       {/* Main Content Area */}
       <div className="flex-1 p-6 overflow-hidden flex flex-col">
-        <div className="mb-4 p-3 bg-gradient-to-r from-indigo-50/90 via-blue-50/60 to-transparent dark:from-indigo-950/40 dark:via-blue-950/20 dark:to-transparent border border-indigo-100 dark:border-indigo-900/40 rounded-xl flex items-center justify-between gap-3 text-xs text-indigo-950 dark:text-indigo-200">
+        <div className="mb-4 p-3 bg-gradient-to-r from-indigo-50/90 via-blue-50/60 to-transparent dark:from-indigo-950/40 dark:via-blue-950/20 dark:to-transparent border border-[var(--color-primary)]/40 dark:border-[var(--color-primary)]/40 rounded-xl flex items-center justify-between gap-3 text-xs text-indigo-950 dark:text-indigo-200">
           <div className="flex items-center gap-2">
-            <Globe size={16} className="text-indigo-600 dark:text-indigo-400 shrink-0" />
+            <Globe size={16} className="text-[var(--color-primary)] dark:text-[var(--color-primary)] shrink-0" />
             <span className="font-semibold">Global System Feature — Available to all organizations and companies</span>
           </div>
           <span className="text-[11px] text-zinc-500 dark:text-[#A0A6B5] hidden md:inline">

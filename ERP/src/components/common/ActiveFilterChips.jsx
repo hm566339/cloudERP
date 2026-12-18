@@ -22,7 +22,7 @@ export default function ActiveFilterChips({
       {chips.map((chip) => (
         <span
           key={chip.id || chip.key}
-          className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-zinc-100 text-zinc-800 border border-zinc-200/80 dark:bg-[#1D212C] dark:text-[#E6E8EE] dark:border-[#2A2F3D] shadow-2xs transition-all hover:bg-zinc-200/70 dark:hover:bg-[#222736]"
+          className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-zinc-100 text-zinc-800 border border-zinc-200/80 dark:bg-[#1D212C] dark:text-[#E6E8EE] dark:border-[#2A2F3D] shadow-2xs transition-colors hover:bg-zinc-200/70 dark:hover:bg-[#222736]"
         >
           {chip.label && <span className="text-zinc-500 dark:text-[#A0A6B5] font-medium">{chip.label}:</span>}
           <span>{chip.value || chip.displayValue}</span>

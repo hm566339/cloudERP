@@ -52,7 +52,7 @@ export default function ModuleSelector({
             return (
               <label
                 key={modId}
-                className={`flex items-center gap-2.5 p-3 rounded-xl border cursor-pointer select-none transition-all ${
+                className={`flex items-center gap-2.5 p-3 rounded-xl border cursor-pointer select-none transition-colors ${
                   isChecked
                     ? 'bg-zinc-100 dark:bg-[#1D212C] border-zinc-300 dark:border-[#4C8DFF]/40 text-zinc-900 dark:text-[#E6E8EE] font-bold shadow-2xs'
                     : 'bg-white dark:bg-[#161922] border-zinc-200 dark:border-[#2A2F3D] text-zinc-700 dark:text-[#A0A6B5] hover:bg-zinc-50 dark:hover:bg-[#1D212C]/40 font-medium'

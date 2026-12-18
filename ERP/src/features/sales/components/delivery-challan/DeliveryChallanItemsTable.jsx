@@ -144,7 +144,7 @@ export default function DeliveryChallanItemsTable({
                       <span className="text-xs text-zinc-400 dark:text-[#6B7184] italic">Select warehouse</span>
                     ) : isLoadingStock || isLoadingLocations ? (
                       <span className="text-xs text-zinc-400 dark:text-[#6B7184] flex items-center gap-1">
-                        <div className="w-3 h-3 border-2 border-indigo-500 border-t-transparent rounded-full animate-spin" />
+                        <div className="w-3 h-3 border-2 border-[var(--color-primary)]/40 border-t-transparent rounded-full animate-spin" />
                         <span className="text-[11px]">Loading...</span>
                       </span>
                     ) : itemLocations.length === 0 ? (
@@ -154,7 +154,7 @@ export default function DeliveryChallanItemsTable({
                         value={it.warehouseLocationId || ''}
                         onChange={(e) => onLocationChange(idx, e.target.value)}
                         disabled={isDisabled || isSubmittingInProgress}
-                        className={`w-full px-2 py-1 text-xs rounded-md border outline-none transition-all truncate ${
+                        className={`w-full px-2 py-1 text-xs rounded-md border outline-none transition-colors truncate ${
                           isDisabled
                             ? 'bg-zinc-100 dark:bg-[#1D212C] border-zinc-200 dark:border-[#2A2F3D] text-zinc-400 dark:text-[#6B7184] cursor-not-allowed'
                             : isMissingLocation
@@ -189,7 +189,7 @@ export default function DeliveryChallanItemsTable({
                             : isQtyError 
                               ? 'border-red-300 dark:border-red-500 focus:border-red-500 focus:ring-1 focus:ring-red-500 bg-red-50 dark:bg-red-950/30 text-red-700 dark:text-red-400' 
                               : 'bg-white dark:bg-[#1D212C] text-zinc-900 dark:text-[#E6E8EE] border-zinc-300 dark:border-[#2A2F3D] focus:border-zinc-400 focus:ring-1 focus:ring-zinc-900/10'
-                        } outline-none transition-all`}
+                        } outline-none transition-colors`}
                       />
                       {it.available === 0 ? (
                         <div className="text-[10px] text-amber-700 dark:text-amber-400 font-semibold mt-0.5 leading-tight text-right break-words max-w-[85px]">

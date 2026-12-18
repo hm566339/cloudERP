@@ -351,7 +351,7 @@ export default function PaymentVoucherFormModal({ isOpen, onClose, initialData, 
 
   return (
     <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-zinc-900/50 backdrop-blur-sm">
-      <div className="bg-white dark:bg-card-dark rounded-xl shadow-2xl w-full max-w-[960px] h-[90vh] max-h-[90vh] flex flex-col overflow-hidden border border-zinc-200 dark:border-border-dark">
+      <div className="bg-white dark:bg-card-dark rounded-xl shadow-sm w-full max-w-[960px] h-[90vh] max-h-[90vh] flex flex-col overflow-hidden border border-zinc-200 dark:border-border-dark">
         {/* Header */}
         <div className="flex justify-between items-center p-4 border-b border-zinc-100 dark:border-[#2A2F3D] bg-zinc-50 dark:bg-[#1D212C]/50 flex-none">
           <h2 className="text-base font-bold text-zinc-800">

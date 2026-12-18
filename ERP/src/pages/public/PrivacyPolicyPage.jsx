@@ -11,13 +11,13 @@ export default function PrivacyPolicyPage() {
       <section className="space-y-2">
         <h2 className="text-base font-bold text-slate-900">1. Who We Are</h2>
         <p>
-          Mark2 CRM and cloudERP (<a href="https://www.mark2.in" className="text-indigo-600 hover:underline">https://www.mark2.in</a>)
+          Mark2 CRM and cloudERP (<a href="https://www.mark2.in" className="text-[var(--color-primary)] hover:underline">https://www.mark2.in</a>)
           is a B2B enterprise resource planning and customer relationship management platform operated by{' '}
           <strong>Mark2 (Mohit Kumar)</strong>, located in <strong>Patna, Bihar 800008, India</strong>.
         </p>
         <p>
           For privacy questions or Data Protection Officer (DPO) requests, contact{' '}
-          <a href="mailto:harshokallo@gmail.com" className="text-indigo-600 hover:underline">harshokallo@gmail.com</a>.
+          <a href="mailto:harshokallo@gmail.com" className="text-[var(--color-primary)] hover:underline">harshokallo@gmail.com</a>.
         </p>
       </section>
 
@@ -49,10 +49,10 @@ export default function PrivacyPolicyPage() {
         <p>
           Connected Page tokens and lead records are retained only while the customer&apos;s workspace and integration remain active.
           Users may disconnect the integration at any time or request permanent deletion by following our{' '}
-          <Link to="/data-deletion" className="text-indigo-600 font-medium hover:underline">
+          <Link to="/data-deletion" className="text-[var(--color-primary)] font-medium hover:underline">
             User Data Deletion Instructions
           </Link>{' '}
-          or emailing <a href="mailto:harshokallo@gmail.com" className="text-indigo-600 hover:underline">harshokallo@gmail.com</a>.
+          or emailing <a href="mailto:harshokallo@gmail.com" className="text-[var(--color-primary)] hover:underline">harshokallo@gmail.com</a>.
         </p>
       </section>
     </PublicLegalLayout>

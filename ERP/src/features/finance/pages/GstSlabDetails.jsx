@@ -97,7 +97,7 @@ export default function GstSlabDetails() {
               </button>
               <div>
                 <div className="flex items-center gap-3">
-                  <h1 className="text-2xl font-black text-zinc-900 dark:text-zinc-100 tracking-tight flex items-center gap-2">
+                  <h1 className="text-2xl font-bold text-zinc-900 dark:text-zinc-100 tracking-tight flex items-center gap-2">
                     <Percent size={24} className="text-blue-600 dark:text-blue-400" />
                     {slab.slabName}
                   </h1>
@@ -114,11 +114,11 @@ export default function GstSlabDetails() {
             </div>
 
             <div className="flex items-center gap-3 w-full md:w-auto">
-              <button onClick={() => setIsEditModalOpen(true)} className="flex items-center gap-2 px-4 py-2 bg-white dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] text-zinc-700 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-[#222736] hover:text-zinc-900 dark:hover:text-zinc-100 rounded-xl text-sm font-bold shadow-sm transition-all focus:ring-2 focus:ring-zinc-200 focus:outline-none">
+              <button onClick={() => setIsEditModalOpen(true)} className="flex items-center gap-2 px-4 py-2 bg-white dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] text-zinc-700 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-[#222736] hover:text-zinc-900 dark:hover:text-zinc-100 rounded-xl text-sm font-bold shadow-sm transition-colors focus:ring-2 focus:ring-zinc-200 focus:outline-none">
                 <Edit size={16} /> Edit Slab
               </button>
               
-              <button onClick={() => window.print()} className="flex items-center gap-2 px-4 py-2 bg-zinc-900 dark:bg-blue-600 text-white hover:bg-zinc-800 dark:hover:bg-blue-700 rounded-lg text-sm font-bold shadow-sm transition-all focus:ring-2 focus:ring-zinc-900 focus:outline-none">
+              <button onClick={() => window.print()} className="flex items-center gap-2 px-4 py-2 bg-zinc-900 dark:bg-blue-600 text-white hover:bg-zinc-800 dark:hover:bg-blue-700 rounded-lg text-sm font-bold shadow-sm transition-colors focus:ring-2 focus:ring-zinc-900 focus:outline-none">
                 <Printer size={16} /> Print
               </button>
             </div>
@@ -161,7 +161,7 @@ export default function GstSlabDetails() {
                 <button
                   key={tab.id}
                   onClick={() => setActiveTab(tab.id)}
-                  className={`flex items-center justify-center gap-2 px-2 py-2 text-xs xl:text-xs font-semibold rounded-lg transition-all outline-none ${
+                  className={`flex items-center justify-center gap-2 px-2 py-2 text-xs xl:text-xs font-semibold rounded-lg transition-colors outline-none ${
                     activeTab === tab.id 
                       ? 'bg-white dark:bg-[#161922] text-zinc-900 dark:text-zinc-100 shadow-sm border border-zinc-200/60 dark:border-[#2A2F3D]' 
                       : 'text-zinc-500 dark:text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 hover:bg-zinc-100/50 dark:hover:bg-[#222736]'

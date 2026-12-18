@@ -243,8 +243,8 @@ export default function VendorDetails() {
     {
       label: 'View Ledger',
       icon: BookOpen,
-      iconBg: 'bg-purple-50',
-      iconColor: 'text-purple-600',
+      iconBg: 'bg-[var(--color-primary-light)]',
+      iconColor: 'text-[var(--color-primary)]',
       trailingIcon: ExternalLink,
       onClick: () => setActiveTab('ledger')
     }
@@ -323,7 +323,7 @@ export default function VendorDetails() {
                   <button
                     key={tab.id}
                     onClick={() => setActiveTab(tab.id)}
-                    className={`flex items-center justify-center gap-2 px-2 py-2 text-xs xl:text-sm font-semibold rounded-md transition-all outline-none ${
+                    className={`flex items-center justify-center gap-2 px-2 py-2 text-xs xl:text-sm font-semibold rounded-md transition-colors outline-none ${
                       activeTab === tab.id 
                         ? 'bg-white dark:bg-[#1D212C] text-zinc-900 dark:text-[#E6E8EE] shadow-[0_1px_3px_rgba(0,0,0,0.05)] border border-zinc-200/60 dark:border-[#2A2F3D]' 
                         : 'text-zinc-500 dark:text-[#A0A6B5] hover:text-zinc-800 dark:hover:text-[#E6E8EE] hover:bg-zinc-100/80 dark:hover:bg-[#222736] border border-transparent'
@@ -360,7 +360,7 @@ export default function VendorDetails() {
                         </div>
                       </div>
                       <div className="overflow-hidden h-3 mb-4 text-xs flex rounded-md bg-emerald-100">
-                        <div style={{ width: `${Math.min(100, (((outstanding.totalOutstanding || outstanding.totalPayable) || 0) / ((ledgerInfo.creditLimit || vendor.creditLimit) || 1)) * 100)}%` }} className="shadow-none flex flex-col text-center whitespace-nowrap text-white justify-center bg-rose-500 transition-all duration-1000"></div>
+                        <div style={{ width: `${Math.min(100, (((outstanding.totalOutstanding || outstanding.totalPayable) || 0) / ((ledgerInfo.creditLimit || vendor.creditLimit) || 1)) * 100)}%` }} className="shadow-none flex flex-col text-center whitespace-nowrap text-white justify-center bg-rose-500 transition-colors duration-1000"></div>
                       </div>
                       <div className="flex justify-between text-xs font-bold text-zinc-500 uppercase tracking-wider">
                         <span>0%</span>
@@ -372,19 +372,19 @@ export default function VendorDetails() {
                     <div className="grid grid-cols-2 md:grid-cols-4 gap-6 mt-8 pt-6 border-t border-zinc-100">
                        <div>
                          <p className="text-[8px] font-bold uppercase tracking-wider text-zinc-400 dark:text-[#6B7184]">Opening Balance</p>
-                         <p className="text-lg font-black text-zinc-900 mt-1">{formatCurrency(ledgerInfo.openingBalance)}</p>
+                         <p className="text-lg font-bold text-zinc-900 mt-1">{formatCurrency(ledgerInfo.openingBalance)}</p>
                        </div>
                        <div>
                          <p className="text-[8px] font-bold uppercase tracking-wider text-zinc-400 dark:text-[#6B7184]">Current Balance</p>
-                         <p className="text-lg font-black text-zinc-900 mt-1">{formatCurrency(ledgerInfo.currentBalance)}</p>
+                         <p className="text-lg font-bold text-zinc-900 mt-1">{formatCurrency(ledgerInfo.currentBalance)}</p>
                        </div>
                        <div>
                          <p className="text-[8px] font-bold uppercase tracking-wider text-zinc-400 dark:text-[#6B7184]">Overdue Amount</p>
-                         <p className="text-lg font-black text-rose-600 mt-1">{formatCurrency(outstanding.overdueAmount)}</p>
+                         <p className="text-lg font-bold text-rose-600 mt-1">{formatCurrency(outstanding.overdueAmount)}</p>
                        </div>
                        <div>
                          <p className="text-[8px] font-bold uppercase tracking-wider text-zinc-400 dark:text-[#6B7184]">Not Yet Due</p>
-                         <p className="text-lg font-black text-zinc-900 mt-1">{formatCurrency(outstanding.notYetDueAmount)}</p>
+                         <p className="text-lg font-bold text-zinc-900 mt-1">{formatCurrency(outstanding.notYetDueAmount)}</p>
                        </div>
                     </div>
                   </div>
@@ -595,7 +595,7 @@ export default function VendorDetails() {
                                    <p className="text-xs font-semibold text-zinc-500 dark:text-[#A0A6B5] mt-1">{tx.date}</p>
                                  </div>
                                  <div className="text-right">
-                                   <p className="text-base font-black text-zinc-900 dark:text-[#E6E8EE]">{formatCurrency(tx.amount)}</p>
+                                   <p className="text-base font-bold text-zinc-900 dark:text-[#E6E8EE]">{formatCurrency(tx.amount)}</p>
                                    <span className={`inline-block mt-1 px-2 py-0.5 rounded-md text-[8px] font-bold uppercase tracking-wider ${tx.status === 'DRAFT' ? 'bg-zinc-100 text-zinc-600' : 'bg-emerald-100 text-emerald-700'}`}>{tx.status}</span>
                                  </div>
                                </div>
@@ -647,7 +647,7 @@ export default function VendorDetails() {
                                 <td className="px-6 py-4 font-mono font-medium text-zinc-500 dark:text-[#A0A6B5]">{entry.voucherNumber}</td>
                                 <td className="px-6 py-4 font-bold text-zinc-900 dark:text-[#E6E8EE] text-right">{entry.debit > 0 ? formatCurrency(entry.debit) : '-'}</td>
                                 <td className="px-6 py-4 font-bold text-zinc-900 dark:text-[#E6E8EE] text-right">{entry.credit > 0 ? formatCurrency(entry.credit) : '-'}</td>
-                                <td className="px-6 py-4 font-black text-zinc-900 dark:text-[#E6E8EE] text-right bg-zinc-50/50 dark:bg-[#1D212C]">{formatCurrency(entry.balance)}</td>
+                                <td className="px-6 py-4 font-bold text-zinc-900 dark:text-[#E6E8EE] text-right bg-zinc-50/50 dark:bg-[#1D212C]">{formatCurrency(entry.balance)}</td>
                               </tr>
                             ))}
                           </tbody>

@@ -26,8 +26,8 @@ const getActionBadge = (action) => {
     'UPDATE': 'bg-blue-50 text-blue-700',
     'DELETE': 'bg-red-50 text-red-700',
     'RESTORE': 'bg-teal-50 text-teal-700',
-    'APPROVE': 'bg-indigo-50 text-indigo-700',
-    'POST': 'bg-purple-50 text-purple-700',
+    'APPROVE': 'bg-[var(--color-primary-light)] text-[var(--color-primary)]',
+    'POST': 'bg-[var(--color-primary-light)] text-[var(--color-primary)]',
     'CANCEL': 'bg-orange-50 text-orange-700',
     'AUTO_APPROVED': 'bg-zinc-100 text-zinc-700',
   };
@@ -252,8 +252,8 @@ export default function AuditLogsPage({ moduleFilter } = {}) {
 
   // Style tokens matching Customer Management
   const label = 'mb-1 block text-[10px] font-bold text-zinc-500 uppercase tracking-wider';
-  const fieldCls = `w-full h-9 px-3 bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-lg text-xs text-zinc-800 placeholder-zinc-400 focus:border-zinc-400 focus:ring-1 focus:ring-zinc-900/10 outline-none transition-all`;
-  const resetBtn = 'h-9 px-3 text-xs font-semibold text-zinc-600 hover:text-zinc-900 bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-lg hover:bg-zinc-50 transition-all flex items-center gap-1.5 active:scale-95';
+  const fieldCls = `w-full h-9 px-3 bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-lg text-xs text-zinc-800 placeholder-zinc-400 focus:border-zinc-400 focus:ring-1 focus:ring-zinc-900/10 outline-none transition-colors`;
+  const resetBtn = 'h-9 px-3 text-xs font-semibold text-zinc-600 hover:text-zinc-900 bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-lg hover:bg-zinc-50 transition-colors flex items-center gap-1.5 active:scale-95';
 
   return (
     <div className="flex flex-col h-full bg-zinc-50/50 dark:bg-[#0F1117] dark:bg-[#0F1117]">
@@ -269,7 +269,7 @@ export default function AuditLogsPage({ moduleFilter } = {}) {
         <div className="flex items-center gap-3">
           <button
             onClick={() => setIsExportModalOpen(true)}
-            className="flex items-center gap-2 px-3.5 py-2 text-xs font-semibold text-zinc-700 hover:text-zinc-900 bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-lg hover:bg-zinc-50 transition-all active:scale-95 shadow-2xs"
+            className="flex items-center gap-2 px-3.5 py-2 text-xs font-semibold text-zinc-700 hover:text-zinc-900 bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-lg hover:bg-zinc-50 transition-colors active:scale-95 shadow-2xs"
             title="Export CSV"
           >
             <Download size={14} />
@@ -302,7 +302,7 @@ export default function AuditLogsPage({ moduleFilter } = {}) {
                         <button
                           type="button"
                           onClick={loadModules}
-                          className="text-[10px] text-indigo-600 hover:text-indigo-800 font-medium underline cursor-pointer"
+                          className="text-[10px] text-[var(--color-primary)] hover:text-[var(--color-primary)] font-medium underline cursor-pointer"
                         >
                           Retry
                         </button>
@@ -335,7 +335,7 @@ export default function AuditLogsPage({ moduleFilter } = {}) {
                           <button
                             type="button"
                             onClick={loadModules}
-                            className="text-xs text-indigo-600 hover:text-indigo-800 font-medium underline"
+                            className="text-xs text-[var(--color-primary)] hover:text-[var(--color-primary)] font-medium underline"
                           >
                             Retry loading modules
                           </button>
@@ -421,7 +421,7 @@ export default function AuditLogsPage({ moduleFilter } = {}) {
                   <button
                     type="button"
                     onClick={() => setShowAdvancedFilters(!showAdvancedFilters)}
-                    className={`h-9 px-3 text-xs font-semibold rounded-lg border transition-all flex items-center gap-1.5 active:scale-95 ${showAdvancedFilters || activeAdvancedFilterCount > 0
+                    className={`h-9 px-3 text-xs font-semibold rounded-lg border transition-colors flex items-center gap-1.5 active:scale-95 ${showAdvancedFilters || activeAdvancedFilterCount > 0
                       ? 'bg-zinc-100 border-zinc-300 text-zinc-900 shadow-sm'
                       : 'bg-white dark:bg-surface-dark border-zinc-200 dark:border-border-dark text-zinc-700 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-hover-dark/40'
                       }`}
@@ -439,7 +439,7 @@ export default function AuditLogsPage({ moduleFilter } = {}) {
                   <button
                     type="button"
                     onClick={() => fetchLogs(query, filters)}
-                    className="h-9 w-9 text-zinc-500 hover:text-zinc-800 bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-lg hover:bg-zinc-50 flex items-center justify-center transition-all active:scale-95"
+                    className="h-9 w-9 text-zinc-500 hover:text-zinc-800 bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-lg hover:bg-zinc-50 flex items-center justify-center transition-colors active:scale-95"
                     title="Refresh List"
                   >
                     <RefreshCw size={14} className={loading ? 'animate-spin' : ''} />
@@ -528,7 +528,7 @@ export default function AuditLogsPage({ moduleFilter } = {}) {
                         <div className="flex items-center justify-end">
                           <button
                             onClick={() => openDrawer(row)}
-                            className="text-indigo-600 hover:text-indigo-900 flex items-center text-xs font-medium"
+                            className="text-[var(--color-primary)] hover:text-indigo-900 flex items-center text-xs font-medium"
                             title="View details"
                           >
                             <Eye className="w-4 h-4 mr-1" /> View

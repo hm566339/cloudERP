@@ -129,7 +129,7 @@ export function ExecutionDebugger({
               <button
                 key={step.id || step.nodeId}
                 onClick={() => setSelectedStep(step)}
-                className={`w-full text-left p-2 rounded-lg flex items-center justify-between text-xs transition-all ${
+                className={`w-full text-left p-2 rounded-lg flex items-center justify-between text-xs transition-colors ${
                   isSelected
                     ? 'bg-indigo-50 dark:bg-indigo-950/60 border border-indigo-200 dark:border-indigo-800'
                     : 'hover:bg-slate-50 dark:hover:bg-slate-800/60 border border-transparent'

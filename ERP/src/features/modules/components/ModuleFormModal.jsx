@@ -86,10 +86,10 @@ export default function ModuleFormModal({ isOpen, onClose, initialData = null, o
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-zinc-900/40 dark:bg-black/70 backdrop-blur-sm animate-fade-in">
-      <div className="bg-white dark:bg-[#161922] rounded-2xl shadow-xl w-full max-w-md overflow-hidden animate-scale-up border border-zinc-200 dark:border-[#2A2F3D]">
+      <div className="bg-white dark:bg-[#161922] rounded-2xl shadow-sm w-full max-w-md overflow-hidden animate-scale-up border border-zinc-200 dark:border-[#2A2F3D]">
         <div className="flex justify-between items-center p-6 border-b border-zinc-100 dark:border-[#2A2F3D]">
           <div className="flex items-center gap-3">
-            <div className={`p-2 rounded-lg ${newCredentials ? 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400' : 'bg-indigo-50 dark:bg-indigo-950/40 text-indigo-600 dark:text-indigo-400'}`}>
+            <div className={`p-2 rounded-lg ${newCredentials ? 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400' : 'bg-[var(--color-primary-light)] dark:bg-[var(--color-primary-light)] text-[var(--color-primary)] dark:text-[var(--color-primary)]'}`}>
               {newCredentials ? <CheckCircle2 size={20} /> : <Layers size={20} />}
             </div>
             <div>

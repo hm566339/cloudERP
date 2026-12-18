@@ -143,7 +143,7 @@ export default function CustomerCombobox({ value, onChange, onAddNewCustomer, er
               setSearchTerm(selectedCustomer.customerName || selectedCustomer.companyName || selectedCustomer.name || '');
             }
           }}
-          className={`w-full h-8 pl-8 pr-8 bg-white dark:bg-[#1D212C] border rounded-md text-[10px] text-zinc-800 dark:text-[#E6E8EE] placeholder-zinc-400 dark:placeholder-[#6B7184] focus:outline-none transition-all ${
+          className={`w-full h-8 pl-8 pr-8 bg-white dark:bg-[#1D212C] border rounded-md text-[10px] text-zinc-800 dark:text-[#E6E8EE] placeholder-zinc-400 dark:placeholder-[#6B7184] focus:outline-none transition-colors ${
             error ? 'border-red-500 focus:ring-1 focus:ring-red-500 focus:border-red-500' : 'border-zinc-200 dark:border-[#2A2F3D] focus:border-zinc-400 focus:ring-1 focus:ring-zinc-900/10'
           }`}
           onKeyDown={handleKeyDown}

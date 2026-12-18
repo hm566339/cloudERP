@@ -396,7 +396,7 @@ import { confirmDialog } from '../../../../utils/confirmDialog';
                 icon: Edit2,
       onClick: (row) => handleOpenEdit(row),
                 tooltip: 'Edit Notification Rule',
-                className: 'hover:text-indigo-600 hover:bg-indigo-50 dark:hover:bg-indigo-950/40',
+                className: 'hover:text-[var(--color-primary)] hover:bg-[var(--color-primary-light)] dark:hover:bg-[var(--color-primary-light)]',
     },
                 {
                   key: 'toggle-status',

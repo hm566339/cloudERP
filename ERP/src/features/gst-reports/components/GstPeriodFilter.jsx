@@ -52,7 +52,7 @@ export default function GstPeriodFilter({
               <CustomSelect
                 value={period?.month || 1}
                 onChange={(e) => onPeriodChange && onPeriodChange({ ...period, month: Number(e.target.value) })}
-                className="w-full h-9 px-3 bg-white dark:bg-surface-dark border border-zinc-200 dark:border-border-dark rounded-lg text-xs font-medium text-zinc-800 dark:text-[#E6E8EE] focus:border-primary dark:focus:border-primary/60 outline-none transition-all cursor-pointer"
+                className="w-full h-9 px-3 bg-white dark:bg-surface-dark border border-zinc-200 dark:border-border-dark rounded-lg text-xs font-medium text-zinc-800 dark:text-[#E6E8EE] focus:border-primary dark:focus:border-primary/60 outline-none transition-colors cursor-pointer"
               >
                 {MONTHS.map((m, idx) => (
                   <option key={m} value={idx + 1}>{m}</option>
@@ -68,7 +68,7 @@ export default function GstPeriodFilter({
               <CustomSelect
                 value={period?.year || currentYear}
                 onChange={(e) => onPeriodChange && onPeriodChange({ ...period, year: Number(e.target.value) })}
-                className="w-full h-9 px-3 bg-white dark:bg-surface-dark border border-zinc-200 dark:border-border-dark rounded-lg text-xs font-medium text-zinc-800 dark:text-[#E6E8EE] focus:border-primary dark:focus:border-primary/60 outline-none transition-all cursor-pointer"
+                className="w-full h-9 px-3 bg-white dark:bg-surface-dark border border-zinc-200 dark:border-border-dark rounded-lg text-xs font-medium text-zinc-800 dark:text-[#E6E8EE] focus:border-primary dark:focus:border-primary/60 outline-none transition-colors cursor-pointer"
               >
                 {years.map((y) => (
                   <option key={y} value={y}>{y}</option>
@@ -88,7 +88,7 @@ export default function GstPeriodFilter({
                   onChange={(e) => onGstinChange && onGstinChange(e.target.value)}
                   placeholder="e.g. 27AABCU9603R1ZM"
                   maxLength={15}
-                  className="w-full h-9 px-3 bg-white dark:bg-surface-dark border border-zinc-200 dark:border-border-dark rounded-lg text-xs text-zinc-800 dark:text-[#E6E8EE] placeholder-zinc-400 dark:placeholder-zinc-500 focus:border-primary dark:focus:border-primary/60 outline-none transition-all"
+                  className="w-full h-9 px-3 bg-white dark:bg-surface-dark border border-zinc-200 dark:border-border-dark rounded-lg text-xs text-zinc-800 dark:text-[#E6E8EE] placeholder-zinc-400 dark:placeholder-zinc-500 focus:border-primary dark:focus:border-primary/60 outline-none transition-colors"
                 />
               </div>
             )}
@@ -109,7 +109,7 @@ export default function GstPeriodFilter({
               <button
                 type="button"
                 onClick={onReset}
-                className="btn-secondary h-9 px-3 text-xs font-semibold bg-white dark:bg-surface-dark border border-zinc-200 dark:border-border-dark text-zinc-700 dark:text-[#E6E8EE] hover:bg-zinc-50 dark:hover:bg-hover-dark/40 rounded-lg transition-all flex items-center gap-1.5 active:scale-95 shadow-2xs"
+                className="btn-secondary h-9 px-3 text-xs font-semibold bg-white dark:bg-surface-dark border border-zinc-200 dark:border-border-dark text-zinc-700 dark:text-[#E6E8EE] hover:bg-zinc-50 dark:hover:bg-hover-dark/40 rounded-lg transition-colors flex items-center gap-1.5 active:scale-95 shadow-2xs"
                 title="Reset Filters"
               >
                 <RotateCcw size={14} />
@@ -121,7 +121,7 @@ export default function GstPeriodFilter({
               <button
                 type="button"
                 onClick={onToggleAdvanced}
-                className={`h-9 px-3 text-xs font-semibold rounded-lg border transition-all flex items-center gap-1.5 active:scale-95 ${
+                className={`h-9 px-3 text-xs font-semibold rounded-lg border transition-colors flex items-center gap-1.5 active:scale-95 ${
                   showAdvanced || advancedCount > 0
                     ? 'bg-zinc-100 border-zinc-300 text-zinc-900 shadow-xs dark:bg-hover-dark dark:border-primary/50 dark:text-[#E6E8EE]'
                     : 'bg-white dark:bg-surface-dark border-zinc-200 dark:border-border-dark text-zinc-700 dark:text-[#A0A6B5] hover:bg-zinc-50 dark:hover:bg-hover-dark/40 shadow-2xs'

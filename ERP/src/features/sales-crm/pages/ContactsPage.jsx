@@ -135,7 +135,7 @@ export default function ContactsPage() {
         } else if (role === 'TECHNICAL_EVALUATOR' || role === 'EVALUATOR') {
           color = 'bg-amber-500/10 text-amber-600 dark:text-amber-400';
         } else if (role === 'GATEKEEPER') {
-          color = 'bg-purple-500/10 text-purple-600 dark:text-purple-400';
+          color = 'bg-[var(--color-primary-light)] text-[var(--color-primary)] dark:text-[var(--color-primary)]';
         }
 
         return (
@@ -196,7 +196,7 @@ export default function ContactsPage() {
         icon: Edit2,
         onClick: (row) => setEditingContact(row),
         tooltip: 'Edit Contact',
-        className: 'hover:text-indigo-600 hover:bg-indigo-50 dark:hover:bg-indigo-950/40',
+        className: 'hover:text-[var(--color-primary)] hover:bg-[var(--color-primary-light)] dark:hover:bg-[var(--color-primary-light)]',
       });
     }
     if (contactPerms.canDelete) {

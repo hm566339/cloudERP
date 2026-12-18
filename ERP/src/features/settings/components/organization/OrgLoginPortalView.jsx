@@ -223,7 +223,7 @@ export default function OrgLoginPortalView({
                                         key={th.id}
                                         type="button"
                                         onClick={() => setLoginTheme(th.id)}
-                                        className={`p-3 rounded-xl border text-left flex items-center gap-2.5 transition-all ${loginTheme === th.id
+                                        className={`p-3 rounded-xl border text-left flex items-center gap-2.5 transition-colors ${loginTheme === th.id
                                             ? 'border-primary ring-2 ring-primary/20 bg-primary/5 font-semibold text-zinc-900 dark:text-zinc-100'
                                             : 'border-zinc-200 dark:border-zinc-700 hover:bg-zinc-50 dark:hover:bg-zinc-800 text-zinc-700 dark:text-zinc-300'
                                           }`}

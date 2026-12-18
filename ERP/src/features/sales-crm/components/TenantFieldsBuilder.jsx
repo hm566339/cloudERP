@@ -126,7 +126,7 @@ export default function TenantFieldsBuilder({ fields = [], onChange, authType = 
       <div className="flex items-center justify-between">
         <div>
           <h4 className="text-xs font-bold text-zinc-900 dark:text-white flex items-center gap-1.5">
-            <Sliders className="w-3.5 h-3.5 text-indigo-500" />
+            <Sliders className="w-3.5 h-3.5 text-[var(--color-primary)]" />
             <span>Client (Tenant) Connection Form Fields Schema</span>
           </h4>
           <p className="text-[11px] text-zinc-500 mt-0.5">
@@ -208,7 +208,7 @@ export default function TenantFieldsBuilder({ fields = [], onChange, authType = 
                     id={`req_${idx}`}
                     checked={Boolean(field.required)}
                     onChange={(e) => handleUpdateField(idx, 'required', e.target.checked)}
-                    className="rounded border-zinc-300 text-indigo-600 focus:ring-indigo-500"
+                    className="rounded border-zinc-300 text-[var(--color-primary)] focus:ring-[var(--color-primary)]/25"
                   />
                   <label htmlFor={`req_${idx}`} className="text-xs font-semibold text-zinc-700 dark:text-zinc-300">
                     Required

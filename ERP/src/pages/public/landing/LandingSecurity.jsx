@@ -102,7 +102,7 @@ export default function LandingSecurity() {
               <button
                 type="button"
                 onClick={() => setSelectedEntity('hq')}
-                className={`w-full text-left p-4 rounded-xl bg-[#F6F8FA] dark:bg-[#22262C] flex items-center justify-between shadow-xs relative overflow-hidden transition-all cursor-pointer ${
+                className={`w-full text-left p-4 rounded-xl bg-[#F6F8FA] dark:bg-[#22262C] flex items-center justify-between shadow-xs relative overflow-hidden transition-colors cursor-pointer ${
                   selectedEntity === 'hq'
                     ? 'border-2 border-[#344454] dark:border-[#34B68A] ring-2 ring-[#34B68A]/15'
                     : 'border border-[#CBD3DC] dark:border-[#343A43] hover:border-[#344454]/60 dark:hover:border-[#34B68A]/60'
@@ -175,7 +175,7 @@ export default function LandingSecurity() {
                 <button
                   type="button"
                   onClick={() => setSelectedEntity('mh')}
-                  className={`text-left p-3.5 rounded-xl bg-[#F6F8FA] dark:bg-[#22262C] flex flex-col justify-between transition-all shadow-2xs cursor-pointer ${
+                  className={`text-left p-3.5 rounded-xl bg-[#F6F8FA] dark:bg-[#22262C] flex flex-col justify-between transition-colors shadow-2xs cursor-pointer ${
                     selectedEntity === 'mh'
                       ? 'border-2 border-[#34B68A] dark:border-[#34B68A] ring-2 ring-[#34B68A]/15'
                       : 'border border-[#CBD3DC] dark:border-[#343A43] hover:border-[#344454] dark:hover:border-[#34B68A]'
@@ -201,7 +201,7 @@ export default function LandingSecurity() {
                 <button
                   type="button"
                   onClick={() => setSelectedEntity('ka')}
-                  className={`text-left p-3.5 rounded-xl bg-[#F6F8FA] dark:bg-[#22262C] flex flex-col justify-between transition-all shadow-2xs cursor-pointer ${
+                  className={`text-left p-3.5 rounded-xl bg-[#F6F8FA] dark:bg-[#22262C] flex flex-col justify-between transition-colors shadow-2xs cursor-pointer ${
                     selectedEntity === 'ka'
                       ? 'border-2 border-[#34B68A] dark:border-[#34B68A] ring-2 ring-[#34B68A]/15'
                       : 'border border-[#CBD3DC] dark:border-[#343A43] hover:border-[#344454] dark:hover:border-[#34B68A]'

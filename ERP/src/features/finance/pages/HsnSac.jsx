@@ -260,7 +260,7 @@ const HsnSacMaster = () => {
       label: 'Type',
       sortable: true,
       render: (val, row) => (
-        <span className={`inline-flex items-center px-2 py-0.5 rounded-md text-[8px] font-bold uppercase tracking-wider border ${row.type === 'HSN' ? 'bg-blue-50 text-blue-700 border-blue-200' : 'bg-purple-50 text-purple-700 border-purple-200'
+        <span className={`inline-flex items-center px-2 py-0.5 rounded-md text-[8px] font-bold uppercase tracking-wider border ${row.type === 'HSN' ? 'bg-blue-50 text-blue-700 border-blue-200' : 'bg-[var(--color-primary-light)] text-[var(--color-primary)] border-[var(--color-primary)]/40'
           }`}>
           {row.type}
         </span>

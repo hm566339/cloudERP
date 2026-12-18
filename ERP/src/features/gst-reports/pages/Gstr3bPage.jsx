@@ -252,7 +252,7 @@ export default function Gstr3bPage() {
                     type="text"
                     value={filters.companyId}
                     onChange={(e) => handleFilterChange('companyId', e.target.value)}
-                    className="w-full h-9 px-3 bg-white dark:bg-surface-dark border border-zinc-200 dark:border-border-dark rounded-lg text-xs font-medium text-zinc-800 dark:text-[#E6E8EE] focus:border-primary outline-none transition-all"
+                    className="w-full h-9 px-3 bg-white dark:bg-surface-dark border border-zinc-200 dark:border-border-dark rounded-lg text-xs font-medium text-zinc-800 dark:text-[#E6E8EE] focus:border-primary outline-none transition-colors"
                   />
                 </div>
               )}
@@ -262,7 +262,7 @@ export default function Gstr3bPage() {
                   type="text"
                   value={filters.branchId}
                   onChange={(e) => handleFilterChange('branchId', e.target.value)}
-                  className="w-full h-9 px-3 bg-white dark:bg-surface-dark border border-zinc-200 dark:border-border-dark rounded-lg text-xs font-medium text-zinc-800 dark:text-[#E6E8EE] focus:border-primary outline-none transition-all"
+                  className="w-full h-9 px-3 bg-white dark:bg-surface-dark border border-zinc-200 dark:border-border-dark rounded-lg text-xs font-medium text-zinc-800 dark:text-[#E6E8EE] focus:border-primary outline-none transition-colors"
                 />
               </div>
               <div>
@@ -271,7 +271,7 @@ export default function Gstr3bPage() {
                   type="text"
                   value={filters.gstRegistrationId}
                   onChange={(e) => handleFilterChange('gstRegistrationId', e.target.value)}
-                  className="w-full h-9 px-3 bg-white dark:bg-surface-dark border border-zinc-200 dark:border-border-dark rounded-lg text-xs font-medium text-zinc-800 dark:text-[#E6E8EE] focus:border-primary outline-none transition-all"
+                  className="w-full h-9 px-3 bg-white dark:bg-surface-dark border border-zinc-200 dark:border-border-dark rounded-lg text-xs font-medium text-zinc-800 dark:text-[#E6E8EE] focus:border-primary outline-none transition-colors"
                 />
               </div>
               <div>
@@ -280,7 +280,7 @@ export default function Gstr3bPage() {
                   type="text"
                   value={filters.financialYearId}
                   onChange={(e) => handleFilterChange('financialYearId', e.target.value)}
-                  className="w-full h-9 px-3 bg-white dark:bg-surface-dark border border-zinc-200 dark:border-border-dark rounded-lg text-xs font-medium text-zinc-800 dark:text-[#E6E8EE] focus:border-primary outline-none transition-all"
+                  className="w-full h-9 px-3 bg-white dark:bg-surface-dark border border-zinc-200 dark:border-border-dark rounded-lg text-xs font-medium text-zinc-800 dark:text-[#E6E8EE] focus:border-primary outline-none transition-colors"
                 />
               </div>
               <div>
@@ -288,7 +288,7 @@ export default function Gstr3bPage() {
                 <CustomSelect
                   value={filters.invoiceType}
                   onChange={(e) => handleFilterChange('invoiceType', e.target.value)}
-                  className="w-full h-9 px-3 bg-white dark:bg-surface-dark border border-zinc-200 dark:border-border-dark rounded-lg text-xs font-medium text-zinc-800 dark:text-[#E6E8EE] focus:border-primary outline-none transition-all"
+                  className="w-full h-9 px-3 bg-white dark:bg-surface-dark border border-zinc-200 dark:border-border-dark rounded-lg text-xs font-medium text-zinc-800 dark:text-[#E6E8EE] focus:border-primary outline-none transition-colors"
                 >
                   <option value="ALL">All</option>
                   <option value="B2B">B2B</option>
@@ -301,7 +301,7 @@ export default function Gstr3bPage() {
                   type="text"
                   value={filters.stateCode}
                   onChange={(e) => handleFilterChange('stateCode', e.target.value)}
-                  className="w-full h-9 px-3 bg-white dark:bg-surface-dark border border-zinc-200 dark:border-border-dark rounded-lg text-xs font-medium text-zinc-800 dark:text-[#E6E8EE] focus:border-primary outline-none transition-all"
+                  className="w-full h-9 px-3 bg-white dark:bg-surface-dark border border-zinc-200 dark:border-border-dark rounded-lg text-xs font-medium text-zinc-800 dark:text-[#E6E8EE] focus:border-primary outline-none transition-colors"
                 />
               </div>
               <div>
@@ -310,7 +310,7 @@ export default function Gstr3bPage() {
                   type="number"
                   value={filters.gstRate}
                   onChange={(e) => handleFilterChange('gstRate', e.target.value)}
-                  className="w-full h-9 px-3 bg-white dark:bg-surface-dark border border-zinc-200 dark:border-border-dark rounded-lg text-xs font-medium text-zinc-800 dark:text-[#E6E8EE] focus:border-primary outline-none transition-all"
+                  className="w-full h-9 px-3 bg-white dark:bg-surface-dark border border-zinc-200 dark:border-border-dark rounded-lg text-xs font-medium text-zinc-800 dark:text-[#E6E8EE] focus:border-primary outline-none transition-colors"
                 />
               </div>
               <div>
@@ -319,7 +319,7 @@ export default function Gstr3bPage() {
                   type="text"
                   value={filters.customerId}
                   onChange={(e) => handleFilterChange('customerId', e.target.value)}
-                  className="w-full h-9 px-3 bg-white dark:bg-surface-dark border border-zinc-200 dark:border-border-dark rounded-lg text-xs font-medium text-zinc-800 dark:text-[#E6E8EE] focus:border-primary outline-none transition-all"
+                  className="w-full h-9 px-3 bg-white dark:bg-surface-dark border border-zinc-200 dark:border-border-dark rounded-lg text-xs font-medium text-zinc-800 dark:text-[#E6E8EE] focus:border-primary outline-none transition-colors"
                 />
               </div>
             </div>

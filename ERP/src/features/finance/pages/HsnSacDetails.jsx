@@ -43,7 +43,7 @@ const HsnSacDetails = () => {
               </Link>
               <div>
                 <div className="flex items-center gap-3">
-                  <h1 className="text-2xl font-black text-zinc-900 dark:text-[#E6E8EE] tracking-tight flex items-center gap-2">
+                  <h1 className="text-2xl font-bold text-zinc-900 dark:text-[#E6E8EE] tracking-tight flex items-center gap-2">
                     <Tag size={24} className="text-blue-600 dark:text-[#4C8DFF]" />
                     {item.code}
                   </h1>
@@ -81,7 +81,7 @@ const HsnSacDetails = () => {
               <div>
                 <p className="text-xs font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Type</p>
                 <span className={`inline-flex items-center px-2.5 py-1 rounded-md text-xs font-bold uppercase tracking-wider border ${
-                  item.type === 'HSN' ? 'bg-blue-50 dark:bg-blue-950/40 text-blue-700 dark:text-blue-400 border-blue-200 dark:border-blue-900/50' : 'bg-purple-50 dark:bg-purple-950/40 text-purple-700 dark:text-purple-400 border-purple-200 dark:border-purple-900/50'
+                  item.type === 'HSN' ? 'bg-blue-50 dark:bg-blue-950/40 text-blue-700 dark:text-blue-400 border-blue-200 dark:border-blue-900/50' : 'bg-[var(--color-primary-light)] dark:bg-[var(--color-primary-light)] text-[var(--color-primary)] dark:text-[var(--color-primary)] border-[var(--color-primary)]/40 dark:border-[var(--color-primary)]/40'
                 }`}>
                   {item.type}
                 </span>
@@ -107,19 +107,19 @@ const HsnSacDetails = () => {
               <div className="grid grid-cols-2 gap-4">
                 <div className="bg-zinc-50 dark:bg-[#1D212C] p-3 rounded-lg border border-zinc-100 dark:border-[#2A2F3D] flex flex-col justify-center">
                   <p className="text-xs font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">CGST Rate</p>
-                  <p className="font-mono text-xl font-black text-zinc-800 dark:text-[#E6E8EE]">{item.cgstRate != null ? `${item.cgstRate}%` : '-'}</p>
+                  <p className="font-mono text-xl font-bold text-zinc-800 dark:text-[#E6E8EE]">{item.cgstRate != null ? `${item.cgstRate}%` : '-'}</p>
                 </div>
                 <div className="bg-zinc-50 dark:bg-[#1D212C] p-3 rounded-lg border border-zinc-100 dark:border-[#2A2F3D] flex flex-col justify-center">
                   <p className="text-xs font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">SGST Rate</p>
-                  <p className="font-mono text-xl font-black text-zinc-800 dark:text-[#E6E8EE]">{item.sgstRate != null ? `${item.sgstRate}%` : '-'}</p>
+                  <p className="font-mono text-xl font-bold text-zinc-800 dark:text-[#E6E8EE]">{item.sgstRate != null ? `${item.sgstRate}%` : '-'}</p>
                 </div>
                 <div className="bg-zinc-50 dark:bg-[#1D212C] p-3 rounded-lg border border-zinc-100 dark:border-[#2A2F3D] flex flex-col justify-center">
                   <p className="text-xs font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">IGST Rate</p>
-                  <p className="font-mono text-xl font-black text-emerald-600 dark:text-emerald-400">{item.igstRate != null ? `${item.igstRate}%` : '-'}</p>
+                  <p className="font-mono text-xl font-bold text-emerald-600 dark:text-emerald-400">{item.igstRate != null ? `${item.igstRate}%` : '-'}</p>
                 </div>
                 <div className="bg-zinc-50 dark:bg-[#1D212C] p-3 rounded-lg border border-zinc-100 dark:border-[#2A2F3D] flex flex-col justify-center">
                   <p className="text-xs font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">CESS Rate</p>
-                  <p className="font-mono text-xl font-black text-zinc-800 dark:text-[#E6E8EE]">{item.cessRate != null ? `${item.cessRate}%` : '-'}</p>
+                  <p className="font-mono text-xl font-bold text-zinc-800 dark:text-[#E6E8EE]">{item.cessRate != null ? `${item.cessRate}%` : '-'}</p>
                 </div>
               </div>
             </div>
@@ -128,20 +128,20 @@ const HsnSacDetails = () => {
           {/* Usage Statistics */}
           <div className="bg-white dark:bg-[#161922] rounded-xl shadow-sm border border-zinc-200 dark:border-[#2A2F3D] overflow-hidden">
             <div className="p-4 border-b border-zinc-100 dark:border-[#2A2F3D] bg-zinc-50/50 dark:bg-[#1D212C]/50 flex items-center gap-2">
-              <Activity size={18} className="text-purple-500 dark:text-purple-400" />
+              <Activity size={18} className="text-[var(--color-primary)] dark:text-[var(--color-primary)]" />
               <h2 className="text-sm font-bold text-zinc-800 dark:text-zinc-200 uppercase tracking-wide">Usage Statistics</h2>
             </div>
             <div className="p-5 grid grid-cols-3 gap-4">
-              <div className="text-center p-4 bg-purple-50/50 dark:bg-purple-950/30 rounded-xl border border-purple-100 dark:border-purple-900/40">
-                <p className="text-3xl font-black text-purple-700 dark:text-purple-400">{item.itemMappingCount || 0}</p>
-                <p className="text-[10px] font-bold text-purple-600/70 dark:text-purple-400/80 uppercase tracking-wider mt-2">Item Mappings</p>
+              <div className="text-center p-4 bg-[var(--color-primary-light)]/50 dark:bg-[var(--color-primary-light)] rounded-xl border border-[var(--color-primary)]/40 dark:border-[var(--color-primary)]/40">
+                <p className="text-3xl font-bold text-[var(--color-primary)] dark:text-[var(--color-primary)]">{item.itemMappingCount || 0}</p>
+                <p className="text-[10px] font-bold text-[var(--color-primary)]/70 dark:text-[var(--color-primary)]/80 uppercase tracking-wider mt-2">Item Mappings</p>
               </div>
               <div className="text-center p-4 bg-blue-50/50 dark:bg-blue-950/30 rounded-xl border border-blue-100 dark:border-blue-900/40">
-                <p className="text-3xl font-black text-blue-700 dark:text-blue-400">{item.invoiceUsageCount || 0}</p>
+                <p className="text-3xl font-bold text-blue-700 dark:text-blue-400">{item.invoiceUsageCount || 0}</p>
                 <p className="text-[10px] font-bold text-blue-600/70 dark:text-blue-400/80 uppercase tracking-wider mt-2">Invoice Usages</p>
               </div>
               <div className="text-center p-4 bg-emerald-50/50 dark:bg-emerald-950/30 rounded-xl border border-emerald-100 dark:border-emerald-900/40">
-                <p className="text-3xl font-black text-emerald-700 dark:text-emerald-400">{item.taxTransactionCount || 0}</p>
+                <p className="text-3xl font-bold text-emerald-700 dark:text-emerald-400">{item.taxTransactionCount || 0}</p>
                 <p className="text-[10px] font-bold text-emerald-600/70 dark:text-emerald-400/80 uppercase tracking-wider mt-2">Tax Txns</p>
               </div>
             </div>

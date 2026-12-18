@@ -86,7 +86,7 @@ export default function ExpenseRequestDetailsModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-zinc-950/60 backdrop-blur-sm p-4 animate-in fade-in duration-150">
-      <div className="bg-white dark:bg-[#161922] rounded-xl shadow-2xl border border-zinc-200 dark:border-[#2A2F3D] w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden animate-in zoom-in-95 duration-200">
+      <div className="bg-white dark:bg-[#161922] rounded-xl shadow-sm border border-zinc-200 dark:border-[#2A2F3D] w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden animate-in zoom-in-95 duration-200">
         {/* Header */}
         <div className="flex items-center justify-between px-6 py-4 border-b border-zinc-200 dark:border-[#2A2F3D] bg-zinc-50/50 dark:bg-[#1D212C] shrink-0">
           <div className="flex items-center gap-2.5">
@@ -159,7 +159,7 @@ export default function ExpenseRequestDetailsModal({
                     <span className="text-[8px] font-bold text-zinc-400 dark:text-[#6B7184] uppercase tracking-wider block">
                       Advance Disbursed
                     </span>
-                    <span className="text-base font-bold text-purple-700 dark:text-purple-400 mt-0.5 block">
+                    <span className="text-base font-bold text-[var(--color-primary)] dark:text-[var(--color-primary)] mt-0.5 block">
                       ₹{Number(request.advanceAmount || request.requestedAmount || 0).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
                     </span>
                   </div>

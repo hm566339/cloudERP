@@ -47,7 +47,7 @@ const RequireAdvanceModal = ({ isOpen, onClose, purchaseOrder, refetch }) => {
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-zinc-900/50 dark:bg-black/70 backdrop-blur-sm animate-fade-in">
-      <div className="bg-white dark:bg-[#161922] rounded-xl shadow-xl w-full max-w-md overflow-hidden animate-slide-up relative border border-transparent dark:border-[#2A2F3D]">
+      <div className="bg-white dark:bg-[#161922] rounded-xl shadow-sm w-full max-w-md overflow-hidden animate-slide-up relative border border-transparent dark:border-[#2A2F3D]">
         <div className="flex items-center justify-between p-4 border-b border-zinc-100 dark:border-[#2A2F3D]">
           <div className="flex items-center gap-2">
             <div className="w-8 h-8 rounded-lg bg-emerald-50 dark:bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
@@ -86,7 +86,7 @@ const RequireAdvanceModal = ({ isOpen, onClose, purchaseOrder, refetch }) => {
                 max={totalAmount}
                 value={advanceAmount}
                 onChange={(e) => setAdvanceAmount(e.target.value)}
-                className="w-full pl-12 pr-3 py-2 bg-white dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] rounded-lg text-xs font-medium text-zinc-900 dark:text-[#E6E8EE] focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500/20 outline-none transition-all placeholder-zinc-400 dark:placeholder-[#6B7184]"
+                className="w-full pl-12 pr-3 py-2 bg-white dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] rounded-lg text-xs font-medium text-zinc-900 dark:text-[#E6E8EE] focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500/20 outline-none transition-colors placeholder-zinc-400 dark:placeholder-[#6B7184]"
                 placeholder="Enter advance amount"
               />
             </div>

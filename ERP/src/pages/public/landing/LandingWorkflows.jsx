@@ -90,7 +90,7 @@ export default function LandingWorkflows({ onSelectModule }) {
                 key={pipe.id || pipe.title}
                 type="button"
                 onClick={() => handlePipelineSwitch(idx)}
-                className={`px-4 sm:px-6 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all duration-150 ${
+                className={`px-4 sm:px-6 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-colors duration-150 ${
                   activePipeline === idx
                     ? 'bg-[#8B9BB4] dark:bg-[#34B68A] text-[#344454] dark:text-[#17191D] shadow-md font-bold'
                     : 'text-[#D8DFE6] dark:text-[#8B9BB4] hover:text-white hover:bg-[#475768]/50 dark:hover:bg-[#292E35]'
@@ -104,7 +104,7 @@ export default function LandingWorkflows({ onSelectModule }) {
 
         {/* Pipeline Flow Visualizer Card */}
         <RevealOnScroll>
-        <div className="bg-[#283542]/95 dark:bg-[#22262C]/95 rounded-2xl border border-[#475768] dark:border-[#343A43] p-6 sm:p-10 shadow-2xl backdrop-blur-sm">
+        <div className="bg-[#283542]/95 dark:bg-[#22262C]/95 rounded-2xl border border-[#475768] dark:border-[#343A43] p-6 sm:p-10 shadow-sm">
           <div className="mb-8 flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#475768] dark:border-[#343A43] pb-4">
             <div>
               <h3 className="text-lg sm:text-xl font-bold text-white flex items-center gap-2">
@@ -182,7 +182,7 @@ export default function LandingWorkflows({ onSelectModule }) {
                 cy="16"
                 r="6"
                 fill="#34B68A"
-                className="transition-all duration-500 ease-out"
+                className="transition-colors duration-500 ease-out"
               />
               <circle
                 cx={100 + selectedStepIndex * 200}
@@ -208,16 +208,16 @@ export default function LandingWorkflows({ onSelectModule }) {
                   key={step.name}
                   type="button"
                   onClick={() => handleStepClick(idx)}
-                  className={`text-left p-4 rounded-2xl border transition-all duration-200 flex flex-col justify-between cursor-pointer relative overflow-hidden ${
+                  className={`text-left p-4 rounded-2xl border transition-colors duration-200 flex flex-col justify-between cursor-pointer relative overflow-hidden ${
                     isSelected
-                      ? 'bg-[#475768] dark:bg-[#292E35] border-[#8B9BB4] dark:border-[#34B68A] shadow-xl ring-2 ring-[#8B9BB4]/50 dark:ring-[#34B68A]/50 scale-[1.03]'
+                      ? 'bg-[#475768] dark:bg-[#292E35] border-[#8B9BB4] dark:border-[#34B68A] shadow-sm ring-2 ring-[#8B9BB4]/50 dark:ring-[#34B68A]/50 scale-[1.03]'
                       : 'bg-[#344454] dark:bg-[#22262C] border-[#475768] dark:border-[#343A43] hover:border-[#8B9BB4]/60 dark:hover:border-[#34B68A]/60 hover:bg-[#34442E] dark:hover:bg-[#1B261D]'
                   }`}
                 >
                   {/* Subtle top progress bar if currently active */}
                   {isSelected && isAutoPlaying && (
                     <div
-                      className="absolute top-0 left-0 h-1 bg-[#8B9BB4] dark:bg-[#34B68A] transition-all duration-75"
+                      className="absolute top-0 left-0 h-1 bg-[#8B9BB4] dark:bg-[#34B68A] transition-colors duration-75"
                       style={{ width: `${stepProgress}%` }}
                     />
                   )}

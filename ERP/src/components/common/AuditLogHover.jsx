@@ -126,7 +126,7 @@ export default function AuditLogHover({ audit, className = '' }) {
       onMouseEnter={handleMouseEnter}
       onMouseLeave={handleMouseLeave}
       onClick={handleClick}
-      className={`relative inline-flex items-center justify-center w-7 h-7 rounded-lg cursor-pointer text-zinc-400 dark:text-[#A0A6B5] hover:text-indigo-600 dark:hover:text-[#4C8DFF] hover:bg-indigo-50 dark:hover:bg-[#4C8DFF]/15 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/40 ${isOpen ? 'text-indigo-600 bg-indigo-50 dark:text-[#4C8DFF] dark:bg-[#4C8DFF]/15' : ''} ${className}`}
+      className={`relative inline-flex items-center justify-center w-7 h-7 rounded-lg cursor-pointer text-zinc-400 dark:text-[#A0A6B5] hover:text-[var(--color-primary)] dark:hover:text-[#4C8DFF] hover:bg-[var(--color-primary-light)] dark:hover:bg-[#4C8DFF]/15 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/25 ${isOpen ? 'text-[var(--color-primary)] bg-[var(--color-primary-light)] dark:text-[#4C8DFF] dark:bg-[#4C8DFF]/15' : ''} ${className}`}
       title="View Audit Log"
       role="button"
       tabIndex={0}
@@ -150,7 +150,7 @@ export default function AuditLogHover({ audit, className = '' }) {
           {/* Invisible hover bridge to prevent closing when moving from icon to panel */}
           <div className="absolute -inset-8 z-[-1]" />
 
-          <div className="w-64 bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-xl shadow-xl dark:shadow-2xl dark:shadow-black/60 animate-in fade-in zoom-in-95 duration-150 overflow-hidden relative">
+          <div className="w-64 bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-xl shadow-sm shadow-sm dark:shadow-black/60 animate-in fade-in zoom-in-95 duration-150 overflow-hidden relative">
             <div className="px-3 py-2 border-b border-zinc-100 dark:border-[#2A2F3D] bg-zinc-50 dark:bg-[#1D212C] flex items-center justify-between">
               <h4 className="text-[11px] font-semibold text-zinc-800 dark:text-[#E6E8EE] flex items-center gap-1.5 uppercase tracking-wide">
                 <History size={12} className="text-zinc-500 dark:text-[#A0A6B5]" />

@@ -357,7 +357,7 @@ export default function JournalLineDetails() {
 
                     <div className="border border-zinc-100 dark:border-[#2A2F3D] rounded-xl overflow-hidden shadow-sm max-w-3xl">
                       <div className="bg-zinc-50/80 dark:bg-[#1D212C] px-4 py-3 border-b border-zinc-100 dark:border-[#2A2F3D] font-semibold text-zinc-800 dark:text-zinc-100 flex items-center gap-2 text-sm">
-                        <Building2 size={16} className="text-indigo-500" /> Company Information
+                        <Building2 size={16} className="text-[var(--color-primary)]" /> Company Information
                       </div>
                       <div className="p-4 grid grid-cols-2 md:grid-cols-4 gap-4">
                         <div className="col-span-2">
@@ -441,7 +441,7 @@ export default function JournalLineDetails() {
                   <div className="animate-in fade-in slide-in-from-bottom-2 duration-300">
                     <div className="border border-zinc-100 dark:border-[#2A2F3D] rounded-xl overflow-hidden shadow-sm max-w-3xl">
                       <div className="bg-zinc-50/80 dark:bg-[#1D212C] px-4 py-3 border-b border-zinc-100 dark:border-[#2A2F3D] font-semibold text-zinc-800 dark:text-zinc-100 flex items-center gap-2 text-sm">
-                        <Building2 size={16} className="text-purple-500" /> Account Information
+                        <Building2 size={16} className="text-[var(--color-primary)]" /> Account Information
                       </div>
                       <div className="p-6 grid grid-cols-2 gap-6">
                         <div>
@@ -485,7 +485,7 @@ export default function JournalLineDetails() {
                   <div className="animate-in fade-in slide-in-from-bottom-2 duration-300">
                     <div className="border border-zinc-100 dark:border-[#2A2F3D] rounded-xl overflow-hidden shadow-sm max-w-3xl">
                       <div className="bg-zinc-50/80 dark:bg-[#1D212C] px-4 py-3 border-b border-zinc-100 dark:border-[#2A2F3D] font-semibold text-zinc-800 dark:text-zinc-100 flex items-center gap-2 text-sm">
-                        <LayoutList size={16} className="text-indigo-500" /> Ledger Information
+                        <LayoutList size={16} className="text-[var(--color-primary)]" /> Ledger Information
                       </div>
                       <div className="p-6 grid grid-cols-2 gap-6">
                         <div>
@@ -513,7 +513,7 @@ export default function JournalLineDetails() {
                   <div className="animate-in fade-in slide-in-from-bottom-2 duration-300">
                     <div className="border border-zinc-100 dark:border-[#2A2F3D] rounded-xl overflow-hidden shadow-sm max-w-2xl">
                       <div className="bg-zinc-50/80 dark:bg-[#1D212C] px-4 py-3 border-b border-zinc-100 dark:border-[#2A2F3D] font-semibold text-zinc-800 dark:text-zinc-100 flex items-center gap-2 text-sm">
-                        <Calendar size={16} className="text-purple-500" /> Fiscal Information
+                        <Calendar size={16} className="text-[var(--color-primary)]" /> Fiscal Information
                       </div>
                       <div className="p-6 grid grid-cols-2 md:grid-cols-3 gap-6">
                         <div>
@@ -544,7 +544,7 @@ export default function JournalLineDetails() {
                     ) : (
                       <div className="border border-zinc-100 dark:border-[#2A2F3D] rounded-xl overflow-hidden shadow-sm max-w-2xl">
                         <div className="bg-zinc-50/80 dark:bg-[#1D212C] px-4 py-3 border-b border-zinc-100 dark:border-[#2A2F3D] font-semibold text-zinc-800 dark:text-zinc-100 flex items-center gap-2 text-sm">
-                          <Network size={16} className="text-indigo-500" /> Source Transaction Details
+                          <Network size={16} className="text-[var(--color-primary)]" /> Source Transaction Details
                         </div>
                         <div className="p-6 grid grid-cols-2 gap-6">
                           <div>

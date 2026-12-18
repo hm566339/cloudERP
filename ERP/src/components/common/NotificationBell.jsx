@@ -266,7 +266,7 @@ export default function NotificationBell({ companyId: propCompanyId }) {
       case 'QUOTATION':
         return <FileText className="w-3.5 h-3.5 text-emerald-600" />;
       case 'WORKFLOW':
-        return <Zap className="w-3.5 h-3.5 text-purple-500" />;
+        return <Zap className="w-3.5 h-3.5 text-[var(--color-primary)]" />;
       case 'SYSTEM':
       default:
         return <Bell className="w-3.5 h-3.5 text-amber-500" />;

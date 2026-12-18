@@ -164,7 +164,7 @@ export default function ProvisionOrganization() {
             return (
               <React.Fragment key={s.label}>
                 <div className="flex flex-col items-center gap-1.5 flex-1">
-                  <div className={`w-9 h-9 rounded-full flex items-center justify-center font-bold text-xs border-2 transition-all ${
+                  <div className={`w-9 h-9 rounded-full flex items-center justify-center font-bold text-xs border-2 transition-colors ${
                     isDone ? 'bg-emerald-500 border-emerald-500 text-white' :
                     isActive ? 'bg-blue-500 border-blue-500 text-white' :
                     'bg-white dark:bg-[#1D212C] border-zinc-300 dark:border-zinc-700 text-zinc-400 dark:text-zinc-500'
@@ -178,7 +178,7 @@ export default function ProvisionOrganization() {
                   </span>
                 </div>
                 {i < stepDefs.length - 1 && (
-                  <div className={`h-0.5 flex-1 max-w-[60px] mx-1 rounded transition-all ${
+                  <div className={`h-0.5 flex-1 max-w-[60px] mx-1 rounded transition-colors ${
                     step > stepNum ? 'bg-emerald-400' : 'bg-zinc-200 dark:bg-[#2A2F3D]'
                   }`} />
                 )}
@@ -376,7 +376,7 @@ export default function ProvisionOrganization() {
               <button
                 type="button"
                 onClick={handleAddCompany}
-                className="w-full h-10 rounded-lg border-2 border-dashed border-zinc-200 dark:border-[#2A2F3D] text-zinc-500 dark:text-zinc-400 hover:border-blue-300 dark:hover:border-blue-500 hover:text-blue-600 dark:hover:text-blue-400 text-xs font-semibold transition-all flex items-center justify-center gap-2"
+                className="w-full h-10 rounded-lg border-2 border-dashed border-zinc-200 dark:border-[#2A2F3D] text-zinc-500 dark:text-zinc-400 hover:border-blue-300 dark:hover:border-blue-500 hover:text-blue-600 dark:hover:text-blue-400 text-xs font-semibold transition-colors flex items-center justify-center gap-2"
               >
                 <PlusCircle size={14} /> Add Another Company
               </button>
@@ -404,7 +404,7 @@ export default function ProvisionOrganization() {
                       key={m.id}
                       type="button"
                       onClick={() => handleToggleModule(m.id)}
-                      className={`text-left p-4 rounded-xl border-2 transition-all ${
+                      className={`text-left p-4 rounded-xl border-2 transition-colors ${
                         isSelected
                           ? 'border-blue-400 dark:border-blue-500 bg-blue-50 dark:bg-blue-950/30 text-blue-900 dark:text-blue-200'
                           : 'border-zinc-200 dark:border-[#2A2F3D] bg-white dark:bg-[#1D212C] text-zinc-700 dark:text-zinc-300 hover:border-zinc-300 dark:hover:border-zinc-600'

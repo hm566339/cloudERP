@@ -36,7 +36,7 @@ const renderStatusBadge = (status) => {
   const s = status.toString().toUpperCase();
   if (s === 'ACCEPTED' || s === 'AWARDED') return <span className="px-2.5 py-1 text-xs font-semibold rounded-md border bg-emerald-50 text-emerald-700 border-emerald-200">{s}</span>;
   if (s === 'SUBMITTED' || s === 'SENT') return <span className="px-2.5 py-1 text-xs font-semibold rounded-md border bg-blue-50 text-blue-700 border-blue-200">{s}</span>;
-  if (s === 'SHORTLISTED') return <span className="px-2.5 py-1 text-xs font-semibold rounded-md border bg-violet-50 text-violet-700 border-violet-200">SHORTLISTED</span>;
+  if (s === 'SHORTLISTED') return <span className="px-2.5 py-1 text-xs font-semibold rounded-md border bg-[var(--color-primary-light)] text-[var(--color-primary)] border-[var(--color-primary)]/40">SHORTLISTED</span>;
   if (s === 'REJECTED' || s === 'CANCELLED') return <span className="px-2.5 py-1 text-xs font-semibold rounded-md border bg-red-50 text-red-700 border-red-200">{s}</span>;
   if (s === 'CLOSED') return <span className="px-2.5 py-1 text-xs font-semibold rounded-md border bg-zinc-100 text-zinc-600 border-zinc-200">CLOSED</span>;
   if (s === 'DRAFT') return <span className="px-2.5 py-1 text-xs font-semibold rounded-md border bg-amber-50 text-amber-700 border-amber-200">DRAFT</span>;
@@ -452,7 +452,7 @@ export default function SupplierQuotations() {
       'aria-label': 'View Details',
       icon: <Eye size={14} />,
       onClick: () => navigate(buildPath(`/accounts/transactions/supplier-quotations/${q.id}`)),
-      className: 'text-zinc-600 hover:text-indigo-600'
+      className: 'text-zinc-600 hover:text-[var(--color-primary)]'
     },
     ...(canEditRow(q) ? [
       {
@@ -473,7 +473,7 @@ export default function SupplierQuotations() {
         'aria-label': 'Compare Quotations',
         icon: <ArrowLeftRight size={14} />,
         onClick: () => navigate(buildPath(`/accounts/transactions/supplier-quotations/compare/${q.rfqId}`)),
-        className: 'text-zinc-600 hover:text-indigo-600'
+        className: 'text-zinc-600 hover:text-[var(--color-primary)]'
       }
     ] : []),
     ...(canAwardRow(q) ? [

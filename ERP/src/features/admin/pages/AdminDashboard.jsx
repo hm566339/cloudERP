@@ -85,9 +85,9 @@ export default function AdminDashboard() {
       {/* ── Top Status Cards (4-Column Responsive Grid) ── */}
       <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 mb-5">
         {/* Backend Health */}
-        <div className="min-h-[140px] p-5 bg-white dark:bg-[#161922] rounded-xl border border-zinc-200 dark:border-[#2A2F3D] shadow-2xs flex flex-col justify-between transition-all hover:border-zinc-300">
+        <div className="min-h-[140px] p-5 bg-white dark:bg-[#161922] rounded-xl border border-zinc-200 dark:border-[#2A2F3D] shadow-2xs flex flex-col justify-between transition-colors hover:border-zinc-300">
           <div className="flex items-center justify-between">
-            <div className="w-10 h-10 rounded-lg bg-indigo-50 border border-indigo-100/60 flex items-center justify-center text-indigo-600 shrink-0">
+            <div className="w-10 h-10 rounded-lg bg-[var(--color-primary-light)] border border-[var(--color-primary)]/40 flex items-center justify-center text-[var(--color-primary)] shrink-0">
               <Server size={18} strokeWidth={1.75} />
             </div>
             {!loading && (
@@ -123,7 +123,7 @@ export default function AdminDashboard() {
         </div>
 
         {/* Active Users */}
-        <div className="min-h-[140px] p-5 bg-white dark:bg-[#161922] rounded-xl border border-zinc-200 dark:border-[#2A2F3D] shadow-2xs flex flex-col justify-between transition-all hover:border-zinc-300">
+        <div className="min-h-[140px] p-5 bg-white dark:bg-[#161922] rounded-xl border border-zinc-200 dark:border-[#2A2F3D] shadow-2xs flex flex-col justify-between transition-colors hover:border-zinc-300">
           <div className="flex items-center justify-between">
             <div className="w-10 h-10 rounded-lg bg-blue-50 border border-blue-100/60 flex items-center justify-center text-blue-600 shrink-0">
               <Users size={18} strokeWidth={1.75} />
@@ -148,7 +148,7 @@ export default function AdminDashboard() {
         </div>
 
         {/* System Uptime */}
-        <div className="min-h-[140px] p-5 bg-white dark:bg-[#161922] rounded-xl border border-zinc-200 dark:border-[#2A2F3D] shadow-2xs flex flex-col justify-between transition-all hover:border-zinc-300">
+        <div className="min-h-[140px] p-5 bg-white dark:bg-[#161922] rounded-xl border border-zinc-200 dark:border-[#2A2F3D] shadow-2xs flex flex-col justify-between transition-colors hover:border-zinc-300">
           <div className="flex items-center justify-between">
             <div className="w-10 h-10 rounded-lg bg-emerald-50 border border-emerald-100/60 flex items-center justify-center text-emerald-600 shrink-0">
               <Clock size={18} strokeWidth={1.75} />
@@ -165,7 +165,7 @@ export default function AdminDashboard() {
         </div>
 
         {/* Active Sessions */}
-        <div className="min-h-[140px] p-5 bg-white dark:bg-[#161922] rounded-xl border border-zinc-200 dark:border-[#2A2F3D] shadow-2xs flex flex-col justify-between transition-all hover:border-zinc-300">
+        <div className="min-h-[140px] p-5 bg-white dark:bg-[#161922] rounded-xl border border-zinc-200 dark:border-[#2A2F3D] shadow-2xs flex flex-col justify-between transition-colors hover:border-zinc-300">
           <div className="flex items-center justify-between">
             <div className="w-10 h-10 rounded-lg bg-amber-50 border border-amber-100/60 flex items-center justify-center text-amber-600 shrink-0">
               <Activity size={18} strokeWidth={1.75} />
@@ -232,13 +232,13 @@ export default function AdminDashboard() {
               <label className="text-[11px] font-semibold text-zinc-400 uppercase tracking-wider block">Company Resources</label>
               <div className="flex gap-4 flex-wrap text-xs font-medium text-zinc-700 dark:text-[#E6E8EE]">
                 <span className="bg-zinc-100 dark:bg-[#1D212C] px-2.5 py-1 rounded-md border border-zinc-200/60 dark:border-[#2A2F3D]">
-                  Active Modules: <strong className="text-indigo-600 dark:text-primary">{dashboardData?.modules?.active ?? 0}</strong>
+                  Active Modules: <strong className="text-[var(--color-primary)] dark:text-primary">{dashboardData?.modules?.active ?? 0}</strong>
                 </span>
                 <span className="bg-zinc-100 dark:bg-[#1D212C] px-2.5 py-1 rounded-md border border-zinc-200/60 dark:border-[#2A2F3D]">
-                  Configured Roles: <strong className="text-indigo-600 dark:text-primary">{dashboardData?.roles?.total ?? 0}</strong>
+                  Configured Roles: <strong className="text-[var(--color-primary)] dark:text-primary">{dashboardData?.roles?.total ?? 0}</strong>
                 </span>
                 <span className="bg-zinc-100 dark:bg-[#1D212C] px-2.5 py-1 rounded-md border border-zinc-200/60 dark:border-[#2A2F3D]">
-                  Active Sessions: <strong className="text-indigo-600 dark:text-primary">{dashboardData?.sessions?.active ?? 0}</strong>
+                  Active Sessions: <strong className="text-[var(--color-primary)] dark:text-primary">{dashboardData?.sessions?.active ?? 0}</strong>
                 </span>
               </div>
             </div>
@@ -265,7 +265,7 @@ export default function AdminDashboard() {
           <div className="space-y-1">
             <label className="text-[11px] font-semibold text-zinc-400 uppercase tracking-wider block">Environment</label>
             <div className="pt-0.5">
-              <span className="inline-flex items-center text-xs font-semibold px-2.5 py-1 rounded-md bg-indigo-50 text-indigo-700 border border-indigo-100">
+              <span className="inline-flex items-center text-xs font-semibold px-2.5 py-1 rounded-md bg-[var(--color-primary-light)] text-[var(--color-primary)] border border-[var(--color-primary)]/40">
                 {import.meta.env.MODE === 'development' ? 'Development' : 'Production'}
               </span>
             </div>

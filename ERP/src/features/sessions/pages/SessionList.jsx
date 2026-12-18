@@ -181,7 +181,7 @@ const SessionRow = ({ session, isAdminView = false }) => {
     <tr
       onClick={() => setSelectedSession(session)}
       className={`cursor-pointer transition-colors group select-none ${isSelected
-          ? 'bg-indigo-50/70 dark:bg-primary/10 border-indigo-200 dark:border-primary/30'
+          ? 'bg-[var(--color-primary-light)]/70 dark:bg-primary/10 border-[var(--color-primary)]/40 dark:border-primary/30'
           : 'hover:bg-zinc-50/80 dark:hover:bg-[#222736]'
         }`}
       style={{ minHeight: '64px' }}
@@ -191,7 +191,7 @@ const SessionRow = ({ session, isAdminView = false }) => {
         <div className="flex items-center gap-3 min-w-0">
           <div className={`w-9 h-9 rounded-full flex items-center justify-center shrink-0 border ${isMobile
               ? 'bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400 border-amber-100 dark:border-amber-900/40'
-              : 'bg-indigo-50 dark:bg-indigo-950/40 text-indigo-600 dark:text-indigo-400 border-indigo-100 dark:border-indigo-900/40'
+              : 'bg-[var(--color-primary-light)] dark:bg-[var(--color-primary-light)] text-[var(--color-primary)] dark:text-[var(--color-primary)] border-[var(--color-primary)]/40 dark:border-[var(--color-primary)]/40'
             }`}>
             {isMobile ? <Smartphone size={16} /> : <Monitor size={16} />}
           </div>
@@ -280,7 +280,7 @@ return (
         <div className="bg-white dark:bg-[#161922] rounded-xl border border-zinc-200/90 dark:border-[#2A2F3D] shadow-2xs overflow-hidden">
           <div className="px-5 py-3.5 border-b border-zinc-100 dark:border-[#2A2F3D] flex items-center justify-between bg-zinc-50/60 dark:bg-[#1D212C]">
             <div className="flex items-center gap-2">
-              <Shield className="text-indigo-600 dark:text-primary" size={17} />
+              <Shield className="text-[var(--color-primary)] dark:text-primary" size={17} />
               <h3 className="font-bold text-xs uppercase tracking-wider text-zinc-700 dark:text-[#E6E8EE]">My Sessions</h3>
             </div>
             <span className="text-[10px] font-semibold text-zinc-500 dark:text-[#A0A6B5] bg-zinc-100 dark:bg-[#222736] px-2 py-0.5 rounded-full">
@@ -327,7 +327,7 @@ return (
           <div className="bg-white dark:bg-[#161922] rounded-xl border border-zinc-200/90 dark:border-[#2A2F3D] shadow-2xs overflow-hidden">
               <div className="px-5 py-3.5 border-b border-zinc-100 dark:border-[#2A2F3D] flex items-center justify-between bg-zinc-50/60 dark:bg-[#1D212C] flex-wrap gap-2">
                 <div className="flex items-center gap-2">
-                  <Monitor className="text-indigo-600 dark:text-primary" size={17} />
+                  <Monitor className="text-[var(--color-primary)] dark:text-primary" size={17} />
                   <h3 className="font-bold text-xs uppercase tracking-wider text-zinc-700 dark:text-[#E6E8EE]">
                     {sessionScope === 'organization' ? 'Organization Sessions (All Companies)' : 'Company Sessions'}
                   </h3>
@@ -515,14 +515,14 @@ return (
                 <button
                   type="button"
                   onClick={() => handleDeleteAllSessions(false)}
-                  className="w-full h-10 bg-white dark:bg-[#1D212C] border border-rose-200 dark:border-rose-900/60 text-rose-700 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 rounded-lg text-xs font-semibold transition-all shadow-2xs flex items-center justify-center gap-2 active:scale-95"
+                  className="w-full h-10 bg-white dark:bg-[#1D212C] border border-rose-200 dark:border-rose-900/60 text-rose-700 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 rounded-lg text-xs font-semibold transition-colors shadow-2xs flex items-center justify-center gap-2 active:scale-95"
                 >
                   <AlertTriangle size={15} /> Terminate All Sessions
                 </button>
                 <button
                   type="button"
                   onClick={() => handleDeleteAllSessions(true)}
-                  className="w-full h-10 bg-rose-600 hover:bg-rose-700 text-white rounded-lg text-xs font-semibold transition-all shadow-xs flex items-center justify-center gap-2 active:scale-95"
+                  className="w-full h-10 bg-rose-600 hover:bg-rose-700 text-white rounded-lg text-xs font-semibold transition-colors shadow-xs flex items-center justify-center gap-2 active:scale-95"
                 >
                   <Trash2 size={15} /> Force Terminate All
                 </button>

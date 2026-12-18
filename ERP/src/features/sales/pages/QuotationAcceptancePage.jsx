@@ -101,7 +101,7 @@ export default function QuotationAcceptancePage() {
   if (isFetching) {
     return (
       <div className="min-h-screen bg-zinc-50 dark:bg-[#0B0D13] flex flex-col items-center justify-center p-4">
-        <div className="flex flex-col items-center gap-4 bg-white dark:bg-[#161922] p-8 rounded-2xl shadow-xl border border-zinc-200 dark:border-[#2A2F3D] max-w-sm w-full text-center">
+        <div className="flex flex-col items-center gap-4 bg-white dark:bg-[#161922] p-8 rounded-2xl shadow-sm border border-zinc-200 dark:border-[#2A2F3D] max-w-sm w-full text-center">
           <Loader2 className="w-10 h-10 text-blue-600 dark:text-[#4C8DFF] animate-spin" />
           <h3 className="text-base font-semibold text-zinc-900 dark:text-[#E6E8EE]">Loading Quotation</h3>
           <p className="text-xs text-zinc-500 dark:text-[#A0A6B5]">Verifying security token and retrieving quotation details...</p>
@@ -118,7 +118,7 @@ export default function QuotationAcceptancePage() {
 
     return (
       <div className="min-h-screen bg-zinc-50 dark:bg-[#0B0D13] flex flex-col items-center justify-center p-4">
-        <div className="bg-white dark:bg-[#161922] p-8 sm:p-10 rounded-2xl shadow-xl border border-zinc-200 dark:border-[#2A2F3D] max-w-md w-full text-center">
+        <div className="bg-white dark:bg-[#161922] p-8 sm:p-10 rounded-2xl shadow-sm border border-zinc-200 dark:border-[#2A2F3D] max-w-md w-full text-center">
           <div className="w-16 h-16 rounded-2xl mx-auto flex items-center justify-center mb-6 bg-rose-50 dark:bg-rose-500/10 border border-rose-100 dark:border-rose-500/20 text-rose-500">
             {isExpired ? <Clock className="w-8 h-8" /> : isRevoked ? <AlertTriangle className="w-8 h-8" /> : <FileQuestion className="w-8 h-8" />}
           </div>
@@ -161,7 +161,7 @@ export default function QuotationAcceptancePage() {
       </div>
 
       {/* Main Document Card */}
-      <div className="w-full max-w-4xl bg-white dark:bg-[#161922] rounded-2xl shadow-xl border border-zinc-200/80 dark:border-[#2A2F3D] overflow-hidden">
+      <div className="w-full max-w-4xl bg-white dark:bg-[#161922] rounded-2xl shadow-sm border border-zinc-200/80 dark:border-[#2A2F3D] overflow-hidden">
         {/* Status / Alert Banners */}
         {actionSuccessMessage && (
           <div className="p-4 bg-emerald-50 dark:bg-emerald-500/10 border-b border-emerald-100 dark:border-emerald-500/20 flex items-center gap-3 text-emerald-800 dark:text-emerald-300 text-sm font-medium">
@@ -223,7 +223,7 @@ export default function QuotationAcceptancePage() {
             <span className="inline-block text-xs font-bold uppercase tracking-widest text-blue-600 dark:text-[#4C8DFF] mb-1">
               Sales Quotation
             </span>
-            <h1 className="text-2xl font-black font-mono text-zinc-900 dark:text-white mb-2">
+            <h1 className="text-2xl font-bold font-mono text-zinc-900 dark:text-white mb-2">
               {quotation.quotationNumber}
             </h1>
             <div className="text-xs space-y-1 text-zinc-600 dark:text-[#A0A6B5]">
@@ -428,7 +428,7 @@ export default function QuotationAcceptancePage() {
               <button
                 onClick={() => setShowAcceptModal(true)}
                 disabled={isAccepting || isRejecting}
-                className="flex-1 sm:flex-none px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs shadow-md shadow-emerald-600/20 transition-all disabled:opacity-50 flex items-center justify-center gap-1.5"
+                className="flex-1 sm:flex-none px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs shadow-md shadow-emerald-600/20 transition-colors disabled:opacity-50 flex items-center justify-center gap-1.5"
               >
                 <Check size={15} /> Accept Quotation
               </button>

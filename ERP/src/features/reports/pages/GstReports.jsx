@@ -64,7 +64,7 @@ export default function GstReports() {
           <div
             key={i}
             onClick={() => navigate(toPath(r.path))}
-            className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40 bg-white dark:bg-card-dark rounded-xl border border-zinc-200 dark:border-border-dark p-5 shadow-xs hover:border-primary/50 transition-all cursor-pointer group flex flex-col justify-between"
+            className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40 bg-white dark:bg-card-dark rounded-xl border border-zinc-200 dark:border-border-dark p-5 shadow-xs hover:border-primary/50 transition-colors cursor-pointer group flex flex-col justify-between"
            role="button" tabIndex={0} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); (() => navigate(toPath(r.path)))(e); } }}>
             <div>
               <div className="flex items-center justify-between mb-2">

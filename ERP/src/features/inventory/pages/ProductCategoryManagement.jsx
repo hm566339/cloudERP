@@ -224,7 +224,7 @@ export default function ProductCategoryManagement() {
       permission: { module: 'PRODUCT_CATEGORIES', action: 'UPDATE' },
       onClick: (row) => handleOpenFormModal(row),
       tooltip: 'Edit',
-      className: 'hover:text-indigo-600 hover:bg-indigo-50'
+      className: 'hover:text-[var(--color-primary)] hover:bg-[var(--color-primary-light)]'
     },
     {
       key: 'delete',

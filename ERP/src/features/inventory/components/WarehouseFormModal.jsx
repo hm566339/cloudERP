@@ -64,7 +64,7 @@ export default function WarehouseFormModal({ isOpen, onClose, onSubmit, initialD
 
   return (
     <div className="fixed inset-0 z-[400] flex items-center justify-center bg-zinc-900/60 backdrop-blur-sm p-4">
-      <div className="bg-white dark:bg-card-dark w-full max-w-4xl max-h-[90vh] rounded-md shadow-2xl flex flex-col overflow-hidden animate-slide-up border border-zinc-200 dark:border-border-dark">
+      <div className="bg-white dark:bg-card-dark w-full max-w-4xl max-h-[90vh] rounded-md shadow-sm flex flex-col overflow-hidden animate-slide-up border border-zinc-200 dark:border-border-dark">
         
         {/* Header - Sticky */}
         <div className="flex justify-between items-center px-5 py-3 border-b border-zinc-200 bg-zinc-50/80 shrink-0">
@@ -94,7 +94,7 @@ export default function WarehouseFormModal({ isOpen, onClose, onSubmit, initialD
                   <input 
                     type="text" 
                     name="warehouseName"
-                    className="w-full h-8 px-3 bg-zinc-50 dark:bg-surface-dark border border-zinc-200 dark:border-border-dark rounded-md text-xs font-medium text-zinc-900 dark:text-zinc-100 focus:bg-white dark:focus:bg-card-dark focus:border-zinc-900 focus:ring-0 outline-none transition-all placeholder:text-zinc-400"
+                    className="w-full h-8 px-3 bg-zinc-50 dark:bg-surface-dark border border-zinc-200 dark:border-border-dark rounded-md text-xs font-medium text-zinc-900 dark:text-zinc-100 focus:bg-white dark:focus:bg-card-dark focus:border-zinc-900 focus:ring-0 outline-none transition-colors placeholder:text-zinc-400"
                     value={formData.warehouseName}
                     onChange={handleChange}
                     placeholder="e.g. Central Hub"
@@ -105,7 +105,7 @@ export default function WarehouseFormModal({ isOpen, onClose, onSubmit, initialD
                   <label className="text-[11px] font-semibold text-zinc-700">Warehouse Type <span className="text-red-500">*</span></label>
                   <select 
                     name="warehouseType"
-                    className="w-full h-8 px-3 bg-zinc-50 dark:bg-surface-dark border border-zinc-200 dark:border-border-dark rounded-md text-xs font-medium text-zinc-900 dark:text-zinc-100 focus:bg-white dark:focus:bg-card-dark focus:border-zinc-900 focus:ring-0 outline-none transition-all"
+                    className="w-full h-8 px-3 bg-zinc-50 dark:bg-surface-dark border border-zinc-200 dark:border-border-dark rounded-md text-xs font-medium text-zinc-900 dark:text-zinc-100 focus:bg-white dark:focus:bg-card-dark focus:border-zinc-900 focus:ring-0 outline-none transition-colors"
                     value={formData.warehouseType}
                     onChange={handleChange}
                     required
@@ -119,7 +119,7 @@ export default function WarehouseFormModal({ isOpen, onClose, onSubmit, initialD
                   <label className="text-[11px] font-semibold text-zinc-700">Status</label>
                   <select 
                     name="status"
-                    className="w-full h-8 px-3 bg-zinc-50 dark:bg-surface-dark border border-zinc-200 dark:border-border-dark rounded-md text-xs font-medium text-zinc-900 dark:text-zinc-100 focus:bg-white dark:focus:bg-card-dark focus:border-zinc-900 focus:ring-0 outline-none transition-all"
+                    className="w-full h-8 px-3 bg-zinc-50 dark:bg-surface-dark border border-zinc-200 dark:border-border-dark rounded-md text-xs font-medium text-zinc-900 dark:text-zinc-100 focus:bg-white dark:focus:bg-card-dark focus:border-zinc-900 focus:ring-0 outline-none transition-colors"
                     value={formData.status}
                     onChange={handleChange}
                   >
@@ -139,7 +139,7 @@ export default function WarehouseFormModal({ isOpen, onClose, onSubmit, initialD
                   <input 
                     type="text" 
                     name="addressLine1"
-                    className="w-full h-8 px-3 bg-zinc-50 dark:bg-surface-dark border border-zinc-200 dark:border-border-dark rounded-md text-xs font-medium text-zinc-900 dark:text-zinc-100 focus:bg-white dark:focus:bg-card-dark focus:border-zinc-900 focus:ring-0 outline-none transition-all placeholder:text-zinc-400"
+                    className="w-full h-8 px-3 bg-zinc-50 dark:bg-surface-dark border border-zinc-200 dark:border-border-dark rounded-md text-xs font-medium text-zinc-900 dark:text-zinc-100 focus:bg-white dark:focus:bg-card-dark focus:border-zinc-900 focus:ring-0 outline-none transition-colors placeholder:text-zinc-400"
                     value={formData.addressLine1}
                     onChange={handleChange}
                     placeholder="Street address, P.O. box, etc."
@@ -151,7 +151,7 @@ export default function WarehouseFormModal({ isOpen, onClose, onSubmit, initialD
                   <input 
                     type="text" 
                     name="addressLine2"
-                    className="w-full h-8 px-3 bg-zinc-50 dark:bg-surface-dark border border-zinc-200 dark:border-border-dark rounded-md text-xs font-medium text-zinc-900 dark:text-zinc-100 focus:bg-white dark:focus:bg-card-dark focus:border-zinc-900 focus:ring-0 outline-none transition-all placeholder:text-zinc-400"
+                    className="w-full h-8 px-3 bg-zinc-50 dark:bg-surface-dark border border-zinc-200 dark:border-border-dark rounded-md text-xs font-medium text-zinc-900 dark:text-zinc-100 focus:bg-white dark:focus:bg-card-dark focus:border-zinc-900 focus:ring-0 outline-none transition-colors placeholder:text-zinc-400"
                     value={formData.addressLine2}
                     onChange={handleChange}
                     placeholder="Apartment, suite, unit, building, floor, etc."
@@ -162,7 +162,7 @@ export default function WarehouseFormModal({ isOpen, onClose, onSubmit, initialD
                   <input 
                     type="text" 
                     name="city"
-                    className="w-full h-8 px-3 bg-zinc-50 dark:bg-surface-dark border border-zinc-200 dark:border-border-dark rounded-md text-xs font-medium text-zinc-900 dark:text-zinc-100 focus:bg-white dark:focus:bg-card-dark focus:border-zinc-900 focus:ring-0 outline-none transition-all"
+                    className="w-full h-8 px-3 bg-zinc-50 dark:bg-surface-dark border border-zinc-200 dark:border-border-dark rounded-md text-xs font-medium text-zinc-900 dark:text-zinc-100 focus:bg-white dark:focus:bg-card-dark focus:border-zinc-900 focus:ring-0 outline-none transition-colors"
                     value={formData.city}
                     onChange={handleChange}
                     required
@@ -173,7 +173,7 @@ export default function WarehouseFormModal({ isOpen, onClose, onSubmit, initialD
                   <input 
                     type="text" 
                     name="state"
-                    className="w-full h-8 px-3 bg-zinc-50 dark:bg-surface-dark border border-zinc-200 dark:border-border-dark rounded-md text-xs font-medium text-zinc-900 dark:text-zinc-100 focus:bg-white dark:focus:bg-card-dark focus:border-zinc-900 focus:ring-0 outline-none transition-all"
+                    className="w-full h-8 px-3 bg-zinc-50 dark:bg-surface-dark border border-zinc-200 dark:border-border-dark rounded-md text-xs font-medium text-zinc-900 dark:text-zinc-100 focus:bg-white dark:focus:bg-card-dark focus:border-zinc-900 focus:ring-0 outline-none transition-colors"
                     value={formData.state}
                     onChange={handleChange}
                     required
@@ -184,7 +184,7 @@ export default function WarehouseFormModal({ isOpen, onClose, onSubmit, initialD
                   <input 
                     type="text" 
                     name="country"
-                    className="w-full h-8 px-3 bg-zinc-50 dark:bg-surface-dark border border-zinc-200 dark:border-border-dark rounded-md text-xs font-medium text-zinc-900 dark:text-zinc-100 focus:bg-white dark:focus:bg-card-dark focus:border-zinc-900 focus:ring-0 outline-none transition-all"
+                    className="w-full h-8 px-3 bg-zinc-50 dark:bg-surface-dark border border-zinc-200 dark:border-border-dark rounded-md text-xs font-medium text-zinc-900 dark:text-zinc-100 focus:bg-white dark:focus:bg-card-dark focus:border-zinc-900 focus:ring-0 outline-none transition-colors"
                     value={formData.country}
                     onChange={handleChange}
                     required
@@ -195,7 +195,7 @@ export default function WarehouseFormModal({ isOpen, onClose, onSubmit, initialD
                   <input 
                     type="text" 
                     name="pinCode"
-                    className="w-full h-8 px-3 bg-zinc-50 dark:bg-surface-dark border border-zinc-200 dark:border-border-dark rounded-md text-xs font-medium text-zinc-900 dark:text-zinc-100 focus:bg-white dark:focus:bg-card-dark focus:border-zinc-900 focus:ring-0 outline-none transition-all"
+                    className="w-full h-8 px-3 bg-zinc-50 dark:bg-surface-dark border border-zinc-200 dark:border-border-dark rounded-md text-xs font-medium text-zinc-900 dark:text-zinc-100 focus:bg-white dark:focus:bg-card-dark focus:border-zinc-900 focus:ring-0 outline-none transition-colors"
                     value={formData.pinCode}
                     onChange={handleChange}
                     required

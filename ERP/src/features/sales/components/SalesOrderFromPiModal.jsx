@@ -143,7 +143,7 @@ export default function SalesOrderFromPiModal({
   return createPortal(
     <>
       <div className="fixed inset-0 z-[300] flex items-center justify-center bg-zinc-900/50 backdrop-blur-sm">
-        <div className="bg-white dark:bg-[#0F1117] shadow-2xl w-full h-full flex flex-col overflow-hidden">
+        <div className="bg-white dark:bg-[#0F1117] shadow-sm w-full h-full flex flex-col overflow-hidden">
 
           <div className="flex flex-col flex-none">
             <div className="flex justify-between items-center p-4 border-b border-zinc-100 dark:border-[#2A2F3D] bg-zinc-50/50 dark:bg-[#161922]">
@@ -409,7 +409,7 @@ export default function SalesOrderFromPiModal({
 
                       <div className="pt-2.5 border-t border-zinc-200 dark:border-[#2A2F3D] flex justify-between items-center">
                         <span className="text-sm font-bold text-zinc-900 dark:text-[#E6E8EE]">Grand Total</span>
-                        <span className="text-base font-black text-primary">
+                        <span className="text-base font-bold text-primary">
                           {new Intl.NumberFormat('en-IN', { style: 'currency', currency }).format(calculatedTotals.grandTotal)}
                         </span>
                       </div>
@@ -441,7 +441,7 @@ export default function SalesOrderFromPiModal({
                 type="submit"
                 form="so-form"
                 disabled={isLoading}
-                className="px-5 py-2 text-sm font-bold text-white bg-primary rounded-lg hover:bg-primary/90 shadow-sm shadow-primary/20 transition-all active:scale-95 disabled:opacity-50 flex items-center gap-2"
+                className="px-5 py-2 text-sm font-bold text-white bg-primary rounded-lg hover:bg-primary/90 shadow-sm shadow-primary/20 transition-colors active:scale-95 disabled:opacity-50 flex items-center gap-2"
               >
                 {isLoading ? (
                   <>

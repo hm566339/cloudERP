@@ -238,7 +238,7 @@ export default function SalesOrdersPage() {
       'aria-label': 'View Sales Order Details',
       icon: <FileText size={14} />,
       onClick: () => navigate(`/accounts/transactions/sales-orders/${o.id}`),
-      className: 'text-zinc-600 dark:text-[#A0A6B5] hover:text-indigo-600 dark:hover:text-[#4C8DFF]'
+      className: 'text-zinc-600 dark:text-[#A0A6B5] hover:text-[var(--color-primary)] dark:hover:text-[#4C8DFF]'
     },
     {
       key: 'audit',

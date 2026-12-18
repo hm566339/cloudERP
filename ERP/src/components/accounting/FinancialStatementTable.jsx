@@ -141,14 +141,14 @@ export default function FinancialStatementTable({
               value={internalSearchTerm}
               onChange={(e) => setInternalSearchTerm(e.target.value)}
               placeholder="Filter accounts..."
-              className="w-full h-8 pl-8 pr-3 text-xs bg-white dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] rounded-lg text-zinc-800 dark:text-[#E6E8EE] focus:outline-hidden focus:ring-1 focus:ring-zinc-900 dark:focus:ring-[#4C8DFF] transition-all placeholder:text-zinc-400 dark:placeholder-[#6B7184]"
+              className="w-full h-8 pl-8 pr-3 text-xs bg-white dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] rounded-lg text-zinc-800 dark:text-[#E6E8EE] focus:outline-hidden focus:ring-1 focus:ring-zinc-900 dark:focus:ring-[#4C8DFF] transition-colors placeholder:text-zinc-400 dark:placeholder-[#6B7184]"
             />
           </div>
 
           <button
             type="button"
             onClick={toggleAll}
-            className="h-8 px-2.5 text-[11px] font-semibold text-zinc-600 dark:text-[#A0A6B5] hover:text-zinc-900 dark:hover:text-[#E6E8EE] bg-white dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] rounded-lg hover:bg-zinc-50 dark:hover:bg-[#222736] transition-all flex items-center gap-1.5 shadow-2xs"
+            className="h-8 px-2.5 text-[11px] font-semibold text-zinc-600 dark:text-[#A0A6B5] hover:text-zinc-900 dark:hover:text-[#E6E8EE] bg-white dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] rounded-lg hover:bg-zinc-50 dark:hover:bg-[#222736] transition-colors flex items-center gap-1.5 shadow-2xs"
           >
             <ChevronsUpDown size={13} />
             <span>Toggle All Sections</span>

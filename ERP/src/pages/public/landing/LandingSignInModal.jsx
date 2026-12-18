@@ -60,7 +60,7 @@ export default function LandingSignInModal({ isOpen, onClose }) {
       aria-labelledby="modal-title"
     >
       <div
-        className="relative w-full max-w-md bg-[#F6F8FA] dark:bg-[#1C1F24] rounded-2xl border border-[#CBD3DC] dark:border-[#2E343D] p-6 sm:p-8 shadow-xl text-[#344454] dark:text-[#E5E7EB] animate-fade-in-up"
+        className="relative w-full max-w-md bg-[#F6F8FA] dark:bg-[#1C1F24] rounded-2xl border border-[#CBD3DC] dark:border-[#2E343D] p-6 sm:p-8 shadow-sm text-[#344454] dark:text-[#E5E7EB] animate-fade-in-up"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Close Button */}
@@ -91,7 +91,7 @@ export default function LandingSignInModal({ isOpen, onClose }) {
           <button
             type="button"
             onClick={() => { setLoginMode('org'); setError(''); }}
-            className={`py-2 px-3 rounded-lg transition-all text-left cursor-pointer ${
+            className={`py-2 px-3 rounded-lg transition-colors text-left cursor-pointer ${
               loginMode === 'org'
                 ? 'bg-white dark:bg-[#22262C] text-[#344454] dark:text-[#F3F4F6] shadow-xs font-semibold'
                 : 'text-[#475768] dark:text-[#9CA3AF] hover:text-[#344454] dark:hover:text-[#E5E7EB]'
@@ -103,7 +103,7 @@ export default function LandingSignInModal({ isOpen, onClose }) {
           <button
             type="button"
             onClick={() => { setLoginMode('company'); setError(''); }}
-            className={`py-2 px-3 rounded-lg transition-all text-left cursor-pointer ${
+            className={`py-2 px-3 rounded-lg transition-colors text-left cursor-pointer ${
               loginMode === 'company'
                 ? 'bg-white dark:bg-[#22262C] text-[#344454] dark:text-[#F3F4F6] shadow-xs font-semibold'
                 : 'text-[#475768] dark:text-[#9CA3AF] hover:text-[#344454] dark:hover:text-[#E5E7EB]'

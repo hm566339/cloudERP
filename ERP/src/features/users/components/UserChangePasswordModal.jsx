@@ -96,7 +96,7 @@ export default function UserChangePasswordModal({ isOpen, onClose, user, changeU
 
     return (
       <div className="fixed inset-0 z-50 flex items-center justify-center bg-zinc-950/60 backdrop-blur-sm p-4">
-          <div className="card max-w-sm w-full p-5 space-y-4 animate-slide-up bg-white dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] shadow-xl dark:shadow-2xl rounded-xl">
+          <div className="card max-w-sm w-full p-5 space-y-4 animate-slide-up bg-white dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] shadow-sm shadow-sm rounded-xl">
             <div className="flex justify-between items-center">
               <div className="flex items-center gap-2">
                 <div className="p-1.5 rounded-lg bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400">
@@ -119,8 +119,8 @@ export default function UserChangePasswordModal({ isOpen, onClose, user, changeU
             </p>
 
               {!isSelfChange && (
-                <div className="flex items-start gap-2 p-2.5 rounded-lg bg-indigo-50/70 dark:bg-indigo-950/30 border border-indigo-100 dark:border-indigo-900/50 text-xs text-indigo-700 dark:text-indigo-300">
-                  <ShieldCheck size={16} className="shrink-0 mt-0.5 text-indigo-500" />
+                <div className="flex items-start gap-2 p-2.5 rounded-lg bg-[var(--color-primary-light)]/70 dark:bg-[var(--color-primary-light)] border border-[var(--color-primary)]/40 dark:border-[var(--color-primary)]/40 text-xs text-[var(--color-primary)] dark:text-[var(--color-primary)]">
+                  <ShieldCheck size={16} className="shrink-0 mt-0.5 text-[var(--color-primary)]" />
                   <span>Admin reset: You do not need to provide the user's current password.</span>
                 </div>
               )}
@@ -208,7 +208,7 @@ export default function UserChangePasswordModal({ isOpen, onClose, user, changeU
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="w-full btn-primary justify-center py-2.5 font-bold bg-amber-500 hover:bg-amber-600 dark:bg-[#F5B544] dark:hover:bg-[#e0a233] text-white border-amber-600 dark:border-[#F5B544] shadow-sm transition-all"
+                  className="w-full btn-primary justify-center py-2.5 font-bold bg-amber-500 hover:bg-amber-600 dark:bg-[#F5B544] dark:hover:bg-[#e0a233] text-white border-amber-600 dark:border-[#F5B544] shadow-sm transition-colors"
                 >
                   {isSubmitting ? "Updating..." : "Update Password"}
                 </button>

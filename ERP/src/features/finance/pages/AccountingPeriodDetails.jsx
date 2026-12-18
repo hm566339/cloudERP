@@ -275,7 +275,7 @@ export default function AccountingPeriodDetails() {
             </InfoCard>
 
             {(fiscalYearName || fyStartDate) && (
-              <InfoCard title="Fiscal Year" icon={Calendar} iconBg="bg-purple-50" iconColor="text-purple-600">
+              <InfoCard title="Fiscal Year" icon={Calendar} iconBg="bg-[var(--color-primary-light)]" iconColor="text-[var(--color-primary)]">
                 <div className="space-y-4">
                   <InfoField label="FY Name" value={fiscalYearName} />
                   <InfoField label="FY Status" value={fyStatus} />
@@ -296,7 +296,7 @@ export default function AccountingPeriodDetails() {
                   <button
                     key={tab.id}
                     onClick={() => setActiveTab(tab.id)}
-                    className={`flex items-center justify-center gap-2 px-2 py-2 text-xs xl:text-sm font-semibold rounded-md transition-all outline-none ${
+                    className={`flex items-center justify-center gap-2 px-2 py-2 text-xs xl:text-sm font-semibold rounded-md transition-colors outline-none ${
                       activeTab === tab.id 
                         ? 'bg-white dark:bg-[#161922] text-zinc-900 dark:text-zinc-100 shadow-[0_1px_3px_rgba(0,0,0,0.05)] border border-zinc-200/60 dark:border-[#2A2F3D]' 
                         : 'text-zinc-500 dark:text-zinc-400 hover:text-zinc-800 dark:hover:text-zinc-200 hover:bg-zinc-100/80 dark:hover:bg-[#222736] border border-transparent'
@@ -327,14 +327,14 @@ export default function AccountingPeriodDetails() {
                         ['Receipts', ps.totalReceipts, CreditCard, 'text-emerald-600 dark:text-emerald-400', 'bg-emerald-50 dark:bg-emerald-950/40'],
                         ['Payments', ps.totalPayments, CreditCard, 'text-rose-600 dark:text-rose-400', 'bg-rose-50 dark:bg-rose-950/40'],
                         ['Credit Notes', ps.totalCreditNotes, FileText, 'text-blue-600 dark:text-blue-400', 'bg-blue-50 dark:bg-blue-950/40'],
-                        ['Debit Notes', ps.totalDebitNotes, FileText, 'text-purple-600 dark:text-purple-400', 'bg-purple-50 dark:bg-purple-950/40'],
+                        ['Debit Notes', ps.totalDebitNotes, FileText, 'text-[var(--color-primary)] dark:text-[var(--color-primary)]', 'bg-[var(--color-primary-light)] dark:bg-[var(--color-primary-light)]'],
                         ['Total', totalTransactions, Activity, 'text-zinc-600 dark:text-zinc-400', 'bg-zinc-100 dark:bg-[#222736]']
                       ].map(([label, val, Icon, iconColor, iconBg]) => (
                         <div key={label} className="p-5 bg-zinc-50 dark:bg-[#1D212C] rounded-md border border-zinc-100 dark:border-[#2A2F3D] flex flex-col justify-between">
                           <div className={`w-8 h-8 rounded-md ${iconBg} ${iconColor} flex items-center justify-center mb-4`}>
                             <Icon size={16} />
                           </div>
-                          <p className="text-2xl font-black text-zinc-900 dark:text-zinc-100 leading-none mb-1">{val || 0}</p>
+                          <p className="text-2xl font-bold text-zinc-900 dark:text-zinc-100 leading-none mb-1">{val || 0}</p>
                           <p className="text-[10px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider">{label}</p>
                         </div>
                       ))}
@@ -348,11 +348,11 @@ export default function AccountingPeriodDetails() {
                     <div className="p-6 grid grid-cols-1 md:grid-cols-2 gap-6">
                        <div className="p-5 border border-emerald-100 dark:border-emerald-800/60 rounded-md bg-emerald-50/50 dark:bg-emerald-950/30 flex flex-col justify-between">
                           <p className="text-[10px] font-bold text-emerald-700 dark:text-emerald-400 uppercase tracking-wider mb-2">Total Receipts</p>
-                          <p className="text-3xl font-black text-emerald-600 dark:text-emerald-400">₹{fmt(totalReceipts)}</p>
+                          <p className="text-3xl font-bold text-emerald-600 dark:text-emerald-400">₹{fmt(totalReceipts)}</p>
                        </div>
                        <div className="p-5 border border-rose-100 dark:border-rose-800/60 rounded-md bg-rose-50/50 dark:bg-rose-950/30 flex flex-col justify-between">
                           <p className="text-[10px] font-bold text-rose-700 dark:text-rose-400 uppercase tracking-wider mb-2">Total Payments</p>
-                          <p className="text-3xl font-black text-rose-600 dark:text-rose-400">₹{fmt(totalPayments)}</p>
+                          <p className="text-3xl font-bold text-rose-600 dark:text-rose-400">₹{fmt(totalPayments)}</p>
                        </div>
                     </div>
                   </div>
@@ -376,7 +376,7 @@ export default function AccountingPeriodDetails() {
                     ].map(({ label, val, color, border }) => (
                       <div key={label} className={`p-6 rounded-md border ${border} bg-white dark:bg-[#161922] shadow-sm flex flex-col`}>
                         <p className="text-[10px] font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 mb-2">{label}</p>
-                        <p className={`text-2xl font-black ${color}`}>₹{fmt(val)}</p>
+                        <p className={`text-2xl font-bold ${color}`}>₹{fmt(val)}</p>
                       </div>
                     ))}
                   </div>
@@ -452,7 +452,7 @@ export default function AccountingPeriodDetails() {
                               <td className="p-4 font-mono font-bold text-blue-600 dark:text-blue-400">{inv.invoiceNumber}</td>
                               <td className="p-4 font-medium text-zinc-900 dark:text-zinc-100">{inv.customerName}</td>
                               <td className="p-4 font-medium text-zinc-600 dark:text-zinc-400">{formatDate(inv.invoiceDate)}</td>
-                              <td className="p-4 text-right font-black text-emerald-600 dark:text-emerald-400">₹{fmt(inv.invoiceAmount)}</td>
+                              <td className="p-4 text-right font-bold text-emerald-600 dark:text-emerald-400">₹{fmt(inv.invoiceAmount)}</td>
                               <td className="p-4 text-center"><PeriodStatusBadge status={inv.status} /></td>
                             </tr>
                           ))}
@@ -490,7 +490,7 @@ export default function AccountingPeriodDetails() {
                               <td className="p-4 font-mono font-bold text-blue-600 dark:text-blue-400">{inv.invoiceNumber}</td>
                               <td className="p-4 font-medium text-zinc-900 dark:text-zinc-100">{inv.vendorName}</td>
                               <td className="p-4 font-medium text-zinc-600 dark:text-zinc-400">{formatDate(inv.invoiceDate)}</td>
-                              <td className="p-4 text-right font-black text-rose-600 dark:text-rose-400">₹{fmt(inv.invoiceAmount)}</td>
+                              <td className="p-4 text-right font-bold text-rose-600 dark:text-rose-400">₹{fmt(inv.invoiceAmount)}</td>
                               <td className="p-4 text-center"><PeriodStatusBadge status={inv.status} /></td>
                             </tr>
                           ))}
@@ -530,7 +530,7 @@ export default function AccountingPeriodDetails() {
                               <td className="p-4 font-medium text-zinc-600 dark:text-zinc-400">{rp.voucherType}</td>
                               <td className="p-4 font-medium text-zinc-600 dark:text-zinc-400">{formatDate(rp.date)}</td>
                               <td className="p-4 font-medium text-zinc-900 dark:text-zinc-100">{rp.partyName}</td>
-                              <td className="p-4 text-right font-black text-zinc-900 dark:text-zinc-100">₹{fmt(rp.amount)}</td>
+                              <td className="p-4 text-right font-bold text-zinc-900 dark:text-zinc-100">₹{fmt(rp.amount)}</td>
                               <td className="p-4 font-medium text-zinc-600 dark:text-zinc-400">{rp.paymentMode || '-'}</td>
                             </tr>
                           ))}
@@ -547,15 +547,15 @@ export default function AccountingPeriodDetails() {
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
                     <div className="p-6 bg-white dark:bg-[#161922] rounded-md border border-rose-200 dark:border-rose-800/60 shadow-sm text-center">
                       <p className="text-[10px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-2">Total Debit</p>
-                      <p className="text-3xl font-black text-rose-600 dark:text-rose-400">₹{fmt(tb.totalDebit)}</p>
+                      <p className="text-3xl font-bold text-rose-600 dark:text-rose-400">₹{fmt(tb.totalDebit)}</p>
                     </div>
                     <div className="p-6 bg-white dark:bg-[#161922] rounded-md border border-emerald-200 dark:border-emerald-800/60 shadow-sm text-center">
                       <p className="text-[10px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-2">Total Credit</p>
-                      <p className="text-3xl font-black text-emerald-600 dark:text-emerald-400">₹{fmt(tb.totalCredit)}</p>
+                      <p className="text-3xl font-bold text-emerald-600 dark:text-emerald-400">₹{fmt(tb.totalCredit)}</p>
                     </div>
                     <div className={`p-6 bg-white dark:bg-[#161922] rounded-md border shadow-sm text-center ${(tb.difference || 0) !== 0 ? 'border-rose-300 dark:border-rose-800/80 bg-rose-50/50 dark:bg-rose-950/30' : 'border-zinc-200 dark:border-[#2A2F3D]'}`}>
                       <p className="text-[10px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-2">Difference</p>
-                      <p className={`text-3xl font-black ${(tb.difference || 0) !== 0 ? 'text-rose-600 dark:text-rose-400' : 'text-emerald-600 dark:text-emerald-400'}`}>
+                      <p className={`text-3xl font-bold ${(tb.difference || 0) !== 0 ? 'text-rose-600 dark:text-rose-400' : 'text-emerald-600 dark:text-emerald-400'}`}>
                         ₹{fmt(tb.difference)}
                       </p>
                       {(tb.difference || 0) !== 0 && (

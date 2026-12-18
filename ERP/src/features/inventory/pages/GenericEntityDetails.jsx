@@ -255,7 +255,7 @@ export default function GenericEntityDetails({ endpoint, entityName }) {
         value: String(methodVal),
         subtitle: data.valuationDate ? `As of ${formatValue('valuationDate', data.valuationDate)}` : 'Inventory Policy',
         icon: Layers,
-        valueClass: 'text-indigo-600 dark:text-indigo-400'
+        valueClass: 'text-[var(--color-primary)] dark:text-[var(--color-primary)]'
       });
     }
 
@@ -408,7 +408,7 @@ export default function GenericEntityDetails({ endpoint, entityName }) {
         <div className="flex border-b border-zinc-200 dark:border-[#2A2F3D] mb-6">
           <button
             onClick={() => setActiveTab('overview')}
-            className={`pb-3 px-1 text-sm font-bold flex items-center gap-2 transition-all relative ${
+            className={`pb-3 px-1 text-sm font-bold flex items-center gap-2 transition-colors relative ${
               activeTab === 'overview'
                 ? 'text-blue-600 dark:text-[#4C8DFF]'
                 : 'text-zinc-500 dark:text-[#A0A6B5] hover:text-zinc-800 dark:hover:text-[#E6E8EE]'
@@ -422,7 +422,7 @@ export default function GenericEntityDetails({ endpoint, entityName }) {
           
           <button
             onClick={() => setActiveTab('audit')}
-            className={`pb-3 px-1 ml-6 text-sm font-bold flex items-center gap-2 transition-all relative ${
+            className={`pb-3 px-1 ml-6 text-sm font-bold flex items-center gap-2 transition-colors relative ${
               activeTab === 'audit'
                 ? 'text-blue-600 dark:text-[#4C8DFF]'
                 : 'text-zinc-500 dark:text-[#A0A6B5] hover:text-zinc-800 dark:hover:text-[#E6E8EE]'

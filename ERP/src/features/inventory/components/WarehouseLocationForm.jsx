@@ -66,7 +66,7 @@ export default function WarehouseLocationForm({
             value={formData.locationName}
             onChange={handleChange}
             placeholder="e.g. Zone A, Rack 1"
-            className={`w-full h-9 px-3 rounded-md border dark:border-border-dark text-xs bg-white dark:bg-surface-dark text-zinc-900 dark:text-zinc-100 transition-all outline-none focus:ring-2 focus:ring-primary/20 ${
+            className={`w-full h-9 px-3 rounded-md border dark:border-border-dark text-xs bg-white dark:bg-surface-dark text-zinc-900 dark:text-zinc-100 transition-colors outline-none focus:ring-2 focus:ring-primary/20 ${
               errors.locationName ? 'border-rose-300 focus:border-rose-500' : 'border-zinc-200 focus:border-primary'
             }`}
             autoFocus
@@ -85,7 +85,7 @@ export default function WarehouseLocationForm({
             name="parentLocationId"
             value={formData.parentLocationId}
             onChange={handleChange}
-            className="w-full h-9 px-3 rounded-md border border-zinc-200 text-xs text-zinc-800 bg-white transition-all outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+            className="w-full h-9 px-3 rounded-md border border-zinc-200 text-xs text-zinc-800 bg-white transition-colors outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
           >
             <option value="">No Parent (Root Location)</option>
             {validParents.map((loc) => (

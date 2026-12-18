@@ -168,10 +168,10 @@ export default function ReceiptVoucherDetails() {
 
           {/* More Actions Dropdown */}
           <div className="relative group">
-            <button className="h-9 px-3 text-xs font-semibold text-white bg-zinc-900 hover:bg-zinc-800 dark:bg-zinc-800 dark:hover:bg-zinc-700 rounded-lg transition-all flex items-center gap-1.5 shadow-sm">
+            <button className="h-9 px-3 text-xs font-semibold text-white bg-zinc-900 hover:bg-zinc-800 dark:bg-zinc-800 dark:hover:bg-zinc-700 rounded-lg transition-colors flex items-center gap-1.5 shadow-sm">
               More Actions <MoreVertical size={14} className="text-zinc-400" />
             </button>
-            <div className="absolute right-0 top-full mt-1 w-48 bg-white dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] rounded-xl shadow-lg opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all z-50 overflow-hidden">
+            <div className="absolute right-0 top-full mt-1 w-48 bg-white dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] rounded-xl shadow-lg opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-colors z-50 overflow-hidden">
               <div className="p-1">
                 {canRead && (
                   <>
@@ -313,7 +313,7 @@ export default function ReceiptVoucherDetails() {
             <div className="bg-white dark:bg-[#161922] rounded-xl shadow-sm border border-zinc-200 dark:border-[#2A2F3D] overflow-hidden">
               <div className="px-5 py-4 border-b border-zinc-100 dark:border-[#2A2F3D] bg-zinc-50/50 dark:bg-[#1D212C]">
                 <h3 className="font-semibold text-zinc-900 dark:text-zinc-100 flex items-center gap-2 text-sm">
-                  <BarChart2 size={16} className="text-purple-500" />
+                  <BarChart2 size={16} className="text-[var(--color-primary)]" />
                   Statistics
                 </h3>
               </div>
@@ -335,13 +335,13 @@ export default function ReceiptVoucherDetails() {
             <div className="bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-xl shadow-sm overflow-hidden flex flex-col h-full min-h-[480px]">
               
               {/* Sticky Tabs */}
-              <div className="bg-zinc-50/80 dark:bg-[#1D212C] backdrop-blur-sm p-1.5 border-b border-zinc-200 dark:border-[#2A2F3D] shadow-sm sticky top-0 z-10 overflow-x-auto no-scrollbar">
+              <div className="bg-zinc-50/80 dark:bg-[#1D212C] p-1.5 border-b border-zinc-200 dark:border-[#2A2F3D] shadow-sm sticky top-0 z-10 overflow-x-auto no-scrollbar">
                 <div className="flex overflow-x-auto no-scrollbar gap-1.5 pb-0.5 min-w-max">
                   {TABS.map(tab => (
                     <button
                       key={tab.id}
                       onClick={() => setActiveTab(tab.id)}
-                      className={`flex items-center justify-center gap-2 px-3 py-2 text-xs font-bold rounded-md transition-all shrink-0 whitespace-nowrap ${
+                      className={`flex items-center justify-center gap-2 px-3 py-2 text-xs font-bold rounded-md transition-colors shrink-0 whitespace-nowrap ${
                         activeTab === tab.id 
                           ? 'bg-white dark:bg-[#161922] text-zinc-900 dark:text-zinc-100 shadow-sm border border-zinc-200/50 dark:border-[#2A2F3D]' 
                           : 'text-zinc-500 dark:text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 hover:bg-zinc-100/50 dark:hover:bg-[#222736]'

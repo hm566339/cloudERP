@@ -16,11 +16,11 @@ export default function DeliveryChallanConfirmModal({
       className="fixed inset-0 z-[70] flex items-center justify-center p-4"
       style={{ backgroundColor: 'rgba(0,0,0,0.55)' }}
     >
-      <div className="bg-white dark:bg-[#161922] rounded-2xl shadow-2xl w-full max-w-md overflow-hidden border border-zinc-200 dark:border-[#2A2F3D]">
+      <div className="bg-white dark:bg-[#161922] rounded-2xl shadow-sm w-full max-w-md overflow-hidden border border-zinc-200 dark:border-[#2A2F3D]">
         {/* Header */}
         <div className="flex items-center gap-3 px-6 py-5 border-b border-zinc-100 dark:border-[#2A2F3D] bg-gradient-to-r from-indigo-50 to-white dark:from-indigo-950/40 dark:to-[#161922]">
-          <div className="w-10 h-10 rounded-full bg-indigo-100 dark:bg-indigo-950/50 flex items-center justify-center shrink-0">
-            <CheckCircle size={20} className="text-indigo-600 dark:text-indigo-400" />
+          <div className="w-10 h-10 rounded-full bg-[var(--color-primary-light)] dark:bg-[var(--color-primary-light)] flex items-center justify-center shrink-0">
+            <CheckCircle size={20} className="text-[var(--color-primary)] dark:text-[var(--color-primary)]" />
           </div>
           <div>
             <h3 className="text-base font-bold text-zinc-900 dark:text-[#E6E8EE]">Delivery Confirmation</h3>
@@ -34,7 +34,7 @@ export default function DeliveryChallanConfirmModal({
         <div className="px-6 py-5">
           <p className="text-sm text-zinc-700 dark:text-[#E6E8EE] leading-relaxed">
             Delivery Challan created successfully. Do you want to{' '}
-            <span className="font-semibold text-indigo-700 dark:text-indigo-400">confirm</span> this Delivery Challan?
+            <span className="font-semibold text-[var(--color-primary)] dark:text-[var(--color-primary)]">confirm</span> this Delivery Challan?
           </p>
           <p className="text-xs text-zinc-400 dark:text-[#A0A6B5] mt-2">
             Confirming will change the status from{' '}

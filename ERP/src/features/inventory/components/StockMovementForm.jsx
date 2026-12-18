@@ -75,7 +75,7 @@ export default function StockMovementForm({
                 value={formData.movementNo}
                 onChange={handleChange}
                 disabled={!!initialData}
-                className={`w-full h-9 px-3 rounded-md border dark:border-border-dark text-xs bg-white dark:bg-surface-dark text-zinc-900 dark:text-zinc-100 transition-all outline-none focus:ring-2 focus:ring-primary/20 ${
+                className={`w-full h-9 px-3 rounded-md border dark:border-border-dark text-xs bg-white dark:bg-surface-dark text-zinc-900 dark:text-zinc-100 transition-colors outline-none focus:ring-2 focus:ring-primary/20 ${
                   errors.movementNo ? 'border-rose-300 focus:border-rose-500' : 'border-zinc-200 focus:border-primary'
                 } disabled:bg-zinc-50 disabled:text-zinc-500`}
                 autoFocus={!initialData}
@@ -96,7 +96,7 @@ export default function StockMovementForm({
                 name="movementDate"
                 value={formData.movementDate}
                 onChange={handleChange}
-                className={`w-full h-9 px-3 rounded-md border dark:border-border-dark text-xs bg-white dark:bg-surface-dark text-zinc-900 dark:text-zinc-100 transition-all outline-none focus:ring-2 focus:ring-primary/20 ${
+                className={`w-full h-9 px-3 rounded-md border dark:border-border-dark text-xs bg-white dark:bg-surface-dark text-zinc-900 dark:text-zinc-100 transition-colors outline-none focus:ring-2 focus:ring-primary/20 ${
                   errors.movementDate ? 'border-rose-300 focus:border-rose-500' : 'border-zinc-200 focus:border-primary'
                 }`}
               />
@@ -115,7 +115,7 @@ export default function StockMovementForm({
                 name="movementType"
                 value={formData.movementType}
                 onChange={handleChange}
-                className={`w-full h-9 px-3 rounded-md border dark:border-border-dark text-xs bg-white dark:bg-surface-dark text-zinc-900 dark:text-zinc-100 transition-all outline-none focus:ring-2 focus:ring-primary/20 ${
+                className={`w-full h-9 px-3 rounded-md border dark:border-border-dark text-xs bg-white dark:bg-surface-dark text-zinc-900 dark:text-zinc-100 transition-colors outline-none focus:ring-2 focus:ring-primary/20 ${
                   errors.movementType ? 'border-rose-300 focus:border-rose-500' : 'border-zinc-200 focus:border-primary'
                 }`}
               >

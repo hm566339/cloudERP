@@ -89,7 +89,7 @@ export function AutomationFilterToolbar({
                 role="tab"
                 aria-selected={isSelected}
                 onClick={() => onStatusChange?.(st)}
-                className={`px-3 py-1 text-xs font-medium rounded-md transition-all whitespace-nowrap cursor-pointer ${
+                className={`px-3 py-1 text-xs font-medium rounded-md transition-colors whitespace-nowrap cursor-pointer ${
                   isSelected
                     ? 'bg-white dark:bg-[#2A2F3D] text-zinc-900 dark:text-white shadow-2xs border border-zinc-200/80 dark:border-[#3A4154]'
                     : 'text-zinc-500 hover:text-zinc-900 dark:text-[#A0A6B5] dark:hover:text-white border border-transparent'

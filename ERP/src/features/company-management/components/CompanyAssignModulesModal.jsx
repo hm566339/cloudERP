@@ -60,7 +60,7 @@ export default function CompanyAssignModulesModal({
       className="fixed inset-0 z-50 flex items-center justify-center bg-zinc-950/60 backdrop-blur-xs p-3 sm:p-4 overflow-y-auto animate-fade-in"
     >
       <div 
-        className="bg-white dark:bg-card-dark w-[calc(100vw-24px)] sm:w-[560px] max-w-[560px] max-h-[calc(100vh-32px)] rounded-xl shadow-2xl flex flex-col overflow-hidden border border-zinc-200 dark:border-border-dark my-auto shrink-0"
+        className="bg-white dark:bg-card-dark w-[calc(100vw-24px)] sm:w-[560px] max-w-[560px] max-h-[calc(100vh-32px)] rounded-xl shadow-sm flex flex-col overflow-hidden border border-zinc-200 dark:border-border-dark my-auto shrink-0"
         role="dialog"
         aria-modal="true"
         aria-labelledby="assign-modules-title"
@@ -68,7 +68,7 @@ export default function CompanyAssignModulesModal({
         {/* ── Fixed Header ── */}
         <div className="flex items-start justify-between p-5 border-b border-zinc-100 dark:border-[#2A2F3D] shrink-0 bg-zinc-50/50">
           <div className="flex items-start gap-3 min-w-0 pr-3">
-            <div className="w-9 h-9 rounded-lg bg-indigo-50 border border-indigo-100 flex items-center justify-center text-indigo-600 shrink-0 mt-0.5 shadow-2xs">
+            <div className="w-9 h-9 rounded-lg bg-[var(--color-primary-light)] border border-[var(--color-primary)]/40 flex items-center justify-center text-[var(--color-primary)] shrink-0 mt-0.5 shadow-2xs">
               <Layers size={18} />
             </div>
             <div className="min-w-0">
@@ -125,7 +125,7 @@ export default function CompanyAssignModulesModal({
                   <button
                     type="button"
                     onClick={() => handleToggleAssign(m, isAssigned, assignedCompanyModule)}
-                    className={`shrink-0 h-[32px] px-3 rounded-lg text-xs font-semibold transition-all flex items-center gap-1.5 cursor-pointer shadow-2xs ${
+                    className={`shrink-0 h-[32px] px-3 rounded-lg text-xs font-semibold transition-colors flex items-center gap-1.5 cursor-pointer shadow-2xs ${
                       isAssigned
                         ? 'bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-rose-50 hover:text-rose-600 hover:border-rose-200 group/btn'
                         : 'bg-white dark:bg-surface-dark border border-zinc-300 dark:border-border-dark text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-hover-dark/40 hover:text-zinc-900 active:scale-95'
@@ -158,7 +158,7 @@ export default function CompanyAssignModulesModal({
           <button
             type="button"
             onClick={handleClose}
-            className="w-full h-[38px] flex items-center justify-center font-semibold text-xs text-white bg-zinc-900 hover:bg-zinc-800 rounded-lg shadow-xs transition-all active:scale-98 cursor-pointer"
+            className="w-full h-[38px] flex items-center justify-center font-semibold text-xs text-white bg-zinc-900 hover:bg-zinc-800 rounded-lg shadow-xs transition-colors active:scale-98 cursor-pointer"
           >
             Done
           </button>

@@ -65,7 +65,7 @@ export default function BankTransactionDetails({ transaction }) {
       
       <div className="space-y-1">
         <span className="text-[8px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5]">GL Journal Entry</span>
-        <p className="text-sm font-medium text-indigo-600 dark:text-[#4C8DFF]">
+        <p className="text-sm font-medium text-[var(--color-primary)] dark:text-[#4C8DFF]">
           {transaction.glJournalEntryId ? `JNL-${transaction.glJournalEntryId}` : '-'}
         </p>
       </div>

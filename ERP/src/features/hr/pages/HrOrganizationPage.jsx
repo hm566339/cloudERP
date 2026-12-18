@@ -421,7 +421,7 @@ export default function HrOrganizationPage({ initialTab = 'branches' }) {
               )}
             </div>
             {isSettingsUninitialized && (
-              <div className="p-3 rounded-lg bg-indigo-50 dark:bg-indigo-950/30 border border-indigo-200 dark:border-indigo-900/50 flex items-start gap-2.5 text-xs text-indigo-800 dark:text-indigo-300">
+              <div className="p-3 rounded-lg bg-[var(--color-primary-light)] dark:bg-[var(--color-primary-light)] border border-[var(--color-primary)]/40 dark:border-[var(--color-primary)]/40 flex items-start gap-2.5 text-xs text-[var(--color-primary)] dark:text-[var(--color-primary)]">
                 <Info size={15} className="shrink-0 mt-0.5" />
                 <span>
                   HR company settings have not been configured for {activeCompany?.name || 'this company'} yet. Review the pre-filled defaults below and click Save Settings to initialize.

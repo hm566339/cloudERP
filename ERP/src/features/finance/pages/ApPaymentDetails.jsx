@@ -278,7 +278,7 @@ export default function ApPaymentDetails() {
             {/* Reference Info */}
             <div className="bg-white dark:bg-[#161922] rounded-xl shadow-sm border border-zinc-200 dark:border-[#2A2F3D] p-6 space-y-4">
               <h3 className="text-lg font-semibold text-zinc-900 dark:text-[#E6E8EE] border-b border-zinc-200 dark:border-[#2A2F3D] pb-2 flex items-center">
-                <FileText className="w-5 h-5 mr-2 text-purple-600 dark:text-purple-400" />
+                <FileText className="w-5 h-5 mr-2 text-[var(--color-primary)] dark:text-[var(--color-primary)]" />
                 References
               </h3>
               <dl className="grid grid-cols-2 gap-4 pt-2 text-sm">

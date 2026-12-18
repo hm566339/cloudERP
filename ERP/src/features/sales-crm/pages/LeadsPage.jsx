@@ -309,7 +309,7 @@ export default function LeadsPage() {
         icon: Edit2,
         onClick: (row) => setEditingLead(row),
         tooltip: 'Edit Lead',
-        className: 'hover:text-indigo-600 hover:bg-indigo-50 dark:hover:bg-indigo-950/40',
+        className: 'hover:text-[var(--color-primary)] hover:bg-[var(--color-primary-light)] dark:hover:bg-[var(--color-primary-light)]',
       });
     }
     if (leadsPerms.canDelete) {

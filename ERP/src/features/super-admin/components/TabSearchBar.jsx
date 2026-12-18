@@ -18,10 +18,10 @@ export default function TabSearchBar({
 
   const focusColors = {
     blue: 'focus:border-zinc-400 focus:ring-blue-100',
-    indigo: 'focus:border-zinc-400 focus:ring-indigo-100',
+    indigo: 'focus:border-zinc-400 focus:ring-[var(--color-primary)]/25',
     emerald: 'focus:border-emerald-500 focus:ring-emerald-100',
     amber: 'focus:border-amber-500 focus:ring-amber-100',
-    violet: 'focus:border-violet-500 focus:ring-violet-100',
+    violet: 'focus:border-[var(--color-primary)]/40 focus:ring-[var(--color-primary)]/25',
   };
 
   const focusClass = focusColors[accentColor] || focusColors.blue;
@@ -39,7 +39,7 @@ export default function TabSearchBar({
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           placeholder={placeholder}
-          className={`w-full h-10 pl-10 pr-20 text-xs sm:text-sm bg-white dark:bg-[#161922] text-zinc-900 dark:text-[#E6E8EE] rounded-xl border border-zinc-200/90 dark:border-[#2A2F3D] shadow-2xs hover:border-zinc-300 dark:hover:border-zinc-700 ${focusClass} focus:ring-2 outline-none transition-all placeholder:text-zinc-400 dark:placeholder-[#6B7184] font-medium`}
+          className={`w-full h-10 pl-10 pr-20 text-xs sm:text-sm bg-white dark:bg-[#161922] text-zinc-900 dark:text-[#E6E8EE] rounded-xl border border-zinc-200/90 dark:border-[#2A2F3D] shadow-2xs hover:border-zinc-300 dark:hover:border-zinc-700 ${focusClass} focus:ring-2 outline-none transition-colors placeholder:text-zinc-400 dark:placeholder-[#6B7184] font-medium`}
         />
 
         <div className="absolute right-2.5 top-1/2 -translate-y-1/2 flex items-center gap-1.5">
@@ -75,7 +75,7 @@ export default function TabSearchBar({
                   key={opt.value}
                   type="button"
                   onClick={() => filterGroup.onChange(opt.value)}
-                  className={`px-3 py-1 rounded-lg text-[11px] font-semibold whitespace-nowrap transition-all ${
+                  className={`px-3 py-1 rounded-lg text-[11px] font-semibold whitespace-nowrap transition-colors ${
                     active
                       ? 'bg-white dark:bg-[#1D212C] text-zinc-900 dark:text-[#E6E8EE] shadow-2xs border border-zinc-200/60 dark:border-[#2A2F3D]'
                       : 'text-zinc-500 dark:text-[#A0A6B5] hover:text-zinc-900 dark:hover:text-[#E6E8EE] hover:bg-white/50 dark:hover:bg-[#1D212C]/50'

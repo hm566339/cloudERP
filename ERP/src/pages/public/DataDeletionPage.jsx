@@ -22,7 +22,7 @@ export default function DataDeletionPage() {
       <section className="space-y-2">
         <h2 className="text-base font-bold text-slate-900">Option 2: Disconnect Inside Mark2 CRM</h2>
         <ol className="list-decimal pl-5 space-y-1.5">
-          <li>Sign in at <a href="https://www.mark2.in/erp/login" className="text-indigo-600 hover:underline">https://www.mark2.in/erp/login</a>.</li>
+          <li>Sign in at <a href="https://www.mark2.in/erp/login" className="text-[var(--color-primary)] hover:underline">https://www.mark2.in/erp/login</a>.</li>
           <li>Open <strong>Sales &amp; CRM → Integrations &amp; Campaigns</strong>.</li>
           <li>Select your connected <strong>Meta / Facebook Lead Ads</strong> channel and click <strong>Disconnect / Delete</strong> to remove stored Page tokens and webhook subscriptions from your workspace.</li>
         </ol>
@@ -33,7 +33,7 @@ export default function DataDeletionPage() {
         <p>
           To request permanent deletion of all stored OAuth tokens, Page metadata, webhook logs, and synced lead records from Mark2 CRM servers,
           send an email to our Data Protection Officer (Mohit Kumar) at{' '}
-          <a href="mailto:harshokallo@gmail.com" className="text-indigo-600 font-semibold hover:underline">harshokallo@gmail.com</a>{' '}
+          <a href="mailto:harshokallo@gmail.com" className="text-[var(--color-primary)] font-semibold hover:underline">harshokallo@gmail.com</a>{' '}
           with the subject line <strong>&quot;Mark2 CRM Data Deletion Request&quot;</strong> and include your organization/workspace name or connected Facebook Page ID.
         </p>
         <p className="p-3 rounded-lg bg-slate-100 border border-slate-200 text-xs text-slate-700">
@@ -45,9 +45,9 @@ export default function DataDeletionPage() {
       <section className="space-y-1">
         <p className="text-xs text-slate-500">
           See also:{' '}
-          <Link to="/privacy-policy" className="text-indigo-600 hover:underline">Privacy Policy</Link>
+          <Link to="/privacy-policy" className="text-[var(--color-primary)] hover:underline">Privacy Policy</Link>
           {' • '}
-          <Link to="/terms-of-service" className="text-indigo-600 hover:underline">Terms of Service</Link>
+          <Link to="/terms-of-service" className="text-[var(--color-primary)] hover:underline">Terms of Service</Link>
         </p>
       </section>
     </PublicLegalLayout>

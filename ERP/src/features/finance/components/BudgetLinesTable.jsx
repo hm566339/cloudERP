@@ -60,7 +60,7 @@ const BudgetLinesTable = ({ headerId }) => {
         <RequirePermission module="BUDGET" action="CREATE">
           <button
             onClick={() => openForm()}
-            className="h-7 px-3 text-[10px] font-semibold text-zinc-700 dark:text-zinc-300 bg-white dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] hover:bg-zinc-50 dark:hover:bg-[#222736] rounded flex items-center gap-1.5 transition-all shadow-sm active:scale-95"
+            className="h-7 px-3 text-[10px] font-semibold text-zinc-700 dark:text-zinc-300 bg-white dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] hover:bg-zinc-50 dark:hover:bg-[#222736] rounded flex items-center gap-1.5 transition-colors shadow-sm active:scale-95"
           >
             <Plus size={12} />
             Add Line

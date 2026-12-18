@@ -123,8 +123,8 @@ export default function CompanyDashboard() {
           active={portalAccess.active} 
           inactive={portalAccess.inactive} 
           activeLabel="Granted"
-          colorClass="text-purple-500" 
-          bgClass="bg-purple-50" 
+          colorClass="text-[var(--color-primary)]" 
+          bgClass="bg-[var(--color-primary-light)]" 
         />
         <StatsCard 
           title="Authorization Codes" 

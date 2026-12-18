@@ -38,7 +38,7 @@ const KPICard = ({ title, value, subtitle, colorClass, icon: Icon }) => (
       {Icon && <Icon size={16} className={colorClass} />}
     </div>
     <div>
-      <p className={`text-xl font-black ${colorClass}`}>{value}</p>
+      <p className={`text-xl font-bold ${colorClass}`}>{value}</p>
       {subtitle && <p className="text-xs font-medium text-zinc-400 mt-1">{subtitle}</p>}
     </div>
   </div>
@@ -251,7 +251,7 @@ export default function PaymentVoucherDetails() {
           <div className="flex items-center gap-3">
             <div className="text-right mr-4 hidden md:block">
               <p className="text-[8px] font-bold text-zinc-500 uppercase tracking-wider mb-0.5">Payment Amount</p>
-              <p className="text-lg font-black text-zinc-900 leading-none">{curr} {fmt(total)}</p>
+              <p className="text-lg font-bold text-zinc-900 leading-none">{curr} {fmt(total)}</p>
             </div>
             
             <button className="h-10 px-3 bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] text-zinc-700 rounded-lg hover:bg-zinc-50 flex items-center gap-2 font-semibold text-sm transition-colors">
@@ -366,7 +366,7 @@ export default function PaymentVoucherDetails() {
             <div className="flex-1 bg-white dark:bg-card-dark rounded-xl shadow-sm border border-zinc-200 dark:border-border-dark overflow-hidden flex flex-col min-h-[480px]">
               
               {/* Tabs Navigation */}
-              <div className="bg-zinc-50/80 backdrop-blur-sm p-1.5 border-b border-zinc-200 shadow-sm sticky top-0 z-10 overflow-x-auto no-scrollbar">
+              <div className="bg-zinc-50/80 p-1.5 border-b border-zinc-200 shadow-sm sticky top-0 z-10 overflow-x-auto no-scrollbar">
                 <div className="flex overflow-x-auto no-scrollbar gap-1.5 pb-0.5 min-w-max">
                 {[
                   { id: 'overview', label: 'Overview', icon: FileText },
@@ -385,7 +385,7 @@ export default function PaymentVoucherDetails() {
                   <button
                     key={tab.id}
                     onClick={() => setActiveTab(tab.id)}
-                    className={`flex items-center justify-center gap-2 px-3 py-2 text-xs font-bold rounded-md transition-all shrink-0 whitespace-nowrap ${
+                    className={`flex items-center justify-center gap-2 px-3 py-2 text-xs font-bold rounded-md transition-colors shrink-0 whitespace-nowrap ${
                       activeTab === tab.id 
                         ? 'bg-white dark:bg-surface-dark text-zinc-900 dark:text-zinc-100 shadow-sm border border-zinc-200/50 dark:border-border-dark' 
                         : 'text-zinc-600 hover:text-zinc-900 hover:bg-zinc-100/50'

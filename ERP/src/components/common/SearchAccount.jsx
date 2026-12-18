@@ -317,7 +317,7 @@ export default function SearchAccount({
           onFocus={() => setIsOpen(true)}
           onKeyDown={handleKeyDown}
           placeholder={effectivePlaceholder}
-          className="w-full h-9 pl-9 pr-14 bg-zinc-100/80 hover:bg-zinc-100 focus:bg-white dark:bg-[#1D212C] dark:hover:bg-[#1D212C] dark:focus:bg-[#1D212C] border border-zinc-200 focus:border-zinc-300 dark:border-[#2A2F3D] dark:focus:border-[#4C8DFF] rounded-xl text-[11px] font-medium text-zinc-800 dark:text-[#E6E8EE] placeholder-zinc-400 dark:placeholder-[#6B7184] focus:outline-none focus:ring-2 focus:ring-zinc-900/5 dark:focus:ring-[#4C8DFF]/20 transition-all shadow-2xs"
+          className="w-full h-9 pl-9 pr-14 bg-zinc-100/80 hover:bg-zinc-100 focus:bg-white dark:bg-[#1D212C] dark:hover:bg-[#1D212C] dark:focus:bg-[#1D212C] border border-zinc-200 focus:border-zinc-300 dark:border-[#2A2F3D] dark:focus:border-[#4C8DFF] rounded-xl text-[11px] font-medium text-zinc-800 dark:text-[#E6E8EE] placeholder-zinc-400 dark:placeholder-[#6B7184] focus:outline-none focus:ring-2 focus:ring-zinc-900/5 dark:focus:ring-[#4C8DFF]/20 transition-colors shadow-2xs"
         />
 
         <div className="absolute right-2.5 flex items-center gap-1.5 pointer-events-auto">

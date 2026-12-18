@@ -125,7 +125,7 @@ export default function LandingModules({ selectedModuleId: controlledModuleId, o
                       key={cat.id}
                       type="button"
                       onClick={() => handleCategoryChange(cat.id)}
-                      className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all duration-200 cursor-pointer ${
+                      className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-colors duration-200 cursor-pointer ${
                         isSelected
                           ? 'bg-[#344454] dark:bg-[#34B68A] text-white dark:text-[#17191D] shadow-sm'
                           : 'bg-[#F6F8FA] dark:bg-[#22262C] text-[#475768] dark:text-[#8B9BB4] border border-[#CBD3DC] dark:border-[#343A43] hover:border-[#8B9BB4] dark:hover:border-[#34B68A]/50 hover:text-[#344454] dark:hover:text-white'
@@ -228,7 +228,7 @@ export default function LandingModules({ selectedModuleId: controlledModuleId, o
                 }`}
               >
                 <div
-                  className={`absolute top-0 left-0 h-1 bg-[#34B68A] dark:bg-[#34B68A] transition-all duration-300 ease-out ${
+                  className={`absolute top-0 left-0 h-1 bg-[#34B68A] dark:bg-[#34B68A] transition-colors duration-300 ease-out ${
                     isSelected ? 'w-full' : 'w-0 group-hover:w-full'
                   }`}
                 />

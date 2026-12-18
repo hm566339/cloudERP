@@ -186,7 +186,7 @@ export default function GlobalCrmDefaultsPage() {
           type="button"
           disabled={isSyncing || isLoading}
           onClick={handleSyncAll}
-          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold border border-indigo-200 dark:border-indigo-800/60 bg-indigo-50/70 dark:bg-indigo-950/40 text-indigo-700 dark:text-indigo-300 hover:bg-indigo-100 dark:hover:bg-indigo-900/50 transition-colors disabled:opacity-50 shrink-0 self-start sm:self-auto"
+          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold border border-[var(--color-primary)]/40 dark:border-[var(--color-primary)]/40 bg-[var(--color-primary-light)]/70 dark:bg-[var(--color-primary-light)] text-[var(--color-primary)] dark:text-[var(--color-primary)] hover:bg-[var(--color-primary-light)] dark:hover:bg-[var(--color-primary-light)] transition-colors disabled:opacity-50 shrink-0 self-start sm:self-auto"
         >
           <RefreshCw className={`w-3.5 h-3.5 ${isSyncing ? 'animate-spin' : ''}`} />
           <span>{isSyncing ? 'Syncing Companies...' : 'Sync to All Companies'}</span>
@@ -363,7 +363,7 @@ export default function GlobalCrmDefaultsPage() {
                 <Users size={13} className="text-primary" /> Default Round-Robin Sales Pool
               </h3>
               <div className="flex items-center gap-1.5">
-                <span className="px-2 py-0.5 rounded text-[10px] font-semibold bg-indigo-500/10 text-indigo-600 dark:text-indigo-400">
+                <span className="px-2 py-0.5 rounded text-[10px] font-semibold bg-[var(--color-primary-light)] text-[var(--color-primary)] dark:text-[var(--color-primary)]">
                   System Default
                 </span>
                 <span className="px-2 py-0.5 rounded text-[10px] font-semibold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">

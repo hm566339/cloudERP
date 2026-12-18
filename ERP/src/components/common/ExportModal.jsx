@@ -148,7 +148,7 @@ const ExportModal = ({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-zinc-900/40 dark:bg-black/60 backdrop-blur-sm p-4 animate-in fade-in duration-200">
-      <div className="bg-white dark:bg-[#1D212C] border border-zinc-200/80 dark:border-[#2A2F3D] rounded-xl shadow-xl dark:shadow-2xl w-full max-w-md overflow-hidden animate-in zoom-in-95 duration-200">
+      <div className="bg-white dark:bg-[#1D212C] border border-zinc-200/80 dark:border-[#2A2F3D] rounded-xl shadow-sm shadow-sm w-full max-w-md overflow-hidden animate-in zoom-in-95 duration-200">
         <div className="flex items-center justify-between p-4 border-b border-zinc-100 dark:border-[#2A2F3D] bg-zinc-50/50 dark:bg-[#161922]">
           <div className="flex items-center gap-2">
             <div className="w-8 h-8 rounded-lg bg-zinc-100 dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] flex items-center justify-center text-zinc-700 dark:text-[#4C8DFF]">
@@ -185,7 +185,7 @@ const ExportModal = ({
                   type="date"
                   value={dateFrom}
                   onChange={(e) => setDateFrom(e.target.value)}
-                  className="w-full h-10 px-3 bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-lg text-sm text-zinc-800 dark:text-[#E6E8EE] focus:border-zinc-400 dark:focus:border-[#4C8DFF] focus:ring-1 focus:ring-zinc-900/10 dark:focus:ring-[#4C8DFF]/20 outline-none transition-all"
+                  className="w-full h-10 px-3 bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-lg text-sm text-zinc-800 dark:text-[#E6E8EE] focus:border-zinc-400 dark:focus:border-[#4C8DFF] focus:ring-1 focus:ring-zinc-900/10 dark:focus:ring-[#4C8DFF]/20 outline-none transition-colors"
                 />
               </div>
               <div className="space-y-1.5">
@@ -194,7 +194,7 @@ const ExportModal = ({
                   type="date"
                   value={dateTo}
                   onChange={(e) => setDateTo(e.target.value)}
-                  className="w-full h-10 px-3 bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-lg text-sm text-zinc-800 dark:text-[#E6E8EE] focus:border-zinc-400 dark:focus:border-[#4C8DFF] focus:ring-1 focus:ring-zinc-900/10 dark:focus:ring-[#4C8DFF]/20 outline-none transition-all"
+                  className="w-full h-10 px-3 bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-lg text-sm text-zinc-800 dark:text-[#E6E8EE] focus:border-zinc-400 dark:focus:border-[#4C8DFF] focus:ring-1 focus:ring-zinc-900/10 dark:focus:ring-[#4C8DFF]/20 outline-none transition-colors"
                 />
               </div>
             </div>
@@ -206,7 +206,7 @@ const ExportModal = ({
               <button
                 type="button"
                 onClick={() => setFormat('PDF')}
-                className={`flex flex-col items-center justify-center p-3 border rounded-lg transition-all ${format === 'PDF'
+                className={`flex flex-col items-center justify-center p-3 border rounded-lg transition-colors ${format === 'PDF'
                     ? 'border-red-500 dark:border-[#F0616D] bg-red-50/50 dark:bg-[#F0616D]/15 text-red-700 dark:text-[#F0616D] shadow-sm'
                     : 'border-zinc-200 dark:border-[#2A2F3D] hover:border-zinc-300 dark:hover:border-[#3A4154] hover:bg-zinc-50 dark:hover:bg-[#222736] text-zinc-600 dark:text-[#A0A6B5]'
                   }`}
@@ -218,7 +218,7 @@ const ExportModal = ({
               <button
                 type="button"
                 onClick={() => setFormat('XLSX')}
-                className={`flex flex-col items-center justify-center p-3 border rounded-lg transition-all ${format === 'XLSX'
+                className={`flex flex-col items-center justify-center p-3 border rounded-lg transition-colors ${format === 'XLSX'
                     ? 'border-emerald-500 dark:border-[#34C38F] bg-emerald-50/50 dark:bg-[#34C38F]/15 text-emerald-700 dark:text-[#34C38F] shadow-sm'
                     : 'border-zinc-200 dark:border-[#2A2F3D] hover:border-zinc-300 dark:hover:border-[#3A4154] hover:bg-zinc-50 dark:hover:bg-[#222736] text-zinc-600 dark:text-[#A0A6B5]'
                   }`}
@@ -230,7 +230,7 @@ const ExportModal = ({
               <button
                 type="button"
                 onClick={() => setFormat('CSV')}
-                className={`flex flex-col items-center justify-center p-3 border rounded-lg transition-all ${format === 'CSV'
+                className={`flex flex-col items-center justify-center p-3 border rounded-lg transition-colors ${format === 'CSV'
                     ? 'border-blue-500 dark:border-[#4C8DFF] bg-blue-50/50 dark:bg-[#4C8DFF]/15 text-blue-700 dark:text-[#4C8DFF] shadow-sm'
                     : 'border-zinc-200 dark:border-[#2A2F3D] hover:border-zinc-300 dark:hover:border-[#3A4154] hover:bg-zinc-50 dark:hover:bg-[#222736] text-zinc-600 dark:text-[#A0A6B5]'
                   }`}

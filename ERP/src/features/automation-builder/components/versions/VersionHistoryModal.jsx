@@ -76,7 +76,7 @@ export function VersionHistoryModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs">
-      <div className="w-full max-w-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-xl flex flex-col max-h-[85vh] animate-in fade-in zoom-in-95 duration-150">
+      <div className="w-full max-w-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-sm flex flex-col max-h-[85vh] animate-in fade-in zoom-in-95 duration-150">
         {/* Header */}
         <div className="p-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
           <div className="flex items-center gap-2">
@@ -121,7 +121,7 @@ export function VersionHistoryModal({
               return (
                 <div
                   key={v.id || v.versionNumber}
-                  className={`p-3.5 rounded-xl border flex items-center justify-between transition-all ${
+                  className={`p-3.5 rounded-xl border flex items-center justify-between transition-colors ${
                     isCurrent
                       ? 'bg-indigo-50/50 dark:bg-indigo-950/30 border-indigo-200 dark:border-indigo-800'
                       : 'bg-white dark:bg-slate-850 border-slate-200 dark:border-slate-800'

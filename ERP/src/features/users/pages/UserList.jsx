@@ -461,11 +461,11 @@ export default function UserList() {
       sortable: true,
       render: (val, row) => (
         <div className="flex items-center gap-3">
-          <div className="w-8 h-8 rounded-full bg-gradient-to-br from-indigo-50 to-indigo-100/70 text-indigo-700 flex items-center justify-center font-bold text-xs shrink-0 border border-indigo-200/50 shadow-2xs">
+          <div className="w-8 h-8 rounded-full bg-gradient-to-br from-indigo-50 to-indigo-100/70 text-[var(--color-primary)] flex items-center justify-center font-bold text-xs shrink-0 border border-[var(--color-primary)]/40 shadow-2xs">
             {row.name?.charAt(0)?.toUpperCase() || '?'}
           </div>
           <div className="min-w-0 flex-1 overflow-hidden">
-            <p className="font-semibold text-zinc-900 text-sm truncate group-hover:text-indigo-600 transition-colors">
+            <p className="font-semibold text-zinc-900 text-sm truncate group-hover:text-[var(--color-primary)] transition-colors">
               {row.name}
             </p>
             <p className="text-xs text-zinc-500 truncate" title={row.email}>
@@ -527,7 +527,7 @@ export default function UserList() {
                 e.stopPropagation();
                 openCompanyAccessModal(row);
               }}
-              className="inline-flex items-center gap-1.5 text-xs text-indigo-600 dark:text-indigo-400 hover:text-indigo-800 font-medium py-1 px-2.5 rounded-lg hover:bg-indigo-50/80 dark:hover:bg-indigo-950/40 border border-dashed border-indigo-200 dark:border-indigo-800/60 transition-colors"
+              className="inline-flex items-center gap-1.5 text-xs text-[var(--color-primary)] dark:text-[var(--color-primary)] hover:text-[var(--color-primary)] font-medium py-1 px-2.5 rounded-lg hover:bg-[var(--color-primary-light)]/80 dark:hover:bg-[var(--color-primary-light)] border border-dashed border-[var(--color-primary)]/40 dark:border-[var(--color-primary)]/40 transition-colors"
             >
               <Building2 size={13} />
               <span>Assign Companies</span>
@@ -551,7 +551,7 @@ export default function UserList() {
                 <Building2 size={11} className="text-zinc-500 shrink-0" />
                 <span className="font-semibold text-zinc-900 dark:text-zinc-100">{acc.companyName || acc.companyCode}</span>
                 {acc.roleName && (
-                  <span className="text-[10px] uppercase font-bold text-indigo-700 dark:text-indigo-300 bg-indigo-50 dark:bg-indigo-900/40 px-1 py-0.2 rounded border border-indigo-200/50 dark:border-indigo-800/50">
+                  <span className="text-[10px] uppercase font-bold text-[var(--color-primary)] dark:text-[var(--color-primary)] bg-[var(--color-primary-light)] dark:bg-[var(--color-primary-light)] px-1 py-0.2 rounded border border-[var(--color-primary)]/40 dark:border-[var(--color-primary)]/40">
                     {acc.roleName}
                   </span>
                 )}
@@ -576,7 +576,7 @@ export default function UserList() {
                 e.stopPropagation();
                 openCompanyAccessModal(row);
               }}
-              className="p-1 text-zinc-400 hover:text-indigo-600 hover:bg-indigo-50 dark:hover:bg-indigo-950/40 rounded transition-colors"
+              className="p-1 text-zinc-400 hover:text-[var(--color-primary)] hover:bg-[var(--color-primary-light)] dark:hover:bg-[var(--color-primary-light)] rounded transition-colors"
               title="Manage Multi-Company Access & Roles"
             >
               <Building2 size={13} />
@@ -698,7 +698,7 @@ export default function UserList() {
         icon: Building2,
         onClick: (row) => openCompanyAccessModal(row),
         tooltip: 'Manage Multi-Company Access & Roles',
-        className: 'hover:text-indigo-600 hover:bg-indigo-50'
+        className: 'hover:text-[var(--color-primary)] hover:bg-[var(--color-primary-light)]'
       },
       {
         key: 'assign-role',
@@ -714,7 +714,7 @@ export default function UserList() {
         icon: Layers,
         onClick: (row) => openModuleModal(row),
         tooltip: 'Manage Module Access',
-        className: 'hover:text-purple-600 hover:bg-purple-50'
+        className: 'hover:text-[var(--color-primary)] hover:bg-[var(--color-primary-light)]'
       },
       {
         key: 'edit',
@@ -722,7 +722,7 @@ export default function UserList() {
         icon: Edit2,
         onClick: (row) => openEditModal(row),
         tooltip: 'Edit User',
-        className: 'hover:text-indigo-600 hover:bg-indigo-50'
+        className: 'hover:text-[var(--color-primary)] hover:bg-[var(--color-primary-light)]'
       }
     ] : []),
     ...(canDelete() ? [
@@ -795,7 +795,7 @@ export default function UserList() {
               {user.permissions.map(p => {
                 const modName = availableModules.find(m => m.id === p || m.globalId === p || m.label === p)?.label || p;
                 return (
-                  <span key={p} className="text-xs font-medium bg-indigo-50 text-indigo-700 border border-indigo-200/50 px-2 py-0.5 rounded">
+                  <span key={p} className="text-xs font-medium bg-[var(--color-primary-light)] text-[var(--color-primary)] border border-[var(--color-primary)]/40 px-2 py-0.5 rounded">
                     {modName}
                   </span>
                 );

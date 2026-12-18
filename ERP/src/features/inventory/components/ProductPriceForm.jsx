@@ -151,7 +151,7 @@ export default function ProductPriceForm({
               value={formData.productId}
               onChange={handleChange}
               disabled={isHistorical}
-              className={`w-full h-9 px-3 rounded-md border dark:border-border-dark text-[11px] bg-white dark:bg-surface-dark text-zinc-900 dark:text-zinc-100 transition-all outline-none focus:ring-2 focus:ring-zinc-900/10 ${
+              className={`w-full h-9 px-3 rounded-md border dark:border-border-dark text-[11px] bg-white dark:bg-surface-dark text-zinc-900 dark:text-zinc-100 transition-colors outline-none focus:ring-2 focus:ring-zinc-900/10 ${
                 errors.productId ? 'border-rose-300 focus:border-rose-500' : 'border-zinc-200 focus:border-zinc-400'
               } ${isHistorical ? 'bg-zinc-100 text-zinc-500 cursor-not-allowed' : 'cursor-pointer'}`}
               autoFocus={!initialData}
@@ -193,7 +193,7 @@ export default function ProductPriceForm({
               value={formData.priceType}
               onChange={handleChange}
               disabled={isHistorical}
-              className={`w-full h-9 px-3 rounded-md border border-zinc-200 dark:border-border-dark text-[11px] bg-white dark:bg-surface-dark text-zinc-900 dark:text-zinc-100 transition-all outline-none focus:border-zinc-400 focus:ring-2 focus:ring-zinc-900/10 ${
+              className={`w-full h-9 px-3 rounded-md border border-zinc-200 dark:border-border-dark text-[11px] bg-white dark:bg-surface-dark text-zinc-900 dark:text-zinc-100 transition-colors outline-none focus:border-zinc-400 focus:ring-2 focus:ring-zinc-900/10 ${
                 isHistorical ? 'bg-zinc-100 text-zinc-500 cursor-not-allowed' : 'cursor-pointer'
               }`}
             >
@@ -220,7 +220,7 @@ export default function ProductPriceForm({
                   }
                 }}
                 disabled={isHistorical}
-                className={`w-28 h-9 px-2.5 rounded-md border border-zinc-200 dark:border-border-dark text-[11px] bg-white dark:bg-surface-dark text-zinc-900 dark:text-zinc-100 transition-all outline-none focus:border-zinc-400 ${
+                className={`w-28 h-9 px-2.5 rounded-md border border-zinc-200 dark:border-border-dark text-[11px] bg-white dark:bg-surface-dark text-zinc-900 dark:text-zinc-100 transition-colors outline-none focus:border-zinc-400 ${
                   isHistorical ? 'bg-zinc-100 text-zinc-500 cursor-not-allowed' : 'cursor-pointer'
                 }`}
               >
@@ -239,7 +239,7 @@ export default function ProductPriceForm({
                 maxLength={10}
                 disabled={isHistorical}
                 placeholder="e.g. INR"
-                className={`flex-1 h-9 px-3 rounded-md border uppercase text-[11px] bg-white dark:bg-surface-dark text-zinc-900 dark:text-zinc-100 dark:border-border-dark transition-all outline-none focus:ring-2 focus:ring-zinc-900/10 ${
+                className={`flex-1 h-9 px-3 rounded-md border uppercase text-[11px] bg-white dark:bg-surface-dark text-zinc-900 dark:text-zinc-100 dark:border-border-dark transition-colors outline-none focus:ring-2 focus:ring-zinc-900/10 ${
                   errors.currencyCode ? 'border-rose-300 focus:border-rose-500' : 'border-zinc-200 focus:border-zinc-400'
                 } ${isHistorical ? 'bg-zinc-100 text-zinc-500 cursor-not-allowed' : ''}`}
               />
@@ -269,7 +269,7 @@ export default function ProductPriceForm({
                 onChange={handleChange}
                 disabled={isHistorical}
                 placeholder="0.00"
-                className={`w-full h-9 pl-12 pr-3 rounded-md border text-[11px] font-medium bg-white transition-all outline-none focus:ring-2 focus:ring-zinc-900/10 ${
+                className={`w-full h-9 pl-12 pr-3 rounded-md border text-[11px] font-medium bg-white transition-colors outline-none focus:ring-2 focus:ring-zinc-900/10 ${
                   errors.price ? 'border-rose-300 focus:border-rose-500' : 'border-zinc-200 focus:border-zinc-400'
                 } ${isHistorical ? 'bg-zinc-100 text-zinc-500 cursor-not-allowed' : ''}`}
               />
@@ -295,7 +295,7 @@ export default function ProductPriceForm({
               onChange={handleChange}
               disabled={isHistorical}
               placeholder="1"
-              className={`w-full h-9 px-3 rounded-md border dark:border-border-dark text-[11px] bg-white dark:bg-surface-dark text-zinc-900 dark:text-zinc-100 transition-all outline-none focus:ring-2 focus:ring-zinc-900/10 ${
+              className={`w-full h-9 px-3 rounded-md border dark:border-border-dark text-[11px] bg-white dark:bg-surface-dark text-zinc-900 dark:text-zinc-100 transition-colors outline-none focus:ring-2 focus:ring-zinc-900/10 ${
                 errors.minQuantity ? 'border-rose-300 focus:border-rose-500' : 'border-zinc-200 focus:border-zinc-400'
               } ${isHistorical ? 'bg-zinc-100 text-zinc-500 cursor-not-allowed' : ''}`}
             />
@@ -317,7 +317,7 @@ export default function ProductPriceForm({
               value={formData.effectiveFrom}
               onChange={handleChange}
               disabled={isHistorical}
-              className={`w-full h-9 px-3 rounded-md border dark:border-border-dark text-[11px] bg-white dark:bg-surface-dark text-zinc-900 dark:text-zinc-100 transition-all outline-none focus:ring-2 focus:ring-zinc-900/10 ${
+              className={`w-full h-9 px-3 rounded-md border dark:border-border-dark text-[11px] bg-white dark:bg-surface-dark text-zinc-900 dark:text-zinc-100 transition-colors outline-none focus:ring-2 focus:ring-zinc-900/10 ${
                 errors.effectiveFrom ? 'border-rose-300 focus:border-rose-500' : 'border-zinc-200 focus:border-zinc-400'
               } ${isHistorical ? 'bg-zinc-100 text-zinc-500 cursor-not-allowed' : 'cursor-pointer'}`}
             />
@@ -341,7 +341,7 @@ export default function ProductPriceForm({
               name="effectiveTo"
               value={formData.effectiveTo}
               onChange={handleChange}
-              className={`w-full h-9 px-3 rounded-md border dark:border-border-dark text-[11px] bg-white dark:bg-surface-dark text-zinc-900 dark:text-zinc-100 transition-all outline-none focus:ring-2 focus:ring-zinc-900/10 cursor-pointer ${
+              className={`w-full h-9 px-3 rounded-md border dark:border-border-dark text-[11px] bg-white dark:bg-surface-dark text-zinc-900 dark:text-zinc-100 transition-colors outline-none focus:ring-2 focus:ring-zinc-900/10 cursor-pointer ${
                 errors.effectiveTo ? 'border-rose-300 focus:border-rose-500' : 'border-zinc-200 focus:border-zinc-400'
               }`}
             />

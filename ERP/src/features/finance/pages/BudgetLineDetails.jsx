@@ -47,7 +47,7 @@ const ReadOnlyField = ({ label, value, valueClass = "text-zinc-900 dark:text-zin
 );
 
 const SummaryCard = ({ label, value, valueClass, icon: Icon, subtitle }) => (
-  <div className="rounded-xl border border-zinc-200 dark:border-[#2A2F3D] bg-white dark:bg-[#161922] p-6 shadow-sm flex flex-col justify-between  transition-all">
+  <div className="rounded-xl border border-zinc-200 dark:border-[#2A2F3D] bg-white dark:bg-[#161922] p-6 shadow-sm flex flex-col justify-between  transition-colors">
     <div className="flex items-center justify-between text-[11px] font-bold uppercase tracking-[0.24em] text-zinc-400 dark:text-zinc-500">
       <span>{label}</span>
       {Icon && <Icon size={18} className="text-zinc-400 dark:text-zinc-500" />}
@@ -217,7 +217,7 @@ export default function BudgetLineDetails() {
             <div className="flex items-center gap-4">
               <button
                 onClick={handleBack}
-                className="w-10 h-10 rounded-xl border border-zinc-200 dark:border-[#2A2F3D] bg-white dark:bg-[#1D212C] text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 hover:border-zinc-300 dark:hover:border-zinc-600 transition-all flex items-center justify-center shadow-2xs shrink-0"
+                className="w-10 h-10 rounded-xl border border-zinc-200 dark:border-[#2A2F3D] bg-white dark:bg-[#1D212C] text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 hover:border-zinc-300 dark:hover:border-zinc-600 transition-colors flex items-center justify-center shadow-2xs shrink-0"
               >
                 <ArrowLeft size={18} />
               </button>
@@ -283,7 +283,7 @@ export default function BudgetLineDetails() {
                 <button
                   key={tab.id}
                   onClick={() => setActiveTab(tab.id)}
-                  className={`inline-flex items-center gap-2 px-4 py-2.5 text-xs font-bold uppercase tracking-wider rounded-xl transition-all whitespace-nowrap ${
+                  className={`inline-flex items-center gap-2 px-4 py-2.5 text-xs font-bold uppercase tracking-wider rounded-xl transition-colors whitespace-nowrap ${
                     isActive
                       ? 'bg-zinc-900 dark:bg-blue-600 text-white shadow-sm'
                       : 'text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 hover:bg-zinc-100/80 dark:hover:bg-[#222736]'
@@ -426,7 +426,7 @@ export default function BudgetLineDetails() {
                         </div>
                         <div className="h-2 rounded-full bg-zinc-200 dark:bg-[#222736] overflow-hidden">
                           <div
-                            className={`h-full transition-all ${itemPct > 85 ? 'bg-rose-500' : itemPct > 50 ? 'bg-amber-500' : 'bg-emerald-500'}`}
+                            className={`h-full transition-colors ${itemPct > 85 ? 'bg-rose-500' : itemPct > 50 ? 'bg-amber-500' : 'bg-emerald-500'}`}
                             style={{ width: `${Math.min(itemPct, 100)}%` }}
                           />
                         </div>

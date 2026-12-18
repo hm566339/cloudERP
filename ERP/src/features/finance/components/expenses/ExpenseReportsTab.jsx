@@ -429,7 +429,7 @@ export default function ExpenseReportsTab({ companyId }) {
           <button
             onClick={() => { setActiveTab('staff-driver'); setPagination(p => ({...p, page: 0})); }}
             className={`flex items-center gap-2 px-5 py-3.5 text-xs font-bold whitespace-nowrap transition-colors relative ${
-              activeTab === 'staff-driver' ? 'text-indigo-600 dark:text-blue-400 bg-indigo-50/50 dark:bg-blue-950/20' : 'text-zinc-600 dark:text-[#A0A6B5] hover:bg-zinc-50 dark:hover:bg-[#1D212C] hover:text-zinc-900 dark:hover:text-[#E6E8EE]'
+              activeTab === 'staff-driver' ? 'text-[var(--color-primary)] dark:text-blue-400 bg-[var(--color-primary-light)]/50 dark:bg-blue-950/20' : 'text-zinc-600 dark:text-[#A0A6B5] hover:bg-zinc-50 dark:hover:bg-[#1D212C] hover:text-zinc-900 dark:hover:text-[#E6E8EE]'
             }`}
           >
             <User size={14} />
@@ -439,7 +439,7 @@ export default function ExpenseReportsTab({ companyId }) {
           <button
             onClick={() => { setActiveTab('category'); setPagination(p => ({...p, page: 0})); }}
             className={`flex items-center gap-2 px-5 py-3.5 text-xs font-bold whitespace-nowrap transition-colors relative ${
-              activeTab === 'category' ? 'text-indigo-600 dark:text-blue-400 bg-indigo-50/50 dark:bg-blue-950/20' : 'text-zinc-600 dark:text-[#A0A6B5] hover:bg-zinc-50 dark:hover:bg-[#1D212C] hover:text-zinc-900 dark:hover:text-[#E6E8EE]'
+              activeTab === 'category' ? 'text-[var(--color-primary)] dark:text-blue-400 bg-[var(--color-primary-light)]/50 dark:bg-blue-950/20' : 'text-zinc-600 dark:text-[#A0A6B5] hover:bg-zinc-50 dark:hover:bg-[#1D212C] hover:text-zinc-900 dark:hover:text-[#E6E8EE]'
             }`}
           >
             <Tag size={14} />
@@ -449,7 +449,7 @@ export default function ExpenseReportsTab({ companyId }) {
           <button
             onClick={() => { setActiveTab('vehicles'); setPagination(p => ({...p, page: 0})); }}
             className={`flex items-center gap-2 px-5 py-3.5 text-xs font-bold whitespace-nowrap transition-colors relative ${
-              activeTab === 'vehicles' ? 'text-indigo-600 dark:text-blue-400 bg-indigo-50/50 dark:bg-blue-950/20' : 'text-zinc-600 dark:text-[#A0A6B5] hover:bg-zinc-50 dark:hover:bg-[#1D212C] hover:text-zinc-900 dark:hover:text-[#E6E8EE]'
+              activeTab === 'vehicles' ? 'text-[var(--color-primary)] dark:text-blue-400 bg-[var(--color-primary-light)]/50 dark:bg-blue-950/20' : 'text-zinc-600 dark:text-[#A0A6B5] hover:bg-zinc-50 dark:hover:bg-[#1D212C] hover:text-zinc-900 dark:hover:text-[#E6E8EE]'
             }`}
           >
             <Truck size={14} />
@@ -459,7 +459,7 @@ export default function ExpenseReportsTab({ companyId }) {
           <button
             onClick={() => { setActiveTab('sales-order-dc'); setPagination(p => ({...p, page: 0})); }}
             className={`flex items-center gap-2 px-5 py-3.5 text-xs font-bold whitespace-nowrap transition-colors relative ${
-              activeTab === 'sales-order-dc' ? 'text-indigo-600 dark:text-blue-400 bg-indigo-50/50 dark:bg-blue-950/20' : 'text-zinc-600 dark:text-[#A0A6B5] hover:bg-zinc-50 dark:hover:bg-[#1D212C] hover:text-zinc-900 dark:hover:text-[#E6E8EE]'
+              activeTab === 'sales-order-dc' ? 'text-[var(--color-primary)] dark:text-blue-400 bg-[var(--color-primary-light)]/50 dark:bg-blue-950/20' : 'text-zinc-600 dark:text-[#A0A6B5] hover:bg-zinc-50 dark:hover:bg-[#1D212C] hover:text-zinc-900 dark:hover:text-[#E6E8EE]'
             }`}
           >
             <ShoppingCart size={14} />
@@ -567,7 +567,7 @@ export default function ExpenseReportsTab({ companyId }) {
 
                   {activeTab === 'sales-order-dc' && reportData.map((row, idx) => (
                     <tr key={row.salesOrderId || row.deliveryChallanId || idx} className="hover:bg-zinc-50/60 dark:hover:bg-[#1D212C]/60 transition-colors group">
-                      <td className="p-3.5 pl-4 text-xs font-bold text-indigo-600 dark:text-indigo-400">{row.salesOrderNo || '—'}</td>
+                      <td className="p-3.5 pl-4 text-xs font-bold text-[var(--color-primary)] dark:text-[var(--color-primary)]">{row.salesOrderNo || '—'}</td>
                       <td className="p-3.5 text-xs font-bold text-blue-600 dark:text-blue-400">{row.deliveryChallanNo || '—'}</td>
                       <td className="p-3.5 text-xs font-medium text-zinc-700 dark:text-[#A0A6B5]">{row.employeeName || '—'}</td>
                       <td className="p-3.5 text-xs font-mono text-zinc-600 dark:text-[#A0A6B5]">{row.vehicleNumber || '—'}</td>

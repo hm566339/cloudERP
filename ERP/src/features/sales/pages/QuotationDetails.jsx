@@ -323,27 +323,27 @@ export default function QuotationDetails() {
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
             <div className="p-3 sm:p-3.5 rounded-xl border border-zinc-200 dark:border-[#2A2F3D] bg-zinc-50/50 dark:bg-[#1D212C] flex flex-col">
               <p className="text-[10px] font-bold text-zinc-500 dark:text-[#6B7184] uppercase tracking-wider mb-1">Grand Total</p>
-              <p className="text-sm sm:text-base font-black text-zinc-900 dark:text-[#E6E8EE]">{curr} {fmt(totalAmount)}</p>
+              <p className="text-sm sm:text-base font-bold text-zinc-900 dark:text-[#E6E8EE]">{curr} {fmt(totalAmount)}</p>
             </div>
             <div className="p-3 sm:p-3.5 rounded-xl border border-zinc-200 dark:border-[#2A2F3D] bg-zinc-50/50 dark:bg-[#1D212C] flex flex-col">
               <p className="text-[10px] font-bold text-zinc-500 dark:text-[#6B7184] uppercase tracking-wider mb-1">Taxable Amount</p>
-              <p className="text-sm sm:text-base font-black text-zinc-900 dark:text-[#E6E8EE]">{curr} {fmt(taxableAmount)}</p>
+              <p className="text-sm sm:text-base font-bold text-zinc-900 dark:text-[#E6E8EE]">{curr} {fmt(taxableAmount)}</p>
             </div>
             <div className="p-3 sm:p-3.5 rounded-xl border border-zinc-200 dark:border-[#2A2F3D] bg-zinc-50/50 dark:bg-[#1D212C] flex flex-col">
               <p className="text-[10px] font-bold text-zinc-500 dark:text-[#6B7184] uppercase tracking-wider mb-1">Total Tax</p>
-              <p className="text-sm sm:text-base font-black text-zinc-900 dark:text-[#E6E8EE]">{curr} {fmt(totalTax)}</p>
+              <p className="text-sm sm:text-base font-bold text-zinc-900 dark:text-[#E6E8EE]">{curr} {fmt(totalTax)}</p>
             </div>
             <div className="p-3 sm:p-3.5 rounded-xl border border-amber-100 dark:border-amber-900/30 bg-amber-50/30 dark:bg-amber-950/20 flex flex-col">
               <p className="text-[10px] font-bold text-amber-600 dark:text-[#F5B544] uppercase tracking-wider mb-1">Validity</p>
-              <p className="text-sm sm:text-base font-black text-amber-700 dark:text-[#F5B544]">{validityDays} Days</p>
+              <p className="text-sm sm:text-base font-bold text-amber-700 dark:text-[#F5B544]">{validityDays} Days</p>
             </div>
             <div className="p-3 sm:p-3.5 rounded-xl border border-zinc-200 dark:border-[#2A2F3D] bg-zinc-50/50 dark:bg-[#1D212C] flex flex-col">
               <p className="text-[10px] font-bold text-zinc-500 dark:text-[#6B7184] uppercase tracking-wider mb-1">Item Count</p>
-              <p className="text-sm sm:text-base font-black text-zinc-900 dark:text-[#E6E8EE]">{stats.itemCount || lineItems.length}</p>
+              <p className="text-sm sm:text-base font-bold text-zinc-900 dark:text-[#E6E8EE]">{stats.itemCount || lineItems.length}</p>
             </div>
             <div className="p-3 sm:p-3.5 rounded-xl border border-emerald-100 dark:border-emerald-900/30 bg-emerald-50/30 dark:bg-emerald-950/20 flex flex-col">
               <p className="text-[10px] font-bold text-emerald-600 dark:text-emerald-400 uppercase tracking-wider mb-1">Conversion %</p>
-              <p className="text-sm sm:text-base font-black text-emerald-700 dark:text-emerald-400">{quotation.status === 'ACCEPTED' ? '100%' : '0%'}</p>
+              <p className="text-sm sm:text-base font-bold text-emerald-700 dark:text-emerald-400">{quotation.status === 'ACCEPTED' ? '100%' : '0%'}</p>
             </div>
           </div>
         </div>
@@ -417,13 +417,13 @@ export default function QuotationDetails() {
               </details>
             </div>
 
-            <div className="sticky top-0 z-10 bg-zinc-50/80 dark:bg-[#161922]/80 backdrop-blur-sm p-1.5 border-b border-zinc-200 dark:border-[#2A2F3D] shadow-sm overflow-x-auto no-scrollbar">
+            <div className="sticky top-0 z-10 bg-zinc-50/80 dark:bg-[#161922]/80 p-1.5 border-b border-zinc-200 dark:border-[#2A2F3D] shadow-sm overflow-x-auto no-scrollbar">
               <div className="flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5 min-w-max">
                 {tabs.map(tab => (
                   <button
                     key={tab.id}
                     onClick={() => setActiveTab(tab.id)}
-                    className={`flex items-center justify-center gap-2 px-3 py-2 text-xs font-bold rounded-md transition-all shrink-0 whitespace-nowrap ${activeTab === tab.id
+                    className={`flex items-center justify-center gap-2 px-3 py-2 text-xs font-bold rounded-md transition-colors shrink-0 whitespace-nowrap ${activeTab === tab.id
                       ? 'bg-white dark:bg-[#1D212C] text-zinc-900 dark:text-[#E6E8EE] shadow-sm border border-zinc-200/50 dark:border-[#2A2F3D]'
                       : 'text-zinc-500 dark:text-[#6B7184] hover:text-zinc-700 dark:hover:text-[#E6E8EE] hover:bg-zinc-100/50 dark:hover:bg-[#222736]'
                       }`}

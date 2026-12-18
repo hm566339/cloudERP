@@ -115,7 +115,7 @@ export default function LandingFooter({ onOpenSignIn, onSelectModule }) {
                     className="group inline-flex items-center gap-1 hover:text-[#344454] dark:hover:text-[#34B68A] transition-colors cursor-pointer"
                   >
                     <span>{item.label}</span>
-                    <ArrowUpRight size={11} className="opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 text-[#34B68A] transition-all" />
+                    <ArrowUpRight size={11} className="opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 text-[#34B68A] transition-colors" />
                   </a>
                 </li>
               ))}
@@ -137,7 +137,7 @@ export default function LandingFooter({ onOpenSignIn, onSelectModule }) {
                     className="group inline-flex items-center gap-1 hover:text-[#344454] dark:hover:text-[#34B68A] transition-colors cursor-pointer"
                   >
                     <span>{item.label}</span>
-                    <ArrowUpRight size={11} className="opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 text-[#34B68A] transition-all" />
+                    <ArrowUpRight size={11} className="opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 text-[#34B68A] transition-colors" />
                   </a>
                 </li>
               ))}

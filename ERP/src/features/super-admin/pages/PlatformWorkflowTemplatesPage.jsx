@@ -28,7 +28,7 @@ const DEFAULT_COLUMNS = [
 const getModuleBadge = (moduleName) => {
   switch (moduleName) {
     case 'ACCOUNT':
-      return 'bg-indigo-50 text-indigo-700 dark:bg-indigo-950/50 dark:text-indigo-400 border-indigo-200/50 dark:border-indigo-800/40';
+      return 'bg-[var(--color-primary-light)] text-[var(--color-primary)] dark:bg-[var(--color-primary-light)] dark:text-[var(--color-primary)] border-[var(--color-primary)]/40 dark:border-[var(--color-primary)]/40';
     case 'SALES':
       return 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-400 border-emerald-200/50 dark:border-emerald-800/40';
     case 'PURCHASE':
@@ -36,7 +36,7 @@ const getModuleBadge = (moduleName) => {
     case 'INVENTORY':
       return 'bg-sky-50 text-sky-700 dark:bg-sky-950/50 dark:text-sky-400 border-sky-200/50 dark:border-sky-800/40';
     case 'HRMS':
-      return 'bg-purple-50 text-purple-700 dark:bg-purple-950/50 dark:text-purple-400 border-purple-200/50 dark:border-purple-800/40';
+      return 'bg-[var(--color-primary-light)] text-[var(--color-primary)] dark:bg-[var(--color-primary-light)] dark:text-[var(--color-primary)] border-[var(--color-primary)]/40 dark:border-[var(--color-primary)]/40';
     default:
       return 'bg-zinc-100 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300 border-zinc-200 dark:border-zinc-700';
   }
@@ -225,7 +225,7 @@ export default function PlatformWorkflowTemplatesPage() {
             {row.templateCode || '-'}
           </span>
           {row.isDefault && (
-            <span className="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-400 border border-indigo-200/50 dark:border-indigo-800/40">
+            <span className="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-[var(--color-primary-light)] text-[var(--color-primary)] dark:bg-[var(--color-primary-light)] dark:text-[var(--color-primary)] border border-[var(--color-primary)]/40 dark:border-[var(--color-primary)]/40">
               Default
             </span>
           )}
@@ -412,7 +412,7 @@ export default function PlatformWorkflowTemplatesPage() {
           onClick={() => setSearchParams({ tab: 'default-workflows' })}
           className={`inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold border-b-2 transition-colors ${
             activeTab === 'default-workflows'
-              ? 'border-indigo-600 text-indigo-600 dark:text-indigo-400'
+              ? 'border-[var(--color-primary)]/40 text-[var(--color-primary)] dark:text-[var(--color-primary)]'
               : 'border-transparent text-zinc-500 hover:text-zinc-800 dark:text-[#A0A6B5]'
           }`}
         >
@@ -424,7 +424,7 @@ export default function PlatformWorkflowTemplatesPage() {
           onClick={() => setSearchParams({ tab: 'approval-templates' })}
           className={`inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold border-b-2 transition-colors ${
             activeTab === 'approval-templates'
-              ? 'border-indigo-600 text-indigo-600 dark:text-indigo-400'
+              ? 'border-[var(--color-primary)]/40 text-[var(--color-primary)] dark:text-[var(--color-primary)]'
               : 'border-transparent text-zinc-500 hover:text-zinc-800 dark:text-[#A0A6B5]'
           }`}
         >

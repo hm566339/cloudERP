@@ -147,7 +147,7 @@ export function SettingsSidebar({
             type="button"
             onClick={onClose}
             aria-label="Close settings"
-            className="w-8 h-8 rounded-xl flex items-center justify-center text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] hover:bg-[var(--color-surface-2)] transition-all shadow-2xs border border-transparent hover:border-[var(--color-border)]"
+            className="w-8 h-8 rounded-xl flex items-center justify-center text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] hover:bg-[var(--color-surface-2)] transition-colors shadow-2xs border border-transparent hover:border-[var(--color-border)]"
           >
             <X size={16} strokeWidth={2.2} />
           </button>
@@ -167,7 +167,7 @@ export function SettingsSidebar({
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search settings..."
               aria-label="Search settings"
-              className="w-full pl-9 pr-8 py-2 bg-white dark:bg-zinc-800 border border-[var(--color-border)] rounded-xl text-xs font-medium text-[var(--color-text-primary)] placeholder:text-[var(--color-text-muted)] outline-none transition-all shadow-2xs focus:border-[var(--color-primary)] focus:ring-2 focus:ring-[var(--color-primary)]/15 dark:focus:ring-zinc-400/10"
+              className="w-full pl-9 pr-8 py-2 bg-white dark:bg-zinc-800 border border-[var(--color-border)] rounded-xl text-xs font-medium text-[var(--color-text-primary)] placeholder:text-[var(--color-text-muted)] outline-none transition-colors shadow-2xs focus:border-[var(--color-primary)] focus:ring-2 focus:ring-[var(--color-primary)]/15 dark:focus:ring-zinc-400/10"
             />
             {searchQuery && (
               <button
@@ -204,7 +204,7 @@ export function SettingsSidebar({
                   key={item.id}
                   type="button"
                   onClick={() => handleItemClick(item)}
-                  className={`w-full group text-left flex items-center justify-between p-2.5 rounded-xl transition-all duration-150 border ${
+                  className={`w-full group text-left flex items-center justify-between p-2.5 rounded-xl transition-colors duration-150 border ${
                     isActive
                       ? 'bg-[var(--color-primary)] border-[var(--color-primary)] text-white shadow-xs'
                       : 'bg-[var(--color-surface)] hover:bg-[var(--color-surface-2)] border-transparent hover:border-[var(--color-border)] text-[var(--color-text-secondary)] shadow-none'
@@ -214,7 +214,7 @@ export function SettingsSidebar({
                   <div className="flex items-center gap-3 min-w-0 flex-1 pr-2">
                     {/* Item Icon */}
                     <div
-                      className={`w-9 h-9 shrink-0 rounded-xl flex items-center justify-center transition-all duration-150 ${
+                      className={`w-9 h-9 shrink-0 rounded-xl flex items-center justify-center transition-colors duration-150 ${
                         isActive
                           ? 'bg-[var(--color-primary-hover)] text-white border border-[var(--color-primary-active)] shadow-xs'
                           : 'bg-[var(--color-surface-2)] text-[var(--color-text-primary)] border border-[var(--color-border)] group-hover:bg-[var(--color-sidebar-hover-bg)]'

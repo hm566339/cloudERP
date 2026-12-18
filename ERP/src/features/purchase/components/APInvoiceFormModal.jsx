@@ -790,7 +790,7 @@ export default function APInvoiceFormModal({ isOpen, onClose, onSubmit, initialD
   return createPortal(
     <>
       <div className="fixed inset-0 z-[300] flex items-center justify-center bg-zinc-900/50 backdrop-blur-sm">
-        <div className="bg-white dark:bg-card-dark shadow-2xl w-full h-full flex flex-col overflow-hidden">
+        <div className="bg-white dark:bg-card-dark shadow-sm w-full h-full flex flex-col overflow-hidden">
           <div className="flex justify-between items-center p-4 border-b border-zinc-100 dark:border-[#2A2F3D] bg-zinc-50 dark:bg-[#1D212C]/50 flex-none">
             <h2 className="text-base font-bold text-zinc-800">{initialData?.id ? 'Edit Purchase Invoice' : 'Create Purchase Invoice'}</h2>
             <button type="button" onClick={onClose} className="p-1.5 text-zinc-400 hover:text-zinc-600 rounded-full hover:bg-zinc-100 transition-colors">
@@ -1156,7 +1156,7 @@ export default function APInvoiceFormModal({ isOpen, onClose, onSubmit, initialD
 
                       <div className="pt-2.5 border-t border-zinc-200 flex justify-between items-center">
                         <span className="text-sm font-bold text-zinc-900">Total Amount</span>
-                        <span className="text-base font-black text-primary">
+                        <span className="text-base font-bold text-primary">
                           {new Intl.NumberFormat('en-IN', { style: 'currency', currency: formData.invoiceCurrency || 'INR' }).format(financials.totalAmount)}
                         </span>
                       </div>
@@ -1246,7 +1246,7 @@ export default function APInvoiceFormModal({ isOpen, onClose, onSubmit, initialD
       {/* Embedded Item Creation Modal */}
       {isAddItemOpen && (
         <div className="fixed inset-0 z-[400] flex items-center justify-center bg-zinc-900/60 backdrop-blur-sm p-4">
-          <div className="bg-white dark:bg-card-dark w-full max-w-2xl h-[95vh] max-h-[95vh] rounded-xl shadow-2xl flex flex-col overflow-hidden animate-in zoom-in-95 duration-200 border border-zinc-200 dark:border-border-dark">
+          <div className="bg-white dark:bg-card-dark w-full max-w-2xl h-[95vh] max-h-[95vh] rounded-xl shadow-sm flex flex-col overflow-hidden animate-in zoom-in-95 duration-200 border border-zinc-200 dark:border-border-dark">
             <div className="flex justify-between items-center px-5 py-4 border-b border-zinc-200 bg-zinc-50/80 shrink-0">
               <div className="flex items-center gap-2">
                 <div className="w-8 h-8 rounded-lg bg-zinc-100 flex items-center justify-center border border-zinc-200 text-zinc-700">

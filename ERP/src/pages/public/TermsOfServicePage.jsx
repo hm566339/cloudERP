@@ -11,7 +11,7 @@ export default function TermsOfServicePage() {
       <section className="space-y-2">
         <h2 className="text-base font-bold text-slate-900">1. Acceptance of Terms</h2>
         <p>
-          By accessing or using <strong>Mark2 CRM / cloudERP</strong> (<a href="https://www.mark2.in" className="text-indigo-600 hover:underline">https://www.mark2.in</a>),
+          By accessing or using <strong>Mark2 CRM / cloudERP</strong> (<a href="https://www.mark2.in" className="text-[var(--color-primary)] hover:underline">https://www.mark2.in</a>),
           operated by <strong>Mark2 (Mohit Kumar)</strong>, Patna, Bihar 800008, India, you agree to these B2B SaaS Terms of Service on behalf of your organization.
         </p>
       </section>
@@ -37,9 +37,9 @@ export default function TermsOfServicePage() {
         <h2 className="text-base font-bold text-slate-900">4. Data Handling &amp; Termination</h2>
         <p>
           Our collection and processing of integration and lead data are governed by our{' '}
-          <Link to="/privacy-policy" className="text-indigo-600 font-medium hover:underline">Privacy Policy</Link>.
+          <Link to="/privacy-policy" className="text-[var(--color-primary)] font-medium hover:underline">Privacy Policy</Link>.
           You may revoke access or request full data removal at any time via our{' '}
-          <Link to="/data-deletion" className="text-indigo-600 font-medium hover:underline">Data Deletion Instructions</Link>.
+          <Link to="/data-deletion" className="text-[var(--color-primary)] font-medium hover:underline">Data Deletion Instructions</Link>.
         </p>
       </section>
 
@@ -48,7 +48,7 @@ export default function TermsOfServicePage() {
         <p>
           These Terms are governed by the laws of <strong>India</strong>, with jurisdiction in Patna, Bihar.
           For legal or compliance inquiries, email{' '}
-          <a href="mailto:harshokallo@gmail.com" className="text-indigo-600 hover:underline">harshokallo@gmail.com</a>.
+          <a href="mailto:harshokallo@gmail.com" className="text-[var(--color-primary)] hover:underline">harshokallo@gmail.com</a>.
         </p>
       </section>
     </PublicLegalLayout>

@@ -1059,7 +1059,7 @@ export default function SupplierQuotationForm() {
       ═══════════════════════════════════════════════════════════════════ */}
       {showDiscardModal && (
         <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/40">
-          <div className="w-full max-w-sm bg-white dark:bg-card-dark rounded-xl shadow-xl border border-zinc-200 dark:border-border-dark p-6 animate-fade-in">
+          <div className="w-full max-w-sm bg-white dark:bg-card-dark rounded-xl shadow-sm border border-zinc-200 dark:border-border-dark p-6 animate-fade-in">
             <h2 className="text-base font-semibold text-zinc-900 dark:text-zinc-100">Discard unsaved changes?</h2>
             <p className="mt-2 text-sm text-zinc-500 dark:text-zinc-400">
               Your changes will be lost if you leave without saving.

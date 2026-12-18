@@ -22,7 +22,7 @@ const COLOR_MAP = {
   blue:    { bg: 'bg-blue-50 hover:bg-blue-100 dark:bg-blue-950/30 dark:hover:bg-blue-900/40',       text: 'text-blue-700 dark:text-[#4C8DFF]',    icon: 'text-blue-500 dark:text-[#4C8DFF]',    border: 'border-blue-200 dark:border-blue-900/50' },
   emerald: { bg: 'bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-950/30 dark:hover:bg-emerald-900/40', text: 'text-emerald-700 dark:text-emerald-400', icon: 'text-emerald-500 dark:text-emerald-400', border: 'border-emerald-200 dark:border-emerald-900/50' },
   rose:    { bg: 'bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/30 dark:hover:bg-rose-900/40',       text: 'text-rose-600 dark:text-rose-400',    icon: 'text-rose-500 dark:text-rose-400',    border: 'border-rose-200 dark:border-rose-900/50' },
-  indigo:  { bg: 'bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950/30 dark:hover:bg-indigo-900/40',   text: 'text-indigo-700 dark:text-indigo-400',  icon: 'text-indigo-500 dark:text-indigo-400',  border: 'border-indigo-200 dark:border-indigo-900/50' },
+  indigo:  { bg: 'bg-[var(--color-primary-light)] hover:bg-[var(--color-primary-light)] dark:bg-[var(--color-primary-light)] dark:hover:bg-[var(--color-primary-light)]',   text: 'text-[var(--color-primary)] dark:text-[var(--color-primary)]',  icon: 'text-[var(--color-primary)] dark:text-[var(--color-primary)]',  border: 'border-[var(--color-primary)]/40 dark:border-[var(--color-primary)]/40' },
   amber:   { bg: 'bg-amber-50 hover:bg-amber-100 dark:bg-amber-950/30 dark:hover:bg-amber-900/40',     text: 'text-amber-700 dark:text-amber-400',   icon: 'text-amber-500 dark:text-amber-400',   border: 'border-amber-200 dark:border-amber-900/50' },
   zinc:    { bg: 'bg-zinc-50 hover:bg-zinc-100 dark:bg-[#1D212C] dark:hover:bg-[#222736]',       text: 'text-zinc-700 dark:text-zinc-300',    icon: 'text-zinc-400 dark:text-zinc-500',    border: 'border-zinc-200 dark:border-[#2A2F3D]' },
 };
@@ -118,7 +118,7 @@ export default function ReceiptWorkflowActions({
               key={action.key}
               onClick={() => handleAction(action)}
               disabled={loading}
-              className={`h-9 px-4 text-xs font-semibold ${colors.text} ${colors.bg} border ${colors.border} rounded-lg transition-all flex items-center gap-1.5 shadow-sm disabled:opacity-50 disabled:cursor-not-allowed`}
+              className={`h-9 px-4 text-xs font-semibold ${colors.text} ${colors.bg} border ${colors.border} rounded-lg transition-colors flex items-center gap-1.5 shadow-sm disabled:opacity-50 disabled:cursor-not-allowed`}
             >
               {loading
                 ? <RefreshCw size={14} className={`animate-spin ${colors.icon}`} />

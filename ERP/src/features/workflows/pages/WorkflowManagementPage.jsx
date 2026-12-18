@@ -730,7 +730,7 @@ export default function WorkflowManagementPage() {
           </button>
           <button
             type="button"
-            className="btn-secondary h-8 px-3 text-xs inline-flex items-center gap-1.5 rounded-lg border border-zinc-200 dark:border-[#2A2F3D] bg-white dark:bg-[#161922] hover:bg-zinc-50 dark:hover:bg-[#1D212C] text-zinc-700 dark:text-[#E6E8EE] font-medium transition-all shadow-sm"
+            className="btn-secondary h-8 px-3 text-xs inline-flex items-center gap-1.5 rounded-lg border border-zinc-200 dark:border-[#2A2F3D] bg-white dark:bg-[#161922] hover:bg-zinc-50 dark:hover:bg-[#1D212C] text-zinc-700 dark:text-[#E6E8EE] font-medium transition-colors shadow-sm"
             onClick={() => dispatch(addAlert({ type: 'info', message: `Signed in as ${currentUser?.name || currentUser?.email || 'administrator'}.` }))}
             title="Profile"
           >
@@ -740,7 +740,7 @@ export default function WorkflowManagementPage() {
           {isOwnerOrAdmin && (
             <button
               type="button"
-              className="btn-secondary h-8 px-3 text-xs inline-flex items-center gap-1.5 rounded-lg border border-zinc-200 dark:border-[#2A2F3D] bg-white dark:bg-[#161922] hover:bg-zinc-50 dark:hover:bg-[#1D212C] text-zinc-700 dark:text-[#E6E8EE] font-medium transition-all shadow-sm"
+              className="btn-secondary h-8 px-3 text-xs inline-flex items-center gap-1.5 rounded-lg border border-zinc-200 dark:border-[#2A2F3D] bg-white dark:bg-[#161922] hover:bg-zinc-50 dark:hover:bg-[#1D212C] text-zinc-700 dark:text-[#E6E8EE] font-medium transition-colors shadow-sm"
               title="Synchronize organization default workflows"
               disabled={isSaving || isDeleting}
               onClick={async () => {
@@ -760,7 +760,7 @@ export default function WorkflowManagementPage() {
           )}
           <button
             type="button"
-            className="h-8 px-3 text-xs inline-flex items-center gap-1.5 rounded-lg border border-purple-200 dark:border-purple-800 bg-purple-50/80 dark:bg-purple-950/40 text-purple-700 dark:text-purple-300 hover:bg-purple-100 dark:hover:bg-purple-900/60 font-medium transition-all shadow-sm"
+            className="h-8 px-3 text-xs inline-flex items-center gap-1.5 rounded-lg border border-[var(--color-primary)]/40 dark:border-[var(--color-primary)]/40 bg-[var(--color-primary-light)]/80 dark:bg-[var(--color-primary-light)] text-[var(--color-primary)] dark:text-[var(--color-primary)] hover:bg-[var(--color-primary-light)] dark:hover:bg-[var(--color-primary-light)] font-medium transition-colors shadow-sm"
             title="Configure event-driven post-approval automations in Automation Studio"
             onClick={() => {
               const docType = moduleToDocumentType(module);
@@ -770,13 +770,13 @@ export default function WorkflowManagementPage() {
               navigate(targetUrl);
             }}
           >
-            <Zap size={13} className="text-purple-600 dark:text-purple-400" />
+            <Zap size={13} className="text-[var(--color-primary)] dark:text-[var(--color-primary)]" />
             <span>Configure Post-Approval Automation</span>
           </button>
           {canCreate && (
             <button
               type="button"
-              className="btn-primary h-8 px-3.5 text-xs inline-flex items-center gap-1.5 rounded-lg bg-zinc-900 dark:bg-blue-600 hover:bg-zinc-800 dark:hover:bg-blue-700 text-white font-semibold transition-all shadow-sm active:scale-[0.98]"
+              className="btn-primary h-8 px-3.5 text-xs inline-flex items-center gap-1.5 rounded-lg bg-zinc-900 dark:bg-blue-600 hover:bg-zinc-800 dark:hover:bg-blue-700 text-white font-semibold transition-colors shadow-sm active:scale-[0.98]"
               disabled={isSaving || isDeleting || definitionsStatus !== 'ready'}
               onClick={create}
             >
@@ -807,7 +807,7 @@ export default function WorkflowManagementPage() {
             type="button"
             key={item}
             onClick={() => setModule(item)}
-            className={`whitespace-nowrap border-b-2 px-3 py-2 text-xs font-semibold transition-all ${module === item
+            className={`whitespace-nowrap border-b-2 px-3 py-2 text-xs font-semibold transition-colors ${module === item
               ? 'border-zinc-900 dark:border-white text-zinc-900 dark:text-white'
               : 'border-transparent text-zinc-500 dark:text-[#A0A6B5] hover:text-zinc-800 dark:hover:text-[#E6E8EE] hover:border-zinc-300 dark:hover:border-zinc-700'
               }`}
@@ -863,7 +863,7 @@ export default function WorkflowManagementPage() {
                     type="button"
                     key={draftWorkflow.id}
                     onClick={() => { setSelectedId(draftWorkflow.id); setErrors({}); }}
-                    className={`w-full rounded-lg border p-3 text-left transition-all ${selected?.id === draftWorkflow.id
+                    className={`w-full rounded-lg border p-3 text-left transition-colors ${selected?.id === draftWorkflow.id
                       ? 'border-amber-400 bg-amber-50/50 shadow-sm ring-1 ring-amber-400/30'
                       : 'border-dashed border-amber-300 bg-amber-50/20 hover:border-amber-400 hover:bg-amber-50/40'
                       }`}
@@ -889,7 +889,7 @@ export default function WorkflowManagementPage() {
                       type="button"
                       key={item.id}
                       onClick={() => { setSelectedId(item.id); setErrors({}); }}
-                      className={`w-full rounded-lg border p-3 text-left transition-all ${isSelected
+                      className={`w-full rounded-lg border p-3 text-left transition-colors ${isSelected
                         ? 'border-zinc-900 dark:border-primary/60 bg-zinc-900/[0.04] dark:bg-primary/10 shadow-sm ring-1 ring-zinc-900/10 dark:ring-primary/20'
                         : 'border-zinc-100 dark:border-[#2A2F3D] bg-white dark:bg-[#161922] hover:border-zinc-300 dark:hover:border-zinc-600 hover:bg-zinc-50/70 dark:hover:bg-[#1D212C]'
                         }`}
@@ -926,7 +926,7 @@ export default function WorkflowManagementPage() {
                         type="button"
                         onClick={handleSyncOrgDefault}
                         disabled={isSyncing}
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-50 dark:bg-indigo-950/40 text-indigo-600 dark:text-indigo-400 border border-indigo-200 dark:border-indigo-800 hover:bg-indigo-100 dark:hover:bg-indigo-900/50 transition-colors disabled:opacity-50"
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[var(--color-primary-light)] dark:bg-[var(--color-primary-light)] text-[var(--color-primary)] dark:text-[var(--color-primary)] border border-[var(--color-primary)]/40 dark:border-[var(--color-primary)]/40 hover:bg-[var(--color-primary-light)] dark:hover:bg-[var(--color-primary-light)] transition-colors disabled:opacity-50"
                       >
                         <RefreshCw size={12} className={isSyncing ? "animate-spin" : ""} />
                         Sync Organization Default
@@ -996,7 +996,7 @@ export default function WorkflowManagementPage() {
                   key={id}
                   type="button"
                   onClick={() => setActiveTab(id)}
-                  className={`flex items-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 py-1.5 text-xs font-medium transition-all ${activeTab === id
+                  className={`flex items-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 py-1.5 text-xs font-medium transition-colors ${activeTab === id
                     ? 'bg-zinc-900 dark:bg-primary text-white font-semibold shadow-sm'
                     : 'text-zinc-600 dark:text-[#A0A6B5] hover:bg-zinc-100 dark:hover:bg-[#1D212C] hover:text-zinc-900 dark:hover:text-[#E6E8EE]'
                     }`}
@@ -1145,7 +1145,7 @@ export default function WorkflowManagementPage() {
             <div className="flex-none border-t border-zinc-100 dark:border-[#2A2F3D] p-3.5 bg-zinc-50/60 dark:bg-[#1D212C] flex items-center justify-end gap-2">
               <button
                 type="button"
-                className="btn-secondary h-8 px-3 text-xs inline-flex items-center rounded-lg border border-zinc-200 dark:border-[#2A2F3D] bg-white dark:bg-[#161922] hover:bg-zinc-50 dark:hover:bg-[#222736] text-zinc-700 dark:text-[#E6E8EE] font-medium transition-all shadow-sm"
+                className="btn-secondary h-8 px-3 text-xs inline-flex items-center rounded-lg border border-zinc-200 dark:border-[#2A2F3D] bg-white dark:bg-[#161922] hover:bg-zinc-50 dark:hover:bg-[#222736] text-zinc-700 dark:text-[#E6E8EE] font-medium transition-colors shadow-sm"
                 disabled={isSaving}
                 onClick={cancel}
               >
@@ -1153,7 +1153,7 @@ export default function WorkflowManagementPage() {
               </button>
               <button
                 type="button"
-                className="btn-primary h-8 px-3.5 text-xs inline-flex items-center gap-1.5 rounded-lg bg-zinc-900 dark:bg-primary hover:bg-zinc-800 dark:hover:bg-primary-600 text-white font-semibold transition-all shadow-sm active:scale-[0.98]"
+                className="btn-primary h-8 px-3.5 text-xs inline-flex items-center gap-1.5 rounded-lg bg-zinc-900 dark:bg-primary hover:bg-zinc-800 dark:hover:bg-primary-600 text-white font-semibold transition-colors shadow-sm active:scale-[0.98]"
                 disabled={!canEdit || isSaving}
                 onClick={save}
               >

@@ -93,7 +93,7 @@ export default function InvoicePreviewPage() {
   if (isLoading) {
     return (
       <div className="flex flex-col items-center justify-center h-full bg-zinc-50 dark:bg-[#0F1117] min-h-screen">
-        <Loader2 className="animate-spin text-indigo-600 dark:text-[#4C8DFF] mb-4" size={48} />
+        <Loader2 className="animate-spin text-[var(--color-primary)] dark:text-[#4C8DFF] mb-4" size={48} />
         <h2 className="text-lg font-semibold text-zinc-700 dark:text-[#A0A6B5]">Loading Order Details...</h2>
       </div>
     );
@@ -430,7 +430,7 @@ export default function InvoicePreviewPage() {
 
                 <div className="pt-2.5 border-t border-zinc-200 dark:border-[#2A2F3D] flex justify-between items-center">
                   <span className="text-sm font-bold text-zinc-900 dark:text-[#E6E8EE]">Grand Total</span>
-                  <span className="text-base font-black text-indigo-600 dark:text-[#4C8DFF]">{fmtCurr(order.amounts?.total ?? order.totalAmount ?? order.grandTotal)}</span>
+                  <span className="text-base font-bold text-[var(--color-primary)] dark:text-[#4C8DFF]">{fmtCurr(order.amounts?.total ?? order.totalAmount ?? order.grandTotal)}</span>
                 </div>
               </div>
             </div>
@@ -443,11 +443,11 @@ export default function InvoicePreviewPage() {
       <div className="flex justify-between items-center p-3 border-t border-zinc-200 dark:border-[#2A2F3D] bg-zinc-100 dark:bg-[#161922] flex-none">
         <div className="flex items-center gap-6 px-2">
           <label className="flex items-center gap-2 cursor-not-allowed group opacity-50">
-            <input type="checkbox" disabled className="w-4 h-4 rounded border-zinc-300 dark:border-[#2A2F3D] text-indigo-600 cursor-not-allowed" />
+            <input type="checkbox" disabled className="w-4 h-4 rounded border-zinc-300 dark:border-[#2A2F3D] text-[var(--color-primary)] cursor-not-allowed" />
             <span className="text-xs font-medium text-zinc-600 dark:text-[#A0A6B5]">Download PDF</span>
           </label>
           <label className="flex items-center gap-2 cursor-not-allowed group opacity-50">
-            <input type="checkbox" disabled className="w-4 h-4 rounded border-zinc-300 dark:border-[#2A2F3D] text-indigo-600 cursor-not-allowed" />
+            <input type="checkbox" disabled className="w-4 h-4 rounded border-zinc-300 dark:border-[#2A2F3D] text-[var(--color-primary)] cursor-not-allowed" />
             <span className="text-xs font-medium text-zinc-600 dark:text-[#A0A6B5]">Send Email</span>
           </label>
           <button type="button" disabled className="flex items-center gap-1.5 text-xs font-semibold text-zinc-400 dark:text-[#6B7184] cursor-not-allowed opacity-50">

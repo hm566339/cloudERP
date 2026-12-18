@@ -290,7 +290,7 @@ export default function SubscriptionCheckoutModal({
       aria-labelledby="checkout-modal-title"
       className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-zinc-900/60 backdrop-blur-xs animate-fade-in"
     >
-      <div className="bg-white dark:bg-[#161922] rounded-3xl max-w-lg w-full p-6 sm:p-7 shadow-2xl border border-zinc-200/80 dark:border-[#2A2F3D] space-y-6 max-h-[92vh] overflow-y-auto no-scrollbar relative animate-scale-up">
+      <div className="bg-white dark:bg-[#161922] rounded-3xl max-w-lg w-full p-6 sm:p-7 shadow-sm border border-zinc-200/80 dark:border-[#2A2F3D] space-y-6 max-h-[92vh] overflow-y-auto no-scrollbar relative animate-scale-up">
         {/* Top Header */}
         <div className="flex items-start justify-between gap-4 pb-4 border-b border-zinc-100 dark:border-[#2A2F3D]">
           <div className="flex items-center gap-3">
@@ -421,7 +421,7 @@ export default function SubscriptionCheckoutModal({
 
             <div className="border-t border-zinc-200/80 dark:border-[#2A2F3D] pt-2.5 flex items-center justify-between text-sm">
               <span className="font-bold text-zinc-900 dark:text-[#E6E8EE]">Total Payable Amount</span>
-              <span className="text-lg font-black font-display text-zinc-900 dark:text-[#E6E8EE]">
+              <span className="text-lg font-bold font-display text-zinc-900 dark:text-[#E6E8EE]">
                 {pricing.formattedTotal}
               </span>
             </div>
@@ -473,7 +473,7 @@ export default function SubscriptionCheckoutModal({
             type="button"
             onClick={handleProceedToPayment}
             disabled={isLoading || isVerifying || !!successMessage}
-            className="inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-zinc-900 hover:bg-zinc-800 text-white dark:bg-[#4C8DFF] dark:hover:bg-[#3B7AE8] dark:text-white rounded-xl text-xs font-bold shadow-sm hover:shadow transition-all disabled:opacity-50 active:scale-95"
+            className="inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-zinc-900 hover:bg-zinc-800 text-white dark:bg-[#4C8DFF] dark:hover:bg-[#3B7AE8] dark:text-white rounded-xl text-xs font-bold shadow-sm hover:shadow transition-colors disabled:opacity-50 active:scale-95"
           >
             {isLoading ? (
               <>

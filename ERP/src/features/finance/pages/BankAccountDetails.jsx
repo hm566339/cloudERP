@@ -166,17 +166,17 @@ export default function BankAccountDetails() {
         <div className="flex items-center gap-2">
           <button
             onClick={() => setIsEditModalOpen(true)}
-            className="h-9 px-4 text-xs font-semibold text-zinc-700 dark:text-zinc-200 hover:text-zinc-900 dark:hover:text-white bg-white dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] rounded-lg hover:bg-zinc-50 dark:hover:bg-[#222736] transition-all flex items-center gap-1.5 shadow-sm"
+            className="h-9 px-4 text-xs font-semibold text-zinc-700 dark:text-zinc-200 hover:text-zinc-900 dark:hover:text-white bg-white dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] rounded-lg hover:bg-zinc-50 dark:hover:bg-[#222736] transition-colors flex items-center gap-1.5 shadow-sm"
           >
             <Edit size={14} />
             Edit
           </button>
 
           <div className="relative group">
-            <button className="h-9 px-3 text-xs font-semibold text-zinc-700 dark:text-zinc-200 hover:text-zinc-900 dark:hover:text-white bg-white dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] rounded-lg hover:bg-zinc-50 dark:hover:bg-[#222736] transition-all flex items-center gap-1.5 shadow-sm">
+            <button className="h-9 px-3 text-xs font-semibold text-zinc-700 dark:text-zinc-200 hover:text-zinc-900 dark:hover:text-white bg-white dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] rounded-lg hover:bg-zinc-50 dark:hover:bg-[#222736] transition-colors flex items-center gap-1.5 shadow-sm">
               <MoreVertical size={14} />
             </button>
-            <div className="absolute right-0 top-full mt-1 w-48 bg-white dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] rounded-xl shadow-lg opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all z-50 py-1">
+            <div className="absolute right-0 top-full mt-1 w-48 bg-white dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] rounded-xl shadow-lg opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-colors z-50 py-1">
               <button onClick={() => window.print()} className="w-full text-left px-4 py-2 text-[13px] font-medium text-zinc-700 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-[#222736] flex items-center gap-2"><Printer size={14} /> Print</button>
               <button onClick={() => window.print()} className="w-full text-left px-4 py-2 text-[13px] font-medium text-zinc-700 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-[#222736] flex items-center gap-2"><Download size={14} /> Export PDF</button>
               <button onClick={() => setActiveTab('reconciliation')} className="w-full text-left px-4 py-2 text-[13px] font-medium text-zinc-700 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-[#222736] flex items-center gap-2"><RefreshCw size={14} /> Reconciliation</button>
@@ -321,7 +321,7 @@ export default function BankAccountDetails() {
                 <button
                   key={tab.id}
                   onClick={() => setActiveTab(tab.id)}
-                  className={`flex items-center justify-center gap-2 px-3 py-2 text-xs font-semibold rounded-lg transition-all outline-none shrink-0 whitespace-nowrap ${activeTab === tab.id
+                  className={`flex items-center justify-center gap-2 px-3 py-2 text-xs font-semibold rounded-lg transition-colors outline-none shrink-0 whitespace-nowrap ${activeTab === tab.id
                     ? 'bg-white dark:bg-[#161922] text-zinc-900 dark:text-zinc-100 shadow-[0_1px_3px_rgba(0,0,0,0.05)] border border-zinc-200/60 dark:border-[#2A2F3D]'
                     : 'text-zinc-500 dark:text-zinc-400 hover:text-zinc-800 dark:hover:text-zinc-200 hover:bg-zinc-100/80 dark:hover:bg-[#222736] border border-transparent'
                     }`}
@@ -446,7 +446,7 @@ export default function BankAccountDetails() {
                   </div>
                   <div className="bg-white dark:bg-[#161922] p-5 rounded-xl border border-zinc-200 dark:border-[#2A2F3D] shadow-sm border-l-4 border-l-indigo-500">
                     <p className="text-[10px] font-bold text-zinc-500 dark:text-[#6B7184] uppercase tracking-wider mb-2">Available Balance</p>
-                    <p className="text-2xl font-bold text-indigo-600 dark:text-indigo-400">₹ {formatCurrency(balance.availableBalance || 0)}</p>
+                    <p className="text-2xl font-bold text-[var(--color-primary)] dark:text-[var(--color-primary)]">₹ {formatCurrency(balance.availableBalance || 0)}</p>
                   </div>
                   <div className="bg-white dark:bg-[#161922] p-5 rounded-xl border border-zinc-200 dark:border-[#2A2F3D] shadow-sm">
                     <p className="text-[10px] font-bold text-zinc-500 dark:text-[#6B7184] uppercase tracking-wider mb-2">Closing Balance</p>

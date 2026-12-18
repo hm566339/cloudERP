@@ -321,11 +321,11 @@ export default function PlatformWorkflowTemplateFormModal({ isOpen, onClose, ini
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-zinc-900/40 dark:bg-black/70 backdrop-blur-sm animate-fade-in">
-      <div className="bg-white dark:bg-[#161922] rounded-2xl shadow-xl w-full max-w-4xl overflow-hidden animate-scale-up border border-zinc-200 dark:border-[#2A2F3D] flex flex-col max-h-[92vh]">
+      <div className="bg-white dark:bg-[#161922] rounded-2xl shadow-sm w-full max-w-4xl overflow-hidden animate-scale-up border border-zinc-200 dark:border-[#2A2F3D] flex flex-col max-h-[92vh]">
         {/* Header */}
         <div className="flex justify-between items-center p-6 border-b border-zinc-100 dark:border-[#2A2F3D] bg-zinc-50/50 dark:bg-[#11131a]">
           <div className="flex items-center gap-3">
-            <div className="p-2.5 bg-indigo-50 dark:bg-indigo-950/40 text-indigo-600 dark:text-indigo-400 rounded-xl">
+            <div className="p-2.5 bg-[var(--color-primary-light)] dark:bg-[var(--color-primary-light)] text-[var(--color-primary)] dark:text-[var(--color-primary)] rounded-xl">
               <GitFork size={22} />
             </div>
             <div>
@@ -352,7 +352,7 @@ export default function PlatformWorkflowTemplateFormModal({ isOpen, onClose, ini
             onClick={() => setActiveTab('general')}
             className={`py-3.5 border-b-2 font-semibold transition-colors flex items-center gap-2 ${
               activeTab === 'general'
-                ? 'border-indigo-600 text-indigo-600 dark:border-indigo-400 dark:text-indigo-400'
+                ? 'border-[var(--color-primary)]/40 text-[var(--color-primary)] dark:border-[var(--color-primary)]/40 dark:text-[var(--color-primary)]'
                 : 'border-transparent text-zinc-500 dark:text-[#A0A6B5] hover:text-zinc-800 dark:hover:text-zinc-200'
             }`}
           >
@@ -364,7 +364,7 @@ export default function PlatformWorkflowTemplateFormModal({ isOpen, onClose, ini
             onClick={() => setActiveTab('stages')}
             className={`py-3.5 border-b-2 font-semibold transition-colors flex items-center gap-2 ${
               activeTab === 'stages'
-                ? 'border-indigo-600 text-indigo-600 dark:border-indigo-400 dark:text-indigo-400'
+                ? 'border-[var(--color-primary)]/40 text-[var(--color-primary)] dark:border-[var(--color-primary)]/40 dark:text-[var(--color-primary)]'
                 : 'border-transparent text-zinc-500 dark:text-[#A0A6B5] hover:text-zinc-800 dark:hover:text-zinc-200'
             }`}
           >
@@ -376,7 +376,7 @@ export default function PlatformWorkflowTemplateFormModal({ isOpen, onClose, ini
             onClick={() => setActiveTab('transitions')}
             className={`py-3.5 border-b-2 font-semibold transition-colors flex items-center gap-2 ${
               activeTab === 'transitions'
-                ? 'border-indigo-600 text-indigo-600 dark:border-indigo-400 dark:text-indigo-400'
+                ? 'border-[var(--color-primary)]/40 text-[var(--color-primary)] dark:border-[var(--color-primary)]/40 dark:text-[var(--color-primary)]'
                 : 'border-transparent text-zinc-500 dark:text-[#A0A6B5] hover:text-zinc-800 dark:hover:text-zinc-200'
             }`}
           >
@@ -515,7 +515,7 @@ export default function PlatformWorkflowTemplateFormModal({ isOpen, onClose, ini
               {/* Toggles */}
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4 p-4 rounded-xl bg-zinc-50 dark:bg-[#11131a] border border-zinc-200/60 dark:border-[#2A2F3D]">
                 <label className="flex items-center gap-3 cursor-pointer">
-                  <input type="checkbox" {...register('isDefault')} className="rounded border-zinc-300 text-indigo-600 focus:ring-indigo-500 h-4 w-4" />
+                  <input type="checkbox" {...register('isDefault')} className="rounded border-zinc-300 text-[var(--color-primary)] focus:ring-[var(--color-primary)]/25 h-4 w-4" />
                   <div>
                     <span className="text-sm font-semibold text-zinc-800 dark:text-[#E6E8EE] block">Platform Default</span>
                     <span className="text-[11px] text-zinc-500 dark:text-[#A0A6B5]">Auto-assigned to new orgs</span>
@@ -523,7 +523,7 @@ export default function PlatformWorkflowTemplateFormModal({ isOpen, onClose, ini
                 </label>
 
                 <label className="flex items-center gap-3 cursor-pointer">
-                  <input type="checkbox" {...register('isActive')} className="rounded border-zinc-300 text-indigo-600 focus:ring-indigo-500 h-4 w-4" />
+                  <input type="checkbox" {...register('isActive')} className="rounded border-zinc-300 text-[var(--color-primary)] focus:ring-[var(--color-primary)]/25 h-4 w-4" />
                   <div>
                     <span className="text-sm font-semibold text-zinc-800 dark:text-[#E6E8EE] block">Active Status</span>
                     <span className="text-[11px] text-zinc-500 dark:text-[#A0A6B5]">Template available for use</span>
@@ -531,7 +531,7 @@ export default function PlatformWorkflowTemplateFormModal({ isOpen, onClose, ini
                 </label>
 
                 <label className="flex items-center gap-3 cursor-pointer">
-                  <input type="checkbox" {...register('emailNotifications')} className="rounded border-zinc-300 text-indigo-600 focus:ring-indigo-500 h-4 w-4" />
+                  <input type="checkbox" {...register('emailNotifications')} className="rounded border-zinc-300 text-[var(--color-primary)] focus:ring-[var(--color-primary)]/25 h-4 w-4" />
                   <div>
                     <span className="text-sm font-semibold text-zinc-800 dark:text-[#E6E8EE] block">Email Alerts</span>
                     <span className="text-[11px] text-zinc-500 dark:text-[#A0A6B5]">Notify approvers upon stage entry</span>
@@ -586,7 +586,7 @@ export default function PlatformWorkflowTemplateFormModal({ isOpen, onClose, ini
                 >
                   <div className="flex justify-between items-center pb-3 border-b border-zinc-200/60 dark:border-[#2A2F3D]">
                     <div className="flex items-center gap-2">
-                      <span className="w-6 h-6 rounded-full bg-indigo-100 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-400 font-bold text-xs flex items-center justify-center">
+                      <span className="w-6 h-6 rounded-full bg-[var(--color-primary-light)] dark:bg-[var(--color-primary-light)] text-[var(--color-primary)] dark:text-[var(--color-primary)] font-bold text-xs flex items-center justify-center">
                         {stageIdx + 1}
                       </span>
                       <h4 className="text-xs font-bold text-zinc-800 dark:text-[#E6E8EE] uppercase tracking-wider">
@@ -648,7 +648,7 @@ export default function PlatformWorkflowTemplateFormModal({ isOpen, onClose, ini
                   {/* Approver role */}
                   <div className="p-3 rounded-lg bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] space-y-3">
                     <div className="flex items-center gap-2 text-xs font-bold text-zinc-700 dark:text-[#E6E8EE]">
-                      <Users size={14} className="text-indigo-500" />
+                      <Users size={14} className="text-[var(--color-primary)]" />
                       <span>Stage Approver Role</span>
                     </div>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-3">

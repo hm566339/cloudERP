@@ -43,7 +43,7 @@ export default function RevealOnScroll({
     <div
       ref={ref}
       style={{ transitionDelay: `${delay}ms` }}
-      className={`will-change-[transform,opacity] transition-all duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+      className={`will-change-[transform,opacity] transition-colors duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] ${
         isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-3'
       } ${className}`}
     >

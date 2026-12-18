@@ -55,7 +55,7 @@ export default function LeadOverviewSection({ lead, onEditInquiry }) {
           <div className="overflow-hidden h-3 rounded-full bg-zinc-100 dark:bg-[#1D212C]">
             <div
               style={{ width: `${Math.min(100, Math.max(0, score))}%` }}
-              className={`h-full ${progressBg} rounded-full transition-all duration-1000`}
+              className={`h-full ${progressBg} rounded-full transition-colors duration-1000`}
             />
           </div>
           <div className="flex justify-between text-[10px] font-bold text-zinc-400 dark:text-[#6B7184] uppercase tracking-wider mt-1.5">

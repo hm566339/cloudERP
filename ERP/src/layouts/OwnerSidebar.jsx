@@ -471,13 +471,13 @@ export default function OwnerSidebar({
    */
   const renderFooter = (collapsedMode = false) => {
     return (
-      <div className="shrink-0 p-3 border-t border-[var(--color-border)] bg-[var(--color-surface-2)]/40 backdrop-blur-sm">
+      <div className="shrink-0 p-3 border-t border-[var(--color-border)] bg-[var(--color-surface-2)]/40">
         {onToggleCollapse && (
           <button
             type="button"
             onClick={onToggleCollapse}
             aria-label={collapsedMode ? 'Expand sidebar' : 'Collapse sidebar'}
-            className={`w-full flex items-center rounded-xl text-[11px] font-semibold text-[var(--color-sidebar-text)] hover:text-[var(--color-text-primary)] hover:bg-[var(--color-sidebar-hover-bg)] border border-[var(--color-border)] shadow-xs transition-all duration-200 ${collapsedMode ? 'justify-center p-2.5' : 'px-3 py-2 justify-between'
+            className={`w-full flex items-center rounded-xl text-[11px] font-semibold text-[var(--color-sidebar-text)] hover:text-[var(--color-text-primary)] hover:bg-[var(--color-sidebar-hover-bg)] border border-[var(--color-border)] shadow-xs transition-colors duration-200 ${collapsedMode ? 'justify-center p-2.5' : 'px-3 py-2 justify-between'
               }`}
           >
             <div className="flex items-center gap-2">
@@ -520,7 +520,7 @@ export default function OwnerSidebar({
 
           {/* Off-canvas sidebar */}
           <aside
-            className="relative flex flex-col w-[280px] max-w-[85vw] bg-[var(--color-sidebar-bg)] h-full shadow-2xl border-r border-[#D5D8CA] dark:border-[#2A2F3D] z-50 animate-slide-in-right overscroll-contain"
+            className="relative flex flex-col w-[280px] max-w-[85vw] bg-[var(--color-sidebar-bg)] h-full shadow-sm border-r border-[#D5D8CA] dark:border-[#2A2F3D] z-50 animate-slide-in-right overscroll-contain"
           >
             {renderHeader(false)}
             {renderNav(false)}

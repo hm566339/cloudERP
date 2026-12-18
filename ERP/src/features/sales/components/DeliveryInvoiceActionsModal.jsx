@@ -227,7 +227,7 @@ export default function DeliveryInvoiceActionsModal({
         if (e.target === e.currentTarget && !isExecuting) handleSkip();
       }}
     >
-      <div className="bg-white dark:bg-[#161922] rounded-2xl shadow-2xl w-full max-w-md overflow-hidden border border-zinc-200 dark:border-[#2A2F3D]">
+      <div className="bg-white dark:bg-[#161922] rounded-2xl shadow-sm w-full max-w-md overflow-hidden border border-zinc-200 dark:border-[#2A2F3D]">
         {/* Header */}
         <div className="flex items-start justify-between px-6 pt-6 pb-4 bg-gradient-to-r from-emerald-50 via-teal-50 to-white dark:from-emerald-950/40 dark:via-teal-950/30 dark:to-[#161922] border-b border-zinc-100 dark:border-[#2A2F3D]">
           <div className="flex items-center gap-3.5">
@@ -263,8 +263,8 @@ export default function DeliveryInvoiceActionsModal({
               </span>
             )}
             {effectiveInvoiceNumber && (
-              <span className="inline-flex items-center gap-1 font-mono font-medium text-indigo-700 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-950/50 px-2 py-0.5 rounded border border-indigo-200 dark:border-indigo-800/50">
-                <span className="text-indigo-400 text-[10px] uppercase font-sans">Inv:</span> {effectiveInvoiceNumber}
+              <span className="inline-flex items-center gap-1 font-mono font-medium text-[var(--color-primary)] dark:text-[var(--color-primary)] bg-[var(--color-primary-light)] dark:bg-[var(--color-primary-light)] px-2 py-0.5 rounded border border-[var(--color-primary)]/40 dark:border-[var(--color-primary)]/40">
+                <span className="text-[var(--color-primary)] text-[10px] uppercase font-sans">Inv:</span> {effectiveInvoiceNumber}
               </span>
             )}
             {customerName && (
@@ -290,7 +290,7 @@ export default function DeliveryInvoiceActionsModal({
                 handleTogglePrint();
               }
             }}
-            className={`flex items-center gap-3.5 p-3.5 rounded-xl border transition-all cursor-pointer select-none ${
+            className={`flex items-center gap-3.5 p-3.5 rounded-xl border transition-colors cursor-pointer select-none ${
               printInvoice
                 ? 'border-emerald-500 bg-emerald-50/40 ring-1 ring-emerald-500/30 shadow-sm dark:bg-emerald-950/30 dark:border-emerald-500/70'
                 : 'border-zinc-200 hover:border-zinc-300 bg-white hover:bg-zinc-50/80 dark:border-[#2A2F3D] dark:hover:border-zinc-600 dark:bg-[#161922] dark:hover:bg-[#1D212C]'
@@ -338,7 +338,7 @@ export default function DeliveryInvoiceActionsModal({
                 handleToggleSend();
               }
             }}
-            className={`flex items-center gap-3.5 p-3.5 rounded-xl border transition-all cursor-pointer select-none ${
+            className={`flex items-center gap-3.5 p-3.5 rounded-xl border transition-colors cursor-pointer select-none ${
               sendInvoice
                 ? 'border-emerald-500 bg-emerald-50/40 ring-1 ring-emerald-500/30 shadow-sm dark:bg-emerald-950/30 dark:border-emerald-500/70'
                 : 'border-zinc-200 hover:border-zinc-300 bg-white hover:bg-zinc-50/80 dark:border-[#2A2F3D] dark:hover:border-zinc-600 dark:bg-[#161922] dark:hover:bg-[#1D212C]'
@@ -386,7 +386,7 @@ export default function DeliveryInvoiceActionsModal({
                 handleToggleDownload();
               }
             }}
-            className={`flex items-center gap-3.5 p-3.5 rounded-xl border transition-all cursor-pointer select-none ${
+            className={`flex items-center gap-3.5 p-3.5 rounded-xl border transition-colors cursor-pointer select-none ${
               downloadInvoice
                 ? 'border-emerald-500 bg-emerald-50/40 ring-1 ring-emerald-500/30 shadow-sm dark:bg-emerald-950/30 dark:border-emerald-500/70'
                 : 'border-zinc-200 hover:border-zinc-300 bg-white hover:bg-zinc-50/80 dark:border-[#2A2F3D] dark:hover:border-zinc-600 dark:bg-[#161922] dark:hover:bg-[#1D212C]'

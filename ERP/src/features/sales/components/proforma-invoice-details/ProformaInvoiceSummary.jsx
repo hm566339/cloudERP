@@ -39,12 +39,12 @@ export default function ProformaInvoiceSummary({ pi }) {
         <p className="font-semibold text-zinc-900 dark:text-[#E6E8EE]">{pi.piValidTill || '—'}</p>
       </div>
 
-      <div className="bg-white dark:bg-[#161922] rounded-xl shadow-sm border border-zinc-200 dark:border-[#2A2F3D] p-4 bg-indigo-50/30 dark:bg-indigo-950/20 border-indigo-100 dark:border-indigo-900/30">
-        <div className="flex items-center gap-2 text-indigo-600 dark:text-indigo-400 mb-2">
+      <div className="bg-white dark:bg-[#161922] rounded-xl shadow-sm border border-zinc-200 dark:border-[#2A2F3D] p-4 bg-[var(--color-primary-light)]/30 dark:bg-[var(--color-primary-light)] border-[var(--color-primary)]/40 dark:border-[var(--color-primary)]/40">
+        <div className="flex items-center gap-2 text-[var(--color-primary)] dark:text-[var(--color-primary)] mb-2">
           <DollarSign size={14} />
           <span className="text-[10px] font-bold uppercase tracking-wider">Total Amount</span>
         </div>
-        <p className="font-bold text-lg text-indigo-900 dark:text-indigo-300">{pi.currency || 'INR'} {fmt(pi.totalAmount)}</p>
+        <p className="font-bold text-lg text-indigo-900 dark:text-[var(--color-primary)]">{pi.currency || 'INR'} {fmt(pi.totalAmount)}</p>
       </div>
 
       <div className="bg-white dark:bg-[#161922] rounded-xl shadow-sm border border-zinc-200 dark:border-[#2A2F3D] p-4">

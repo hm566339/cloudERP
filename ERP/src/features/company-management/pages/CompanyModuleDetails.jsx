@@ -121,7 +121,7 @@ export default function CompanyModuleDetails() {
           {/* Module Card */}
           <div className="bg-white dark:bg-[#161922] rounded-2xl border border-zinc-200 dark:border-[#2A2F3D] shadow-sm overflow-hidden">
             <div className="p-4 border-b border-zinc-100 dark:border-[#2A2F3D] bg-zinc-50/50 dark:bg-[#1D212C] flex items-center gap-2 font-bold text-zinc-700 dark:text-[#E6E8EE]">
-              <Globe size={18} className="text-indigo-500" />
+              <Globe size={18} className="text-[var(--color-primary)]" />
               Module Information
             </div>
             <div className="p-6 space-y-4 text-sm">

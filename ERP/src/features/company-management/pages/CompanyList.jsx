@@ -480,7 +480,7 @@ export default function CompanyList() {
           navigate(`/company/${row.id}/dashboard`);
         },
         tooltip: 'Open Company Workspace',
-        className: 'hover:text-indigo-600 hover:bg-indigo-50 text-indigo-600'
+        className: 'hover:text-[var(--color-primary)] hover:bg-[var(--color-primary-light)] text-[var(--color-primary)]'
       },
       {
         key: 'view',
@@ -488,7 +488,7 @@ export default function CompanyList() {
         icon: Eye,
         onClick: (row) => navigate(isOwnerPortal ? `/owner/companies/${row.id}` : `/super-admin/companies/${row.id}`),
         tooltip: 'View Details',
-        className: 'hover:text-indigo-600 hover:bg-indigo-50'
+        className: 'hover:text-[var(--color-primary)] hover:bg-[var(--color-primary-light)]'
       },
       {
         key: 'edit',
@@ -496,7 +496,7 @@ export default function CompanyList() {
         icon: Edit,
         onClick: (row) => handleOpenEdit(row),
         tooltip: 'Edit Company',
-        className: 'hover:text-indigo-600 hover:bg-indigo-50'
+        className: 'hover:text-[var(--color-primary)] hover:bg-[var(--color-primary-light)]'
       },
       {
         key: 'manage-users',

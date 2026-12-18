@@ -15,7 +15,7 @@ export default function GstRegistrationsDetails() {
   const getTypeBadge = (type) => {
     switch (type) {
       case 'REGULAR': return <span className="px-3 py-1 text-xs font-semibold rounded-md border bg-blue-50 dark:bg-blue-950/40 text-blue-700 dark:text-blue-400 border-blue-200 dark:border-blue-800/60">Regular</span>;
-      case 'COMPOSITION': return <span className="px-3 py-1 text-xs font-semibold rounded-md border bg-purple-50 dark:bg-purple-950/40 text-purple-700 dark:text-purple-400 border-purple-200 dark:border-purple-800/60">Composition</span>;
+      case 'COMPOSITION': return <span className="px-3 py-1 text-xs font-semibold rounded-md border bg-[var(--color-primary-light)] dark:bg-[var(--color-primary-light)] text-[var(--color-primary)] dark:text-[var(--color-primary)] border-[var(--color-primary)]/40 dark:border-[var(--color-primary)]/40">Composition</span>;
       case 'UNREGISTERED': return <span className="px-3 py-1 text-xs font-semibold rounded-md border bg-zinc-50 dark:bg-[#1D212C] text-zinc-700 dark:text-zinc-300 border-zinc-200 dark:border-[#2A2F3D]">Unregistered</span>;
       default: return <span className="px-3 py-1 text-xs font-semibold rounded-md border bg-zinc-50 dark:bg-[#1D212C] text-zinc-700 dark:text-zinc-300 border-zinc-200 dark:border-[#2A2F3D]">{type}</span>;
     }
@@ -55,7 +55,7 @@ export default function GstRegistrationsDetails() {
               </button>
               <div>
                 <div className="flex items-center gap-3">
-                  <h1 className="text-2xl font-black text-zinc-900 dark:text-zinc-100 tracking-tight flex items-center gap-3">
+                  <h1 className="text-2xl font-bold text-zinc-900 dark:text-zinc-100 tracking-tight flex items-center gap-3">
                     {data.legalName}
                   </h1>
                   {getTypeBadge(data.registrationType)}
@@ -80,14 +80,14 @@ export default function GstRegistrationsDetails() {
               <FileText size={16} />
               <span className="text-xs uppercase tracking-wider font-bold">GSTIN</span>
             </div>
-            <p className="text-xl font-black text-zinc-900 dark:text-zinc-100 break-all">{data.gstin || '-'}</p>
+            <p className="text-xl font-bold text-zinc-900 dark:text-zinc-100 break-all">{data.gstin || '-'}</p>
           </div>
           <div className="bg-white dark:bg-[#161922] p-5 rounded-xl border border-zinc-200 dark:border-[#2A2F3D] shadow-sm flex flex-col gap-2">
             <div className="flex items-center gap-2 text-zinc-500 dark:text-zinc-400 font-medium mb-1">
               <FileText size={16} />
               <span className="text-xs uppercase tracking-wider font-bold">PAN</span>
             </div>
-            <p className="text-xl font-black text-zinc-900 dark:text-zinc-100 uppercase">{data.pan || '-'}</p>
+            <p className="text-xl font-bold text-zinc-900 dark:text-zinc-100 uppercase">{data.pan || '-'}</p>
           </div>
           <div className="bg-white dark:bg-[#161922] p-5 rounded-xl border border-zinc-200 dark:border-[#2A2F3D] shadow-sm flex flex-col gap-2">
             <div className="flex items-center gap-2 text-zinc-500 dark:text-zinc-400 font-medium mb-1">

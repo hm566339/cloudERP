@@ -295,7 +295,7 @@ export default function UpdateModal({
       onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}
     >
       <div
-        className="bg-white dark:bg-[#1D212C] w-full max-w-5xl h-[95dvh] sm:h-auto sm:max-h-[90vh] max-h-dvh rounded-t-2xl sm:rounded-xl shadow-2xl flex flex-col overflow-hidden animate-slide-up-mobile sm:animate-slide-up border-t sm:border border-zinc-200 dark:border-[#2A2F3D]"
+        className="bg-white dark:bg-[#1D212C] w-full max-w-5xl h-[95dvh] sm:h-auto sm:max-h-[90vh] max-h-dvh rounded-t-2xl sm:rounded-xl shadow-sm flex flex-col overflow-hidden animate-slide-up-mobile sm:animate-slide-up border-t sm:border border-zinc-200 dark:border-[#2A2F3D]"
         role="dialog"
         aria-modal="true"
         aria-labelledby="modal-title"
@@ -399,7 +399,7 @@ export default function UpdateModal({
               <button
                 type="button"
                 onClick={onClose}
-                className="w-full sm:w-auto px-5 py-2 text-xs font-semibold text-zinc-700 dark:text-[#E6E8EE] hover:text-zinc-900 dark:hover:text-white hover:bg-zinc-50 dark:hover:bg-[#222736] bg-white dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] rounded-md transition-all active:scale-95"
+                className="w-full sm:w-auto px-5 py-2 text-xs font-semibold text-zinc-700 dark:text-[#E6E8EE] hover:text-zinc-900 dark:hover:text-white hover:bg-zinc-50 dark:hover:bg-[#222736] bg-white dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] rounded-md transition-colors active:scale-95"
               >
                 {cancelLabel}
               </button>
@@ -407,7 +407,7 @@ export default function UpdateModal({
                 type="submit"
                 form="update-modal-form"
                 disabled={isSubmitting || submitting || !isDirty}
-                className="w-full sm:w-auto flex items-center justify-center gap-2 px-5 py-2 text-xs font-semibold text-white bg-zinc-900 dark:bg-[#4C8DFF] hover:bg-zinc-800 dark:hover:bg-[#6AA1FF] rounded-md transition-all active:scale-95 disabled:opacity-50 disabled:pointer-events-none"
+                className="w-full sm:w-auto flex items-center justify-center gap-2 px-5 py-2 text-xs font-semibold text-white bg-zinc-900 dark:bg-[#4C8DFF] hover:bg-zinc-800 dark:hover:bg-[#6AA1FF] rounded-md transition-colors active:scale-95 disabled:opacity-50 disabled:pointer-events-none"
               >
                 {isSubmitting || submitting ? (
                   <>
@@ -436,7 +436,7 @@ export default function UpdateModal({
 ────────────────────────────────────────────────────────────────────────── */
 function FieldRenderer({ field, value, onChange, error, legacyLargeForm = false }) {
   const inputClass =
-    'w-full h-9 px-3 bg-zinc-50 dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-md text-xs font-medium text-zinc-900 dark:text-[#E6E8EE] focus:bg-white dark:focus:bg-[#161922] focus:border-zinc-900 dark:focus:border-[#4C8DFF] focus:ring-0 outline-none transition-all placeholder:text-zinc-400 dark:placeholder:text-[#6B7184] placeholder:font-normal';
+    'w-full h-9 px-3 bg-zinc-50 dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-md text-xs font-medium text-zinc-900 dark:text-[#E6E8EE] focus:bg-white dark:focus:bg-[#161922] focus:border-zinc-900 dark:focus:border-[#4C8DFF] focus:ring-0 outline-none transition-colors placeholder:text-zinc-400 dark:placeholder:text-[#6B7184] placeholder:font-normal';
 
   // Span override: 'full' means md:col-span-2
   const spanClass = field.span === 'full' ? 'md:col-span-2' : '';

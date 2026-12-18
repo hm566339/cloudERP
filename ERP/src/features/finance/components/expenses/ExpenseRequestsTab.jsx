@@ -344,7 +344,7 @@ export default function ExpenseRequestsTab({
         <span
           className={`px-2 py-0.5 rounded text-[10px] font-semibold border inline-block ${
             row.roleType === 'DRIVER'
-              ? 'bg-purple-50 dark:bg-purple-950/40 text-purple-700 dark:text-purple-400 border-purple-200 dark:border-purple-800'
+              ? 'bg-[var(--color-primary-light)] dark:bg-[var(--color-primary-light)] text-[var(--color-primary)] dark:text-[var(--color-primary)] border-[var(--color-primary)]/40 dark:border-[var(--color-primary)]/40'
               : 'bg-blue-50 dark:bg-blue-950/40 text-blue-700 dark:text-[#4C8DFF] border-blue-200 dark:border-blue-800'
           }`}
         >
@@ -355,7 +355,7 @@ export default function ExpenseRequestsTab({
         <span
           className={`px-2 py-0.5 rounded text-[10px] font-semibold border inline-block ${
             row.roleType === 'DRIVER'
-              ? 'bg-purple-50 dark:bg-purple-950/40 text-purple-700 dark:text-purple-400 border-purple-200 dark:border-purple-800'
+              ? 'bg-[var(--color-primary-light)] dark:bg-[var(--color-primary-light)] text-[var(--color-primary)] dark:text-[var(--color-primary)] border-[var(--color-primary)]/40 dark:border-[var(--color-primary)]/40'
               : 'bg-blue-50 dark:bg-blue-950/40 text-blue-700 dark:text-[#4C8DFF] border-blue-200 dark:border-blue-800'
           }`}
         >
@@ -669,11 +669,11 @@ export default function ExpenseRequestsTab({
         label: isExpanded ? 'Collapse' : 'View',
         tooltip: isExpanded ? 'Collapse Details' : 'View Details',
         'aria-label': isExpanded ? 'Collapse Details' : 'View Details',
-        icon: <Eye size={14} className={isExpanded ? 'text-indigo-600' : ''} />,
+        icon: <Eye size={14} className={isExpanded ? 'text-[var(--color-primary)]' : ''} />,
         onClick: () => {
           setExpandedRowId(prev => prev === req.id ? null : req.id);
         },
-        className: isExpanded ? 'text-indigo-600 bg-indigo-50/80 rounded' : 'text-zinc-600 hover:text-indigo-600',
+        className: isExpanded ? 'text-[var(--color-primary)] bg-[var(--color-primary-light)]/80 rounded' : 'text-zinc-600 hover:text-[var(--color-primary)]',
       },
       ...(req.audit ? [
         {

@@ -53,7 +53,7 @@ function MetricCard({ label, value, type, icon }) {
     : value !== null && value !== undefined ? String(value) : "—";
 
   return (
-    <div className="bg-white dark:bg-[#161922] p-5 rounded-xl border border-zinc-200/80 dark:border-[#2A2F3D] shadow-2xs hover:shadow-xs transition-all flex flex-col justify-between">
+    <div className="bg-white dark:bg-[#161922] p-5 rounded-xl border border-zinc-200/80 dark:border-[#2A2F3D] shadow-2xs hover:shadow-xs transition-colors flex flex-col justify-between">
       <div className="flex items-center justify-between w-full">
         <p className="text-[10px] font-bold text-zinc-500 dark:text-[#A0A6B5] tracking-wider uppercase truncate">{label}</p>
         <div className="w-9 h-9 rounded-lg bg-zinc-50 dark:bg-[#1D212C] flex items-center justify-center shrink-0 border border-zinc-200/60 dark:border-[#2A2F3D] text-zinc-600 dark:text-[#A0A6B5]">
@@ -378,7 +378,7 @@ export default function InventoryDashboard() {
                               </td>
                               <td className="p-3.5 sm:p-4">
                                 <div className="flex flex-col gap-0.5">
-                                  <span className="font-bold text-zinc-900 dark:text-[#E6E8EE] group-hover:text-indigo-600 dark:group-hover:text-[#4C8DFF] transition-colors">
+                                  <span className="font-bold text-zinc-900 dark:text-[#E6E8EE] group-hover:text-[var(--color-primary)] dark:group-hover:text-[#4C8DFF] transition-colors">
                                     {itemName}
                                   </span>
                                   <span className="text-[10px] text-zinc-500 dark:text-[#A0A6B5] font-mono tracking-wide">
@@ -404,7 +404,7 @@ export default function InventoryDashboard() {
                                     e.stopPropagation();
                                     setSelectedBarcodeItem({ ...item, name: itemName, sku: itemSku, warehouseName });
                                   }}
-                                  className="p-1.5 bg-white dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] hover:bg-indigo-50 dark:hover:bg-[#222736] rounded-lg text-zinc-500 dark:text-[#A0A6B5] hover:text-indigo-600 dark:hover:text-[#4C8DFF] hover:border-indigo-200 dark:hover:border-[#4C8DFF]/40 transition-all inline-flex items-center justify-center active:scale-95 shadow-2xs"
+                                  className="p-1.5 bg-white dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] hover:bg-[var(--color-primary-light)] dark:hover:bg-[#222736] rounded-lg text-zinc-500 dark:text-[#A0A6B5] hover:text-[var(--color-primary)] dark:hover:text-[#4C8DFF] hover:border-[var(--color-primary)]/40 dark:hover:border-[#4C8DFF]/40 transition-colors inline-flex items-center justify-center active:scale-95 shadow-2xs"
                                   title="Generate Barcode / QR Label"
                                 >
                                   <Barcode size={16} />

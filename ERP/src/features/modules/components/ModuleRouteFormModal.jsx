@@ -92,10 +92,10 @@ export default function ModuleRouteFormModal({ isOpen, onClose, initialData = nu
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-zinc-900/40 dark:bg-black/70 backdrop-blur-sm animate-fade-in">
-      <div className="bg-white dark:bg-[#161922] rounded-2xl shadow-xl w-full max-w-md overflow-hidden animate-scale-up border border-zinc-200 dark:border-[#2A2F3D]">
+      <div className="bg-white dark:bg-[#161922] rounded-2xl shadow-sm w-full max-w-md overflow-hidden animate-scale-up border border-zinc-200 dark:border-[#2A2F3D]">
         <div className="flex justify-between items-center p-6 border-b border-zinc-100 dark:border-[#2A2F3D]">
           <div className="flex items-center gap-3">
-            <div className="p-2 bg-indigo-50 dark:bg-indigo-950/40 text-indigo-600 dark:text-indigo-400 rounded-lg">
+            <div className="p-2 bg-[var(--color-primary-light)] dark:bg-[var(--color-primary-light)] text-[var(--color-primary)] dark:text-[var(--color-primary)] rounded-lg">
               <Network size={20} />
             </div>
             <div>
@@ -212,7 +212,7 @@ export default function ModuleRouteFormModal({ isOpen, onClose, initialData = nu
               <div className="flex items-center h-[33.6px]">
                 <label className="relative inline-flex items-center cursor-pointer">
                   <input type="checkbox" {...register('active')} className="sr-only peer" />
-                  <div className="w-11 h-6 bg-zinc-200 dark:bg-[#2A2F3D] peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[1.6px] after:left-[1.6px] after:bg-white after:border-zinc-300 dark:after:border-zinc-600 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-zinc-900 dark:peer-checked:bg-primary"></div>
+                  <div className="w-11 h-6 bg-zinc-200 dark:bg-[#2A2F3D] peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[1.6px] after:left-[1.6px] after:bg-white after:border-zinc-300 dark:after:border-zinc-600 after:border after:rounded-full after:h-5 after:w-5 after:transition-colors peer-checked:bg-zinc-900 dark:peer-checked:bg-primary"></div>
                   <span className="ml-3 text-sm font-medium text-zinc-700 dark:text-[#E6E8EE]">Active</span>
                 </label>
               </div>

@@ -36,7 +36,7 @@ export default function WorkspaceCard({ onClick, isOpen }) {
     <button
       type="button"
       onClick={onClick}
-      className="w-full flex items-center gap-3 p-2 rounded-xl bg-[var(--color-surface)] dark:bg-[#161922] border border-[var(--color-border)] dark:border-[#2A2F3D]/60 hover:border-[var(--color-border-hover)] dark:hover:border-[#3A4154] hover:shadow-xs transition-all duration-200 text-left active:scale-[0.98] cursor-pointer"
+      className="w-full flex items-center gap-3 p-2 rounded-xl bg-[var(--color-surface)] dark:bg-[#161922] border border-[var(--color-border)] dark:border-[#2A2F3D]/60 hover:border-[var(--color-border-hover)] dark:hover:border-[#3A4154] hover:shadow-xs transition-colors duration-200 text-left active:scale-[0.98] cursor-pointer"
     >
       <div className="w-9 h-9 bg-[var(--color-surface-2)] dark:from-[#1D212C] dark:to-[#222736] border border-[var(--color-border)] dark:border-[#2A2F3D] text-[var(--color-text-primary)] dark:text-[#E6E8EE] rounded-lg flex items-center justify-center font-bold text-sm shrink-0 shadow-inner overflow-hidden">
         {logoUrl ? (

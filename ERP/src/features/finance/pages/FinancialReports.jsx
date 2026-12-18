@@ -17,9 +17,9 @@ export default function FinancialReports() {
     {
       title: 'Profit & Loss',
       description: 'Analyze company revenues, costs, and expenses over a specific period.',
-      icon: <PieChart className="w-8 h-8 text-indigo-500 dark:text-indigo-400" />,
+      icon: <PieChart className="w-8 h-8 text-[var(--color-primary)] dark:text-[var(--color-primary)]" />,
       path: '/finance/reports/profit-loss',
-      color: 'bg-indigo-50 dark:bg-indigo-950/40',
+      color: 'bg-[var(--color-primary-light)] dark:bg-[var(--color-primary-light)]',
     },
     {
       title: 'Balance Sheet',
@@ -38,9 +38,9 @@ export default function FinancialReports() {
     {
       title: 'Cash Flow',
       description: 'Track how cash enters and leaves the business across operations, investing, and financing.',
-      icon: <BarChart3 className="w-8 h-8 text-purple-500 dark:text-purple-400" />,
+      icon: <BarChart3 className="w-8 h-8 text-[var(--color-primary)] dark:text-[var(--color-primary)]" />,
       path: '/finance/reports/cash-flow',
-      color: 'bg-purple-50 dark:bg-purple-950/40',
+      color: 'bg-[var(--color-primary-light)] dark:bg-[var(--color-primary-light)]',
     }
   ];
 
@@ -66,7 +66,7 @@ export default function FinancialReports() {
                 <h3 className="text-xl font-bold text-zinc-900 dark:text-[#E6E8EE] mb-2">{report.title}</h3>
                 <p className="text-zinc-500 dark:text-[#A0A6B5]">{report.description}</p>
               </div>
-              <div className="bg-zinc-50 dark:bg-[#1D212C] px-6 py-3 border-t border-zinc-100 dark:border-[#2A2F3D] flex items-center justify-between text-indigo-600 dark:text-[#4C8DFF] font-medium">
+              <div className="bg-zinc-50 dark:bg-[#1D212C] px-6 py-3 border-t border-zinc-100 dark:border-[#2A2F3D] flex items-center justify-between text-[var(--color-primary)] dark:text-[#4C8DFF] font-medium">
                 <span>View Report</span>
                 <ArrowRight size={16} />
               </div>

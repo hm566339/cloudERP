@@ -361,14 +361,14 @@ export default function PurchaseRequisitionDetail() {
 
       {showRejectModal && (
         <div aria-hidden="true" className="fixed inset-0 z-[201] flex items-center justify-center p-4" onClick={() => { setShowRejectModal(false); setRejectReason(''); }}>
-          <div className="bg-white dark:bg-card-dark rounded-2xl shadow-2xl border border-zinc-200 dark:border-border-dark w-full max-w-md p-6" onClick={(e) => e.stopPropagation()}>
+          <div className="bg-white dark:bg-card-dark rounded-2xl shadow-sm border border-zinc-200 dark:border-border-dark w-full max-w-md p-6" onClick={(e) => e.stopPropagation()}>
             <h3 className="text-lg font-bold text-zinc-900 mb-2">Reject Requisition</h3>
             <p className="text-sm text-zinc-500 mb-4">Please provide a reason for rejecting this requisition.</p>
             <textarea
               value={rejectReason}
               onChange={(e) => setRejectReason(e.target.value)}
               placeholder="Rejection reason..."
-              className="w-full h-24 px-3 py-2 bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-lg text-sm text-zinc-800 focus:border-zinc-400 focus:ring-1 focus:ring-zinc-900/10 outline-none transition-all resize-none"
+              className="w-full h-24 px-3 py-2 bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-lg text-sm text-zinc-800 focus:border-zinc-400 focus:ring-1 focus:ring-zinc-900/10 outline-none transition-colors resize-none"
             />
             <div className="flex justify-end gap-3 mt-4">
               <button

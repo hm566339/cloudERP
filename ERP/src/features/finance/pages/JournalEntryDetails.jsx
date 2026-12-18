@@ -231,10 +231,10 @@ export default function JournalEntryDetails() {
       </div>
 
         <div className="flex px-6 md:px-8 border-t border-zinc-200 dark:border-[#2A2F3D] bg-zinc-50/50 dark:bg-[#1D212C] gap-6 overflow-x-auto no-scrollbar">
-          <button onClick={() => setActiveTab('overview')} className={`py-4 text-sm font-bold border-b-2 transition-all flex items-center gap-2 whitespace-nowrap ${activeTab === 'overview' ? 'border-zinc-900 dark:border-blue-500 text-indigo-600 dark:text-blue-400' : 'border-transparent text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200'}`}>
+          <button onClick={() => setActiveTab('overview')} className={`py-4 text-sm font-bold border-b-2 transition-colors flex items-center gap-2 whitespace-nowrap ${activeTab === 'overview' ? 'border-zinc-900 dark:border-blue-500 text-[var(--color-primary)] dark:text-blue-400' : 'border-transparent text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200'}`}>
             <Info size={16} strokeWidth={2.5} /> Overview
           </button>
-          <button onClick={() => setActiveTab('lines')} className={`py-4 text-sm font-bold border-b-2 transition-all flex items-center gap-2 whitespace-nowrap ${activeTab === 'lines' ? 'border-zinc-900 dark:border-blue-500 text-indigo-600 dark:text-blue-400' : 'border-transparent text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200'}`}>
+          <button onClick={() => setActiveTab('lines')} className={`py-4 text-sm font-bold border-b-2 transition-colors flex items-center gap-2 whitespace-nowrap ${activeTab === 'lines' ? 'border-zinc-900 dark:border-blue-500 text-[var(--color-primary)] dark:text-blue-400' : 'border-transparent text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200'}`}>
             <FileText size={16} strokeWidth={2.5} /> Line Items ({journal.lineCount || 0})
           </button>
         </div>
@@ -320,7 +320,7 @@ export default function JournalEntryDetails() {
               <button
                 key={tab.id}
                 onClick={() => setActiveTab(tab.id)}
-                className={`flex items-center gap-2 px-5 py-3.5 text-xs font-semibold whitespace-nowrap border-b-2 transition-all ${
+                className={`flex items-center gap-2 px-5 py-3.5 text-xs font-semibold whitespace-nowrap border-b-2 transition-colors ${
                   activeTab === tab.id
                     ? 'border-zinc-900 dark:border-blue-500 text-blue-700 dark:text-blue-400 bg-white dark:bg-[#161922] shadow-[0_-2px_0_0_rgba(37,99,235,0.02)_inset]'
                     : 'border-transparent text-zinc-500 dark:text-zinc-400 hover:text-zinc-800 dark:hover:text-zinc-200 hover:bg-zinc-100/50 dark:hover:bg-[#222736] hover:border-zinc-300 dark:hover:border-zinc-600'
@@ -379,7 +379,7 @@ export default function JournalEntryDetails() {
 
                   <div className="border border-zinc-100 dark:border-[#2A2F3D] rounded-xl overflow-hidden shadow-sm">
                     <div className="bg-zinc-50/80 dark:bg-[#1D212C] px-4 py-3 border-b border-zinc-100 dark:border-[#2A2F3D] font-semibold text-zinc-800 dark:text-zinc-100 flex items-center gap-2 text-sm">
-                      <Building2 size={16} className="text-indigo-500" /> Company Information
+                      <Building2 size={16} className="text-[var(--color-primary)]" /> Company Information
                     </div>
                     <div className="p-4 grid grid-cols-2 gap-4">
                       <div className="col-span-2">
@@ -523,7 +523,7 @@ export default function JournalEntryDetails() {
                 ) : (
                   <div className="border border-zinc-100 dark:border-[#2A2F3D] rounded-xl overflow-hidden shadow-sm max-w-2xl">
                     <div className="bg-zinc-50/80 dark:bg-[#1D212C] px-4 py-3 border-b border-zinc-100 dark:border-[#2A2F3D] font-semibold text-zinc-800 dark:text-zinc-100 flex items-center gap-2 text-sm">
-                      <Network size={16} className="text-indigo-500" /> Source Transaction Details
+                      <Network size={16} className="text-[var(--color-primary)]" /> Source Transaction Details
                     </div>
                     <div className="p-6 grid grid-cols-2 gap-6">
                       <div>
@@ -544,7 +544,7 @@ export default function JournalEntryDetails() {
               <div className="animate-in fade-in slide-in-from-bottom-2 duration-300">
                 <div className="border border-zinc-100 dark:border-[#2A2F3D] rounded-xl overflow-hidden shadow-sm max-w-2xl">
                   <div className="bg-zinc-50/80 dark:bg-[#1D212C] px-4 py-3 border-b border-zinc-100 dark:border-[#2A2F3D] font-semibold text-zinc-800 dark:text-zinc-100 flex items-center gap-2 text-sm">
-                    <Calendar size={16} className="text-purple-500" /> Fiscal Information
+                    <Calendar size={16} className="text-[var(--color-primary)]" /> Fiscal Information
                   </div>
                   <div className="p-6 grid grid-cols-2 md:grid-cols-3 gap-6">
                     <div>

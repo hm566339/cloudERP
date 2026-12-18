@@ -43,7 +43,7 @@ export default function BudgetManagement() {
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
           <h1 className="page-title flex items-center gap-2">
-            <BarChart3 className="text-indigo-500" size={22} />
+            <BarChart3 className="text-[var(--color-primary)]" size={22} />
             Budget Management
           </h1>
           <p className="page-subtitle">Allocate and monitor departmental budgets for the fiscal year.</p>
@@ -65,7 +65,7 @@ export default function BudgetManagement() {
           <div className="absolute top-0 right-0 w-24 h-24 bg-white/5 rounded-full -translate-y-8 translate-x-8 pointer-events-none" />
           <p className="text-xs font-bold text-indigo-200 uppercase tracking-widest mb-1">Total Fiscal Budget</p>
           <p className="text-3xl font-bold tracking-tight">₹{totalFiscalBudget.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</p>
-          <div className="mt-3 pt-3 border-t border-indigo-500/30 flex justify-between items-end">
+          <div className="mt-3 pt-3 border-t border-[var(--color-primary)]/40 flex justify-between items-end">
             <div>
               <p className="text-[8px] text-indigo-200 mb-0.5">Utilized</p>
               <p className="font-mono font-bold text-sm">₹{totalFiscalSpent.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</p>
@@ -80,7 +80,7 @@ export default function BudgetManagement() {
           {/* Progress */}
           <div className="mt-3">
             <div className="h-1.5 w-full bg-white/20 rounded-full overflow-hidden">
-              <div className={`h-full rounded-full transition-all ${overallPct > 90 ? 'bg-rose-400' : overallPct > 75 ? 'bg-amber-400' : 'bg-emerald-400'}`}
+              <div className={`h-full rounded-full transition-colors ${overallPct > 90 ? 'bg-rose-400' : overallPct > 75 ? 'bg-amber-400' : 'bg-emerald-400'}`}
                 style={{ width: `${overallPct}%` }} />
             </div>
             <p className="text-[8px] text-indigo-200 mt-1">{overallPct}% utilized</p>
@@ -133,8 +133,8 @@ export default function BudgetManagement() {
               <TableSkeleton columns={2} rows={4} />
             ) : budgets.length === 0 ? (
               <div className="flex flex-col items-center justify-center py-14 border-2 border-dashed border-zinc-200 rounded-xl text-center">
-                <div className="w-14 h-14 rounded-full bg-indigo-50 flex items-center justify-center mb-3">
-                  <BarChart3 size={22} className="text-indigo-400" />
+                <div className="w-14 h-14 rounded-full bg-[var(--color-primary-light)] flex items-center justify-center mb-3">
+                  <BarChart3 size={22} className="text-[var(--color-primary)]" />
                 </div>
                 <p className="font-semibold text-zinc-600 text-sm">No active budgets found</p>
                 <p className="text-xs text-zinc-400 mt-1 mb-4">Create your first budget to start tracking allocations</p>
@@ -164,7 +164,7 @@ export default function BudgetManagement() {
                       </div>
                       <div className="h-2 w-full bg-zinc-100 rounded-full overflow-hidden">
                         <div
-                          className={`h-full rounded-full transition-all duration-700 ${isOver ? 'bg-rose-500' : pct > 80 ? 'bg-amber-500' : 'bg-emerald-500'}`}
+                          className={`h-full rounded-full transition-colors duration-700 ${isOver ? 'bg-rose-500' : pct > 80 ? 'bg-amber-500' : 'bg-emerald-500'}`}
                           style={{ width: `${pct}%` }}
                         />
                       </div>

@@ -108,9 +108,9 @@ const MODULE_CATALOG_DETAILED = {
     shortName: 'SSO & Admin',
     description: 'Single sign-on, identity management, user provisioning, role-based access control, and organization audit logs.',
     icon: ShieldCheck,
-    color: 'text-indigo-600 dark:text-indigo-400',
-    bgColor: 'bg-indigo-50 dark:bg-indigo-950/40',
-    borderColor: 'hover:border-indigo-300 dark:hover:border-indigo-600/60',
+    color: 'text-[var(--color-primary)] dark:text-[var(--color-primary)]',
+    bgColor: 'bg-[var(--color-primary-light)] dark:bg-[var(--color-primary-light)]',
+    borderColor: 'hover:border-[var(--color-primary)]/40 dark:hover:border-[var(--color-primary)]/40',
     path: (companyId) => (companyId ? `/company/${companyId}/admin` : '/admin'),
   },
   HR: {
@@ -418,14 +418,14 @@ function OwnerDashboardContent() {
           {/* Card 1: Total Companies */}
           <Link
             to="/owner/companies"
-            className="bg-[#F7F7F0] dark:bg-[#161922] p-4 rounded-xl border border-[#D5D8CA] dark:border-[#2A2F3D] shadow-2xs hover:border-[#BEC2B0] dark:hover:border-[#3A4154] hover:shadow-xs transition-all relative flex flex-col justify-between group"
+            className="bg-[#F7F7F0] dark:bg-[#161922] p-4 rounded-xl border border-[#D5D8CA] dark:border-[#2A2F3D] shadow-2xs hover:border-[#BEC2B0] dark:hover:border-[#3A4154] hover:shadow-xs transition-colors relative flex flex-col justify-between group"
           >
             <div>
               <div className="flex items-center justify-between mb-2">
                 <span className="text-[11px] font-semibold text-[#485942] dark:text-[#A0A6B5] uppercase tracking-wider group-hover:text-[#2E3D28] dark:group-hover:text-white transition-colors">
                   Total Companies
                 </span>
-                <div className="w-7 h-7 rounded-lg bg-indigo-50/80 dark:bg-indigo-950/40 text-indigo-600 dark:text-indigo-400 border border-indigo-100/60 dark:border-indigo-900/60 flex items-center justify-center shrink-0">
+                <div className="w-7 h-7 rounded-lg bg-[var(--color-primary-light)]/80 dark:bg-[var(--color-primary-light)] text-[var(--color-primary)] dark:text-[var(--color-primary)] border border-[var(--color-primary)]/40 dark:border-[var(--color-primary)]/40 flex items-center justify-center shrink-0">
                   <Building2 size={15} />
                 </div>
               </div>
@@ -448,7 +448,7 @@ function OwnerDashboardContent() {
           {/* Card 2: Active Modules */}
           <Link
             to="/subscription"
-            className="bg-[#F7F7F0] dark:bg-[#161922] p-4 rounded-xl border border-[#D5D8CA] dark:border-[#2A2F3D] shadow-2xs hover:border-[#BEC2B0] dark:hover:border-[#3A4154] hover:shadow-xs transition-all relative flex flex-col justify-between group"
+            className="bg-[#F7F7F0] dark:bg-[#161922] p-4 rounded-xl border border-[#D5D8CA] dark:border-[#2A2F3D] shadow-2xs hover:border-[#BEC2B0] dark:hover:border-[#3A4154] hover:shadow-xs transition-colors relative flex flex-col justify-between group"
           >
             <div>
               <div className="flex items-center justify-between mb-2">
@@ -483,7 +483,7 @@ function OwnerDashboardContent() {
           {/* Card 3: Subscription Status */}
           <Link
             to="/subscription"
-            className="bg-[#F7F7F0] dark:bg-[#161922] p-4 rounded-xl border border-[#D5D8CA] dark:border-[#2A2F3D] shadow-2xs hover:border-[#BEC2B0] dark:hover:border-[#3A4154] hover:shadow-xs transition-all relative flex flex-col justify-between group"
+            className="bg-[#F7F7F0] dark:bg-[#161922] p-4 rounded-xl border border-[#D5D8CA] dark:border-[#2A2F3D] shadow-2xs hover:border-[#BEC2B0] dark:hover:border-[#3A4154] hover:shadow-xs transition-colors relative flex flex-col justify-between group"
           >
             <div>
               <div className="flex items-center justify-between mb-2">
@@ -516,7 +516,7 @@ function OwnerDashboardContent() {
           {/* Card 4: Organization Owner Profile */}
           <Link
             to="/profile"
-            className="bg-[#F7F7F0] dark:bg-[#161922] p-4 rounded-xl border border-[#D5D8CA] dark:border-[#2A2F3D] shadow-2xs hover:border-[#BEC2B0] dark:hover:border-[#3A4154] hover:shadow-xs transition-all relative flex flex-col justify-between group"
+            className="bg-[#F7F7F0] dark:bg-[#161922] p-4 rounded-xl border border-[#D5D8CA] dark:border-[#2A2F3D] shadow-2xs hover:border-[#BEC2B0] dark:hover:border-[#3A4154] hover:shadow-xs transition-colors relative flex flex-col justify-between group"
           >
             <div>
               <div className="flex items-center justify-between mb-2">
@@ -611,7 +611,7 @@ function OwnerDashboardContent() {
               return (
                 <div
                   key={mod.id}
-                  className={`bg-[#F7F7F0] dark:bg-[#161922] rounded-2xl p-5 border border-[#D5D8CA] dark:border-[#2A2F3D] flex flex-col justify-between transition-all duration-200 shadow-2xs hover:shadow-md min-h-[240px] ${mod.isEntitled
+                  className={`bg-[#F7F7F0] dark:bg-[#161922] rounded-2xl p-5 border border-[#D5D8CA] dark:border-[#2A2F3D] flex flex-col justify-between transition-colors duration-200 shadow-2xs hover:shadow-md min-h-[240px] ${mod.isEntitled
                     ? mod.borderColor
                     : 'opacity-80 hover:opacity-100 bg-[#EDEEE4]/50 dark:bg-[#1D212C]/40'
                     }`}
@@ -652,7 +652,7 @@ function OwnerDashboardContent() {
                     {mod.isEntitled ? (
                       <Link
                         to={mod.path}
-                        className="w-full h-9 inline-flex items-center justify-center gap-1.5 rounded-xl text-xs font-bold transition-all shadow-2xs bg-[#2E3D28] hover:bg-[#3C4E34] active:bg-[#243320] focus:ring-2 focus:ring-[#2E3D28]/15 dark:bg-[#4C8DFF] dark:hover:bg-[#6AA1FF] text-white"
+                        className="w-full h-9 inline-flex items-center justify-center gap-1.5 rounded-xl text-xs font-bold transition-colors shadow-2xs bg-[#2E3D28] hover:bg-[#3C4E34] active:bg-[#243320] focus:ring-2 focus:ring-[#2E3D28]/15 dark:bg-[#4C8DFF] dark:hover:bg-[#6AA1FF] text-white"
                       >
                         <span>Open {mod.shortName || mod.name}</span>
                         <ArrowRight size={13} />

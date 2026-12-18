@@ -664,7 +664,7 @@ export default function PlatformUserManualPage() {
         <div className="fixed inset-0 z-50 bg-black/40 backdrop-blur-xs flex items-center justify-center p-4">
           <form
             onSubmit={handleSaveFolderModal}
-            className="w-full max-w-md bg-[var(--color-surface)] border border-[var(--color-border)] rounded-2xl p-5 shadow-2xl space-y-4"
+            className="w-full max-w-md bg-[var(--color-surface)] border border-[var(--color-border)] rounded-2xl p-5 shadow-sm space-y-4"
           >
             <h3 className="text-sm font-bold text-[var(--color-text-primary)]">
               {folderModal.mode === 'create'

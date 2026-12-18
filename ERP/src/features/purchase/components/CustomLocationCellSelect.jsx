@@ -117,7 +117,7 @@ export default function CustomLocationCellSelect({
             width: '220px',
             zIndex: 99999,
           }}
-          className="bg-white dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] rounded-xl shadow-2xl flex flex-col overflow-hidden animate-in fade-in zoom-in-95 duration-100 divide-y divide-zinc-100 dark:divide-[#2A2F3D]"
+          className="bg-white dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] rounded-xl shadow-sm flex flex-col overflow-hidden animate-in fade-in zoom-in-95 duration-100 divide-y divide-zinc-100 dark:divide-[#2A2F3D]"
         >
           {availableLocations.length > 4 && (
             <div className="p-2 bg-zinc-50/80 dark:bg-[#161922] border-b border-zinc-100 dark:border-[#2A2F3D]">

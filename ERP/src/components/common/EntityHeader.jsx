@@ -74,7 +74,7 @@ export default function EntityHeader({
               {/* Title + badge */}
               <div className="flex items-center gap-3 flex-wrap">
                 {title && (
-                  <h1 className="text-2xl font-black text-zinc-900 dark:text-[#E6E8EE] tracking-tight truncate">
+                  <h1 className="text-2xl font-bold text-zinc-900 dark:text-[#E6E8EE] tracking-tight truncate">
                     {title}
                   </h1>
                 )}
@@ -138,7 +138,7 @@ function ButtonAction({ action }) {
     <button
       onClick={onClick}
       disabled={disabled}
-      className={`inline-flex items-center gap-2 px-4 py-2 border rounded-xl text-sm font-bold shadow-sm transition-all focus:ring-2 focus:outline-none disabled:opacity-50 disabled:pointer-events-none ${variantClass}`}
+      className={`inline-flex items-center gap-2 px-4 py-2 border rounded-xl text-sm font-bold shadow-sm transition-colors focus:ring-2 focus:outline-none disabled:opacity-50 disabled:pointer-events-none ${variantClass}`}
     >
       {Icon && <Icon size={15} />}
       {label}
@@ -193,7 +193,7 @@ function DropdownAction({ action }) {
     <div ref={ref} className="relative">
       <button
         onClick={() => setOpen((v) => !v)}
-        className={`inline-flex items-center gap-2 px-4 py-2 border rounded-xl text-sm font-bold shadow-sm transition-all focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-[#4C8DFF] ${variantClass}`}
+        className={`inline-flex items-center gap-2 px-4 py-2 border rounded-xl text-sm font-bold shadow-sm transition-colors focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-[#4C8DFF] ${variantClass}`}
         aria-haspopup="true"
         aria-expanded={open}
       >

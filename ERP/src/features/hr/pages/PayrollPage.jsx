@@ -257,7 +257,7 @@ export default function PayrollPage() {
                 when: (r) => perms.canPostAccounting && (r?.status === 'APPROVED' || r?.status === 'PAID'),
                 onClick: handlePostToAccounting,
                 tooltip: 'Queue Payroll GL Journal Posting to Account Service',
-                className: 'hover:text-indigo-600 hover:bg-indigo-50 dark:hover:bg-indigo-950/40',
+                className: 'hover:text-[var(--color-primary)] hover:bg-[var(--color-primary-light)] dark:hover:bg-[var(--color-primary-light)]',
               },
               {
                 key: 'locked',
@@ -380,7 +380,7 @@ export default function PayrollPage() {
                 when: (r) => perms.canPostAccounting && r?.postingType !== 'REVERSAL' && r?.syncStatus === 'SYNCED',
                 onClick: handleReversePosting,
                 tooltip: 'Create Reversal Journal Posting in Account Service',
-                className: 'hover:text-purple-600 hover:bg-purple-50 dark:hover:bg-purple-950/40',
+                className: 'hover:text-[var(--color-primary)] hover:bg-[var(--color-primary-light)] dark:hover:bg-[var(--color-primary-light)]',
               },
             ]}
             columns={[
@@ -431,7 +431,7 @@ export default function PayrollPage() {
                 when: () => payslipPerms.canRead,
                 onClick: (row) => handleDownloadPdf(row, false),
                 tooltip: 'Download Payslip PDF',
-                className: 'hover:text-indigo-600 hover:bg-indigo-50 dark:hover:bg-indigo-950/40',
+                className: 'hover:text-[var(--color-primary)] hover:bg-[var(--color-primary-light)] dark:hover:bg-[var(--color-primary-light)]',
               },
               {
                 key: 'send-email',

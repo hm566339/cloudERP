@@ -393,7 +393,7 @@ export default function FiscalYears() {
       icon: Edit,
       onClick: (row) => handleOpenModal(row),
       tooltip: 'Edit',
-      className: 'hover:text-indigo-600 hover:bg-indigo-50'
+      className: 'hover:text-[var(--color-primary)] hover:bg-[var(--color-primary-light)]'
     },
     {
       key: 'delete',

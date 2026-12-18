@@ -85,8 +85,8 @@ export default function OrgOverviewView({
       value: '6 Roles',
       subtitle: 'System & custom role templates',
       icon: ShieldCheck,
-      color: 'text-indigo-600',
-      bgColor: 'bg-indigo-50 dark:bg-indigo-950/40',
+      color: 'text-[var(--color-primary)]',
+      bgColor: 'bg-[var(--color-primary-light)] dark:bg-[var(--color-primary-light)]',
       section: 'roles',
     },
     {
@@ -94,8 +94,8 @@ export default function OrgOverviewView({
       value: `${enabledModules.length || 6} Modules`,
       subtitle: 'Accounts, Inventory, CRM, Purchases...',
       icon: Layers,
-      color: 'text-purple-600',
-      bgColor: 'bg-purple-50 dark:bg-purple-950/40',
+      color: 'text-[var(--color-primary)]',
+      bgColor: 'bg-[var(--color-primary-light)] dark:bg-[var(--color-primary-light)]',
       section: 'portal-access',
     },
   ];
@@ -165,7 +165,7 @@ export default function OrgOverviewView({
                     <div
                       key={kpi.title}
                       onClick={() => onNavigateSection && onNavigateSection(kpi.section)}
-                      className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40 bg-white dark:bg-[#161922] p-5 rounded-2xl border border-zinc-200 dark:border-[#2A2F3D] shadow-xs hover:border-zinc-300 dark:hover:border-zinc-600 transition-all cursor-pointer group"
+                      className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40 bg-white dark:bg-[#161922] p-5 rounded-2xl border border-zinc-200 dark:border-[#2A2F3D] shadow-xs hover:border-zinc-300 dark:hover:border-zinc-600 transition-colors cursor-pointer group"
                      role="button" tabIndex={0} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); (() => onNavigateSection && onNavigateSection(kpi.section))(e); } }}>
                       <div className="flex items-center justify-between mb-3">
                         <span className="text-xs font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">

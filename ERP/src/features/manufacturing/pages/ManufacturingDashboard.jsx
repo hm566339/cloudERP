@@ -105,14 +105,14 @@ export default function ManufacturingDashboard() {
             <span className="text-[10px] font-bold uppercase tracking-wider text-zinc-400">
               Production Yield
             </span>
-            <p className="text-2xl font-bold text-indigo-600 dark:text-indigo-400 mt-1">
+            <p className="text-2xl font-bold text-[var(--color-primary)] dark:text-[var(--color-primary)] mt-1">
               {yieldRate}%
             </p>
             <span className="text-[11px] text-zinc-500 dark:text-zinc-400 font-medium">
               {totalProduced} / {totalPlanned} units produced
             </span>
           </div>
-          <div className="w-12 h-12 rounded-xl bg-indigo-50 dark:bg-indigo-950/40 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0">
+          <div className="w-12 h-12 rounded-xl bg-[var(--color-primary-light)] dark:bg-[var(--color-primary-light)] text-[var(--color-primary)] dark:text-[var(--color-primary)] flex items-center justify-center shrink-0">
             <Activity size={22} />
           </div>
         </div>
@@ -198,7 +198,7 @@ export default function ManufacturingDashboard() {
                       </div>
                       <div className="w-full bg-zinc-200 dark:bg-zinc-700 rounded-full h-2">
                         <div
-                          className={`h-2 rounded-full transition-all duration-300 ${progress === 100 ? 'bg-emerald-500' : 'bg-primary'}`}
+                          className={`h-2 rounded-full transition-colors duration-300 ${progress === 100 ? 'bg-emerald-500' : 'bg-primary'}`}
                           style={{ width: `${progress}%` }}
                         />
                       </div>
@@ -231,7 +231,7 @@ export default function ManufacturingDashboard() {
               <span className="font-mono font-bold">{completedOrders}</span>
             </div>
 
-            <div className="flex items-center justify-between p-3 rounded-xl bg-purple-50/60 dark:bg-purple-950/30 border border-purple-100 dark:border-purple-900/40 text-purple-700 dark:text-purple-400">
+            <div className="flex items-center justify-between p-3 rounded-xl bg-[var(--color-primary-light)]/60 dark:bg-[var(--color-primary-light)] border border-[var(--color-primary)]/40 dark:border-[var(--color-primary)]/40 text-[var(--color-primary)] dark:text-[var(--color-primary)]">
               <span className="font-semibold">Total Planned Units</span>
               <span className="font-mono font-bold">{totalPlanned}</span>
             </div>

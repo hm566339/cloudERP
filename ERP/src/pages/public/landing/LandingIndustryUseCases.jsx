@@ -53,7 +53,7 @@ export default function LandingIndustryUseCases({ onSelectModule }) {
                   key={item.id}
                   type="button"
                   onClick={() => setSelectedIndustry(idx)}
-                  className={`flex items-center gap-2 px-4 sm:px-5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all duration-200 cursor-pointer ${
+                  className={`flex items-center gap-2 px-4 sm:px-5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-colors duration-200 cursor-pointer ${
                     isSelected
                       ? 'bg-[#344454] dark:bg-[#34B68A] text-white dark:text-[#17191D] shadow-md font-bold'
                       : 'text-[#475768] dark:text-[#8B9BB4] hover:bg-[#FFFFFF] dark:hover:bg-[#292E35] hover:text-[#344454] dark:hover:text-white'

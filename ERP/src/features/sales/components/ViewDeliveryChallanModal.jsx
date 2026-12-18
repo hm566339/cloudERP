@@ -138,12 +138,12 @@ export default function ViewDeliveryChallanModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-zinc-900/40 backdrop-blur-sm">
-      <div className="bg-white dark:bg-[#161922] border border-transparent dark:border-[#2A2F3D] rounded-xl shadow-xl w-full max-w-4xl flex flex-col max-h-[90vh] animate-in zoom-in-95 duration-200">
+      <div className="bg-white dark:bg-[#161922] border border-transparent dark:border-[#2A2F3D] rounded-xl shadow-sm w-full max-w-4xl flex flex-col max-h-[90vh] animate-in zoom-in-95 duration-200">
         
         {/* Header */}
         <div className="px-6 py-4 border-b border-zinc-200 dark:border-[#2A2F3D] flex items-center justify-between bg-zinc-50/50 dark:bg-[#1D212C] rounded-t-xl shrink-0">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-lg bg-indigo-50 dark:bg-blue-500/10 flex items-center justify-center border border-indigo-100 dark:border-blue-500/20 text-indigo-600 dark:text-[#4C8DFF]">
+            <div className="w-10 h-10 rounded-lg bg-[var(--color-primary-light)] dark:bg-blue-500/10 flex items-center justify-center border border-[var(--color-primary)]/40 dark:border-blue-500/20 text-[var(--color-primary)] dark:text-[#4C8DFF]">
               <Truck size={20} />
             </div>
             <div>
@@ -328,7 +328,7 @@ export default function ViewDeliveryChallanModal({
                   </div>
                   <div className="flex justify-between border-t border-zinc-200 dark:border-[#2A2F3D] pt-2 font-bold text-zinc-900 dark:text-[#E6E8EE] text-sm">
                     <span>Total Amount</span>
-                    <span className="font-mono text-indigo-700 dark:text-[#4C8DFF]">{fmtCurrency(challan.totalAmount)}</span>
+                    <span className="font-mono text-[var(--color-primary)] dark:text-[#4C8DFF]">{fmtCurrency(challan.totalAmount)}</span>
                   </div>
                 </div>
               </div>

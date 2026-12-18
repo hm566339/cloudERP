@@ -50,7 +50,7 @@ export default function ExpenseCategoryFormModal({ isOpen, onClose, onSubmit, in
 
   return createPortal(
     <div className="fixed inset-0 z-[400] flex items-center justify-center bg-zinc-900/60 backdrop-blur-sm p-4">
-      <div className="bg-white dark:bg-card-dark w-full max-w-2xl max-h-[90vh] rounded-md shadow-2xl flex flex-col overflow-hidden animate-slide-up border border-zinc-200 dark:border-border-dark">
+      <div className="bg-white dark:bg-card-dark w-full max-w-2xl max-h-[90vh] rounded-md shadow-sm flex flex-col overflow-hidden animate-slide-up border border-zinc-200 dark:border-border-dark">
         
         {/* Header - Sticky */}
         <div className="flex justify-between items-center px-5 py-4 border-b border-zinc-200 bg-zinc-50/80 shrink-0">
@@ -78,7 +78,7 @@ export default function ExpenseCategoryFormModal({ isOpen, onClose, onSubmit, in
                   <label className="text-[11px] font-semibold text-zinc-700">Category Code</label>
                   <input 
                     type="text" 
-                    className="w-full h-9 px-3 bg-zinc-50 dark:bg-surface-dark border border-zinc-200 dark:border-border-dark rounded-md text-xs font-medium text-zinc-900 dark:text-zinc-100 focus:bg-white dark:focus:bg-card-dark focus:border-zinc-900 focus:ring-0 outline-none transition-all uppercase placeholder:normal-case placeholder:text-zinc-400"
+                    className="w-full h-9 px-3 bg-zinc-50 dark:bg-surface-dark border border-zinc-200 dark:border-border-dark rounded-md text-xs font-medium text-zinc-900 dark:text-zinc-100 focus:bg-white dark:focus:bg-card-dark focus:border-zinc-900 focus:ring-0 outline-none transition-colors uppercase placeholder:normal-case placeholder:text-zinc-400"
                     value={categoryCode}
                     onChange={e => setCategoryCode(e.target.value.toUpperCase())}
                     placeholder="e.g. TRAV-01"
@@ -88,7 +88,7 @@ export default function ExpenseCategoryFormModal({ isOpen, onClose, onSubmit, in
                   <label className="text-[11px] font-semibold text-zinc-700">Category Name <span className="text-red-500">*</span></label>
                   <input 
                     type="text" 
-                    className="w-full h-9 px-3 bg-zinc-50 dark:bg-surface-dark border border-zinc-200 dark:border-border-dark rounded-md text-xs font-medium text-zinc-900 dark:text-zinc-100 focus:bg-white dark:focus:bg-card-dark focus:border-zinc-900 focus:ring-0 outline-none transition-all placeholder:text-zinc-400"
+                    className="w-full h-9 px-3 bg-zinc-50 dark:bg-surface-dark border border-zinc-200 dark:border-border-dark rounded-md text-xs font-medium text-zinc-900 dark:text-zinc-100 focus:bg-white dark:focus:bg-card-dark focus:border-zinc-900 focus:ring-0 outline-none transition-colors placeholder:text-zinc-400"
                     value={categoryName}
                     onChange={e => setCategoryName(e.target.value)}
                     placeholder="e.g. Travel Expenses"
@@ -98,7 +98,7 @@ export default function ExpenseCategoryFormModal({ isOpen, onClose, onSubmit, in
                 <div className="space-y-1.5 md:col-span-2">
                   <label className="text-[11px] font-semibold text-zinc-700">Description</label>
                   <textarea 
-                    className="w-full min-h-[64px] p-3 bg-zinc-50 dark:bg-surface-dark border border-zinc-200 dark:border-border-dark rounded-md text-xs font-medium text-zinc-900 dark:text-zinc-100 focus:bg-white dark:focus:bg-card-dark focus:border-zinc-900 focus:ring-0 outline-none transition-all placeholder:text-zinc-400 resize-y"
+                    className="w-full min-h-[64px] p-3 bg-zinc-50 dark:bg-surface-dark border border-zinc-200 dark:border-border-dark rounded-md text-xs font-medium text-zinc-900 dark:text-zinc-100 focus:bg-white dark:focus:bg-card-dark focus:border-zinc-900 focus:ring-0 outline-none transition-colors placeholder:text-zinc-400 resize-y"
                     value={description}
                     onChange={e => setDescription(e.target.value)}
                     placeholder="Brief description of this expense category..."
@@ -135,14 +135,14 @@ export default function ExpenseCategoryFormModal({ isOpen, onClose, onSubmit, in
           <button 
             type="button" 
             onClick={onClose} 
-            className="px-5 py-2 text-xs font-bold text-zinc-700 hover:text-zinc-900 hover:bg-zinc-200/50 bg-white dark:bg-surface-dark border border-zinc-300 dark:border-border-dark text-zinc-700 dark:text-zinc-300 rounded-md transition-all active:scale-95"
+            className="px-5 py-2 text-xs font-bold text-zinc-700 hover:text-zinc-900 hover:bg-zinc-200/50 bg-white dark:bg-surface-dark border border-zinc-300 dark:border-border-dark text-zinc-700 dark:text-zinc-300 rounded-md transition-colors active:scale-95"
           >
             Cancel
           </button>
           <button 
             type="submit" 
             form="expense-category-form"
-            className="flex items-center gap-2 px-5 py-2 text-xs font-bold text-white bg-zinc-900 hover:bg-zinc-800 rounded-md transition-all active:scale-95"
+            className="flex items-center gap-2 px-5 py-2 text-xs font-bold text-white bg-zinc-900 hover:bg-zinc-800 rounded-md transition-colors active:scale-95"
           >
             <Check size={16} strokeWidth={2.5} />
             {initialData?.id ? 'Save Changes' : 'Create Category'}

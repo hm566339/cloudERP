@@ -95,7 +95,7 @@ export default function Dropdown({
               left: `${coords.left}px`,
               zIndex: 9999,
             }}
-            className={`min-w-[170px] bg-white dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] rounded-xl shadow-xl dark:shadow-2xl py-1 animate-scale-in text-xs font-medium text-zinc-800 dark:text-[#E6E8EE] ${className}`}
+            className={`min-w-[170px] bg-white dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] rounded-xl shadow-sm shadow-sm py-1 animate-scale-in text-xs font-medium text-zinc-800 dark:text-[#E6E8EE] ${className}`}
           >
             {items
               ? items.map((item, idx) => {

@@ -40,7 +40,7 @@ export default function ViewProductPriceModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-zinc-900/60 backdrop-blur-sm p-4 animate-in fade-in duration-200">
-      <div className="bg-white dark:bg-card-dark w-full max-w-xl max-h-[90vh] rounded-xl shadow-2xl flex flex-col overflow-hidden border border-zinc-200 dark:border-border-dark">
+      <div className="bg-white dark:bg-card-dark w-full max-w-xl max-h-[90vh] rounded-xl shadow-sm flex flex-col overflow-hidden border border-zinc-200 dark:border-border-dark">
         
         {/* Modal Header */}
         <div className="flex justify-between items-center px-6 py-4 border-b border-zinc-200 bg-zinc-50/80 shrink-0">
@@ -95,7 +95,7 @@ export default function ViewProductPriceModal({
               <span className="text-[11px] font-bold text-zinc-500 uppercase tracking-wider block mb-0.5">
                 Rate & Currency
               </span>
-              <div className="text-xl font-black text-zinc-900">
+              <div className="text-xl font-bold text-zinc-900">
                 {price.currencyCode || 'INR'} {Number(price.price || 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
               </div>
               <span className="inline-block mt-1 text-[10px] font-bold px-2 py-0.5 bg-zinc-200 text-zinc-800 rounded">

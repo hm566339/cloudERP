@@ -141,9 +141,9 @@ export default function OverviewTab({
           <div className="space-y-1.5">
             {[
               { label: 'Manage Companies & Workspaces', tab: 'companies', icon: Building2, color: 'bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 border-blue-100 dark:border-blue-800/40' },
-              { label: 'Manage Team Members & Users', tab: 'members', icon: Users, color: 'bg-indigo-50 dark:bg-indigo-950/40 text-indigo-600 dark:text-indigo-400 border-indigo-100 dark:border-indigo-800/40' },
+              { label: 'Manage Team Members & Users', tab: 'members', icon: Users, color: 'bg-[var(--color-primary-light)] dark:bg-[var(--color-primary-light)] text-[var(--color-primary)] dark:text-[var(--color-primary)] border-[var(--color-primary)]/40 dark:border-[var(--color-primary)]/40' },
               { label: 'Review Assigned Modules', tab: 'modules', icon: Layers, color: 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 border-emerald-100 dark:border-emerald-800/40' },
-              { label: 'View Roles & Access Policies', tab: 'roles', icon: ShieldCheck, color: 'bg-violet-50 dark:bg-violet-950/40 text-violet-600 dark:text-violet-400 border-violet-100 dark:border-violet-800/40' },
+              { label: 'View Roles & Access Policies', tab: 'roles', icon: ShieldCheck, color: 'bg-[var(--color-primary-light)] dark:bg-[var(--color-primary-light)] text-[var(--color-primary)] dark:text-[var(--color-primary)] border-[var(--color-primary)]/40 dark:border-[var(--color-primary)]/40' },
               { label: 'Security & Audit Logs', tab: 'audit', icon: ScrollText, color: 'bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400 border-amber-100 dark:border-amber-800/40' },
             ].map((action) => {
               const Icon = action.icon;
@@ -152,7 +152,7 @@ export default function OverviewTab({
                   key={action.tab}
                   type="button"
                   onClick={() => handleTabChange(action.tab)}
-                  className="w-full flex items-center justify-between h-11 px-3 rounded-xl border border-transparent hover:border-zinc-200 dark:hover:border-[#2A2F3D] hover:bg-zinc-50 dark:hover:bg-[#1D212C] transition-all text-left group"
+                  className="w-full flex items-center justify-between h-11 px-3 rounded-xl border border-transparent hover:border-zinc-200 dark:hover:border-[#2A2F3D] hover:bg-zinc-50 dark:hover:bg-[#1D212C] transition-colors text-left group"
                 >
                   <div className="flex items-center gap-2.5">
                     <div className={`w-7 h-7 rounded-lg flex items-center justify-center border ${action.color} group-hover:scale-105 transition-transform`}>
@@ -162,7 +162,7 @@ export default function OverviewTab({
                       {action.label}
                     </span>
                   </div>
-                  <ChevronRight size={14} className="text-zinc-400 dark:text-[#6B7184] group-hover:text-zinc-700 dark:group-hover:text-[#E6E8EE] group-hover:translate-x-0.5 transition-all" />
+                  <ChevronRight size={14} className="text-zinc-400 dark:text-[#6B7184] group-hover:text-zinc-700 dark:group-hover:text-[#E6E8EE] group-hover:translate-x-0.5 transition-colors" />
                 </button>
               );
             })}

@@ -28,7 +28,7 @@ const getModeBadge = (mode) => {
       );
     case 'NON_CUSTOMIZED':
       return (
-        <span className="px-2 py-0.5 rounded text-[11px] font-semibold bg-indigo-100 text-indigo-800 dark:bg-indigo-950/60 dark:text-indigo-400">
+        <span className="px-2 py-0.5 rounded text-[11px] font-semibold bg-[var(--color-primary-light)] text-[var(--color-primary)] dark:bg-[var(--color-primary-light)] dark:text-[var(--color-primary)]">
           NON-CUSTOMIZED
         </span>
       );
@@ -102,11 +102,11 @@ export default function PlatformWorkflowRolloutLogsModal({ isOpen, onClose, temp
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-zinc-900/40 dark:bg-black/70 backdrop-blur-sm animate-fade-in">
-      <div className="bg-white dark:bg-[#161922] rounded-2xl shadow-xl w-full max-w-3xl overflow-hidden animate-scale-up border border-zinc-200 dark:border-[#2A2F3D] flex flex-col max-h-[85vh]">
+      <div className="bg-white dark:bg-[#161922] rounded-2xl shadow-sm w-full max-w-3xl overflow-hidden animate-scale-up border border-zinc-200 dark:border-[#2A2F3D] flex flex-col max-h-[85vh]">
         {/* Header */}
         <div className="flex justify-between items-center p-6 border-b border-zinc-100 dark:border-[#2A2F3D] bg-zinc-50/50 dark:bg-[#11131a]">
           <div className="flex items-center gap-3">
-            <div className="p-2.5 bg-indigo-50 dark:bg-indigo-950/40 text-indigo-600 dark:text-indigo-400 rounded-xl">
+            <div className="p-2.5 bg-[var(--color-primary-light)] dark:bg-[var(--color-primary-light)] text-[var(--color-primary)] dark:text-[var(--color-primary)] rounded-xl">
               <History size={20} />
             </div>
             <div>
@@ -140,7 +140,7 @@ export default function PlatformWorkflowRolloutLogsModal({ isOpen, onClose, temp
         <div className="flex-1 overflow-y-auto p-6">
           {loading && (
             <div className="py-12 text-center">
-              <RefreshCw size={24} className="animate-spin text-indigo-500 mx-auto mb-3" />
+              <RefreshCw size={24} className="animate-spin text-[var(--color-primary)] mx-auto mb-3" />
               <p className="text-xs text-zinc-500 dark:text-[#A0A6B5]">Loading rollout history...</p>
             </div>
           )}

@@ -13,7 +13,7 @@ const STATUS_STYLES = {
   PENDING_APPROVAL: 'bg-amber-100 text-amber-800 dark:bg-amber-950/40 dark:text-amber-300',
   SUBMITTED: 'bg-blue-100 text-blue-700 dark:bg-blue-950/40 dark:text-blue-400',
   PROCESSING: 'bg-blue-100 text-blue-700 dark:bg-blue-950/40 dark:text-blue-400',
-  CALCULATED: 'bg-indigo-100 text-indigo-700 dark:bg-indigo-950/40 dark:text-indigo-300',
+  CALCULATED: 'bg-[var(--color-primary-light)] text-[var(--color-primary)] dark:bg-[var(--color-primary-light)] dark:text-[var(--color-primary)]',
   DRAFT: 'bg-zinc-100 text-zinc-700 dark:bg-[#1C202B] dark:text-[#A0A6B5]',
   ON_HOLD: 'bg-amber-100 text-amber-800 dark:bg-amber-950/40 dark:text-amber-300',
 
@@ -21,7 +21,7 @@ const STATUS_STYLES = {
   CANCELLED: 'bg-rose-100 text-rose-700 dark:bg-rose-950/40 dark:text-rose-400',
   FAILED: 'bg-rose-100 text-rose-700 dark:bg-rose-950/40 dark:text-rose-400',
   DEAD_LETTER: 'bg-rose-100 text-rose-800 dark:bg-rose-950/50 dark:text-rose-300 border border-rose-500/30',
-  REVERSED: 'bg-purple-100 text-purple-700 dark:bg-purple-950/40 dark:text-purple-300',
+  REVERSED: 'bg-[var(--color-primary-light)] text-[var(--color-primary)] dark:bg-[var(--color-primary-light)] dark:text-[var(--color-primary)]',
   ABSENT: 'bg-rose-100 text-rose-700 dark:bg-rose-950/40 dark:text-rose-400',
   INACTIVE: 'bg-zinc-100 text-zinc-600 dark:bg-[#1C202B] dark:text-zinc-400',
 };

@@ -181,7 +181,7 @@ export default function SalesInvoiceOverviewTab({
                   type="button"
                   onClick={onGenerateIrn}
                   disabled={isGeneratingIrn}
-                  className="px-2.5 py-1 text-xs font-semibold rounded-md bg-indigo-600 hover:bg-indigo-700 text-white disabled:opacity-50"
+                  className="px-2.5 py-1 text-xs font-semibold rounded-md bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] text-white disabled:opacity-50"
                 >
                   {isGeneratingIrn ? 'Generating...' : (eInvoiceInfo.einvoiceStatus === 'FAILED' ? 'Retry IRN' : 'Generate IRN')}
                 </button>

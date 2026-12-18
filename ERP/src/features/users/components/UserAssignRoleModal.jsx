@@ -506,11 +506,11 @@ export default function UserAssignRoleModal({
         if (e.target === e.currentTarget && !isSubmitting) onClose();
       }}
     >
-      <div className="card max-w-2xl w-full p-6 space-y-6 animate-slide-up max-h-[92vh] flex flex-col bg-white dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] shadow-2xl rounded-2xl">
+      <div className="card max-w-2xl w-full p-6 space-y-6 animate-slide-up max-h-[92vh] flex flex-col bg-white dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] shadow-sm rounded-2xl">
         {/* Header */}
         <div className="flex justify-between items-start border-b border-zinc-100 dark:border-[#2A2F3D] pb-4 shrink-0">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-purple-50 dark:bg-purple-950/40 text-purple-600 dark:text-purple-400 flex items-center justify-center font-bold border border-purple-200/60 dark:border-purple-800/60 shrink-0">
+            <div className="w-10 h-10 rounded-xl bg-[var(--color-primary-light)] dark:bg-[var(--color-primary-light)] text-[var(--color-primary)] dark:text-[var(--color-primary)] flex items-center justify-center font-bold border border-[var(--color-primary)]/40 dark:border-[var(--color-primary)]/40 shrink-0">
               <Key className="w-5 h-5" />
             </div>
             <div>
@@ -541,7 +541,7 @@ export default function UserAssignRoleModal({
           <div className="bg-zinc-50 dark:bg-zinc-800/50 p-4 rounded-xl border border-zinc-200/80 dark:border-zinc-700/60 space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-3 min-w-0">
-                <div className="w-10 h-10 rounded-full bg-purple-100 dark:bg-purple-900/40 text-purple-700 dark:text-purple-300 flex items-center justify-center font-bold text-sm shrink-0">
+                <div className="w-10 h-10 rounded-full bg-[var(--color-primary-light)] dark:bg-[var(--color-primary-light)] text-[var(--color-primary)] dark:text-[var(--color-primary)] flex items-center justify-center font-bold text-sm shrink-0">
                   {(user.fullName || user.name || user.email || 'U').charAt(0).toUpperCase()}
                 </div>
                 <div className="min-w-0">
@@ -616,9 +616,9 @@ export default function UserAssignRoleModal({
                 {currentlyAssignedRoleNames.map((rName, idx) => (
                   <span
                     key={idx}
-                    className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold rounded-lg bg-indigo-50 dark:bg-indigo-950/40 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800"
+                    className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold rounded-lg bg-[var(--color-primary-light)] dark:bg-[var(--color-primary-light)] text-[var(--color-primary)] dark:text-[var(--color-primary)] border border-[var(--color-primary)]/40 dark:border-[var(--color-primary)]/40"
                   >
-                    <CheckCircle2 size={12} className="text-indigo-500" />
+                    <CheckCircle2 size={12} className="text-[var(--color-primary)]" />
                     {rName}
                   </span>
                 ))}
@@ -631,7 +631,7 @@ export default function UserAssignRoleModal({
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2">
                 <h4 className="text-xs font-bold uppercase tracking-wider text-zinc-700 dark:text-[#A0A6B5] flex items-center gap-1.5">
-                  <Shield className="w-4 h-4 text-purple-600" />
+                  <Shield className="w-4 h-4 text-[var(--color-primary)]" />
                   Available Company Roles ({eligibleRoles.length})
                 </h4>
                 <button
@@ -643,7 +643,7 @@ export default function UserAssignRoleModal({
                 >
                   <RefreshCw size={12} className={isLoadingRoles ? 'animate-spin' : ''} />
                 </button>
-                <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-purple-100 dark:bg-purple-900/40 text-purple-700 dark:text-purple-300">
+                <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-[var(--color-primary-light)] dark:bg-[var(--color-primary-light)] text-[var(--color-primary)] dark:text-[var(--color-primary)]">
                   {selectedRoleIds.length} Selected
                 </span>
               </div>
@@ -654,7 +654,7 @@ export default function UserAssignRoleModal({
                     type="button"
                     onClick={handleSelectAll}
                     disabled={isSubmitting || isLoadingRoles}
-                    className="text-purple-600 dark:text-purple-400 hover:underline font-medium"
+                    className="text-[var(--color-primary)] dark:text-[var(--color-primary)] hover:underline font-medium"
                   >
                     Select All
                   </button>
@@ -683,7 +683,7 @@ export default function UserAssignRoleModal({
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
                   placeholder="Filter roles by name or description..."
-                  className="w-full pl-9 pr-3 py-1.5 text-xs rounded-lg border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 placeholder-zinc-400 focus:outline-none focus:ring-2 focus:ring-purple-500/20"
+                  className="w-full pl-9 pr-3 py-1.5 text-xs rounded-lg border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 placeholder-zinc-400 focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)]/25"
                 />
               </div>
             )}
@@ -691,7 +691,7 @@ export default function UserAssignRoleModal({
             {/* Role Fetching Loader */}
             {isLoadingRoles && (
               <div className="flex flex-col items-center justify-center p-8 text-center space-y-2 border border-dashed border-zinc-200 dark:border-zinc-800 rounded-xl">
-                <RefreshCw size={24} className="text-purple-500 animate-spin" />
+                <RefreshCw size={24} className="text-[var(--color-primary)] animate-spin" />
                 <p className="text-xs text-zinc-500 dark:text-zinc-400">
                   Loading roles for {selectedCompanyName}...
                 </p>
@@ -780,8 +780,8 @@ export default function UserAssignRoleModal({
                     <div
                       key={roleIdStr}
                       onClick={() => !isSubmitting && handleToggleRole(roleIdStr)}
-                      className={`focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40 p-3 rounded-xl border transition-all cursor-pointer flex items-start gap-3 select-none ${isChecked
-                        ? 'border-purple-500 bg-purple-50/50 dark:bg-purple-950/20 shadow-sm'
+                      className={`focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40 p-3 rounded-xl border transition-colors cursor-pointer flex items-start gap-3 select-none ${isChecked
+                        ? 'border-[var(--color-primary)]/40 bg-[var(--color-primary-light)]/50 dark:bg-[var(--color-primary-light)] shadow-sm'
                         : 'border-zinc-200 dark:border-zinc-800 hover:border-zinc-300 dark:hover:border-zinc-700 bg-white dark:bg-zinc-800/40'
                         }`}
                      role="button" tabIndex={0} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); (() => !isSubmitting && handleToggleRole(roleIdStr))(e); } }}>
@@ -790,7 +790,7 @@ export default function UserAssignRoleModal({
                         checked={isChecked}
                         onChange={() => handleToggleRole(roleIdStr)}
                         disabled={isSubmitting}
-                        className="mt-1 h-4 w-4 rounded border-zinc-300 dark:border-zinc-700 text-purple-600 focus:ring-purple-500"
+                        className="mt-1 h-4 w-4 rounded border-zinc-300 dark:border-zinc-700 text-[var(--color-primary)] focus:ring-[var(--color-primary)]/25"
                         onClick={(e) => e.stopPropagation()}
                       />
 

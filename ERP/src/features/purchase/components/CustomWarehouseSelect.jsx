@@ -53,7 +53,7 @@ export default function CustomWarehouseSelect({
           setSearch('');
         }}
         disabled={loading}
-        className={`w-full h-8 px-2.5 bg-white dark:bg-[#1D212C] border rounded-lg text-left flex items-center justify-between transition-all cursor-pointer ${
+        className={`w-full h-8 px-2.5 bg-white dark:bg-[#1D212C] border rounded-lg text-left flex items-center justify-between transition-colors cursor-pointer ${
           hasError
             ? 'border-rose-400 bg-rose-50/20 dark:bg-rose-950/20'
             : isOpen

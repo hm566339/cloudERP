@@ -293,7 +293,7 @@ export default function AccountGroupForm({ initialData, onSubmit, onSuccess, onC
           type="button"
           onClick={onCancel}
           disabled={isLoading}
-          className="px-5 py-2 text-xs font-bold text-zinc-700 dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-white hover:bg-zinc-200/50 dark:hover:bg-[#222736] bg-white dark:bg-[#1D212C] border border-zinc-300 dark:border-[#2A2F3D] rounded-md transition-all active:scale-95 disabled:opacity-50"
+          className="px-5 py-2 text-xs font-bold text-zinc-700 dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-white hover:bg-zinc-200/50 dark:hover:bg-[#222736] bg-white dark:bg-[#1D212C] border border-zinc-300 dark:border-[#2A2F3D] rounded-md transition-colors active:scale-95 disabled:opacity-50"
         >
           Cancel
         </button>
@@ -301,7 +301,7 @@ export default function AccountGroupForm({ initialData, onSubmit, onSuccess, onC
           type="submit"
           form="account-group-form"
           disabled={isLoading}
-          className="flex items-center justify-center gap-2 px-5 py-2 text-xs font-bold text-white bg-zinc-900 dark:bg-[#4C8DFF] hover:bg-zinc-800 dark:hover:bg-[#3A78E6] rounded-md transition-all active:scale-95 disabled:opacity-50"
+          className="flex items-center justify-center gap-2 px-5 py-2 text-xs font-bold text-white bg-zinc-900 dark:bg-[#4C8DFF] hover:bg-zinc-800 dark:hover:bg-[#3A78E6] rounded-md transition-colors active:scale-95 disabled:opacity-50"
         >
           {isLoading && <span className="animate-spin w-4 h-4 border-2 border-white border-t-transparent rounded-full" />}
           {isEditing ? 'Update Group' : 'Create Group'}
@@ -309,7 +309,7 @@ export default function AccountGroupForm({ initialData, onSubmit, onSuccess, onC
       </div>
       {isCategoryFormOpen && (
         <div className="fixed inset-0 z-[70] flex items-center justify-center bg-zinc-900/60 backdrop-blur-sm p-4">
-          <div className="bg-white dark:bg-[#161922] w-full max-w-lg max-h-[90vh] rounded-md shadow-2xl flex flex-col overflow-hidden animate-slide-up border border-zinc-200 dark:border-[#2A2F3D]">
+          <div className="bg-white dark:bg-[#161922] w-full max-w-lg max-h-[90vh] rounded-md shadow-sm flex flex-col overflow-hidden animate-slide-up border border-zinc-200 dark:border-[#2A2F3D]">
             <div className="flex justify-between items-center px-5 py-4 border-b border-zinc-200 dark:border-[#2A2F3D] bg-zinc-50/80 dark:bg-[#1D212C]/80 shrink-0">
               <h2 className="text-base font-bold text-zinc-900 dark:text-[#E6E8EE] tracking-tight">Create Account Category</h2>
               <button 
@@ -348,7 +348,7 @@ export function AccountGroupFormModal({ initialData, onSubmit, onSuccess, onCanc
   // If we ever need to use it in a modal wrapper, it can be here
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-zinc-900/60 backdrop-blur-sm p-4">
-      <div className="bg-white dark:bg-[#161922] w-full max-w-lg max-h-[90vh] rounded-md shadow-2xl flex flex-col overflow-hidden animate-slide-up border border-zinc-200 dark:border-[#2A2F3D]">
+      <div className="bg-white dark:bg-[#161922] w-full max-w-lg max-h-[90vh] rounded-md shadow-sm flex flex-col overflow-hidden animate-slide-up border border-zinc-200 dark:border-[#2A2F3D]">
         <div className="flex justify-between items-center px-5 py-4 border-b border-zinc-200 dark:border-[#2A2F3D] bg-zinc-50/80 dark:bg-[#1D212C]/80 shrink-0">
           <h2 className="text-base font-bold text-zinc-900 dark:text-[#E6E8EE] tracking-tight">
             {initialData ? 'Edit Account Group' : 'Create Account Group'}

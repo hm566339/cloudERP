@@ -266,7 +266,7 @@ export default function StockTransferDetails() {
                 value={header.transferNo}
                 onChange={handleHeaderChange}
                 disabled={!isNew}
-                className={`w-full h-9 px-3 rounded-md border text-xs bg-zinc-50 transition-all outline-none focus:ring-2 focus:ring-primary/20 ${
+                className={`w-full h-9 px-3 rounded-md border text-xs bg-zinc-50 transition-colors outline-none focus:ring-2 focus:ring-primary/20 ${
                   errors.transferNo ? 'border-rose-300 focus:border-rose-500' : 'border-zinc-200 focus:border-primary'
                 }`}
               />
@@ -312,7 +312,7 @@ export default function StockTransferDetails() {
                 value={header.sourceWarehouseId}
                 onChange={handleHeaderChange}
                 disabled={isReadOnly}
-                className={`w-full h-9 px-3 rounded-md border text-xs bg-zinc-50 transition-all outline-none focus:ring-2 focus:ring-primary/20 disabled:opacity-70 ${
+                className={`w-full h-9 px-3 rounded-md border text-xs bg-zinc-50 transition-colors outline-none focus:ring-2 focus:ring-primary/20 disabled:opacity-70 ${
                   errors.sourceWarehouseId ? 'border-rose-300 focus:border-rose-500' : 'border-zinc-200 focus:border-primary'
                 }`}
               />
@@ -329,7 +329,7 @@ export default function StockTransferDetails() {
                 value={header.destinationWarehouseId}
                 onChange={handleHeaderChange}
                 disabled={isReadOnly}
-                className={`w-full h-9 px-3 rounded-md border text-xs bg-zinc-50 transition-all outline-none focus:ring-2 focus:ring-primary/20 disabled:opacity-70 ${
+                className={`w-full h-9 px-3 rounded-md border text-xs bg-zinc-50 transition-colors outline-none focus:ring-2 focus:ring-primary/20 disabled:opacity-70 ${
                   errors.destinationWarehouseId ? 'border-rose-300 focus:border-rose-500' : 'border-zinc-200 focus:border-primary'
                 }`}
               />
@@ -405,7 +405,7 @@ export default function StockTransferDetails() {
                           value={line.productId}
                           onChange={(e) => handleLineChange(index, 'productId', e.target.value)}
                           disabled={isReadOnly}
-                          className={`w-full h-8 px-2 rounded border text-xs bg-white dark:bg-surface-dark text-zinc-900 dark:text-zinc-100 dark:border-border-dark transition-all outline-none focus:ring-1 focus:ring-primary disabled:bg-transparent disabled:border-transparent ${
+                          className={`w-full h-8 px-2 rounded border text-xs bg-white dark:bg-surface-dark text-zinc-900 dark:text-zinc-100 dark:border-border-dark transition-colors outline-none focus:ring-1 focus:ring-primary disabled:bg-transparent disabled:border-transparent ${
                             errors[`line_${index}_productId`] ? 'border-rose-300' : 'border-zinc-200'
                           }`}
                           placeholder="UUID"
@@ -417,7 +417,7 @@ export default function StockTransferDetails() {
                           value={line.uomId}
                           onChange={(e) => handleLineChange(index, 'uomId', e.target.value)}
                           disabled={isReadOnly}
-                          className={`w-full h-8 px-2 rounded border text-xs bg-white dark:bg-surface-dark text-zinc-900 dark:text-zinc-100 dark:border-border-dark transition-all outline-none focus:ring-1 focus:ring-primary disabled:bg-transparent disabled:border-transparent ${
+                          className={`w-full h-8 px-2 rounded border text-xs bg-white dark:bg-surface-dark text-zinc-900 dark:text-zinc-100 dark:border-border-dark transition-colors outline-none focus:ring-1 focus:ring-primary disabled:bg-transparent disabled:border-transparent ${
                             errors[`line_${index}_uomId`] ? 'border-rose-300' : 'border-zinc-200'
                           }`}
                           placeholder="UUID"
@@ -429,7 +429,7 @@ export default function StockTransferDetails() {
                           value={line.quantity}
                           onChange={(e) => handleLineChange(index, 'quantity', e.target.value)}
                           disabled={isReadOnly}
-                          className={`w-full h-8 px-2 rounded border text-xs bg-white dark:bg-surface-dark text-zinc-900 dark:text-zinc-100 dark:border-border-dark transition-all outline-none focus:ring-1 focus:ring-primary text-right disabled:bg-transparent disabled:border-transparent ${
+                          className={`w-full h-8 px-2 rounded border text-xs bg-white dark:bg-surface-dark text-zinc-900 dark:text-zinc-100 dark:border-border-dark transition-colors outline-none focus:ring-1 focus:ring-primary text-right disabled:bg-transparent disabled:border-transparent ${
                             errors[`line_${index}_quantity`] ? 'border-rose-300' : 'border-zinc-200'
                           }`}
                         />
@@ -440,7 +440,7 @@ export default function StockTransferDetails() {
                           value={line.unitCost}
                           onChange={(e) => handleLineChange(index, 'unitCost', e.target.value)}
                           disabled={isReadOnly}
-                          className="w-full h-8 px-2 rounded border border-zinc-200 dark:border-border-dark text-xs bg-white dark:bg-surface-dark text-zinc-900 dark:text-zinc-100 transition-all outline-none focus:border-primary focus:ring-1 focus:ring-primary text-right disabled:bg-transparent disabled:border-transparent"
+                          className="w-full h-8 px-2 rounded border border-zinc-200 dark:border-border-dark text-xs bg-white dark:bg-surface-dark text-zinc-900 dark:text-zinc-100 transition-colors outline-none focus:border-primary focus:ring-1 focus:ring-primary text-right disabled:bg-transparent disabled:border-transparent"
                         />
                       </td>
                       <td className="py-2 px-4">
@@ -449,7 +449,7 @@ export default function StockTransferDetails() {
                           value={line.sourceLocationId}
                           onChange={(e) => handleLineChange(index, 'sourceLocationId', e.target.value)}
                           disabled={isReadOnly}
-                          className="w-full h-8 px-2 rounded border border-zinc-200 dark:border-border-dark text-xs bg-white dark:bg-surface-dark text-zinc-900 dark:text-zinc-100 transition-all outline-none focus:border-primary focus:ring-1 focus:ring-primary disabled:bg-transparent disabled:border-transparent"
+                          className="w-full h-8 px-2 rounded border border-zinc-200 dark:border-border-dark text-xs bg-white dark:bg-surface-dark text-zinc-900 dark:text-zinc-100 transition-colors outline-none focus:border-primary focus:ring-1 focus:ring-primary disabled:bg-transparent disabled:border-transparent"
                           placeholder="UUID"
                         />
                       </td>
@@ -459,7 +459,7 @@ export default function StockTransferDetails() {
                           value={line.destinationLocationId}
                           onChange={(e) => handleLineChange(index, 'destinationLocationId', e.target.value)}
                           disabled={isReadOnly}
-                          className="w-full h-8 px-2 rounded border border-zinc-200 dark:border-border-dark text-xs bg-white dark:bg-surface-dark text-zinc-900 dark:text-zinc-100 transition-all outline-none focus:border-primary focus:ring-1 focus:ring-primary disabled:bg-transparent disabled:border-transparent"
+                          className="w-full h-8 px-2 rounded border border-zinc-200 dark:border-border-dark text-xs bg-white dark:bg-surface-dark text-zinc-900 dark:text-zinc-100 transition-colors outline-none focus:border-primary focus:ring-1 focus:ring-primary disabled:bg-transparent disabled:border-transparent"
                           placeholder="UUID"
                         />
                       </td>

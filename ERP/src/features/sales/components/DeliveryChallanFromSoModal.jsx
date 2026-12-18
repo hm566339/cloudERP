@@ -806,12 +806,12 @@ export default function DeliveryChallanFromSoModal({ isOpen, onClose, companyId,
   return (
     <>
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-zinc-900/40 backdrop-blur-sm">
-      <div className="bg-white dark:bg-[#161922] border border-transparent dark:border-[#2A2F3D] rounded-xl shadow-xl w-full max-w-4xl lg:max-w-5xl flex flex-col max-h-[90vh] animate-in zoom-in-95 duration-200">
+      <div className="bg-white dark:bg-[#161922] border border-transparent dark:border-[#2A2F3D] rounded-xl shadow-sm w-full max-w-4xl lg:max-w-5xl flex flex-col max-h-[90vh] animate-in zoom-in-95 duration-200">
         
         {/* Header */}
         <div className="px-6 py-4 border-b border-zinc-100 dark:border-[#2A2F3D] flex items-center justify-between bg-zinc-50/50 dark:bg-[#1D212C] rounded-t-xl shrink-0">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-lg bg-indigo-50 dark:bg-blue-500/10 flex items-center justify-center border border-indigo-100 dark:border-blue-500/20 text-indigo-600 dark:text-[#4C8DFF]">
+            <div className="w-10 h-10 rounded-lg bg-[var(--color-primary-light)] dark:bg-blue-500/10 flex items-center justify-center border border-[var(--color-primary)]/40 dark:border-blue-500/20 text-[var(--color-primary)] dark:text-[#4C8DFF]">
               <Truck size={20} />
             </div>
             <div>
@@ -854,10 +854,10 @@ export default function DeliveryChallanFromSoModal({ isOpen, onClose, companyId,
 
           {/* Linked Sales Invoice Selector (Receipt mode) */}
           {isReceiptMode && (
-            <div className="bg-white dark:bg-[#161922] p-3.5 rounded-lg border border-indigo-100 dark:border-[#2A2F3D] bg-indigo-50/20 dark:bg-[#1D212C]/40 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="bg-white dark:bg-[#161922] p-3.5 rounded-lg border border-[var(--color-primary)]/40 dark:border-[#2A2F3D] bg-[var(--color-primary-light)]/20 dark:bg-[#1D212C]/40 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
                 <p className="text-xs font-bold text-zinc-800 dark:text-[#E6E8EE] uppercase tracking-wider flex items-center gap-1.5">
-                  <Package size={14} className="text-indigo-600 dark:text-[#4C8DFF]" />
+                  <Package size={14} className="text-[var(--color-primary)] dark:text-[#4C8DFF]" />
                   Target Sales Invoice <span className="text-red-500">*</span>
                 </p>
                 <p className="text-[11px] text-zinc-500 dark:text-[#6B7184] mt-0.5">
@@ -881,7 +881,7 @@ export default function DeliveryChallanFromSoModal({ isOpen, onClose, companyId,
                   <div className="px-3 py-1.5 text-xs font-semibold text-zinc-800 dark:text-[#E6E8EE] bg-white dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] rounded-lg flex items-center justify-between">
                     <span className="font-mono">{receiptAllocations[0].invoiceNumber || selectedSalesInvoiceId}</span>
                     {receiptAllocations[0].allocatedAmount !== undefined && (
-                      <span className="text-[11px] text-indigo-600 dark:text-[#4C8DFF] font-bold">
+                      <span className="text-[11px] text-[var(--color-primary)] dark:text-[#4C8DFF] font-bold">
                         Allocated: ₹{fmt(receiptAllocations[0].allocatedAmount)}
                       </span>
                     )}

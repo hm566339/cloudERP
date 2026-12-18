@@ -146,7 +146,7 @@ export default function WarehouseDetails() {
               <RequirePermission module="INVENTORY" action="EDIT">
                 <button 
                   onClick={() => setIsEditModalOpen(true)}
-                  className="flex-1 md:flex-none flex items-center justify-center gap-2 px-4 py-2 bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] hover:bg-zinc-50 text-zinc-700 rounded-lg text-sm font-semibold transition-all shadow-2xs"
+                  className="flex-1 md:flex-none flex items-center justify-center gap-2 px-4 py-2 bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] hover:bg-zinc-50 text-zinc-700 rounded-lg text-sm font-semibold transition-colors shadow-2xs"
                 >
                   <Edit2 size={16} /> Edit
                 </button>
@@ -155,7 +155,7 @@ export default function WarehouseDetails() {
               <RequirePermission module="INVENTORY" action="DELETE">
                 <button 
                   onClick={handleDelete}
-                  className="flex items-center justify-center gap-2 px-3 py-2 bg-white dark:bg-card-dark border border-rose-200 dark:border-rose-900/40 hover:bg-rose-50 dark:hover:bg-rose-950/30 text-rose-600 dark:text-rose-400 rounded-lg text-sm font-semibold transition-all shadow-2xs"
+                  className="flex items-center justify-center gap-2 px-3 py-2 bg-white dark:bg-card-dark border border-rose-200 dark:border-rose-900/40 hover:bg-rose-50 dark:hover:bg-rose-950/30 text-rose-600 dark:text-rose-400 rounded-lg text-sm font-semibold transition-colors shadow-2xs"
                   title="Delete Warehouse"
                 >
                   <Trash2 size={16} />

@@ -158,7 +158,7 @@ export default function AccountCategoryForm({ initialData, onSubmit, onSuccess, 
           type="button"
           onClick={onCancel}
           disabled={isLoading}
-          className="px-5 py-2 text-xs font-bold text-zinc-700 dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-white hover:bg-zinc-200/50 dark:hover:bg-[#222736] bg-white dark:bg-[#1D212C] border border-zinc-300 dark:border-[#2A2F3D] rounded-md transition-all active:scale-95 disabled:opacity-50"
+          className="px-5 py-2 text-xs font-bold text-zinc-700 dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-white hover:bg-zinc-200/50 dark:hover:bg-[#222736] bg-white dark:bg-[#1D212C] border border-zinc-300 dark:border-[#2A2F3D] rounded-md transition-colors active:scale-95 disabled:opacity-50"
         >
           Cancel
         </button>
@@ -166,7 +166,7 @@ export default function AccountCategoryForm({ initialData, onSubmit, onSuccess, 
           type="submit"
           form="account-category-form"
           disabled={isLoading}
-          className="flex items-center justify-center gap-2 px-5 py-2 text-xs font-bold text-white bg-zinc-900 dark:bg-[#4C8DFF] hover:bg-zinc-800 dark:hover:bg-[#3A78E6] rounded-md transition-all active:scale-95 disabled:opacity-50"
+          className="flex items-center justify-center gap-2 px-5 py-2 text-xs font-bold text-white bg-zinc-900 dark:bg-[#4C8DFF] hover:bg-zinc-800 dark:hover:bg-[#3A78E6] rounded-md transition-colors active:scale-95 disabled:opacity-50"
         >
           {isLoading ? (
             <>

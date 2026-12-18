@@ -187,7 +187,7 @@ export default function FeatureFormModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-zinc-900/50 dark:bg-black/70 backdrop-blur-sm animate-in fade-in duration-150">
-      <div className="bg-white dark:bg-[#161922] rounded-xl shadow-2xl w-full max-w-lg max-h-[90vh] flex flex-col overflow-hidden border border-zinc-200 dark:border-[#2A2F3D]">
+      <div className="bg-white dark:bg-[#161922] rounded-xl shadow-sm w-full max-w-lg max-h-[90vh] flex flex-col overflow-hidden border border-zinc-200 dark:border-[#2A2F3D]">
         {/* Header */}
         <div className="shrink-0 flex items-center justify-between px-6 py-4 border-b border-zinc-100 dark:border-[#2A2F3D] bg-zinc-50/50 dark:bg-[#1D212C]">
           <div>
@@ -215,8 +215,8 @@ export default function FeatureFormModal({
         <form onSubmit={handleSubmit} className="flex-1 min-h-0 flex flex-col">
           <div className="flex-1 overflow-y-auto p-6 pt-4 space-y-4">
             {/* Global Master Data Banner */}
-            <div className="p-3 bg-indigo-50 dark:bg-indigo-950/30 border border-indigo-200 dark:border-indigo-900/50 rounded-lg flex items-center gap-2.5 text-xs font-medium text-indigo-900 dark:text-indigo-300">
-              <Globe size={16} className="text-indigo-600 dark:text-indigo-400 shrink-0" />
+            <div className="p-3 bg-[var(--color-primary-light)] dark:bg-[var(--color-primary-light)] border border-[var(--color-primary)]/40 dark:border-[var(--color-primary)]/40 rounded-lg flex items-center gap-2.5 text-xs font-medium text-indigo-900 dark:text-[var(--color-primary)]">
+              <Globe size={16} className="text-[var(--color-primary)] dark:text-[var(--color-primary)] shrink-0" />
               <span>Global System Feature — Available to all organizations and companies</span>
             </div>
           {submitError && (
@@ -342,7 +342,7 @@ export default function FeatureFormModal({
                   formData.actions.map((action) => (
                     <span
                       key={action}
-                      className={`inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold rounded-md border shadow-sm transition-all ${
+                      className={`inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold rounded-md border shadow-sm transition-colors ${
                         ACTION_COLOR_MAP[action] ||
                         'bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 border-zinc-200 dark:border-zinc-700'
                       }`}
@@ -369,10 +369,10 @@ export default function FeatureFormModal({
                     type="button"
                     onClick={() => setIsDropdownOpen((prev) => !prev)}
                     disabled={availableActions.length === 0}
-                    className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg border transition-all ${
+                    className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg border transition-colors ${
                       availableActions.length === 0
                         ? 'opacity-50 cursor-not-allowed bg-zinc-100 dark:bg-zinc-800 text-zinc-400 dark:text-zinc-500 border-zinc-200 dark:border-zinc-700'
-                        : 'bg-white dark:bg-[#161922] text-indigo-600 dark:text-indigo-400 border-indigo-200 dark:border-indigo-900/60 hover:bg-indigo-50 dark:hover:bg-indigo-950/40 hover:border-indigo-300 shadow-sm'
+                        : 'bg-white dark:bg-[#161922] text-[var(--color-primary)] dark:text-[var(--color-primary)] border-[var(--color-primary)]/40 dark:border-[var(--color-primary)]/40 hover:bg-[var(--color-primary-light)] dark:hover:bg-[var(--color-primary-light)] hover:border-[var(--color-primary)]/40 shadow-sm'
                     }`}
                   >
                     <Plus size={14} className="shrink-0" />
@@ -398,10 +398,10 @@ export default function FeatureFormModal({
                               handleAddAction(action);
                               setIsDropdownOpen(false);
                             }}
-                            className="w-full text-left px-3 py-1.5 text-xs font-semibold text-zinc-700 dark:text-[#E6E8EE] hover:bg-indigo-50 dark:hover:bg-indigo-950/50 hover:text-indigo-600 dark:hover:text-indigo-300 flex items-center justify-between transition-colors"
+                            className="w-full text-left px-3 py-1.5 text-xs font-semibold text-zinc-700 dark:text-[#E6E8EE] hover:bg-[var(--color-primary-light)] dark:hover:bg-[var(--color-primary-light)] hover:text-[var(--color-primary)] dark:hover:text-[var(--color-primary)] flex items-center justify-between transition-colors"
                           >
                             <span>{action}</span>
-                            <span className="text-[10px] text-indigo-500 dark:text-indigo-400 font-medium">
+                            <span className="text-[10px] text-[var(--color-primary)] dark:text-[var(--color-primary)] font-medium">
                               + Add
                             </span>
                           </button>
@@ -460,12 +460,12 @@ export default function FeatureFormModal({
                 onChange={handleChange}
                 className="sr-only peer"
               />
-              <div className="w-10 h-5 bg-zinc-200 dark:bg-[#2A2F3D] peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-zinc-300 dark:after:border-zinc-600 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-emerald-600"></div>
+              <div className="w-10 h-5 bg-zinc-200 dark:bg-[#2A2F3D] peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-zinc-300 dark:after:border-zinc-600 after:border after:rounded-full after:h-4 after:w-4 after:transition-colors peer-checked:bg-emerald-600"></div>
             </label>
           </div>
 
           {/* Info note */}
-          <div className="p-3 bg-indigo-50 dark:bg-indigo-950/30 border border-indigo-100 dark:border-indigo-900/50 rounded-lg flex items-start gap-2.5 text-xs text-indigo-700 dark:text-indigo-300">
+          <div className="p-3 bg-[var(--color-primary-light)] dark:bg-[var(--color-primary-light)] border border-[var(--color-primary)]/40 dark:border-[var(--color-primary)]/40 rounded-lg flex items-start gap-2.5 text-xs text-[var(--color-primary)] dark:text-[var(--color-primary)]">
             <ShieldCheck size={15} className="shrink-0 mt-0.5" />
             <span>
               {isEditMode

@@ -322,7 +322,7 @@ export default function OrgPortalAccessView({ organization, companies = [] }) {
         icon: Edit2,
         onClick: (row) => handleOpenConfigure(row),
         tooltip: 'Configure Module & Permissions',
-        className: 'hover:text-indigo-600 hover:bg-indigo-50 dark:hover:bg-indigo-950/40',
+        className: 'hover:text-[var(--color-primary)] hover:bg-[var(--color-primary-light)] dark:hover:bg-[var(--color-primary-light)]',
       },
       {
         key: 'toggle-status',
@@ -378,7 +378,7 @@ export default function OrgPortalAccessView({ organization, companies = [] }) {
                       <button
                         type="button"
                         onClick={() => setViewMode('modules')}
-                        className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-all ${viewMode === 'modules'
+                        className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-colors ${viewMode === 'modules'
                             ? 'bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900 shadow-2xs'
                             : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900'
                           }`}
@@ -388,7 +388,7 @@ export default function OrgPortalAccessView({ organization, companies = [] }) {
                       <button
                         type="button"
                         onClick={() => setViewMode('user-access')}
-                        className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-all ${viewMode === 'user-access'
+                        className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-colors ${viewMode === 'user-access'
                             ? 'bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900 shadow-2xs'
                             : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900'
                           }`}
@@ -431,7 +431,7 @@ export default function OrgPortalAccessView({ organization, companies = [] }) {
                                       setSelectedCompanyId(comp.id);
                                       setPage(0);
                                     }}
-                                    className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all border ${isSelected
+                                    className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors border ${isSelected
                                         ? 'bg-zinc-900 text-white border-zinc-900 shadow-2xs dark:bg-zinc-100 dark:text-zinc-900'
                                         : 'bg-zinc-50 text-zinc-700 border-zinc-200 hover:bg-zinc-100 dark:bg-zinc-800 dark:text-zinc-300 dark:border-zinc-700'
                                       }`}

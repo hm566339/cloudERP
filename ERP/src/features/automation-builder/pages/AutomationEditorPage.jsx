@@ -873,7 +873,7 @@ export function AutomationEditorPage({ templateMode = false }) {
                   type="button"
                   onClick={() => handleSaveTemplate()}
                   disabled={saving}
-                  className="inline-flex items-center gap-1.5 px-4 py-1.5 text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-700 rounded-lg shadow-xs transition-all disabled:opacity-50"
+                  className="inline-flex items-center gap-1.5 px-4 py-1.5 text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-700 rounded-lg shadow-xs transition-colors disabled:opacity-50"
                 >
                   {saving ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Save className="w-3.5 h-3.5" />}
                   {saving ? 'Saving...' : 'Save Template'}
@@ -910,7 +910,7 @@ export function AutomationEditorPage({ templateMode = false }) {
                 <button
                   onClick={handleSaveDraft}
                   disabled={saving}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-800 dark:text-slate-100 bg-white dark:bg-slate-850 border border-slate-300 dark:border-slate-700 hover:bg-slate-50 rounded-lg shadow-2xs transition-all disabled:opacity-50"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-800 dark:text-slate-100 bg-white dark:bg-slate-850 border border-slate-300 dark:border-slate-700 hover:bg-slate-50 rounded-lg shadow-2xs transition-colors disabled:opacity-50"
                 >
                   <Save className="w-3.5 h-3.5" /> {saving ? 'Saving...' : 'Save Draft'}
                 </button>
@@ -918,7 +918,7 @@ export function AutomationEditorPage({ templateMode = false }) {
                 <button
                   onClick={handleOpenPublishModal}
                   disabled={publishing}
-                  className="inline-flex items-center gap-1.5 px-4 py-1.5 text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-700 rounded-lg shadow-xs transition-all disabled:opacity-50"
+                  className="inline-flex items-center gap-1.5 px-4 py-1.5 text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-700 rounded-lg shadow-xs transition-colors disabled:opacity-50"
                 >
                   {publishing ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Upload className="w-3.5 h-3.5" />}
                   {publishing ? 'Publishing...' : 'Publish'}
@@ -1115,7 +1115,7 @@ export function AutomationEditorPage({ templateMode = false }) {
         {/* SystemAdmin Default Template Metadata Modal */}
         {templateMode && isTemplateMetaOpen && (
           <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs">
-            <div className="w-full max-w-lg bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-2xl shadow-xl overflow-hidden">
+            <div className="w-full max-w-lg bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-2xl shadow-sm overflow-hidden">
               <div className="px-5 py-4 border-b border-zinc-100 dark:border-[#2A2F3D] flex items-center justify-between">
                 <h3 className="text-sm font-bold text-zinc-900 dark:text-[#E6E8EE]">
                   Default Workflow Template Settings

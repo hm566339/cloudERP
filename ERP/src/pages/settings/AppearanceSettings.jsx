@@ -515,7 +515,7 @@ export default function AppearanceSettings() {
                     key={item.id}
                     type="button"
                     onClick={() => handleSelectMode(item.id)}
-                    className={`p-3.5 rounded-xl border text-left transition-all relative flex flex-col justify-between ${isSelected
+                    className={`p-3.5 rounded-xl border text-left transition-colors relative flex flex-col justify-between ${isSelected
                       ? 'border-[var(--color-primary)] bg-[var(--color-surface-2)] shadow-2xs ring-2 ring-[var(--color-primary)]/20'
                       : 'border-[var(--color-border)] bg-[var(--color-surface)] hover:border-[var(--color-border-hover)] hover:bg-[var(--color-surface-2)]'
                       }`}
@@ -562,7 +562,7 @@ export default function AppearanceSettings() {
                   <div
                     key={preset.id}
                     onClick={() => handleSelectPreset(preset.id)}
-                    className={`focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40 p-4 rounded-xl border cursor-pointer transition-all relative flex flex-col justify-between ${isSelected
+                    className={`focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40 p-4 rounded-xl border cursor-pointer transition-colors relative flex flex-col justify-between ${isSelected
                       ? 'border-[var(--color-primary)] bg-[var(--color-surface-2)] shadow-xs ring-2 ring-[var(--color-primary)]/20'
                       : 'border-[var(--color-border)] bg-[var(--color-surface)] hover:border-[var(--color-border-hover)] hover:bg-[var(--color-surface-2)]'
                       }`}
@@ -606,7 +606,7 @@ export default function AppearanceSettings() {
                           const sw10 = previewIsDark ? activeVar.primary : preset.accentHex;
                           const textCl60 = previewIsDark ? 'text-zinc-300' : 'text-zinc-700';
                           const textCl30 = previewIsDark ? 'text-zinc-200' : 'text-zinc-800';
-                          const textCl10 = previewIsDark ? 'text-zinc-950 font-black' : 'text-white';
+                          const textCl10 = previewIsDark ? 'text-zinc-950 font-bold' : 'text-white';
                           return (
                             <>
                               <div className="h-5 w-full rounded-lg overflow-hidden flex border border-black/10 dark:border-white/10 shadow-2xs">
@@ -681,7 +681,7 @@ export default function AppearanceSettings() {
                   <button
                     type="button"
                     onClick={() => handleLayoutChange('sidebarCollapsed', false)}
-                    className={`py-2 px-3 rounded-lg border text-xs font-semibold flex items-center justify-center gap-1.5 transition-all ${!draftLayout.sidebarCollapsed
+                    className={`py-2 px-3 rounded-lg border text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors ${!draftLayout.sidebarCollapsed
                       ? 'border-[var(--color-primary)] bg-[var(--color-surface-2)] text-[var(--color-text-primary)] shadow-2xs'
                       : 'border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text-secondary)] hover:bg-[var(--color-surface-2)]'
                       }`}
@@ -692,7 +692,7 @@ export default function AppearanceSettings() {
                   <button
                     type="button"
                     onClick={() => handleLayoutChange('sidebarCollapsed', true)}
-                    className={`py-2 px-3 rounded-lg border text-xs font-semibold flex items-center justify-center gap-1.5 transition-all ${draftLayout.sidebarCollapsed
+                    className={`py-2 px-3 rounded-lg border text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors ${draftLayout.sidebarCollapsed
                       ? 'border-[var(--color-primary)] bg-[var(--color-surface-2)] text-[var(--color-text-primary)] shadow-2xs'
                       : 'border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text-secondary)] hover:bg-[var(--color-surface-2)]'
                       }`}
@@ -712,7 +712,7 @@ export default function AppearanceSettings() {
                   <button
                     type="button"
                     onClick={() => handleLayoutChange('density', 'comfortable')}
-                    className={`py-2 px-3 rounded-lg border text-xs font-semibold flex items-center justify-center gap-1.5 transition-all ${draftLayout.density === 'comfortable'
+                    className={`py-2 px-3 rounded-lg border text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors ${draftLayout.density === 'comfortable'
                       ? 'border-[var(--color-primary)] bg-[var(--color-surface-2)] text-[var(--color-text-primary)] shadow-2xs'
                       : 'border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text-secondary)] hover:bg-[var(--color-surface-2)]'
                       }`}
@@ -722,7 +722,7 @@ export default function AppearanceSettings() {
                   <button
                     type="button"
                     onClick={() => handleLayoutChange('density', 'compact')}
-                    className={`py-2 px-3 rounded-lg border text-xs font-semibold flex items-center justify-center gap-1.5 transition-all ${draftLayout.density === 'compact'
+                    className={`py-2 px-3 rounded-lg border text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors ${draftLayout.density === 'compact'
                       ? 'border-[var(--color-primary)] bg-[var(--color-surface-2)] text-[var(--color-text-primary)] shadow-2xs'
                       : 'border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text-secondary)] hover:bg-[var(--color-surface-2)]'
                       }`}
@@ -741,7 +741,7 @@ export default function AppearanceSettings() {
                   <button
                     type="button"
                     onClick={() => handleLayoutChange('contentWidth', 'standard')}
-                    className={`py-2 px-3 rounded-lg border text-xs font-semibold flex items-center justify-center gap-1.5 transition-all ${draftLayout.contentWidth === 'standard'
+                    className={`py-2 px-3 rounded-lg border text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors ${draftLayout.contentWidth === 'standard'
                       ? 'border-[var(--color-primary)] bg-[var(--color-surface-2)] text-[var(--color-text-primary)] shadow-2xs'
                       : 'border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text-secondary)] hover:bg-[var(--color-surface-2)]'
                       }`}
@@ -751,7 +751,7 @@ export default function AppearanceSettings() {
                   <button
                     type="button"
                     onClick={() => handleLayoutChange('contentWidth', 'wide')}
-                    className={`py-2 px-3 rounded-lg border text-xs font-semibold flex items-center justify-center gap-1.5 transition-all ${draftLayout.contentWidth === 'wide'
+                    className={`py-2 px-3 rounded-lg border text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors ${draftLayout.contentWidth === 'wide'
                       ? 'border-[var(--color-primary)] bg-[var(--color-surface-2)] text-[var(--color-text-primary)] shadow-2xs'
                       : 'border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text-secondary)] hover:bg-[var(--color-surface-2)]'
                       }`}
@@ -776,7 +776,7 @@ export default function AppearanceSettings() {
                       key={rad.id}
                       type="button"
                       onClick={() => handleLayoutChange('borderRadius', rad.id)}
-                      className={`py-2 px-2 rounded-lg border text-xs font-semibold flex items-center justify-center transition-all ${draftLayout.borderRadius === rad.id
+                      className={`py-2 px-2 rounded-lg border text-xs font-semibold flex items-center justify-center transition-colors ${draftLayout.borderRadius === rad.id
                         ? 'border-[var(--color-primary)] bg-[var(--color-surface-2)] text-[var(--color-text-primary)] shadow-2xs'
                         : 'border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text-secondary)] hover:bg-[var(--color-surface-2)]'
                         }`}
@@ -796,7 +796,7 @@ export default function AppearanceSettings() {
                   <button
                     type="button"
                     onClick={() => handleLayoutChange('cardShadows', true)}
-                    className={`py-2 px-3 rounded-lg border text-xs font-semibold flex items-center justify-center transition-all ${draftLayout.cardShadows
+                    className={`py-2 px-3 rounded-lg border text-xs font-semibold flex items-center justify-center transition-colors ${draftLayout.cardShadows
                       ? 'border-[var(--color-primary)] bg-[var(--color-surface-2)] text-[var(--color-text-primary)] shadow-2xs'
                       : 'border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text-secondary)] hover:bg-[var(--color-surface-2)]'
                       }`}
@@ -806,7 +806,7 @@ export default function AppearanceSettings() {
                   <button
                     type="button"
                     onClick={() => handleLayoutChange('cardShadows', false)}
-                    className={`py-2 px-3 rounded-lg border text-xs font-semibold flex items-center justify-center transition-all ${!draftLayout.cardShadows
+                    className={`py-2 px-3 rounded-lg border text-xs font-semibold flex items-center justify-center transition-colors ${!draftLayout.cardShadows
                       ? 'border-[var(--color-primary)] bg-[var(--color-surface-2)] text-[var(--color-text-primary)] shadow-2xs'
                       : 'border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text-secondary)] hover:bg-[var(--color-surface-2)]'
                       }`}
@@ -825,7 +825,7 @@ export default function AppearanceSettings() {
                   <button
                     type="button"
                     onClick={() => handleLayoutChange('tableDensity', 'comfortable')}
-                    className={`py-2 px-3 rounded-lg border text-xs font-semibold flex items-center justify-center transition-all ${draftLayout.tableDensity === 'comfortable'
+                    className={`py-2 px-3 rounded-lg border text-xs font-semibold flex items-center justify-center transition-colors ${draftLayout.tableDensity === 'comfortable'
                       ? 'border-[var(--color-primary)] bg-[var(--color-surface-2)] text-[var(--color-text-primary)] shadow-2xs'
                       : 'border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text-secondary)] hover:bg-[var(--color-surface-2)]'
                       }`}
@@ -835,7 +835,7 @@ export default function AppearanceSettings() {
                   <button
                     type="button"
                     onClick={() => handleLayoutChange('tableDensity', 'compact')}
-                    className={`py-2 px-3 rounded-lg border text-xs font-semibold flex items-center justify-center transition-all ${draftLayout.tableDensity === 'compact'
+                    className={`py-2 px-3 rounded-lg border text-xs font-semibold flex items-center justify-center transition-colors ${draftLayout.tableDensity === 'compact'
                       ? 'border-[var(--color-primary)] bg-[var(--color-surface-2)] text-[var(--color-text-primary)] shadow-2xs'
                       : 'border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text-secondary)] hover:bg-[var(--color-surface-2)]'
                       }`}
@@ -868,7 +868,7 @@ export default function AppearanceSettings() {
                       key={sz.id}
                       type="button"
                       onClick={() => handleTypographyChange('fontSize', sz.id)}
-                      className={`py-2 px-2 rounded-lg border text-xs font-semibold flex items-center justify-center transition-all ${draftTypography.fontSize === sz.id
+                      className={`py-2 px-2 rounded-lg border text-xs font-semibold flex items-center justify-center transition-colors ${draftTypography.fontSize === sz.id
                         ? 'border-[var(--color-primary)] bg-[var(--color-surface-2)] text-[var(--color-text-primary)] shadow-2xs'
                         : 'border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text-secondary)] hover:bg-[var(--color-surface-2)]'
                         }`}
@@ -895,7 +895,7 @@ export default function AppearanceSettings() {
                       key={fam.id}
                       type="button"
                       onClick={() => handleTypographyChange('fontFamily', fam.id)}
-                      className={`py-2 px-2.5 rounded-lg border text-xs font-semibold flex items-center justify-center transition-all ${draftTypography.fontFamily === fam.id
+                      className={`py-2 px-2.5 rounded-lg border text-xs font-semibold flex items-center justify-center transition-colors ${draftTypography.fontFamily === fam.id
                         ? 'border-[var(--color-primary)] bg-[var(--color-surface-2)] text-[var(--color-text-primary)] shadow-2xs'
                         : 'border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text-secondary)] hover:bg-[var(--color-surface-2)]'
                         }`}
@@ -1210,7 +1210,7 @@ export default function AppearanceSettings() {
 
             {/* Live Interactive Preview Box (uses current draft colors directly) */}
             <div
-              className="p-4 rounded-xl border space-y-4 transition-all"
+              className="p-4 rounded-xl border space-y-4 transition-colors"
               style={{
                 backgroundColor: previewPalette.background,
                 borderColor: previewPalette.border,
@@ -1257,7 +1257,7 @@ export default function AppearanceSettings() {
                 <div className="flex items-center gap-2">
                   <button
                     type="button"
-                    className="flex-1 py-2 px-3 rounded-lg text-xs font-bold text-white shadow-2xs transition-all flex items-center justify-center gap-1.5"
+                    className="flex-1 py-2 px-3 rounded-lg text-xs font-bold text-white shadow-2xs transition-colors flex items-center justify-center gap-1.5"
                     style={{
                       backgroundColor: previewPalette.primary,
                     }}
@@ -1267,7 +1267,7 @@ export default function AppearanceSettings() {
                   </button>
                   <button
                     type="button"
-                    className="py-2 px-3 rounded-lg text-xs font-semibold border transition-all flex items-center gap-1"
+                    className="py-2 px-3 rounded-lg text-xs font-semibold border transition-colors flex items-center gap-1"
                     style={{
                       backgroundColor: previewPalette.surface,
                       borderColor: previewPalette.border,
@@ -1445,7 +1445,7 @@ export default function AppearanceSettings() {
                 type="button"
                 onClick={handleApplyAll}
                 disabled={isSaving}
-                className="flex-1 py-2 px-4 rounded-xl text-xs font-bold bg-[var(--color-primary)] hover:opacity-95 text-white shadow-2xs transition-all flex items-center justify-center gap-2"
+                className="flex-1 py-2 px-4 rounded-xl text-xs font-bold bg-[var(--color-primary)] hover:opacity-95 text-white shadow-2xs transition-colors flex items-center justify-center gap-2"
               >
                 {saveSuccess ? (
                   <>

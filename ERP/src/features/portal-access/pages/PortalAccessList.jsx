@@ -210,7 +210,7 @@ import ExportModal from '../../../components/common/ExportModal';
         render: (val, row) => (
           <div className="flex items-center gap-3">
             <div className={`w-8 h-8 rounded-full flex items-center justify-center font-bold text-xs shrink-0 border ${row.status
-                ? 'bg-indigo-50 text-indigo-600 border-indigo-100 dark:bg-indigo-950/40 dark:text-indigo-400 dark:border-indigo-800/40'
+                ? 'bg-[var(--color-primary-light)] text-[var(--color-primary)] border-[var(--color-primary)]/40 dark:bg-[var(--color-primary-light)] dark:text-[var(--color-primary)] dark:border-[var(--color-primary)]/40'
                 : 'bg-zinc-100 text-zinc-500 border-zinc-200 dark:bg-[#1D212C] dark:text-[#A0A6B5] dark:border-[#2A2F3D]'
               }`}>
               {row.username?.charAt(0)?.toUpperCase() || <Users size={14} />}
@@ -229,7 +229,7 @@ import ExportModal from '../../../components/common/ExportModal';
         render: (val, row) => (
           <div>
             <div className="flex items-center gap-1.5 mb-0.5">
-              <Layers size={13} className="text-indigo-500 dark:text-indigo-400" />
+              <Layers size={13} className="text-[var(--color-primary)] dark:text-[var(--color-primary)]" />
               <span className="text-xs font-semibold text-zinc-800 dark:text-[#E6E8EE]">{row.moduleName || '—'}</span>
             </div>
             <div className="flex items-center gap-1.5">
@@ -459,10 +459,10 @@ import ExportModal from '../../../components/common/ExportModal';
 
         {showAssignModal && (
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-zinc-950/60 backdrop-blur-sm p-4">
-            <div className="max-w-md w-full bg-white dark:bg-[#161922] rounded-xl border border-zinc-200 dark:border-[#2A2F3D] shadow-2xl p-6 space-y-5 animate-slide-up">
+            <div className="max-w-md w-full bg-white dark:bg-[#161922] rounded-xl border border-zinc-200 dark:border-[#2A2F3D] shadow-sm p-6 space-y-5 animate-slide-up">
               <div className="flex justify-between items-center border-b border-zinc-100 dark:border-[#2A2F3D] pb-3.5">
                 <h3 className="text-base font-bold text-zinc-900 dark:text-[#E6E8EE] flex items-center gap-2">
-                  <Users size={18} className="text-indigo-600 dark:text-primary" />
+                  <Users size={18} className="text-[var(--color-primary)] dark:text-primary" />
                   Assign Portal Access
                 </h3>
                 <button
@@ -485,7 +485,7 @@ import ExportModal from '../../../components/common/ExportModal';
                     <CustomSelect
                       value={selectedUserId}
                       onChange={(e) => setSelectedUserId(e.target.value)}
-                      className="w-full h-10 px-3 bg-zinc-50 dark:bg-[#1D212C] hover:bg-white dark:hover:bg-[#1D212C] focus:bg-white dark:focus:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] rounded-lg text-xs font-medium text-zinc-800 dark:text-[#E6E8EE] outline-none focus:border-zinc-400 focus:ring-2 focus:ring-primary/20 transition-all"
+                      className="w-full h-10 px-3 bg-zinc-50 dark:bg-[#1D212C] hover:bg-white dark:hover:bg-[#1D212C] focus:bg-white dark:focus:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] rounded-lg text-xs font-medium text-zinc-800 dark:text-[#E6E8EE] outline-none focus:border-zinc-400 focus:ring-2 focus:ring-primary/20 transition-colors"
                       required
                     >
                       <option value="">— Select User —</option>
@@ -502,7 +502,7 @@ import ExportModal from '../../../components/common/ExportModal';
                     <CustomSelect
                       value={selectedModuleId}
                       onChange={(e) => setSelectedModuleId(e.target.value)}
-                      className="w-full h-10 px-3 bg-zinc-50 dark:bg-[#1D212C] hover:bg-white dark:hover:bg-[#1D212C] focus:bg-white dark:focus:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] rounded-lg text-xs font-medium text-zinc-800 dark:text-[#E6E8EE] outline-none focus:border-zinc-400 focus:ring-2 focus:ring-primary/20 transition-all"
+                      className="w-full h-10 px-3 bg-zinc-50 dark:bg-[#1D212C] hover:bg-white dark:hover:bg-[#1D212C] focus:bg-white dark:focus:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] rounded-lg text-xs font-medium text-zinc-800 dark:text-[#E6E8EE] outline-none focus:border-zinc-400 focus:ring-2 focus:ring-primary/20 transition-colors"
                       required
                     >
                       <option value="">— Select Module —</option>
@@ -529,7 +529,7 @@ import ExportModal from '../../../components/common/ExportModal';
                     <button
                       type="submit"
                       disabled={isAssigning}
-                      className="px-4 py-2 bg-zinc-900 dark:bg-primary hover:bg-zinc-800 dark:hover:bg-primary-600 text-white rounded-lg text-xs font-semibold transition-all shadow-sm active:scale-95 disabled:opacity-50"
+                      className="px-4 py-2 bg-zinc-900 dark:bg-primary hover:bg-zinc-800 dark:hover:bg-primary-600 text-white rounded-lg text-xs font-semibold transition-colors shadow-sm active:scale-95 disabled:opacity-50"
                     >
                       {isAssigning ? "Granting..." : "Grant Portal Access"}
                     </button>

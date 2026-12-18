@@ -579,7 +579,7 @@ export default function PlatformRoleTemplatesPage() {
       {/* Create / Edit Modal */}
       {isModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-zinc-900/50 backdrop-blur-xs">
-          <div className="w-full max-w-2xl bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-xl shadow-xl flex flex-col max-h-[90vh]">
+          <div className="w-full max-w-2xl bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-xl shadow-sm flex flex-col max-h-[90vh]">
             <div className="px-5 py-4 border-b border-zinc-200 dark:border-[#2A2F3D] flex items-center justify-between">
               <div>
                 <h3 className="text-sm font-bold text-zinc-900 dark:text-[#E6E8EE]">

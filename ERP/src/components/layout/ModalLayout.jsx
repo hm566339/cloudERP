@@ -22,7 +22,7 @@ export default function ModalLayout({
 }) {
   return (
     <div
-      className={`w-full ${maxWidth} bg-white dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] rounded-xl shadow-xl overflow-hidden flex flex-col ${className}`}
+      className={`w-full ${maxWidth} bg-white dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] rounded-xl shadow-sm overflow-hidden flex flex-col ${className}`}
       {...props}
     >
       {/* Header */}

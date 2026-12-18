@@ -206,7 +206,7 @@ export default function PurchaseOrders() {
       'aria-label': 'View Details',
       icon: <Eye size={14} />,
       onClick: () => navigate(buildPath('/accounts/transactions/purchase-orders/' + po.id)),
-      className: 'text-zinc-600 hover:text-indigo-600'
+      className: 'text-zinc-600 hover:text-[var(--color-primary)]'
     });
 
     if ((po.status === 'DRAFT' || po.status === 'REJECTED') && canEdit()) {
@@ -280,7 +280,7 @@ export default function PurchaseOrders() {
           'aria-label': 'Require Advance Payment',
           icon: <DollarSign size={14} />,
           onClick: () => setRequireAdvanceModalConfig({ isOpen: true, po }),
-          className: 'text-zinc-600 hover:text-indigo-600'
+          className: 'text-zinc-600 hover:text-[var(--color-primary)]'
         });
       } else if (remainingAdvance > 0) {
         actions.push({
@@ -290,7 +290,7 @@ export default function PurchaseOrders() {
           'aria-label': 'Create Advance Payment',
           icon: <CreditCard size={14} />,
           onClick: () => setSelectedPoForAdvance(po),
-          className: 'text-zinc-600 hover:text-indigo-600'
+          className: 'text-zinc-600 hover:text-[var(--color-primary)]'
         });
       }
     }

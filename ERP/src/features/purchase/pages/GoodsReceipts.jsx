@@ -390,7 +390,7 @@ export default function GoodsReceipts() {
       'aria-label': 'View Details',
       icon: <Eye size={14} />,
       onClick: () => setSelectedGrn(grn),
-      className: 'text-zinc-600 hover:text-indigo-600'
+      className: 'text-zinc-600 hover:text-[var(--color-primary)]'
     });
 
     if (!hasInvoice) {
@@ -716,7 +716,7 @@ export default function GoodsReceipts() {
       {/* VIEW DETAILS MODAL */}
       {selectedGrn && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm animate-in fade-in duration-150">
-          <div className="bg-white dark:bg-card-dark rounded-xl shadow-2xl max-w-3xl w-full p-5 space-y-4 max-h-[85vh] flex flex-col border border-zinc-200 dark:border-border-dark">
+          <div className="bg-white dark:bg-card-dark rounded-xl shadow-sm max-w-3xl w-full p-5 space-y-4 max-h-[85vh] flex flex-col border border-zinc-200 dark:border-border-dark">
             <div className="flex justify-between items-center border-b border-zinc-200 pb-3">
               <div>
                 <h2 className="text-base font-bold text-zinc-900 flex items-center gap-2">
@@ -856,7 +856,7 @@ export default function GoodsReceipts() {
       {/* REVERSAL MODAL */}
       {isReverseModalOpen && grnToReverse && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm animate-in fade-in duration-150">
-          <div className="bg-white dark:bg-card-dark rounded-xl shadow-2xl max-w-md w-full p-5 space-y-4 border border-zinc-200 dark:border-border-dark">
+          <div className="bg-white dark:bg-card-dark rounded-xl shadow-sm max-w-md w-full p-5 space-y-4 border border-zinc-200 dark:border-border-dark">
             <div className="flex items-center gap-2 text-amber-600">
               <AlertCircle size={22} />
               <h3 className="font-bold text-base text-zinc-900">Reverse Goods Receipt</h3>
@@ -867,7 +867,7 @@ export default function GoodsReceipts() {
             <div>
               <label className="text-xs font-bold text-zinc-700 block mb-1">Reason for Reversal *</label>
               <textarea
-                className="w-full px-3 py-2 bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-lg text-xs text-zinc-800 placeholder-zinc-400 focus:border-amber-500 focus:ring-1 focus:ring-amber-500 outline-none transition-all resize-none h-20"
+                className="w-full px-3 py-2 bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-lg text-xs text-zinc-800 placeholder-zinc-400 focus:border-amber-500 focus:ring-1 focus:ring-amber-500 outline-none transition-colors resize-none h-20"
                 value={reversalReason}
                 onChange={(e) => setReversalReason(e.target.value)}
                 placeholder="e.g. Wrong delivery batch, quality inspection rejection, damaged in transit..."

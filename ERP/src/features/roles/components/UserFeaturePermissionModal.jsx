@@ -223,13 +223,13 @@ function FeatureAccessTab({ user, onRefresh }) {
           <div className="flex items-center gap-2 shrink-0">
             <button
               onClick={() => setSyncMode(true)}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] hover:bg-zinc-50 dark:hover:bg-[#1D212C] text-zinc-700 dark:text-[#E6E8EE] rounded-lg text-xs font-semibold transition-all shadow-2xs"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] hover:bg-zinc-50 dark:hover:bg-[#1D212C] text-zinc-700 dark:text-[#E6E8EE] rounded-lg text-xs font-semibold transition-colors shadow-2xs"
             >
               <RotateCcw size={13} /> Bulk Sync
             </button>
             <button
               onClick={() => setShowGrantSection(!showGrantSection)}
-              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-zinc-900 dark:bg-blue-600 hover:bg-zinc-800 dark:hover:bg-blue-700 text-white rounded-lg text-xs font-semibold transition-all shadow-2xs"
+              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-zinc-900 dark:bg-blue-600 hover:bg-zinc-800 dark:hover:bg-blue-700 text-white rounded-lg text-xs font-semibold transition-colors shadow-2xs"
             >
               <Plus size={14} /> Grant Feature
             </button>
@@ -239,10 +239,10 @@ function FeatureAccessTab({ user, onRefresh }) {
 
       {/* Grant Form */}
       {showGrantSection && isAdmin && (
-        <form onSubmit={handleGrant} className="p-4 bg-indigo-50/50 dark:bg-indigo-950/20 border border-indigo-100 dark:border-indigo-900/40 rounded-xl space-y-3 animate-slide-down">
+        <form onSubmit={handleGrant} className="p-4 bg-[var(--color-primary-light)]/50 dark:bg-[var(--color-primary-light)] border border-[var(--color-primary)]/40 dark:border-[var(--color-primary)]/40 rounded-xl space-y-3 animate-slide-down">
           <div className="flex items-center justify-between">
-            <h3 className="text-xs font-bold text-indigo-950 dark:text-indigo-300 uppercase tracking-wider flex items-center gap-1.5">
-              <Key size={13} className="text-indigo-600 dark:text-indigo-400" /> Grant Feature
+            <h3 className="text-xs font-bold text-indigo-950 dark:text-[var(--color-primary)] uppercase tracking-wider flex items-center gap-1.5">
+              <Key size={13} className="text-[var(--color-primary)] dark:text-[var(--color-primary)]" /> Grant Feature
             </h3>
             <button type="button" onClick={() => setShowGrantSection(false)} className="text-xs text-zinc-400 hover:text-zinc-600 dark:hover:text-[#E6E8EE]">Cancel</button>
           </div>
@@ -262,7 +262,7 @@ function FeatureAccessTab({ user, onRefresh }) {
             <button
               type="submit"
               disabled={!selectedFeatureId || isSubmitting}
-              className="px-4 py-2 bg-zinc-900 dark:bg-blue-600 hover:bg-zinc-800 dark:hover:bg-blue-700 text-white rounded-lg text-xs font-semibold transition-all disabled:opacity-50 whitespace-nowrap"
+              className="px-4 py-2 bg-zinc-900 dark:bg-blue-600 hover:bg-zinc-800 dark:hover:bg-blue-700 text-white rounded-lg text-xs font-semibold transition-colors disabled:opacity-50 whitespace-nowrap"
             >
               {isSubmitting ? 'Granting...' : 'Confirm Grant'}
             </button>
@@ -292,7 +292,7 @@ function FeatureAccessTab({ user, onRefresh }) {
           </div>
           <div className="flex justify-end gap-2">
             <button type="button" onClick={() => setRevokingFeature(null)} className="px-3 py-1.5 bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] hover:bg-zinc-50 dark:hover:bg-[#1D212C] text-zinc-700 dark:text-[#E6E8EE] rounded-lg text-xs font-medium">Cancel</button>
-            <button type="submit" disabled={!revokeReason.trim() || isSubmitting} className="px-4 py-1.5 bg-rose-600 hover:bg-rose-700 text-white rounded-lg text-xs font-semibold transition-all disabled:opacity-50">
+            <button type="submit" disabled={!revokeReason.trim() || isSubmitting} className="px-4 py-1.5 bg-rose-600 hover:bg-rose-700 text-white rounded-lg text-xs font-semibold transition-colors disabled:opacity-50">
               {isSubmitting ? 'Revoking...' : 'Confirm Revocation'}
             </button>
           </div>
@@ -312,7 +312,7 @@ function FeatureAccessTab({ user, onRefresh }) {
               <button
                 onClick={handleBulkSync}
                 disabled={isSubmitting}
-                className="px-3.5 py-1 bg-amber-600 hover:bg-amber-700 text-white rounded-lg text-xs font-semibold disabled:opacity-50 transition-all"
+                className="px-3.5 py-1 bg-amber-600 hover:bg-amber-700 text-white rounded-lg text-xs font-semibold disabled:opacity-50 transition-colors"
               >
                 {isSubmitting ? 'Syncing...' : `Sync (${syncSelectedCodes.length} selected)`}
               </button>
@@ -375,7 +375,7 @@ function FeatureAccessTab({ user, onRefresh }) {
                     <span className="font-semibold text-xs text-zinc-900 dark:text-[#E6E8EE]">{uf.featureName || uf.featureCode}</span>
                     <span className="font-mono text-[10px] text-zinc-500 dark:text-[#A0A6B5] bg-zinc-100 dark:bg-[#1D212C] px-1.5 py-0.5 rounded">{uf.featureCode}</span>
                     {uf.moduleName && (
-                      <span className="text-[10px] text-indigo-700 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-100 dark:border-indigo-900/40 px-1.5 py-0.5 rounded font-medium">{uf.moduleName}</span>
+                      <span className="text-[10px] text-[var(--color-primary)] dark:text-[var(--color-primary)] bg-[var(--color-primary-light)] dark:bg-[var(--color-primary-light)] border border-[var(--color-primary)]/40 dark:border-[var(--color-primary)]/40 px-1.5 py-0.5 rounded font-medium">{uf.moduleName}</span>
                     )}
                     <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${isRevoked ? 'bg-rose-50 text-rose-700 border border-rose-200/60 dark:bg-rose-950/40 dark:text-rose-400 dark:border-rose-900/40' : 'bg-emerald-50 text-emerald-700 border border-emerald-200/60 dark:bg-emerald-950/40 dark:text-emerald-400 dark:border-emerald-900/40'}`}>
                       {isRevoked ? 'REVOKED' : 'ACTIVE'}
@@ -411,7 +411,7 @@ function FeatureAccessTab({ user, onRefresh }) {
               : `${user.fullName} inherits permissions from assigned roles.`}
           </p>
           {isAdmin && !searchTerm && statusFilter === 'ALL' && (
-            <button onClick={() => setShowGrantSection(true)} className="mt-3 inline-flex items-center gap-1.5 px-3 py-1.5 bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-800/40 text-indigo-700 dark:text-indigo-300 rounded-lg text-xs font-semibold hover:bg-indigo-100 dark:hover:bg-indigo-900/50 transition-colors">
+            <button onClick={() => setShowGrantSection(true)} className="mt-3 inline-flex items-center gap-1.5 px-3 py-1.5 bg-[var(--color-primary-light)] dark:bg-[var(--color-primary-light)] border border-[var(--color-primary)]/40 dark:border-[var(--color-primary)]/40 text-[var(--color-primary)] dark:text-[var(--color-primary)] rounded-lg text-xs font-semibold hover:bg-[var(--color-primary-light)] dark:hover:bg-[var(--color-primary-light)] transition-colors">
               <Plus size={13} /> Grant Custom Feature
             </button>
           )}
@@ -647,7 +647,7 @@ function ActionPermissionsTab({ user, allFeatures }) {
             <button
               onClick={handleSyncPermissions}
               disabled={isSubmitting}
-              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-zinc-900 dark:bg-blue-600 hover:bg-zinc-800 dark:hover:bg-blue-700 text-white rounded-lg text-xs font-semibold transition-all disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-zinc-900 dark:bg-blue-600 hover:bg-zinc-800 dark:hover:bg-blue-700 text-white rounded-lg text-xs font-semibold transition-colors disabled:opacity-50"
             >
               <Save size={13} /> {isSubmitting ? 'Syncing...' : 'Sync Changes'}
             </button>
@@ -655,7 +655,7 @@ function ActionPermissionsTab({ user, allFeatures }) {
           {isAdmin && !syncMode && (
             <button
               onClick={() => setSyncMode(true)}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] hover:bg-zinc-50 dark:hover:bg-[#1D212C] text-zinc-700 dark:text-[#E6E8EE] rounded-lg text-xs font-semibold transition-all"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] hover:bg-zinc-50 dark:hover:bg-[#1D212C] text-zinc-700 dark:text-[#E6E8EE] rounded-lg text-xs font-semibold transition-colors"
             >
               <RotateCcw size={13} /> Sync Mode
             </button>
@@ -702,7 +702,7 @@ function ActionPermissionsTab({ user, allFeatures }) {
           </div>
           <div className="flex justify-end gap-2">
             <button type="button" onClick={() => setRevokingPermission(null)} className="px-3 py-1.5 bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] hover:bg-zinc-50 dark:hover:bg-[#1D212C] text-zinc-700 dark:text-[#E6E8EE] rounded-lg text-xs font-medium">Cancel</button>
-            <button type="submit" disabled={!revokeReason.trim() || isSubmitting} className="px-4 py-1.5 bg-rose-600 hover:bg-rose-700 text-white rounded-lg text-xs font-semibold transition-all disabled:opacity-50">
+            <button type="submit" disabled={!revokeReason.trim() || isSubmitting} className="px-4 py-1.5 bg-rose-600 hover:bg-rose-700 text-white rounded-lg text-xs font-semibold transition-colors disabled:opacity-50">
               {isSubmitting ? 'Revoking...' : 'Confirm Revoke'}
             </button>
           </div>
@@ -764,7 +764,7 @@ function ActionPermissionsTab({ user, allFeatures }) {
                         <button
                           onClick={() => handleGrantDirect(p.featureCode, p.action)}
                           disabled={isSubmitting}
-                          className="px-2 py-0.5 text-[10px] font-semibold text-indigo-600 dark:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-800/40 rounded transition-colors"
+                          className="px-2 py-0.5 text-[10px] font-semibold text-[var(--color-primary)] dark:text-[var(--color-primary)] hover:bg-[var(--color-primary-light)] dark:hover:bg-[var(--color-primary-light)] border border-[var(--color-primary)]/40 dark:border-[var(--color-primary)]/40 rounded transition-colors"
                           title="Grant direct permission"
                         >
                           Grant
@@ -801,7 +801,7 @@ function ActionPermissionsTab({ user, allFeatures }) {
                     <Layers size={13} className="text-zinc-500 dark:text-[#A0A6B5]" />
                     <span className="font-bold text-xs text-zinc-800 dark:text-[#E6E8EE]">{feature.featureName}</span>
                     <span className="font-mono text-[10px] text-zinc-500 dark:text-[#A0A6B5] bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] px-1.5 py-0.5 rounded">{feature.featureCode}</span>
-                    <span className="text-[10px] text-indigo-600 dark:text-indigo-400 font-medium">{feature.moduleName}</span>
+                    <span className="text-[10px] text-[var(--color-primary)] dark:text-[var(--color-primary)] font-medium">{feature.moduleName}</span>
                   </div>
                 </div>
                 <div className="divide-y divide-zinc-100 dark:divide-[#2A2F3D]">
@@ -839,7 +839,7 @@ function ActionPermissionsTab({ user, allFeatures }) {
                                     <button
                                       onClick={() => handleGrantDirect(feature.featureCode, action)}
                                       disabled={isSubmitting}
-                                      className="px-2 py-0.5 text-[10px] font-semibold text-indigo-600 dark:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-800/40 rounded transition-colors"
+                                      className="px-2 py-0.5 text-[10px] font-semibold text-[var(--color-primary)] dark:text-[var(--color-primary)] hover:bg-[var(--color-primary-light)] dark:hover:bg-[var(--color-primary-light)] border border-[var(--color-primary)]/40 dark:border-[var(--color-primary)]/40 rounded transition-colors"
                                     >
                                       Grant
                                     </button>
@@ -896,7 +896,7 @@ export default function UserFeaturePermissionModal({ user, isOpen, onClose, onSu
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-zinc-900/60 backdrop-blur-xs animate-fade-in">
       <div
-        className="bg-white dark:bg-[#161922] w-full max-w-4xl rounded-2xl shadow-2xl border border-zinc-200 dark:border-[#2A2F3D] overflow-hidden flex flex-col max-h-[92vh] animate-scale-in"
+        className="bg-white dark:bg-[#161922] w-full max-w-4xl rounded-2xl shadow-sm border border-zinc-200 dark:border-[#2A2F3D] overflow-hidden flex flex-col max-h-[92vh] animate-scale-in"
         role="dialog"
         aria-modal="true"
         aria-labelledby="ufpm-title"
@@ -904,7 +904,7 @@ export default function UserFeaturePermissionModal({ user, isOpen, onClose, onSu
         {/* Header */}
         <div className="px-6 py-4 border-b border-zinc-200 dark:border-[#2A2F3D] flex items-center justify-between bg-zinc-50/70 dark:bg-[#1D212C] shrink-0">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-full bg-indigo-100 dark:bg-indigo-950/50 text-indigo-700 dark:text-indigo-300 flex items-center justify-center font-bold text-sm shrink-0 shadow-2xs">
+            <div className="w-10 h-10 rounded-full bg-[var(--color-primary-light)] dark:bg-[var(--color-primary-light)] text-[var(--color-primary)] dark:text-[var(--color-primary)] flex items-center justify-center font-bold text-sm shrink-0 shadow-2xs">
               {user.fullName?.charAt(0)?.toUpperCase() || '?'}
             </div>
             <div>
@@ -914,7 +914,7 @@ export default function UserFeaturePermissionModal({ user, isOpen, onClose, onSu
                   {user.empId || user.username}
                 </span>
                 {selectedRole && (
-                  <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-indigo-100 dark:bg-indigo-950/50 text-indigo-700 dark:text-indigo-300 border border-transparent dark:border-indigo-800/40">
+                  <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-[var(--color-primary-light)] dark:bg-[var(--color-primary-light)] text-[var(--color-primary)] dark:text-[var(--color-primary)] border border-transparent dark:border-[var(--color-primary)]/40">
                     {selectedRole.name}
                   </span>
                 )}
@@ -947,8 +947,8 @@ export default function UserFeaturePermissionModal({ user, isOpen, onClose, onSu
               <button
                 key={tab.id}
                 onClick={() => setActiveTab(tab.id)}
-                className={`flex items-center gap-2 py-3 px-4 text-xs font-semibold border-b-2 transition-all cursor-pointer ${activeTab === tab.id
-                    ? 'border-zinc-900 dark:border-blue-500 text-indigo-600 dark:text-blue-400'
+                className={`flex items-center gap-2 py-3 px-4 text-xs font-semibold border-b-2 transition-colors cursor-pointer ${activeTab === tab.id
+                    ? 'border-zinc-900 dark:border-blue-500 text-[var(--color-primary)] dark:text-blue-400'
                     : 'border-transparent text-zinc-500 dark:text-[#A0A6B5] hover:text-zinc-800 dark:hover:text-[#E6E8EE] hover:border-zinc-300 dark:hover:border-[#2A2F3D]'
                   }`}
               >
@@ -973,7 +973,7 @@ export default function UserFeaturePermissionModal({ user, isOpen, onClose, onSu
           <span className="text-[11px] text-zinc-400 dark:text-[#A0A6B5]">Changes take effect on subsequent sessions and API calls.</span>
           <button
             onClick={onClose}
-            className="px-4 py-1.5 bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] hover:bg-zinc-100 dark:hover:bg-[#222736] text-zinc-700 dark:text-[#E6E8EE] rounded-lg text-xs font-medium transition-all shadow-2xs"
+            className="px-4 py-1.5 bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] hover:bg-zinc-100 dark:hover:bg-[#222736] text-zinc-700 dark:text-[#E6E8EE] rounded-lg text-xs font-medium transition-colors shadow-2xs"
           >
             Close
           </button>

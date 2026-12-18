@@ -378,7 +378,7 @@ export default function BankReconciliation() {
               <div className="bg-white dark:bg-[#161922] rounded-xl shadow-xs border border-zinc-200 dark:border-[#2A2F3D] p-4.5 flex flex-col justify-between">
                 <div className="flex items-center justify-between text-zinc-500 dark:text-[#A0A6B5] mb-2">
                   <span className="text-[11px] font-bold uppercase tracking-wider">Statement Balance</span>
-                  <div className="w-7 h-7 rounded-lg bg-indigo-50 dark:bg-indigo-500/10 flex items-center justify-center text-indigo-600 dark:text-indigo-400">
+                  <div className="w-7 h-7 rounded-lg bg-[var(--color-primary-light)] dark:bg-[var(--color-primary-light)] flex items-center justify-center text-[var(--color-primary)] dark:text-[var(--color-primary)]">
                     <FileCheck2 size={15} />
                   </div>
                 </div>

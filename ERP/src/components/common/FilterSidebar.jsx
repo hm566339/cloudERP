@@ -53,7 +53,7 @@ export default function FilterSidebar({
                   placeholder={`Any ${filter.label}...`}
                   value={filter.value || ''}
                   onChange={(e) => onFilterChange(filter.key, e.target.value)}
-                  className="w-full bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-lg px-3 py-2 text-xs font-medium text-zinc-900 dark:text-[#E6E8EE] focus:outline-none focus:border-zinc-400 dark:focus:border-[#4C8DFF] focus:ring-2 focus:ring-zinc-900/5 dark:focus:ring-[#4C8DFF]/20 transition-all placeholder:text-zinc-400 dark:placeholder:text-[#6B7184]"
+                  className="w-full bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-lg px-3 py-2 text-xs font-medium text-zinc-900 dark:text-[#E6E8EE] focus:outline-none focus:border-zinc-400 dark:focus:border-[#4C8DFF] focus:ring-2 focus:ring-zinc-900/5 dark:focus:ring-[#4C8DFF]/20 transition-colors placeholder:text-zinc-400 dark:placeholder:text-[#6B7184]"
                 />
               ) : filter.type === 'dateRange' ? (
                 <DateRangeFilter
@@ -78,7 +78,7 @@ export default function FilterSidebar({
                       options={selectOptions}
                       placeholder={defaultAllLabel}
                       searchable={filter.searchable ?? ((filter.options?.length || 0) > 10)}
-                      buttonClassName="w-full bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-lg px-3 py-2 text-xs font-medium text-zinc-900 dark:text-[#E6E8EE] focus:outline-none focus:border-zinc-400 dark:focus:border-[#4C8DFF] focus:ring-2 focus:ring-zinc-900/5 dark:focus:ring-[#4C8DFF]/20 transition-all cursor-pointer"
+                      buttonClassName="w-full bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-lg px-3 py-2 text-xs font-medium text-zinc-900 dark:text-[#E6E8EE] focus:outline-none focus:border-zinc-400 dark:focus:border-[#4C8DFF] focus:ring-2 focus:ring-zinc-900/5 dark:focus:ring-[#4C8DFF]/20 transition-colors cursor-pointer"
                       dropdownClassName="bg-white dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] rounded-xl shadow-xl py-1.5 max-h-[200px] overflow-y-auto"
                     />
                   );

@@ -42,7 +42,7 @@ export default function CompanyModuleTable({
               </td>
               <td className="px-6 py-4">
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-lg bg-indigo-50 dark:bg-indigo-950/40 text-indigo-500 dark:text-indigo-400 flex items-center justify-center shrink-0">
+                  <div className="w-10 h-10 rounded-lg bg-[var(--color-primary-light)] dark:bg-[var(--color-primary-light)] text-[var(--color-primary)] dark:text-[var(--color-primary)] flex items-center justify-center shrink-0">
                     <Globe size={20} />
                   </div>
                   <div>
@@ -69,14 +69,14 @@ export default function CompanyModuleTable({
                 <div className="flex items-center justify-end gap-2">
                   <button 
                     onClick={() => onEdit(item)}
-                    className="p-2 text-zinc-400 hover:text-primary dark:hover:text-[#4C8DFF] bg-white dark:bg-transparent hover:bg-primary/5 dark:hover:bg-primary/10 rounded-lg border border-transparent hover:border-primary/20 transition-all"
+                    className="p-2 text-zinc-400 hover:text-primary dark:hover:text-[#4C8DFF] bg-white dark:bg-transparent hover:bg-primary/5 dark:hover:bg-primary/10 rounded-lg border border-transparent hover:border-primary/20 transition-colors"
                     title="Edit Assignment"
                   >
                     <Edit2 size={16} />
                   </button>
                   <button 
                     onClick={() => onDelete(item)}
-                    className="p-2 text-zinc-400 hover:text-red-500 bg-white dark:bg-transparent hover:bg-red-50 dark:hover:bg-red-500/10 rounded-lg border border-transparent hover:border-red-200 transition-all"
+                    className="p-2 text-zinc-400 hover:text-red-500 bg-white dark:bg-transparent hover:bg-red-50 dark:hover:bg-red-500/10 rounded-lg border border-transparent hover:border-red-200 transition-colors"
                     title="Delete Assignment"
                   >
                     <Trash2 size={16} />

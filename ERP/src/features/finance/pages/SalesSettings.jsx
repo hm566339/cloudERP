@@ -181,7 +181,7 @@ export default function SalesSettings() {
                 key={dt.value}
                 type="button"
                 onClick={() => handleSelectTab(dt.value)}
-                className={`px-3 py-1 text-xs font-semibold rounded-md transition-all whitespace-nowrap cursor-pointer ${
+                className={`px-3 py-1 text-xs font-semibold rounded-md transition-colors whitespace-nowrap cursor-pointer ${
                   isSelected
                     ? 'bg-[var(--color-primary)] text-white shadow-2xs'
                     : 'text-[var(--color-text-secondary)] dark:text-zinc-400 hover:text-[var(--color-text-primary)] dark:hover:text-[#E6E8EE] hover:bg-[var(--color-sidebar-hover-bg)]/60 dark:hover:bg-[#222736]'
@@ -214,7 +214,7 @@ export default function SalesSettings() {
             {paymentTerms.map((pt) => (
               <div 
                 key={pt.id} 
-                className="group border border-[#D5D8CA] dark:border-[#2A2F3D] rounded-xl p-3.5 hover:border-[#BAC3A6] dark:hover:border-zinc-700 hover:shadow-2xs transition-all bg-white dark:bg-[#1D212C] relative shrink-0"
+                className="group border border-[#D5D8CA] dark:border-[#2A2F3D] rounded-xl p-3.5 hover:border-[#BAC3A6] dark:hover:border-zinc-700 hover:shadow-2xs transition-colors bg-white dark:bg-[#1D212C] relative shrink-0"
               >
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex-1 min-w-0">
@@ -305,7 +305,7 @@ export default function SalesSettings() {
             {deliveryTerms.map((dt) => (
               <div 
                 key={dt.id} 
-                className="group border border-[#D5D8CA] dark:border-[#2A2F3D] rounded-xl p-3.5 hover:border-[#BAC3A6] dark:hover:border-zinc-700 hover:shadow-2xs transition-all bg-white dark:bg-[#1D212C] relative shrink-0"
+                className="group border border-[#D5D8CA] dark:border-[#2A2F3D] rounded-xl p-3.5 hover:border-[#BAC3A6] dark:hover:border-zinc-700 hover:shadow-2xs transition-colors bg-white dark:bg-[#1D212C] relative shrink-0"
               >
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex-1 min-w-0">
@@ -369,7 +369,7 @@ export default function SalesSettings() {
             {warrantyTerms.map((wt) => (
               <div 
                 key={wt.id} 
-                className="group border border-[#D5D8CA] dark:border-[#2A2F3D] rounded-xl p-3.5 hover:border-[#BAC3A6] dark:hover:border-zinc-700 hover:shadow-2xs transition-all bg-white dark:bg-[#1D212C] relative shrink-0"
+                className="group border border-[#D5D8CA] dark:border-[#2A2F3D] rounded-xl p-3.5 hover:border-[#BAC3A6] dark:hover:border-zinc-700 hover:shadow-2xs transition-colors bg-white dark:bg-[#1D212C] relative shrink-0"
               >
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex-1 min-w-0">
@@ -558,7 +558,7 @@ function TermsConditionItem({ tc, onEdit, onDelete }) {
   const [expanded, setExpanded] = useState(false);
   
   return (
-    <div className="group border border-[#D5D8CA] dark:border-[#2A2F3D] rounded-xl p-3.5 hover:border-[#BAC3A6] dark:hover:border-zinc-700 hover:shadow-2xs transition-all bg-white dark:bg-[#1D212C] relative shrink-0">
+    <div className="group border border-[#D5D8CA] dark:border-[#2A2F3D] rounded-xl p-3.5 hover:border-[#BAC3A6] dark:hover:border-zinc-700 hover:shadow-2xs transition-colors bg-white dark:bg-[#1D212C] relative shrink-0">
       <div className="flex items-start justify-between gap-3">
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2 flex-wrap">
@@ -664,7 +664,7 @@ function GenericTermModal({
         if (e.target === e.currentTarget && !isSubmitting) onClose();
       }}
     >
-      <div className="bg-[#F7F7F0] dark:bg-[#161922] rounded-2xl shadow-2xl w-full max-w-md overflow-hidden border border-[#D5D8CA] dark:border-[#2A2F3D] animate-scale-in">
+      <div className="bg-[#F7F7F0] dark:bg-[#161922] rounded-2xl shadow-sm w-full max-w-md overflow-hidden border border-[#D5D8CA] dark:border-[#2A2F3D] animate-scale-in">
         <div className="px-6 py-4 border-b border-[#D5D8CA] dark:border-[#2A2F3D] flex items-center justify-between bg-[#EDEEE4]/60 dark:bg-[#1D212C]/50">
           <h3 className="text-sm sm:text-base font-bold text-[#2E3D28] dark:text-[#E6E8EE]">
             {mode === 'create' ? `Add ${title}` : `Edit ${title}`}
@@ -688,7 +688,7 @@ function GenericTermModal({
               type="text" 
               value={formData.name} 
               onChange={e => setFormData({ ...formData, name: e.target.value })}
-              className="w-full h-9 px-3 text-xs bg-white dark:bg-[#1D212C] text-[#2E3D28] dark:text-[#E6E8EE] border border-[#D5D8CA] dark:border-[#2A2F3D] rounded-lg focus:outline-none focus:ring-2 focus:ring-[#2E3D28]/15 dark:focus:ring-[#4C8DFF] focus:border-[#2E3D28] dark:focus:border-[#4C8DFF] transition-all"
+              className="w-full h-9 px-3 text-xs bg-white dark:bg-[#1D212C] text-[#2E3D28] dark:text-[#E6E8EE] border border-[#D5D8CA] dark:border-[#2A2F3D] rounded-lg focus:outline-none focus:ring-2 focus:ring-[#2E3D28]/15 dark:focus:ring-[#4C8DFF] focus:border-[#2E3D28] dark:focus:border-[#4C8DFF] transition-colors"
               placeholder={namePlaceholder}
             />
           </div>
@@ -701,7 +701,7 @@ function GenericTermModal({
               rows={3}
               value={formData.description} 
               onChange={e => setFormData({ ...formData, description: e.target.value })}
-              className="w-full px-3 py-2 text-xs bg-white dark:bg-[#1D212C] text-[#2E3D28] dark:text-[#E6E8EE] border border-[#D5D8CA] dark:border-[#2A2F3D] rounded-lg focus:outline-none focus:ring-2 focus:ring-[#2E3D28]/15 dark:focus:ring-[#4C8DFF] focus:border-[#2E3D28] dark:focus:border-[#4C8DFF] transition-all resize-y"
+              className="w-full px-3 py-2 text-xs bg-white dark:bg-[#1D212C] text-[#2E3D28] dark:text-[#E6E8EE] border border-[#D5D8CA] dark:border-[#2A2F3D] rounded-lg focus:outline-none focus:ring-2 focus:ring-[#2E3D28]/15 dark:focus:ring-[#4C8DFF] focus:border-[#2E3D28] dark:focus:border-[#4C8DFF] transition-colors resize-y"
               placeholder={descPlaceholder}
             />
           </div>
@@ -798,7 +798,7 @@ function TermsConditionModal({ mode, initialData, documentType, companyId, onClo
         if (e.target === e.currentTarget && !isSubmitting) onClose();
       }}
     >
-      <div className="bg-[#F7F7F0] dark:bg-[#161922] rounded-2xl shadow-2xl w-full max-w-xl overflow-hidden border border-[#D5D8CA] dark:border-[#2A2F3D] animate-scale-in">
+      <div className="bg-[#F7F7F0] dark:bg-[#161922] rounded-2xl shadow-sm w-full max-w-xl overflow-hidden border border-[#D5D8CA] dark:border-[#2A2F3D] animate-scale-in">
         <div className="px-6 py-4 border-b border-[#D5D8CA] dark:border-[#2A2F3D] flex items-center justify-between bg-[#EDEEE4]/60 dark:bg-[#1D212C]/50">
           <h3 className="text-sm sm:text-base font-bold text-[#2E3D28] dark:text-[#E6E8EE]">
             {mode === 'create' ? 'Add Terms & Conditions' : 'Edit Terms & Conditions'}
@@ -822,7 +822,7 @@ function TermsConditionModal({ mode, initialData, documentType, companyId, onClo
               type="text" 
               value={formData.title} 
               onChange={e => setFormData({ ...formData, title: e.target.value })}
-              className="w-full h-9 px-3 text-xs bg-white dark:bg-[#1D212C] text-[#2E3D28] dark:text-[#E6E8EE] border border-[#D5D8CA] dark:border-[#2A2F3D] rounded-lg focus:outline-none focus:ring-2 focus:ring-[#2E3D28]/15 dark:focus:ring-[#4C8DFF] focus:border-[#2E3D28] dark:focus:border-[#4C8DFF] transition-all"
+              className="w-full h-9 px-3 text-xs bg-white dark:bg-[#1D212C] text-[#2E3D28] dark:text-[#E6E8EE] border border-[#D5D8CA] dark:border-[#2A2F3D] rounded-lg focus:outline-none focus:ring-2 focus:ring-[#2E3D28]/15 dark:focus:ring-[#4C8DFF] focus:border-[#2E3D28] dark:focus:border-[#4C8DFF] transition-colors"
               placeholder="e.g. Standard Quotation Terms & Conditions"
             />
           </div>
@@ -835,7 +835,7 @@ function TermsConditionModal({ mode, initialData, documentType, companyId, onClo
               rows={8}
               value={formData.content} 
               onChange={e => setFormData({ ...formData, content: e.target.value })}
-              className="w-full px-3 py-2 text-xs bg-white dark:bg-[#1D212C] text-[#2E3D28] dark:text-[#E6E8EE] border border-[#D5D8CA] dark:border-[#2A2F3D] rounded-lg focus:outline-none focus:ring-2 focus:ring-[#2E3D28]/15 dark:focus:ring-[#4C8DFF] focus:border-[#2E3D28] dark:focus:border-[#4C8DFF] font-mono transition-all resize-y"
+              className="w-full px-3 py-2 text-xs bg-white dark:bg-[#1D212C] text-[#2E3D28] dark:text-[#E6E8EE] border border-[#D5D8CA] dark:border-[#2A2F3D] rounded-lg focus:outline-none focus:ring-2 focus:ring-[#2E3D28]/15 dark:focus:ring-[#4C8DFF] focus:border-[#2E3D28] dark:focus:border-[#4C8DFF] font-mono transition-colors resize-y"
               placeholder="1. Payment must be made within the agreed timeline.&#10;2. Delivery is subject to inventory availability.&#10;3. Goods once sold are not returnable without prior approval."
             />
           </div>

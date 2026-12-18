@@ -221,7 +221,7 @@ function HsnSacCellSelect({ value, onChange, hsnSacList, fallbackHsn }) {
           setIsOpen(prev => !prev);
           setSearch('');
         }}
-        className={`w-full h-8 px-1.5 bg-white dark:bg-surface-dark border dark:border-border-dark text-zinc-800 dark:text-zinc-200 rounded-md text-[11px] text-left flex items-center justify-between transition-all cursor-pointer ${
+        className={`w-full h-8 px-1.5 bg-white dark:bg-surface-dark border dark:border-border-dark text-zinc-800 dark:text-zinc-200 rounded-md text-[11px] text-left flex items-center justify-between transition-colors cursor-pointer ${
           isOpen ? 'border-zinc-900 ring-1 ring-zinc-900/10' : 'border-zinc-200 hover:border-zinc-300'
         }`}
       >
@@ -246,7 +246,7 @@ function HsnSacCellSelect({ value, onChange, hsnSacList, fallbackHsn }) {
             width: `${coords.width}px`,
             zIndex: 99999
           }}
-          className="bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-xl shadow-2xl flex flex-col overflow-hidden animate-in fade-in zoom-in-95 duration-100 divide-y divide-zinc-100"
+          className="bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-xl shadow-sm flex flex-col overflow-hidden animate-in fade-in zoom-in-95 duration-100 divide-y divide-zinc-100"
         >
           {/* Search box */}
           <div className="p-2 bg-zinc-50/80 border-b border-zinc-100 dark:border-[#2A2F3D]">
@@ -919,7 +919,7 @@ export default function CreateSupplierQuotationModal({
                   <button
                     type="button"
                     onClick={() => setIsVendorDropdownOpen(prev => !prev)}
-                    className={`w-full min-h-[40px] px-3 py-2 bg-white dark:bg-surface-dark border dark:border-border-dark text-zinc-800 dark:text-zinc-200 rounded-xl flex items-center justify-between text-left transition-all cursor-pointer ${
+                    className={`w-full min-h-[40px] px-3 py-2 bg-white dark:bg-surface-dark border dark:border-border-dark text-zinc-800 dark:text-zinc-200 rounded-xl flex items-center justify-between text-left transition-colors cursor-pointer ${
                       errors.vendorId
                         ? 'border-rose-400 focus:ring-2 focus:ring-rose-100'
                         : isVendorDropdownOpen

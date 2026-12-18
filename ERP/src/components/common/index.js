@@ -23,7 +23,7 @@ export {
 export { default as Modal } from './Modal';
 export { default as Drawer } from './Drawer';
 export { default as ConfirmModal } from './ConfirmModal';
-export { default as ConfirmDialog } from './ConfirmDialog';
+export { default as ConfirmDialog } from './ConfirmModal';
 
 export {
   default as Table,

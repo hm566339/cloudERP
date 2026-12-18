@@ -365,7 +365,7 @@ export default function APInvoices() {
       'aria-label': 'View Details',
       icon: <Eye size={14} />,
       onClick: () => navigate(buildPath(`/accounts/purchases/invoices/${inv.id}`)),
-      className: 'text-zinc-600 hover:text-indigo-600'
+      className: 'text-zinc-600 hover:text-[var(--color-primary)]'
     });
 
     if ((inv.status === 'DRAFT' || inv.status === 'PENDING_APPROVAL') && canUpdate) {
@@ -419,9 +419,9 @@ export default function APInvoices() {
         label: 'Post to GL',
         tooltip: 'Post to GL',
         'aria-label': 'Post to GL',
-        icon: <ArrowRightCircle size={14} className="text-purple-600" />,
+        icon: <ArrowRightCircle size={14} className="text-[var(--color-primary)]" />,
         onClick: () => handleAction('Post', postMutation, inv.id, 'Are you sure you want to post this invoice to the General Ledger?'),
-        className: 'text-purple-600 hover:text-purple-700'
+        className: 'text-[var(--color-primary)] hover:text-[var(--color-primary)]'
       });
     }
 
@@ -467,9 +467,9 @@ export default function APInvoices() {
         label: 'View Vendor Ledger',
         tooltip: 'View Vendor Ledger',
         'aria-label': 'View Vendor Ledger',
-        icon: <BookOpen size={14} className="text-indigo-600" />,
+        icon: <BookOpen size={14} className="text-[var(--color-primary)]" />,
         onClick: () => navigate(buildPath(`/accounts/ledger/vendor/${inv.vendorId}`)),
-        className: 'text-indigo-600 hover:text-indigo-700'
+        className: 'text-[var(--color-primary)] hover:text-[var(--color-primary)]'
       });
     }
 

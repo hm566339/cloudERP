@@ -293,7 +293,7 @@ export default function BudgetLines() {
       permission: { module: 'BUDGET', action: 'UPDATE' },
       onClick: (row) => handleEdit(row),
       tooltip: 'Edit',
-      className: 'hover:text-indigo-600 hover:bg-indigo-50 dark:hover:bg-indigo-950/30 dark:hover:text-indigo-400'
+      className: 'hover:text-[var(--color-primary)] hover:bg-[var(--color-primary-light)] dark:hover:bg-[var(--color-primary-light)] dark:hover:text-[var(--color-primary)]'
     },
     {
       key: 'delete',

@@ -68,7 +68,7 @@ export default function WorkflowStepper({
             return (
               <div
                 key={stage.id || `stage-${seq}`}
-                className={`flex flex-col p-3 rounded-lg border transition-all ${
+                className={`flex flex-col p-3 rounded-lg border transition-colors ${
                   isCurrent
                     ? 'border-blue-300 bg-blue-50/40 shadow-sm'
                     : isCompleted
@@ -106,7 +106,7 @@ export default function WorkflowStepper({
                   )}
 
                   {stage.isMandatory && (
-                    <div className="mt-1 flex items-center gap-1 text-[10px] text-indigo-600 font-medium">
+                    <div className="mt-1 flex items-center gap-1 text-[10px] text-[var(--color-primary)] font-medium">
                       <ShieldCheck size={11} className="shrink-0" />
                       <span>Mandatory Stage</span>
                     </div>

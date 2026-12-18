@@ -13,7 +13,7 @@ function NavigationCard({ items = [] }) {
           <Link
             key={nav.id || idx}
             to={nav.path || '#'}
-            className="flex items-center gap-3 p-3 rounded-xl bg-[var(--color-surface)] dark:bg-[#161922] border border-[var(--color-border)] dark:border-[#2A2F3D] hover:border-[var(--color-border-hover)] dark:hover:border-zinc-600 hover:bg-[var(--color-surface-2)] dark:hover:bg-[#1D212C] hover:shadow-xs transition-all group active:scale-[0.98] min-w-0"
+            className="flex items-center gap-3 p-3 rounded-xl bg-[var(--color-surface)] dark:bg-[#161922] border border-[var(--color-border)] dark:border-[#2A2F3D] hover:border-[var(--color-border-hover)] dark:hover:border-zinc-600 hover:bg-[var(--color-surface-2)] dark:hover:bg-[#1D212C] hover:shadow-xs transition-colors group active:scale-[0.98] min-w-0"
           >
             <div className="w-8 h-8 rounded-lg bg-[var(--color-surface-2)] dark:bg-[#1D212C] border border-[var(--color-border)] dark:border-[#2A2F3D] flex items-center justify-center text-[var(--color-text-primary)] dark:text-[#A0A6B5] group-hover:bg-[var(--color-sidebar-hover-bg)] group-hover:text-[var(--color-text-primary)] group-hover:border-[var(--color-border-hover)] transition-colors shrink-0">
               <Icon size={16} />

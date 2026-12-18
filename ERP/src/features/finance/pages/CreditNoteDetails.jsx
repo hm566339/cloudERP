@@ -386,13 +386,13 @@ export default function CreditNoteDetails() {
         {/* Main Content (70%) */}
         <div className="w-full lg:w-[70%] bg-white dark:bg-[#161922] rounded-xl border border-zinc-200 dark:border-[#2A2F3D] shadow-sm flex flex-col overflow-hidden min-h-[400px] lg:h-[calc(100vh-280px)]">
           {/* Scrollable Tabs Header */}
-          <div className="bg-zinc-50/80 dark:bg-[#1D212C] backdrop-blur-sm p-1.5 border-b border-zinc-200 dark:border-[#2A2F3D] shadow-sm sticky top-0 z-10 overflow-x-auto no-scrollbar">
+          <div className="bg-zinc-50/80 dark:bg-[#1D212C] p-1.5 border-b border-zinc-200 dark:border-[#2A2F3D] shadow-sm sticky top-0 z-10 overflow-x-auto no-scrollbar">
             <div className="flex overflow-x-auto no-scrollbar gap-1.5 pb-0.5 min-w-max">
               {tabs.map(tab => (
                 <button
                   key={tab.id}
                   onClick={() => setActiveTab(tab.id)}
-                  className={`flex items-center justify-center gap-2 px-3 py-2 text-xs font-bold rounded-md transition-all shrink-0 whitespace-nowrap ${
+                  className={`flex items-center justify-center gap-2 px-3 py-2 text-xs font-bold rounded-md transition-colors shrink-0 whitespace-nowrap ${
                     activeTab === tab.id
                       ? 'bg-white dark:bg-[#161922] text-zinc-900 dark:text-zinc-100 shadow-sm border border-zinc-200/50 dark:border-[#2A2F3D]'
                       : 'text-zinc-500 dark:text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 hover:bg-zinc-100/50 dark:hover:bg-[#222736]'
@@ -448,7 +448,7 @@ export default function CreditNoteDetails() {
 
                   <div className="border border-zinc-100 dark:border-[#2A2F3D] rounded-xl overflow-hidden shadow-sm bg-white dark:bg-[#161922]">
                     <div className="bg-zinc-50/80 dark:bg-[#1D212C] px-4 py-3 border-b border-zinc-100 dark:border-[#2A2F3D] font-semibold text-zinc-800 dark:text-zinc-100 flex items-center gap-2 text-sm">
-                      <Building2 size={16} className="text-indigo-500" /> Customer Information
+                      <Building2 size={16} className="text-[var(--color-primary)]" /> Customer Information
                     </div>
                     <div className="p-4 grid grid-cols-2 gap-4">
                       <div className="col-span-2">
@@ -564,11 +564,11 @@ export default function CreditNoteDetails() {
                   </div>
                   <div className="bg-white dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] rounded-xl p-6 shadow-sm text-center">
                     <p className="text-xs font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-2">SGST</p>
-                    <p className="text-2xl font-bold text-indigo-600 dark:text-indigo-400">{curr} {fmt(taxSummary.sgstAmount || 0)}</p>
+                    <p className="text-2xl font-bold text-[var(--color-primary)] dark:text-[var(--color-primary)]">{curr} {fmt(taxSummary.sgstAmount || 0)}</p>
                   </div>
                   <div className="bg-white dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] rounded-xl p-6 shadow-sm text-center">
                     <p className="text-xs font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-2">IGST</p>
-                    <p className="text-2xl font-bold text-purple-600 dark:text-purple-400">{curr} {fmt(taxSummary.igstAmount || 0)}</p>
+                    <p className="text-2xl font-bold text-[var(--color-primary)] dark:text-[var(--color-primary)]">{curr} {fmt(taxSummary.igstAmount || 0)}</p>
                   </div>
                   <div className="bg-white dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] rounded-xl p-6 shadow-sm text-center">
                     <p className="text-xs font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-2">Cess</p>
@@ -610,7 +610,7 @@ export default function CreditNoteDetails() {
                   <div className="border border-zinc-100 dark:border-[#2A2F3D] rounded-xl overflow-hidden shadow-sm bg-white dark:bg-[#161922]">
                     <div className="bg-zinc-50/80 dark:bg-[#1D212C] px-4 py-3 border-b border-zinc-100 dark:border-[#2A2F3D] font-semibold text-zinc-800 dark:text-zinc-100 flex items-center gap-2 text-sm justify-between">
                       <div className="flex items-center gap-2">
-                        <BookOpen size={16} className="text-indigo-500" /> GL Journal Entry
+                        <BookOpen size={16} className="text-[var(--color-primary)]" /> GL Journal Entry
                       </div>
                       <span className="text-xs font-mono bg-white dark:bg-[#1D212C] text-zinc-800 dark:text-zinc-200 px-2 py-1 rounded border border-zinc-200 dark:border-[#2A2F3D]">Ref: {glPosting.journalId || 'N/A'}</span>
                     </div>
@@ -629,7 +629,7 @@ export default function CreditNoteDetails() {
                 ) : (
                   <div className="border border-zinc-100 dark:border-[#2A2F3D] rounded-xl overflow-hidden shadow-sm bg-white dark:bg-[#161922]">
                     <div className="bg-zinc-50/80 dark:bg-[#1D212C] px-4 py-3 border-b border-zinc-100 dark:border-[#2A2F3D] font-semibold text-zinc-800 dark:text-zinc-100 flex items-center gap-2 text-sm">
-                      <FileDigit size={16} className="text-purple-500" /> Ledger Impacts
+                      <FileDigit size={16} className="text-[var(--color-primary)]" /> Ledger Impacts
                     </div>
                     <div className="p-4 grid grid-cols-1 md:grid-cols-2 gap-4">
                       {Object.entries(ledgerImpact).map(([key, value]) => (
@@ -675,7 +675,7 @@ export default function CreditNoteDetails() {
               <div className="animate-in fade-in slide-in-from-bottom-2 duration-300 h-full">
                  <div className="border border-zinc-100 dark:border-[#2A2F3D] rounded-xl overflow-hidden shadow-sm bg-white dark:bg-[#161922]">
                   <div className="bg-zinc-50/80 dark:bg-[#1D212C] px-4 py-3 border-b border-zinc-100 dark:border-[#2A2F3D] font-semibold text-zinc-800 dark:text-zinc-100 flex items-center gap-2 text-sm">
-                    <Network size={16} className="text-indigo-500" /> Related Documents
+                    <Network size={16} className="text-[var(--color-primary)]" /> Related Documents
                   </div>
                   <div className="p-4 flex gap-4 flex-wrap">
                     {relatedDocuments.salesInvoiceId ? (
@@ -805,7 +805,7 @@ export default function CreditNoteDetails() {
                 required
                 value={formData.noteDate}
                 onChange={e => setFormData({ ...formData, noteDate: e.target.value })}
-                className="w-full px-3 py-2 bg-zinc-50 dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] rounded-lg text-sm text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-zinc-900/10/20 focus:border-zinc-400 transition-all"
+                className="w-full px-3 py-2 bg-zinc-50 dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] rounded-lg text-sm text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-zinc-900/10/20 focus:border-zinc-400 transition-colors"
               />
             </div>
             <div>
@@ -814,7 +814,7 @@ export default function CreditNoteDetails() {
                 type="text"
                 value={formData.referenceNo}
                 onChange={e => setFormData({ ...formData, referenceNo: e.target.value })}
-                className="w-full px-3 py-2 bg-zinc-50 dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] rounded-lg text-sm text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-zinc-900/10/20 focus:border-zinc-400 transition-all"
+                className="w-full px-3 py-2 bg-zinc-50 dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] rounded-lg text-sm text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-zinc-900/10/20 focus:border-zinc-400 transition-colors"
                 placeholder="Optional"
               />
             </div>
@@ -823,7 +823,7 @@ export default function CreditNoteDetails() {
               <textarea
                 value={formData.reason}
                 onChange={e => setFormData({ ...formData, reason: e.target.value })}
-                className="w-full px-3 py-2 bg-zinc-50 dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] rounded-lg text-sm text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-zinc-900/10/20 focus:border-zinc-400 transition-all min-h-[64px] resize-y"
+                className="w-full px-3 py-2 bg-zinc-50 dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] rounded-lg text-sm text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-zinc-900/10/20 focus:border-zinc-400 transition-colors min-h-[64px] resize-y"
                 placeholder="Reason for credit note"
               />
             </div>

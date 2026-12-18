@@ -270,7 +270,7 @@ export default function ExpenseCategoriesManagement() {
       id: 'edit',
       label: 'Edit',
       icon: <Edit2 size={15} />,
-      className: 'hover:text-indigo-600 hover:bg-indigo-50 text-zinc-400',
+      className: 'hover:text-[var(--color-primary)] hover:bg-[var(--color-primary-light)] text-zinc-400',
       onClick: (row) => handleEdit(row)
     },
     {

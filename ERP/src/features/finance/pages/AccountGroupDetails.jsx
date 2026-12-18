@@ -162,8 +162,8 @@ export default function AccountGroupDetails() {
     {
       label: 'View Journal Entries',
       icon: FileText,
-      iconBg: 'bg-purple-50',
-      iconColor: 'text-purple-600',
+      iconBg: 'bg-[var(--color-primary-light)]',
+      iconColor: 'text-[var(--color-primary)]',
       onClick: () => setActiveTab('journals')
     }
   ];
@@ -212,7 +212,7 @@ export default function AccountGroupDetails() {
                   <button
                     key={tab.id}
                     onClick={() => setActiveTab(tab.id)}
-                    className={`flex items-center justify-center gap-2 px-2 py-2 text-xs xl:text-sm font-semibold rounded-md transition-all outline-none ${
+                    className={`flex items-center justify-center gap-2 px-2 py-2 text-xs xl:text-sm font-semibold rounded-md transition-colors outline-none ${
                       activeTab === tab.id 
                         ? 'bg-white dark:bg-[#161922] text-zinc-900 dark:text-zinc-100 shadow-[0_1px_3px_rgba(0,0,0,0.05)] border border-zinc-200/60 dark:border-[#2A2F3D]' 
                         : 'text-zinc-500 dark:text-zinc-400 hover:text-zinc-800 dark:hover:text-zinc-200 hover:bg-zinc-100/80 dark:hover:bg-[#222736] border border-transparent'
@@ -237,25 +237,25 @@ export default function AccountGroupDetails() {
                     <div className="p-6 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
                       <div className="p-5 bg-zinc-50 dark:bg-[#1D212C] rounded-md border border-zinc-100 dark:border-[#2A2F3D]">
                         <p className="text-[10px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-2">Opening Balance</p>
-                        <p className="text-xl font-black text-zinc-900 dark:text-zinc-100">₹{fmt(Math.abs(group.openingBalance || 0))}</p>
+                        <p className="text-xl font-bold text-zinc-900 dark:text-zinc-100">₹{fmt(Math.abs(group.openingBalance || 0))}</p>
                       </div>
                       <div className="p-5 bg-zinc-50 dark:bg-[#1D212C] rounded-md border border-zinc-100 dark:border-[#2A2F3D]">
                         <p className="text-[10px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-2">Total Debit</p>
-                        <p className="text-xl font-black text-rose-600 dark:text-rose-400">₹{fmt(group.totalDebit || 0)}</p>
+                        <p className="text-xl font-bold text-rose-600 dark:text-rose-400">₹{fmt(group.totalDebit || 0)}</p>
                       </div>
                       <div className="p-5 bg-zinc-50 dark:bg-[#1D212C] rounded-md border border-zinc-100 dark:border-[#2A2F3D]">
                         <p className="text-[10px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-2">Total Credit</p>
-                        <p className="text-xl font-black text-emerald-600 dark:text-emerald-400">₹{fmt(group.totalCredit || 0)}</p>
+                        <p className="text-xl font-bold text-emerald-600 dark:text-emerald-400">₹{fmt(group.totalCredit || 0)}</p>
                       </div>
                       <div className="p-5 bg-zinc-50 dark:bg-[#1D212C] rounded-md border border-zinc-100 dark:border-[#2A2F3D] md:col-span-1">
                         <p className="text-[10px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-2">Net Balance</p>
-                        <p className={`text-xl font-black ${(group.netBalance || 0) < 0 ? 'text-emerald-600' : 'text-rose-600'}`}>
+                        <p className={`text-xl font-bold ${(group.netBalance || 0) < 0 ? 'text-emerald-600' : 'text-rose-600'}`}>
                           ₹{fmt(Math.abs(group.netBalance || 0))}
                         </p>
                       </div>
                       <div className="p-5 bg-zinc-50 dark:bg-[#1D212C] rounded-md border border-zinc-100 dark:border-[#2A2F3D] md:col-span-2">
                         <p className="text-[10px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-2">Closing Balance</p>
-                        <p className="text-xl font-black text-blue-600 dark:text-blue-400">₹{fmt(Math.abs(group.closingBalance || group.netBalance || 0))}</p>
+                        <p className="text-xl font-bold text-blue-600 dark:text-blue-400">₹{fmt(Math.abs(group.closingBalance || group.netBalance || 0))}</p>
                       </div>
                     </div>
                   </div>
@@ -343,7 +343,7 @@ export default function AccountGroupDetails() {
                               <td className={`p-4 text-right font-bold ${(ledger.currentBalance || 0) < 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}`}>
                                 ₹{fmt(Math.abs(ledger.currentBalance || 0))}
                               </td>
-                              <td className="p-4 text-right font-black text-zinc-900 dark:text-zinc-100">₹{fmt(Math.abs(ledger.closingBalance || 0))}</td>
+                              <td className="p-4 text-right font-bold text-zinc-900 dark:text-zinc-100">₹{fmt(Math.abs(ledger.closingBalance || 0))}</td>
                               <td className="p-4 text-center">
                                 <span className={`inline-flex px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider border ${ledger.isActive !== false ? 'bg-emerald-50 dark:bg-emerald-950/30 text-emerald-700 dark:text-emerald-400 border-emerald-200 dark:border-emerald-800/60' : 'bg-zinc-100 dark:bg-[#2A2F3D] text-zinc-600 dark:text-zinc-400 border-zinc-200 dark:border-zinc-700'}`}>
                                   {ledger.isActive !== false ? 'Active' : 'Inactive'}
@@ -388,7 +388,7 @@ export default function AccountGroupDetails() {
                               <td className="p-4 font-mono text-xs text-zinc-600 dark:text-zinc-400">{child.code}</td>
                               <td className="p-4 font-medium text-zinc-900 dark:text-zinc-100">{child.name}</td>
                               <td className="p-4 text-center font-bold text-zinc-700 dark:text-zinc-300">{child.totalLedgers || 0}</td>
-                              <td className={`p-4 text-right font-black ${(child.netBalance || 0) < 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}`}>
+                              <td className={`p-4 text-right font-bold ${(child.netBalance || 0) < 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}`}>
                                 ₹{fmt(Math.abs(child.netBalance || 0))}
                               </td>
                               <td className="p-4 text-right sticky right-0 bg-white dark:bg-[#161922] shadow-[-10px_0_15px_-3px_rgba(0,0,0,0.05)]">
@@ -488,7 +488,7 @@ export default function AccountGroupDetails() {
                     
                     {group.parentGroupName && (
                       <>
-                        <div className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40 w-full text-center p-4 rounded-xl border border-zinc-200 dark:border-[#2A2F3D] bg-zinc-50 dark:bg-[#1D212C] shadow-sm cursor-pointer hover:border-zinc-400 dark:hover:border-zinc-500 transition-all" onClick={() => group.parentGroupId && navigate(buildPath(`/accounts/masters/account-groups/${group.parentGroupId}`))} role="button" tabIndex={0} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); (() => group.parentGroupId && navigate(buildPath(`/accounts/masters/account-groups/${group.parentGroupId}`)))(e); } }}>
+                        <div className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40 w-full text-center p-4 rounded-xl border border-zinc-200 dark:border-[#2A2F3D] bg-zinc-50 dark:bg-[#1D212C] shadow-sm cursor-pointer hover:border-zinc-400 dark:hover:border-zinc-500 transition-colors" onClick={() => group.parentGroupId && navigate(buildPath(`/accounts/masters/account-groups/${group.parentGroupId}`))} role="button" tabIndex={0} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); (() => group.parentGroupId && navigate(buildPath(`/accounts/masters/account-groups/${group.parentGroupId}`)))(e); } }}>
                           <p className="text-[10px] font-bold text-zinc-400 dark:text-zinc-500 uppercase tracking-wider mb-1">Parent Group</p>
                           <p className="font-bold text-zinc-900 dark:text-zinc-100 text-lg">{group.parentGroupName}</p>
                         </div>
@@ -499,7 +499,7 @@ export default function AccountGroupDetails() {
                     <div className="w-full text-center p-4 rounded-xl border-2 border-zinc-900 dark:border-zinc-400 bg-white dark:bg-[#1D212C] shadow-md relative">
                       <div className="absolute -left-2 top-1/2 -translate-y-1/2 w-4 h-4 bg-zinc-900 dark:bg-zinc-400 rounded-full border-2 border-white dark:border-[#1D212C]"></div>
                       <p className="text-[10px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Current Group (Level {group.levelDepth ?? 1})</p>
-                      <p className="font-black text-zinc-900 dark:text-zinc-100 text-xl">{group.name}</p>
+                      <p className="font-bold text-zinc-900 dark:text-zinc-100 text-xl">{group.name}</p>
                       <p className="text-xs font-mono font-bold text-zinc-500 dark:text-zinc-400 mt-1">{group.code}</p>
                     </div>
 
@@ -512,7 +512,7 @@ export default function AccountGroupDetails() {
                         </div>
                         <div className="flex gap-4 justify-center flex-wrap" style={{width: 'max-content'}}>
                           {group.childGroups.map(child => (
-                            <div key={child.id} className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40 w-40 text-center p-3 rounded-xl border border-zinc-200 dark:border-[#2A2F3D] bg-white dark:bg-[#1D212C] shadow-sm flex-shrink-0 cursor-pointer hover:border-zinc-400 dark:hover:border-zinc-500 hover:shadow-md transition-all" onClick={() => navigate(buildPath(`/accounts/masters/account-groups/${child.id}`))} role="button" tabIndex={0} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); (() => navigate(buildPath(`/accounts/masters/account-groups/${child.id}`)))(e); } }}>
+                            <div key={child.id} className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40 w-40 text-center p-3 rounded-xl border border-zinc-200 dark:border-[#2A2F3D] bg-white dark:bg-[#1D212C] shadow-sm flex-shrink-0 cursor-pointer hover:border-zinc-400 dark:hover:border-zinc-500 hover:shadow-md transition-colors" onClick={() => navigate(buildPath(`/accounts/masters/account-groups/${child.id}`))} role="button" tabIndex={0} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); (() => navigate(buildPath(`/accounts/masters/account-groups/${child.id}`)))(e); } }}>
                               <p className="font-bold text-zinc-900 dark:text-zinc-100 text-sm truncate" title={child.name}>{child.name}</p>
                               <p className="text-[10px] font-mono font-bold text-zinc-500 dark:text-zinc-400 mt-1">{child.code}</p>
                             </div>

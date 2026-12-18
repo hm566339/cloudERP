@@ -72,7 +72,7 @@ export default function LandingPricing() {
             <button
               type="button"
               onClick={() => setIsAnnual(false)}
-              className={`px-4 py-2 rounded-xl text-xs font-bold transition-all ${
+              className={`px-4 py-2 rounded-xl text-xs font-bold transition-colors ${
                 !isAnnual
                   ? 'bg-[#344454] dark:bg-[#34B68A] text-white dark:text-[#17191D] shadow-xs'
                   : 'text-[#475768] dark:text-[#8B9BB4] hover:text-[#344454] dark:hover:text-white'
@@ -83,7 +83,7 @@ export default function LandingPricing() {
             <button
               type="button"
               onClick={() => setIsAnnual(true)}
-              className={`px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 ${
+              className={`px-4 py-2 rounded-xl text-xs font-bold transition-colors flex items-center gap-1.5 ${
                 isAnnual
                   ? 'bg-[#344454] dark:bg-[#34B68A] text-white dark:text-[#17191D] shadow-xs'
                   : 'text-[#475768] dark:text-[#8B9BB4] hover:text-[#344454] dark:hover:text-white'
@@ -222,7 +222,7 @@ export default function LandingPricing() {
                         setInquiryError('');
                         setEnterpriseModalOpen(true);
                       }}
-                      className="w-full inline-flex items-center justify-center gap-1.5 py-3 px-4 rounded-xl text-xs font-bold transition-all shadow-xs group bg-[#8B9BB4] dark:bg-[#34B68A] text-[#344454] dark:text-[#17191D] hover:bg-[#B8C896] dark:hover:bg-[#34B68A] cursor-pointer"
+                      className="w-full inline-flex items-center justify-center gap-1.5 py-3 px-4 rounded-xl text-xs font-bold transition-colors shadow-xs group bg-[#8B9BB4] dark:bg-[#34B68A] text-[#344454] dark:text-[#17191D] hover:bg-[#B8C896] dark:hover:bg-[#34B68A] cursor-pointer"
                     >
                       <span>{plan.ctaText}</span>
                       <ArrowRight size={14} className="group-hover:translate-x-1 transition-transform" />
@@ -234,7 +234,7 @@ export default function LandingPricing() {
                           ? '/try-free?plan=TRIAL'
                           : `/try-free?plan=${encodeURIComponent(plan.code)}&billing=${isAnnual ? 'ANNUAL' : 'MONTHLY'}`
                       }
-                      className={`w-full inline-flex items-center justify-center gap-1.5 py-3 px-4 rounded-xl text-xs font-bold transition-all shadow-xs group ${
+                      className={`w-full inline-flex items-center justify-center gap-1.5 py-3 px-4 rounded-xl text-xs font-bold transition-colors shadow-xs group ${
                         isTrial
                           ? 'bg-[#344454] dark:bg-[#34B68A] text-white dark:text-[#17191D] hover:bg-[#475768] dark:hover:bg-[#34B68A]'
                           : 'bg-[#E2E7EC] dark:bg-[#292E35] text-[#344454] dark:text-[#E5E7EB] hover:bg-[#D8DFE6] dark:hover:bg-[#343A43] border border-[#CBD3DC] dark:border-[#343A43]'
@@ -297,7 +297,7 @@ export default function LandingPricing() {
                   return (
                     <div
                       key={index}
-                      className={`rounded-2xl border transition-all duration-300 overflow-hidden ${
+                      className={`rounded-2xl border transition-colors duration-300 overflow-hidden ${
                         isOpen
                           ? 'bg-[#FFFFFF] dark:bg-[#19231B] border-[#34B68A] dark:border-[#34B68A] shadow-md dark:shadow-[0_12px_30px_rgba(0,0,0,0.45)]'
                           : 'bg-[#F6F8FA] dark:bg-[#22262C] border-[#CBD3DC] dark:border-[#343A43] hover:border-[#8B9BB4] dark:hover:border-[#34B68A]/50'
@@ -324,7 +324,7 @@ export default function LandingPricing() {
                           <span className="leading-snug">{item.question}</span>
                         </div>
                         <span
-                          className={`w-7 h-7 rounded-xl flex items-center justify-center shrink-0 transition-all duration-300 ${
+                          className={`w-7 h-7 rounded-xl flex items-center justify-center shrink-0 transition-colors duration-300 ${
                             isOpen
                               ? 'rotate-180 bg-[#D8DFE6] dark:bg-[#292E35] text-[#34B68A] dark:text-[#34B68A]'
                               : 'bg-[#E2E7EC] dark:bg-[#292E35] text-[#475768] dark:text-[#8B9BB4]'
@@ -339,7 +339,7 @@ export default function LandingPricing() {
                         id={faqContentId}
                         role="region"
                         aria-labelledby={faqButtonId}
-                        className={`grid transition-all duration-300 ease-out ${
+                        className={`grid transition-colors duration-300 ease-out ${
                           isOpen ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'
                         }`}
                       >
@@ -361,7 +361,7 @@ export default function LandingPricing() {
       {/* Enterprise Inquiry / Direct Checkout Modal */}
       {enterpriseModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4">
-          <div className="w-full max-w-lg rounded-2xl bg-[#F6F8FA] dark:bg-[#22262C] border border-[#CBD3DC] dark:border-[#343A43] p-6 sm:p-7 shadow-2xl space-y-4">
+          <div className="w-full max-w-lg rounded-2xl bg-[#F6F8FA] dark:bg-[#22262C] border border-[#CBD3DC] dark:border-[#343A43] p-6 sm:p-7 shadow-sm space-y-4">
             <div className="flex items-start justify-between gap-3">
               <div>
                 <h3 className="text-lg font-bold text-[#344454] dark:text-white">Enterprise Plan Inquiry</h3>

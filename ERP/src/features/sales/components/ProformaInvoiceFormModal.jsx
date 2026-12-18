@@ -701,7 +701,7 @@ export default function ProformaInvoiceFormModal({
       />
       {isAddProductOpen && (
         <div className="fixed inset-0 z-[400] flex items-center justify-center bg-zinc-900/60 backdrop-blur-sm p-4">
-          <div className="bg-white dark:bg-[#161922] w-full max-w-2xl h-[95vh] max-h-[95vh] rounded-xl shadow-2xl flex flex-col overflow-hidden animate-in zoom-in-95 duration-200 border border-zinc-200 dark:border-[#2A2F3D]">
+          <div className="bg-white dark:bg-[#161922] w-full max-w-2xl h-[95vh] max-h-[95vh] rounded-xl shadow-sm flex flex-col overflow-hidden animate-in zoom-in-95 duration-200 border border-zinc-200 dark:border-[#2A2F3D]">
             <div className="flex justify-between items-center px-5 py-4 border-b border-zinc-200 dark:border-[#2A2F3D] bg-zinc-50/80 dark:bg-[#1D212C] shrink-0">
               <div className="flex items-center gap-2">
                 <div className="w-8 h-8 rounded-lg bg-zinc-100 dark:bg-[#222736] flex items-center justify-center border border-zinc-200 dark:border-[#2A2F3D] text-zinc-700 dark:text-[#A0A6B5]">

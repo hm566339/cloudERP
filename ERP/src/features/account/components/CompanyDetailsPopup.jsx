@@ -31,7 +31,7 @@ export default function CompanyDetailsPopup({ open }) {
   return (
     <div
       ref={ref}
-      className={`absolute bottom-full left-0 right-0 mb-2 bg-[var(--color-surface)] dark:bg-[#161922] border border-[var(--color-border)] dark:border-[#2A2F3D] rounded-xl shadow-xl z-50 transition-all duration-200 ease-in-out ${
+      className={`absolute bottom-full left-0 right-0 mb-2 bg-[var(--color-surface)] dark:bg-[#161922] border border-[var(--color-border)] dark:border-[#2A2F3D] rounded-xl shadow-xl z-50 transition-colors duration-200 ease-in-out ${
         open ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-1 pointer-events-none'
       }`}
     >

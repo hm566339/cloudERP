@@ -685,11 +685,11 @@ export default function ReimbursementsTab({
         label: isExpanded ? 'Collapse' : 'View',
         tooltip: isExpanded ? 'Collapse Details' : 'View Details',
         'aria-label': isExpanded ? 'Collapse Details' : 'View Details',
-        icon: <Eye size={14} className={isExpanded ? 'text-indigo-600' : ''} />,
+        icon: <Eye size={14} className={isExpanded ? 'text-[var(--color-primary)]' : ''} />,
         onClick: () => {
           setExpandedRowId(prev => prev === row.id ? null : row.id);
         },
-        className: isExpanded ? 'text-indigo-600 dark:text-indigo-400 bg-indigo-50/80 dark:bg-indigo-950/40 rounded' : 'text-zinc-600 dark:text-zinc-400 hover:text-indigo-600 dark:hover:text-indigo-400',
+        className: isExpanded ? 'text-[var(--color-primary)] dark:text-[var(--color-primary)] bg-[var(--color-primary-light)]/80 dark:bg-[var(--color-primary-light)] rounded' : 'text-zinc-600 dark:text-zinc-400 hover:text-[var(--color-primary)] dark:hover:text-[var(--color-primary)]',
       },
       ...(row.audit ? [
         {

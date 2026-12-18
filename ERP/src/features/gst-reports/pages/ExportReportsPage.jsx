@@ -113,7 +113,7 @@ export default function ExportReportsPage() {
         {gstExportOptions.map((option) => (
           <div
             key={option.id}
-            className="bg-white dark:bg-card-dark rounded-xl border border-zinc-200 dark:border-border-dark shadow-xs p-5 flex flex-col justify-between gap-4 hover:border-zinc-300 dark:hover:border-zinc-600 transition-all group"
+            className="bg-white dark:bg-card-dark rounded-xl border border-zinc-200 dark:border-border-dark shadow-xs p-5 flex flex-col justify-between gap-4 hover:border-zinc-300 dark:hover:border-zinc-600 transition-colors group"
           >
             <div>
               <div className="flex items-center justify-between gap-2">

@@ -136,7 +136,7 @@ export default function Dashboard() {
           {isSuperAdmin && (
             <Link 
               to={buildPath('/super-admin/dashboard')} 
-              className="h-9 px-3.5 text-xs font-semibold text-zinc-700 dark:text-[#E6E8EE] hover:text-zinc-900 dark:hover:text-white bg-white dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] rounded-lg hover:bg-zinc-50 dark:hover:bg-[#222736] transition-all flex items-center gap-2 shadow-2xs"
+              className="h-9 px-3.5 text-xs font-semibold text-zinc-700 dark:text-[#E6E8EE] hover:text-zinc-900 dark:hover:text-white bg-white dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] rounded-lg hover:bg-zinc-50 dark:hover:bg-[#222736] transition-colors flex items-center gap-2 shadow-2xs"
             >
               <ShieldCheck size={15} className="text-zinc-500 dark:text-[#A0A6B5]" />
               <span>Global Admin</span>
@@ -145,7 +145,7 @@ export default function Dashboard() {
           {isAdmin && (
             <Link 
               to={buildPath('accounts/dashboard')} 
-              className="h-9 px-3.5 text-xs font-semibold text-zinc-700 dark:text-[#E6E8EE] hover:text-zinc-900 dark:hover:text-white bg-white dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] rounded-lg hover:bg-zinc-50 dark:hover:bg-[#222736] transition-all flex items-center gap-2 shadow-2xs"
+              className="h-9 px-3.5 text-xs font-semibold text-zinc-700 dark:text-[#E6E8EE] hover:text-zinc-900 dark:hover:text-white bg-white dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] rounded-lg hover:bg-zinc-50 dark:hover:bg-[#222736] transition-colors flex items-center gap-2 shadow-2xs"
             >
               <IndianRupee size={15} className="text-zinc-500 dark:text-[#A0A6B5]" />
               <span>Finance Center</span>
@@ -163,7 +163,7 @@ export default function Dashboard() {
                   <button
                     key={mod.id}
                     onClick={() => setActiveModule(mod.id)}
-                    className={`pb-3 text-xs font-bold uppercase tracking-wider border-b-2 transition-all whitespace-nowrap ${activeModule === mod.id
+                    className={`pb-3 text-xs font-bold uppercase tracking-wider border-b-2 transition-colors whitespace-nowrap ${activeModule === mod.id
                       ? 'border-primary dark:border-[#4C8DFF] text-primary dark:text-[#4C8DFF]'
                       : 'border-transparent text-zinc-400 dark:text-[#6B7184] hover:text-zinc-600 dark:hover:text-[#E6E8EE]'
                       }`}
@@ -197,10 +197,10 @@ export default function Dashboard() {
           {/* ── 4 Stat Cards ── */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
             {/* Total Users */}
-            <div className="bg-white dark:bg-[#161922] rounded-xl border border-zinc-200/90 dark:border-[#2A2F3D] shadow-2xs p-4 sm:p-5 transition-all hover:border-zinc-300 dark:hover:border-[#3A4154]">
+            <div className="bg-white dark:bg-[#161922] rounded-xl border border-zinc-200/90 dark:border-[#2A2F3D] shadow-2xs p-4 sm:p-5 transition-colors hover:border-zinc-300 dark:hover:border-[#3A4154]">
               <div className="flex items-center justify-between gap-2 mb-3">
                 <span className="text-[10px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5]">Total Users</span>
-                <div className="w-8 h-8 rounded-lg bg-indigo-50 dark:bg-indigo-950/40 flex items-center justify-center text-indigo-600 dark:text-indigo-400 shrink-0">
+                <div className="w-8 h-8 rounded-lg bg-[var(--color-primary-light)] dark:bg-[var(--color-primary-light)] flex items-center justify-center text-[var(--color-primary)] dark:text-[var(--color-primary)] shrink-0">
                   <Users size={16} />
                 </div>
               </div>
@@ -212,7 +212,7 @@ export default function Dashboard() {
             </div>
 
             {/* Active Sessions */}
-            <div className="bg-white dark:bg-[#161922] rounded-xl border border-zinc-200/90 dark:border-[#2A2F3D] shadow-2xs p-4 sm:p-5 transition-all hover:border-zinc-300 dark:hover:border-[#3A4154]">
+            <div className="bg-white dark:bg-[#161922] rounded-xl border border-zinc-200/90 dark:border-[#2A2F3D] shadow-2xs p-4 sm:p-5 transition-colors hover:border-zinc-300 dark:hover:border-[#3A4154]">
               <div className="flex items-center justify-between gap-2 mb-3">
                 <span className="text-[10px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5]">Active Sessions</span>
                 <div className="w-8 h-8 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 flex items-center justify-center text-emerald-600 dark:text-emerald-400 shrink-0">
@@ -227,10 +227,10 @@ export default function Dashboard() {
             </div>
 
             {/* Assigned Roles */}
-            <div className="bg-white dark:bg-[#161922] rounded-xl border border-zinc-200/90 dark:border-[#2A2F3D] shadow-2xs p-4 sm:p-5 transition-all hover:border-zinc-300 dark:hover:border-[#3A4154]">
+            <div className="bg-white dark:bg-[#161922] rounded-xl border border-zinc-200/90 dark:border-[#2A2F3D] shadow-2xs p-4 sm:p-5 transition-colors hover:border-zinc-300 dark:hover:border-[#3A4154]">
               <div className="flex items-center justify-between gap-2 mb-3">
                 <span className="text-[10px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5]">Assigned Roles</span>
-                <div className="w-8 h-8 rounded-lg bg-purple-50 dark:bg-purple-950/40 flex items-center justify-center text-purple-600 dark:text-purple-400 shrink-0">
+                <div className="w-8 h-8 rounded-lg bg-[var(--color-primary-light)] dark:bg-[var(--color-primary-light)] flex items-center justify-center text-[var(--color-primary)] dark:text-[var(--color-primary)] shrink-0">
                   <UserCheck size={16} />
                 </div>
               </div>
@@ -241,7 +241,7 @@ export default function Dashboard() {
             </div>
 
             {/* Active Modules */}
-            <div className="bg-white dark:bg-[#161922] rounded-xl border border-zinc-200/90 dark:border-[#2A2F3D] shadow-2xs p-4 sm:p-5 transition-all hover:border-zinc-300 dark:hover:border-[#3A4154]">
+            <div className="bg-white dark:bg-[#161922] rounded-xl border border-zinc-200/90 dark:border-[#2A2F3D] shadow-2xs p-4 sm:p-5 transition-colors hover:border-zinc-300 dark:hover:border-[#3A4154]">
               <div className="flex items-center justify-between gap-2 mb-3">
                 <span className="text-[10px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5]">Active Modules</span>
                 <div className="w-8 h-8 rounded-lg bg-blue-50 dark:bg-blue-950/40 flex items-center justify-center text-blue-600 dark:text-blue-400 shrink-0">
@@ -283,7 +283,7 @@ export default function Dashboard() {
 
                 const cardInner = (
                   <>
-                    <div className={`w-10 h-10 ${config.bg} rounded-xl flex items-center justify-center mb-2.5 transition-all shadow-2xs`}>
+                    <div className={`w-10 h-10 ${config.bg} rounded-xl flex items-center justify-center mb-2.5 transition-colors shadow-2xs`}>
                       <Icon className={config.color} size={18} strokeWidth={1.75} />
                     </div>
                     <span className={`text-xs font-semibold text-center leading-snug line-clamp-2 ${isActive ? 'text-zinc-800 dark:text-[#E6E8EE]' : 'text-zinc-400 dark:text-[#6B7184]'}`}>
@@ -299,9 +299,9 @@ export default function Dashboard() {
                   </>
                 );
 
-                const cardCls = `flex flex-col items-center justify-center p-4 bg-white dark:bg-[#161922] rounded-xl border transition-all ${
+                const cardCls = `flex flex-col items-center justify-center p-4 bg-white dark:bg-[#161922] rounded-xl border transition-colors ${
                   isCurrentPage 
-                    ? 'border-indigo-300 dark:border-indigo-500/60 ring-2 ring-indigo-500/10 dark:ring-indigo-500/30 shadow-2xs' 
+                    ? 'border-[var(--color-primary)]/40 dark:border-[var(--color-primary)]/40 ring-2 ring-[var(--color-primary)]/25 dark:ring-[var(--color-primary)]/25 shadow-2xs' 
                     : isActive 
                     ? 'border-zinc-200/90 dark:border-[#2A2F3D] shadow-2xs hover:border-zinc-300 dark:hover:border-[#3A4154] hover:shadow-sm cursor-pointer' 
                     : 'border-zinc-200/60 dark:border-[#2A2F3D] bg-zinc-50/60 dark:bg-[#1D212C]/40 opacity-65 grayscale cursor-not-allowed'
@@ -436,12 +436,12 @@ export default function Dashboard() {
             <div className="bg-white dark:bg-[#161922] rounded-xl border border-zinc-200/90 dark:border-[#2A2F3D] shadow-2xs flex flex-col overflow-hidden">
               <div className="p-4 sm:p-5 border-b border-zinc-100 dark:border-[#2A2F3D] flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                  <div className="w-7 h-7 rounded-lg bg-indigo-50 dark:bg-indigo-950/40 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0">
+                  <div className="w-7 h-7 rounded-lg bg-[var(--color-primary-light)] dark:bg-[var(--color-primary-light)] text-[var(--color-primary)] dark:text-[var(--color-primary)] flex items-center justify-center shrink-0">
                     <Briefcase size={15} />
                   </div>
                   <h3 className="text-sm font-bold text-zinc-900 dark:text-[#E6E8EE] tracking-tight">Roles & Assignments</h3>
                 </div>
-                <span className="px-2.5 py-1 text-[10px] font-semibold rounded-full bg-indigo-50 dark:bg-indigo-950/40 text-indigo-700 dark:text-indigo-400 border border-indigo-200/60 dark:border-indigo-900/60">
+                <span className="px-2.5 py-1 text-[10px] font-semibold rounded-full bg-[var(--color-primary-light)] dark:bg-[var(--color-primary-light)] text-[var(--color-primary)] dark:text-[var(--color-primary)] border border-[var(--color-primary)]/40 dark:border-[var(--color-primary)]/40">
                   {coData?.roles?.total ?? 0} Total Roles
                 </span>
               </div>
@@ -469,7 +469,7 @@ export default function Dashboard() {
             <div className="bg-white dark:bg-[#161922] rounded-xl border border-zinc-200/90 dark:border-[#2A2F3D] shadow-2xs p-5 flex flex-col justify-between">
               <div>
                 <div className="flex items-center gap-2 mb-3">
-                  <div className="w-7 h-7 rounded-lg bg-indigo-50 dark:bg-indigo-950/40 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0">
+                  <div className="w-7 h-7 rounded-lg bg-[var(--color-primary-light)] dark:bg-[var(--color-primary-light)] text-[var(--color-primary)] dark:text-[var(--color-primary)] flex items-center justify-center shrink-0">
                     <Building2 size={15} />
                   </div>
                   <h3 className="text-sm font-bold text-zinc-900 dark:text-[#E6E8EE] tracking-tight">Organization Profile</h3>
@@ -487,7 +487,7 @@ export default function Dashboard() {
                 </div>
                 <div className="flex items-center justify-between p-2.5 bg-zinc-50/80 dark:bg-[#1D212C] rounded-lg border border-zinc-200/80 dark:border-[#2A2F3D]">
                   <span className="text-xs font-medium text-zinc-600 dark:text-[#A0A6B5]">Company Code</span>
-                  <span className="text-xs font-bold font-mono text-indigo-600 dark:text-[#4C8DFF]">{selectedCompany?.code || 'N/A'}</span>
+                  <span className="text-xs font-bold font-mono text-[var(--color-primary)] dark:text-[#4C8DFF]">{selectedCompany?.code || 'N/A'}</span>
                 </div>
                 <div className="flex items-center justify-between p-2.5 bg-zinc-50/80 dark:bg-[#1D212C] rounded-lg border border-zinc-200/80 dark:border-[#2A2F3D]">
                   <span className="text-xs font-medium text-zinc-600 dark:text-[#A0A6B5]">Global ID</span>

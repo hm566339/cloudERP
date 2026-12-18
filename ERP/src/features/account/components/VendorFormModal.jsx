@@ -150,7 +150,7 @@ function SearchableAccountSelect({ accounts, apGroup, value, onChange, onCreateN
           onChange={handleSearchChange}
           onFocus={() => setIsFocused(true)}
           onKeyDown={handleKeyDown}
-          className="w-full h-9 pl-8 pr-8 bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-lg text-xs text-zinc-800 dark:text-[#E6E8EE] placeholder-zinc-400 focus:border-zinc-400 focus:ring-1 focus:ring-zinc-900/10 outline-none transition-all"
+          className="w-full h-9 pl-8 pr-8 bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-lg text-xs text-zinc-800 dark:text-[#E6E8EE] placeholder-zinc-400 focus:border-zinc-400 focus:ring-1 focus:ring-zinc-900/10 outline-none transition-colors"
         />
         {searchTerm && (
           <button
@@ -667,7 +667,7 @@ export default function VendorFormModal({ isOpen, onClose, initialData, onSucces
   return (
     <>
       <div className="fixed inset-0 bg-zinc-900/60 backdrop-blur-sm flex justify-center items-center z-[400] p-4">
-        <div className="bg-white dark:bg-[#161922] w-full max-w-5xl max-h-[90vh] flex flex-col shadow-2xl animate-slide-up border border-zinc-200 dark:border-[#2A2F3D] overflow-hidden rounded-md">
+        <div className="bg-white dark:bg-[#161922] w-full max-w-5xl max-h-[90vh] flex flex-col shadow-sm animate-slide-up border border-zinc-200 dark:border-[#2A2F3D] overflow-hidden rounded-md">
         
         {/* Header */}
         <div className="flex justify-between items-center px-5 py-4 border-b border-zinc-200 dark:border-[#2A2F3D] bg-zinc-50/80 dark:bg-[#1D212C] shrink-0">
@@ -690,19 +690,19 @@ export default function VendorFormModal({ isOpen, onClose, initialData, onSucces
               <div className="grid grid-cols-1 md:grid-cols-2 gap-x-5 gap-y-4">
                 <div className="space-y-1.5 max-w-md">
                   <label className="text-[11px] font-semibold text-zinc-700 dark:text-[#A0A6B5]">Vendor Code</label>
-                  <input type="text" name="vendorCode" value={formData.vendorCode} onChange={handleInputChange} className="w-full h-9 px-3 bg-zinc-50 dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] rounded-md text-xs font-medium text-zinc-900 dark:text-[#E6E8EE] focus:bg-white dark:focus:bg-[#161922] focus:border-zinc-900 dark:focus:border-blue-500 focus:ring-0 outline-none transition-all uppercase placeholder:normal-case placeholder:text-zinc-400" />
+                  <input type="text" name="vendorCode" value={formData.vendorCode} onChange={handleInputChange} className="w-full h-9 px-3 bg-zinc-50 dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] rounded-md text-xs font-medium text-zinc-900 dark:text-[#E6E8EE] focus:bg-white dark:focus:bg-[#161922] focus:border-zinc-900 dark:focus:border-blue-500 focus:ring-0 outline-none transition-colors uppercase placeholder:normal-case placeholder:text-zinc-400" />
                 </div>
                 <div className="space-y-1.5 max-w-md">
                   <label className="text-[11px] font-semibold text-zinc-700 dark:text-[#A0A6B5]">Vendor Name <span className="text-red-500">*</span></label>
-                  <input type="text" name="vendorName" value={formData.vendorName} onChange={handleInputChange} className="w-full h-9 px-3 bg-zinc-50 dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] rounded-md text-xs font-medium text-zinc-900 dark:text-[#E6E8EE] focus:bg-white dark:focus:bg-[#161922] focus:border-zinc-900 dark:focus:border-blue-500 focus:ring-0 outline-none transition-all placeholder:text-zinc-400" required />
+                  <input type="text" name="vendorName" value={formData.vendorName} onChange={handleInputChange} className="w-full h-9 px-3 bg-zinc-50 dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] rounded-md text-xs font-medium text-zinc-900 dark:text-[#E6E8EE] focus:bg-white dark:focus:bg-[#161922] focus:border-zinc-900 dark:focus:border-blue-500 focus:ring-0 outline-none transition-colors placeholder:text-zinc-400" required />
                 </div>
                 <div className="space-y-1.5 max-w-md">
                   <label className="text-[11px] font-semibold text-zinc-700 dark:text-[#A0A6B5]">Email</label>
-                  <input type="email" name="email" value={formData.email} onChange={handleInputChange} className="w-full h-9 px-3 bg-zinc-50 dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] rounded-md text-xs font-medium text-zinc-900 dark:text-[#E6E8EE] focus:bg-white dark:focus:bg-[#161922] focus:border-zinc-900 dark:focus:border-blue-500 focus:ring-0 outline-none transition-all placeholder:text-zinc-400" />
+                  <input type="email" name="email" value={formData.email} onChange={handleInputChange} className="w-full h-9 px-3 bg-zinc-50 dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] rounded-md text-xs font-medium text-zinc-900 dark:text-[#E6E8EE] focus:bg-white dark:focus:bg-[#161922] focus:border-zinc-900 dark:focus:border-blue-500 focus:ring-0 outline-none transition-colors placeholder:text-zinc-400" />
                 </div>
                 <div className="space-y-1.5 max-w-md">
                   <label className="text-[11px] font-semibold text-zinc-700 dark:text-[#A0A6B5]">Phone</label>
-                  <input type="text" name="phone" value={formData.phone} onChange={handleInputChange} className="w-full h-9 px-3 bg-zinc-50 dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] rounded-md text-xs font-medium text-zinc-900 dark:text-[#E6E8EE] focus:bg-white dark:focus:bg-[#161922] focus:border-zinc-900 dark:focus:border-blue-500 focus:ring-0 outline-none transition-all placeholder:text-zinc-400" />
+                  <input type="text" name="phone" value={formData.phone} onChange={handleInputChange} className="w-full h-9 px-3 bg-zinc-50 dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] rounded-md text-xs font-medium text-zinc-900 dark:text-[#E6E8EE] focus:bg-white dark:focus:bg-[#161922] focus:border-zinc-900 dark:focus:border-blue-500 focus:ring-0 outline-none transition-colors placeholder:text-zinc-400" />
                 </div>
               </div>
             </div>
@@ -713,23 +713,23 @@ export default function VendorFormModal({ isOpen, onClose, initialData, onSucces
               <div className="grid grid-cols-1 md:grid-cols-2 gap-x-5 gap-y-4">
                 <div className="space-y-1.5 md:col-span-2">
                   <label className="text-[11px] font-semibold text-zinc-700 dark:text-[#A0A6B5]">Address Line 1</label>
-                  <input type="text" name="addressLine1" value={formData.addressLine1} onChange={handleInputChange} className="w-full h-9 px-3 bg-zinc-50 dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] rounded-md text-xs font-medium text-zinc-900 dark:text-[#E6E8EE] focus:bg-white dark:focus:bg-[#161922] focus:border-zinc-900 dark:focus:border-blue-500 focus:ring-0 outline-none transition-all placeholder:text-zinc-400" />
+                  <input type="text" name="addressLine1" value={formData.addressLine1} onChange={handleInputChange} className="w-full h-9 px-3 bg-zinc-50 dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] rounded-md text-xs font-medium text-zinc-900 dark:text-[#E6E8EE] focus:bg-white dark:focus:bg-[#161922] focus:border-zinc-900 dark:focus:border-blue-500 focus:ring-0 outline-none transition-colors placeholder:text-zinc-400" />
                 </div>
                 <div className="space-y-1.5 max-w-md">
                   <label className="text-[11px] font-semibold text-zinc-700 dark:text-[#A0A6B5]">City</label>
-                  <input type="text" name="city" value={formData.city} onChange={handleInputChange} className="w-full h-9 px-3 bg-zinc-50 dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] rounded-md text-xs font-medium text-zinc-900 dark:text-[#E6E8EE] focus:bg-white dark:focus:bg-[#161922] focus:border-zinc-900 dark:focus:border-blue-500 focus:ring-0 outline-none transition-all placeholder:text-zinc-400" />
+                  <input type="text" name="city" value={formData.city} onChange={handleInputChange} className="w-full h-9 px-3 bg-zinc-50 dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] rounded-md text-xs font-medium text-zinc-900 dark:text-[#E6E8EE] focus:bg-white dark:focus:bg-[#161922] focus:border-zinc-900 dark:focus:border-blue-500 focus:ring-0 outline-none transition-colors placeholder:text-zinc-400" />
                 </div>
                 <div className="space-y-1.5 max-w-md">
                   <label className="text-[11px] font-semibold text-zinc-700 dark:text-[#A0A6B5]">State</label>
-                  <input type="text" name="state" value={formData.state} onChange={handleInputChange} className="w-full h-9 px-3 bg-zinc-50 dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] rounded-md text-xs font-medium text-zinc-900 dark:text-[#E6E8EE] focus:bg-white dark:focus:bg-[#161922] focus:border-zinc-900 dark:focus:border-blue-500 focus:ring-0 outline-none transition-all placeholder:text-zinc-400" />
+                  <input type="text" name="state" value={formData.state} onChange={handleInputChange} className="w-full h-9 px-3 bg-zinc-50 dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] rounded-md text-xs font-medium text-zinc-900 dark:text-[#E6E8EE] focus:bg-white dark:focus:bg-[#161922] focus:border-zinc-900 dark:focus:border-blue-500 focus:ring-0 outline-none transition-colors placeholder:text-zinc-400" />
                 </div>
                 <div className="space-y-1.5 max-w-md">
                   <label className="text-[11px] font-semibold text-zinc-700 dark:text-[#A0A6B5]">Country</label>
-                  <input type="text" name="country" value={formData.country} onChange={handleInputChange} className="w-full h-9 px-3 bg-zinc-50 dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] rounded-md text-xs font-medium text-zinc-900 dark:text-[#E6E8EE] focus:bg-white dark:focus:bg-[#161922] focus:border-zinc-900 dark:focus:border-blue-500 focus:ring-0 outline-none transition-all placeholder:text-zinc-400" />
+                  <input type="text" name="country" value={formData.country} onChange={handleInputChange} className="w-full h-9 px-3 bg-zinc-50 dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] rounded-md text-xs font-medium text-zinc-900 dark:text-[#E6E8EE] focus:bg-white dark:focus:bg-[#161922] focus:border-zinc-900 dark:focus:border-blue-500 focus:ring-0 outline-none transition-colors placeholder:text-zinc-400" />
                 </div>
                 <div className="space-y-1.5 max-w-md">
                   <label className="text-[11px] font-semibold text-zinc-700 dark:text-[#A0A6B5]">Pin Code</label>
-                  <input type="text" name="pinCode" value={formData.pinCode} onChange={handleInputChange} className="w-full h-9 px-3 bg-zinc-50 dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] rounded-md text-xs font-medium text-zinc-900 dark:text-[#E6E8EE] focus:bg-white dark:focus:bg-[#161922] focus:border-zinc-900 dark:focus:border-blue-500 focus:ring-0 outline-none transition-all placeholder:text-zinc-400" />
+                  <input type="text" name="pinCode" value={formData.pinCode} onChange={handleInputChange} className="w-full h-9 px-3 bg-zinc-50 dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] rounded-md text-xs font-medium text-zinc-900 dark:text-[#E6E8EE] focus:bg-white dark:focus:bg-[#161922] focus:border-zinc-900 dark:focus:border-blue-500 focus:ring-0 outline-none transition-colors placeholder:text-zinc-400" />
                 </div>
               </div>
             </div>
@@ -758,19 +758,19 @@ export default function VendorFormModal({ isOpen, onClose, initialData, onSucces
                 </div>
                 <div className="space-y-1.5 max-w-md">
                   <label className="text-[11px] font-semibold text-zinc-700 dark:text-[#A0A6B5]">Credit Limit (₹) <span className="text-red-500">*</span></label>
-                  <input type="number" step="0.01" name="creditLimit" value={formData.creditLimit} onChange={handleInputChange} className="w-full h-9 px-3 bg-zinc-50 dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] rounded-md text-xs font-medium text-zinc-900 dark:text-[#E6E8EE] focus:bg-white dark:focus:bg-[#161922] focus:border-zinc-900 dark:focus:border-blue-500 focus:ring-0 outline-none transition-all placeholder:text-zinc-400" />
+                  <input type="number" step="0.01" name="creditLimit" value={formData.creditLimit} onChange={handleInputChange} className="w-full h-9 px-3 bg-zinc-50 dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] rounded-md text-xs font-medium text-zinc-900 dark:text-[#E6E8EE] focus:bg-white dark:focus:bg-[#161922] focus:border-zinc-900 dark:focus:border-blue-500 focus:ring-0 outline-none transition-colors placeholder:text-zinc-400" />
                 </div>
                 <div className="space-y-1.5 max-w-md">
                   <label className="text-[11px] font-semibold text-zinc-700 dark:text-[#A0A6B5]">Opening Balance</label>
-                  <input type="number" step="0.01" name="openingBalance" value={formData.openingBalance} onChange={handleInputChange} className="w-full h-9 px-3 bg-zinc-50 dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] rounded-md text-xs font-medium text-zinc-900 dark:text-[#E6E8EE] focus:bg-white dark:focus:bg-[#161922] focus:border-zinc-900 dark:focus:border-blue-500 focus:ring-0 outline-none transition-all placeholder:text-zinc-400" />
+                  <input type="number" step="0.01" name="openingBalance" value={formData.openingBalance} onChange={handleInputChange} className="w-full h-9 px-3 bg-zinc-50 dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] rounded-md text-xs font-medium text-zinc-900 dark:text-[#E6E8EE] focus:bg-white dark:focus:bg-[#161922] focus:border-zinc-900 dark:focus:border-blue-500 focus:ring-0 outline-none transition-colors placeholder:text-zinc-400" />
                 </div>
                 <div className="space-y-1.5 max-w-md">
                   <label className="text-[11px] font-semibold text-zinc-700 dark:text-[#A0A6B5]">Opening Balance Date</label>
-                  <input type="date" name="openingBalanceDate" value={formData.openingBalanceDate} onChange={handleInputChange} className="w-full h-9 px-3 bg-zinc-50 dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] rounded-md text-xs font-medium text-zinc-900 dark:text-[#E6E8EE] focus:bg-white dark:focus:bg-[#161922] focus:border-zinc-900 dark:focus:border-blue-500 focus:ring-0 outline-none transition-all placeholder:text-zinc-400" />
+                  <input type="date" name="openingBalanceDate" value={formData.openingBalanceDate} onChange={handleInputChange} className="w-full h-9 px-3 bg-zinc-50 dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] rounded-md text-xs font-medium text-zinc-900 dark:text-[#E6E8EE] focus:bg-white dark:focus:bg-[#161922] focus:border-zinc-900 dark:focus:border-blue-500 focus:ring-0 outline-none transition-colors placeholder:text-zinc-400" />
                 </div>
                 <div className="space-y-1.5 max-w-md">
                   <label className="text-[11px] font-semibold text-zinc-700 dark:text-[#A0A6B5]">Payment Term (Days)</label>
-                  <input type="number" name="paymentTermDays" value={formData.paymentTermDays} onChange={handleInputChange} className="w-full h-9 px-3 bg-zinc-50 dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] rounded-md text-xs font-medium text-zinc-900 dark:text-[#E6E8EE] focus:bg-white dark:focus:bg-[#161922] focus:border-zinc-900 dark:focus:border-blue-500 focus:ring-0 outline-none transition-all placeholder:text-zinc-400" />
+                  <input type="number" name="paymentTermDays" value={formData.paymentTermDays} onChange={handleInputChange} className="w-full h-9 px-3 bg-zinc-50 dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] rounded-md text-xs font-medium text-zinc-900 dark:text-[#E6E8EE] focus:bg-white dark:focus:bg-[#161922] focus:border-zinc-900 dark:focus:border-blue-500 focus:ring-0 outline-none transition-colors placeholder:text-zinc-400" />
                 </div>
                 <div className="space-y-1.5 max-w-md">
                   <label className="text-[11px] font-semibold text-zinc-700 dark:text-[#A0A6B5]">Default Currency</label>
@@ -787,11 +787,11 @@ export default function VendorFormModal({ isOpen, onClose, initialData, onSucces
               <div className="grid grid-cols-1 md:grid-cols-2 gap-x-5 gap-y-4">
                 <div className="space-y-1.5 max-w-md">
                   <label className="text-[11px] font-semibold text-zinc-700 dark:text-[#A0A6B5]">GSTIN</label>
-                  <input type="text" name="gstin" value={formData.gstin} onChange={handleInputChange} className="w-full h-9 px-3 bg-zinc-50 dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] rounded-md text-xs font-medium text-zinc-900 dark:text-[#E6E8EE] focus:bg-white dark:focus:bg-[#161922] focus:border-zinc-900 dark:focus:border-blue-500 focus:ring-0 outline-none transition-all uppercase placeholder:normal-case placeholder:text-zinc-400" />
+                  <input type="text" name="gstin" value={formData.gstin} onChange={handleInputChange} className="w-full h-9 px-3 bg-zinc-50 dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] rounded-md text-xs font-medium text-zinc-900 dark:text-[#E6E8EE] focus:bg-white dark:focus:bg-[#161922] focus:border-zinc-900 dark:focus:border-blue-500 focus:ring-0 outline-none transition-colors uppercase placeholder:normal-case placeholder:text-zinc-400" />
                 </div>
                 <div className="space-y-1.5 max-w-md">
                   <label className="text-[11px] font-semibold text-zinc-700 dark:text-[#A0A6B5]">PAN Number</label>
-                  <input type="text" name="panNo" value={formData.panNo} onChange={handleInputChange} className="w-full h-9 px-3 bg-zinc-50 dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] rounded-md text-xs font-medium text-zinc-900 dark:text-[#E6E8EE] focus:bg-white dark:focus:bg-[#161922] focus:border-zinc-900 dark:focus:border-blue-500 focus:ring-0 outline-none transition-all uppercase placeholder:normal-case placeholder:text-zinc-400" />
+                  <input type="text" name="panNo" value={formData.panNo} onChange={handleInputChange} className="w-full h-9 px-3 bg-zinc-50 dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] rounded-md text-xs font-medium text-zinc-900 dark:text-[#E6E8EE] focus:bg-white dark:focus:bg-[#161922] focus:border-zinc-900 dark:focus:border-blue-500 focus:ring-0 outline-none transition-colors uppercase placeholder:normal-case placeholder:text-zinc-400" />
                 </div>
                 
                 <div className="md:col-span-2 pt-2 flex flex-row items-center gap-8 pb-1">
@@ -828,7 +828,7 @@ export default function VendorFormModal({ isOpen, onClose, initialData, onSucces
                         name="tdsSection" 
                         value={formData.tdsSection} 
                         onChange={handleInputChange} 
-                        className="w-full h-9 px-3 bg-zinc-50 dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] rounded-md text-xs font-medium text-zinc-900 dark:text-[#E6E8EE] focus:bg-white dark:focus:bg-[#161922] focus:border-zinc-900 dark:focus:border-blue-500 focus:ring-0 outline-none transition-all"
+                        className="w-full h-9 px-3 bg-zinc-50 dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] rounded-md text-xs font-medium text-zinc-900 dark:text-[#E6E8EE] focus:bg-white dark:focus:bg-[#161922] focus:border-zinc-900 dark:focus:border-blue-500 focus:ring-0 outline-none transition-colors"
                       >
                         <option value="">— Select Section —</option>
                         <option value="194C">194C - Payments to Contractors</option>
@@ -849,7 +849,7 @@ export default function VendorFormModal({ isOpen, onClose, initialData, onSucces
                         name="tdsRate" 
                         value={formData.tdsRate} 
                         onChange={handleInputChange} 
-                        className="w-full h-9 px-3 bg-zinc-50 dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] rounded-md text-xs font-medium text-zinc-900 dark:text-[#E6E8EE] focus:bg-white dark:focus:bg-[#161922] focus:border-zinc-900 dark:focus:border-blue-500 focus:ring-0 outline-none transition-all placeholder:text-zinc-400" 
+                        className="w-full h-9 px-3 bg-zinc-50 dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] rounded-md text-xs font-medium text-zinc-900 dark:text-[#E6E8EE] focus:bg-white dark:focus:bg-[#161922] focus:border-zinc-900 dark:focus:border-blue-500 focus:ring-0 outline-none transition-colors placeholder:text-zinc-400" 
                       />
                     </div>
                   </>
@@ -862,10 +862,10 @@ export default function VendorFormModal({ isOpen, onClose, initialData, onSucces
 
         {/* Footer */}
         <div className="flex shrink-0 gap-3 border-t border-zinc-200 dark:border-[#2A2F3D] bg-zinc-50/80 dark:bg-[#1D212C] px-5 py-4 justify-end">
-          <button type="button" onClick={onClose} className="px-5 py-2 text-xs font-bold text-zinc-700 dark:text-[#A0A6B5] hover:text-zinc-900 dark:hover:text-[#E6E8EE] hover:bg-zinc-200/50 dark:hover:bg-[#2A2F3D] bg-white dark:bg-[#161922] border border-zinc-300 dark:border-[#2A2F3D] rounded-md transition-all active:scale-95">
+          <button type="button" onClick={onClose} className="px-5 py-2 text-xs font-bold text-zinc-700 dark:text-[#A0A6B5] hover:text-zinc-900 dark:hover:text-[#E6E8EE] hover:bg-zinc-200/50 dark:hover:bg-[#2A2F3D] bg-white dark:bg-[#161922] border border-zinc-300 dark:border-[#2A2F3D] rounded-md transition-colors active:scale-95">
             Cancel
           </button>
-          <button type="submit" form="vendor-form" className="flex items-center justify-center gap-2 px-5 py-2 text-xs font-bold text-white bg-zinc-900 hover:bg-zinc-800 rounded-md transition-all active:scale-95 disabled:opacity-50 disabled:pointer-events-none" disabled={createMutation.isPending || updateMutation.isPending}>
+          <button type="submit" form="vendor-form" className="flex items-center justify-center gap-2 px-5 py-2 text-xs font-bold text-white bg-zinc-900 hover:bg-zinc-800 rounded-md transition-colors active:scale-95 disabled:opacity-50 disabled:pointer-events-none" disabled={createMutation.isPending || updateMutation.isPending}>
             {createMutation.isPending || updateMutation.isPending ? 'Saving...' : 'Save Vendor'}
           </button>
         </div>

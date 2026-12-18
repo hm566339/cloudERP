@@ -370,7 +370,7 @@ export default function PurchaseOrderCreate({ initialData }) {
   const cardTitle = 'text-[8px] font-bold text-zinc-800 dark:text-zinc-200 uppercase tracking-wider';
   const label = 'text-[8px] font-semibold text-zinc-700 dark:text-zinc-300 block mb-1';
   const field = (hasErr = false) =>
-    `input-field w-full h-8 text-[10px] text-zinc-700 dark:text-zinc-200 bg-white dark:bg-surface-dark border border-zinc-200 dark:border-[#2A2F3D] rounded-md px-2 focus:ring-1 focus:ring-zinc-900/10 focus:border-zinc-400 outline-none transition-all ${
+    `input-field w-full h-8 text-[10px] text-zinc-700 dark:text-zinc-200 bg-white dark:bg-surface-dark border border-zinc-200 dark:border-[#2A2F3D] rounded-md px-2 focus:ring-1 focus:ring-zinc-900/10 focus:border-zinc-400 outline-none transition-colors ${
       hasErr ? 'border-rose-300 dark:border-rose-500' : ''
     }`;
   const errText = 'text-[10px] text-rose-600 dark:text-rose-400 mt-0.5 font-medium';
@@ -978,7 +978,7 @@ export default function PurchaseOrderCreate({ initialData }) {
       ═══════════════════════════════════════════════════════════════════ */}
       {showDiscardModal && (
         <div className="fixed inset-0 z-[120] flex items-center justify-center bg-black/40">
-          <div className="w-full max-w-sm bg-white dark:bg-card-dark rounded-xl shadow-xl border border-zinc-200 dark:border-border-dark p-6 animate-fade-in">
+          <div className="w-full max-w-sm bg-white dark:bg-card-dark rounded-xl shadow-sm border border-zinc-200 dark:border-border-dark p-6 animate-fade-in">
             <h2 className="text-base font-semibold text-zinc-900">Discard unsaved changes?</h2>
             <p className="mt-2 text-sm text-zinc-500">
               Your changes will be lost if you leave without saving.

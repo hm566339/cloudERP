@@ -148,8 +148,8 @@ export default function GlobalIntegrationProvidersPage() {
           logoUrl: p.logoUrl || p.globalConfig?.logoUrl,
           tagline: `${p.displayName || p.code} Ingestion Connector`,
           badge: p.authType || 'Custom',
-          color: 'text-indigo-600 dark:text-indigo-400',
-          bgBadge: 'bg-indigo-50 dark:bg-indigo-950/40 text-indigo-600 border-indigo-200',
+          color: 'text-[var(--color-primary)] dark:text-[var(--color-primary)]',
+          bgBadge: 'bg-[var(--color-primary-light)] dark:bg-[var(--color-primary-light)] text-[var(--color-primary)] border-[var(--color-primary)]/40',
           description: `Custom ${p.authType} integration for ${p.displayName || p.code}.`,
         });
       }
@@ -329,7 +329,7 @@ return (
           type="button"
           onClick={() => refetch()}
           disabled={isFetching}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-zinc-200 dark:border-[#2A2F3D] bg-white dark:bg-[#161922] text-xs font-semibold text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-[#1C202B] transition-all disabled:opacity-50"
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-zinc-200 dark:border-[#2A2F3D] bg-white dark:bg-[#161922] text-xs font-semibold text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-[#1C202B] transition-colors disabled:opacity-50"
         >
           <RefreshCw className={`w-3.5 h-3.5 ${isFetching ? 'animate-spin' : ''}`} />
           <span>Refresh</span>
@@ -339,14 +339,14 @@ return (
 
     <div className="flex-1 overflow-auto p-6 space-y-6">
       {/* Banner */}
-      <div className="p-4 rounded-xl bg-indigo-50/60 dark:bg-indigo-950/20 border border-indigo-100 dark:border-indigo-900/30 flex items-start gap-3">
-        <div className="p-2 rounded-lg bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 shrink-0 mt-0.5">
+      <div className="p-4 rounded-xl bg-[var(--color-primary-light)]/60 dark:bg-[var(--color-primary-light)] border border-[var(--color-primary)]/40 dark:border-[var(--color-primary)]/40 flex items-start gap-3">
+        <div className="p-2 rounded-lg bg-[var(--color-primary-light)] text-[var(--color-primary)] dark:text-[var(--color-primary)] shrink-0 mt-0.5">
           <Shield className="w-5 h-5" />
         </div>
         <div className="space-y-1 text-xs">
           <h3 className="font-bold text-zinc-900 dark:text-zinc-100 flex items-center gap-2">
             <span>Platform-Wide 2-Tier Architecture</span>
-            <span className="text-[10px] uppercase font-mono px-2 py-0.5 rounded bg-indigo-100 dark:bg-indigo-900/50 text-indigo-700 dark:text-indigo-300 font-bold">
+            <span className="text-[10px] uppercase font-mono px-2 py-0.5 rounded bg-[var(--color-primary-light)] dark:bg-[var(--color-primary-light)] text-[var(--color-primary)] dark:text-[var(--color-primary)] font-bold">
               ROLE_SYSTEM_ADMIN
             </span>
           </h3>
@@ -369,8 +369,8 @@ return (
                   key={item.code}
                   type="button"
                   onClick={() => setActiveCode(item.code)}
-                  className={`relative p-4 rounded-xl text-left border transition-all flex flex-col justify-between ${isSelected
-                    ? 'border-indigo-500 bg-white dark:bg-[#161922] shadow-sm ring-2 ring-indigo-500/20'
+                  className={`relative p-4 rounded-xl text-left border transition-colors flex flex-col justify-between ${isSelected
+                    ? 'border-[var(--color-primary)]/40 bg-white dark:bg-[#161922] shadow-sm ring-2 ring-[var(--color-primary)]/25'
                     : 'border-zinc-200 dark:border-[#2A2F3D] bg-white/70 dark:bg-[#161922]/70 hover:border-zinc-300 dark:hover:border-zinc-700'
                     }`}
                 >
@@ -398,7 +398,7 @@ return (
                   <div className="mt-3 pt-2.5 border-t border-zinc-100 dark:border-[#202533] flex items-center justify-between text-[11px]">
                     <span className="font-mono text-[10px] text-zinc-400">{item.code}</span>
                     {isSelected && (
-                      <span className="text-indigo-600 dark:text-indigo-400 font-bold text-[10px]">Active Tab</span>
+                      <span className="text-[var(--color-primary)] dark:text-[var(--color-primary)] font-bold text-[10px]">Active Tab</span>
                     )}
                   </div>
                 </button>
@@ -474,7 +474,7 @@ return (
                 onChange={(e) => setFormData({ ...formData, displayName: e.target.value })}
                 placeholder="e.g. Meta / Facebook Lead Ads"
                 required
-                className="w-full px-3 py-2 text-xs rounded-lg border border-zinc-200 dark:border-[#2A2F3D] bg-white dark:bg-[#161922] text-zinc-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500"
+                className="w-full px-3 py-2 text-xs rounded-lg border border-zinc-200 dark:border-[#2A2F3D] bg-white dark:bg-[#161922] text-zinc-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)]/25 focus:border-[var(--color-primary)]/40"
               />
               <p className="text-[11px] text-zinc-500 mt-1">
                 Name displayed to CRM users in the Integrations Catalog.
@@ -507,7 +507,7 @@ return (
                   value={formData.logoUrl}
                   onChange={(e) => setFormData({ ...formData, logoUrl: e.target.value })}
                   placeholder="https://example.com/logo.png"
-                  className="w-full px-3 py-2 text-xs rounded-lg border border-zinc-200 dark:border-[#2A2F3D] bg-white dark:bg-[#161922] text-zinc-900 dark:text-white font-mono focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500"
+                  className="w-full px-3 py-2 text-xs rounded-lg border border-zinc-200 dark:border-[#2A2F3D] bg-white dark:bg-[#161922] text-zinc-900 dark:text-white font-mono focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)]/25 focus:border-[var(--color-primary)]/40"
                 />
               </div>
               <p className="text-[11px] text-zinc-500 mt-1">
@@ -609,7 +609,7 @@ return (
                   <button
                     type="button"
                     onClick={handleCopyRedirect}
-                    className="inline-flex items-center gap-1.5 px-3 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-bold transition-all shadow-sm shrink-0 active:scale-95"
+                    className="inline-flex items-center gap-1.5 px-3 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-bold transition-colors shadow-sm shrink-0 active:scale-95"
                   >
                     {copiedRedirect ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
                     <span>{copiedRedirect ? 'Copied!' : 'Copy URI'}</span>
@@ -758,7 +758,7 @@ return (
                           <button
                             type="submit"
                             disabled={isUpdating}
-                            className="inline-flex items-center gap-2 px-5 py-2.5 bg-primary hover:bg-primary-hover active:bg-primary text-white text-xs font-bold rounded-lg shadow-sm transition-all disabled:opacity-50 active:scale-95"
+                            className="inline-flex items-center gap-2 px-5 py-2.5 bg-primary hover:bg-primary-hover active:bg-primary text-white text-xs font-bold rounded-lg shadow-sm transition-colors disabled:opacity-50 active:scale-95"
                           >
                             {isUpdating ? <RefreshCw className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
                             <span>{isUpdating ? 'Saving Defaults...' : 'Save Configuration'}</span>

@@ -672,8 +672,8 @@ export default function UserDetails() {
             <InfoCard
               title="System Roles"
               icon={Shield}
-              iconBg="bg-indigo-50"
-              iconColor="text-indigo-600"
+              iconBg="bg-[var(--color-primary-light)]"
+              iconColor="text-[var(--color-primary)]"
               action={
                 canEdit() && (
                   <button
@@ -740,8 +740,8 @@ export default function UserDetails() {
             <InfoCard
               title="Portal Access"
               icon={Layers}
-              iconBg="bg-violet-50"
-              iconColor="text-violet-600"
+              iconBg="bg-[var(--color-primary-light)]"
+              iconColor="text-[var(--color-primary)]"
               action={
                 canEdit() && (
                   <button
@@ -800,7 +800,7 @@ export default function UserDetails() {
                               <div className="flex items-center justify-end gap-1.5">
                                 <button
                                   onClick={() => handleTogglePortalAccess(pa)}
-                                  className="p-1.5 text-zinc-400 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg transition-colors"
+                                  className="p-1.5 text-zinc-400 hover:text-[var(--color-primary)] hover:bg-[var(--color-primary-light)] rounded-lg transition-colors"
                                   title="Toggle Status"
                                 >
                                   <CheckCircle2 size={15} />
@@ -941,15 +941,15 @@ export default function UserDetails() {
                             {feat.featureCode || feat.code}
                           </p>
                           {feat.moduleName && (
-                            <p className="text-[10px] font-semibold text-indigo-600 uppercase tracking-wide mt-1">
+                            <p className="text-[10px] font-semibold text-[var(--color-primary)] uppercase tracking-wide mt-1">
                               {feat.moduleName}
                             </p>
                           )}
                         </div>
                         <span className={`shrink-0 text-[10px] font-bold px-1.5 py-0.5 rounded uppercase tracking-wider border ${
                           feat.source === 'USER'
-                            ? 'bg-violet-50 text-violet-700 border-violet-200'
-                            : 'bg-indigo-50 text-indigo-700 border-indigo-200'
+                            ? 'bg-[var(--color-primary-light)] text-[var(--color-primary)] border-[var(--color-primary)]/40'
+                            : 'bg-[var(--color-primary-light)] text-[var(--color-primary)] border-[var(--color-primary)]/40'
                         }`}>
                           {feat.source || 'ROLE'}
                         </span>
@@ -1005,8 +1005,8 @@ export default function UserDetails() {
                             <td className="px-4 py-2.5 text-center">
                               <span className={`inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider border ${
                                 perm.source === 'USER'
-                                  ? 'bg-violet-50 text-violet-700 border-violet-200'
-                                  : 'bg-indigo-50 text-indigo-700 border-indigo-200'
+                                  ? 'bg-[var(--color-primary-light)] text-[var(--color-primary)] border-[var(--color-primary)]/40'
+                                  : 'bg-[var(--color-primary-light)] text-[var(--color-primary)] border-[var(--color-primary)]/40'
                               }`}>
                                 {perm.source || 'ROLE'}
                               </span>

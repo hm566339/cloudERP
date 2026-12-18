@@ -42,12 +42,12 @@ export default function ShortcutHelpModal() {
       aria-label="Keyboard Shortcuts"
     >
       <div
-        className="w-full max-w-3xl max-h-[85vh] overflow-y-auto rounded-2xl bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] shadow-2xl"
+        className="w-full max-w-3xl max-h-[85vh] overflow-y-auto rounded-2xl bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] shadow-sm"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="sticky top-0 z-10 flex items-center justify-between px-6 py-4 bg-white/95 dark:bg-[#161922]/95 backdrop-blur-sm border-b border-zinc-200 dark:border-[#2A2F3D]">
+        <div className="sticky top-0 z-10 flex items-center justify-between px-6 py-4 bg-white/95 dark:bg-[#161922]/95 border-b border-zinc-200 dark:border-[#2A2F3D]">
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-indigo-50 dark:bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 flex items-center justify-center border border-indigo-200/70 dark:border-indigo-500/20">
+            <div className="w-9 h-9 rounded-xl bg-[var(--color-primary-light)] dark:bg-[var(--color-primary-light)] text-[var(--color-primary)] dark:text-[var(--color-primary)] flex items-center justify-center border border-[var(--color-primary)]/40 dark:border-[var(--color-primary)]/40">
               <Keyboard size={18} />
             </div>
             <div>

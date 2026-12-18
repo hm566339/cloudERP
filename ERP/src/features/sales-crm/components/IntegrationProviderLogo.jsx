@@ -93,7 +93,7 @@ export function getProviderBrandMeta(code) {
         name: 'Make.com Scenario Ingestion',
         shortName: 'Make',
         brandColor: '#6D28D9',
-        badgeBg: 'bg-purple-500/10 text-purple-600 dark:text-purple-400 border-purple-500/25',
+        badgeBg: 'bg-[var(--color-primary-light)] text-[var(--color-primary)] dark:text-[var(--color-primary)] border-[var(--color-primary)]/40',
         gradient: 'from-[#6D28D9] to-[#4C1D95]',
       };
     case 'CUSTOM_WEBHOOK':
@@ -218,8 +218,8 @@ export default function IntegrationProviderLogo({
         style={{ backgroundColor: '#FFB800' }}
         title="TradeIndia B2B Marketplace"
       >
-        <div className="flex flex-col items-center justify-center font-black leading-none tracking-tighter select-none">
-          <span className="text-[#002D62] font-black text-[12px] sm:text-[13px] tracking-tight">ti</span>
+        <div className="flex flex-col items-center justify-center font-bold leading-none tracking-tighter select-none">
+          <span className="text-[#002D62] font-bold text-[12px] sm:text-[13px] tracking-tight">ti</span>
           <span className="h-[2px] w-4 bg-[#ED1C24] rounded-full mt-[1px]" />
         </div>
       </div>
@@ -230,10 +230,10 @@ export default function IntegrationProviderLogo({
   if (norm === 'JUSTDIAL') {
     return (
       <div
-        className={`relative inline-flex items-center justify-center shrink-0 overflow-hidden shadow-xs transition-transform bg-[#FF6F00] text-white font-black ${sizeDimensions} ${className}`}
+        className={`relative inline-flex items-center justify-center shrink-0 overflow-hidden shadow-xs transition-transform bg-[#FF6F00] text-white font-bold ${sizeDimensions} ${className}`}
         title="Justdial B2B Inquiries"
       >
-        <span className="text-white font-black text-xs tracking-tighter">JD</span>
+        <span className="text-white font-bold text-xs tracking-tighter">JD</span>
       </div>
     );
   }
@@ -245,7 +245,7 @@ export default function IntegrationProviderLogo({
         className={`relative inline-flex items-center justify-center shrink-0 overflow-hidden shadow-xs transition-transform bg-[#0A66C2] text-white font-bold ${sizeDimensions} ${className}`}
         title="LinkedIn Lead Gen Ads"
       >
-        <span className="text-white font-black text-xs">in</span>
+        <span className="text-white font-bold text-xs">in</span>
       </div>
     );
   }
@@ -271,10 +271,10 @@ export default function IntegrationProviderLogo({
   if (norm === 'ZAPIER') {
     return (
       <div
-        className={`relative inline-flex items-center justify-center shrink-0 overflow-hidden shadow-xs transition-transform bg-[#FF4F00] text-white font-black ${sizeDimensions} ${className}`}
+        className={`relative inline-flex items-center justify-center shrink-0 overflow-hidden shadow-xs transition-transform bg-[#FF4F00] text-white font-bold ${sizeDimensions} ${className}`}
         title="Zapier Webhook Integration"
       >
-        <span className="text-white font-black text-sm leading-none select-none">*</span>
+        <span className="text-white font-bold text-sm leading-none select-none">*</span>
       </div>
     );
   }
@@ -283,10 +283,10 @@ export default function IntegrationProviderLogo({
   if (norm === 'MAKE') {
     return (
       <div
-        className={`relative inline-flex items-center justify-center shrink-0 overflow-hidden shadow-xs transition-transform bg-[#6D28D9] text-white font-black ${sizeDimensions} ${className}`}
+        className={`relative inline-flex items-center justify-center shrink-0 overflow-hidden shadow-xs transition-transform bg-[#6D28D9] text-white font-bold ${sizeDimensions} ${className}`}
         title="Make.com Scenario"
       >
-        <span className="text-white font-black text-xs leading-none select-none tracking-tight">M</span>
+        <span className="text-white font-bold text-xs leading-none select-none tracking-tight">M</span>
       </div>
     );
   }

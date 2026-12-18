@@ -62,7 +62,7 @@ export function WorkflowTemplateCard({
           onOpen?.(workflow);
         }
       }}
-      className="group p-5 bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-xl shadow-2xs hover:shadow-md hover:border-zinc-300 dark:hover:border-[#3A4154] transition-all cursor-pointer flex flex-col justify-between min-w-0"
+      className="group p-5 bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-xl shadow-2xs hover:shadow-md hover:border-zinc-300 dark:hover:border-[#3A4154] transition-colors cursor-pointer flex flex-col justify-between min-w-0"
     >
       <div className="space-y-3 min-w-0">
         {/* Card Header: 2-line title wrapping + non-shrinking badges */}

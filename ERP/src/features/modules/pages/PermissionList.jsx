@@ -122,7 +122,7 @@ export default function PermissionList() {
       label: 'Action',
       sortable: true,
       render: (val, row) => (
-        <span className="text-xs font-bold text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded border border-indigo-100">
+        <span className="text-xs font-bold text-[var(--color-primary)] bg-[var(--color-primary-light)] px-2 py-0.5 rounded border border-[var(--color-primary)]/40">
           {row.action}
         </span>
       )

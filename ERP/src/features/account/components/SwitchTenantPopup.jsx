@@ -489,7 +489,7 @@ function normalizeCompanyRecord(c) {
       role="dialog"
       aria-modal="true"
       aria-labelledby="switch-tenant-title"
-      className={`absolute ${placementClasses} min-w-[280px] sm:min-w-[320px] bg-[var(--color-surface)] dark:bg-[#161922] border border-[var(--color-border)] dark:border-[#2A2F3D] rounded-2xl shadow-2xl z-50 overflow-hidden transition-all duration-200 animate-in fade-in zoom-in-95 ${className}`}
+      className={`absolute ${placementClasses} min-w-[280px] sm:min-w-[320px] bg-[var(--color-surface)] dark:bg-[#161922] border border-[var(--color-border)] dark:border-[#2A2F3D] rounded-2xl shadow-2xl z-50 overflow-hidden transition-colors duration-200 animate-in fade-in zoom-in-95 ${className}`}
     >
       {/* ── Top Header ── */}
       <div className="flex items-center justify-between px-3.5 py-3 border-b border-[var(--color-border)] dark:border-[#2A2F3D] bg-[var(--color-surface-2)]/70 dark:bg-[#1D212C]/60">
@@ -537,7 +537,7 @@ function normalizeCompanyRecord(c) {
               onChange={(e) => setSearchTerm(e.target.value)}
               placeholder="Search companies..."
               disabled={isSwitching}
-              className="w-full pl-8 pr-3 py-1.5 text-xs rounded-xl bg-[var(--color-surface)] dark:bg-[#1D212C] border border-[var(--color-border)] dark:border-[#2A2F3D] text-[var(--color-text-primary)] dark:text-[#E6E8EE] placeholder-[var(--color-text-muted)] dark:placeholder-[#6B7184] focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)]/15 focus:border-[var(--color-primary)] transition-all disabled:opacity-50"
+              className="w-full pl-8 pr-3 py-1.5 text-xs rounded-xl bg-[var(--color-surface)] dark:bg-[#1D212C] border border-[var(--color-border)] dark:border-[#2A2F3D] text-[var(--color-text-primary)] dark:text-[#E6E8EE] placeholder-[var(--color-text-muted)] dark:placeholder-[#6B7184] focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)]/15 focus:border-[var(--color-primary)] transition-colors disabled:opacity-50"
             />
           </div>
         </div>
@@ -569,7 +569,7 @@ function normalizeCompanyRecord(c) {
                 type="button"
                 disabled={isSwitching}
                 onClick={() => handleSelectCompany(comp)}
-                className={`w-full group flex items-center justify-between gap-3 p-2.5 rounded-xl border text-left transition-all duration-150 cursor-pointer select-none active:scale-[0.99] disabled:pointer-events-none ${isCompActive
+                className={`w-full group flex items-center justify-between gap-3 p-2.5 rounded-xl border text-left transition-colors duration-150 cursor-pointer select-none active:scale-[0.99] disabled:pointer-events-none ${isCompActive
                   ? 'bg-[var(--color-surface-2)] dark:bg-zinc-800 border-[var(--color-border)] dark:border-zinc-700 shadow-2xs'
                   : 'bg-[var(--color-surface)] dark:bg-[#1D212C]/60 hover:bg-[var(--color-surface-2)] dark:hover:bg-[#222736] border-[var(--color-border)] dark:border-[#2A2F3D]'
                   }`}

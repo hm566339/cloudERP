@@ -118,7 +118,7 @@ export default function PrintPreviewModal({ isOpen, onClose, pdfUrl, invoiceNo }
       <div className="flex flex-col md:flex-row w-full h-full pt-12 overflow-y-auto md:overflow-hidden">
         {/* Left Panel: Preview */}
         <div className="flex-1 min-h-[360px] md:min-h-0 md:flex-[7] bg-zinc-400/80 dark:bg-[#0F1117] p-3 sm:p-6 md:p-8 flex items-center justify-center relative">
-          <div className="w-full h-full max-w-5xl mx-auto flex items-center justify-center shadow-2xl bg-white dark:bg-white keep-white rounded-sm overflow-hidden border border-zinc-300/50 dark:border-[#2A2F3D]">
+          <div className="w-full h-full max-w-5xl mx-auto flex items-center justify-center shadow-sm bg-white dark:bg-white keep-white rounded-sm overflow-hidden border border-zinc-300/50 dark:border-[#2A2F3D]">
             {pdfUrl ? (
               <iframe
                 src={`${pdfUrl}#toolbar=0&navpanes=0&scrollbar=0&view=FitH`}
@@ -294,7 +294,7 @@ export default function PrintPreviewModal({ isOpen, onClose, pdfUrl, invoiceNo }
                 type="button"
                 onClick={handlePrint}
                 disabled={isPrinting || !selectedPrinter || isLoadingPrinters}
-                className="flex-[2] bg-zinc-900 dark:bg-blue-600 hover:bg-zinc-800 dark:hover:bg-blue-500 text-white rounded-lg shadow-md hover:shadow-lg flex items-center justify-center gap-2 font-bold text-[12px] transition-all disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:shadow-md"
+                className="flex-[2] bg-zinc-900 dark:bg-blue-600 hover:bg-zinc-800 dark:hover:bg-blue-500 text-white rounded-lg shadow-md hover:shadow-lg flex items-center justify-center gap-2 font-bold text-[12px] transition-colors disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:shadow-md"
               >
                 {isPrinting ? (
                   <>

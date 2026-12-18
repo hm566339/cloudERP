@@ -144,7 +144,7 @@ export default function StockAdjustmentFormModal({ isOpen, onClose, onSuccess })
   return (
     <div className="fixed inset-0 z-[400] flex items-center justify-center bg-zinc-900/60 backdrop-blur-sm p-4 sm:p-6 overflow-hidden">
       <div 
-        className="bg-white dark:bg-card-dark rounded-xl shadow-2xl flex flex-col overflow-hidden animate-in zoom-in-95 duration-200 border border-zinc-200 dark:border-border-dark"
+        className="bg-white dark:bg-card-dark rounded-xl shadow-sm flex flex-col overflow-hidden animate-in zoom-in-95 duration-200 border border-zinc-200 dark:border-border-dark"
         style={{ width: '1150px', maxWidth: 'calc(100vw - 56px)', maxHeight: 'calc(100vh - 90px)' }}
       >
         
@@ -176,7 +176,7 @@ export default function StockAdjustmentFormModal({ isOpen, onClose, onSuccess })
                   <input 
                     type="text" 
                     name="adjustmentNo"
-                    className="w-full h-9 px-3 bg-white dark:bg-surface-dark border border-zinc-300 dark:border-border-dark rounded-md text-xs text-zinc-900 dark:text-zinc-100 focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all placeholder:text-zinc-400 dark:placeholder:text-zinc-500"
+                    className="w-full h-9 px-3 bg-white dark:bg-surface-dark border border-zinc-300 dark:border-border-dark rounded-md text-xs text-zinc-900 dark:text-zinc-100 focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-colors placeholder:text-zinc-400 dark:placeholder:text-zinc-500"
                     value={formData.adjustmentNo}
                     onChange={handleChange}
                     placeholder="Auto-generated if left blank"
@@ -188,7 +188,7 @@ export default function StockAdjustmentFormModal({ isOpen, onClose, onSuccess })
                   <input 
                     type="date" 
                     name="adjustmentDate"
-                    className="w-full h-9 px-3 bg-white dark:bg-surface-dark border border-zinc-300 dark:border-border-dark rounded-md text-xs text-zinc-900 dark:text-zinc-100 focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all"
+                    className="w-full h-9 px-3 bg-white dark:bg-surface-dark border border-zinc-300 dark:border-border-dark rounded-md text-xs text-zinc-900 dark:text-zinc-100 focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-colors"
                     value={formData.adjustmentDate}
                     onChange={handleChange}
                     required
@@ -201,7 +201,7 @@ export default function StockAdjustmentFormModal({ isOpen, onClose, onSuccess })
                     name="warehouseId"
                     value={formData.warehouseId}
                     onChange={handleChange}
-                    className="w-full h-9 px-3 bg-white dark:bg-surface-dark border border-zinc-300 dark:border-border-dark rounded-md text-xs transition-all hover:border-zinc-400"
+                    className="w-full h-9 px-3 bg-white dark:bg-surface-dark border border-zinc-300 dark:border-border-dark rounded-md text-xs transition-colors hover:border-zinc-400"
                     required
                     disabled={isLoadingWarehouses}
                   >
@@ -218,7 +218,7 @@ export default function StockAdjustmentFormModal({ isOpen, onClose, onSuccess })
                     name="locationId"
                     value={formData.locationId}
                     onChange={handleChange}
-                    className="w-full h-9 px-3 bg-white dark:bg-surface-dark border border-zinc-300 dark:border-border-dark rounded-md text-xs transition-all hover:border-zinc-400"
+                    className="w-full h-9 px-3 bg-white dark:bg-surface-dark border border-zinc-300 dark:border-border-dark rounded-md text-xs transition-colors hover:border-zinc-400"
                     required
                     disabled={!formData.warehouseId || isLoadingLocations}
                   >
@@ -235,7 +235,7 @@ export default function StockAdjustmentFormModal({ isOpen, onClose, onSuccess })
                     name="reason"
                     value={formData.reason}
                     onChange={handleChange}
-                    className="w-full h-9 px-3 bg-white dark:bg-surface-dark border border-zinc-300 dark:border-border-dark rounded-md text-xs transition-all hover:border-zinc-400"
+                    className="w-full h-9 px-3 bg-white dark:bg-surface-dark border border-zinc-300 dark:border-border-dark rounded-md text-xs transition-colors hover:border-zinc-400"
                     required
                   >
                     {ADJUSTMENT_REASONS.map(r => (
@@ -250,7 +250,7 @@ export default function StockAdjustmentFormModal({ isOpen, onClose, onSuccess })
                     name="status"
                     value={formData.status}
                     onChange={handleChange}
-                    className="w-full h-9 px-3 bg-white dark:bg-surface-dark border border-zinc-300 dark:border-border-dark rounded-md text-xs transition-all hover:border-zinc-400"
+                    className="w-full h-9 px-3 bg-white dark:bg-surface-dark border border-zinc-300 dark:border-border-dark rounded-md text-xs transition-colors hover:border-zinc-400"
                     required
                   >
                     <option value="DRAFT">Draft</option>
@@ -262,7 +262,7 @@ export default function StockAdjustmentFormModal({ isOpen, onClose, onSuccess })
                   <label className="text-xs font-semibold text-zinc-700 dark:text-zinc-300">Remarks</label>
                   <textarea 
                     name="remarks"
-                    className="w-full p-2 bg-white dark:bg-surface-dark border border-zinc-300 dark:border-border-dark rounded-md text-xs text-zinc-900 dark:text-zinc-100 focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all placeholder:text-zinc-400 dark:placeholder:text-zinc-500 resize-none"
+                    className="w-full p-2 bg-white dark:bg-surface-dark border border-zinc-300 dark:border-border-dark rounded-md text-xs text-zinc-900 dark:text-zinc-100 focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-colors placeholder:text-zinc-400 dark:placeholder:text-zinc-500 resize-none"
                     value={formData.remarks}
                     onChange={handleChange}
                     placeholder="Optional remarks..."
@@ -283,7 +283,7 @@ export default function StockAdjustmentFormModal({ isOpen, onClose, onSuccess })
                     name="productId"
                     value={formData.productId}
                     onChange={handleChange}
-                    className="w-full h-9 px-3 bg-white dark:bg-surface-dark border border-zinc-300 dark:border-border-dark rounded-md text-xs transition-all hover:border-zinc-400"
+                    className="w-full h-9 px-3 bg-white dark:bg-surface-dark border border-zinc-300 dark:border-border-dark rounded-md text-xs transition-colors hover:border-zinc-400"
                     required
                     disabled={isLoadingProducts}
                     searchable={true}
@@ -300,7 +300,7 @@ export default function StockAdjustmentFormModal({ isOpen, onClose, onSuccess })
                   <input 
                     type="text" 
                     name="batchId"
-                    className="w-full h-9 px-3 bg-white dark:bg-surface-dark border border-zinc-300 dark:border-border-dark rounded-md text-xs text-zinc-900 dark:text-zinc-100 focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all placeholder:text-zinc-400 dark:placeholder:text-zinc-500"
+                    className="w-full h-9 px-3 bg-white dark:bg-surface-dark border border-zinc-300 dark:border-border-dark rounded-md text-xs text-zinc-900 dark:text-zinc-100 focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-colors placeholder:text-zinc-400 dark:placeholder:text-zinc-500"
                     value={formData.batchId}
                     onChange={handleChange}
                     placeholder="Batch No..."
@@ -312,7 +312,7 @@ export default function StockAdjustmentFormModal({ isOpen, onClose, onSuccess })
                   <input 
                     type="text" 
                     name="serialId"
-                    className="w-full h-9 px-3 bg-white dark:bg-surface-dark border border-zinc-300 dark:border-border-dark rounded-md text-xs text-zinc-900 dark:text-zinc-100 focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all placeholder:text-zinc-400 dark:placeholder:text-zinc-500"
+                    className="w-full h-9 px-3 bg-white dark:bg-surface-dark border border-zinc-300 dark:border-border-dark rounded-md text-xs text-zinc-900 dark:text-zinc-100 focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-colors placeholder:text-zinc-400 dark:placeholder:text-zinc-500"
                     value={formData.serialId}
                     onChange={handleChange}
                     placeholder="Serial No..."
@@ -325,7 +325,7 @@ export default function StockAdjustmentFormModal({ isOpen, onClose, onSuccess })
                     name="adjustmentType"
                     value={formData.adjustmentType}
                     onChange={handleChange}
-                    className="w-full h-9 px-3 bg-white dark:bg-surface-dark border border-zinc-300 dark:border-border-dark rounded-md text-xs transition-all hover:border-zinc-400"
+                    className="w-full h-9 px-3 bg-white dark:bg-surface-dark border border-zinc-300 dark:border-border-dark rounded-md text-xs transition-colors hover:border-zinc-400"
                     required
                   >
                     <option value="ADJUSTMENT_IN">Adjustment In (+)</option>
@@ -340,7 +340,7 @@ export default function StockAdjustmentFormModal({ isOpen, onClose, onSuccess })
                     name="quantity"
                     min="1"
                     step="0.01"
-                    className="w-full h-9 px-3 bg-white dark:bg-surface-dark border border-zinc-300 dark:border-border-dark rounded-md text-xs text-zinc-900 dark:text-zinc-100 focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all"
+                    className="w-full h-9 px-3 bg-white dark:bg-surface-dark border border-zinc-300 dark:border-border-dark rounded-md text-xs text-zinc-900 dark:text-zinc-100 focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-colors"
                     value={formData.quantity}
                     onChange={handleChange}
                     required
@@ -356,7 +356,7 @@ export default function StockAdjustmentFormModal({ isOpen, onClose, onSuccess })
                       name="unitCost"
                       min="0"
                       step="0.01"
-                      className="w-full h-9 pl-7 pr-3 bg-white dark:bg-surface-dark border border-zinc-300 dark:border-border-dark rounded-md text-xs text-zinc-900 dark:text-zinc-100 focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all"
+                      className="w-full h-9 pl-7 pr-3 bg-white dark:bg-surface-dark border border-zinc-300 dark:border-border-dark rounded-md text-xs text-zinc-900 dark:text-zinc-100 focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-colors"
                       value={formData.unitCost}
                       onChange={handleChange}
                       required

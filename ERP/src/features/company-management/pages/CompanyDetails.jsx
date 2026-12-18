@@ -92,7 +92,7 @@ export default function CompanyDetails() {
   if (isLoading) {
     return (
       <div className="p-12 flex justify-center items-center h-full w-full">
-        <Loader2 className="animate-spin text-indigo-600" size={40} />
+        <Loader2 className="animate-spin text-[var(--color-primary)]" size={40} />
       </div>
     );
   }
@@ -436,14 +436,14 @@ export default function CompanyDetails() {
           <div className="flex flex-wrap items-center gap-2 shrink-0">
             <button 
               onClick={handleOpenDelete} 
-              className="h-[38px] px-3.5 text-xs font-semibold text-rose-600 bg-white dark:bg-card-dark border border-rose-200 dark:border-rose-900/40 rounded-lg hover:bg-rose-50 dark:hover:bg-rose-950/30 hover:border-rose-300 transition-all flex items-center gap-1.5 active:scale-95 shadow-2xs cursor-pointer"
+              className="h-[38px] px-3.5 text-xs font-semibold text-rose-600 bg-white dark:bg-card-dark border border-rose-200 dark:border-rose-900/40 rounded-lg hover:bg-rose-50 dark:hover:bg-rose-950/30 hover:border-rose-300 transition-colors flex items-center gap-1.5 active:scale-95 shadow-2xs cursor-pointer"
               title="Decommission Tenant"
             >
               <Trash2 size={15} /> <span>Delete</span>
             </button>
             <button 
               onClick={handleToggleStatus} 
-              className="h-[38px] px-3.5 text-xs font-semibold text-zinc-700 bg-white dark:bg-card-dark border border-zinc-300 dark:border-border-dark text-zinc-700 dark:text-zinc-300 rounded-lg hover:bg-zinc-50 dark:hover:bg-hover-dark/40 hover:text-zinc-900 transition-all flex items-center gap-1.5 active:scale-95 shadow-2xs cursor-pointer"
+              className="h-[38px] px-3.5 text-xs font-semibold text-zinc-700 bg-white dark:bg-card-dark border border-zinc-300 dark:border-border-dark text-zinc-700 dark:text-zinc-300 rounded-lg hover:bg-zinc-50 dark:hover:bg-hover-dark/40 hover:text-zinc-900 transition-colors flex items-center gap-1.5 active:scale-95 shadow-2xs cursor-pointer"
             >
               {tenant.active ? <XCircle size={15} className="text-amber-500" /> : <CheckCircle size={15} className="text-emerald-600" />}
               <span>{tenant.active ? "Suspend" : "Activate"}</span>
@@ -453,19 +453,19 @@ export default function CompanyDetails() {
                 dispatch(setSelectedCompany(tenant));
                 navigate(`/company/${tenant.id}/users`);
               }} 
-              className="h-[38px] px-3.5 text-xs font-semibold text-zinc-700 dark:text-[#E6E8EE] bg-white dark:bg-[#1D212C] border border-zinc-300 dark:border-[#2A2F3D] rounded-lg hover:bg-zinc-50 dark:hover:bg-[#222736] hover:text-zinc-900 dark:hover:text-[#E6E8EE] transition-all flex items-center gap-1.5 active:scale-95 shadow-2xs cursor-pointer"
+              className="h-[38px] px-3.5 text-xs font-semibold text-zinc-700 dark:text-[#E6E8EE] bg-white dark:bg-[#1D212C] border border-zinc-300 dark:border-[#2A2F3D] rounded-lg hover:bg-zinc-50 dark:hover:bg-[#222736] hover:text-zinc-900 dark:hover:text-[#E6E8EE] transition-colors flex items-center gap-1.5 active:scale-95 shadow-2xs cursor-pointer"
             >
               <Users size={15} className="text-zinc-500 dark:text-[#A0A6B5]" /> <span>Users</span>
             </button>
             <button 
               onClick={handleOpenAssignModules} 
-              className="h-[38px] px-3.5 text-xs font-semibold text-zinc-700 dark:text-[#E6E8EE] bg-white dark:bg-[#1D212C] border border-zinc-300 dark:border-[#2A2F3D] rounded-lg hover:bg-zinc-50 dark:hover:bg-[#222736] hover:text-zinc-900 dark:hover:text-[#E6E8EE] transition-all flex items-center gap-1.5 active:scale-95 shadow-2xs cursor-pointer"
+              className="h-[38px] px-3.5 text-xs font-semibold text-zinc-700 dark:text-[#E6E8EE] bg-white dark:bg-[#1D212C] border border-zinc-300 dark:border-[#2A2F3D] rounded-lg hover:bg-zinc-50 dark:hover:bg-[#222736] hover:text-zinc-900 dark:hover:text-[#E6E8EE] transition-colors flex items-center gap-1.5 active:scale-95 shadow-2xs cursor-pointer"
             >
               <ShieldAlert size={15} className="text-zinc-500 dark:text-[#A0A6B5]" /> <span>Modules</span>
             </button>
             <button 
               onClick={handleOpenEdit} 
-              className="h-[38px] px-4 text-xs font-semibold text-white bg-zinc-900 dark:bg-primary rounded-lg hover:bg-zinc-800 dark:hover:bg-primary-600 transition-all flex items-center gap-1.5 active:scale-95 shadow-2xs cursor-pointer"
+              className="h-[38px] px-4 text-xs font-semibold text-white bg-zinc-900 dark:bg-primary rounded-lg hover:bg-zinc-800 dark:hover:bg-primary-600 transition-colors flex items-center gap-1.5 active:scale-95 shadow-2xs cursor-pointer"
             >
               <Edit size={15} /> <span>Edit Company</span>
             </button>
@@ -513,13 +513,13 @@ export default function CompanyDetails() {
               <div>
                 <div className="text-zinc-500 dark:text-[#A0A6B5] flex items-center gap-1.5 mb-1 font-medium"><Mail size={13} className="text-zinc-400 dark:text-[#6B7184]"/> Email Address</div>
                 <div className="font-semibold text-zinc-900 dark:text-[#E6E8EE] truncate" title={tenant.email || "-"}>
-                  {tenant.email ? <a href={`mailto:${tenant.email}`} className="hover:underline hover:text-indigo-600 dark:hover:text-primary">{tenant.email}</a> : "-"}
+                  {tenant.email ? <a href={`mailto:${tenant.email}`} className="hover:underline hover:text-[var(--color-primary)] dark:hover:text-primary">{tenant.email}</a> : "-"}
                 </div>
               </div>
               <div>
                 <div className="text-zinc-500 dark:text-[#A0A6B5] flex items-center gap-1.5 mb-1 font-medium"><Phone size={13} className="text-zinc-400 dark:text-[#6B7184]"/> Phone Number</div>
                 <div className="font-semibold text-zinc-900 dark:text-[#E6E8EE] truncate" title={tenant.phone || "-"}>
-                  {tenant.phone ? <a href={`tel:${tenant.phone}`} className="hover:underline hover:text-indigo-600 dark:hover:text-primary">{tenant.phone}</a> : "-"}
+                  {tenant.phone ? <a href={`tel:${tenant.phone}`} className="hover:underline hover:text-[var(--color-primary)] dark:hover:text-primary">{tenant.phone}</a> : "-"}
                 </div>
               </div>
               <div>
@@ -530,7 +530,7 @@ export default function CompanyDetails() {
                       href={tenant.website.startsWith('http') ? tenant.website : `https://${tenant.website}`} 
                       target="_blank" 
                       rel="noreferrer" 
-                      className="text-indigo-600 dark:text-primary hover:text-indigo-800 dark:hover:text-primary-600 hover:underline flex items-center gap-1 truncate"
+                      className="text-[var(--color-primary)] dark:text-primary hover:text-[var(--color-primary)] dark:hover:text-primary-600 hover:underline flex items-center gap-1 truncate"
                     >
                       <span className="truncate">{tenant.website}</span>
                       <ExternalLink size={12} className="shrink-0" />
@@ -616,7 +616,7 @@ export default function CompanyDetails() {
               </div>
               <button 
                 onClick={handleOpenAssignModules} 
-                className="h-8 px-3 bg-zinc-900 dark:bg-primary hover:bg-zinc-800 dark:hover:bg-primary-600 text-white rounded-lg text-xs font-semibold flex items-center gap-1.5 shadow-2xs transition-all active:scale-95 cursor-pointer shrink-0"
+                className="h-8 px-3 bg-zinc-900 dark:bg-primary hover:bg-zinc-800 dark:hover:bg-primary-600 text-white rounded-lg text-xs font-semibold flex items-center gap-1.5 shadow-2xs transition-colors active:scale-95 cursor-pointer shrink-0"
               >
                 <Plus size={14} strokeWidth={2.5} /> <span>Assign New Module</span>
               </button>
@@ -656,7 +656,7 @@ export default function CompanyDetails() {
                         <p className="text-zinc-600 font-medium text-xs">No modules assigned to this company.</p>
                         <button 
                           onClick={handleOpenAssignModules} 
-                          className="mt-1.5 text-xs font-semibold text-indigo-600 hover:text-indigo-800 hover:underline cursor-pointer"
+                          className="mt-1.5 text-xs font-semibold text-[var(--color-primary)] hover:text-[var(--color-primary)] hover:underline cursor-pointer"
                         >
                           Assign a module now
                         </button>
@@ -675,7 +675,7 @@ export default function CompanyDetails() {
                               href={m.host || m.apiPattern} 
                               target="_blank" 
                               rel="noreferrer" 
-                              className="font-mono text-xs text-indigo-600 hover:text-indigo-800 hover:underline inline-flex items-center gap-1 max-w-full truncate"
+                              className="font-mono text-xs text-[var(--color-primary)] hover:text-[var(--color-primary)] hover:underline inline-flex items-center gap-1 max-w-full truncate"
                               title={m.host || m.apiPattern}
                             >
                               <span className="truncate">{m.host || m.apiPattern}</span>

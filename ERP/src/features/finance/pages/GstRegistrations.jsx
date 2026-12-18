@@ -24,7 +24,7 @@ const TYPE_OPTIONS = [
 const getTypeBadge = (type) => {
   switch (type) {
     case 'REGULAR': return <span className="px-2.5 py-1 text-[10px] font-semibold rounded-md border bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-500/10 dark:text-[#4C8DFF] dark:border-blue-500/20">Regular</span>;
-    case 'COMPOSITION': return <span className="px-2.5 py-1 text-[10px] font-semibold rounded-md border bg-purple-50 text-purple-700 border-purple-200 dark:bg-purple-500/10 dark:text-purple-400 dark:border-purple-500/20">Composition</span>;
+    case 'COMPOSITION': return <span className="px-2.5 py-1 text-[10px] font-semibold rounded-md border bg-[var(--color-primary-light)] text-[var(--color-primary)] border-[var(--color-primary)]/40 dark:bg-[var(--color-primary-light)] dark:text-[var(--color-primary)] dark:border-[var(--color-primary)]/40">Composition</span>;
     case 'UNREGISTERED': return <span className="px-2.5 py-1 text-[10px] font-semibold rounded-md border bg-zinc-50 text-zinc-700 border-zinc-200 dark:bg-[#1D212C] dark:text-[#A0A6B5] dark:border-[#2A2F3D]">Unregistered</span>;
     default: return <span className="px-2.5 py-1 text-[10px] font-semibold rounded-md border bg-zinc-50 text-zinc-700 border-zinc-200 dark:bg-[#1D212C] dark:text-[#A0A6B5] dark:border-[#2A2F3D]">{type}</span>;
   }

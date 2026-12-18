@@ -170,7 +170,7 @@ function CustomAutomationNode({ id, data, selected }) {
       onClick={handleRemoveNode}
       title="Remove node"
       aria-label={`Remove ${label || meta?.label || id}`}
-      className={`nodrag nopan absolute ${positionClass} z-30 w-6 h-6 rounded-full flex items-center justify-center bg-white/95 dark:bg-slate-800/95 border border-slate-200 dark:border-slate-700 text-slate-400 hover:text-rose-600 hover:border-rose-300 hover:bg-rose-50 dark:hover:bg-rose-950/70 shadow-xs transition-all ${
+      className={`nodrag nopan absolute ${positionClass} z-30 w-6 h-6 rounded-full flex items-center justify-center bg-white/95 dark:bg-slate-800/95 border border-slate-200 dark:border-slate-700 text-slate-400 hover:text-rose-600 hover:border-rose-300 hover:bg-rose-50 dark:hover:bg-rose-950/70 shadow-xs transition-colors ${
         selected ? 'opacity-100' : 'opacity-70 group-hover:opacity-100'
       }`}
     >
@@ -221,7 +221,7 @@ function CustomAutomationNode({ id, data, selected }) {
     return (
       <div
         data-flowchart-shape={shape}
-        className={`group relative w-[280px] bg-white dark:bg-slate-900 border-2 rounded-full shadow-sm transition-all duration-150 ${
+        className={`group relative w-[280px] bg-white dark:bg-slate-900 border-2 rounded-full shadow-sm transition-colors duration-150 ${
           selected
             ? 'border-emerald-500 ring-2 ring-emerald-500/30 shadow-emerald-500/10'
             : 'border-emerald-400 dark:border-emerald-700 hover:border-emerald-500 hover:shadow-md'
@@ -254,7 +254,7 @@ function CustomAutomationNode({ id, data, selected }) {
           type="source"
           position={Position.Bottom}
           id="default"
-          className="!w-2.5 !h-2.5 !bg-emerald-500 !border-2 !border-white dark:!border-slate-900 hover:!scale-150 transition-all !bottom-0 !left-1/2 !-translate-x-1/2 !translate-y-1/2 rounded-full z-10"
+          className="!w-2.5 !h-2.5 !bg-emerald-500 !border-2 !border-white dark:!border-slate-900 hover:!scale-150 transition-colors !bottom-0 !left-1/2 !-translate-x-1/2 !translate-y-1/2 rounded-full z-10"
         />
       </div>
     );
@@ -265,7 +265,7 @@ function CustomAutomationNode({ id, data, selected }) {
     return (
       <div
         data-flowchart-shape={shape}
-        className={`group relative w-[280px] h-[148px] transition-all duration-150 ${
+        className={`group relative w-[280px] h-[148px] transition-colors duration-150 ${
           selected ? 'drop-shadow-md' : 'hover:drop-shadow-md'
         }`}
       >
@@ -277,7 +277,7 @@ function CustomAutomationNode({ id, data, selected }) {
           type="target"
           position={Position.Top}
           id="default"
-          className="!w-2.5 !h-2.5 !bg-slate-500 dark:!bg-slate-400 !border-2 !border-white dark:!border-slate-900 hover:!scale-150 transition-all !top-0 !left-1/2 !-translate-x-1/2 !-translate-y-1/2 rounded-full z-20"
+          className="!w-2.5 !h-2.5 !bg-slate-500 dark:!bg-slate-400 !border-2 !border-white dark:!border-slate-900 hover:!scale-150 transition-colors !top-0 !left-1/2 !-translate-x-1/2 !-translate-y-1/2 rounded-full z-20"
         />
 
         {/* Straight, Centered, Un-rotated Diamond Text Content */}
@@ -314,7 +314,7 @@ function CustomAutomationNode({ id, data, selected }) {
           type="source"
           position={Position.Left}
           id="false"
-          className="!w-2.5 !h-2.5 !bg-rose-500 !border-2 !border-white dark:!border-slate-900 hover:!scale-150 transition-all !left-0 !top-1/2 !-translate-y-1/2 !-translate-x-1/2 rounded-full z-20"
+          className="!w-2.5 !h-2.5 !bg-rose-500 !border-2 !border-white dark:!border-slate-900 hover:!scale-150 transition-colors !left-0 !top-1/2 !-translate-y-1/2 !-translate-x-1/2 rounded-full z-20"
         />
 
         {/* Right Diamond Tip Outlet: TRUE */}
@@ -322,7 +322,7 @@ function CustomAutomationNode({ id, data, selected }) {
           type="source"
           position={Position.Right}
           id="true"
-          className="!w-2.5 !h-2.5 !bg-emerald-500 !border-2 !border-white dark:!border-slate-900 hover:!scale-150 transition-all !right-0 !top-1/2 !-translate-y-1/2 !translate-x-1/2 rounded-full z-20"
+          className="!w-2.5 !h-2.5 !bg-emerald-500 !border-2 !border-white dark:!border-slate-900 hover:!scale-150 transition-colors !right-0 !top-1/2 !-translate-y-1/2 !translate-x-1/2 rounded-full z-20"
         />
         <div className="absolute -right-[62px] top-1/2 -translate-y-1/2 flex items-center pointer-events-none select-none z-20">
           <span className="px-1.5 py-0.5 text-[10px] font-extrabold uppercase rounded shadow-xs border bg-emerald-50 text-emerald-700 border-emerald-300 dark:bg-emerald-950 dark:text-emerald-300 dark:border-emerald-800">
@@ -371,10 +371,10 @@ function CustomAutomationNode({ id, data, selected }) {
       data-flowchart-shape={shape}
       className={
         isSvgShape
-          ? `group relative w-[280px] min-h-[118px] transition-all duration-150 ${
+          ? `group relative w-[280px] min-h-[118px] transition-colors duration-150 ${
               selected ? 'drop-shadow-md' : 'hover:drop-shadow-md'
             }`
-          : `group relative w-[280px] bg-white dark:bg-slate-900 border-2 rounded-md shadow-sm transition-all duration-150 ${
+          : `group relative w-[280px] bg-white dark:bg-slate-900 border-2 rounded-md shadow-sm transition-colors duration-150 ${
               selected
                 ? 'border-indigo-500 ring-2 ring-indigo-500/30 shadow-indigo-500/10'
                 : 'border-slate-300 dark:border-slate-700 hover:border-indigo-400 hover:shadow-md'
@@ -389,7 +389,7 @@ function CustomAutomationNode({ id, data, selected }) {
         type="target"
         position={Position.Top}
         id="default"
-        className="!w-2.5 !h-2.5 !bg-slate-400 dark:!bg-slate-500 !border-2 !border-white dark:!border-slate-900 hover:!scale-150 transition-all !top-0 !left-1/2 !-translate-x-1/2 !-translate-y-1/2 rounded-full z-20"
+        className="!w-2.5 !h-2.5 !bg-slate-400 dark:!bg-slate-500 !border-2 !border-white dark:!border-slate-900 hover:!scale-150 transition-colors !top-0 !left-1/2 !-translate-x-1/2 !-translate-y-1/2 rounded-full z-20"
       />
 
       <div className={`relative z-10 ${contentPaddingClass}`}>
@@ -426,7 +426,7 @@ function CustomAutomationNode({ id, data, selected }) {
         type="source"
         position={Position.Bottom}
         id={ports.outputs[0]?.id || 'default'}
-        className={`!w-2.5 !h-2.5 ${outletColorClass} !border-2 !border-white dark:!border-slate-900 hover:!scale-150 transition-all !bottom-0 !left-1/2 !-translate-x-1/2 !translate-y-1/2 rounded-full z-20`}
+        className={`!w-2.5 !h-2.5 ${outletColorClass} !border-2 !border-white dark:!border-slate-900 hover:!scale-150 transition-colors !bottom-0 !left-1/2 !-translate-x-1/2 !translate-y-1/2 rounded-full z-20`}
       />
     </div>
   );

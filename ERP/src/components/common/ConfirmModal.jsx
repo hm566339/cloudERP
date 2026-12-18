@@ -88,7 +88,7 @@ export default function ConfirmModal({
       aria-describedby="confirm-dialog-desc"
     >
       <div 
-        className="bg-[var(--color-surface)] w-[calc(100vw-32px)] sm:w-[430px] max-w-[460px] rounded-xl shadow-2xl border border-[var(--color-border)] overflow-hidden my-auto flex flex-col shrink-0 animate-scale-in"
+        className="bg-[var(--color-surface)] w-[calc(100vw-32px)] sm:w-[430px] max-w-[460px] rounded-xl shadow-sm border border-[var(--color-border)] overflow-hidden my-auto flex flex-col shrink-0 animate-scale-in"
       >
         {/* ── Header ── */}
         <div className="flex items-center justify-between px-5 py-4 border-b border-[var(--color-border)] bg-[var(--color-surface-2)]/60 shrink-0">
@@ -151,7 +151,7 @@ export default function ConfirmModal({
             type="button"
             onClick={handleClose}
             disabled={loading}
-            className="h-[36px] px-4 text-xs font-semibold text-[#485942] dark:text-[#E6E8EE] hover:text-[#2E3D28] bg-white dark:bg-[#1D212C] border border-[#D5D8CA] dark:border-[#2A2F3D] rounded-lg hover:bg-[#EDEEE4] dark:hover:bg-[#222736] transition-all active:scale-95 disabled:opacity-50 cursor-pointer"
+            className="h-[36px] px-4 text-xs font-semibold text-[#485942] dark:text-[#E6E8EE] hover:text-[#2E3D28] bg-white dark:bg-[#1D212C] border border-[#D5D8CA] dark:border-[#2A2F3D] rounded-lg hover:bg-[#EDEEE4] dark:hover:bg-[#222736] transition-colors active:scale-95 disabled:opacity-50 cursor-pointer"
           >
             {finalCancelLabel}
           </button>
@@ -159,7 +159,7 @@ export default function ConfirmModal({
             type="button"
             onClick={onConfirm}
             disabled={loading}
-            className={`h-[36px] px-4 text-xs font-semibold text-white rounded-lg shadow-xs transition-all active:scale-95 disabled:opacity-50 flex items-center justify-center gap-1.5 cursor-pointer ${
+            className={`h-[36px] px-4 text-xs font-semibold text-white rounded-lg shadow-xs transition-colors active:scale-95 disabled:opacity-50 flex items-center justify-center gap-1.5 cursor-pointer ${
               destructive 
                 ? 'bg-rose-600 hover:bg-rose-700 dark:bg-[#F0616D] dark:hover:bg-[#d94854]' 
                 : 'bg-[#2E3D28] hover:bg-[#3C4E34] active:bg-[#243320] dark:bg-[#4C8DFF] text-white dark:hover:bg-[#6AA1FF]'

@@ -161,7 +161,7 @@ export default function InvoiceTaxesModal({ isOpen, onClose, invoiceId }) {
 
   return (
     <div className="fixed inset-0 z-50 flex justify-end bg-zinc-900/50 backdrop-blur-sm">
-      <div className="w-full max-w-4xl bg-zinc-50 dark:bg-[#0F1117] h-full shadow-2xl flex flex-col animate-slide-in-right">
+      <div className="w-full max-w-4xl bg-zinc-50 dark:bg-[#0F1117] h-full shadow-sm flex flex-col animate-slide-in-right">
         <div className="flex items-center justify-between p-4 border-b border-zinc-200 dark:border-[#2A2F3D] bg-white dark:bg-[#161922]">
           <h2 className="text-lg font-bold text-zinc-800 dark:text-[#E6E8EE]">Invoice Taxes Breakdown</h2>
           <button onClick={onClose} className="p-2 text-zinc-400 dark:text-[#6B7184] hover:text-zinc-700 dark:hover:text-[#E6E8EE] rounded-full hover:bg-zinc-100 dark:hover:bg-[#222736] transition-colors">
@@ -194,7 +194,7 @@ export default function InvoiceTaxesModal({ isOpen, onClose, invoiceId }) {
               </div>
               <div className="bg-primary/10 dark:bg-blue-500/10 p-4 rounded-xl border border-primary/20 dark:border-blue-500/20 shadow-sm flex flex-col">
                 <span className="text-xs text-primary dark:text-[#4C8DFF] font-bold uppercase mb-1">Total Tax</span>
-                <span className="text-lg font-black text-primary dark:text-[#4C8DFF]">{grandTotalTax.toLocaleString(undefined, {minimumFractionDigits: 2})}</span>
+                <span className="text-lg font-bold text-primary dark:text-[#4C8DFF]">{grandTotalTax.toLocaleString(undefined, {minimumFractionDigits: 2})}</span>
               </div>
             </div>
           )}

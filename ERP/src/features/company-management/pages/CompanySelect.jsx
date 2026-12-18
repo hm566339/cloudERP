@@ -440,7 +440,7 @@ export default function CompanySelect() {
               <div className="mt-8 pt-6 border-t border-zinc-100 dark:border-[#2A2F3D]">
                 <button
                   onClick={() => navigate(buildPath('/super-admin/dashboard'))}
-                  className="w-full flex justify-center items-center gap-2.5 px-4 py-4 bg-zinc-950 hover:bg-zinc-900 dark:bg-[#4C8DFF] dark:hover:bg-[#6AA1FF] text-white text-[12px] font-bold rounded-2xl transition-all duration-300 active:scale-[0.98] shadow-lg shadow-zinc-900/20 dark:shadow-none"
+                  className="w-full flex justify-center items-center gap-2.5 px-4 py-4 bg-zinc-950 hover:bg-zinc-900 dark:bg-[#4C8DFF] dark:hover:bg-[#6AA1FF] text-white text-[12px] font-bold rounded-2xl transition-colors duration-300 active:scale-[0.98] shadow-lg shadow-zinc-900/20 dark:shadow-none"
                 >
                   <ShieldCheck size={18} />
                   <span>Global Super Admin Console</span>

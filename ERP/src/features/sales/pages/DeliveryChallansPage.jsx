@@ -165,7 +165,7 @@ function DeliveryChallanOverview({ challan }) {
 
         <div className="space-y-1">
           <span className="text-[10px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#6B7184]">Total Amount</span>
-          <p className="text-xs font-bold text-indigo-700 dark:text-indigo-400 font-mono">{fmtCurrency(challan.totalAmount)}</p>
+          <p className="text-xs font-bold text-[var(--color-primary)] dark:text-[var(--color-primary)] font-mono">{fmtCurrency(challan.totalAmount)}</p>
         </div>
       </div>
 
@@ -482,7 +482,7 @@ export default function DeliveryChallansPage() {
       sortKey: 'dcNumber',
       render: (val, row) => (
         <div className="flex items-center gap-2">
-          <Truck size={15} className="text-indigo-600 shrink-0" />
+          <Truck size={15} className="text-[var(--color-primary)] shrink-0" />
           <span className="font-semibold text-zinc-900 font-mono text-xs">
             {row.dcNumber || '—'}
           </span>

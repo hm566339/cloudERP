@@ -170,7 +170,7 @@ const ExpenseOverview = ({
                 type="button"
                 onClick={() => onPostToAccounting(exp)}
                 disabled={isProcessing}
-                className="px-2.5 py-1 text-xs font-semibold text-indigo-700 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-950/30 hover:bg-indigo-100 dark:hover:bg-indigo-900/40 border border-indigo-200 dark:border-indigo-900/50 rounded-md transition-colors flex items-center gap-1.5"
+                className="px-2.5 py-1 text-xs font-semibold text-[var(--color-primary)] dark:text-[var(--color-primary)] bg-[var(--color-primary-light)] dark:bg-[var(--color-primary-light)] hover:bg-[var(--color-primary-light)] dark:hover:bg-[var(--color-primary-light)] border border-[var(--color-primary)]/40 dark:border-[var(--color-primary)]/40 rounded-md transition-colors flex items-center gap-1.5"
               >
                 <ShieldCheck size={13} /> Post to GL
               </button>
@@ -786,11 +786,11 @@ export default function ExpensesTab({
         label: isExpanded ? 'Collapse' : 'View',
         tooltip: isExpanded ? 'Collapse Details' : 'View Details',
         'aria-label': isExpanded ? 'Collapse Details' : 'View Details',
-        icon: <Eye size={14} className={isExpanded ? 'text-indigo-600' : ''} />,
+        icon: <Eye size={14} className={isExpanded ? 'text-[var(--color-primary)]' : ''} />,
         onClick: () => {
           setExpandedRowId(prev => prev === exp.id ? null : exp.id);
         },
-        className: isExpanded ? 'text-indigo-600 dark:text-indigo-400 bg-indigo-50/80 dark:bg-indigo-950/40 rounded' : 'text-zinc-600 dark:text-zinc-400 hover:text-indigo-600 dark:hover:text-indigo-400',
+        className: isExpanded ? 'text-[var(--color-primary)] dark:text-[var(--color-primary)] bg-[var(--color-primary-light)]/80 dark:bg-[var(--color-primary-light)] rounded' : 'text-zinc-600 dark:text-zinc-400 hover:text-[var(--color-primary)] dark:hover:text-[var(--color-primary)]',
       },
       ...(exp.audit ? [
         {
@@ -858,7 +858,7 @@ export default function ExpensesTab({
           label: 'Post to GL',
           tooltip: 'Post to General Ledger',
           'aria-label': 'Post to General Ledger',
-          icon: <ShieldCheck size={14} className="text-indigo-600 dark:text-indigo-400" />,
+          icon: <ShieldCheck size={14} className="text-[var(--color-primary)] dark:text-[var(--color-primary)]" />,
           disabled: isProcessing,
           onClick: () => onPostToAccounting(exp),
           className: 'text-zinc-900 dark:text-[#E6E8EE] hover:text-zinc-700 dark:hover:text-zinc-300',

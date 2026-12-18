@@ -29,10 +29,10 @@ export default function MarkLogo({
   if (hasError) {
     return (
       <div className={`inline-flex items-center gap-2 font-display font-extrabold select-none ${className}`} {...props}>
-        <div className="w-8 h-8 rounded-lg bg-gradient-to-tr from-blue-700 via-sky-500 to-cyan-400 flex items-center justify-center text-white text-xs font-black shadow-sm shrink-0">
+        <div className="w-8 h-8 rounded-lg bg-gradient-to-tr from-blue-700 via-sky-500 to-cyan-400 flex items-center justify-center text-white text-xs font-bold shadow-sm shrink-0">
           M2
         </div>
-        <span className={`text-base tracking-tight font-black ${variant === 'dark' ? 'text-white' : 'text-zinc-900'}`}>
+        <span className={`text-base tracking-tight font-bold ${variant === 'dark' ? 'text-white' : 'text-zinc-900'}`}>
           MARK<span className="text-sky-500">2</span>
         </span>
       </div>

@@ -326,7 +326,7 @@ export default function ReceiptVoucherFormModal({ isOpen, onClose, initialData, 
 
   return createPortal(
     <div className="fixed inset-0 z-[400] flex items-center justify-center p-4 bg-zinc-900/50 backdrop-blur-sm">
-      <div className="bg-white dark:bg-[#161922] rounded-xl shadow-2xl w-full max-w-[960px] max-h-[90vh] flex flex-col border border-zinc-200 dark:border-[#2A2F3D]">
+      <div className="bg-white dark:bg-[#161922] rounded-xl shadow-sm w-full max-w-[960px] max-h-[90vh] flex flex-col border border-zinc-200 dark:border-[#2A2F3D]">
         {/* Header */}
         <div className="flex justify-between items-center p-4 border-b border-zinc-100 dark:border-[#2A2F3D] bg-zinc-50/50 dark:bg-[#1D212C]/50 flex-none rounded-t-xl">
           <h2 className="text-base font-bold text-zinc-800 dark:text-[#E6E8EE]">
@@ -356,15 +356,15 @@ export default function ReceiptVoucherFormModal({ isOpen, onClose, initialData, 
                   </div>
                   <div className="space-y-1.5">
                     <label className="text-[11px] font-semibold text-zinc-700 dark:text-zinc-300 block">Receipt Date <span className="text-rose-500 ml-0.5">*</span></label>
-                    <input type="date" name="receiptDate" value={formData.receiptDate} onChange={handleInputChange} className="w-full h-9 px-3 bg-zinc-50 dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] rounded-md text-xs font-medium text-zinc-900 dark:text-[#E6E8EE] focus:bg-white dark:focus:bg-[#161922] focus:border-zinc-900 dark:focus:border-[#4C8DFF] outline-none transition-all" required />
+                    <input type="date" name="receiptDate" value={formData.receiptDate} onChange={handleInputChange} className="w-full h-9 px-3 bg-zinc-50 dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] rounded-md text-xs font-medium text-zinc-900 dark:text-[#E6E8EE] focus:bg-white dark:focus:bg-[#161922] focus:border-zinc-900 dark:focus:border-[#4C8DFF] outline-none transition-colors" required />
                   </div>
                   <div className="space-y-1.5">
                     <label className="text-[11px] font-semibold text-zinc-700 dark:text-zinc-300 block">Receipt Amount <span className="text-rose-500 ml-0.5">*</span></label>
-                    <input type="number" step="0.01" name="receiptAmount" value={formData.receiptAmount} onChange={handleInputChange} className="w-full h-9 px-3 bg-zinc-50 dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] rounded-md text-xs font-medium text-zinc-900 dark:text-[#E6E8EE] focus:bg-white dark:focus:bg-[#161922] focus:border-zinc-900 dark:focus:border-[#4C8DFF] outline-none transition-all" required />
+                    <input type="number" step="0.01" name="receiptAmount" value={formData.receiptAmount} onChange={handleInputChange} className="w-full h-9 px-3 bg-zinc-50 dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] rounded-md text-xs font-medium text-zinc-900 dark:text-[#E6E8EE] focus:bg-white dark:focus:bg-[#161922] focus:border-zinc-900 dark:focus:border-[#4C8DFF] outline-none transition-colors" required />
                   </div>
                   <div className="space-y-1.5">
                     <label className="text-[11px] font-semibold text-zinc-700 dark:text-zinc-300 block">Payment Mode <span className="text-rose-500 ml-0.5">*</span></label>
-                    <CustomSelect name="paymentMode" value={formData.paymentMode} onChange={handleInputChange} buttonClassName="w-full h-9 px-3 bg-zinc-50 dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] rounded-md text-xs font-medium text-zinc-900 dark:text-[#E6E8EE] focus:bg-white dark:focus:bg-[#161922] focus:border-zinc-900 dark:focus:border-[#4C8DFF] outline-none transition-all flex items-center justify-between" required>
+                    <CustomSelect name="paymentMode" value={formData.paymentMode} onChange={handleInputChange} buttonClassName="w-full h-9 px-3 bg-zinc-50 dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] rounded-md text-xs font-medium text-zinc-900 dark:text-[#E6E8EE] focus:bg-white dark:focus:bg-[#161922] focus:border-zinc-900 dark:focus:border-[#4C8DFF] outline-none transition-colors flex items-center justify-between" required>
                       <option value="CASH">CASH</option>
                       <option value="BANK_TRANSFER">BANK TRANSFER</option>
                       <option value="CHEQUE">CHEQUE</option>
@@ -396,7 +396,7 @@ export default function ReceiptVoucherFormModal({ isOpen, onClose, initialData, 
                         setIsAddCustomerOpen(true);
                       }}
                       createSubtext="Create New Customer"
-                      inputClassName="w-full h-9 pl-8 pr-2 bg-zinc-50 dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] rounded-md text-xs font-medium text-zinc-900 dark:text-[#E6E8EE] focus:bg-white dark:focus:bg-[#161922] focus:border-zinc-900 dark:focus:border-[#4C8DFF] outline-none transition-all"
+                      inputClassName="w-full h-9 pl-8 pr-2 bg-zinc-50 dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] rounded-md text-xs font-medium text-zinc-900 dark:text-[#E6E8EE] focus:bg-white dark:focus:bg-[#161922] focus:border-zinc-900 dark:focus:border-[#4C8DFF] outline-none transition-colors"
                     />
                   </div>
                   <div className="space-y-1.5">
@@ -412,7 +412,7 @@ export default function ReceiptVoucherFormModal({ isOpen, onClose, initialData, 
                         setIsAddBankAccountOpen(true);
                       }}
                       createSubtext="Create New Bank Account"
-                      inputClassName="w-full h-9 pl-8 pr-2 bg-zinc-50 dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] rounded-md text-xs font-medium text-zinc-900 dark:text-[#E6E8EE] focus:bg-white dark:focus:bg-[#161922] focus:border-zinc-900 dark:focus:border-[#4C8DFF] outline-none transition-all"
+                      inputClassName="w-full h-9 pl-8 pr-2 bg-zinc-50 dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] rounded-md text-xs font-medium text-zinc-900 dark:text-[#E6E8EE] focus:bg-white dark:focus:bg-[#161922] focus:border-zinc-900 dark:focus:border-[#4C8DFF] outline-none transition-colors"
                     />
                   </div>
                   <div className="space-y-1.5">
@@ -430,7 +430,7 @@ export default function ReceiptVoucherFormModal({ isOpen, onClose, initialData, 
                         setIsAddAccountOpen(true);
                       }}
                       createSubtext="Create New GL Account"
-                      inputClassName="w-full h-9 pl-8 pr-2 bg-zinc-50 dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] rounded-md text-xs font-medium text-zinc-900 dark:text-[#E6E8EE] focus:bg-white dark:focus:bg-[#161922] focus:border-zinc-900 dark:focus:border-[#4C8DFF] outline-none transition-all"
+                      inputClassName="w-full h-9 pl-8 pr-2 bg-zinc-50 dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] rounded-md text-xs font-medium text-zinc-900 dark:text-[#E6E8EE] focus:bg-white dark:focus:bg-[#161922] focus:border-zinc-900 dark:focus:border-[#4C8DFF] outline-none transition-colors"
                     />
                   </div>
                   <div className="space-y-1.5">
@@ -448,7 +448,7 @@ export default function ReceiptVoucherFormModal({ isOpen, onClose, initialData, 
                         setIsAddAccountOpen(true);
                       }}
                       createSubtext="Create New GL Account"
-                      inputClassName="w-full h-9 pl-8 pr-2 bg-zinc-50 dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] rounded-md text-xs font-medium text-zinc-900 dark:text-[#E6E8EE] focus:bg-white dark:focus:bg-[#161922] focus:border-zinc-900 dark:focus:border-[#4C8DFF] outline-none transition-all"
+                      inputClassName="w-full h-9 pl-8 pr-2 bg-zinc-50 dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] rounded-md text-xs font-medium text-zinc-900 dark:text-[#E6E8EE] focus:bg-white dark:focus:bg-[#161922] focus:border-zinc-900 dark:focus:border-[#4C8DFF] outline-none transition-colors"
                     />
                   </div>
                 </div>
@@ -462,11 +462,11 @@ export default function ReceiptVoucherFormModal({ isOpen, onClose, initialData, 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-x-5 gap-y-4">
                   <div className="space-y-1.5">
                     <label className="text-[11px] font-semibold text-zinc-700 dark:text-zinc-300 block">Remarks</label>
-                    <textarea name="remarks" value={formData.remarks} onChange={handleInputChange} rows={2} className="w-full py-2 px-3 bg-zinc-50 dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] rounded-md text-xs font-medium text-zinc-900 dark:text-[#E6E8EE] focus:bg-white dark:focus:bg-[#161922] focus:border-zinc-900 dark:focus:border-[#4C8DFF] outline-none transition-all resize-none" placeholder="Optional notes..."></textarea>
+                    <textarea name="remarks" value={formData.remarks} onChange={handleInputChange} rows={2} className="w-full py-2 px-3 bg-zinc-50 dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] rounded-md text-xs font-medium text-zinc-900 dark:text-[#E6E8EE] focus:bg-white dark:focus:bg-[#161922] focus:border-zinc-900 dark:focus:border-[#4C8DFF] outline-none transition-colors resize-none" placeholder="Optional notes..."></textarea>
                   </div>
                   <div className="space-y-1.5">
                     <label className="text-[11px] font-semibold text-zinc-700 dark:text-zinc-300 block">Reference Number</label>
-                    <input type="text" name="referenceNo" value={formData.referenceNo} onChange={handleInputChange} className="w-full h-9 px-3 bg-zinc-50 dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] rounded-md text-xs font-medium text-zinc-900 dark:text-[#E6E8EE] focus:bg-white dark:focus:bg-[#161922] focus:border-zinc-900 dark:focus:border-[#4C8DFF] outline-none transition-all" placeholder="e.g. TRN-12345" />
+                    <input type="text" name="referenceNo" value={formData.referenceNo} onChange={handleInputChange} className="w-full h-9 px-3 bg-zinc-50 dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] rounded-md text-xs font-medium text-zinc-900 dark:text-[#E6E8EE] focus:bg-white dark:focus:bg-[#161922] focus:border-zinc-900 dark:focus:border-[#4C8DFF] outline-none transition-colors" placeholder="e.g. TRN-12345" />
                   </div>
                 </div>
               </div>

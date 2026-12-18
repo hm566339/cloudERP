@@ -166,7 +166,7 @@ export function SettingsNavbar({
   return (
     <nav
       aria-label="Settings Navigation"
-      className={`w-full bg-[var(--color-surface)] border border-[var(--color-border)] rounded-2xl shadow-xs transition-all overflow-hidden ${className}`}
+      className={`w-full bg-[var(--color-surface)] border border-[var(--color-border)] rounded-2xl shadow-xs transition-colors overflow-hidden ${className}`}
     >
       {/* ── Top Bar: Group Switcher & Active Section Summary ── */}
       {showGroupSwitcher && (
@@ -175,7 +175,7 @@ export function SettingsNavbar({
             <button
               type="button"
               onClick={() => setSelectedGroup('general')}
-              className={`flex items-center gap-2 px-3 py-1.5 text-xs font-semibold rounded-lg transition-all cursor-pointer ${
+              className={`flex items-center gap-2 px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors cursor-pointer ${
                 selectedGroup === 'general'
                   ? 'bg-[var(--color-primary)] text-white shadow-2xs'
                   : 'text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] hover:bg-[var(--color-sidebar-hover-bg)]/50'
@@ -195,7 +195,7 @@ export function SettingsNavbar({
             <button
               type="button"
               onClick={() => setSelectedGroup('module')}
-              className={`flex items-center gap-2 px-3 py-1.5 text-xs font-semibold rounded-lg transition-all cursor-pointer ${
+              className={`flex items-center gap-2 px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors cursor-pointer ${
                 selectedGroup === 'module'
                   ? 'bg-[var(--color-primary)] text-white shadow-2xs'
                   : 'text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] hover:bg-[var(--color-sidebar-hover-bg)]/50'
@@ -215,7 +215,7 @@ export function SettingsNavbar({
             <button
               type="button"
               onClick={() => setSelectedGroup('all')}
-              className={`flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded-lg transition-all cursor-pointer ${
+              className={`flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded-lg transition-colors cursor-pointer ${
                 selectedGroup === 'all'
                   ? 'bg-[var(--color-primary)] text-white shadow-2xs font-semibold'
                   : 'text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] hover:bg-[var(--color-sidebar-hover-bg)]/50'
@@ -243,7 +243,7 @@ export function SettingsNavbar({
             type="button"
             onClick={() => scroll('left')}
             aria-label="Scroll settings tabs left"
-            className="shrink-0 p-1.5 rounded-lg bg-[var(--color-surface)] border border-[var(--color-border)] shadow-2xs text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] hover:bg-[var(--color-surface-2)] transition-all cursor-pointer"
+            className="shrink-0 p-1.5 rounded-lg bg-[var(--color-surface)] border border-[var(--color-border)] shadow-2xs text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] hover:bg-[var(--color-surface-2)] transition-colors cursor-pointer"
           >
             <ChevronLeft size={15} />
           </button>
@@ -276,7 +276,7 @@ export function SettingsNavbar({
                 title={item.description}
                 onKeyDown={(e) => handleKeyDown(e, item.fullPath, index, displayedItems)}
                 onClick={() => onTabChange && onTabChange(item.id)}
-                className={`flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition-all duration-150 cursor-pointer select-none outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)] shrink-0 ${
+                className={`flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition-colors duration-150 cursor-pointer select-none outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)] shrink-0 ${
                   isItemActive
                     ? 'bg-[var(--color-primary)] text-white shadow-xs border border-[var(--color-primary)]'
                     : 'text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] hover:bg-[var(--color-sidebar-hover-bg)]/60 border border-transparent'
@@ -311,7 +311,7 @@ export function SettingsNavbar({
             type="button"
             onClick={() => scroll('right')}
             aria-label="Scroll settings tabs right"
-            className="shrink-0 p-1.5 rounded-lg bg-[var(--color-surface)] border border-[var(--color-border)] shadow-2xs text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] hover:bg-[var(--color-surface-2)] transition-all cursor-pointer"
+            className="shrink-0 p-1.5 rounded-lg bg-[var(--color-surface)] border border-[var(--color-border)] shadow-2xs text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] hover:bg-[var(--color-surface-2)] transition-colors cursor-pointer"
           >
             <ChevronRight size={15} />
           </button>

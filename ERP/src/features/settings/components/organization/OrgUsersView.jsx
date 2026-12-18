@@ -493,7 +493,7 @@ export default function OrgUsersView({
                   <span className="font-semibold text-zinc-800 dark:text-zinc-200 shrink-0">
                     {ca.companyName || 'Company'}:
                   </span>
-                  <span className="font-medium text-indigo-600 dark:text-indigo-400 truncate">
+                  <span className="font-medium text-[var(--color-primary)] dark:text-[var(--color-primary)] truncate">
                     {roles}
                   </span>
                 </div>
@@ -527,7 +527,7 @@ export default function OrgUsersView({
             type="button"
             onClick={() => handleOpenDefaultCompanyModal(row)}
             title="Assign a default login company"
-            className="inline-flex items-center gap-1 text-xs text-zinc-500 dark:text-zinc-400 hover:text-indigo-600 dark:hover:text-indigo-400 px-2 py-0.5 rounded border border-dashed border-zinc-300 dark:border-zinc-700 transition-colors"
+            className="inline-flex items-center gap-1 text-xs text-zinc-500 dark:text-zinc-400 hover:text-[var(--color-primary)] dark:hover:text-[var(--color-primary)] px-2 py-0.5 rounded border border-dashed border-zinc-300 dark:border-zinc-700 transition-colors"
           >
             <span>Not Set</span>
           </button>
@@ -629,7 +629,7 @@ export default function OrgUsersView({
         setIsRoleModalOpen(true);
       },
       tooltip: 'Assign Role',
-      className: 'hover:text-purple-600 hover:bg-purple-50 dark:hover:bg-purple-950/40',
+      className: 'hover:text-[var(--color-primary)] hover:bg-[var(--color-primary-light)] dark:hover:bg-[var(--color-primary-light)]',
     },
     {
       key: 'edit',
@@ -637,7 +637,7 @@ export default function OrgUsersView({
       icon: Edit2,
       onClick: (row) => handleOpenEdit(row),
       tooltip: 'Edit User Profile',
-      className: 'hover:text-indigo-600 hover:bg-indigo-50 dark:hover:bg-indigo-950/40',
+      className: 'hover:text-[var(--color-primary)] hover:bg-[var(--color-primary-light)] dark:hover:bg-[var(--color-primary-light)]',
     },
     {
       key: 'resend-invite',

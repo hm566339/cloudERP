@@ -214,7 +214,7 @@ export default function CreateChannelModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs">
-          <div className="bg-white dark:bg-[#161922] w-full max-w-md rounded-xl border border-zinc-200 dark:border-[#2A2F3D] shadow-xl overflow-hidden animate-in fade-in zoom-in-95 duration-150 flex flex-col max-h-[90vh]">
+          <div className="bg-white dark:bg-[#161922] w-full max-w-md rounded-xl border border-zinc-200 dark:border-[#2A2F3D] shadow-sm overflow-hidden animate-in fade-in zoom-in-95 duration-150 flex flex-col max-h-[90vh]">
             {/* Header */}
             <div className="flex items-center justify-between px-5 py-3.5 border-b border-zinc-100 dark:border-[#2A2F3D] shrink-0">
               <div>
@@ -297,7 +297,7 @@ export default function CreateChannelModal({
                         {selectedUsers.length > 0 && (
                           <span
                             className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${isMultiUser
-                                ? 'bg-indigo-50 text-indigo-600 dark:bg-indigo-950/40 dark:text-indigo-400'
+                                ? 'bg-[var(--color-primary-light)] text-[var(--color-primary)] dark:bg-[var(--color-primary-light)] dark:text-[var(--color-primary)]'
                                 : 'bg-blue-50 text-[#4C8DFF] dark:bg-blue-950/40 dark:text-blue-400'
                               }`}
                           >

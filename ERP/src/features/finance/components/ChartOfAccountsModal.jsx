@@ -220,7 +220,7 @@ export default function ChartOfAccountsModal({
 
   return createPortal(
     <div className="fixed inset-0 z-[500] flex items-center justify-center bg-zinc-900/60 backdrop-blur-sm p-4">
-      <div className="bg-white dark:bg-[#161922] w-full max-w-5xl max-h-[90vh] rounded-md shadow-2xl flex flex-col overflow-hidden animate-slide-up border border-zinc-200 dark:border-[#2A2F3D]">
+      <div className="bg-white dark:bg-[#161922] w-full max-w-5xl max-h-[90vh] rounded-md shadow-sm flex flex-col overflow-hidden animate-slide-up border border-zinc-200 dark:border-[#2A2F3D]">
         
         {/* Header - Sticky */}
         <div className="flex justify-between items-center px-5 py-4 border-b border-zinc-200 dark:border-[#2A2F3D] bg-zinc-50/80 dark:bg-[#1D212C]/80 shrink-0">
@@ -406,7 +406,7 @@ export default function ChartOfAccountsModal({
                 disabled={isReadOnly}
                 className="peer sr-only"
               />
-              <div className="w-5 h-5 rounded-[4.8px] border-2 border-zinc-300 dark:border-[#2A2F3D] bg-white dark:bg-[#1D212C] peer-checked:bg-primary peer-checked:border-primary transition-all"></div>
+              <div className="w-5 h-5 rounded-[4.8px] border-2 border-zinc-300 dark:border-[#2A2F3D] bg-white dark:bg-[#1D212C] peer-checked:bg-primary peer-checked:border-primary transition-colors"></div>
               <div className="absolute inset-0 flex items-center justify-center text-white opacity-0 peer-checked:opacity-100 pointer-events-none">
                 <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={3}>
                   <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
@@ -426,7 +426,7 @@ export default function ChartOfAccountsModal({
                 disabled={isReadOnly}
                 className="peer sr-only"
               />
-              <div className="w-5 h-5 rounded-[4.8px] border-2 border-zinc-300 dark:border-[#2A2F3D] bg-white dark:bg-[#1D212C] peer-checked:bg-primary peer-checked:border-primary transition-all"></div>
+              <div className="w-5 h-5 rounded-[4.8px] border-2 border-zinc-300 dark:border-[#2A2F3D] bg-white dark:bg-[#1D212C] peer-checked:bg-primary peer-checked:border-primary transition-colors"></div>
               <div className="absolute inset-0 flex items-center justify-center text-white opacity-0 peer-checked:opacity-100 pointer-events-none">
                 <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={3}>
                   <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
@@ -456,10 +456,10 @@ export default function ChartOfAccountsModal({
             </>
           ) : (
             <>
-              <button type="button" onClick={onClose} className="px-5 py-2 text-xs font-bold text-zinc-700 dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-white hover:bg-zinc-200/50 dark:hover:bg-[#222736] bg-white dark:bg-[#1D212C] border border-zinc-300 dark:border-[#2A2F3D] rounded-md transition-all active:scale-95">
+              <button type="button" onClick={onClose} className="px-5 py-2 text-xs font-bold text-zinc-700 dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-white hover:bg-zinc-200/50 dark:hover:bg-[#222736] bg-white dark:bg-[#1D212C] border border-zinc-300 dark:border-[#2A2F3D] rounded-md transition-colors active:scale-95">
                 Cancel
               </button>
-              <button type="submit" form="chart-of-accounts-form" className="flex items-center gap-2 px-5 py-2 text-xs font-bold text-white bg-zinc-900 dark:bg-[#4C8DFF] hover:bg-zinc-800 dark:hover:bg-[#3A78E6] rounded-md transition-all active:scale-95" disabled={isCreating || isUpdating}>
+              <button type="submit" form="chart-of-accounts-form" className="flex items-center gap-2 px-5 py-2 text-xs font-bold text-white bg-zinc-900 dark:bg-[#4C8DFF] hover:bg-zinc-800 dark:hover:bg-[#3A78E6] rounded-md transition-colors active:scale-95" disabled={isCreating || isUpdating}>
                 {isCreating || isUpdating ? 'Saving...' : 'Save Account'}
               </button>
             </>
@@ -469,7 +469,7 @@ export default function ChartOfAccountsModal({
 
       {isGroupFormOpen && (
         <div className="fixed inset-0 z-[600] flex items-center justify-center bg-zinc-900/60 backdrop-blur-sm p-4">
-          <div className="bg-white dark:bg-[#161922] w-full max-w-lg max-h-[90vh] rounded-md shadow-2xl flex flex-col overflow-hidden animate-slide-up border border-zinc-200 dark:border-[#2A2F3D]">
+          <div className="bg-white dark:bg-[#161922] w-full max-w-lg max-h-[90vh] rounded-md shadow-sm flex flex-col overflow-hidden animate-slide-up border border-zinc-200 dark:border-[#2A2F3D]">
             <div className="flex justify-between items-center px-5 py-4 border-b border-zinc-200 dark:border-[#2A2F3D] bg-zinc-50/80 dark:bg-[#1D212C]/80 shrink-0">
               <h2 className="text-base font-bold text-zinc-900 dark:text-[#E6E8EE] tracking-tight">Create Account Group</h2>
               <button 

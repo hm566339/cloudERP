@@ -407,7 +407,7 @@ export default function RFQs() {
       'aria-label': 'View Details',
       icon: <Eye size={14} />,
       onClick: () => navigate(buildPath(`${rfqBasePath}/${rfq.id}`)),
-      className: 'text-zinc-600 hover:text-indigo-600'
+      className: 'text-zinc-600 hover:text-[var(--color-primary)]'
     },
     ...(rfq.status === 'SENT' || rfq.status === 'OPEN' ? [
       {

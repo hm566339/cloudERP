@@ -50,7 +50,7 @@ const JournalLinesByAccount = () => {
           </Link>
           <div>
             <h1 className="page-title flex items-center gap-2">
-              <BookOpen size={22} className="text-purple-600 dark:text-purple-400" />
+              <BookOpen size={22} className="text-[var(--color-primary)] dark:text-[var(--color-primary)]" />
               Lines for Account
             </h1>
             <p className="page-subtitle text-xs text-zinc-500 dark:text-[#A0A6B5] truncate max-w-sm">Account ID: {accountId}</p>

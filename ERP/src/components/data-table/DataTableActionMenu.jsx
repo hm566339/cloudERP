@@ -123,7 +123,7 @@ export default function DataTableActionMenu({
             e.stopPropagation();
             setIsSheetOpen(true);
           }}
-          className="w-10 h-10 min-w-[40px] min-h-[40px] flex items-center justify-center rounded-lg border border-zinc-200/80 dark:border-[#2A2F3D] bg-zinc-50 dark:bg-[#1D212C] text-zinc-600 dark:text-[#A0A6B5] hover:bg-zinc-100 dark:hover:bg-[#222736] hover:text-zinc-900 dark:hover:text-[#E6E8EE] active:scale-95 transition-all cursor-pointer shadow-2xs"
+          className="w-10 h-10 min-w-[40px] min-h-[40px] flex items-center justify-center rounded-lg border border-zinc-200/80 dark:border-[#2A2F3D] bg-zinc-50 dark:bg-[#1D212C] text-zinc-600 dark:text-[#A0A6B5] hover:bg-zinc-100 dark:hover:bg-[#222736] hover:text-zinc-900 dark:hover:text-[#E6E8EE] active:scale-95 transition-colors cursor-pointer shadow-2xs"
           aria-label="More actions"
           title="More actions"
         >
@@ -140,7 +140,7 @@ export default function DataTableActionMenu({
 
             {/* Bottom Sheet Modal */}
             <div
-              className="relative w-full bg-white dark:bg-[#161922] border-t border-zinc-200 dark:border-[#2A2F3D] rounded-t-2xl shadow-2xl safe-pb max-h-[85dvh] flex flex-col z-10 animate-slide-up"
+              className="relative w-full bg-white dark:bg-[#161922] border-t border-zinc-200 dark:border-[#2A2F3D] rounded-t-2xl shadow-sm safe-pb max-h-[85dvh] flex flex-col z-10 animate-slide-up"
               role="dialog"
               aria-modal="true"
               aria-label="Actions menu"
@@ -245,7 +245,7 @@ export default function DataTableActionMenu({
                 <button
                   type="button"
                   onClick={() => setIsSheetOpen(false)}
-                  className="w-full h-11 rounded-xl bg-zinc-100 dark:bg-[#1D212C] text-zinc-700 dark:text-[#E6E8EE] font-semibold text-xs hover:bg-zinc-200 dark:hover:bg-[#222736] active:scale-[0.98] transition-all"
+                  className="w-full h-11 rounded-xl bg-zinc-100 dark:bg-[#1D212C] text-zinc-700 dark:text-[#E6E8EE] font-semibold text-xs hover:bg-zinc-200 dark:hover:bg-[#222736] active:scale-[0.98] transition-colors"
                 >
                   Cancel
                 </button>
@@ -278,11 +278,11 @@ export default function DataTableActionMenu({
         if (isActive) {
           colorClass = isDanger 
             ? 'text-red-700 dark:text-[#F0616D] bg-red-50 dark:bg-[#F0616D]/15 border border-red-200 dark:border-[#F0616D]/30 hover:bg-red-100 dark:hover:bg-[#F0616D]/25 shadow-sm'
-            : 'text-indigo-700 dark:text-[#4C8DFF] bg-indigo-50 dark:bg-[#4C8DFF]/15 border border-indigo-200 dark:border-[#4C8DFF]/30 hover:bg-indigo-100 dark:hover:bg-[#4C8DFF]/25 shadow-sm';
+            : 'text-[var(--color-primary)] dark:text-[#4C8DFF] bg-[var(--color-primary-light)] dark:bg-[#4C8DFF]/15 border border-[var(--color-primary)]/40 dark:border-[#4C8DFF]/30 hover:bg-[var(--color-primary-light)] dark:hover:bg-[#4C8DFF]/25 shadow-sm';
         } else if (isDanger) {
           colorClass = 'text-zinc-400 dark:text-[#A0A6B5] hover:text-red-600 dark:hover:text-[#F0616D] hover:bg-red-50 dark:hover:bg-[#F0616D]/15';
         } else if (action.variant === 'primary' || action.variant === 'indigo') {
-          colorClass = 'text-zinc-400 dark:text-[#A0A6B5] hover:text-indigo-600 dark:hover:text-[#4C8DFF] hover:bg-indigo-50 dark:hover:bg-[#4C8DFF]/15';
+          colorClass = 'text-zinc-400 dark:text-[#A0A6B5] hover:text-[var(--color-primary)] dark:hover:text-[#4C8DFF] hover:bg-[var(--color-primary-light)] dark:hover:bg-[#4C8DFF]/15';
         } else if (action.variant === 'blue') {
           colorClass = 'text-zinc-400 dark:text-[#A0A6B5] hover:text-blue-600 dark:hover:text-[#38BDF8] hover:bg-blue-50 dark:hover:bg-[#38BDF8]/15';
         } else if (action.variant === 'emerald' || action.variant === 'success') {

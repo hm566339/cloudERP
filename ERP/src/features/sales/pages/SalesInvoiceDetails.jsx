@@ -471,35 +471,35 @@ export default function SalesInvoiceDetails() {
         <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-3">
           <div className="p-3.5 rounded-xl border border-zinc-200 dark:border-[#2A2F3D] bg-zinc-50/50 dark:bg-[#1D212C] flex flex-col">
             <p className="text-[8px] font-bold text-zinc-500 dark:text-[#6B7184] uppercase tracking-wider mb-1">Grand Total</p>
-            <p className="text-base font-black text-zinc-900 dark:text-[#E6E8EE]">{curr} {fmt(totalAmount)}</p>
+            <p className="text-base font-bold text-zinc-900 dark:text-[#E6E8EE]">{curr} {fmt(totalAmount)}</p>
           </div>
           <div className="p-3.5 rounded-xl border border-zinc-200 dark:border-[#2A2F3D] bg-zinc-50/50 dark:bg-[#1D212C] flex flex-col">
             <p className="text-[8px] font-bold text-zinc-500 dark:text-[#6B7184] uppercase tracking-wider mb-1">Taxable Amount</p>
-            <p className="text-base font-black text-zinc-900 dark:text-[#E6E8EE]">{curr} {fmt(inv.taxableAmount ?? inv.subtotal)}</p>
+            <p className="text-base font-bold text-zinc-900 dark:text-[#E6E8EE]">{curr} {fmt(inv.taxableAmount ?? inv.subtotal)}</p>
           </div>
           <div className="p-3.5 rounded-xl border border-zinc-200 dark:border-[#2A2F3D] bg-zinc-50/50 dark:bg-[#1D212C] flex flex-col">
             <p className="text-[8px] font-bold text-zinc-500 dark:text-[#6B7184] uppercase tracking-wider mb-1">Total Tax</p>
-            <p className="text-base font-black text-zinc-900 dark:text-[#E6E8EE]">{curr} {fmt(inv.taxAmount ?? inv.totalTax)}</p>
+            <p className="text-base font-bold text-zinc-900 dark:text-[#E6E8EE]">{curr} {fmt(inv.taxAmount ?? inv.totalTax)}</p>
           </div>
           <div className="p-3.5 rounded-xl border border-red-100 dark:border-red-900/30 bg-red-50/30 dark:bg-red-950/20 flex flex-col">
             <p className="text-[8px] font-bold text-red-600 dark:text-red-400 uppercase tracking-wider mb-1">Outstanding</p>
-            <p className="text-base font-black text-red-700 dark:text-red-400">{curr} {fmt(outstandingAmount)}</p>
+            <p className="text-base font-bold text-red-700 dark:text-red-400">{curr} {fmt(outstandingAmount)}</p>
           </div>
           <div className="p-3.5 rounded-xl border border-emerald-100 dark:border-emerald-900/30 bg-emerald-50/30 dark:bg-emerald-950/20 flex flex-col">
             <p className="text-[8px] font-bold text-emerald-600 dark:text-emerald-400 uppercase tracking-wider mb-1">Total Received</p>
-            <p className="text-base font-black text-emerald-700 dark:text-emerald-400">{curr} {fmt(receivedAmount)}</p>
+            <p className="text-base font-bold text-emerald-700 dark:text-emerald-400">{curr} {fmt(receivedAmount)}</p>
           </div>
           <div className="p-3.5 rounded-xl border border-emerald-100 dark:border-emerald-900/30 bg-emerald-50/30 dark:bg-emerald-950/20 flex flex-col">
             <p className="text-[8px] font-bold text-emerald-600 dark:text-emerald-400 uppercase tracking-wider mb-1">Payment %</p>
-            <p className="text-base font-black text-emerald-700 dark:text-emerald-400">{paymentPercentage}%</p>
+            <p className="text-base font-bold text-emerald-700 dark:text-emerald-400">{paymentPercentage}%</p>
           </div>
           <div className="p-3.5 rounded-xl border border-amber-100 dark:border-amber-900/30 bg-amber-50/30 dark:bg-amber-950/20 flex flex-col">
             <p className="text-[8px] font-bold text-amber-600 dark:text-[#F5B544] uppercase tracking-wider mb-1">Days Outstanding</p>
-            <p className="text-base font-black text-amber-700 dark:text-[#F5B544]">{inv.daysOutstanding || 0} d</p>
+            <p className="text-base font-bold text-amber-700 dark:text-[#F5B544]">{inv.daysOutstanding || 0} d</p>
           </div>
           <div className="p-3.5 rounded-xl border border-zinc-200 dark:border-[#2A2F3D] bg-zinc-50/50 dark:bg-[#1D212C] flex flex-col">
             <p className="text-[8px] font-bold text-zinc-500 dark:text-[#6B7184] uppercase tracking-wider mb-1">Item Count</p>
-            <p className="text-base font-black text-zinc-900 dark:text-[#E6E8EE]">{inv.itemCount || lineItems.length}</p>
+            <p className="text-base font-bold text-zinc-900 dark:text-[#E6E8EE]">{inv.itemCount || lineItems.length}</p>
           </div>
         </div>
       </div>
@@ -539,10 +539,10 @@ export default function SalesInvoiceDetails() {
                   { icon: <Printer size={16} className="text-zinc-400 dark:text-[#6B7184]" />, label: 'Print Invoice', onClick: () => window.print() },
                   { icon: <Download size={16} className="text-zinc-400 dark:text-[#6B7184]" />, label: 'Download PDF', onClick: () => handleDownloadPdf('Sales_Invoice') },
                   ...(einvoiceEnabled && (eInvoiceInfo?.irn || eInvoiceInfo?.einvoiceStatus === 'GENERATED')
-                    ? [{ icon: <QrCode size={16} className="text-indigo-500" />, label: 'Download E-Invoice PDF', onClick: () => handleDownloadPdf('EInvoice') }]
+                    ? [{ icon: <QrCode size={16} className="text-[var(--color-primary)]" />, label: 'Download E-Invoice PDF', onClick: () => handleDownloadPdf('EInvoice') }]
                     : []),
                   ...(canGenerateEInvoiceForInvoice(einvoiceEnabled, { ...inv, einvoiceStatus: eInvoiceInfo.einvoiceStatus })
-                    ? [{ icon: <QrCode size={16} className="text-indigo-500" />, label: isGeneratingIrn ? 'Generating IRN...' : 'Generate IRN', onClick: handleGenerateIrn }]
+                    ? [{ icon: <QrCode size={16} className="text-[var(--color-primary)]" />, label: isGeneratingIrn ? 'Generating IRN...' : 'Generate IRN', onClick: handleGenerateIrn }]
                     : []),
                   ...(canCancelEInvoiceForInvoice(einvoiceEnabled, eInvoiceInfo)
                     ? [{ icon: <XCircle size={16} className="text-rose-500" />, label: 'Cancel IRN', onClick: () => setCancelIrnModalOpen(true) }]
@@ -563,13 +563,13 @@ export default function SalesInvoiceDetails() {
 
         {/* Main Content (70%) */}
         <div className="flex-1 flex flex-col min-w-0 bg-zinc-50/50 dark:bg-[#0F1117]">
-          <div className="sticky top-0 z-10 bg-zinc-50/80 dark:bg-[#161922]/80 backdrop-blur-sm p-1.5 border-b border-zinc-200 dark:border-[#2A2F3D] shadow-sm">
+          <div className="sticky top-0 z-10 bg-zinc-50/80 dark:bg-[#161922]/80 p-1.5 border-b border-zinc-200 dark:border-[#2A2F3D] shadow-sm">
             <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 xl:grid-cols-8 gap-1.5">
               {tabs.map(tab => (
                 <button
                   key={tab.id}
                   onClick={() => setActiveTab(tab.id)}
-                  className={`flex items-center justify-center gap-2 px-3 py-2.5 text-xs font-bold rounded-md transition-all ${activeTab === tab.id
+                  className={`flex items-center justify-center gap-2 px-3 py-2.5 text-xs font-bold rounded-md transition-colors ${activeTab === tab.id
                     ? 'bg-white dark:bg-[#1D212C] text-zinc-900 dark:text-[#E6E8EE] shadow-sm border border-zinc-200/50 dark:border-[#2A2F3D]'
                     : 'text-zinc-500 dark:text-[#6B7184] hover:text-zinc-700 dark:hover:text-[#E6E8EE] hover:bg-zinc-100/50 dark:hover:bg-[#222736]'
                     }`}
@@ -637,7 +637,7 @@ export default function SalesInvoiceDetails() {
                   ].map(({ label, val, color }) => (
                     <div key={label} className="p-5 bg-white dark:bg-[#161922] rounded-xl border border-zinc-200 dark:border-[#2A2F3D] shadow-sm flex flex-col">
                       <p className="text-[8px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#6B7184] mb-1">{label}</p>
-                      <p className={`text-xl font-black ${color}`}>{curr} {fmt(val)}</p>
+                      <p className={`text-xl font-bold ${color}`}>{curr} {fmt(val)}</p>
                     </div>
                   ))}
                 </div>
@@ -650,15 +650,15 @@ export default function SalesInvoiceDetails() {
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                   <div className="p-5 bg-emerald-50/50 dark:bg-emerald-950/20 border border-emerald-100 dark:border-emerald-900/30 rounded-xl flex flex-col">
                     <p className="text-[8px] font-bold text-emerald-600 dark:text-emerald-400 uppercase tracking-wider mb-1">Total Received</p>
-                    <p className="text-xl font-black text-emerald-700 dark:text-emerald-400">{curr} {fmt(receivedAmount)}</p>
+                    <p className="text-xl font-bold text-emerald-700 dark:text-emerald-400">{curr} {fmt(receivedAmount)}</p>
                   </div>
                   <div className="p-5 bg-red-50/50 dark:bg-red-950/20 border border-red-100 dark:border-red-900/30 rounded-xl flex flex-col">
                     <p className="text-[8px] font-bold text-red-600 dark:text-red-400 uppercase tracking-wider mb-1">Outstanding Amount</p>
-                    <p className="text-xl font-black text-red-700 dark:text-red-400">{curr} {fmt(outstandingAmount)}</p>
+                    <p className="text-xl font-bold text-red-700 dark:text-red-400">{curr} {fmt(outstandingAmount)}</p>
                   </div>
                   <div className="p-5 bg-blue-50/50 dark:bg-blue-950/20 border border-blue-100 dark:border-blue-900/30 rounded-xl flex flex-col">
                     <p className="text-[8px] font-bold text-blue-600 dark:text-[#4C8DFF] uppercase tracking-wider mb-1">Payment Percentage</p>
-                    <p className="text-xl font-black text-blue-700 dark:text-[#4C8DFF]">{paymentPercentage}%</p>
+                    <p className="text-xl font-bold text-blue-700 dark:text-[#4C8DFF]">{paymentPercentage}%</p>
                   </div>
                 </div>
 
@@ -784,7 +784,7 @@ export default function SalesInvoiceDetails() {
                       </div>
                       <h4 className="text-sm font-bold text-zinc-900 dark:text-[#E6E8EE] mt-2">{name}</h4>
                     </div>
-                    <p className={`text-xl font-black ${color} mt-4`}>{curr} {fmt(amt)}</p>
+                    <p className={`text-xl font-bold ${color} mt-4`}>{curr} {fmt(amt)}</p>
                   </div>
                 ))}
               </div>

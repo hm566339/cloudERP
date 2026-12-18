@@ -376,7 +376,7 @@ export default function ItcPage() {
                   type="text"
                   value={filters.companyId}
                   onChange={(e) => handleFilterChange('companyId', e.target.value)}
-                  className="w-full h-9 px-3 bg-white dark:bg-surface-dark border border-zinc-200 dark:border-border-dark rounded-lg text-xs font-medium text-zinc-800 dark:text-[#E6E8EE] focus:border-primary outline-none transition-all"
+                  className="w-full h-9 px-3 bg-white dark:bg-surface-dark border border-zinc-200 dark:border-border-dark rounded-lg text-xs font-medium text-zinc-800 dark:text-[#E6E8EE] focus:border-primary outline-none transition-colors"
                 />
               </div>
             )}
@@ -388,7 +388,7 @@ export default function ItcPage() {
                 type="text"
                 value={filters.branchId}
                 onChange={(e) => handleFilterChange('branchId', e.target.value)}
-                className="w-full h-9 px-3 bg-white dark:bg-surface-dark border border-zinc-200 dark:border-border-dark rounded-lg text-xs font-medium text-zinc-800 dark:text-[#E6E8EE] focus:border-primary outline-none transition-all"
+                className="w-full h-9 px-3 bg-white dark:bg-surface-dark border border-zinc-200 dark:border-border-dark rounded-lg text-xs font-medium text-zinc-800 dark:text-[#E6E8EE] focus:border-primary outline-none transition-colors"
               />
             </div>
             <div>
@@ -399,7 +399,7 @@ export default function ItcPage() {
                 type="text"
                 value={filters.gstRegistrationId}
                 onChange={(e) => handleFilterChange('gstRegistrationId', e.target.value)}
-                className="w-full h-9 px-3 bg-white dark:bg-surface-dark border border-zinc-200 dark:border-border-dark rounded-lg text-xs font-medium text-zinc-800 dark:text-[#E6E8EE] focus:border-primary outline-none transition-all"
+                className="w-full h-9 px-3 bg-white dark:bg-surface-dark border border-zinc-200 dark:border-border-dark rounded-lg text-xs font-medium text-zinc-800 dark:text-[#E6E8EE] focus:border-primary outline-none transition-colors"
               />
             </div>
             <div>
@@ -410,7 +410,7 @@ export default function ItcPage() {
                 type="text"
                 value={filters.financialYearId}
                 onChange={(e) => handleFilterChange('financialYearId', e.target.value)}
-                className="w-full h-9 px-3 bg-white dark:bg-surface-dark border border-zinc-200 dark:border-border-dark rounded-lg text-xs font-medium text-zinc-800 dark:text-[#E6E8EE] focus:border-primary outline-none transition-all"
+                className="w-full h-9 px-3 bg-white dark:bg-surface-dark border border-zinc-200 dark:border-border-dark rounded-lg text-xs font-medium text-zinc-800 dark:text-[#E6E8EE] focus:border-primary outline-none transition-colors"
               />
             </div>
             <div>
@@ -437,7 +437,7 @@ export default function ItcPage() {
                 onChange={(e) => handleFilterChange('stateCode', e.target.value)}
                 placeholder="e.g. 27"
                 maxLength={2}
-                className="w-full h-9 px-3 bg-white dark:bg-surface-dark border border-zinc-200 dark:border-border-dark rounded-lg text-xs font-medium text-zinc-800 dark:text-[#E6E8EE] focus:border-primary outline-none transition-all"
+                className="w-full h-9 px-3 bg-white dark:bg-surface-dark border border-zinc-200 dark:border-border-dark rounded-lg text-xs font-medium text-zinc-800 dark:text-[#E6E8EE] focus:border-primary outline-none transition-colors"
               />
             </div>
             <div>
@@ -449,7 +449,7 @@ export default function ItcPage() {
                 value={filters.gstRate}
                 onChange={(e) => handleFilterChange('gstRate', e.target.value)}
                 placeholder="e.g. 18"
-                className="w-full h-9 px-3 bg-white dark:bg-surface-dark border border-zinc-200 dark:border-border-dark rounded-lg text-xs font-medium text-zinc-800 dark:text-[#E6E8EE] focus:border-primary outline-none transition-all"
+                className="w-full h-9 px-3 bg-white dark:bg-surface-dark border border-zinc-200 dark:border-border-dark rounded-lg text-xs font-medium text-zinc-800 dark:text-[#E6E8EE] focus:border-primary outline-none transition-colors"
               />
             </div>
             <div>
@@ -461,7 +461,7 @@ export default function ItcPage() {
                 value={filters.hsn}
                 onChange={(e) => handleFilterChange('hsn', e.target.value)}
                 placeholder="e.g. 998311"
-                className="w-full h-9 px-3 bg-white dark:bg-surface-dark border border-zinc-200 dark:border-border-dark rounded-lg text-xs font-medium text-zinc-800 dark:text-[#E6E8EE] focus:border-primary outline-none transition-all"
+                className="w-full h-9 px-3 bg-white dark:bg-surface-dark border border-zinc-200 dark:border-border-dark rounded-lg text-xs font-medium text-zinc-800 dark:text-[#E6E8EE] focus:border-primary outline-none transition-colors"
               />
             </div>
             <div>
@@ -472,7 +472,7 @@ export default function ItcPage() {
                 type="text"
                 value={filters.vendorId}
                 onChange={(e) => handleFilterChange('vendorId', e.target.value)}
-                className="w-full h-9 px-3 bg-white dark:bg-surface-dark border border-zinc-200 dark:border-border-dark rounded-lg text-xs font-medium text-zinc-800 dark:text-[#E6E8EE] focus:border-primary outline-none transition-all"
+                className="w-full h-9 px-3 bg-white dark:bg-surface-dark border border-zinc-200 dark:border-border-dark rounded-lg text-xs font-medium text-zinc-800 dark:text-[#E6E8EE] focus:border-primary outline-none transition-colors"
               />
             </div>
           </div>
