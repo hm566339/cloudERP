@@ -66,7 +66,7 @@ function StatCard({
     if (React.isValidElement(icon)) {
       return icon;
     }
-    const IconComponent = typeof icon === 'function' ? icon : Activity;
+    const IconComponent = icon || Activity;
     return <IconComponent size={16} />;
   };
 

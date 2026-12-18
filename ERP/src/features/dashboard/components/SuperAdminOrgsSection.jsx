@@ -1,6 +1,6 @@
 import React from "react";
 import { Link } from "react-router-dom";
-import { Building2, ChevronRight, Search, XCircle, Plus } from "lucide-react";
+import { Building2, ChevronRight, ArrowRight, Search, XCircle, Plus } from "lucide-react";
 import { TableSkeleton } from "../../../components/common/SkeletonLoader";
 import DataTablePagination from "../../../components/data-table/DataTablePagination";
 import { getSerialNumber } from "../../../utils/serialNumberHelper";
@@ -9,8 +9,9 @@ export default function SuperAdminOrgsSection({
   buildPath,
   orgSearch,
   setOrgSearch,
-  orgStatusFilter,
-  setOrgStatusFilter,
+  orgFilter,
+  setOrgFilter,
+  totalOrgs,
   orgsLoading,
   organizations,
   filteredOrganizations,
@@ -43,7 +44,7 @@ export default function SuperAdminOrgsSection({
                   to={buildPath('/super-admin/organizations')}
                   className="inline-flex items-center gap-1.5 text-xs font-bold text-zinc-900 dark:text-[#E6E8EE] hover:text-zinc-700 dark:hover:text-[#4C8DFF] transition-colors group self-start sm:self-auto"
                 >
-                  View All ({totalOrgs})
+                  View All ({totalOrgs ?? organizations.length})
                   <ArrowRight size={13} className="group-hover:translate-x-0.5 transition-transform" />
                 </Link>
               </div>

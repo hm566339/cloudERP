@@ -106,11 +106,19 @@ function ChartCard({
       );
     }
 
-    if (!data || data.length === 0) {
+    const hasNonZeroData =
+      Array.isArray(data) &&
+      data.length > 0 &&
+      (dataKeys.length === 0 ||
+        data.some((row) =>
+          dataKeys.some((key) => Number(row?.[key] ?? 0) !== 0)
+        ));
+
+    if (!hasNonZeroData) {
       return (
-        <div className="h-full flex flex-col items-center justify-center text-zinc-400">
-          <BarChart3 size={32} className="opacity-50 mb-2" />
-          <p className="text-sm font-medium">No data available for chart</p>
+        <div className="h-full flex flex-col items-center justify-center text-[var(--color-text-muted)]">
+          <BarChart3 size={28} className="opacity-45 mb-2" />
+          <p className="text-xs font-medium">No activity recorded yet</p>
         </div>
       );
     }

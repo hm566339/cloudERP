@@ -31,6 +31,13 @@ import NavigationCard from '../../../components/common/NavigationCard';
 // Icon mapping for dynamic widgets coming from the backend
 // ──────────────────────────────────────────────────────────────────
 const ICON_MAP = {
+  'revenue': TrendingUp,
+  'expense': Receipt,
+  'invoice': FileText,
+  'health': ShieldCheck,
+  'approval': CheckCircle2,
+  'collection': ArrowUpRight,
+  'today': Clock,
   'customers': Users,
   'vendors': Briefcase,
   'sales': DollarSign,
@@ -272,58 +279,58 @@ function AccountDashboard() {
       <div className="flex-1 overflow-auto space-y-4 p-4">
         {/* Profile + Security Row */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <div className="bg-[#F7F7F0] dark:bg-[#161922] rounded-xl border border-[#D5D8CA] dark:border-[#2A2F3D] shadow-sm md:col-span-2 overflow-hidden min-w-0">
-            <div className="px-4 py-3 border-b border-[#D5D8CA] dark:border-[#2A2F3D] bg-[#EDEEE4]/50 dark:bg-[#1D212C] flex items-center gap-2">
-              <div className="w-8 h-8 rounded-lg bg-[var(--color-surface-2)] dark:bg-[#1D212C] border border-[var(--color-border)] dark:border-[#2A2F3D] flex items-center justify-center text-[var(--color-primary)] dark:text-[#A0A6B5] shrink-0">
+          <div className="bg-[var(--color-surface)] rounded-xl border border-[var(--color-border)] md:col-span-2 overflow-hidden min-w-0">
+            <div className="px-4 py-3 border-b border-[var(--color-border)] bg-[var(--color-surface-2)]/60 flex items-center gap-2.5">
+              <div className="w-8 h-8 rounded-lg bg-[var(--color-surface)] border border-[var(--color-border)] flex items-center justify-center text-[var(--color-primary)] shrink-0">
                 <User size={16} />
               </div>
               <div>
-                <h3 className="text-sm font-bold text-[#2E3D28] dark:text-[#E6E8EE]">Personal Information</h3>
-                <p className="text-xs text-[#485942] dark:text-[#A0A6B5]">Your profile details</p>
+                <h3 className="text-sm font-semibold text-[var(--color-text-primary)]">Personal Information</h3>
+                <p className="text-xs text-[var(--color-text-muted)]">Your profile details</p>
               </div>
             </div>
             <div className="p-4">
               <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
                 <div>
-                  <label className="text-[10px] font-bold text-[#485942] dark:text-[#6B7184] uppercase tracking-wider">Full Name</label>
-                  <p className="text-sm font-semibold text-[#2E3D28] dark:text-[#E6E8EE] mt-1">
+                  <label className="text-[10px] font-semibold text-[var(--color-text-muted)] uppercase tracking-wider">Full Name</label>
+                  <p className="text-sm font-semibold text-[var(--color-text-primary)] mt-1">
                     {currentUser?.fullName || currentUser?.name || currentUser?.displayName || (currentUser?.firstName || currentUser?.lastName ? `${currentUser.firstName || ''} ${currentUser.lastName || ''}`.trim() : null) || currentUser?.username || 'Unknown'}
                   </p>
                 </div>
                 <div>
-                  <label className="text-[10px] font-bold text-[#485942] dark:text-[#6B7184] uppercase tracking-wider">Email Address</label>
-                  <p className="text-sm font-semibold text-[#2E3D28] dark:text-[#E6E8EE] mt-1 truncate">{currentUser?.email || 'N/A'}</p>
+                  <label className="text-[10px] font-semibold text-[var(--color-text-muted)] uppercase tracking-wider">Email Address</label>
+                  <p className="text-sm font-semibold text-[var(--color-text-primary)] mt-1 truncate">{currentUser?.email || 'N/A'}</p>
                 </div>
                 <div>
-                  <label className="text-[10px] font-bold text-[#485942] dark:text-[#6B7184] uppercase tracking-wider">Role</label>
+                  <label className="text-[10px] font-semibold text-[var(--color-text-muted)] uppercase tracking-wider">Role</label>
                   <div className="mt-1">
-                    <span className={`inline-flex items-center px-2 py-0.5 rounded text-xs font-medium capitalize ${'bg-[var(--color-surface-2)] text-[var(--color-text-primary)] border border-[var(--color-border)] dark:bg-zinc-800 dark:text-zinc-200'}`}>
+                    <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium capitalize bg-[var(--color-surface-2)] text-[var(--color-text-primary)] border border-[var(--color-border)]">
                       {roleLabel}
                     </span>
                   </div>
                 </div>
                 <div>
-                  <label className="text-[10px] font-bold text-[#485942] dark:text-[#6B7184] uppercase tracking-wider">Modules</label>
-                  <p className="text-sm font-semibold text-[#2E3D28] dark:text-[#E6E8EE] mt-1">{accessibleModuleCount} accessible</p>
+                  <label className="text-[10px] font-semibold text-[var(--color-text-muted)] uppercase tracking-wider">Modules</label>
+                  <p className="text-sm font-semibold text-[var(--color-text-primary)] mt-1">{accessibleModuleCount} accessible</p>
                 </div>
               </div>
             </div>
           </div>
 
-          <div className="bg-[#F7F7F0] dark:bg-[#161922] rounded-xl border border-[#D5D8CA] dark:border-[#2A2F3D] shadow-sm overflow-hidden min-w-0">
-            <div className="px-4 py-3 border-b border-zinc-100 dark:border-[#2A2F3D] bg-zinc-50 dark:bg-[#1D212C] flex items-center gap-2">
-              <div className="w-8 h-8 rounded-lg bg-emerald-50 border border-emerald-100 flex items-center justify-center text-emerald-600 shrink-0">
+          <div className="bg-[var(--color-surface)] rounded-xl border border-[var(--color-border)] overflow-hidden min-w-0">
+            <div className="px-4 py-3 border-b border-[var(--color-border)] bg-[var(--color-surface-2)]/60 flex items-center gap-2.5">
+              <div className="w-8 h-8 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200/70 dark:border-emerald-800/50 flex items-center justify-center text-emerald-600 dark:text-emerald-400 shrink-0">
                 <Shield size={16} />
               </div>
               <div>
-                <h3 className="text-sm font-bold text-[#2E3D28] dark:text-[#E6E8EE]">Security Status</h3>
-                <p className="text-xs text-[#485942] dark:text-[#A0A6B5]">Account protection</p>
+                <h3 className="text-sm font-semibold text-[var(--color-text-primary)]">Security Status</h3>
+                <p className="text-xs text-[var(--color-text-muted)]">Account protection</p>
               </div>
             </div>
             <div className="p-4">
-              <div className="flex items-center gap-2 mb-4">
-                <span className="w-2 h-2 rounded-full bg-emerald-500 ring-2 ring-emerald-100" />
-                <span className="text-sm font-semibold text-[#2E3D28] dark:text-zinc-100">Account is secure</span>
+              <div className="flex items-center gap-2 mb-3">
+                <span className="w-2 h-2 rounded-full bg-emerald-500 ring-2 ring-emerald-500/20" />
+                <span className="text-sm font-semibold text-[var(--color-text-primary)]">Account is secure</span>
               </div>
               <div className="flex flex-wrap gap-2 mb-5">
                 {rbac.permissions.slice(0, 3).map(p => (
@@ -354,13 +361,13 @@ function AccountDashboard() {
               description="Real-time financial indicators."
             >
               {isLoadingCards ? (
-                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3">
-                  {Array.from({ length: 6 }).map((_, i) => (
+                <div className="grid grid-cols-1 xs:grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3.5">
+                  {Array.from({ length: 8 }).map((_, i) => (
                     <StatCard key={i} loading={true} />
                   ))}
                 </div>
               ) : cards.length > 0 ? (
-                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3">
+                <div className="grid grid-cols-1 xs:grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3.5">
                   {cards.map((card, idx) => {
                     const val = card.data?.value ?? card.data ?? 0;
                     const trend = card.data?.trend;
@@ -414,10 +421,10 @@ function AccountDashboard() {
               >
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
                   {charts.map((chart, idx) => {
-                    const isExpense = chart.id?.includes('expense') || chart.id?.includes('payable');
+                    const isLastOdd = charts.length % 2 === 1 && idx === charts.length - 1;
                     return (
+                      <div key={chart.id || idx} className={isLastOdd ? 'lg:col-span-2' : ''}>
                       <ChartCard
-                        key={chart.id || idx}
                         title={chart.title}
                         type="area"
                         data={Array.isArray(chart.data) ? chart.data : []}
@@ -432,6 +439,7 @@ function AccountDashboard() {
                           return DEFAULT_CHART_COLORS;
                         })()}
                       />
+                      </div>
                     );
                   })}
                 </div>

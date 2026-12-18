@@ -513,8 +513,9 @@ export default function SuperAdminDashboard() {
             buildPath={buildPath}
             orgSearch={orgSearch}
             setOrgSearch={setOrgSearch}
-            orgStatusFilter={orgStatusFilter}
-            setOrgStatusFilter={setOrgStatusFilter}
+            orgFilter={orgFilter}
+            setOrgFilter={setOrgFilter}
+            totalOrgs={totalOrgs}
             orgsLoading={orgsLoading}
             organizations={organizations}
             filteredOrganizations={filteredOrganizations}
