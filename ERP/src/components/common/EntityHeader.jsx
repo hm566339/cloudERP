@@ -53,28 +53,29 @@ export default function EntityHeader({
 
   return (
     <div
-      className={`bg-white dark:bg-[#161922] border-b border-zinc-200 dark:border-[#2A2F3D] shadow-sm pt-4 pb-0 ${stickyClass} ${className}`}
+      className={`bg-[var(--color-surface)] border-b border-[var(--color-border)] pt-3.5 pb-0 ${stickyClass} ${className}`}
     >
-      <div className="max-w-[1280px] mx-auto px-4 md:px-8">
+      <div className="max-w-[1440px] mx-auto px-4 lg:px-6">
         {/* Top row: identity + actions */}
-        <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-4">
+        <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-3 mb-3.5">
           {/* Left: back + title + metadata */}
-          <div className="flex items-center gap-4 min-w-0">
+          <div className="flex items-center gap-3 min-w-0">
             {onBack && (
               <button
+                type="button"
                 onClick={onBack}
-                className="p-2.5 bg-zinc-50 dark:bg-[#1D212C] text-zinc-600 dark:text-[#A0A6B5] hover:bg-zinc-100 dark:hover:bg-[#222736] hover:text-zinc-900 dark:hover:text-[#E6E8EE] border border-zinc-200 dark:border-[#2A2F3D] rounded-lg transition-colors shrink-0"
+                className="w-8 h-8 flex items-center justify-center bg-[var(--color-surface-2)] text-[var(--color-text-secondary)] hover:bg-[var(--color-bg)] hover:text-[var(--color-text-primary)] border border-[var(--color-border)] rounded-lg transition-colors shrink-0"
                 title="Go Back"
                 aria-label="Go back"
               >
-                <ArrowLeft size={20} />
+                <ArrowLeft size={16} />
               </button>
             )}
             <div className="min-w-0">
               {/* Title + badge */}
-              <div className="flex items-center gap-3 flex-wrap">
+              <div className="flex items-center gap-2.5 flex-wrap">
                 {title && (
-                  <h1 className="text-2xl font-bold text-zinc-900 dark:text-[#E6E8EE] tracking-tight truncate">
+                  <h1 className="text-lg sm:text-xl font-bold text-[var(--color-text-primary)] tracking-tight truncate">
                     {title}
                   </h1>
                 )}
@@ -82,16 +83,16 @@ export default function EntityHeader({
               </div>
               {/* Metadata chips */}
               {metadata.length > 0 && (
-                <div className="flex items-center flex-wrap gap-x-3 gap-y-1 mt-1 text-sm font-medium text-zinc-500 dark:text-[#A0A6B5]">
+                <div className="flex items-center flex-wrap gap-x-2.5 gap-y-1 mt-0.5 text-xs font-medium text-[var(--color-text-muted)]">
                   {metadata.map((item, i) => {
                     const Icon = item.icon;
                     return (
                       <React.Fragment key={i}>
                         {i > 0 && (
-                          <span className="w-1 h-1 rounded-full bg-zinc-300 dark:bg-[#2A2F3D] shrink-0" />
+                          <span className="w-1 h-1 rounded-full bg-[var(--color-border)] shrink-0" />
                         )}
-                        <span className="flex items-center gap-1.5 whitespace-nowrap">
-                          {Icon && <Icon size={13} className="shrink-0" />}
+                        <span className="flex items-center gap-1 whitespace-nowrap">
+                          {Icon && <Icon size={12} className="shrink-0" />}
                           {item.label}
                         </span>
                       </React.Fragment>

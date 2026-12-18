@@ -74,15 +74,15 @@ export default function CrmDetailShell({
   /* ── 2. Error / Not-Found State ── */
   if (error || notFound) {
     return (
-      <div className="animate-fade-in pb-12 bg-zinc-50/30 dark:bg-[#0F1117] min-h-screen pt-12">
-        <div className="p-8 max-w-lg mx-auto bg-white dark:bg-[#161922] rounded-xl border border-rose-200 dark:border-rose-800/40 shadow-sm text-center">
+      <div className="animate-fade-in pb-12 bg-[var(--color-bg)] min-h-screen pt-12">
+        <div className="p-8 max-w-lg mx-auto bg-[var(--color-surface)] rounded-xl border border-rose-200 dark:border-rose-800/40 shadow-sm text-center">
           <div className="w-12 h-12 bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 rounded-lg flex items-center justify-center mx-auto mb-4">
             <AlertCircle size={24} />
           </div>
-          <h2 className="text-xl font-bold text-zinc-900 dark:text-[#E6E8EE] mb-2">
+          <h2 className="text-xl font-bold text-[var(--color-text-primary)] mb-2">
             {error || notFoundTitle}
           </h2>
-          <p className="text-sm text-zinc-500 dark:text-[#A0A6B5] mb-6">
+          <p className="text-sm text-[var(--color-text-muted)] mb-6">
             {notFoundMessage}
           </p>
           <div className="flex items-center justify-center gap-3">
@@ -101,7 +101,7 @@ export default function CrmDetailShell({
 
   /* ── 3. Detail Page Layout ── */
   return (
-    <div className={`animate-fade-in pb-12 bg-zinc-50/30 dark:bg-[#0F1117] min-h-screen ${className}`}>
+    <div className={`animate-fade-in pb-12 bg-[var(--color-bg)] min-h-screen ${className}`}>
       {/* Sticky Header with Identity + Actions + KPI Strip */}
       <EntityHeader
         onBack={handleBack}
@@ -113,9 +113,9 @@ export default function CrmDetailShell({
         sticky
       />
 
-      {/* Page Body Container (1280px max-width, matching Accounts) */}
-      <div className="max-w-[1280px] mx-auto px-4 md:px-8 mt-6">
-        <div className="flex flex-col lg:flex-row gap-8">
+      {/* Page Body Container */}
+      <div className="max-w-[1440px] mx-auto px-4 lg:px-6 mt-5">
+        <div className="flex flex-col lg:flex-row gap-6">
           {/* Left Sidebar (30%) */}
           <div className="w-full lg:w-[30%] space-y-5">
             {sidebar}
