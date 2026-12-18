@@ -623,6 +623,7 @@ export default function CompanyDetails() {
             </div>
 
             <div className="w-full overflow-hidden border border-zinc-200 dark:border-[#2A2F3D] rounded-lg bg-white dark:bg-[#161922]">
+              <div className="erp-table-container">
               <table className="w-full table-fixed text-left text-xs divide-y divide-zinc-200 dark:divide-[#2A2F3D]">
                 <colgroup>
                   <col style={{ width: '7%' }} />
@@ -717,6 +718,7 @@ export default function CompanyDetails() {
                   )}
                 </tbody>
               </table>
+              </div>
             </div>
           </div>
 

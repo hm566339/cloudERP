@@ -22,6 +22,7 @@ import { formatCurrency, formatDate } from '../../../utils/formatters';
 import ErrorState from '../../../components/common/ErrorState';
 import { StatCardSkeleton, TableSkeleton } from '../../../components/common/SkeletonLoader';
 import { useRoutePath } from "../../../hooks/useRoutePath";
+import PageContainer from "../../../components/layout/PageContainer";
 
 const ProgressBar = ({ allocated, utilized }) => {
   const pct = allocated > 0 ? Math.min((utilized / allocated) * 100, 100) : 0;
@@ -209,7 +210,7 @@ export default function BudgetHeaderDetails() {
   return (
     <div className="flex flex-col min-h-full bg-zinc-50 dark:bg-[#0F1117]">
       <div className="sticky top-0 z-20 bg-white dark:bg-[#161922] border-b border-zinc-200 dark:border-[#2A2F3D] shadow-sm">
-        <div className="mx-auto max-w-7xl 3xl:max-w-[1800px] px-4 sm:px-6 py-4 sm:py-5">
+        <PageContainer maxWidth="wide">
           <div className="flex flex-col gap-4">
             <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
               <div className="space-y-3">
@@ -251,10 +252,10 @@ export default function BudgetHeaderDetails() {
               </div>
             </div>
           </div>
-        </div>
+        </PageContainer>
       </div>
 
-      <div className="mx-auto w-full max-w-7xl 3xl:max-w-[1800px] space-y-6 px-4 sm:px-6 py-6">
+      <PageContainer maxWidth="wide" className="space-y-6">
         <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
           <div className="rounded-xl border border-zinc-200 dark:border-[#2A2F3D] bg-white dark:bg-[#161922] p-5 sm:p-6 shadow-sm">
             <p className="text-[10px] font-bold uppercase tracking-[0.24em] text-zinc-500 dark:text-zinc-400">Total Budget</p>
@@ -607,7 +608,7 @@ export default function BudgetHeaderDetails() {
             </div>
           )}
         </div>
-      </div>
+      </PageContainer>
     </div>
   );
 }

@@ -73,6 +73,7 @@ const ReceiptOverview = ({ receipt }) => {
 
       {receipt.allocations && receipt.allocations.length > 0 && (
         <div className="mt-4 border border-zinc-200 dark:border-[#2A2F3D] rounded-lg overflow-hidden">
+          <div className="erp-table-container">
           <table className="w-full text-left text-xs whitespace-nowrap">
             <thead className="bg-zinc-50 dark:bg-[#1D212C] border-b border-zinc-200 dark:border-[#2A2F3D] text-zinc-500 dark:text-[#A0A6B5] font-medium uppercase tracking-wider text-[8px]">
               <tr>
@@ -97,6 +98,7 @@ const ReceiptOverview = ({ receipt }) => {
               ))}
             </tbody>
           </table>
+          </div>
         </div>
       )}
     </div>

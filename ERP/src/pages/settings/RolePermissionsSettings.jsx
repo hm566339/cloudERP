@@ -566,6 +566,7 @@ export default function RolePermissionsSettings() {
                 {isLoadingMatrix ? (
                   <div className="p-12 flex justify-center text-zinc-400"><Loader2 className="animate-spin w-8 h-8" /></div>
                 ) : (
+                  <div className="erp-table-container">
                   <table className="w-full text-left border-collapse min-w-[1200px]" aria-label="Role Permissions Matrix">
                     <thead className="sticky top-0 bg-zinc-50 dark:bg-[#1D212C] z-20 border-b border-zinc-200 dark:border-[#2A2F3D]">
                       <tr>
@@ -673,6 +674,7 @@ export default function RolePermissionsSettings() {
                       })}
                     </tbody>
                   </table>
+                  </div>
                 )}
               </div>
               

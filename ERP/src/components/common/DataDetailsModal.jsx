@@ -58,6 +58,7 @@ export default function DataDetailsModal({ isOpen, onClose, data, title, onEdit,
             <div className="mt-8 border-t border-zinc-100 dark:border-[#2A2F3D] pt-6">
               <h3 className="text-sm font-bold text-zinc-800 dark:text-[#E6E8EE] mb-4 uppercase tracking-wider">Line Items</h3>
               <div className="bg-zinc-50 dark:bg-[#161922] rounded-lg border border-zinc-100 dark:border-[#2A2F3D] overflow-hidden">
+                <div className="erp-table-container">
                 <table className="w-full text-left text-sm">
                   <thead className="bg-zinc-100 dark:bg-[#161922] text-zinc-500 dark:text-[#A0A6B5] text-xs">
                     <tr>
@@ -78,6 +79,7 @@ export default function DataDetailsModal({ isOpen, onClose, data, title, onEdit,
                     ))}
                   </tbody>
                 </table>
+                </div>
               </div>
             </div>
           )}

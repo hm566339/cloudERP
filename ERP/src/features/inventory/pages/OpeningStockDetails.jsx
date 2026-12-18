@@ -396,6 +396,7 @@ export default function OpeningStockDetails() {
                   <p className="text-xs text-zinc-500 mt-1 max-w-[160px]">Click 'Add Item' to start building this opening stock document.</p>
                 </div>
               ) : (
+                <div className="erp-table-container">
                 <table className="w-full text-left border-collapse">
                   <thead>
                     <tr className="border-b border-zinc-200 text-[10px] uppercase tracking-wider text-zinc-500 font-bold bg-zinc-50/50">
@@ -490,6 +491,7 @@ export default function OpeningStockDetails() {
                   ))}
                 </tbody>
                 </table>
+                </div>
               )}
             </div>
           </div>

@@ -178,6 +178,7 @@ export default function QuotationDetailsPage() {
       <div className="bg-white dark:bg-[#161922] p-5 rounded-xl border border-zinc-200 dark:border-[#2A2F3D] shadow-sm space-y-4">
         <h2 className="text-sm font-bold text-zinc-900 dark:text-white">Line Items & Taxes</h2>
         <div className="border border-zinc-200 dark:border-[#2A2F3D] rounded-lg overflow-hidden">
+          <div className="erp-table-container">
           <table className="w-full text-left text-xs">
             <thead className="bg-zinc-100 dark:bg-[#1C202B] text-zinc-600 dark:text-[#A0A6B5] uppercase text-[10px]">
               <tr>
@@ -208,6 +209,7 @@ export default function QuotationDetailsPage() {
               ))}
             </tbody>
           </table>
+          </div>
         </div>
 
         {/* Calculation Totals */}

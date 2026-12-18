@@ -476,6 +476,7 @@ export default function ReceiptVoucherFormModal({ isOpen, onClose, initialData, 
 
           {/* Allocations Table */}
           <div className="flex-1 overflow-auto bg-zinc-50/30 dark:bg-[#0F1117]/30">
+            <div className="erp-table-container">
             <table className="w-full text-left border-collapse whitespace-nowrap">
               <thead className="bg-zinc-100/80 dark:bg-[#1D212C]/80 text-zinc-500 dark:text-zinc-400 sticky top-0 z-10 border-b border-zinc-200 dark:border-[#2A2F3D]">
                 <tr className="h-[24px] text-[10px]">
@@ -541,6 +542,7 @@ export default function ReceiptVoucherFormModal({ isOpen, onClose, initialData, 
                 )}
               </tbody>
             </table>
+            </div>
           </div>
 
           {/* Notes / Summary */}

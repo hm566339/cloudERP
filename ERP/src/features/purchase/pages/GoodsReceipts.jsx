@@ -771,6 +771,7 @@ export default function GoodsReceipts() {
                   Receipt Items
                 </h4>
                 <div className="border border-zinc-200 rounded-lg overflow-hidden">
+                  <div className="erp-table-container">
                   <table className="w-full text-xs">
                     <thead>
                       <tr className="bg-zinc-100/80 border-b border-zinc-200 text-zinc-600 font-semibold">
@@ -801,6 +802,7 @@ export default function GoodsReceipts() {
                       )}
                     </tbody>
                   </table>
+                  </div>
                 </div>
               </div>
 

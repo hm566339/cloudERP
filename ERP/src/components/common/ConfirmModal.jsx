@@ -131,6 +131,7 @@ export default function ConfirmModal({
           {/* Optional Record Details Info */}
           {displayInfo && typeof displayInfo === 'object' && Object.keys(displayInfo).length > 0 && (
             <div className="mt-4 bg-[var(--color-surface-2)] border border-[var(--color-border)] rounded-lg overflow-hidden text-left shadow-2xs max-h-[30vh] overflow-y-auto">
+              <div className="erp-table-container">
               <table className="w-full text-xs">
                 <tbody className="divide-y divide-zinc-200/70 dark:divide-[#2A2F3D]">
                   {Object.entries(displayInfo).map(([key, value]) => (
@@ -141,6 +142,7 @@ export default function ConfirmModal({
                   ))}
                 </tbody>
               </table>
+              </div>
             </div>
           )}
         </div>

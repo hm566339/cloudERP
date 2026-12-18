@@ -13,6 +13,7 @@ export function RoleTable({ roles = {} }) {
       </div>
       <div className="overflow-y-auto max-h-[256px]">
         {items.length > 0 ? (
+          <div className="erp-table-container">
           <table className="w-full text-left text-sm">
             <thead className="sticky top-0 bg-[var(--color-table-header)] dark:bg-[#161922] shadow-sm border-b border-[var(--color-border)] dark:border-[#2A2F3D] z-10">
               <tr>
@@ -35,6 +36,7 @@ export function RoleTable({ roles = {} }) {
               ))}
             </tbody>
           </table>
+          </div>
         ) : (
           <div className="flex flex-col items-center justify-center p-10 text-zinc-400 dark:text-[#6B7184]">
             <ShieldCheck size={32} className="opacity-50 mb-3" />
@@ -58,6 +60,7 @@ export function PortalAccessTable({ portalAccess = {} }) {
       </div>
       <div className="overflow-y-auto max-h-[256px]">
         {items.length > 0 ? (
+          <div className="erp-table-container">
           <table className="w-full text-left text-sm">
             <thead className="sticky top-0 bg-[var(--color-table-header)] dark:bg-[#161922] shadow-sm border-b border-[var(--color-border)] dark:border-[#2A2F3D] z-10">
               <tr>
@@ -80,6 +83,7 @@ export function PortalAccessTable({ portalAccess = {} }) {
               ))}
             </tbody>
           </table>
+          </div>
         ) : (
           <div className="flex flex-col items-center justify-center p-10 text-zinc-400 dark:text-[#6B7184]">
             <Globe size={32} className="opacity-50 mb-3" />

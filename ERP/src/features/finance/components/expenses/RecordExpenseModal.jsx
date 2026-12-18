@@ -645,6 +645,7 @@ export default function RecordExpenseModal({
             </div>
 
             <div className="border border-zinc-200 dark:border-[#2A2F3D] rounded-xl overflow-hidden shadow-sm">
+              <div className="erp-table-container">
               <table className="w-full text-left border-collapse text-xs">
                 <thead>
                   <tr className="bg-zinc-100/75 dark:bg-[#1D212C] border-b border-zinc-200 dark:border-[#2A2F3D] text-zinc-600 dark:text-[#A0A6B5] font-bold uppercase text-[8px] tracking-wider">
@@ -825,6 +826,7 @@ export default function RecordExpenseModal({
                   </tr>
                 </tfoot>
               </table>
+              </div>
             </div>
           </div>
 

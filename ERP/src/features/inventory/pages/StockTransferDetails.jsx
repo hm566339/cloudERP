@@ -373,6 +373,7 @@ export default function StockTransferDetails() {
                 <AlertCircle size={16} /> {errors.lines}
               </div>
             )}
+            <div className="erp-table-container">
             <table className="w-full text-left border-collapse min-w-[640px]">
               <thead>
                 <tr className="bg-zinc-50 border-b border-zinc-200 text-[10px] uppercase tracking-wider text-zinc-500">
@@ -479,6 +480,7 @@ export default function StockTransferDetails() {
                 )}
               </tbody>
             </table>
+            </div>
           </div>
         </div>
 

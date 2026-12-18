@@ -59,6 +59,7 @@ export default function ExpenseAccountingModal({ isOpen, onClose, expense = null
 
           {/* Double-Entry Ledger Lines */}
           <div className="border border-zinc-200 dark:border-[#2A2F3D] rounded-xl overflow-hidden shadow-sm">
+            <div className="erp-table-container">
             <table className="w-full text-left border-collapse text-xs">
               <thead>
                 <tr className="bg-zinc-100/80 dark:bg-[#1D212C] border-b border-zinc-200 dark:border-[#2A2F3D] text-[8px] font-bold text-zinc-600 dark:text-zinc-400 uppercase tracking-wider">
@@ -109,6 +110,7 @@ export default function ExpenseAccountingModal({ isOpen, onClose, expense = null
                 </tr>
               </tfoot>
             </table>
+            </div>
           </div>
 
           {/* Validation Banner */}

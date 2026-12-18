@@ -617,6 +617,7 @@ export default function CreateDeliveryChallanModal({ isOpen, onClose, companyId,
               {/* Confirmed SO List Table */}
               <div className="border border-zinc-200 dark:border-[#2A2F3D] rounded-lg overflow-hidden bg-white dark:bg-[#161922] shadow-2xs">
                 <div className="max-h-[380px] overflow-y-auto">
+                  <div className="erp-table-container">
                   <table className="w-full text-left text-xs border-collapse">
                     <thead className="bg-zinc-50/80 dark:bg-[#1D212C] sticky top-0 border-b border-zinc-200 dark:border-[#2A2F3D] z-10">
                       <tr>
@@ -681,6 +682,7 @@ export default function CreateDeliveryChallanModal({ isOpen, onClose, companyId,
                       )}
                     </tbody>
                   </table>
+                  </div>
                 </div>
               </div>
             </div>

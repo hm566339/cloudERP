@@ -367,6 +367,7 @@ export default function QuotationFormModal({
           </div>
 
           <div className="border border-zinc-200 dark:border-[#2A2F3D] rounded-lg overflow-hidden">
+            <div className="erp-table-container">
             <table className="w-full text-left text-xs">
               <thead className="bg-zinc-100 dark:bg-[#1C202B] text-zinc-600 dark:text-[#A0A6B5] uppercase text-[10px]">
                 <tr>
@@ -463,6 +464,7 @@ export default function QuotationFormModal({
                 ))}
               </tbody>
             </table>
+            </div>
           </div>
         </div>
 

@@ -709,6 +709,7 @@ export default function PaymentVoucherDetails() {
                             <div className="grid grid-cols-1 lg:grid-cols-2 gap-px bg-zinc-200">
                               <div className="bg-white dark:bg-card-dark p-4">
                                 <h4 className="text-sm font-bold text-emerald-600 mb-3 uppercase tracking-wider border-b border-emerald-100 pb-2">Debit Entries</h4>
+                                <div className="erp-table-container">
                                 <table className="w-full text-left text-sm">
                                   <tbody className="divide-y divide-zinc-50">
                                     {je.lines?.filter(l => l.type === 'DEBIT').map((line, j) => (
@@ -725,9 +726,11 @@ export default function PaymentVoucherDetails() {
                                     ))}
                                   </tbody>
                                 </table>
+                                </div>
                               </div>
                               <div className="bg-white dark:bg-card-dark p-4">
                                 <h4 className="text-sm font-bold text-red-600 mb-3 uppercase tracking-wider border-b border-red-100 pb-2">Credit Entries</h4>
+                                <div className="erp-table-container">
                                 <table className="w-full text-left text-sm">
                                   <tbody className="divide-y divide-zinc-50">
                                     {je.lines?.filter(l => l.type === 'CREDIT').map((line, j) => (
@@ -744,6 +747,7 @@ export default function PaymentVoucherDetails() {
                                     ))}
                                   </tbody>
                                 </table>
+                                </div>
                               </div>
                             </div>
                           </div>
