@@ -319,21 +319,29 @@ function AccountDashboard() {
     <div className="flex flex-col h-full bg-[var(--color-bg)]">
       {/* ────────── Page Header ────────── */}
       <PageHeader
-        title={isSuperAdmin ? 'Super Admin Dashboard' : 'Account Dashboard'}
-        description={`Role-based overview for ${roleLabel} • ${selectedCompany?.name || 'Company'}`}
+        title="Account Dashboard"
+        description={`${selectedCompany?.name || 'Company'} • ${roleLabel} overview`}
         icon={LayoutGrid}
       >
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={handleRefresh}
+            className="btn-secondary flex items-center gap-1.5 text-xs h-8 px-3"
+            disabled={isLoadingCards}
+          >
+            <RefreshCw size={13} className={isLoadingCards ? 'animate-spin' : ''} />
+            Refresh
+          </button>
           {isSuperAdmin && (
-            <Link to={buildPath('/super-admin/dashboard')} className="btn-secondary flex items-center gap-2">
-              <ShieldCheck size={14} />
+            <Link
+              to={buildPath('/super-admin/dashboard')}
+              className="btn-primary flex items-center gap-1.5 text-xs h-8 px-3"
+            >
+              <ShieldCheck size={13} />
               Admin Panel
             </Link>
           )}
-          <button onClick={handleRefresh} className="btn-secondary flex items-center gap-2" disabled={isLoadingCards}>
-            <RefreshCw size={14} className={isLoadingCards ? 'animate-spin' : ''} />
-            Refresh
-          </button>
         </div>
       </PageHeader>
 

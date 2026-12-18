@@ -40,32 +40,32 @@ function PageHeader({
 
   return (
     <div
-      className={`flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-3 sm:px-5 py-3 bg-white dark:bg-[#161922] ${border ? 'border-b border-zinc-200 dark:border-[#2A2F3D]' : ''
+      className={`flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-4 sm:px-6 py-3.5 bg-[var(--color-surface)] ${border ? 'border-b border-[var(--color-border)]' : ''
         } ${className}`}
     >
       {/* Left side: Title + optional icon + optional description */}
-      <div className="min-w-0 flex-1">
-        <div className="flex items-center gap-2.5">
-          {Icon && (
-            <span className="text-[#2E3D28] dark:text-[#E6E8EE] shrink-0 flex items-center justify-center">
-              {React.isValidElement(Icon) ? Icon : <Icon size={20} className="text-zinc-800 dark:text-[#E6E8EE]" />}
-            </span>
-          )}
+      <div className="min-w-0 flex-1 flex items-center gap-3">
+        {Icon && (
+          <div className="w-9 h-9 rounded-lg bg-[var(--color-primary)]/10 border border-[var(--color-primary)]/15 text-[var(--color-primary)] shrink-0 flex items-center justify-center">
+            {React.isValidElement(Icon) ? Icon : <Icon size={18} />}
+          </div>
+        )}
+        <div className="min-w-0 flex-1">
           {title && (
             <h1
-              className={`text-lg sm:text-xl font-bold text-[#2E3D28] dark:text-[#E6E8EE] tracking-tight truncate ${titleClassName}`}
+              className={`text-base sm:text-lg font-bold text-[var(--color-text-primary)] tracking-tight truncate leading-tight ${titleClassName}`}
             >
               {title}
             </h1>
           )}
+          {(description || subtitle) && (
+            <p
+              className={`text-xs text-[var(--color-text-muted)] mt-0.5 leading-snug line-clamp-1 ${descriptionClassName}`}
+            >
+              {(description || subtitle)}
+            </p>
+          )}
         </div>
-        {(description || subtitle) && (
-          <p
-            className={`text-xs sm:text-sm text-[#485942] dark:text-[#A0A6B5] mt-0.5 leading-snug line-clamp-2 ${descriptionClassName}`}
-          >
-            {(description || subtitle)}
-          </p>
-        )}
       </div>
 
       {/* Right side: Actions & buttons */}
