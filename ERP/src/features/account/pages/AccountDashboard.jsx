@@ -334,56 +334,6 @@ function AccountDashboard() {
 
       <div className="flex-1 overflow-auto p-4 lg:p-5">
         <div className="max-w-[1440px] mx-auto space-y-5">
-        {/* Compact Account & Security Strip */}
-        <div className="bg-[var(--color-surface)] rounded-xl border border-[var(--color-border)] px-4 py-3 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
-          <div className="flex items-center gap-3 min-w-0">
-            <div className="w-10 h-10 rounded-full bg-[var(--color-primary)]/10 border border-[var(--color-primary)]/20 flex items-center justify-center text-[var(--color-primary)] shrink-0">
-              <User size={18} />
-            </div>
-            <div className="min-w-0">
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="text-sm font-semibold text-[var(--color-text-primary)] truncate">
-                  {currentUser?.fullName || currentUser?.name || currentUser?.displayName || (currentUser?.firstName || currentUser?.lastName ? `${currentUser.firstName || ''} ${currentUser.lastName || ''}`.trim() : null) || currentUser?.username || 'Unknown'}
-                </span>
-                <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-medium capitalize bg-[var(--color-surface-2)] text-[var(--color-text-secondary)] border border-[var(--color-border)]">
-                  {roleLabel}
-                </span>
-                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-medium bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border border-emerald-200/70 dark:border-emerald-800/50">
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
-                  Secure
-                </span>
-              </div>
-              <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs text-[var(--color-text-muted)] mt-0.5">
-                <span className="truncate">{currentUser?.email || 'N/A'}</span>
-                <span>•</span>
-                <span>{accessibleModuleCount} modules accessible</span>
-              </div>
-            </div>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2 shrink-0">
-            <div className="hidden sm:flex items-center gap-1.5">
-              {rbac.permissions.slice(0, 3).map(p => (
-                <span key={p} className="text-[10px] font-semibold uppercase tracking-wider px-2 py-1 rounded bg-[var(--color-surface-2)] text-[var(--color-text-secondary)] border border-[var(--color-border)]">
-                  {p}
-                </span>
-              ))}
-              {rbac.permissions.length > 3 && (
-                <span className="text-[10px] font-semibold uppercase tracking-wider px-2 py-1 rounded bg-[var(--color-surface-2)] text-[var(--color-text-muted)] border border-[var(--color-border)]">
-                  +{rbac.permissions.length - 3}
-                </span>
-              )}
-            </div>
-            <button
-              type="button"
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 border border-[var(--color-border)] text-xs font-medium rounded-lg text-[var(--color-text-primary)] bg-[var(--color-surface)] hover:bg-[var(--color-surface-2)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/30 transition-colors"
-            >
-              <Key size={13} className="text-[var(--color-primary)]" />
-              Change Password
-            </button>
-          </div>
-        </div>
-
         {/* ────────── Dashboard Cards (KPIs) ────────── */}
         {companyId ? (
           <>
@@ -393,8 +343,8 @@ function AccountDashboard() {
               description="Real-time financial indicators."
             >
               {isLoadingCards ? (
-                <div className="grid grid-cols-1 xs:grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3.5">
-                  {Array.from({ length: 8 }).map((_, i) => (
+                <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+                  {Array.from({ length: 4 }).map((_, i) => (
                     <StatCard key={i} loading={true} />
                   ))}
                 </div>
@@ -433,7 +383,7 @@ function AccountDashboard() {
                           {items.length} metrics
                         </span>
                       </div>
-                      <div className="grid grid-cols-2 sm:grid-cols-3 gap-px bg-[var(--color-border)]">
+                      <div className="p-2.5 grid grid-cols-2 sm:grid-cols-3 gap-2">
                         {items.map(({ card, idx, variant, formattedValue }) => {
                           const Icon = getIconForWidget(card);
                           const accentClass =
@@ -450,9 +400,9 @@ function AccountDashboard() {
                           return (
                             <div
                               key={card.id || idx}
-                              className="bg-[var(--color-surface)] px-3.5 py-2.5 flex items-center gap-2.5 min-w-0 hover:bg-[var(--color-surface-2)]/40 transition-colors"
+                              className="rounded-lg border border-[var(--color-border)]/70 bg-[var(--color-bg)]/40 px-3 py-2 flex items-center gap-2.5 min-w-0 hover:bg-[var(--color-surface-2)]/60 transition-colors"
                             >
-                              <div className={`w-7 h-7 rounded-md bg-[var(--color-surface-2)] flex items-center justify-center shrink-0 ${accentClass}`}>
+                              <div className={`w-7 h-7 rounded-md bg-[var(--color-surface)] border border-[var(--color-border)]/60 flex items-center justify-center shrink-0 ${accentClass}`}>
                                 <Icon size={14} />
                               </div>
                               <div className="min-w-0">
@@ -513,13 +463,13 @@ function AccountDashboard() {
                 description="Visualized financial insights."
               >
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-                  <div className="h-[240px] bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-xl p-5 animate-pulse flex flex-col justify-between">
-                    <div className="h-4 bg-zinc-100 dark:bg-[#2A2F3D] rounded w-1/3" />
-                    <div className="h-32 bg-zinc-50 dark:bg-[#1D212C] rounded-lg" />
+                  <div className="h-[210px] bg-[var(--color-surface)] border border-[var(--color-border)] rounded-xl p-5 animate-pulse flex flex-col justify-between">
+                    <div className="h-4 bg-[var(--color-surface-2)] rounded w-1/3" />
+                    <div className="h-32 bg-[var(--color-surface-2)]/60 rounded-lg" />
                   </div>
-                  <div className="h-[240px] bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-xl p-5 animate-pulse flex flex-col justify-between">
-                    <div className="h-4 bg-zinc-100 dark:bg-[#2A2F3D] rounded w-1/3" />
-                    <div className="h-32 bg-zinc-50 dark:bg-[#1D212C] rounded-lg" />
+                  <div className="h-[210px] bg-[var(--color-surface)] border border-[var(--color-border)] rounded-xl p-5 animate-pulse flex flex-col justify-between">
+                    <div className="h-4 bg-[var(--color-surface-2)] rounded w-1/3" />
+                    <div className="h-32 bg-[var(--color-surface-2)]/60 rounded-lg" />
                   </div>
                 </div>
               </DashboardSection>
@@ -529,8 +479,8 @@ function AccountDashboard() {
                 icon={PieChart}
                 description="Visualized financial insights."
               >
-                <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
-                  {charts.map((chart, idx) => {
+                {(() => {
+                  const getChartConfig = (chart) => {
                     const titleLower = (chart.title || chart.id || '').toLowerCase();
                     const chartType =
                       titleLower.includes('aging') || titleLower.includes('cash')
@@ -545,50 +495,85 @@ function AccountDashboard() {
                           : titleLower.includes('receivable')
                             ? RECEIVABLE_CHART_COLORS
                             : DEFAULT_CHART_COLORS;
+                    return { chartType, chartColors };
+                  };
 
+                  const trendCharts = charts.filter((c) => {
+                    const t = (c.title || c.id || '').toLowerCase();
+                    return !t.includes('aging') && !t.includes('cash');
+                  });
+                  const comparisonCharts = charts.filter((c) => {
+                    const t = (c.title || c.id || '').toLowerCase();
+                    return t.includes('aging') || t.includes('cash');
+                  });
+
+                  const renderChartItem = (chart, idx) => {
+                    const { chartType, chartColors } = getChartConfig(chart);
                     return (
                       <div key={chart.id || idx} className="min-w-0">
-                      <ChartCard
-                        title={chart.title}
-                        type={chartType}
-                        data={Array.isArray(chart.data) ? chart.data : []}
-                        dataKeys={CHART_DATA_KEYS}
-                        xAxisKey="label"
-                        colors={chartColors}
-                        height={180}
-                      />
+                        <ChartCard
+                          title={chart.title}
+                          type={chartType}
+                          data={Array.isArray(chart.data) ? chart.data : []}
+                          dataKeys={CHART_DATA_KEYS}
+                          xAxisKey="label"
+                          colors={chartColors}
+                          height={180}
+                        />
                       </div>
                     );
-                  })}
-                </div>
+                  };
+
+                  return (
+                    <div className="space-y-4">
+                      {trendCharts.length > 0 && (
+                        <div className={`grid grid-cols-1 ${trendCharts.length >= 2 ? 'lg:grid-cols-2' : ''} gap-4`}>
+                          {trendCharts.map(renderChartItem)}
+                        </div>
+                      )}
+                      {comparisonCharts.length > 0 && (
+                        <div className={`grid grid-cols-1 ${comparisonCharts.length === 2 ? 'md:grid-cols-2' : comparisonCharts.length >= 3 ? 'md:grid-cols-2 xl:grid-cols-3' : ''} gap-4`}>
+                          {comparisonCharts.map(renderChartItem)}
+                        </div>
+                      )}
+                    </div>
+                  );
+                })()}
               </DashboardSection>
             ) : null}
 
             {/* ────────── Approvals, Alerts, Activities Row ────────── */}
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-              {/* Approvals */}
-              {rbac.permissions.includes('APPROVE') && (
-                <DashboardSection title="Pending Approvals" icon={CheckCircle2} className="mb-0">
-                  <ApprovalList approvals={mappedApprovals} loading={isLoadingApprovals} />
-                </DashboardSection>
-              )}
+            {(() => {
+              const showApprovals = rbac.permissions.includes('APPROVE');
+              const showAlerts = !showApprovals || alerts.length > 0;
+              const visibleCount = (showApprovals ? 1 : 0) + (showAlerts ? 1 : 0) + 1;
+              const gridCols =
+                visibleCount === 3
+                  ? 'lg:grid-cols-3'
+                  : visibleCount === 2
+                    ? 'lg:grid-cols-2'
+                    : 'lg:grid-cols-1';
 
-              {/* Alerts */}
-              {(!rbac.permissions.includes('APPROVE') || alerts.length > 0) && (
-                <DashboardSection title="Alerts" icon={Bell} className="mb-0">
-                  <AlertList alerts={mappedAlerts} loading={isLoadingAlerts} />
-                </DashboardSection>
-              )}
+              return (
+                <div className={`grid grid-cols-1 ${gridCols} gap-4`}>
+                  {showApprovals && (
+                    <DashboardSection title="Pending Approvals" icon={CheckCircle2} className="mb-0">
+                      <ApprovalList approvals={mappedApprovals} loading={isLoadingApprovals} />
+                    </DashboardSection>
+                  )}
 
-              {/* Activities */}
-              <DashboardSection
-                title="Recent Activity"
-                icon={Activity}
-                className={`mb-0 ${(!rbac.permissions.includes('APPROVE') && alerts.length === 0) ? 'lg:col-span-2' : ''}`}
-              >
-                <ActivityList activities={mappedActivities} loading={isLoadingActivities} />
-              </DashboardSection>
-            </div>
+                  {showAlerts && (
+                    <DashboardSection title="Alerts" icon={Bell} className="mb-0">
+                      <AlertList alerts={mappedAlerts} loading={isLoadingAlerts} />
+                    </DashboardSection>
+                  )}
+
+                  <DashboardSection title="Recent Activity" icon={Activity} className="mb-0">
+                    <ActivityList activities={mappedActivities} loading={isLoadingActivities} />
+                  </DashboardSection>
+                </div>
+              );
+            })()}
 
             {/* ────────── Module Navigation ────────── */}
             {navigation.length > 0 && (
@@ -600,15 +585,64 @@ function AccountDashboard() {
                 <NavigationCard items={mappedNavigation} />
               </DashboardSection>
             )}
-
           </>
         ) : (
-          <div className="bg-white dark:bg-[#161922] rounded-xl border border-zinc-200 dark:border-[#2A2F3D] shadow-sm p-12 text-center">
-            <Building2 className="mx-auto h-12 w-12 text-zinc-300 mb-4" />
-            <h3 className="text-base font-bold text-zinc-900">No company selected</h3>
-            <p className="text-sm text-zinc-500 mt-1">Please select a company to view its accounting dashboard.</p>
+          <div className="bg-[var(--color-surface)] rounded-xl border border-[var(--color-border)] shadow-sm p-12 text-center">
+            <Building2 className="mx-auto h-12 w-12 text-[var(--color-text-muted)] opacity-50 mb-4" />
+            <h3 className="text-base font-bold text-[var(--color-text-primary)]">No company selected</h3>
+            <p className="text-sm text-[var(--color-text-secondary)] mt-1">Please select a company to view its accounting dashboard.</p>
           </div>
         )}
+
+        {/* Compact Account & Security Strip */}
+        <div className="bg-[var(--color-surface)] rounded-xl border border-[var(--color-border)] px-4 py-3 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="w-9 h-9 rounded-full bg-[var(--color-primary)]/10 border border-[var(--color-primary)]/20 flex items-center justify-center text-[var(--color-primary)] shrink-0">
+              <User size={16} />
+            </div>
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="text-sm font-semibold text-[var(--color-text-primary)] truncate">
+                  {currentUser?.fullName || currentUser?.name || currentUser?.displayName || (currentUser?.firstName || currentUser?.lastName ? `${currentUser.firstName || ''} ${currentUser.lastName || ''}`.trim() : null) || currentUser?.username || 'Unknown'}
+                </span>
+                <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-medium capitalize bg-[var(--color-surface-2)] text-[var(--color-text-secondary)] border border-[var(--color-border)]">
+                  {roleLabel}
+                </span>
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-medium bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border border-emerald-200/70 dark:border-emerald-800/50">
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+                  Secure
+                </span>
+              </div>
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs text-[var(--color-text-muted)] mt-0.5">
+                <span className="truncate">{currentUser?.email || 'N/A'}</span>
+                <span>•</span>
+                <span>{accessibleModuleCount} modules accessible</span>
+              </div>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
+            <div className="hidden sm:flex items-center gap-1.5">
+              {rbac.permissions.slice(0, 3).map(p => (
+                <span key={p} className="text-[10px] font-semibold uppercase tracking-wider px-2 py-1 rounded bg-[var(--color-surface-2)] text-[var(--color-text-secondary)] border border-[var(--color-border)]">
+                  {p}
+                </span>
+              ))}
+              {rbac.permissions.length > 3 && (
+                <span className="text-[10px] font-semibold uppercase tracking-wider px-2 py-1 rounded bg-[var(--color-surface-2)] text-[var(--color-text-muted)] border border-[var(--color-border)]">
+                  +{rbac.permissions.length - 3}
+                </span>
+              )}
+            </div>
+            <button
+              type="button"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 border border-[var(--color-border)] text-xs font-medium rounded-lg text-[var(--color-text-primary)] bg-[var(--color-surface)] hover:bg-[var(--color-surface-2)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/30 transition-colors"
+            >
+              <Key size={13} className="text-[var(--color-primary)]" />
+              Change Password
+            </button>
+          </div>
+        </div>
         </div>
       </div>
     </div>
