@@ -31,7 +31,7 @@ const TaxBreakdownCard = ({ title, data, currency, variant = 'availed' }) => {
     <div className="bg-white dark:bg-card-dark rounded-xl border border-zinc-200 dark:border-border-dark shadow-xs p-4 flex flex-col justify-between">
       <div className="flex items-center justify-between pb-3 border-b border-zinc-100 dark:border-border-dark mb-3">
         <h4 className="text-[11px] font-bold text-zinc-900 dark:text-[#E6E8EE] tracking-tight">{title}</h4>
-        <span className={`text-[9px] font-bold uppercase px-2 py-0.5 rounded border ${badgeClass}`}>
+        <span className={`text-[10px] font-bold uppercase px-2 py-0.5 rounded border ${badgeClass}`}>
           {isAvailed ? 'Credit Inflow' : 'Credit Outflow'}
         </span>
       </div>
@@ -607,9 +607,9 @@ export default function ItcPage() {
               {/* Collapsible Quick Metrics Drawer */}
               <div className="bg-white dark:bg-card-dark rounded-xl shadow-xs border border-zinc-200 dark:border-border-dark overflow-hidden">
                 <div
-                  className="p-4 flex items-center justify-between cursor-pointer hover:bg-zinc-50/80 dark:hover:bg-hover-dark/30 transition-colors"
+                  className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40 p-4 flex items-center justify-between cursor-pointer hover:bg-zinc-50/80 dark:hover:bg-hover-dark/30 transition-colors"
                   onClick={() => setIsSummaryExpanded(!isSummaryExpanded)}
-                >
+                 role="button" tabIndex={0} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); (() => setIsSummaryExpanded(!isSummaryExpanded))(e); } }}>
                   <div className="flex items-center gap-2">
                     <FileText size={16} className="text-zinc-400" />
                     <h3 className="text-xs font-bold text-zinc-900 dark:text-[#E6E8EE]">

@@ -220,7 +220,7 @@ export default function DeliveryInvoiceActionsModal({
   };
 
   const modalContent = (
-    <div
+    <div aria-hidden="true"
       className="fixed inset-0 flex items-center justify-center p-4 backdrop-blur-sm"
       style={{ zIndex: 9999, backgroundColor: 'rgba(0, 0, 0, 0.65)' }}
       onClick={(e) => {
@@ -259,12 +259,12 @@ export default function DeliveryInvoiceActionsModal({
           <div className="px-6 py-2.5 bg-zinc-50 dark:bg-[#1D212C] border-b border-zinc-100 dark:border-[#2A2F3D] flex flex-wrap gap-2 items-center text-[11px] text-zinc-600 dark:text-[#A0A6B5]">
             {effectiveDcNumber && (
               <span className="inline-flex items-center gap-1 font-mono font-medium text-zinc-700 dark:text-[#E6E8EE] bg-white dark:bg-[#161922] px-2 py-0.5 rounded border border-zinc-200 dark:border-[#2A2F3D]">
-                <span className="text-zinc-400 text-[9px] uppercase font-sans">DC:</span> {effectiveDcNumber}
+                <span className="text-zinc-400 text-[10px] uppercase font-sans">DC:</span> {effectiveDcNumber}
               </span>
             )}
             {effectiveInvoiceNumber && (
               <span className="inline-flex items-center gap-1 font-mono font-medium text-indigo-700 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-950/50 px-2 py-0.5 rounded border border-indigo-200 dark:border-indigo-800/50">
-                <span className="text-indigo-400 text-[9px] uppercase font-sans">Inv:</span> {effectiveInvoiceNumber}
+                <span className="text-indigo-400 text-[10px] uppercase font-sans">Inv:</span> {effectiveInvoiceNumber}
               </span>
             )}
             {customerName && (

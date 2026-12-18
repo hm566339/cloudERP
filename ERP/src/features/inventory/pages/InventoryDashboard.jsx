@@ -281,7 +281,7 @@ export default function InventoryDashboard() {
                 return (
                   <div key={item.id} className="text-xs flex items-center justify-between bg-white dark:bg-[#161922] px-3 py-2 rounded-lg border border-rose-100 dark:border-rose-900/40 shadow-2xs">
                     <span className="font-semibold text-zinc-800 dark:text-[#E6E8EE] truncate mr-2">{itemName}</span>
-                    <span className="text-[9px] bg-rose-100 dark:bg-rose-950/60 text-rose-700 dark:text-rose-400 px-2 py-0.5 rounded font-mono font-bold shrink-0">
+                    <span className="text-[10px] bg-rose-100 dark:bg-rose-950/60 text-rose-700 dark:text-rose-400 px-2 py-0.5 rounded font-mono font-bold shrink-0">
                       QTY: {qty} / Min: {min}
                     </span>
                   </div>
@@ -484,7 +484,7 @@ export default function InventoryDashboard() {
                           <div key={i} style={{ width: `${w}px` }} className="h-full bg-zinc-900 dark:bg-[#E6E8EE] rounded-xs" />
                         ))}
                       </div>
-                      <span className="text-[9px] font-mono tracking-widest mt-2 block text-zinc-500 dark:text-[#A0A6B5] font-semibold">
+                      <span className="text-[10px] font-mono tracking-widest mt-2 block text-zinc-500 dark:text-[#A0A6B5] font-semibold">
                         {selectedBarcodeItem.sku}-*BAR*
                       </span>
                     </div>
@@ -507,7 +507,7 @@ export default function InventoryDashboard() {
                           <div className="w-4 h-4 bg-zinc-900 dark:bg-[#E6E8EE] rounded-xs" />
                         </div>
                       </div>
-                      <span className="text-[9px] font-mono tracking-wide mt-2 block text-zinc-500 dark:text-[#A0A6B5] font-semibold">
+                      <span className="text-[10px] font-mono tracking-wide mt-2 block text-zinc-500 dark:text-[#A0A6B5] font-semibold">
                         Scan QR to verify
                       </span>
                     </div>

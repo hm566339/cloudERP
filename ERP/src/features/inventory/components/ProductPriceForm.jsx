@@ -334,7 +334,7 @@ export default function ProductPriceForm({
               <label className="text-[11px] font-bold text-zinc-700 block">
                 Effective To
               </label>
-              <span className="text-[9px] text-zinc-400 font-normal">Leave blank for Indefinite</span>
+              <span className="text-[10px] text-zinc-400 font-normal">Leave blank for Indefinite</span>
             </div>
             <input
               type="date"

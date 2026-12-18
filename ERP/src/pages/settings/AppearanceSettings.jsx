@@ -562,11 +562,11 @@ export default function AppearanceSettings() {
                   <div
                     key={preset.id}
                     onClick={() => handleSelectPreset(preset.id)}
-                    className={`p-4 rounded-xl border cursor-pointer transition-all relative flex flex-col justify-between ${isSelected
+                    className={`focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40 p-4 rounded-xl border cursor-pointer transition-all relative flex flex-col justify-between ${isSelected
                       ? 'border-[var(--color-primary)] bg-[var(--color-surface-2)] shadow-xs ring-2 ring-[var(--color-primary)]/20'
                       : 'border-[var(--color-border)] bg-[var(--color-surface)] hover:border-[var(--color-border-hover)] hover:bg-[var(--color-surface-2)]'
                       }`}
-                  >
+                   role="button" tabIndex={0} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); (() => handleSelectPreset(preset.id))(e); } }}>
                     <div>
                       {/* Top Header of Theme Card */}
                       <div className="flex items-center justify-between mb-2">
@@ -576,12 +576,12 @@ export default function AppearanceSettings() {
                               {preset.name}
                             </span>
                             {isPlatformDefault && (
-                              <span className="text-[9px] font-bold px-1.5 py-0.2 rounded bg-[var(--color-surface-3)] text-[var(--color-text-secondary)] border border-[var(--color-border)]">
+                              <span className="text-[10px] font-bold px-1.5 py-0.2 rounded bg-[var(--color-surface-3)] text-[var(--color-text-secondary)] border border-[var(--color-border)]">
                                 Default
                               </span>
                             )}
                             {isSavedActive && (
-                              <span className="text-[9px] font-bold px-1.5 py-0.2 rounded bg-[var(--color-primary-light)] text-[var(--color-primary)]">
+                              <span className="text-[10px] font-bold px-1.5 py-0.2 rounded bg-[var(--color-primary-light)] text-[var(--color-primary)]">
                                 Active
                               </span>
                             )}
@@ -611,21 +611,21 @@ export default function AppearanceSettings() {
                             <>
                               <div className="h-5 w-full rounded-lg overflow-hidden flex border border-black/10 dark:border-white/10 shadow-2xs">
                                 <div
-                                  className={`h-full flex items-center justify-center text-[9px] font-mono font-bold select-none ${textCl60}`}
+                                  className={`h-full flex items-center justify-center text-[10px] font-mono font-bold select-none ${textCl60}`}
                                   style={{ width: '60%', backgroundColor: sw60 }}
                                   title={`60% Dominant: ${sw60}`}
                                 >
                                   60%
                                 </div>
                                 <div
-                                  className={`h-full flex items-center justify-center text-[9px] font-mono font-bold select-none ${textCl30}`}
+                                  className={`h-full flex items-center justify-center text-[10px] font-mono font-bold select-none ${textCl30}`}
                                   style={{ width: '30%', backgroundColor: sw30 }}
                                   title={`30% Secondary: ${sw30}`}
                                 >
                                   30%
                                 </div>
                                 <div
-                                  className={`h-full flex items-center justify-center text-[9px] font-mono font-bold select-none ${textCl10}`}
+                                  className={`h-full flex items-center justify-center text-[10px] font-mono font-bold select-none ${textCl10}`}
                                   style={{ width: '10%', backgroundColor: sw10 }}
                                   title={`10% Accent: ${sw10}`}
                                 >
@@ -1303,7 +1303,7 @@ export default function AppearanceSettings() {
                       <Layout size={14} />
                       <span>Owner Dashboard</span>
                     </div>
-                    <span className="text-[9px] font-mono px-1.5 py-0.2 rounded bg-black/20 text-white border border-white/20">
+                    <span className="text-[10px] font-mono px-1.5 py-0.2 rounded bg-black/20 text-white border border-white/20">
                       Active
                     </span>
                   </div>
@@ -1316,7 +1316,7 @@ export default function AppearanceSettings() {
                       <Building2 size={14} />
                       <span>Company Directory</span>
                     </div>
-                    <span className="text-[9px] font-mono px-1.5 py-0.2 rounded border" style={{ borderColor: previewPalette.border }}>
+                    <span className="text-[10px] font-mono px-1.5 py-0.2 rounded border" style={{ borderColor: previewPalette.border }}>
                       Secondary
                     </span>
                   </div>

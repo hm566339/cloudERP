@@ -367,11 +367,11 @@ export default function CreateChannelModal({
                               <div
                                 key={uId}
                                 onClick={() => handleToggleUser(user)}
-                                className={`flex items-center justify-between p-2 rounded-md transition-colors cursor-pointer select-none ${isSelected
+                                className={`focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40 flex items-center justify-between p-2 rounded-md transition-colors cursor-pointer select-none ${isSelected
                                     ? 'bg-blue-50/80 dark:bg-blue-950/30 text-zinc-900 dark:text-white'
                                     : 'hover:bg-zinc-50 dark:hover:bg-zinc-800/50 text-zinc-700 dark:text-zinc-300'
                                   }`}
-                              >
+                               role="button" tabIndex={0} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); (() => handleToggleUser(user))(e); } }}>
                                 <div className="flex items-center gap-2 min-w-0">
                                   <div className="w-6 h-6 rounded-full bg-zinc-200 dark:bg-zinc-700 text-zinc-700 dark:text-zinc-300 flex items-center justify-center text-[10px] font-bold shrink-0">
                                     {uName.charAt(0).toUpperCase()}

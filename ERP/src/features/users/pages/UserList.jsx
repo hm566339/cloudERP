@@ -805,7 +805,7 @@ export default function UserList() {
         )}
         {user.notes && (
           <div className="space-y-1 col-span-full bg-amber-50/70 border border-amber-200/80 rounded-lg p-3">
-            <span className="text-[9px] font-bold uppercase tracking-wider text-amber-900 block">
+            <span className="text-[10px] font-bold uppercase tracking-wider text-amber-900 block">
               Onboarding Notes
             </span>
             <p className="text-xs text-zinc-700 leading-relaxed whitespace-pre-wrap">{user.notes}</p>

@@ -130,7 +130,7 @@ const AccountTransactionsOverview = ({ account, companyId, fromDate, toDate }) =
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-[11px] text-left">
-              <thead className="bg-zinc-50 dark:bg-[#1D212C] border-b border-zinc-200 dark:border-[#2A2F3D] text-zinc-500 dark:text-[#A0A6B5] font-bold uppercase text-[9px] tracking-wider">
+              <thead className="bg-zinc-50 dark:bg-[#1D212C] border-b border-zinc-200 dark:border-[#2A2F3D] text-zinc-500 dark:text-[#A0A6B5] font-bold uppercase text-[10px] tracking-wider">
                 <tr>
                   <th className="px-3 py-2">Date</th>
                   <th className="px-3 py-2">Voucher No</th>

@@ -198,7 +198,7 @@ export default function AccountGroups() {
     return (
       <div key={node.id} className="w-full">
         <div
-          className="flex items-center py-2.5 px-4 hover:bg-zinc-50 dark:hover:bg-[#222736] border-b border-zinc-100 dark:border-[#2A2F3D] cursor-pointer group transition-colors"
+          className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40 flex items-center py-2.5 px-4 hover:bg-zinc-50 dark:hover:bg-[#222736] border-b border-zinc-100 dark:border-[#2A2F3D] cursor-pointer group transition-colors"
           style={{ paddingLeft: `${level * 24 + 16}px` }}
           onClick={() => {
             if (hasChildren) {
@@ -207,7 +207,13 @@ export default function AccountGroups() {
               navigate(buildPath(`/accounts/masters/account-groups/${node.id}`));
             }
           }}
-        >
+         role="button" tabIndex={0} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); (() => {
+            if (hasChildren) {
+              toggleNode(node.id);
+            } else {
+              navigate(buildPath(`/accounts/masters/account-groups/${node.id}`));
+            }
+          })(e); } }}>
           <div className="w-6 flex items-center justify-center mr-2">
             {hasChildren ? (
               isExpanded ? (

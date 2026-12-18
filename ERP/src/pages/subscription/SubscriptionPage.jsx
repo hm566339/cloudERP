@@ -964,13 +964,13 @@ return (
                   {/* Quota Highlights directly from Backend */}
                   <div className="grid grid-cols-2 gap-2 p-2.5 rounded-lg bg-zinc-50 dark:bg-[#1D212C] border border-zinc-100 dark:border-[#2A2F3D] text-xs mb-3.5">
                     <div>
-                      <span className="text-[9px] font-bold text-zinc-400 dark:text-[#6B7184] uppercase tracking-wider block">Max Companies</span>
+                      <span className="text-[10px] font-bold text-zinc-400 dark:text-[#6B7184] uppercase tracking-wider block">Max Companies</span>
                       <span className="font-bold text-zinc-800 dark:text-[#E6E8EE]">
                         {formatPlanLimit(p.maxCompanies, 'companies')}
                       </span>
                     </div>
                     <div>
-                      <span className="text-[9px] font-bold text-zinc-400 dark:text-[#6B7184] uppercase tracking-wider block">Users / Co.</span>
+                      <span className="text-[10px] font-bold text-zinc-400 dark:text-[#6B7184] uppercase tracking-wider block">Users / Co.</span>
                       <span className="font-bold text-zinc-800 dark:text-[#E6E8EE]">
                         {formatPlanLimit(p.maxUsersPerCompany ?? p.maxUsers, 'users')}
                       </span>

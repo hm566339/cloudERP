@@ -79,20 +79,20 @@ const JournalLineOverview = ({ line }) => {
           </div>
           <div className="grid grid-cols-2 gap-3 text-xs">
             <div>
-              <span className="text-zinc-400 dark:text-[#6B7184] block text-[9px] uppercase font-semibold">Voucher No</span>
+              <span className="text-zinc-400 dark:text-[#6B7184] block text-[10px] uppercase font-semibold">Voucher No</span>
               <span className="font-semibold text-zinc-900 dark:text-[#E6E8EE]">{line.voucherNo || line.id?.substring(0, 8) || '—'}</span>
             </div>
             <div>
-              <span className="text-zinc-400 dark:text-[#6B7184] block text-[9px] uppercase font-semibold">Date</span>
+              <span className="text-zinc-400 dark:text-[#6B7184] block text-[10px] uppercase font-semibold">Date</span>
               <span className="font-semibold text-zinc-900 dark:text-[#E6E8EE]">{line.voucherDate || '—'}</span>
             </div>
             <div className="col-span-2">
-              <span className="text-zinc-400 dark:text-[#6B7184] block text-[9px] uppercase font-semibold">Account</span>
+              <span className="text-zinc-400 dark:text-[#6B7184] block text-[10px] uppercase font-semibold">Account</span>
               <span className="font-mono text-zinc-800 dark:text-[#E6E8EE] font-semibold">{line.accountCode}</span>
               {line.accountName && <span className="text-zinc-700 dark:text-[#A0A6B5] text-[11px] block truncate">{line.accountName}</span>}
             </div>
             <div className="col-span-2">
-              <span className="text-zinc-400 dark:text-[#6B7184] block text-[9px] uppercase font-semibold">Journal Entry ID</span>
+              <span className="text-zinc-400 dark:text-[#6B7184] block text-[10px] uppercase font-semibold">Journal Entry ID</span>
               <span className="font-mono text-zinc-600 dark:text-[#A0A6B5] text-xs truncate block">{line.journalEntryId || line.journalId || '—'}</span>
             </div>
           </div>
@@ -106,25 +106,25 @@ const JournalLineOverview = ({ line }) => {
           </div>
           <div className="grid grid-cols-2 gap-3 text-xs">
             <div>
-              <span className="text-zinc-400 dark:text-[#6B7184] block text-[9px] uppercase font-semibold">Debit Amount</span>
+              <span className="text-zinc-400 dark:text-[#6B7184] block text-[10px] uppercase font-semibold">Debit Amount</span>
               <span className="font-bold text-emerald-600 dark:text-emerald-400">
                 {debitNum > 0 ? formatCurrency(debitNum, curr) : '—'}
               </span>
             </div>
             <div>
-              <span className="text-zinc-400 dark:text-[#6B7184] block text-[9px] uppercase font-semibold">Credit Amount</span>
+              <span className="text-zinc-400 dark:text-[#6B7184] block text-[10px] uppercase font-semibold">Credit Amount</span>
               <span className="font-bold text-rose-600 dark:text-rose-400">
                 {creditNum > 0 ? formatCurrency(creditNum, curr) : '—'}
               </span>
             </div>
             <div>
-              <span className="text-zinc-400 dark:text-[#6B7184] block text-[9px] uppercase font-semibold">Base Amount</span>
+              <span className="text-zinc-400 dark:text-[#6B7184] block text-[10px] uppercase font-semibold">Base Amount</span>
               <span className="font-semibold text-zinc-800 dark:text-[#E6E8EE]">
                 {line.baseAmount != null ? formatCurrency(line.baseAmount, curr) : '—'}
               </span>
             </div>
             <div>
-              <span className="text-zinc-400 dark:text-[#6B7184] block text-[9px] uppercase font-semibold">Exchange Rate</span>
+              <span className="text-zinc-400 dark:text-[#6B7184] block text-[10px] uppercase font-semibold">Exchange Rate</span>
               <span className="font-semibold text-zinc-800 dark:text-[#E6E8EE]">{line.exchangeRate || '1.0'}</span>
             </div>
             <div className="col-span-2 pt-2 border-t border-zinc-100 dark:border-[#2A2F3D] flex items-center justify-between">
@@ -143,17 +143,17 @@ const JournalLineOverview = ({ line }) => {
           <div className="space-y-2 text-xs">
             {line.lineDescription && (
               <div>
-                <span className="text-zinc-400 dark:text-[#6B7184] block text-[9px] uppercase font-semibold">Description</span>
+                <span className="text-zinc-400 dark:text-[#6B7184] block text-[10px] uppercase font-semibold">Description</span>
                 <p className="text-zinc-800 dark:text-[#E6E8EE] text-[11px] leading-relaxed">{line.lineDescription}</p>
               </div>
             )}
             <div className="grid grid-cols-2 gap-2 pt-2 border-t border-zinc-100 dark:border-[#2A2F3D]">
               <div>
-                <span className="text-zinc-400 dark:text-[#6B7184] block text-[9px] uppercase font-semibold">Status</span>
+                <span className="text-zinc-400 dark:text-[#6B7184] block text-[10px] uppercase font-semibold">Status</span>
                 <div className="mt-0.5">{getStatusBadge(line.status, line.isDeleted)}</div>
               </div>
               <div>
-                <span className="text-zinc-400 dark:text-[#6B7184] block text-[9px] uppercase font-semibold">Created At</span>
+                <span className="text-zinc-400 dark:text-[#6B7184] block text-[10px] uppercase font-semibold">Created At</span>
                 <span className="text-zinc-700 dark:text-[#A0A6B5]">{line.createdAt ? new Date(line.createdAt).toLocaleDateString() : '—'}</span>
               </div>
             </div>

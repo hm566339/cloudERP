@@ -140,7 +140,7 @@ export default function LandingPricing() {
                       </span>
                     )}
                     {isAnnual && !isTrial && (
-                      <span className="text-[9px] font-mono font-bold px-2 py-0.5 rounded-full bg-[#34B68A]/15 dark:bg-[#34B68A]/15 text-[#34B68A] dark:text-[#34B68A]">
+                      <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-[#34B68A]/15 dark:bg-[#34B68A]/15 text-[#34B68A] dark:text-[#34B68A]">
                         -15%
                       </span>
                     )}

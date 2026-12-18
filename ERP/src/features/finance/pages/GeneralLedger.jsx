@@ -111,19 +111,19 @@ const TransactionOverview = ({ transaction, reportData }) => {
           </div>
           <div className="grid grid-cols-2 gap-3 text-xs">
             <div>
-              <span className="text-zinc-400 dark:text-[#6B7184] block text-[9px] uppercase font-semibold">Voucher No</span>
+              <span className="text-zinc-400 dark:text-[#6B7184] block text-[10px] uppercase font-semibold">Voucher No</span>
               <span className="font-semibold text-zinc-900 dark:text-[#E6E8EE]">{transaction.voucherNumber || '—'}</span>
             </div>
             <div>
-              <span className="text-zinc-400 dark:text-[#6B7184] block text-[9px] uppercase font-semibold">Date</span>
+              <span className="text-zinc-400 dark:text-[#6B7184] block text-[10px] uppercase font-semibold">Date</span>
               <span className="font-semibold text-zinc-900 dark:text-[#E6E8EE]">{formatLedgerDate(transaction.voucherDate)}</span>
             </div>
             <div>
-              <span className="text-zinc-400 dark:text-[#6B7184] block text-[9px] uppercase font-semibold">Voucher Type</span>
+              <span className="text-zinc-400 dark:text-[#6B7184] block text-[10px] uppercase font-semibold">Voucher Type</span>
               <span className="font-medium text-zinc-800 dark:text-[#E6E8EE]">{voucherTypeDisplay}</span>
             </div>
             <div>
-              <span className="text-zinc-400 dark:text-[#6B7184] block text-[9px] uppercase font-semibold">Ref / UTR</span>
+              <span className="text-zinc-400 dark:text-[#6B7184] block text-[10px] uppercase font-semibold">Ref / UTR</span>
               <span className="font-mono text-zinc-800 dark:text-[#E6E8EE]">{transaction.referenceNo || '—'}</span>
             </div>
           </div>
@@ -137,19 +137,19 @@ const TransactionOverview = ({ transaction, reportData }) => {
           </div>
           <div className="grid grid-cols-2 gap-3 text-xs">
             <div>
-              <span className="text-zinc-400 dark:text-[#6B7184] block text-[9px] uppercase font-semibold">Account</span>
+              <span className="text-zinc-400 dark:text-[#6B7184] block text-[10px] uppercase font-semibold">Account</span>
               <span className="font-semibold text-zinc-900 dark:text-[#E6E8EE] truncate block">{reportData?.accountName || transaction.accountName || '—'}</span>
             </div>
             <div>
-              <span className="text-zinc-400 dark:text-[#6B7184] block text-[9px] uppercase font-semibold">Status</span>
+              <span className="text-zinc-400 dark:text-[#6B7184] block text-[10px] uppercase font-semibold">Status</span>
               <div className="mt-0.5">{getStatusBadge(transaction.status)}</div>
             </div>
             <div>
-              <span className="text-zinc-400 dark:text-[#6B7184] block text-[9px] uppercase font-semibold">Debit (DR)</span>
+              <span className="text-zinc-400 dark:text-[#6B7184] block text-[10px] uppercase font-semibold">Debit (DR)</span>
               <span className="font-bold text-emerald-600 dark:text-emerald-400">{debitNum > 0 ? formatINR(debitNum) : '—'}</span>
             </div>
             <div>
-              <span className="text-zinc-400 dark:text-[#6B7184] block text-[9px] uppercase font-semibold">Credit (CR)</span>
+              <span className="text-zinc-400 dark:text-[#6B7184] block text-[10px] uppercase font-semibold">Credit (CR)</span>
               <span className="font-bold text-rose-600 dark:text-rose-400">{creditNum > 0 ? formatINR(creditNum) : '—'}</span>
             </div>
             <div className="col-span-2 pt-2 border-t border-zinc-100 dark:border-[#2A2F3D] flex items-center justify-between">
@@ -170,23 +170,23 @@ const TransactionOverview = ({ transaction, reportData }) => {
           <div className="space-y-2 text-xs">
             {transaction.narration && (
               <div>
-                <span className="text-zinc-400 dark:text-[#6B7184] block text-[9px] uppercase font-semibold">Narration</span>
+                <span className="text-zinc-400 dark:text-[#6B7184] block text-[10px] uppercase font-semibold">Narration</span>
                 <p className="text-zinc-800 dark:text-[#E6E8EE] text-[11px] leading-relaxed">{transaction.narration}</p>
               </div>
             )}
             {transaction.description && (
               <div>
-                <span className="text-zinc-400 dark:text-[#6B7184] block text-[9px] uppercase font-semibold">Description</span>
+                <span className="text-zinc-400 dark:text-[#6B7184] block text-[10px] uppercase font-semibold">Description</span>
                 <p className="text-zinc-800 dark:text-[#E6E8EE] text-[11px] leading-relaxed">{transaction.description}</p>
               </div>
             )}
             <div className="grid grid-cols-2 gap-2 pt-2 border-t border-zinc-100 dark:border-[#2A2F3D]">
               <div>
-                <span className="text-zinc-400 dark:text-[#6B7184] block text-[9px] uppercase font-semibold">Created By</span>
+                <span className="text-zinc-400 dark:text-[#6B7184] block text-[10px] uppercase font-semibold">Created By</span>
                 <span className="text-zinc-700 dark:text-[#A0A6B5]">{transaction.createdBy || 'System'}</span>
               </div>
               <div>
-                <span className="text-zinc-400 dark:text-[#6B7184] block text-[9px] uppercase font-semibold">Currency</span>
+                <span className="text-zinc-400 dark:text-[#6B7184] block text-[10px] uppercase font-semibold">Currency</span>
                 <span className="text-zinc-700 dark:text-[#A0A6B5]">{transaction.currency || 'INR'}</span>
               </div>
             </div>

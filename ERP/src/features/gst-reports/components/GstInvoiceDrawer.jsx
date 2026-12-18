@@ -45,28 +45,28 @@ export default function GstInvoiceDrawer({
       {/* Main Totals Cards */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         <div className="bg-white dark:bg-card-dark p-3 rounded-lg border border-zinc-200/80 dark:border-border-dark shadow-2xs">
-          <p className="text-[9px] font-bold text-zinc-400 dark:text-[#A0A6B5] uppercase tracking-wider">Taxable Value</p>
+          <p className="text-[10px] font-bold text-zinc-400 dark:text-[#A0A6B5] uppercase tracking-wider">Taxable Value</p>
           <p className="text-sm font-bold text-zinc-900 dark:text-[#E6E8EE] font-mono mt-0.5">
             {currency} {formatCurrency(taxableVal)}
           </p>
         </div>
 
         <div className="bg-white dark:bg-card-dark p-3 rounded-lg border border-zinc-200/80 dark:border-border-dark shadow-2xs">
-          <p className="text-[9px] font-bold text-zinc-400 dark:text-[#A0A6B5] uppercase tracking-wider">Total Tax</p>
+          <p className="text-[10px] font-bold text-zinc-400 dark:text-[#A0A6B5] uppercase tracking-wider">Total Tax</p>
           <p className="text-sm font-bold text-rose-600 dark:text-rose-400 font-mono mt-0.5">
             {currency} {formatCurrency(totalTax)}
           </p>
         </div>
 
         <div className="bg-white dark:bg-card-dark p-3 rounded-lg border border-zinc-200/80 dark:border-border-dark shadow-2xs">
-          <p className="text-[9px] font-bold text-zinc-400 dark:text-[#A0A6B5] uppercase tracking-wider">Total Invoice Value</p>
+          <p className="text-[10px] font-bold text-zinc-400 dark:text-[#A0A6B5] uppercase tracking-wider">Total Invoice Value</p>
           <p className="text-sm font-bold text-emerald-600 dark:text-emerald-400 font-mono mt-0.5">
             {currency} {formatCurrency(totalVal)}
           </p>
         </div>
 
         <div className="bg-white dark:bg-card-dark p-3 rounded-lg border border-zinc-200/80 dark:border-border-dark shadow-2xs">
-          <p className="text-[9px] font-bold text-zinc-400 dark:text-[#A0A6B5] uppercase tracking-wider">{partyLabel}</p>
+          <p className="text-[10px] font-bold text-zinc-400 dark:text-[#A0A6B5] uppercase tracking-wider">{partyLabel}</p>
           <p className="text-xs font-semibold text-zinc-800 dark:text-zinc-200 truncate mt-0.5" title={partyName}>
             {partyName}
           </p>

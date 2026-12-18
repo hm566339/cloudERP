@@ -63,8 +63,8 @@ export default function CustomerCommunication() {
                 <div 
                   key={c.id} 
                   onClick={() => setSelectedCustomerId(c.id)}
-                  className={`p-4 border-b border-zinc-100 dark:border-[#2A2F3D] cursor-pointer transition-colors ${selectedCustomerId === c.id ? 'bg-indigo-50/50 dark:bg-indigo-950/20 border-l-4 border-l-indigo-500' : 'hover:bg-zinc-50 dark:hover:bg-[#222736]'}`}
-                >
+                  className={`focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40 p-4 border-b border-zinc-100 dark:border-[#2A2F3D] cursor-pointer transition-colors ${selectedCustomerId === c.id ? 'bg-indigo-50/50 dark:bg-indigo-950/20 border-l-4 border-l-indigo-500' : 'hover:bg-zinc-50 dark:hover:bg-[#222736]'}`}
+                 role="button" tabIndex={0} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); (() => setSelectedCustomerId(c.id))(e); } }}>
                   <div className="flex justify-between items-start mb-1">
                     <h3 className="text-sm font-semibold text-zinc-700 dark:text-[#E6E8EE] truncate pr-2">{c.name}</h3>
                     <span className="text-[8px] text-zinc-400 dark:text-[#6B7184] shrink-0 whitespace-nowrap">

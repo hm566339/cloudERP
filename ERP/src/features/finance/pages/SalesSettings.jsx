@@ -658,7 +658,7 @@ function GenericTermModal({
   };
 
   const modal = (
-    <div 
+    <div aria-hidden="true" 
       className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-zinc-900/50 dark:bg-black/70 backdrop-blur-xs animate-fade-in"
       onClick={(e) => {
         if (e.target === e.currentTarget && !isSubmitting) onClose();
@@ -792,7 +792,7 @@ function TermsConditionModal({ mode, initialData, documentType, companyId, onClo
   };
 
   const modal = (
-    <div 
+    <div aria-hidden="true" 
       className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-zinc-900/50 dark:bg-black/70 backdrop-blur-xs animate-fade-in"
       onClick={(e) => {
         if (e.target === e.currentTarget && !isSubmitting) onClose();

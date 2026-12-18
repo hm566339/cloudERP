@@ -488,7 +488,7 @@ export default function AccountGroupDetails() {
                     
                     {group.parentGroupName && (
                       <>
-                        <div className="w-full text-center p-4 rounded-xl border border-zinc-200 dark:border-[#2A2F3D] bg-zinc-50 dark:bg-[#1D212C] shadow-sm cursor-pointer hover:border-zinc-400 dark:hover:border-zinc-500 transition-all" onClick={() => group.parentGroupId && navigate(buildPath(`/accounts/masters/account-groups/${group.parentGroupId}`))}>
+                        <div className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40 w-full text-center p-4 rounded-xl border border-zinc-200 dark:border-[#2A2F3D] bg-zinc-50 dark:bg-[#1D212C] shadow-sm cursor-pointer hover:border-zinc-400 dark:hover:border-zinc-500 transition-all" onClick={() => group.parentGroupId && navigate(buildPath(`/accounts/masters/account-groups/${group.parentGroupId}`))} role="button" tabIndex={0} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); (() => group.parentGroupId && navigate(buildPath(`/accounts/masters/account-groups/${group.parentGroupId}`)))(e); } }}>
                           <p className="text-[10px] font-bold text-zinc-400 dark:text-zinc-500 uppercase tracking-wider mb-1">Parent Group</p>
                           <p className="font-bold text-zinc-900 dark:text-zinc-100 text-lg">{group.parentGroupName}</p>
                         </div>
@@ -512,7 +512,7 @@ export default function AccountGroupDetails() {
                         </div>
                         <div className="flex gap-4 justify-center flex-wrap" style={{width: 'max-content'}}>
                           {group.childGroups.map(child => (
-                            <div key={child.id} className="w-40 text-center p-3 rounded-xl border border-zinc-200 dark:border-[#2A2F3D] bg-white dark:bg-[#1D212C] shadow-sm flex-shrink-0 cursor-pointer hover:border-zinc-400 dark:hover:border-zinc-500 hover:shadow-md transition-all" onClick={() => navigate(buildPath(`/accounts/masters/account-groups/${child.id}`))}>
+                            <div key={child.id} className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40 w-40 text-center p-3 rounded-xl border border-zinc-200 dark:border-[#2A2F3D] bg-white dark:bg-[#1D212C] shadow-sm flex-shrink-0 cursor-pointer hover:border-zinc-400 dark:hover:border-zinc-500 hover:shadow-md transition-all" onClick={() => navigate(buildPath(`/accounts/masters/account-groups/${child.id}`))} role="button" tabIndex={0} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); (() => navigate(buildPath(`/accounts/masters/account-groups/${child.id}`)))(e); } }}>
                               <p className="font-bold text-zinc-900 dark:text-zinc-100 text-sm truncate" title={child.name}>{child.name}</p>
                               <p className="text-[10px] font-mono font-bold text-zinc-500 dark:text-zinc-400 mt-1">{child.code}</p>
                             </div>

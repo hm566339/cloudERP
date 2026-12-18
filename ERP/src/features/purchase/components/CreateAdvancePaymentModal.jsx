@@ -134,15 +134,15 @@ export default function CreateAdvancePaymentModal({ isOpen, onClose, purchaseOrd
           {/* PO Context Info */}
           <div className="mb-6 bg-zinc-50 p-4 rounded-lg border border-zinc-200 grid grid-cols-3 gap-4">
             <div>
-              <label className="text-[9px] font-bold text-zinc-500 uppercase tracking-wider block mb-1">Purchase Order</label>
+              <label className="text-[10px] font-bold text-zinc-500 uppercase tracking-wider block mb-1">Purchase Order</label>
               <div className="font-mono text-xs font-semibold text-zinc-900">{purchaseOrder.poNumber || '-'}</div>
             </div>
             <div>
-              <label className="text-[9px] font-bold text-zinc-500 uppercase tracking-wider block mb-1">Supplier</label>
+              <label className="text-[10px] font-bold text-zinc-500 uppercase tracking-wider block mb-1">Supplier</label>
               <div className="text-xs font-semibold text-zinc-900">{purchaseOrder.vendorName || '-'}</div>
             </div>
             <div>
-              <label className="text-[9px] font-bold text-zinc-500 uppercase tracking-wider block mb-1">Grand Total</label>
+              <label className="text-[10px] font-bold text-zinc-500 uppercase tracking-wider block mb-1">Grand Total</label>
               <div className="text-xs font-bold text-primary">{purchaseOrder.currency || 'INR'} {(purchaseOrder.totalAmount || 0).toLocaleString('en-IN', { minimumFractionDigits: 2 })}</div>
             </div>
           </div>

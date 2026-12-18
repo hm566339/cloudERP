@@ -194,31 +194,31 @@ export default function ViewDeliveryChallanModal({
               {/* Primary Info Cards */}
               <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
                 <div className="bg-white dark:bg-[#161922] p-3 rounded-lg border border-zinc-200 dark:border-[#2A2F3D] shadow-2xs">
-                  <p className="text-[9px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#6B7184] mb-1">Customer</p>
+                  <p className="text-[10px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#6B7184] mb-1">Customer</p>
                   <p className="text-xs font-semibold text-zinc-900 dark:text-[#E6E8EE] truncate" title={challan.customerName}>{challan.customerName || '—'}</p>
                 </div>
                 <div className="bg-white dark:bg-[#161922] p-3 rounded-lg border border-zinc-200 dark:border-[#2A2F3D] shadow-2xs">
-                  <p className="text-[9px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#6B7184] mb-1">Challan Date</p>
+                  <p className="text-[10px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#6B7184] mb-1">Challan Date</p>
                   <p className="text-xs font-semibold text-zinc-900 dark:text-[#E6E8EE]">{fmtDate(challan.dcDate)}</p>
                 </div>
                 <div className="bg-white dark:bg-[#161922] p-3 rounded-lg border border-zinc-200 dark:border-[#2A2F3D] shadow-2xs">
-                  <p className="text-[9px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#6B7184] mb-1">Dispatch Date</p>
+                  <p className="text-[10px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#6B7184] mb-1">Dispatch Date</p>
                   <p className="text-xs font-semibold text-zinc-900 dark:text-[#E6E8EE]">{fmtDate(challan.dispatchDate)}</p>
                 </div>
                 <div className="bg-white dark:bg-[#161922] p-3 rounded-lg border border-zinc-200 dark:border-[#2A2F3D] shadow-2xs">
-                  <p className="text-[9px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#6B7184] mb-1">Transporter</p>
+                  <p className="text-[10px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#6B7184] mb-1">Transporter</p>
                   <p className="text-xs font-semibold text-zinc-900 dark:text-[#E6E8EE] truncate">
                     {challan.transporterName && !isUuid(challan.transporterName) ? challan.transporterName : '—'}
                   </p>
                 </div>
                 <div className="bg-white dark:bg-[#161922] p-3 rounded-lg border border-zinc-200 dark:border-[#2A2F3D] shadow-2xs">
-                  <p className="text-[9px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#6B7184] mb-1">Vehicle / LR</p>
+                  <p className="text-[10px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#6B7184] mb-1">Vehicle / LR</p>
                   <p className="text-xs font-semibold text-zinc-900 dark:text-[#E6E8EE] truncate font-mono">
                     {challan.vehicleNumber || '—'} {challan.lrNumber ? `(${challan.lrNumber})` : ''}
                   </p>
                 </div>
                 <div className="bg-white dark:bg-[#161922] p-3 rounded-lg border border-zinc-200 dark:border-[#2A2F3D] shadow-2xs">
-                  <p className="text-[9px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#6B7184] mb-1">Reference</p>
+                  <p className="text-[10px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#6B7184] mb-1">Reference</p>
                   <p className="text-xs font-semibold text-zinc-900 dark:text-[#E6E8EE] truncate font-mono">
                     {challan.referenceNumber || '—'}
                   </p>
@@ -228,7 +228,7 @@ export default function ViewDeliveryChallanModal({
               {/* Addresses */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="bg-white dark:bg-[#161922] p-4 rounded-lg border border-zinc-200 dark:border-[#2A2F3D] shadow-2xs space-y-1">
-                  <p className="text-[9px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#6B7184] flex items-center gap-1.5">
+                  <p className="text-[10px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#6B7184] flex items-center gap-1.5">
                     <MapPin size={12} className="text-zinc-400 dark:text-[#6B7184]" />
                     Billing Address
                   </p>
@@ -241,7 +241,7 @@ export default function ViewDeliveryChallanModal({
                 </div>
 
                 <div className="bg-white dark:bg-[#161922] p-4 rounded-lg border border-zinc-200 dark:border-[#2A2F3D] shadow-2xs space-y-1">
-                  <p className="text-[9px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#6B7184] flex items-center gap-1.5">
+                  <p className="text-[10px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#6B7184] flex items-center gap-1.5">
                     <Truck size={12} className="text-zinc-400 dark:text-[#6B7184]" />
                     Delivery Address
                   </p>

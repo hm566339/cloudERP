@@ -93,7 +93,7 @@ export default function GrnLineItemsTable({
                         {row.itemName}
                       </p>
                       {row.itemCode && (
-                        <span className="font-mono text-[9px] text-zinc-400">
+                        <span className="font-mono text-[10px] text-zinc-400">
                           {row.itemCode}
                         </span>
                       )}

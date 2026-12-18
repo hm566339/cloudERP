@@ -501,7 +501,7 @@ export default function UserDetails() {
                 /* Edit Mode */
                 <div className="space-y-4 animate-fade-in">
                   <div>
-                    <label className="text-[9px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5] mb-1 block">
+                    <label className="text-[10px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5] mb-1 block">
                       Full Name
                     </label>
                     <input
@@ -513,7 +513,7 @@ export default function UserDetails() {
                     />
                   </div>
                   <div>
-                    <label className="text-[9px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5] mb-1 block">
+                    <label className="text-[10px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5] mb-1 block">
                       Username
                     </label>
                     <input
@@ -525,7 +525,7 @@ export default function UserDetails() {
                     />
                   </div>
                   <div>
-                    <label className="text-[9px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5] mb-1 block">
+                    <label className="text-[10px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5] mb-1 block">
                       Employee ID
                     </label>
                     <input
@@ -537,7 +537,7 @@ export default function UserDetails() {
                     />
                   </div>
                   <div>
-                    <label className="text-[9px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5] mb-1 block">
+                    <label className="text-[10px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5] mb-1 block">
                       Email Address
                     </label>
                     <input
@@ -549,7 +549,7 @@ export default function UserDetails() {
                     />
                   </div>
                   <div>
-                    <label className="text-[9px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5] mb-1 block">
+                    <label className="text-[10px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5] mb-1 block">
                       Account Status
                     </label>
                     <select
@@ -562,7 +562,7 @@ export default function UserDetails() {
                     </select>
                   </div>
                   <div>
-                    <label className="text-[9px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5] mb-1 block">
+                    <label className="text-[10px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5] mb-1 block">
                       Email Status
                     </label>
                     <select
@@ -784,7 +784,7 @@ export default function UserDetails() {
                             {pa.host || pa.hostUrl || '-'}
                           </td>
                           <td className="text-center py-3 px-4">
-                            <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-[9px] font-bold uppercase tracking-wider border ${
+                            <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider border ${
                               pa.status === true || pa.status === 'ACTIVE' || pa.status === undefined 
                                 ? 'bg-emerald-50 text-emerald-700 border-emerald-200' 
                                 : 'bg-rose-50 text-rose-700 border-rose-200'
@@ -941,7 +941,7 @@ export default function UserDetails() {
                             {feat.featureCode || feat.code}
                           </p>
                           {feat.moduleName && (
-                            <p className="text-[9px] font-semibold text-indigo-600 uppercase tracking-wide mt-1">
+                            <p className="text-[10px] font-semibold text-indigo-600 uppercase tracking-wide mt-1">
                               {feat.moduleName}
                             </p>
                           )}
@@ -1013,11 +1013,11 @@ export default function UserDetails() {
                             </td>
                             <td className="px-4 py-2.5 text-center">
                               {perm.allowed ? (
-                                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
                                   <Check size={11} strokeWidth={2.5} /> Yes
                                 </span>
                               ) : (
-                                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9px] font-bold bg-rose-50 text-rose-700 border border-rose-200">
+                                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-50 text-rose-700 border border-rose-200">
                                   <X size={11} strokeWidth={2.5} /> No
                                 </span>
                               )}

@@ -41,7 +41,7 @@ const HsnExpandableRow = ({ record, selectedCompany, generatedAt, reportingPerio
           <p className="text-[8px] text-zinc-500 dark:text-zinc-400 font-bold uppercase tracking-wider">
             Period: {reportingPeriod || '-'}
           </p>
-          <p className="text-[9px] text-zinc-400 dark:text-zinc-500 mt-0.5">
+          <p className="text-[10px] text-zinc-400 dark:text-zinc-500 mt-0.5">
             Generated: {generatedAt || '-'}
           </p>
         </div>

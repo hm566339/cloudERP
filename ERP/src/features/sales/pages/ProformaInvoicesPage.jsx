@@ -441,12 +441,12 @@ export default function ProformaInvoicesPage() {
       label: 'PI NO.',
       sortable: true,
       render: (val, row) => (
-        <span
-          className="font-mono text-sm font-semibold text-blue-600 hover:underline cursor-pointer transition-colors"
+        <button type="button"
+          className="text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40 font-mono text-sm font-semibold text-blue-600 hover:underline cursor-pointer transition-colors"
           onClick={(e) => { e.stopPropagation(); navigate(`/accounts/transactions/proforma-invoices/${row.id}`); }}
         >
           {row.piNumber}
-        </span>
+        </button>
       )
     },
     {
@@ -454,13 +454,13 @@ export default function ProformaInvoicesPage() {
       label: 'QUOTATION NO.',
       render: (val, row) => (
         row.quotation?.quotationNumber || row.sourceQuotationNumber ? (
-          <span
-            className="font-mono text-sm font-medium text-blue-600 hover:underline cursor-pointer transition-colors flex items-center gap-1.5"
+          <button type="button"
+            className="text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40 font-mono text-sm font-medium text-blue-600 hover:underline cursor-pointer transition-colors flex items-center gap-1.5"
             onClick={(e) => { e.stopPropagation(); navigate(`/accounts/transactions/quotations/${row.quotation?.id || row.sourceQuotationId}`); }}
           >
             <FileText size={12} className="text-blue-400" />
             {row.quotation?.quotationNumber || row.sourceQuotationNumber}
-          </span>
+          </button>
         ) : (
           <span className="text-sm text-zinc-400">—</span>
         )

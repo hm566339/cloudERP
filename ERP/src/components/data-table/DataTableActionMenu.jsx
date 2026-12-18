@@ -133,7 +133,7 @@ export default function DataTableActionMenu({
         {isSheetOpen && createPortal(
           <div className="fixed inset-0 z-[9999] flex flex-col justify-end">
             {/* Dimmed Backdrop */}
-            <div
+            <div aria-hidden="true"
               className="fixed inset-0 bg-black/50 backdrop-blur-2xs transition-opacity animate-fade-in"
               onClick={() => setIsSheetOpen(false)}
             />
@@ -179,7 +179,7 @@ export default function DataTableActionMenu({
                   if (action.component) {
                     const CustomComponent = action.component;
                     return (
-                      <div key={action.key || actionIdx} onClick={() => setIsSheetOpen(false)}>
+                      <div key={action.key || actionIdx} onClick={() => setIsSheetOpen(false)} role="button" tabIndex={0} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); (() => setIsSheetOpen(false))(e); } }}>
                         <CustomComponent row={row} action={action} />
                       </div>
                     );

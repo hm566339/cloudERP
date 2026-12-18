@@ -8,7 +8,7 @@ export default function TransactionFormItems({ config, items, errors, onAdd, onU
   return (
     <section className="flex-1 min-h-[200px] flex flex-col border-b border-zinc-200 dark:border-[#2A2F3D]">
       <div className="flex items-center justify-between px-3 py-2 border-b border-zinc-100 dark:border-[#2A2F3D] bg-white dark:bg-[#161922]">
-        <h2 className="text-[9px] font-bold uppercase tracking-wider text-zinc-800 dark:text-[#E6E8EE]">
+        <h2 className="text-[10px] font-bold uppercase tracking-wider text-zinc-800 dark:text-[#E6E8EE]">
           {itemConfig.title || 'Items'}{' '}
           <span className="ml-1 text-[8px] font-medium text-zinc-400 dark:text-[#A0A6B5]">({items.length} {items.length === 1 ? 'item' : 'items'})</span>
         </h2>
@@ -16,7 +16,7 @@ export default function TransactionFormItems({ config, items, errors, onAdd, onU
           <button
             type="button"
             onClick={onAdd}
-            className="h-7 px-2.5 rounded-md bg-zinc-900 dark:bg-[#4C8DFF] text-white text-[9px] font-semibold flex items-center gap-1.5 hover:bg-zinc-800 dark:hover:bg-[#6AA1FF] transition-colors"
+            className="h-7 px-2.5 rounded-md bg-zinc-900 dark:bg-[#4C8DFF] text-white text-[10px] font-semibold flex items-center gap-1.5 hover:bg-zinc-800 dark:hover:bg-[#6AA1FF] transition-colors"
           >
             <Plus size={12} />
             {itemConfig.addButtonLabel || 'Add Item'}

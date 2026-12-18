@@ -21,11 +21,11 @@ export default function ProformaInvoiceHeader({
     <div className="sticky top-0 z-20 flex flex-col md:flex-row md:items-center justify-between gap-4 p-6 bg-white dark:bg-[#161922] border-b border-zinc-200 dark:border-[#2A2F3D] shadow-sm">
       <div className="flex flex-col gap-2">
         <div className="flex items-center gap-2 text-xs font-medium text-zinc-500 dark:text-[#6B7184] mb-1">
-          <span className="hover:text-zinc-700 dark:hover:text-[#A0A6B5] cursor-pointer" onClick={onBack}>Accounts</span>
+          <button type="button" className="text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40 hover:text-zinc-700 dark:hover:text-[#A0A6B5] cursor-pointer" onClick={onBack}>Accounts</button>
           <span>/</span>
-          <span className="hover:text-zinc-700 dark:hover:text-[#A0A6B5] cursor-pointer" onClick={onBack}>Transactions</span>
+          <button type="button" className="text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40 hover:text-zinc-700 dark:hover:text-[#A0A6B5] cursor-pointer" onClick={onBack}>Transactions</button>
           <span>/</span>
-          <span className="hover:text-zinc-700 dark:hover:text-[#A0A6B5] cursor-pointer" onClick={onBack}>Proforma Invoices</span>
+          <button type="button" className="text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40 hover:text-zinc-700 dark:hover:text-[#A0A6B5] cursor-pointer" onClick={onBack}>Proforma Invoices</button>
           <span>/</span>
           <span className="text-zinc-900 dark:text-[#E6E8EE]">{pi.piNumber}</span>
         </div>
@@ -88,9 +88,9 @@ export default function ProformaInvoiceHeader({
               </button>
               {showMoreActions && (
                 <div
-                  className="absolute right-0 mt-2 w-56 bg-white dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] rounded-xl shadow-lg z-30 py-1.5 text-xs animate-in fade-in slide-in-from-top-2"
+                  className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40 absolute right-0 mt-2 w-56 bg-white dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] rounded-xl shadow-lg z-30 py-1.5 text-xs animate-in fade-in slide-in-from-top-2"
                   onClick={() => setShowMoreActions(false)}
-                >
+                 role="button" tabIndex={0} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); (() => setShowMoreActions(false))(e); } }}>
                   {['DRAFT', 'SENT', 'CONFIRMED'].includes(pi.status) && canEdit() && (
                     <button onClick={onCancel} disabled={isUpdating} className="w-full text-left px-4 py-2 hover:bg-red-50 dark:hover:bg-red-500/10 hover:text-red-600 dark:hover:text-red-400 flex items-center gap-2 text-red-500 dark:text-red-400 font-medium border-t border-zinc-100 dark:border-[#2A2F3D]">
                       <XCircle size={14} /> Cancel PI

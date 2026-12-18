@@ -286,7 +286,7 @@ export default function LandingNavbar({ isAuthenticated, onOpenSignIn }) {
 
           {/* Mobile Drawer */}
           {mobileMenuOpen && (
-            <div
+            <div aria-hidden="true"
               className="lg:hidden fixed inset-x-0 top-full mt-0 bottom-0 h-screen bg-black/60 backdrop-blur-sm z-40"
               onClick={() => setMobileMenuOpen(false)}
             >

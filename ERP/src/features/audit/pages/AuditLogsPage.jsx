@@ -302,7 +302,7 @@ export default function AuditLogsPage({ moduleFilter } = {}) {
                         <button
                           type="button"
                           onClick={loadModules}
-                          className="text-[9px] text-indigo-600 hover:text-indigo-800 font-medium underline cursor-pointer"
+                          className="text-[10px] text-indigo-600 hover:text-indigo-800 font-medium underline cursor-pointer"
                         >
                           Retry
                         </button>
@@ -642,7 +642,7 @@ export default function AuditLogsPage({ moduleFilter } = {}) {
       
       {/* Drawer Overlay */}
       {isDrawerOpen && (
-        <div className="fixed inset-0 bg-zinc-500 bg-opacity-10 transition-opacity z-40" onClick={closeDrawer} />
+        <div aria-hidden="true" className="fixed inset-0 bg-zinc-500 bg-opacity-10 transition-opacity z-40" onClick={closeDrawer} />
       )}
       
       <ExportModal

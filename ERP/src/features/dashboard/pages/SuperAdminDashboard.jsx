@@ -1159,7 +1159,7 @@ export default function SuperAdminDashboard() {
                     </div>
                     <div className="flex items-center gap-2">
                       {act.badge && (
-                        <span className="text-[9px] font-bold text-blue-700 dark:text-blue-300 bg-blue-50 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-800/50 px-1.5 py-0.2 rounded-md uppercase">
+                        <span className="text-[10px] font-bold text-blue-700 dark:text-blue-300 bg-blue-50 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-800/50 px-1.5 py-0.2 rounded-md uppercase">
                           {act.badge}
                         </span>
                       )}

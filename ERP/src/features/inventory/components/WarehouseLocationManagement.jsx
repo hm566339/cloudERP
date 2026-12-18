@@ -182,7 +182,7 @@ export default function WarehouseLocationManagement({ warehouseId }) {
 
           <div className="flex items-center gap-3 overflow-hidden">
             <div 
-              className={`w-5 h-5 flex items-center justify-center rounded-md flex-shrink-0 transition-colors ${
+              className={`focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40 w-5 h-5 flex items-center justify-center rounded-md flex-shrink-0 transition-colors ${
                 hasChildren 
                   ? 'bg-zinc-100 hover:bg-zinc-200 cursor-pointer text-zinc-600' 
                   : 'bg-transparent text-transparent'
@@ -193,7 +193,12 @@ export default function WarehouseLocationManagement({ warehouseId }) {
                   toggleNode(node.id);
                 }
               }}
-            >
+             role="button" tabIndex={0} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); ((e) => {
+                if (hasChildren) {
+                  e.stopPropagation();
+                  toggleNode(node.id);
+                }
+              })(e); } }}>
               {hasChildren && (
                 <ChevronDown size={14} className={`transition-transform duration-200 ${isExpanded ? 'rotate-0' : '-rotate-90'}`} />
               )}

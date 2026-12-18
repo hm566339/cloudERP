@@ -908,8 +908,8 @@ export default function DefaultAutomationTemplatesPanel() {
               <div
                 key={tpl.id}
                 onClick={() => openBuilder(tpl.id)}
-                className="group p-5 bg-white dark:bg-[#161922] border border-zinc-200/80 dark:border-[#2A2F3D] hover:border-indigo-400 dark:hover:border-indigo-500 rounded-2xl shadow-xs hover:shadow-md transition-all cursor-pointer flex flex-col justify-between gap-4"
-              >
+                className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40 group p-5 bg-white dark:bg-[#161922] border border-zinc-200/80 dark:border-[#2A2F3D] hover:border-indigo-400 dark:hover:border-indigo-500 rounded-2xl shadow-xs hover:shadow-md transition-all cursor-pointer flex flex-col justify-between gap-4"
+               role="button" tabIndex={0} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); (() => openBuilder(tpl.id))(e); } }}>
                 <div className="space-y-2.5">
                   <div className="flex items-start justify-between gap-2">
                     <div className="flex items-center gap-2 min-w-0">

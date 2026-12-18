@@ -300,7 +300,7 @@ export default function FinancialStatementTable({
                         <span>{gt.label}</span>
                         {gt.isBalanced !== undefined && (
                           <span
-                            className={`inline-flex items-center gap-1 text-[9px] px-2 py-0.5 rounded uppercase font-bold ${
+                            className={`inline-flex items-center gap-1 text-[10px] px-2 py-0.5 rounded uppercase font-bold ${
                               gt.isBalanced
                                 ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-400'
                                 : 'bg-rose-100 text-rose-800 dark:bg-rose-950/40 dark:text-rose-400'

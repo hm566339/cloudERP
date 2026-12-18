@@ -500,7 +500,7 @@ export default function UserAssignRoleModal({
     availableCompanies.find((c) => String(c.id) === String(selectedCompanyId))?.name || 'Company';
 
   return (
-    <div
+    <div aria-hidden="true"
       className="fixed inset-0 z-50 flex items-center justify-center bg-zinc-950/60 backdrop-blur-sm p-4 overflow-y-auto"
       onClick={(e) => {
         if (e.target === e.currentTarget && !isSubmitting) onClose();
@@ -780,11 +780,11 @@ export default function UserAssignRoleModal({
                     <div
                       key={roleIdStr}
                       onClick={() => !isSubmitting && handleToggleRole(roleIdStr)}
-                      className={`p-3 rounded-xl border transition-all cursor-pointer flex items-start gap-3 select-none ${isChecked
+                      className={`focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40 p-3 rounded-xl border transition-all cursor-pointer flex items-start gap-3 select-none ${isChecked
                         ? 'border-purple-500 bg-purple-50/50 dark:bg-purple-950/20 shadow-sm'
                         : 'border-zinc-200 dark:border-zinc-800 hover:border-zinc-300 dark:hover:border-zinc-700 bg-white dark:bg-zinc-800/40'
                         }`}
-                    >
+                     role="button" tabIndex={0} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); (() => !isSubmitting && handleToggleRole(roleIdStr))(e); } }}>
                       <input
                         type="checkbox"
                         checked={isChecked}

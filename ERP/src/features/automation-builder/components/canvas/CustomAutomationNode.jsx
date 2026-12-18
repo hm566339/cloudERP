@@ -230,7 +230,7 @@ function CustomAutomationNode({ id, data, selected }) {
         {renderRemoveButton('top-2.5 right-4')}
         <div className="px-6 py-3">
           <div className="flex items-center justify-between gap-2 mb-1.5 pr-6">
-            <span className="inline-flex items-center gap-1 px-2 py-0.5 text-[9px] font-extrabold uppercase tracking-wider rounded-full bg-emerald-100 text-emerald-800 dark:bg-emerald-950/80 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-800">
+            <span className="inline-flex items-center gap-1 px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wider rounded-full bg-emerald-100 text-emerald-800 dark:bg-emerald-950/80 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-800">
               <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" /> {shapeLabel}
             </span>
             {renderStatusBadge()}
@@ -283,7 +283,7 @@ function CustomAutomationNode({ id, data, selected }) {
         {/* Straight, Centered, Un-rotated Diamond Text Content */}
         <div className="relative z-10 h-full flex flex-col items-center justify-center px-11 py-4 text-center">
           <div className="flex items-center justify-center gap-1.5 mb-1 max-w-full">
-            <span className="inline-flex items-center gap-1 px-2 py-0.5 text-[9px] font-extrabold uppercase tracking-wider rounded-full bg-amber-100 text-amber-900 dark:bg-amber-950/80 dark:text-amber-300 border border-amber-300 dark:border-amber-700 shrink-0">
+            <span className="inline-flex items-center gap-1 px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wider rounded-full bg-amber-100 text-amber-900 dark:bg-amber-950/80 dark:text-amber-300 border border-amber-300 dark:border-amber-700 shrink-0">
               <Diamond className="w-2.5 h-2.5 fill-amber-500 text-amber-600" /> {shapeLabel}
             </span>
             {renderStatusBadge()}
@@ -306,7 +306,7 @@ function CustomAutomationNode({ id, data, selected }) {
 
         {/* Left Diamond Tip Outlet: FALSE */}
         <div className="absolute -left-[68px] top-1/2 -translate-y-1/2 flex items-center pointer-events-none select-none z-20">
-          <span className="px-1.5 py-0.5 text-[9px] font-extrabold uppercase rounded shadow-xs border bg-rose-50 text-rose-700 border-rose-300 dark:bg-rose-950 dark:text-rose-300 dark:border-rose-800">
+          <span className="px-1.5 py-0.5 text-[10px] font-extrabold uppercase rounded shadow-xs border bg-rose-50 text-rose-700 border-rose-300 dark:bg-rose-950 dark:text-rose-300 dark:border-rose-800">
             ◀ FALSE
           </span>
         </div>
@@ -325,7 +325,7 @@ function CustomAutomationNode({ id, data, selected }) {
           className="!w-2.5 !h-2.5 !bg-emerald-500 !border-2 !border-white dark:!border-slate-900 hover:!scale-150 transition-all !right-0 !top-1/2 !-translate-y-1/2 !translate-x-1/2 rounded-full z-20"
         />
         <div className="absolute -right-[62px] top-1/2 -translate-y-1/2 flex items-center pointer-events-none select-none z-20">
-          <span className="px-1.5 py-0.5 text-[9px] font-extrabold uppercase rounded shadow-xs border bg-emerald-50 text-emerald-700 border-emerald-300 dark:bg-emerald-950 dark:text-emerald-300 dark:border-emerald-800">
+          <span className="px-1.5 py-0.5 text-[10px] font-extrabold uppercase rounded shadow-xs border bg-emerald-50 text-emerald-700 border-emerald-300 dark:bg-emerald-950 dark:text-emerald-300 dark:border-emerald-800">
             TRUE ▶
           </span>
         </div>
@@ -394,7 +394,7 @@ function CustomAutomationNode({ id, data, selected }) {
 
       <div className={`relative z-10 ${contentPaddingClass}`}>
         <div className="flex items-center justify-between gap-2 mb-2 pr-6">
-          <span className={`inline-flex items-center gap-1 px-2 py-0.5 text-[9px] font-extrabold uppercase tracking-wider rounded-md border ${categoryMeta.badgeClass}`}>
+          <span className={`inline-flex items-center gap-1 px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wider rounded-md border ${categoryMeta.badgeClass}`}>
             {shapeLabel} · {meta?.category || 'action'}
           </span>
           {renderStatusBadge()}

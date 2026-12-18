@@ -192,15 +192,15 @@ export default function DeliveryChallanItemsTable({
                         } outline-none transition-all`}
                       />
                       {it.available === 0 ? (
-                        <div className="text-[9px] text-amber-700 dark:text-amber-400 font-semibold mt-0.5 leading-tight text-right break-words max-w-[85px]">
+                        <div className="text-[10px] text-amber-700 dark:text-amber-400 font-semibold mt-0.5 leading-tight text-right break-words max-w-[85px]">
                           Fully dispatched
                         </div>
                       ) : isExcessStock ? (
-                        <div className="text-[9px] text-red-600 dark:text-red-400 font-semibold mt-0.5 leading-tight text-right break-words max-w-[85px]">
+                        <div className="text-[10px] text-red-600 dark:text-red-400 font-semibold mt-0.5 leading-tight text-right break-words max-w-[85px]">
                           &gt; Stock ({it.availableStock})
                         </div>
                       ) : isExcessOrder ? (
-                        <div className="text-[9px] text-red-600 dark:text-red-400 font-semibold mt-0.5 leading-tight text-right break-words max-w-[85px]">
+                        <div className="text-[10px] text-red-600 dark:text-red-400 font-semibold mt-0.5 leading-tight text-right break-words max-w-[85px]">
                           &gt; Open ({it.available})
                         </div>
                       ) : null}

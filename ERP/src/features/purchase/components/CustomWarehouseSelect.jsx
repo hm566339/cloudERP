@@ -117,10 +117,13 @@ export default function CustomWarehouseSelect({
                       onChange(wh.id);
                       setIsOpen(false);
                     }}
-                    className={`px-3 py-2 cursor-pointer hover:bg-zinc-50 dark:hover:bg-[#222736] transition-colors flex items-center justify-between gap-2 ${
+                    className={`focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40 px-3 py-2 cursor-pointer hover:bg-zinc-50 dark:hover:bg-[#222736] transition-colors flex items-center justify-between gap-2 ${
                       isSelected ? 'bg-zinc-50/90 dark:bg-[#222736] font-semibold' : ''
                     }`}
-                  >
+                   role="button" tabIndex={0} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); (() => {
+                      onChange(wh.id);
+                      setIsOpen(false);
+                    })(e); } }}>
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-1.5">
                         <span className="text-xs font-semibold text-zinc-900 dark:text-[#E6E8EE]">{wh.warehouseName}</span>

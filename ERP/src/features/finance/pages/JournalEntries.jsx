@@ -106,19 +106,19 @@ const JournalEntryOverview = ({ journalId, selectedCompany }) => {
           </div>
           <div className="grid grid-cols-2 gap-3 text-xs">
             <div>
-              <span className="text-zinc-400 dark:text-[#6B7184] block text-[9px] uppercase font-semibold">Voucher No</span>
+              <span className="text-zinc-400 dark:text-[#6B7184] block text-[10px] uppercase font-semibold">Voucher No</span>
               <span className="font-semibold text-zinc-900 dark:text-[#E6E8EE]">{journal.voucherNumber || journal.voucherNo || journal.id}</span>
             </div>
             <div>
-              <span className="text-zinc-400 dark:text-[#6B7184] block text-[9px] uppercase font-semibold">Date</span>
+              <span className="text-zinc-400 dark:text-[#6B7184] block text-[10px] uppercase font-semibold">Date</span>
               <span className="font-semibold text-zinc-900 dark:text-[#E6E8EE]">{journal.voucherDate ? new Date(journal.voucherDate).toLocaleDateString() : '—'}</span>
             </div>
             <div>
-              <span className="text-zinc-400 dark:text-[#6B7184] block text-[9px] uppercase font-semibold">Source Module</span>
+              <span className="text-zinc-400 dark:text-[#6B7184] block text-[10px] uppercase font-semibold">Source Module</span>
               <span className="font-medium text-zinc-800 dark:text-[#E6E8EE]">{journal.sourceModule || 'Manual'}</span>
             </div>
             <div>
-              <span className="text-zinc-400 dark:text-[#6B7184] block text-[9px] uppercase font-semibold">Reference</span>
+              <span className="text-zinc-400 dark:text-[#6B7184] block text-[10px] uppercase font-semibold">Reference</span>
               <span className="font-mono text-zinc-800 dark:text-[#E6E8EE]">{journal.referenceNumber || journal.referenceNo || '—'}</span>
             </div>
           </div>
@@ -132,21 +132,21 @@ const JournalEntryOverview = ({ journalId, selectedCompany }) => {
           </div>
           <div className="grid grid-cols-2 gap-3 text-xs">
             <div>
-              <span className="text-zinc-400 dark:text-[#6B7184] block text-[9px] uppercase font-semibold">Total Debit</span>
+              <span className="text-zinc-400 dark:text-[#6B7184] block text-[10px] uppercase font-semibold">Total Debit</span>
               <span className="font-bold text-emerald-600 dark:text-emerald-400">{formatCurrency(totalDebit, curr)}</span>
             </div>
             <div>
-              <span className="text-zinc-400 dark:text-[#6B7184] block text-[9px] uppercase font-semibold">Total Credit</span>
+              <span className="text-zinc-400 dark:text-[#6B7184] block text-[10px] uppercase font-semibold">Total Credit</span>
               <span className="font-bold text-rose-600 dark:text-rose-400">{formatCurrency(totalCredit, curr)}</span>
             </div>
             <div>
-              <span className="text-zinc-400 dark:text-[#6B7184] block text-[9px] uppercase font-semibold">Balance Status</span>
+              <span className="text-zinc-400 dark:text-[#6B7184] block text-[10px] uppercase font-semibold">Balance Status</span>
               <span className={`inline-flex items-center px-2 py-0.5 rounded text-[8px] font-bold uppercase tracking-wider border ${isBalanced ? 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-400 dark:border-emerald-800/50' : 'bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-950/40 dark:text-rose-400 dark:border-rose-800/50'}`}>
                 {isBalanced ? 'Balanced' : `Diff: ${formatCurrency(diff, curr)}`}
               </span>
             </div>
             <div>
-              <span className="text-zinc-400 dark:text-[#6B7184] block text-[9px] uppercase font-semibold">Status</span>
+              <span className="text-zinc-400 dark:text-[#6B7184] block text-[10px] uppercase font-semibold">Status</span>
               <div className="mt-0.5">{getStatusBadge(journal.status)}</div>
             </div>
           </div>
@@ -161,23 +161,23 @@ const JournalEntryOverview = ({ journalId, selectedCompany }) => {
           <div className="space-y-2 text-xs">
             {journal.narration && (
               <div>
-                <span className="text-zinc-400 dark:text-[#6B7184] block text-[9px] uppercase font-semibold">Narration</span>
+                <span className="text-zinc-400 dark:text-[#6B7184] block text-[10px] uppercase font-semibold">Narration</span>
                 <p className="text-zinc-800 dark:text-[#E6E8EE] text-[11px] leading-relaxed">{journal.narration}</p>
               </div>
             )}
             {journal.description && (
               <div>
-                <span className="text-zinc-400 dark:text-[#6B7184] block text-[9px] uppercase font-semibold">Description</span>
+                <span className="text-zinc-400 dark:text-[#6B7184] block text-[10px] uppercase font-semibold">Description</span>
                 <p className="text-zinc-800 dark:text-[#E6E8EE] text-[11px] leading-relaxed">{journal.description}</p>
               </div>
             )}
             <div className="grid grid-cols-2 gap-2 pt-2 border-t border-zinc-100 dark:border-[#2A2F3D]">
               <div>
-                <span className="text-zinc-400 dark:text-[#6B7184] block text-[9px] uppercase font-semibold">Created At</span>
+                <span className="text-zinc-400 dark:text-[#6B7184] block text-[10px] uppercase font-semibold">Created At</span>
                 <span className="text-zinc-700 dark:text-[#A0A6B5]">{journal.createdAt ? new Date(journal.createdAt).toLocaleDateString() : '—'}</span>
               </div>
               <div>
-                <span className="text-zinc-400 dark:text-[#6B7184] block text-[9px] uppercase font-semibold">Posted At</span>
+                <span className="text-zinc-400 dark:text-[#6B7184] block text-[10px] uppercase font-semibold">Posted At</span>
                 <span className="text-zinc-700 dark:text-[#A0A6B5]">{journal.postedAt ? new Date(journal.postedAt).toLocaleDateString() : '—'}</span>
               </div>
             </div>

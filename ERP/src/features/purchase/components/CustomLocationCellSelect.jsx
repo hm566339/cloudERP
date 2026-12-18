@@ -139,10 +139,13 @@ export default function CustomLocationCellSelect({
                 onChange('', null);
                 setIsOpen(false);
               }}
-              className={`px-2.5 py-1.5 cursor-pointer hover:bg-zinc-50 dark:hover:bg-[#222736] text-[11px] flex items-center justify-between ${
+              className={`focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40 px-2.5 py-1.5 cursor-pointer hover:bg-zinc-50 dark:hover:bg-[#222736] text-[11px] flex items-center justify-between ${
                 !value ? 'bg-zinc-50/90 dark:bg-[#222736] font-bold text-zinc-900 dark:text-[#E6E8EE]' : 'text-zinc-600 dark:text-[#A0A6B5]'
               }`}
-            >
+             role="button" tabIndex={0} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); (() => {
+                onChange('', null);
+                setIsOpen(false);
+              })(e); } }}>
               <span>Default (No specific rack/bin)</span>
               {!value && <Check size={13} className="text-zinc-900 dark:text-[#4C8DFF] shrink-0" />}
             </div>
@@ -157,14 +160,17 @@ export default function CustomLocationCellSelect({
                     onChange(loc.id, loc);
                     setIsOpen(false);
                   }}
-                  className={`px-2.5 py-1.5 cursor-pointer hover:bg-zinc-50 dark:hover:bg-[#222736] text-[11px] flex items-center justify-between ${
+                  className={`focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40 px-2.5 py-1.5 cursor-pointer hover:bg-zinc-50 dark:hover:bg-[#222736] text-[11px] flex items-center justify-between ${
                     isSelected ? 'bg-zinc-50/90 dark:bg-[#222736] font-bold text-zinc-900 dark:text-[#E6E8EE]' : 'text-zinc-700 dark:text-[#A0A6B5]'
                   }`}
-                >
+                 role="button" tabIndex={0} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); (() => {
+                    onChange(loc.id, loc);
+                    setIsOpen(false);
+                  })(e); } }}>
                   <div className="min-w-0 flex-1 truncate">
                     <span className="truncate">{name}</span>
                     {loc.locationCode && loc.locationName && (
-                      <span className="text-[9px] font-mono text-zinc-400 dark:text-[#6B7184] block truncate">
+                      <span className="text-[10px] font-mono text-zinc-400 dark:text-[#6B7184] block truncate">
                         {loc.locationCode}
                       </span>
                     )}

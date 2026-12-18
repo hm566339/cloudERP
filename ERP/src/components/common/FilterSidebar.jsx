@@ -15,7 +15,7 @@ export default function FilterSidebar({
     <>
       {/* Filter Sidebar Overlay */}
       {isOpen && (
-        <div 
+        <div aria-hidden="true" 
           className="fixed inset-0 bg-zinc-900/40 backdrop-blur-xs z-40 transition-opacity animate-fade-in"
           onClick={onClose}
         />

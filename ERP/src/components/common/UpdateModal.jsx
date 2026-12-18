@@ -290,7 +290,7 @@ export default function UpdateModal({
   const hasSections = sections?.length > 0;
 
   return createPortal(
-    <div
+    <div aria-hidden="true"
       className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-zinc-950/60 backdrop-blur-sm p-0 sm:p-4"
       onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}
     >
@@ -460,7 +460,7 @@ function FieldRenderer({ field, value, onChange, error, legacyLargeForm = false 
               {field.required && <span className="text-rose-500 ml-0.5">*</span>}
             </span>
           </label>
-          {error && <p className="text-[9px] text-rose-600 dark:text-[#F0616D] mt-1">{error}</p>}
+          {error && <p className="text-[10px] text-rose-600 dark:text-[#F0616D] mt-1">{error}</p>}
         </div>
       </div>
     );
@@ -523,7 +523,7 @@ function FieldRenderer({ field, value, onChange, error, legacyLargeForm = false 
           className={`${inputClass} ${field.uppercase ? 'uppercase placeholder:normal-case' : ''} ${field.disabled ? 'opacity-60 cursor-not-allowed bg-zinc-100 dark:bg-[#1D212C]' : ''}`}
         />
       )}
-      {error && <p className="text-[9px] text-rose-600 dark:text-[#F0616D]">{error}</p>}
+      {error && <p className="text-[10px] text-rose-600 dark:text-[#F0616D]">{error}</p>}
     </div>
   );
 }

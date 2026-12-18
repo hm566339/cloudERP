@@ -221,9 +221,9 @@ export default function OwnerSidebar({
     return (
       <div className="h-[56px] px-6 flex items-center gap-3 shrink-0 bg-transparent border-b border-[#D5D8CA] dark:border-[#2A2F3D]">
         <div
-          className="w-24 h-10 flex items-center justify-start transform transition-transform hover:scale-105 cursor-pointer"
+          className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40 w-24 h-10 flex items-center justify-start transform transition-transform hover:scale-105 cursor-pointer"
           onClick={() => navigate('/owner/dashboard')}
-        >
+         role="button" tabIndex={0} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); (() => navigate('/owner/dashboard'))(e); } }}>
           <MarkLogo variant="auto" className="w-full h-full object-contain object-left" />
         </div>
         <span className="ml-auto text-[10px] font-bold bg-[var(--color-surface-2)] text-[var(--color-text-primary)] px-2 py-0.5 rounded border border-[var(--color-border)] uppercase tracking-wider shrink-0">
@@ -336,7 +336,7 @@ export default function OwnerSidebar({
                         </div>
 
                         {!collapsedMode && (
-                          <span className="inline-flex items-center gap-1 text-[9px] font-semibold text-zinc-500 bg-zinc-100 dark:bg-[#1D212C] dark:text-[#A0A6B5] dark:border-[#2A2F3D] px-2 py-0.5 rounded-full border border-zinc-200/80 shrink-0">
+                          <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-zinc-500 bg-zinc-100 dark:bg-[#1D212C] dark:text-[#A0A6B5] dark:border-[#2A2F3D] px-2 py-0.5 rounded-full border border-zinc-200/80 shrink-0">
                             <Lock size={10} className="text-zinc-400 dark:text-[#6B7184] shrink-0" />
                             <span>Locked</span>
                           </span>
@@ -432,7 +432,7 @@ export default function OwnerSidebar({
 
                       {!collapsedMode && (
                         <span
-                          className={`inline-flex items-center gap-1 text-[9px] font-semibold px-2 py-0.5 rounded-full shrink-0 ${active
+                          className={`inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-full shrink-0 ${active
                             ? 'bg-black/25 text-white/90 border border-white/20'
                             : (item.badgeColor || 'bg-emerald-50 text-emerald-700 border border-emerald-200/80 dark:bg-[#34C38F]/15 dark:text-[#34C38F] dark:border-[#34C38F]/30')
                             }`}

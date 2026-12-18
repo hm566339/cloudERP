@@ -70,7 +70,7 @@ export default function ChannelSidebar({
                     className={`w-1.5 h-1.5 rounded-full ${isConnected ? 'bg-emerald-500 animate-pulse' : 'bg-amber-400'
                       }`}
                   />
-                  <span className="hidden sm:inline font-mono text-[9px]">
+                  <span className="hidden sm:inline font-mono text-[10px]">
                     {isConnected ? 'LIVE' : 'SYNC'}
                   </span>
                 </div>

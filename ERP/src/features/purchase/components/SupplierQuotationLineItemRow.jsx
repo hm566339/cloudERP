@@ -81,7 +81,7 @@ export const SupplierQuotationLineItemRow = ({
       </div>
 
       {/* Tax */}
-      <div className="p-1 pt-2 min-w-0 flex items-center justify-end text-[9px] text-zinc-600 dark:text-[#A0A6B5] truncate">
+      <div className="p-1 pt-2 min-w-0 flex items-center justify-end text-[10px] text-zinc-600 dark:text-[#A0A6B5] truncate">
         {new Intl.NumberFormat('en-IN', { style: 'currency', currency: currency || 'INR' }).format(item.taxAmount || 0)}
       </div>
 

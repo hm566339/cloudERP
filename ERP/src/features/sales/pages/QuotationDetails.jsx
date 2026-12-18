@@ -277,9 +277,9 @@ export default function QuotationDetails() {
                 </button>
                 {showMoreActions && (
                   <div
-                    className="absolute right-0 mt-2 w-56 bg-white dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] rounded-xl shadow-lg z-30 py-1.5 text-xs animate-in fade-in slide-in-from-top-2"
+                    className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40 absolute right-0 mt-2 w-56 bg-white dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] rounded-xl shadow-lg z-30 py-1.5 text-xs animate-in fade-in slide-in-from-top-2"
                     onClick={() => setShowMoreActions(false)}
-                  >
+                   role="button" tabIndex={0} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); (() => setShowMoreActions(false))(e); } }}>
                     <button onClick={() => window.print()} className="w-full text-left px-4 py-2 hover:bg-zinc-50 dark:hover:bg-[#222736] flex items-center gap-2 text-zinc-700 dark:text-[#E6E8EE] font-medium">
                       <Printer size={14} className="text-zinc-400 dark:text-[#6B7184]" /> Print Quotation
                     </button>
@@ -398,19 +398,19 @@ export default function QuotationDetails() {
                 </summary>
                 <div className="mt-3 pt-3 border-t border-zinc-100 dark:border-[#2A2F3D] grid grid-cols-2 gap-3 text-xs">
                   <div>
-                    <span className="text-[9px] font-semibold text-zinc-500 dark:text-[#6B7184] uppercase block">Quotation No</span>
+                    <span className="text-[10px] font-semibold text-zinc-500 dark:text-[#6B7184] uppercase block">Quotation No</span>
                     <span className="font-medium text-zinc-900 dark:text-[#E6E8EE]">{quotation.quotationNumber || '-'}</span>
                   </div>
                   <div>
-                    <span className="text-[9px] font-semibold text-zinc-500 dark:text-[#6B7184] uppercase block">Customer</span>
+                    <span className="text-[10px] font-semibold text-zinc-500 dark:text-[#6B7184] uppercase block">Customer</span>
                     <span className="font-medium text-zinc-900 dark:text-[#E6E8EE]">{cust.customerName || cust.companyName || '-'}</span>
                   </div>
                   <div>
-                    <span className="text-[9px] font-semibold text-zinc-500 dark:text-[#6B7184] uppercase block">Currency</span>
+                    <span className="text-[10px] font-semibold text-zinc-500 dark:text-[#6B7184] uppercase block">Currency</span>
                     <span className="font-medium text-zinc-900 dark:text-[#E6E8EE]">{curr}</span>
                   </div>
                   <div>
-                    <span className="text-[9px] font-semibold text-zinc-500 dark:text-[#6B7184] uppercase block">Reference No</span>
+                    <span className="text-[10px] font-semibold text-zinc-500 dark:text-[#6B7184] uppercase block">Reference No</span>
                     <span className="font-medium text-zinc-900 dark:text-[#E6E8EE]">{quotation.referenceNumber || '-'}</span>
                   </div>
                 </div>

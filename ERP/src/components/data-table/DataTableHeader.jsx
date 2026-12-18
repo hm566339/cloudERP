@@ -407,7 +407,7 @@ export default function DataTableHeader({
                                 <SlidersHorizontal size={14} className={activeFilterCount > 0 ? 'text-primary dark:text-[#4C8DFF]' : ''} />
                                 <span>Filters</span>
                                   { activeFilterCount > 0 && (
-                                    <span className="w-4 h-4 rounded-full bg-[var(--color-primary)] text-white dark:bg-[#4C8DFF] text-[9px] flex items-center justify-center font-bold">
+                                    <span className="w-4 h-4 rounded-full bg-[var(--color-primary)] text-white dark:bg-[#4C8DFF] text-[10px] flex items-center justify-center font-bold">
                                       {activeFilterCount}
                                     </span>
                                   )}
@@ -491,7 +491,7 @@ export default function DataTableHeader({
                               return (
                                 <div key={filterKey} className="space-y-1">
                                   {filter.label && (
-                                    <label className="text-[9px] font-bold text-zinc-500 dark:text-[#A0A6B5] uppercase tracking-wider block">
+                                    <label className="text-[10px] font-bold text-zinc-500 dark:text-[#A0A6B5] uppercase tracking-wider block">
                                       {filter.label}
                                     </label>
                                   )}
@@ -518,7 +518,7 @@ export default function DataTableHeader({
                             return (
                               <div key={filterKey} className="space-y-1">
                                 {filter.label && (
-                                  <label className="text-[9px] font-bold text-zinc-500 dark:text-[#A0A6B5] uppercase tracking-wider block">
+                                  <label className="text-[10px] font-bold text-zinc-500 dark:text-[#A0A6B5] uppercase tracking-wider block">
                                     {filter.label}
                                   </label>
                                 )}
@@ -547,7 +547,7 @@ export default function DataTableHeader({
                               <div key={pIdx} className="grid grid-cols-2 gap-2.5">
                                 {/* Min Field */}
                                 <div className="space-y-1">
-                                  <label className="text-[9px] font-bold text-zinc-500 dark:text-[#A0A6B5] uppercase tracking-wider block truncate">
+                                  <label className="text-[10px] font-bold text-zinc-500 dark:text-[#A0A6B5] uppercase tracking-wider block truncate">
                                     {pair.min.label || 'Min'}
                                   </label>
                                   <input
@@ -561,7 +561,7 @@ export default function DataTableHeader({
 
                                 {/* Max Field */}
                                 <div className="space-y-1">
-                                  <label className="text-[9px] font-bold text-zinc-500 dark:text-[#A0A6B5] uppercase tracking-wider block truncate">
+                                  <label className="text-[10px] font-bold text-zinc-500 dark:text-[#A0A6B5] uppercase tracking-wider block truncate">
                                     {pair.max.label || 'Max'}
                                   </label>
                                   <input
@@ -623,7 +623,7 @@ export default function DataTableHeader({
                 {mobileToolsOpen && createPortal(
                   <div className="fixed inset-0 z-[9999] flex flex-col justify-end">
                     {/* Dimmed Backdrop */}
-                    <div
+                    <div aria-hidden="true"
                       className="fixed inset-0 bg-black/50 backdrop-blur-2xs transition-opacity animate-fade-in"
                       onClick={() => {
                         setMobileToolsOpen(false);

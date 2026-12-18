@@ -94,27 +94,27 @@ const getStatusBadge = (status) => {
   const s = status ? status.toString().toUpperCase() : 'POSTED';
   if (s === 'POSTED' || s === 'APPROVED' || s === 'PAID') {
     return (
-      <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[9px] font-bold tracking-wide uppercase bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800/50">
+      <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold tracking-wide uppercase bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800/50">
         {status || 'POSTED'}
       </span>
     );
   }
   if (s === 'DRAFT' || s === 'PENDING') {
     return (
-      <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[9px] font-bold tracking-wide uppercase bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-400 border border-amber-200 dark:border-amber-800/50">
+      <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold tracking-wide uppercase bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-400 border border-amber-200 dark:border-amber-800/50">
         {status}
       </span>
     );
   }
   if (s === 'CANCELLED' || s === 'REJECTED') {
     return (
-      <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[9px] font-bold tracking-wide uppercase bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-400 border border-rose-200 dark:border-rose-800/50">
+      <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold tracking-wide uppercase bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-400 border border-rose-200 dark:border-rose-800/50">
         {status}
       </span>
     );
   }
   return (
-    <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[9px] font-bold tracking-wide uppercase bg-blue-50 dark:bg-blue-950/40 text-blue-700 dark:text-blue-400 border border-blue-200 dark:border-blue-800/50">
+    <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold tracking-wide uppercase bg-blue-50 dark:bg-blue-950/40 text-blue-700 dark:text-blue-400 border border-blue-200 dark:border-blue-800/50">
       {status}
     </span>
   );
@@ -605,7 +605,7 @@ export default function CashFlow() {
               </h3>
             </div>
             <div className="flex items-center gap-2">
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[9px] font-bold uppercase tracking-wider bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800/50">
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800/50">
                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
                 Live Statement
               </span>
@@ -614,13 +614,13 @@ export default function CashFlow() {
 
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 text-xs">
             <div>
-              <span className="text-zinc-400 dark:text-[#6B7184] block text-[9px] uppercase font-semibold">Company Name</span>
+              <span className="text-zinc-400 dark:text-[#6B7184] block text-[10px] uppercase font-semibold">Company Name</span>
               <span className="font-bold text-zinc-900 dark:text-[#E6E8EE] truncate block text-sm" title={summary.companyName || selectedCompany?.name}>
                 {summary.companyName || selectedCompany?.name || 'Enterprise Co.'}
               </span>
             </div>
             <div>
-              <span className="text-zinc-400 dark:text-[#6B7184] block text-[9px] uppercase font-semibold">Base Currency</span>
+              <span className="text-zinc-400 dark:text-[#6B7184] block text-[10px] uppercase font-semibold">Base Currency</span>
               <div className="mt-0.5">
                 <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-extrabold uppercase tracking-wider bg-blue-50 dark:bg-blue-950/40 text-blue-700 dark:text-blue-400 border border-blue-200 dark:border-blue-800/50">
                   {baseCurrency}
@@ -628,25 +628,25 @@ export default function CashFlow() {
               </div>
             </div>
             <div>
-              <span className="text-zinc-400 dark:text-[#6B7184] block text-[9px] uppercase font-semibold">Start Date</span>
+              <span className="text-zinc-400 dark:text-[#6B7184] block text-[10px] uppercase font-semibold">Start Date</span>
               <span className="font-medium text-zinc-800 dark:text-zinc-200 font-mono text-xs block">
                 {formatDate(summary.startDate || filters.fromDate)}
               </span>
             </div>
             <div>
-              <span className="text-zinc-400 dark:text-[#6B7184] block text-[9px] uppercase font-semibold">End Date</span>
+              <span className="text-zinc-400 dark:text-[#6B7184] block text-[10px] uppercase font-semibold">End Date</span>
               <span className="font-medium text-zinc-800 dark:text-zinc-200 font-mono text-xs block">
                 {formatDate(summary.endDate || filters.toDate)}
               </span>
             </div>
             <div>
-              <span className="text-zinc-400 dark:text-[#6B7184] block text-[9px] uppercase font-semibold">Generated At</span>
+              <span className="text-zinc-400 dark:text-[#6B7184] block text-[10px] uppercase font-semibold">Generated At</span>
               <span className="font-medium text-zinc-600 dark:text-zinc-400 font-mono text-xs block">
                 {summary.reportGeneratedAt ? formatDate(summary.reportGeneratedAt) : formatDate(new Date().toISOString())}
               </span>
             </div>
             <div>
-              <span className="text-zinc-400 dark:text-[#6B7184] block text-[9px] uppercase font-semibold">Generated By</span>
+              <span className="text-zinc-400 dark:text-[#6B7184] block text-[10px] uppercase font-semibold">Generated By</span>
               <span className="font-medium text-zinc-800 dark:text-zinc-200 truncate block text-xs">
                 {summary.generatedBy || 'System'}
               </span>
@@ -740,7 +740,7 @@ export default function CashFlow() {
         {/* 5. Secondary KPI Cards (Row 2 - 8 Metrics) */}
         <div className="grid grid-cols-2 sm:grid-cols-4 xl:grid-cols-8 gap-2.5">
           <div className="bg-white dark:bg-[#161922] p-3 rounded-lg border border-zinc-200 dark:border-[#2A2F3D] shadow-2xs">
-            <span className="text-[9px] font-bold text-zinc-400 dark:text-[#6B7184] uppercase tracking-wider block truncate">
+            <span className="text-[10px] font-bold text-zinc-400 dark:text-[#6B7184] uppercase tracking-wider block truncate">
               Net Operating
             </span>
             <span className={`text-xs sm:text-sm font-bold truncate block tabular-nums font-mono mt-0.5 ${Number(netOperating) >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}`}>
@@ -749,7 +749,7 @@ export default function CashFlow() {
           </div>
 
           <div className="bg-white dark:bg-[#161922] p-3 rounded-lg border border-zinc-200 dark:border-[#2A2F3D] shadow-2xs">
-            <span className="text-[9px] font-bold text-zinc-400 dark:text-[#6B7184] uppercase tracking-wider block truncate">
+            <span className="text-[10px] font-bold text-zinc-400 dark:text-[#6B7184] uppercase tracking-wider block truncate">
               Net Investing
             </span>
             <span className={`text-xs sm:text-sm font-bold truncate block tabular-nums font-mono mt-0.5 ${Number(netInvesting) >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}`}>
@@ -758,7 +758,7 @@ export default function CashFlow() {
           </div>
 
           <div className="bg-white dark:bg-[#161922] p-3 rounded-lg border border-zinc-200 dark:border-[#2A2F3D] shadow-2xs">
-            <span className="text-[9px] font-bold text-zinc-400 dark:text-[#6B7184] uppercase tracking-wider block truncate">
+            <span className="text-[10px] font-bold text-zinc-400 dark:text-[#6B7184] uppercase tracking-wider block truncate">
               Net Financing
             </span>
             <span className={`text-xs sm:text-sm font-bold truncate block tabular-nums font-mono mt-0.5 ${Number(netFinancing) >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}`}>
@@ -767,7 +767,7 @@ export default function CashFlow() {
           </div>
 
           <div className="bg-white dark:bg-[#161922] p-3 rounded-lg border border-zinc-200 dark:border-[#2A2F3D] shadow-2xs">
-            <span className="text-[9px] font-bold text-zinc-400 dark:text-[#6B7184] uppercase tracking-wider block truncate">
+            <span className="text-[10px] font-bold text-zinc-400 dark:text-[#6B7184] uppercase tracking-wider block truncate">
               Net Cash Flow
             </span>
             <span className={`text-xs sm:text-sm font-bold truncate block tabular-nums font-mono mt-0.5 ${Number(netCash) >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}`}>
@@ -776,7 +776,7 @@ export default function CashFlow() {
           </div>
 
           <div className="bg-white dark:bg-[#161922] p-3 rounded-lg border border-zinc-200 dark:border-[#2A2F3D] shadow-2xs">
-            <span className="text-[9px] font-bold text-zinc-400 dark:text-[#6B7184] uppercase tracking-wider block truncate">
+            <span className="text-[10px] font-bold text-zinc-400 dark:text-[#6B7184] uppercase tracking-wider block truncate">
               Transactions
             </span>
             <span className="text-xs sm:text-sm font-bold text-zinc-800 dark:text-[#E6E8EE] truncate block tabular-nums mt-0.5">
@@ -785,7 +785,7 @@ export default function CashFlow() {
           </div>
 
           <div className="bg-white dark:bg-[#161922] p-3 rounded-lg border border-zinc-200 dark:border-[#2A2F3D] shadow-2xs">
-            <span className="text-[9px] font-bold text-zinc-400 dark:text-[#6B7184] uppercase tracking-wider block truncate">
+            <span className="text-[10px] font-bold text-zinc-400 dark:text-[#6B7184] uppercase tracking-wider block truncate">
               Prev Net Cash
             </span>
             <span className="text-xs sm:text-sm font-bold text-zinc-600 dark:text-zinc-400 truncate block tabular-nums font-mono mt-0.5">
@@ -794,7 +794,7 @@ export default function CashFlow() {
           </div>
 
           <div className="bg-white dark:bg-[#161922] p-3 rounded-lg border border-zinc-200 dark:border-[#2A2F3D] shadow-2xs">
-            <span className="text-[9px] font-bold text-zinc-400 dark:text-[#6B7184] uppercase tracking-wider block truncate">
+            <span className="text-[10px] font-bold text-zinc-400 dark:text-[#6B7184] uppercase tracking-wider block truncate">
               Variance Amt
             </span>
             <span className={`text-xs sm:text-sm font-bold truncate block tabular-nums font-mono mt-0.5 ${Number(varianceAmt) >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}`}>
@@ -803,7 +803,7 @@ export default function CashFlow() {
           </div>
 
           <div className="bg-white dark:bg-[#161922] p-3 rounded-lg border border-zinc-200 dark:border-[#2A2F3D] shadow-2xs">
-            <span className="text-[9px] font-bold text-zinc-400 dark:text-[#6B7184] uppercase tracking-wider block truncate">
+            <span className="text-[10px] font-bold text-zinc-400 dark:text-[#6B7184] uppercase tracking-wider block truncate">
               Variance %
             </span>
             <span className={`text-xs sm:text-sm font-bold truncate block tabular-nums mt-0.5 ${Number(variancePct) >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}`}>
@@ -841,7 +841,7 @@ export default function CashFlow() {
               >
                 <Landmark size={13} />
                 <span>Bank &amp; Cash Accounts</span>
-                <span className="px-1.5 py-0.2 rounded-full text-[9px] bg-blue-100 text-blue-800 dark:bg-blue-950/60 dark:text-blue-400 font-bold">
+                <span className="px-1.5 py-0.2 rounded-full text-[10px] bg-blue-100 text-blue-800 dark:bg-blue-950/60 dark:text-blue-400 font-bold">
                   {bankAccounts.length + cashAccounts.length}
                 </span>
               </button>
@@ -870,7 +870,7 @@ export default function CashFlow() {
               >
                 <FileText size={13} />
                 <span>Transactions Table</span>
-                <span className="px-1.5 py-0.2 rounded-full text-[9px] bg-zinc-200 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300 font-bold">
+                <span className="px-1.5 py-0.2 rounded-full text-[10px] bg-zinc-200 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300 font-bold">
                   {filteredTransactions.length}
                 </span>
               </button>
@@ -1035,7 +1035,7 @@ export default function CashFlow() {
                   >
                     <Filter size={13} />
                     {activeAdvancedCount > 0 && (
-                      <span className="w-4 h-4 rounded-full bg-[#4F8CFF] text-white text-[9px] font-bold flex items-center justify-center">
+                      <span className="w-4 h-4 rounded-full bg-[#4F8CFF] text-white text-[10px] font-bold flex items-center justify-center">
                         {activeAdvancedCount}
                       </span>
                     )}

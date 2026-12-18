@@ -206,7 +206,7 @@ export default function CommonWorkspaceView() {
 
                 {companyDropdownOpen && (
                   <>
-                    <div className="fixed inset-0 z-40" onClick={() => setCompanyDropdownOpen(false)} />
+                    <div aria-hidden="true" className="fixed inset-0 z-40" onClick={() => setCompanyDropdownOpen(false)} />
                     <div className="absolute right-0 top-full mt-1.5 w-64 bg-[var(--color-surface)] border border-[var(--color-border)] rounded-2xl shadow-xl py-2 z-50 animate-scale-up origin-top-right">
                       <div className="px-3 py-1.5 border-b border-[var(--color-border)] text-[10px] font-bold text-[var(--color-text-muted)] uppercase tracking-wider">
                         Switch Company
@@ -272,12 +272,12 @@ export default function CommonWorkspaceView() {
 
               {profileDropdownOpen && (
                 <>
-                  <div className="fixed inset-0 z-40" onClick={() => setProfileDropdownOpen(false)} />
+                  <div aria-hidden="true" className="fixed inset-0 z-40" onClick={() => setProfileDropdownOpen(false)} />
                   <div className="absolute right-0 top-full mt-1.5 w-72 bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-2xl shadow-xl py-2 z-50 animate-scale-up origin-top-right">
                     <div className="px-4 py-3 border-b border-zinc-100 dark:border-[#2A2F3D] bg-zinc-50 dark:bg-[#1D212C]/50 rounded-t-xl mb-1">
                       <p className="text-xs font-bold text-zinc-900 truncate">{userName}</p>
                       <p className="text-[11px] text-zinc-500 font-medium truncate">{userEmail}</p>
-                      <div className="mt-1.5 inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                      <div className="mt-1.5 inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
                         {membership?.memberType || 'Member'}
                       </div>
                     </div>

@@ -949,15 +949,15 @@ export default function DeliveryChallanFromSoModal({ isOpen, onClose, companyId,
           {/* Cards: Customer, Date, Status */}
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div className="bg-white dark:bg-[#161922] p-4 rounded-lg border border-zinc-200 dark:border-[#2A2F3D] shadow-sm">
-              <p className="text-[9px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#6B7184] mb-1">Customer</p>
+              <p className="text-[10px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#6B7184] mb-1">Customer</p>
               <p className="text-sm font-semibold text-zinc-900 dark:text-[#E6E8EE] truncate" title={customerName}>{customerName}</p>
             </div>
             <div className="bg-white dark:bg-[#161922] p-4 rounded-lg border border-zinc-200 dark:border-[#2A2F3D] shadow-sm">
-              <p className="text-[9px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#6B7184] mb-1">Date</p>
+              <p className="text-[10px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#6B7184] mb-1">Date</p>
               <p className="text-sm font-semibold text-zinc-900 dark:text-[#E6E8EE]">{displayDate}</p>
             </div>
             <div className="bg-white dark:bg-[#161922] p-4 rounded-lg border border-zinc-200 dark:border-[#2A2F3D] shadow-sm">
-              <p className="text-[9px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#6B7184] mb-1">Status</p>
+              <p className="text-[10px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#6B7184] mb-1">Status</p>
               <div>
                 <span className={`px-2.5 py-0.5 text-xs font-semibold rounded-md border inline-flex items-center ${
                   isStatusConfirmed 

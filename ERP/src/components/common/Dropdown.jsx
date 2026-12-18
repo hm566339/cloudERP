@@ -79,8 +79,8 @@ export default function Dropdown({
       <div
         ref={triggerRef}
         onClick={toggle}
-        className="inline-flex cursor-pointer"
-      >
+        className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40 inline-flex cursor-pointer"
+       role="button" tabIndex={0} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggle(e); } }}>
         {trigger}
       </div>
 

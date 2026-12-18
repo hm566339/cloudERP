@@ -346,7 +346,7 @@ export default function ModuleTabs({ tabs = salesTabs, module, activeKey, active
           const nextBadge = isNextStep ? (
             <span
               data-next-step="true"
-              className="ml-0.5 px-1.5 py-0.5 rounded-full text-[9px] font-bold uppercase tracking-wider bg-[var(--color-primary)]/15 text-[var(--color-primary)] dark:bg-[#4C8DFF]/20 dark:text-[#9FC4FF]"
+              className="ml-0.5 px-1.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider bg-[var(--color-primary)]/15 text-[var(--color-primary)] dark:bg-[#4C8DFF]/20 dark:text-[#9FC4FF]"
             >
               Next
             </span>

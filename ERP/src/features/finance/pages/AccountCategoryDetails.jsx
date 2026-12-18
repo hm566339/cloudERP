@@ -486,7 +486,7 @@ export default function AccountCategoryDetails() {
                         </div>
                         <div className="flex gap-4 justify-center flex-wrap" style={{width: 'max-content'}}>
                           {hierarchy.groups.map(child => (
-                            <div key={child.id} className="w-40 text-center p-3 rounded-xl border border-zinc-200 dark:border-[#2A2F3D] bg-white dark:bg-[#1D212C] shadow-sm flex-shrink-0 cursor-pointer hover:border-zinc-400 dark:hover:border-zinc-500 hover:shadow-md transition-all" onClick={() => navigate(buildPath(`/accounts/masters/account-groups/${child.id}`))}>
+                            <div key={child.id} className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40 w-40 text-center p-3 rounded-xl border border-zinc-200 dark:border-[#2A2F3D] bg-white dark:bg-[#1D212C] shadow-sm flex-shrink-0 cursor-pointer hover:border-zinc-400 dark:hover:border-zinc-500 hover:shadow-md transition-all" onClick={() => navigate(buildPath(`/accounts/masters/account-groups/${child.id}`))} role="button" tabIndex={0} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); (() => navigate(buildPath(`/accounts/masters/account-groups/${child.id}`)))(e); } }}>
                               <p className="font-bold text-zinc-900 dark:text-zinc-100 text-sm truncate" title={child.name}>{child.name}</p>
                               <p className="text-[10px] font-mono font-bold text-zinc-500 dark:text-zinc-400 mt-1">{child.code}</p>
                               <p className="text-[10px] text-zinc-400 dark:text-zinc-500 mt-2 font-semibold bg-zinc-100 dark:bg-[#222736] inline-block px-1.5 py-0.5 rounded-md">GROUP</p>

@@ -535,15 +535,15 @@ export default function APPayments() {
       render: (val, row) => (
         <div className="flex items-center gap-2">
           <CreditCard size={15} className="text-zinc-400 shrink-0" />
-          <span
+          <button type="button"
             onClick={(e) => {
               e.stopPropagation();
               navigate(`${location.pathname}/${row.id}`);
             }}
-            className="font-mono text-xs font-semibold text-primary hover:underline cursor-pointer"
+            className="text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40 font-mono text-xs font-semibold text-primary hover:underline cursor-pointer"
           >
             {row.paymentNo || '—'}
-          </span>
+          </button>
           {row.audit && <AuditLogHover audit={row.audit} />}
         </div>
       )

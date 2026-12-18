@@ -110,7 +110,7 @@ function FieldRow({ label, value, mono = false, highlight = false, isBadge = fal
 
   return (
     <div className="flex flex-col gap-1 min-w-0">
-      <dt className="text-[9px] font-bold uppercase tracking-wider text-zinc-400 dark:text-[#6B7184] truncate">
+      <dt className="text-[10px] font-bold uppercase tracking-wider text-zinc-400 dark:text-[#6B7184] truncate">
         {label}
       </dt>
       <dd className={`text-sm font-semibold text-zinc-900 dark:text-[#E6E8EE] break-words ${highlight ? 'text-primary dark:text-[#4C8DFF]' : ''}`}>
@@ -573,7 +573,7 @@ export default function GenericEntityDetails({ endpoint, entityName }) {
               >
                 <div className="overflow-x-auto rounded-lg border border-zinc-200 dark:border-[#2A2F3D]">
                   <table className="w-full text-left text-sm whitespace-nowrap">
-                    <thead className="bg-zinc-50/80 dark:bg-[#1D212C] border-b border-zinc-200 dark:border-[#2A2F3D] text-[9px] uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5] font-bold">
+                    <thead className="bg-zinc-50/80 dark:bg-[#1D212C] border-b border-zinc-200 dark:border-[#2A2F3D] text-[10px] uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5] font-bold">
                       <tr>
                         <th className="px-5 py-3.5">Item Description</th>
                         <th className="px-5 py-3.5 text-right">Quantity</th>
@@ -618,7 +618,7 @@ export default function GenericEntityDetails({ endpoint, entityName }) {
                       <Clock size={18} />
                     </div>
                     <div className="flex-1 min-w-0">
-                      <p className="text-[9px] font-bold uppercase tracking-wider text-zinc-400 dark:text-[#6B7184]">Created Record</p>
+                      <p className="text-[10px] font-bold uppercase tracking-wider text-zinc-400 dark:text-[#6B7184]">Created Record</p>
                       <p className="text-sm font-semibold text-zinc-900 dark:text-[#E6E8EE] mt-0.5">
                         {data.createdBy || 'System'}
                       </p>
@@ -633,7 +633,7 @@ export default function GenericEntityDetails({ endpoint, entityName }) {
                       <CheckCircle2 size={18} />
                     </div>
                     <div className="flex-1 min-w-0">
-                      <p className="text-[9px] font-bold uppercase tracking-wider text-zinc-400 dark:text-[#6B7184]">Last Modification</p>
+                      <p className="text-[10px] font-bold uppercase tracking-wider text-zinc-400 dark:text-[#6B7184]">Last Modification</p>
                       <p className="text-sm font-semibold text-zinc-900 dark:text-[#E6E8EE] mt-0.5">
                         {data.updatedBy || 'System'}
                       </p>
@@ -649,7 +649,7 @@ export default function GenericEntityDetails({ endpoint, entityName }) {
               <SectionInfoCard title="System Integrity & Version State" icon={Database}>
                 <div className="grid grid-cols-2 gap-4">
                   <div className="p-3.5 rounded-lg border border-zinc-200/60 dark:border-[#2A2F3D] bg-zinc-50/50 dark:bg-[#1D212C]/40">
-                    <p className="text-[9px] font-bold uppercase tracking-wider text-zinc-400 dark:text-[#6B7184]">Active Status</p>
+                    <p className="text-[10px] font-bold uppercase tracking-wider text-zinc-400 dark:text-[#6B7184]">Active Status</p>
                     <p className="text-sm font-semibold text-zinc-900 dark:text-[#E6E8EE] mt-1 flex items-center gap-1.5">
                       {!isDeleted ? (
                         <>
@@ -664,21 +664,21 @@ export default function GenericEntityDetails({ endpoint, entityName }) {
                   </div>
 
                   <div className="p-3.5 rounded-lg border border-zinc-200/60 dark:border-[#2A2F3D] bg-zinc-50/50 dark:bg-[#1D212C]/40">
-                    <p className="text-[9px] font-bold uppercase tracking-wider text-zinc-400 dark:text-[#6B7184]">Is Deleted Flag</p>
+                    <p className="text-[10px] font-bold uppercase tracking-wider text-zinc-400 dark:text-[#6B7184]">Is Deleted Flag</p>
                     <p className="text-sm font-semibold text-zinc-900 dark:text-[#E6E8EE] mt-1">
                       {isDeleted ? 'Yes' : 'No'}
                     </p>
                   </div>
 
                   <div className="p-3.5 rounded-lg border border-zinc-200/60 dark:border-[#2A2F3D] bg-zinc-50/50 dark:bg-[#1D212C]/40">
-                    <p className="text-[9px] font-bold uppercase tracking-wider text-zinc-400 dark:text-[#6B7184]">Record Version</p>
+                    <p className="text-[10px] font-bold uppercase tracking-wider text-zinc-400 dark:text-[#6B7184]">Record Version</p>
                     <p className="text-sm font-semibold text-zinc-900 dark:text-[#E6E8EE] font-mono mt-1">
                       {data.version !== null && data.version !== undefined ? `v${data.version}` : 'v1.0'}
                     </p>
                   </div>
 
                   <div className="p-3.5 rounded-lg border border-zinc-200/60 dark:border-[#2A2F3D] bg-zinc-50/50 dark:bg-[#1D212C]/40">
-                    <p className="text-[9px] font-bold uppercase tracking-wider text-zinc-400 dark:text-[#6B7184]">Entity Type</p>
+                    <p className="text-[10px] font-bold uppercase tracking-wider text-zinc-400 dark:text-[#6B7184]">Entity Type</p>
                     <p className="text-sm font-semibold text-zinc-900 dark:text-[#E6E8EE] mt-1 truncate">
                       {entityName}
                     </p>
@@ -687,7 +687,7 @@ export default function GenericEntityDetails({ endpoint, entityName }) {
 
                 <div className="mt-4 pt-4 border-t border-zinc-100 dark:border-[#2A2F3D] flex items-center justify-between">
                   <div>
-                    <p className="text-[9px] font-bold uppercase tracking-wider text-zinc-400 dark:text-[#6B7184]">Primary Record ID</p>
+                    <p className="text-[10px] font-bold uppercase tracking-wider text-zinc-400 dark:text-[#6B7184]">Primary Record ID</p>
                     <p className="text-xs font-mono text-zinc-700 dark:text-[#A0A6B5] mt-0.5">{data.id}</p>
                   </div>
                   <CopyableIdBadge value={data.id} label="Record ID" />

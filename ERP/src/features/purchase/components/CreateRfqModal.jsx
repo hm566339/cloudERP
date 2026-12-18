@@ -366,7 +366,7 @@ export default function CreateRfqModal({
               <div className="bg-[#fafafa] rounded-xl border border-zinc-200/80 p-4">
                 <div className="flex items-center gap-2 mb-3">
                   <h3 className="text-xs font-bold text-zinc-800 tracking-wide">Purchase Requisition</h3>
-                  <span className="text-[9px] font-semibold tracking-wider uppercase px-1.5 py-0.5 rounded bg-zinc-200/60 text-zinc-600 border border-zinc-300/50">
+                  <span className="text-[10px] font-semibold tracking-wider uppercase px-1.5 py-0.5 rounded bg-zinc-200/60 text-zinc-600 border border-zinc-300/50">
                     READ-ONLY
                   </span>
                 </div>
@@ -587,10 +587,10 @@ export default function CreateRfqModal({
                             <div
                               key={vendor.id}
                               onClick={() => toggleVendor(vendor.id)}
-                              className={`px-3 py-2 cursor-pointer flex items-center justify-between hover:bg-zinc-50 dark:hover:bg-[#222736] transition-colors text-xs ${
+                              className={`focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40 px-3 py-2 cursor-pointer flex items-center justify-between hover:bg-zinc-50 dark:hover:bg-[#222736] transition-colors text-xs ${
                                 isSelected ? 'bg-zinc-50' : ''
                               }`}
-                            >
+                             role="button" tabIndex={0} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); (() => toggleVendor(vendor.id))(e); } }}>
                               <div className="flex items-center gap-2.5 min-w-0">
                                 <div
                                   className={`w-4 h-4 rounded border flex items-center justify-center transition-colors ${
@@ -688,7 +688,7 @@ export default function CreateRfqModal({
                               }`}
                             />
                             {errors[`item_${idx}_quantity`] && (
-                              <div className="text-[9px] text-rose-500 mt-0.5 whitespace-nowrap">
+                              <div className="text-[10px] text-rose-500 mt-0.5 whitespace-nowrap">
                                 &gt; 0 req.
                               </div>
                             )}

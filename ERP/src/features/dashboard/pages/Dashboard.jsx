@@ -205,7 +205,7 @@ export default function Dashboard() {
                 </div>
               </div>
               <p className="text-2xl font-bold text-zinc-900 dark:text-[#E6E8EE] tracking-tight">{coData?.users?.total ?? 0}</p>
-              <div className="mt-2.5 flex items-center gap-1.5 text-[9px] font-semibold text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200/60 dark:border-emerald-900/60 px-2 py-0.5 rounded-full w-fit">
+              <div className="mt-2.5 flex items-center gap-1.5 text-[10px] font-semibold text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200/60 dark:border-emerald-900/60 px-2 py-0.5 rounded-full w-fit">
                 <CheckCircle2 size={11} />
                 <span>{coData?.users?.active ?? 0} Active accounts</span>
               </div>
@@ -220,7 +220,7 @@ export default function Dashboard() {
                 </div>
               </div>
               <p className="text-2xl font-bold text-zinc-900 dark:text-[#E6E8EE] tracking-tight">{coData?.sessions?.active ?? 0}</p>
-              <div className="mt-2.5 flex items-center gap-1.5 text-[9px] font-semibold text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200/60 dark:border-emerald-900/60 px-2 py-0.5 rounded-full w-fit">
+              <div className="mt-2.5 flex items-center gap-1.5 text-[10px] font-semibold text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200/60 dark:border-emerald-900/60 px-2 py-0.5 rounded-full w-fit">
                 <ArrowUpRight size={11} />
                 <span>Live Currently online</span>
               </div>
@@ -235,7 +235,7 @@ export default function Dashboard() {
                 </div>
               </div>
               <p className="text-2xl font-bold text-zinc-900 dark:text-[#E6E8EE] tracking-tight">{coData?.roles?.total ?? 0}</p>
-              <div className="mt-2.5 flex items-center gap-1.5 text-[9px] font-semibold text-zinc-600 dark:text-[#A0A6B5] bg-zinc-100 dark:bg-[#1D212C] border border-zinc-200/60 dark:border-[#2A2F3D] px-2 py-0.5 rounded-full w-fit">
+              <div className="mt-2.5 flex items-center gap-1.5 text-[10px] font-semibold text-zinc-600 dark:text-[#A0A6B5] bg-zinc-100 dark:bg-[#1D212C] border border-zinc-200/60 dark:border-[#2A2F3D] px-2 py-0.5 rounded-full w-fit">
                 <span>Total configured roles</span>
               </div>
             </div>
@@ -249,7 +249,7 @@ export default function Dashboard() {
                 </div>
               </div>
               <p className="text-2xl font-bold text-zinc-900 dark:text-[#E6E8EE] tracking-tight">{coData?.modules?.active ?? 0}</p>
-              <div className="mt-2.5 flex items-center gap-1.5 text-[9px] font-semibold text-zinc-600 dark:text-[#A0A6B5] bg-zinc-100 dark:bg-[#1D212C] border border-zinc-200/60 dark:border-[#2A2F3D] px-2 py-0.5 rounded-full w-fit">
+              <div className="mt-2.5 flex items-center gap-1.5 text-[10px] font-semibold text-zinc-600 dark:text-[#A0A6B5] bg-zinc-100 dark:bg-[#1D212C] border border-zinc-200/60 dark:border-[#2A2F3D] px-2 py-0.5 rounded-full w-fit">
                 <span>Out of {coData?.modules?.total ?? 0} provisioned</span>
               </div>
             </div>
@@ -362,7 +362,7 @@ export default function Dashboard() {
                       {financeLoading ? '...' : formatCurrency(financeData?.totalReceivables)}
                     </p>
                     {financeData?.overdueReceivables > 0 && (
-                      <p className="text-[9px] font-semibold text-rose-600 dark:text-rose-400 mt-1.5 flex items-center gap-1">
+                      <p className="text-[10px] font-semibold text-rose-600 dark:text-rose-400 mt-1.5 flex items-center gap-1">
                         <AlertTriangle size={11} /> {formatCurrency(financeData.overdueReceivables)} overdue
                       </p>
                     )}
@@ -374,7 +374,7 @@ export default function Dashboard() {
                       {financeLoading ? '...' : formatCurrency(financeData?.totalPayables)}
                     </p>
                     {financeData?.overduePayables > 0 && (
-                      <p className="text-[9px] font-semibold text-rose-600 dark:text-rose-400 mt-1.5 flex items-center gap-1">
+                      <p className="text-[10px] font-semibold text-rose-600 dark:text-rose-400 mt-1.5 flex items-center gap-1">
                         <AlertTriangle size={11} /> {formatCurrency(financeData.overduePayables)} overdue
                       </p>
                     )}
@@ -412,7 +412,7 @@ export default function Dashboard() {
                     <p className="text-xl font-bold text-amber-950 dark:text-[#E6E8EE] tracking-tight">
                       {inventoryLoading ? '...' : lowStockVal}
                     </p>
-                    <p className="text-[9px] text-amber-700 dark:text-amber-400 font-medium mt-1">Needs restock</p>
+                    <p className="text-[10px] text-amber-700 dark:text-amber-400 font-medium mt-1">Needs restock</p>
                   </div>
                   
                   <div className="p-3.5 bg-rose-50/60 dark:bg-rose-950/30 rounded-xl border border-rose-100 dark:border-rose-900/50">
@@ -423,7 +423,7 @@ export default function Dashboard() {
                     <p className="text-xl font-bold text-rose-950 dark:text-[#E6E8EE] tracking-tight">
                       {inventoryLoading ? '...' : outOfStockVal}
                     </p>
-                    <p className="text-[9px] text-rose-700 dark:text-rose-400 font-medium mt-1">Zero quantity</p>
+                    <p className="text-[10px] text-rose-700 dark:text-rose-400 font-medium mt-1">Zero quantity</p>
                   </div>
                 </div>
               </div>

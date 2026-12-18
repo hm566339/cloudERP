@@ -34,7 +34,7 @@ export default function ShortcutHelpModal() {
   if (!helpOpen) return null;
 
   return (
-    <div
+    <div aria-hidden="true"
       className="fixed inset-0 z-[100] flex items-center justify-center bg-zinc-950/60 backdrop-blur-xs p-4"
       onClick={closeHelp}
       role="dialog"

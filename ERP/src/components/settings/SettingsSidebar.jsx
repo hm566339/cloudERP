@@ -239,7 +239,7 @@ export function SettingsSidebar({
                         </span>
                         {item.badge && (
                           <span
-                            className={`text-[9px] font-bold px-1.5 py-0.5 rounded-md ${
+                            className={`text-[10px] font-bold px-1.5 py-0.5 rounded-md ${
                               isActive
                                 ? 'bg-zinc-800 text-zinc-200 border border-zinc-700 dark:bg-zinc-200 dark:text-zinc-800 dark:border-zinc-300'
                                 : 'bg-zinc-100 text-zinc-700 border border-zinc-200/80 dark:bg-zinc-800 dark:text-zinc-300 dark:border-zinc-700'

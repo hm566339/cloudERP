@@ -293,7 +293,7 @@ export function SettingsNavbar({
                 <span>{item.label}</span>
                 {item.category === 'module' && (
                   <span
-                    className={`text-[9px] uppercase tracking-wider px-1.5 py-0.2 rounded font-mono ${
+                    className={`text-[10px] uppercase tracking-wider px-1.5 py-0.2 rounded font-mono ${
                       isItemActive ? 'bg-[var(--color-primary-hover)] text-white' : 'bg-[var(--color-surface-2)] text-[var(--color-text-secondary)]'
                     }`}
                   >

@@ -103,8 +103,8 @@ export default function Tooltip({
       onFocus={handleShow}
       onBlur={handleHide}
       onClick={handleHide}
-      className={`relative inline-flex ${className}`}
-    >
+      className={`focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40 relative inline-flex ${className}`}
+     role="button" tabIndex={0} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); handleHide(e); } }}>
       {children}
       {isVisible && typeof document !== 'undefined' && createPortal(
         <div

@@ -310,7 +310,7 @@ export default function AccountantLayout() {
       {/* ── Mobile Sidebar Overlay ── */}
       {mobileSidebarOpen && (
         <>
-          <div
+          <div aria-hidden="true"
             className="fixed inset-0 bg-zinc-900/40 backdrop-blur-sm z-30 lg:hidden"
             onClick={() => closeMobile()}
           />
@@ -498,7 +498,7 @@ export default function AccountantLayout() {
 
                 {profileOpen && (
                   <>
-                    <div className="fixed inset-0 z-30" onClick={() => setProfileOpen(false)} />
+                    <div aria-hidden="true" className="fixed inset-0 z-30" onClick={() => setProfileOpen(false)} />
                     <div className="absolute right-0 top-[110%] w-72 bg-white/90 dark:bg-[#161922]/95 backdrop-blur-xl border border-zinc-200/80 dark:border-[#2A2F3D] rounded-2xl shadow-[0_10px_40px_-10px_rgba(0,0,0,0.1)] py-2 z-40 animate-slide-up origin-top-right">
                       <div className="px-4 py-3.5 border-b border-zinc-100/80 dark:border-[#2A2F3D] mb-2 bg-zinc-50/50 dark:bg-[#1D212C] mx-2 rounded-xl space-y-1">
                         <p className="text-sm font-bold text-zinc-900 dark:text-[#E6E8EE] truncate">{currentUser?.fullName || currentUser?.username || 'User'}</p>

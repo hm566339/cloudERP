@@ -378,7 +378,7 @@ export default function OwnerTopHeader({
               <div className="px-4 py-3.5 border-b border-[var(--color-border)] mb-2 bg-[var(--color-surface-2)] mx-2 rounded-xl space-y-1">
                 <p className="text-sm font-bold text-[var(--color-text-primary)] truncate">{ownerName}</p>
                 <div className="flex items-center gap-1.5">
-                  <span className="text-[9px] font-bold text-emerald-700 dark:text-[#34C38F] bg-emerald-50 dark:bg-[#34C38F]/15 px-1.5 py-0.5 rounded border border-emerald-100 dark:border-[#34C38F]/30">
+                  <span className="text-[10px] font-bold text-emerald-700 dark:text-[#34C38F] bg-emerald-50 dark:bg-[#34C38F]/15 px-1.5 py-0.5 rounded border border-emerald-100 dark:border-[#34C38F]/30">
                     Owner
                   </span>
                   {orgCode && (
@@ -393,15 +393,15 @@ export default function OwnerTopHeader({
               {/* Quick Organization Summary */}
               <div className="px-4 py-2 mx-2 rounded-xl bg-[var(--color-surface-2)] border border-[var(--color-border)] space-y-1.5 mb-2 text-[10px]">
                 <div className="flex items-center justify-between">
-                  <span className="font-semibold text-[#485942] dark:text-[#6B7184] uppercase text-[9px]">Organization</span>
+                  <span className="font-semibold text-[#485942] dark:text-[#6B7184] uppercase text-[10px]">Organization</span>
                   <span className="font-medium text-[#2E3D28] dark:text-[#E6E8EE] truncate max-w-[120px]">{orgName}</span>
                 </div>
                 <div className="flex items-center justify-between">
-                  <span className="font-semibold text-[#485942] dark:text-[#6B7184] uppercase text-[9px]">Currency</span>
+                  <span className="font-semibold text-[#485942] dark:text-[#6B7184] uppercase text-[10px]">Currency</span>
                   <span className="font-mono font-medium text-[#2E3D28] dark:text-[#E6E8EE]">{organization?.currency || 'INR'}</span>
                 </div>
                 <div className="flex items-center justify-between">
-                  <span className="font-semibold text-[#485942] dark:text-[#6B7184] uppercase text-[9px]">Status</span>
+                  <span className="font-semibold text-[#485942] dark:text-[#6B7184] uppercase text-[10px]">Status</span>
                   <span className="inline-flex items-center gap-1 font-semibold text-emerald-700 dark:text-[#34C38F] bg-emerald-50 dark:bg-[#34C38F]/15 px-1.5 py-0.2 rounded">
                     <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 dark:bg-[#34C38F]"></span>
                     Active

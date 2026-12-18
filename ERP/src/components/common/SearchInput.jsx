@@ -80,7 +80,7 @@ export default function SearchInput({
             <X size={13} />
           </button>
         ) : (
-          <kbd className="hidden sm:inline-flex items-center px-1.5 py-0.5 text-[9px] font-semibold text-zinc-400 dark:text-[#A0A6B5] bg-zinc-100 dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded shadow-2xs pointer-events-none">
+          <kbd className="hidden sm:inline-flex items-center px-1.5 py-0.5 text-[10px] font-semibold text-zinc-400 dark:text-[#A0A6B5] bg-zinc-100 dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded shadow-2xs pointer-events-none">
             ⌘K
           </kbd>
         )}

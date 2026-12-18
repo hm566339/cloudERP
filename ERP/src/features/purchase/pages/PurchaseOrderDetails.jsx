@@ -122,7 +122,7 @@ export default function PurchaseOrderDetails() {
             
             {showMoreActions && (
               <>
-                <div className="fixed inset-0 z-40" onClick={() => setShowMoreActions(false)}></div>
+                <div aria-hidden="true" className="fixed inset-0 z-40" onClick={() => setShowMoreActions(false)}></div>
                 <div className="absolute right-0 mt-2 w-48 bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-xl shadow-lg z-50 py-1 animate-in fade-in slide-in-from-top-2 duration-200">
                   {po.status === 'DRAFT' && (
                     <button onClick={() => handleAction('Submit', submitMutation, 'Submit this PO for approval?')} className="w-full text-left px-4 py-2 text-xs font-medium text-zinc-700 hover:bg-zinc-50 hover:text-blue-600 flex items-center gap-2">
@@ -201,13 +201,13 @@ export default function PurchaseOrderDetails() {
                     <div className="flex items-center gap-1.5 text-xs px-4 first:pl-0 last:pr-0">
                       <span className="text-zinc-500 font-medium">Supplier Quotation:</span>
                       {po.supplierQuotationId ? (
-                        <span 
-                          className="text-primary font-mono font-semibold cursor-pointer hover:underline" 
+                        <button type="button" 
+                          className="text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40 text-primary font-mono font-semibold cursor-pointer hover:underline" 
                           onClick={() => navigate(buildPath('/accounts/transactions/supplier-quotations/' + po.supplierQuotationId))}
                           title={po.supplierQuotationNumber || 'View Supplier Quotation'}
                         >
                           {po.supplierQuotationNumber || po.quotationNumber || '—'}
-                        </span>
+                        </button>
                       ) : (
                         <span className="text-zinc-700 font-mono font-semibold">
                           {po.supplierQuotationNumber || po.quotationNumber || '—'}
@@ -219,13 +219,13 @@ export default function PurchaseOrderDetails() {
                     <div className="flex items-center gap-1.5 text-xs px-4 first:pl-0 last:pr-0">
                       <span className="text-zinc-500 font-medium">RFQ:</span>
                       {po.rfqId ? (
-                        <span 
-                          className="text-primary font-mono font-semibold cursor-pointer hover:underline" 
+                        <button type="button" 
+                          className="text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40 text-primary font-mono font-semibold cursor-pointer hover:underline" 
                           onClick={() => navigate(buildPath('/accounts/transactions/rfqs/' + po.rfqId))}
                           title={po.rfqNumber || 'View RFQ'}
                         >
                           {po.rfqNumber || '—'}
-                        </span>
+                        </button>
                       ) : (
                         <span className="text-zinc-700 font-mono font-semibold">
                           {po.rfqNumber || '—'}
@@ -237,13 +237,13 @@ export default function PurchaseOrderDetails() {
                     <div className="flex items-center gap-1.5 text-xs px-4 first:pl-0 last:pr-0">
                       <span className="text-zinc-500 font-medium">Purchase Requisition:</span>
                       {po.purchaseRequisitionId ? (
-                        <span 
-                          className="text-primary font-mono font-semibold cursor-pointer hover:underline" 
+                        <button type="button" 
+                          className="text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40 text-primary font-mono font-semibold cursor-pointer hover:underline" 
                           onClick={() => navigate(buildPath('/accounts/transactions/purchase-requisitions/' + po.purchaseRequisitionId))}
                           title={po.purchaseRequisitionNumber || 'View Purchase Requisition'}
                         >
                           {po.purchaseRequisitionNumber || po.requisitionNumber || '—'}
-                        </span>
+                        </button>
                       ) : (
                         <span className="text-zinc-700 font-mono font-semibold">
                           {po.purchaseRequisitionNumber || po.requisitionNumber || '—'}

@@ -208,7 +208,7 @@ export default function DebitNoteDetails() {
             </button>
             {showMoreActions && (
               <>
-                <div 
+                <div aria-hidden="true" 
                   className="fixed inset-0 z-30"
                   onClick={() => setShowMoreActions(false)}
                 />

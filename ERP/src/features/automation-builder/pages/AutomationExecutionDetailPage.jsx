@@ -278,8 +278,8 @@ export function AutomationExecutionDetailPage() {
                       >
                         <div
                           onClick={() => toggleStep(stepKey)}
-                          className="p-4 flex items-center justify-between cursor-pointer hover:bg-slate-50/75 dark:hover:bg-slate-800/40 select-none"
-                        >
+                          className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40 p-4 flex items-center justify-between cursor-pointer hover:bg-slate-50/75 dark:hover:bg-slate-800/40 select-none"
+                         role="button" tabIndex={0} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); (() => toggleStep(stepKey))(e); } }}>
                           <div className="flex items-center gap-3">
                             <span className="flex items-center justify-center w-6 h-6 rounded-full text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
                               {idx + 1}

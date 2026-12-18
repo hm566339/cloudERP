@@ -115,12 +115,12 @@ export default function PlatformWorkflowRolloutModal({ isOpen, onClose, template
               {/* Option 1: NON_CUSTOMIZED */}
               <div
                 onClick={() => setRolloutMode('NON_CUSTOMIZED')}
-                className={`p-3.5 rounded-xl border cursor-pointer transition-all flex items-start gap-3.5 ${
+                className={`focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40 p-3.5 rounded-xl border cursor-pointer transition-all flex items-start gap-3.5 ${
                   rolloutMode === 'NON_CUSTOMIZED'
                     ? 'border-indigo-600 bg-indigo-50/40 dark:bg-indigo-950/20 dark:border-indigo-500'
                     : 'border-zinc-200 dark:border-[#2A2F3D] hover:bg-zinc-50 dark:hover:bg-[#1a1e29]'
                 }`}
-              >
+               role="button" tabIndex={0} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); (() => setRolloutMode('NON_CUSTOMIZED'))(e); } }}>
                 <div className={`mt-0.5 p-1.5 rounded-lg ${
                   rolloutMode === 'NON_CUSTOMIZED'
                     ? 'bg-indigo-600 text-white'
@@ -146,12 +146,12 @@ export default function PlatformWorkflowRolloutModal({ isOpen, onClose, template
               {/* Option 2: NEW_ORGS_ONLY */}
               <div
                 onClick={() => setRolloutMode('NEW_ORGS_ONLY')}
-                className={`p-3.5 rounded-xl border cursor-pointer transition-all flex items-start gap-3.5 ${
+                className={`focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40 p-3.5 rounded-xl border cursor-pointer transition-all flex items-start gap-3.5 ${
                   rolloutMode === 'NEW_ORGS_ONLY'
                     ? 'border-indigo-600 bg-indigo-50/40 dark:bg-indigo-950/20 dark:border-indigo-500'
                     : 'border-zinc-200 dark:border-[#2A2F3D] hover:bg-zinc-50 dark:hover:bg-[#1a1e29]'
                 }`}
-              >
+               role="button" tabIndex={0} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); (() => setRolloutMode('NEW_ORGS_ONLY'))(e); } }}>
                 <div className={`mt-0.5 p-1.5 rounded-lg ${
                   rolloutMode === 'NEW_ORGS_ONLY'
                     ? 'bg-indigo-600 text-white'
@@ -172,12 +172,12 @@ export default function PlatformWorkflowRolloutModal({ isOpen, onClose, template
               {/* Option 3: FORCE_ALL */}
               <div
                 onClick={() => setRolloutMode('FORCE_ALL')}
-                className={`p-3.5 rounded-xl border cursor-pointer transition-all flex items-start gap-3.5 ${
+                className={`focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40 p-3.5 rounded-xl border cursor-pointer transition-all flex items-start gap-3.5 ${
                   rolloutMode === 'FORCE_ALL'
                     ? 'border-rose-600 bg-rose-50/40 dark:bg-rose-950/20 dark:border-rose-500'
                     : 'border-zinc-200 dark:border-[#2A2F3D] hover:bg-zinc-50 dark:hover:bg-[#1a1e29]'
                 }`}
-              >
+               role="button" tabIndex={0} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); (() => setRolloutMode('FORCE_ALL'))(e); } }}>
                 <div className={`mt-0.5 p-1.5 rounded-lg ${
                   rolloutMode === 'FORCE_ALL'
                     ? 'bg-rose-600 text-white'

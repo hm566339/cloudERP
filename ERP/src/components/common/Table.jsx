@@ -279,10 +279,10 @@ export function TableCardView({
           <div
             key={item.id || idx}
             onClick={() => onRowClick && onRowClick(item)}
-            className={`bg-white dark:bg-[#161922] rounded-xl border border-zinc-200 dark:border-[#2A2F3D] p-4 shadow-2xs space-y-3 ${
+            className={`focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40 bg-white dark:bg-[#161922] rounded-xl border border-zinc-200 dark:border-[#2A2F3D] p-4 shadow-2xs space-y-3 ${
               onRowClick ? 'cursor-pointer active:bg-zinc-50 dark:active:bg-[#222736]' : ''
             }`}
-          >
+           role="button" tabIndex={0} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); (() => onRowClick && onRowClick(item))(e); } }}>
             <div className="flex items-start justify-between gap-2 border-b border-zinc-100 dark:border-[#2A2F3D] pb-2">
               <div>
                 <p className="font-semibold text-sm text-zinc-900 dark:text-[#E6E8EE]">{title || `#${idx + 1}`}</p>

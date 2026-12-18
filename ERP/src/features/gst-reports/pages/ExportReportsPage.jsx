@@ -120,14 +120,14 @@ export default function ExportReportsPage() {
                 <h3 className="text-sm font-bold text-zinc-900 dark:text-[#E6E8EE] group-hover:text-primary transition-colors">
                   {option.label}
                 </h3>
-                <span className="text-[9px] font-mono uppercase px-2 py-0.5 rounded bg-zinc-100 dark:bg-surface-dark text-zinc-600 dark:text-zinc-400 border border-zinc-200 dark:border-border-dark">
+                <span className="text-[10px] font-mono uppercase px-2 py-0.5 rounded bg-zinc-100 dark:bg-surface-dark text-zinc-600 dark:text-zinc-400 border border-zinc-200 dark:border-border-dark">
                   JSON
                 </span>
               </div>
               <p className="text-[11px] text-zinc-500 dark:text-zinc-400 mt-2 leading-relaxed">
                 {option.description}
               </p>
-              <div className="mt-4 px-2.5 py-1.5 bg-zinc-50 dark:bg-surface-dark/70 rounded-md text-[9px] font-mono text-zinc-500 dark:text-zinc-400 break-all border border-zinc-100 dark:border-border-dark/50">
+              <div className="mt-4 px-2.5 py-1.5 bg-zinc-50 dark:bg-surface-dark/70 rounded-md text-[10px] font-mono text-zinc-500 dark:text-zinc-400 break-all border border-zinc-100 dark:border-border-dark/50">
                 POST /api/reports/gst/export/{option.type}
               </div>
             </div>

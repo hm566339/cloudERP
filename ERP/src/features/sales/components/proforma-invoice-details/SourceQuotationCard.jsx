@@ -35,12 +35,12 @@ export default function SourceQuotationCard({ quotation, sourceQuotationId, sour
           <div>
             <p className="text-xs font-medium text-zinc-500 dark:text-[#6B7184] mb-1">Quotation No.</p>
             {quoteId ? (
-              <span 
-                className="font-mono text-sm font-semibold text-zinc-900 dark:text-[#E6E8EE] cursor-pointer hover:underline"
+              <button type="button" 
+                className="text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40 font-mono text-sm font-semibold text-zinc-900 dark:text-[#E6E8EE] cursor-pointer hover:underline"
                 onClick={() => navigate(`/accounts/transactions/quotations/${quoteId}`)}
               >
                 {quoteNumber}
-              </span>
+              </button>
             ) : (
               <span className="font-mono text-sm font-semibold text-zinc-900 dark:text-[#E6E8EE]">{quoteNumber}</span>
             )}

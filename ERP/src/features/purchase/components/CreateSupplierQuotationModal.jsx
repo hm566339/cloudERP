@@ -270,8 +270,11 @@ function HsnSacCellSelect({ value, onChange, hsnSacList, fallbackHsn }) {
                 onChange(null);
                 setIsOpen(false);
               }}
-              className="px-3 py-1.5 cursor-pointer text-[11px] text-zinc-400 hover:bg-zinc-50 hover:text-zinc-600 transition-colors italic"
-            >
+              className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40 px-3 py-1.5 cursor-pointer text-[11px] text-zinc-400 hover:bg-zinc-50 hover:text-zinc-600 transition-colors italic"
+             role="button" tabIndex={0} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); (() => {
+                onChange(null);
+                setIsOpen(false);
+              })(e); } }}>
               None (Clear Selection)
             </div>
 
@@ -290,10 +293,13 @@ function HsnSacCellSelect({ value, onChange, hsnSacList, fallbackHsn }) {
                       onChange(h);
                       setIsOpen(false);
                     }}
-                    className={`px-3 py-2 cursor-pointer hover:bg-zinc-50/90 transition-colors flex items-center justify-between gap-2 ${
+                    className={`focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40 px-3 py-2 cursor-pointer hover:bg-zinc-50/90 transition-colors flex items-center justify-between gap-2 ${
                       isSelected ? 'bg-zinc-50/90 font-semibold' : ''
                     }`}
-                  >
+                   role="button" tabIndex={0} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); (() => {
+                      onChange(h);
+                      setIsOpen(false);
+                    })(e); } }}>
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-1.5">
                         <span className="font-mono text-xs font-bold text-zinc-900">{code}</span>
@@ -870,7 +876,7 @@ export default function CreateSupplierQuotationModal({
                   <div className="bg-[#fafafa] rounded-xl border border-zinc-200/80 p-4">
                     <div className="flex items-center gap-2 mb-3">
                       <h3 className="text-xs font-bold text-zinc-800 tracking-wide">Request for Quotation</h3>
-                      <span className="text-[9px] font-semibold tracking-wider uppercase px-1.5 py-0.5 rounded bg-zinc-200/60 text-zinc-600 border border-zinc-300/50">
+                      <span className="text-[10px] font-semibold tracking-wider uppercase px-1.5 py-0.5 rounded bg-zinc-200/60 text-zinc-600 border border-zinc-300/50">
                         READ-ONLY
                       </span>
                     </div>
@@ -969,8 +975,11 @@ export default function CreateSupplierQuotationModal({
                                   handleFieldChange('vendorId', v.id);
                                   setIsVendorDropdownOpen(false);
                                 }}
-                                className={`px-3.5 py-2.5 cursor-pointer flex items-center justify-between hover:bg-zinc-50/90 transition-colors text-xs ${isSelected ? 'bg-zinc-50/90' : ''}`}
-                              >
+                                className={`focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40 px-3.5 py-2.5 cursor-pointer flex items-center justify-between hover:bg-zinc-50/90 transition-colors text-xs ${isSelected ? 'bg-zinc-50/90' : ''}`}
+                               role="button" tabIndex={0} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); (() => {
+                                  handleFieldChange('vendorId', v.id);
+                                  setIsVendorDropdownOpen(false);
+                                })(e); } }}>
                                 <div className="flex items-center gap-2.5 min-w-0">
                                   <div className={`w-4 h-4 rounded border flex items-center justify-center transition-colors shrink-0 ${isSelected ? 'bg-zinc-900 border-zinc-900 text-white' : 'border-zinc-300 dark:border-border-dark bg-white dark:bg-surface-dark'}`}>
                                     {isSelected && <Check size={11} strokeWidth={3} />}

@@ -389,32 +389,32 @@ export default function ExpensesTab({
       render: (val, row) => (
         <div className="flex items-center gap-2">
           <Receipt size={14} className="text-zinc-400 shrink-0" />
-          <span
+          <button type="button"
             onClick={(e) => {
               e.stopPropagation();
               onViewDetails && onViewDetails(row);
             }}
-            className="font-mono text-xs font-semibold text-primary hover:underline cursor-pointer"
+            className="text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40 font-mono text-xs font-semibold text-primary hover:underline cursor-pointer"
             title="Click to view details modal"
           >
             {row.claimNo || 'Draft'}
-          </span>
+          </button>
           {row.audit && <AuditLogHover audit={row.audit} />}
         </div>
       ),
       cell: (row) => (
         <div className="flex items-center gap-2">
           <Receipt size={14} className="text-zinc-400 shrink-0" />
-          <span
+          <button type="button"
             onClick={(e) => {
               e.stopPropagation();
               onViewDetails && onViewDetails(row);
             }}
-            className="font-mono text-xs font-semibold text-primary hover:underline cursor-pointer"
+            className="text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40 font-mono text-xs font-semibold text-primary hover:underline cursor-pointer"
             title="Click to view details modal"
           >
             {row.claimNo || 'Draft'}
-          </span>
+          </button>
           {row.audit && <AuditLogHover audit={row.audit} />}
         </div>
       )
@@ -459,7 +459,7 @@ export default function ExpensesTab({
           ? row.items[0].categoryName 
           : (row.categoryName || 'General');
         return (
-          <span className="px-2 py-0.5 text-[9px] font-medium bg-zinc-100 dark:bg-[#1D212C] text-zinc-700 dark:text-zinc-300 border border-zinc-200 dark:border-[#2A2F3D] rounded">
+          <span className="px-2 py-0.5 text-[10px] font-medium bg-zinc-100 dark:bg-[#1D212C] text-zinc-700 dark:text-zinc-300 border border-zinc-200 dark:border-[#2A2F3D] rounded">
             {cat}
           </span>
         );
@@ -469,7 +469,7 @@ export default function ExpensesTab({
           ? row.items[0].categoryName 
           : (row.categoryName || 'General');
         return (
-          <span className="px-2 py-0.5 text-[9px] font-medium bg-zinc-100 dark:bg-[#1D212C] text-zinc-700 dark:text-zinc-300 border border-zinc-200 dark:border-[#2A2F3D] rounded">
+          <span className="px-2 py-0.5 text-[10px] font-medium bg-zinc-100 dark:bg-[#1D212C] text-zinc-700 dark:text-zinc-300 border border-zinc-200 dark:border-[#2A2F3D] rounded">
             {cat}
           </span>
         );
@@ -502,7 +502,7 @@ export default function ExpensesTab({
       accessor: 'expenseRequestNumber',
       render: (val, row) => (
         row.expenseRequestNumber ? (
-          <span className="font-mono text-[9px] bg-zinc-100 dark:bg-[#1D212C] px-2 py-0.5 rounded border border-zinc-200 dark:border-[#2A2F3D] text-zinc-600 dark:text-zinc-400">
+          <span className="font-mono text-[10px] bg-zinc-100 dark:bg-[#1D212C] px-2 py-0.5 rounded border border-zinc-200 dark:border-[#2A2F3D] text-zinc-600 dark:text-zinc-400">
             {row.expenseRequestNumber}
           </span>
         ) : (
@@ -511,7 +511,7 @@ export default function ExpensesTab({
       ),
       cell: (row) => (
         row.expenseRequestNumber ? (
-          <span className="font-mono text-[9px] bg-zinc-100 dark:bg-[#1D212C] px-2 py-0.5 rounded border border-zinc-200 dark:border-[#2A2F3D] text-zinc-600 dark:text-zinc-400">
+          <span className="font-mono text-[10px] bg-zinc-100 dark:bg-[#1D212C] px-2 py-0.5 rounded border border-zinc-200 dark:border-[#2A2F3D] text-zinc-600 dark:text-zinc-400">
             {row.expenseRequestNumber}
           </span>
         ) : (
@@ -527,13 +527,13 @@ export default function ExpensesTab({
       headerClassName: 'text-center',
       align: 'center',
       render: (val, row) => (
-        <span className="px-2 py-0.5 rounded-full bg-zinc-100 dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] text-zinc-700 dark:text-zinc-300 font-bold text-[9px]">
+        <span className="px-2 py-0.5 rounded-full bg-zinc-100 dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] text-zinc-700 dark:text-zinc-300 font-bold text-[10px]">
           {row.items?.length || 0}
         </span>
       ),
       cell: (row) => (
         <div className="text-center">
-          <span className="px-2 py-0.5 rounded-full bg-zinc-100 dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] text-zinc-700 dark:text-zinc-300 font-bold text-[9px]">
+          <span className="px-2 py-0.5 rounded-full bg-zinc-100 dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] text-zinc-700 dark:text-zinc-300 font-bold text-[10px]">
             {row.items?.length || 0}
           </span>
         </div>
@@ -568,11 +568,11 @@ export default function ExpensesTab({
       render: (val, row) => {
         const isPosted = row.postedToGl || row.glPosted || row.isPosted || (row.status === 'PAID');
         return isPosted ? (
-          <span className="px-2 py-0.5 text-[9px] font-bold rounded uppercase tracking-wide bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800">
+          <span className="px-2 py-0.5 text-[10px] font-bold rounded uppercase tracking-wide bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800">
             Posted
           </span>
         ) : (
-          <span className="text-[9px] uppercase tracking-wider font-medium text-zinc-400 dark:text-zinc-500">
+          <span className="text-[10px] uppercase tracking-wider font-medium text-zinc-400 dark:text-zinc-500">
             Not Posted
           </span>
         );
@@ -582,11 +582,11 @@ export default function ExpensesTab({
         return (
           <div className="text-center">
             {isPosted ? (
-              <span className="px-2 py-0.5 text-[9px] font-bold rounded uppercase tracking-wide bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800">
+              <span className="px-2 py-0.5 text-[10px] font-bold rounded uppercase tracking-wide bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800">
                 Posted
               </span>
             ) : (
-              <span className="text-[9px] uppercase tracking-wider font-medium text-zinc-400 dark:text-zinc-500">
+              <span className="text-[10px] uppercase tracking-wider font-medium text-zinc-400 dark:text-zinc-500">
                 Not Posted
               </span>
             )}
@@ -606,7 +606,7 @@ export default function ExpensesTab({
         const s = (row.status || 'DRAFT').toUpperCase();
         return (
           <span
-            className={`px-2 py-0.5 text-[9px] font-bold rounded uppercase tracking-wide border ${
+            className={`px-2 py-0.5 text-[10px] font-bold rounded uppercase tracking-wide border ${
               STATUS_BADGE[s] || 'bg-zinc-50 dark:bg-[#1D212C] text-zinc-700 dark:text-zinc-300 border-zinc-200 dark:border-[#2A2F3D]'
             }`}
           >
@@ -619,7 +619,7 @@ export default function ExpensesTab({
         return (
           <div className="text-center">
             <span
-              className={`px-2 py-0.5 text-[9px] font-bold rounded uppercase tracking-wide border ${
+              className={`px-2 py-0.5 text-[10px] font-bold rounded uppercase tracking-wide border ${
                 STATUS_BADGE[s] || 'bg-zinc-50 dark:bg-[#1D212C] text-zinc-700 dark:text-zinc-300 border-zinc-200 dark:border-[#2A2F3D]'
               }`}
             >

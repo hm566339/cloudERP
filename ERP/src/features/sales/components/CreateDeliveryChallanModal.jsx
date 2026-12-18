@@ -702,19 +702,19 @@ export default function CreateDeliveryChallanModal({ isOpen, onClose, companyId,
               {/* Order Summary Cards */}
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div className="bg-white dark:bg-[#161922] p-3.5 rounded-lg border border-zinc-200 dark:border-[#2A2F3D] shadow-2xs">
-                  <p className="text-[9px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#6B7184] mb-1">Customer</p>
+                  <p className="text-[10px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#6B7184] mb-1">Customer</p>
                   <p className="text-sm font-semibold text-zinc-900 dark:text-[#E6E8EE] truncate">
                     {fullOrder?.customerName || fullOrder?.customer?.name || '—'}
                   </p>
                 </div>
                 <div className="bg-white dark:bg-[#161922] p-3.5 rounded-lg border border-zinc-200 dark:border-[#2A2F3D] shadow-2xs">
-                  <p className="text-[9px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#6B7184] mb-1">Date</p>
+                  <p className="text-[10px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#6B7184] mb-1">Date</p>
                   <p className="text-sm font-semibold text-zinc-900 dark:text-[#E6E8EE]">
                     {fmtDate(fullOrder?.soDate || fullOrder?.orderDate)}
                   </p>
                 </div>
                 <div className="bg-white dark:bg-[#161922] p-3.5 rounded-lg border border-zinc-200 dark:border-[#2A2F3D] shadow-2xs">
-                  <p className="text-[9px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#6B7184] mb-1">Status</p>
+                  <p className="text-[10px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#6B7184] mb-1">Status</p>
                   <span className="badge badge-success inline-flex items-center gap-1">
                     <CheckCircle size={12} /> Confirmed
                   </span>
@@ -967,12 +967,12 @@ export default function CreateDeliveryChallanModal({ isOpen, onClose, companyId,
                                   } outline-none transition-all`}
                                 />
                                 {isExcessStock && (
-                                  <div className="text-[9px] text-red-600 dark:text-red-400 font-semibold mt-0.5 leading-tight text-right break-words max-w-[85px]">
+                                  <div className="text-[10px] text-red-600 dark:text-red-400 font-semibold mt-0.5 leading-tight text-right break-words max-w-[85px]">
                                     &gt; Stock ({it.availableStock})
                                   </div>
                                 )}
                                 {isExcess && !isExcessStock && (
-                                  <div className="text-[9px] text-red-600 dark:text-red-400 font-semibold mt-0.5 leading-tight text-right break-words max-w-[85px]">
+                                  <div className="text-[10px] text-red-600 dark:text-red-400 font-semibold mt-0.5 leading-tight text-right break-words max-w-[85px]">
                                     &gt; Pending ({it.available})
                                   </div>
                                 )}

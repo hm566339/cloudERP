@@ -741,8 +741,13 @@ const handleConnectAndSync = async (e) => {
                     setIntegrationName(`${ch.name} Lead Ingestion`);
                     setErrorMsg(null);
                   }}
-                  className="p-4 rounded-xl border border-zinc-200 dark:border-[#2A2F3D] bg-white dark:bg-[#161922] hover:border-emerald-500/60 dark:hover:border-emerald-500/60 hover:shadow-md transition-all cursor-pointer flex flex-col justify-between group space-y-3"
-                >
+                  className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40 p-4 rounded-xl border border-zinc-200 dark:border-[#2A2F3D] bg-white dark:bg-[#161922] hover:border-emerald-500/60 dark:hover:border-emerald-500/60 hover:shadow-md transition-all cursor-pointer flex flex-col justify-between group space-y-3"
+                 role="button" tabIndex={0} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); (() => {
+                    setSelectedChannelCode(ch.code);
+                    setStep('CONFIGURE');
+                    setIntegrationName(`${ch.name} Lead Ingestion`);
+                    setErrorMsg(null);
+                  })(e); } }}>
                   <div className="space-y-2.5">
                     <div className="flex items-start justify-between gap-2">
                       <div className="flex items-center gap-2.5 min-w-0">

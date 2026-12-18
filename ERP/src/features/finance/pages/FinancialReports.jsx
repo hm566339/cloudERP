@@ -56,9 +56,9 @@ export default function FinancialReports() {
           {reports.map((report, idx) => (
             <div 
               key={idx} 
-              className="bg-white dark:bg-[#161922] rounded-lg shadow-sm border border-zinc-200 dark:border-[#2A2F3D] overflow-hidden hover:shadow-md transition-shadow cursor-pointer flex flex-col h-full"
+              className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40 bg-white dark:bg-[#161922] rounded-lg shadow-sm border border-zinc-200 dark:border-[#2A2F3D] overflow-hidden hover:shadow-md transition-shadow cursor-pointer flex flex-col h-full"
               onClick={() => navigate(report.path)}
-            >
+             role="button" tabIndex={0} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); (() => navigate(report.path))(e); } }}>
               <div className="p-6 flex-grow">
                 <div className={`w-14 h-14 rounded-xl ${report.color} flex items-center justify-center mb-4`}>
                   {report.icon}

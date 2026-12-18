@@ -341,16 +341,16 @@ export default function ReimbursementsTab({
           <div className="flex items-center gap-2">
             <CreditCard size={14} className="text-zinc-400 dark:text-zinc-500 shrink-0" />
             <div className="flex flex-col">
-              <span
+              <button type="button"
                 onClick={(e) => {
                   e.stopPropagation();
                   onViewDetails && onViewDetails(row);
                 }}
-                className="font-mono text-xs font-semibold text-primary hover:underline cursor-pointer"
+                className="text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40 font-mono text-xs font-semibold text-primary hover:underline cursor-pointer"
                 title="Click to view details modal"
               >
                 {rmbNo}
-              </span>
+              </button>
               {claimNo && claimNo !== rmbNo && (
                 <span className="text-[10px] text-zinc-400 dark:text-zinc-500 font-mono" title={`Expense Claim: ${claimNo}`}>
                   {claimNo}
@@ -368,16 +368,16 @@ export default function ReimbursementsTab({
           <div className="flex items-center gap-2">
             <CreditCard size={14} className="text-zinc-400 dark:text-zinc-500 shrink-0" />
             <div className="flex flex-col">
-              <span
+              <button type="button"
                 onClick={(e) => {
                   e.stopPropagation();
                   onViewDetails && onViewDetails(row);
                 }}
-                className="font-mono text-xs font-semibold text-primary hover:underline cursor-pointer"
+                className="text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40 font-mono text-xs font-semibold text-primary hover:underline cursor-pointer"
                 title="Click to view details modal"
               >
                 {rmbNo}
-              </span>
+              </button>
               {claimNo && claimNo !== rmbNo && (
                 <span className="text-[10px] text-zinc-400 dark:text-zinc-500 font-mono" title={`Expense Claim: ${claimNo}`}>
                   {claimNo}
@@ -507,7 +507,7 @@ export default function ReimbursementsTab({
         const s = (row.status || 'DRAFT').toUpperCase();
         return (
           <span
-            className={`px-2 py-0.5 text-[9px] font-bold rounded uppercase tracking-wide border ${
+            className={`px-2 py-0.5 text-[10px] font-bold rounded uppercase tracking-wide border ${
               STATUS_BADGE[s] || STATUS_BADGE.DRAFT
             }`}
           >
@@ -520,7 +520,7 @@ export default function ReimbursementsTab({
         return (
           <div className="text-center">
             <span
-              className={`px-2 py-0.5 text-[9px] font-bold rounded uppercase tracking-wide border ${
+              className={`px-2 py-0.5 text-[10px] font-bold rounded uppercase tracking-wide border ${
                 STATUS_BADGE[s] || STATUS_BADGE.DRAFT
               }`}
             >

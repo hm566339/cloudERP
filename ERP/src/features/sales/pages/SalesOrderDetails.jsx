@@ -233,23 +233,23 @@ export default function SalesOrderDetails() {
               {sourcePi && (
                 <div>
                   <p className="text-[8px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5] mb-1">Proforma Invoice</p>
-                  <span
-                    className="text-sm font-semibold text-blue-600 hover:underline cursor-pointer"
+                  <button type="button"
+                    className="text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40 text-sm font-semibold text-blue-600 hover:underline cursor-pointer"
                     onClick={() => navigate(`/accounts/transactions/proforma-invoices/${sourcePi.id}`)}
                   >
                     {sourcePi.number}
-                  </span>
+                  </button>
                 </div>
               )}
               {sourceQt && (
                 <div>
                   <p className="text-[8px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5] mb-1">Quotation</p>
-                  <span
-                    className="text-sm font-semibold text-blue-600 hover:underline cursor-pointer"
+                  <button type="button"
+                    className="text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40 text-sm font-semibold text-blue-600 hover:underline cursor-pointer"
                     onClick={() => navigate(`/accounts/transactions/quotations/${sourceQt.id}`)}
                   >
                     {sourceQt.number}
-                  </span>
+                  </button>
                 </div>
               )}
             </div>

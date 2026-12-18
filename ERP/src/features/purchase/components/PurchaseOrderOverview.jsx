@@ -43,13 +43,13 @@ export default function PurchaseOrderOverview({ po, navigate, buildPath }) {
               <div className="flex items-center gap-1.5 text-xs px-4 first:pl-0 last:pr-0">
                 <span className="text-zinc-500 dark:text-[#A0A6B5] font-medium">Supplier Quotation:</span>
                 {po.supplierQuotationId ? (
-                  <span 
-                    className="text-primary dark:text-[#4C8DFF] font-mono font-semibold cursor-pointer hover:underline" 
+                  <button type="button" 
+                    className="text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40 text-primary dark:text-[#4C8DFF] font-mono font-semibold cursor-pointer hover:underline" 
                     onClick={() => navigate(buildPath('/accounts/transactions/supplier-quotations/' + po.supplierQuotationId))}
                     title={po.supplierQuotationNumber || po.quotationNumber || 'View Supplier Quotation'}
                   >
                     {po.supplierQuotationNumber || po.quotationNumber || '—'}
-                  </span>
+                  </button>
                 ) : (
                   <span className="text-zinc-700 dark:text-[#E6E8EE] font-mono font-semibold">
                     {po.supplierQuotationNumber || po.quotationNumber || '—'}
@@ -61,13 +61,13 @@ export default function PurchaseOrderOverview({ po, navigate, buildPath }) {
               <div className="flex items-center gap-1.5 text-xs px-4 first:pl-0 last:pr-0">
                 <span className="text-zinc-500 dark:text-[#A0A6B5] font-medium">RFQ:</span>
                 {po.rfqId ? (
-                  <span 
-                    className="text-primary dark:text-[#4C8DFF] font-mono font-semibold cursor-pointer hover:underline" 
+                  <button type="button" 
+                    className="text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40 text-primary dark:text-[#4C8DFF] font-mono font-semibold cursor-pointer hover:underline" 
                     onClick={() => navigate(buildPath('/accounts/transactions/rfqs/' + po.rfqId))}
                     title={po.rfqNumber || 'View RFQ'}
                   >
                     {po.rfqNumber || '—'}
-                  </span>
+                  </button>
                 ) : (
                   <span className="text-zinc-700 dark:text-[#E6E8EE] font-mono font-semibold">
                     {po.rfqNumber || '—'}
@@ -79,13 +79,13 @@ export default function PurchaseOrderOverview({ po, navigate, buildPath }) {
               <div className="flex items-center gap-1.5 text-xs px-4 first:pl-0 last:pr-0">
                 <span className="text-zinc-500 dark:text-[#A0A6B5] font-medium">Purchase Requisition:</span>
                 {po.purchaseRequisitionId ? (
-                  <span 
-                    className="text-primary dark:text-[#4C8DFF] font-mono font-semibold cursor-pointer hover:underline" 
+                  <button type="button" 
+                    className="text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40 text-primary dark:text-[#4C8DFF] font-mono font-semibold cursor-pointer hover:underline" 
                     onClick={() => navigate(buildPath('/accounts/transactions/purchase-requisitions/' + po.purchaseRequisitionId))}
                     title={po.purchaseRequisitionNumber || po.requisitionNumber || 'View Purchase Requisition'}
                   >
                     {po.purchaseRequisitionNumber || po.requisitionNumber || '—'}
-                  </span>
+                  </button>
                 ) : (
                   <span className="text-zinc-700 dark:text-[#E6E8EE] font-mono font-semibold">
                     {po.purchaseRequisitionNumber || po.requisitionNumber || '—'}

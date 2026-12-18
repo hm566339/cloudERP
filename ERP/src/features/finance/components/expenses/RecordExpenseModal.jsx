@@ -749,7 +749,7 @@ export default function RecordExpenseModal({
                               <span className="truncate max-w-[90px] text-[11px] font-medium text-zinc-800 dark:text-[#E6E8EE]" title={item.attachmentFileName || 'Attachment'}>
                                 {item.attachmentFileName || item.billAttachmentUrl.split('/').pop()}
                               </span>
-                              <span className="text-[9px] text-emerald-700 dark:text-emerald-400 font-semibold flex items-center gap-0.5">
+                              <span className="text-[10px] text-emerald-700 dark:text-emerald-400 font-semibold flex items-center gap-0.5">
                                 <Check size={10} /> Uploaded
                               </span>
                             </div>

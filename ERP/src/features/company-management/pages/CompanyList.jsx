@@ -370,8 +370,8 @@ export default function CompanyList() {
       label: 'Code',
       sortable: true,
       render: (val, row) => (
-        <span 
-          className="font-mono text-xs bg-zinc-100 hover:bg-zinc-200 px-2 py-1 rounded text-zinc-700 font-medium cursor-pointer transition-colors"
+        <button type="button" 
+          className="text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40 font-mono text-xs bg-zinc-100 hover:bg-zinc-200 px-2 py-1 rounded text-zinc-700 font-medium cursor-pointer transition-colors"
           onClick={() => {
             dispatch(setSelectedCompany(row));
             navigate(`/company/${row.id}/dashboard`);
@@ -379,7 +379,7 @@ export default function CompanyList() {
           title="Open Company Workspace"
         >
           {row.code || '-'}
-        </span>
+        </button>
       )
     },
     {
@@ -387,8 +387,8 @@ export default function CompanyList() {
       label: 'Company Name',
       sortable: true,
       render: (val, row) => (
-        <span 
-          className="font-semibold text-zinc-900 cursor-pointer hover:text-zinc-700 transition-colors"
+        <button type="button" 
+          className="text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40 font-semibold text-zinc-900 cursor-pointer hover:text-zinc-700 transition-colors"
           onClick={() => {
             dispatch(setSelectedCompany(row));
             navigate(`/company/${row.id}/dashboard`);
@@ -396,7 +396,7 @@ export default function CompanyList() {
           title="Open Company Workspace"
         >
           {row.name || '-'}
-        </span>
+        </button>
       )
     },
     {

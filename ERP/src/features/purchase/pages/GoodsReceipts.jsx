@@ -445,15 +445,15 @@ export default function GoodsReceipts() {
       render: (val, row) => (
         <div className="flex items-center gap-2">
           <Truck size={14} className="text-zinc-400 shrink-0" />
-          <span
+          <button type="button"
             onClick={(e) => {
               e.stopPropagation();
               setSelectedGrn(row);
             }}
-            className="font-mono text-xs font-semibold text-primary hover:underline cursor-pointer"
+            className="text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40 font-mono text-xs font-semibold text-primary hover:underline cursor-pointer"
           >
             {row.grnNumber || '—'}
-          </span>
+          </button>
           {row.audit && <AuditLogHover audit={row.audit} />}
         </div>
       )
@@ -480,15 +480,15 @@ export default function GoodsReceipts() {
         if (!poNum) return <span className="text-zinc-400">—</span>;
         if (poId) {
           return (
-            <span
+            <button type="button"
               onClick={(e) => {
                 e.stopPropagation();
                 navigate(buildPath(`${getPoBasePath(location.pathname)}/${poId}`));
               }}
-              className="font-mono text-xs font-semibold text-primary hover:underline cursor-pointer"
+              className="text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40 font-mono text-xs font-semibold text-primary hover:underline cursor-pointer"
             >
               {poNum}
-            </span>
+            </button>
           );
         }
         return <span className="font-mono text-xs font-semibold text-zinc-700">{poNum}</span>;

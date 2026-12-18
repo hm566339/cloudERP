@@ -609,7 +609,7 @@ function normalizeCompanyRecord(c) {
                   {isThisSwitching ? (
                     <Loader2 size={15} className="animate-spin text-blue-600 dark:text-[#4C8DFF]" />
                   ) : isCompActive ? (
-                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9px] font-bold uppercase tracking-wider bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-400 border border-emerald-200/60 dark:border-emerald-800/40">
+                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-400 border border-emerald-200/60 dark:border-emerald-800/40">
                       <Check size={11} className="stroke-[2.5]" />
                       Active
                     </span>

@@ -197,11 +197,14 @@ export default function CustomerCombobox({ value, onChange, onAddNewCustomer, er
                     onChange(customer.id, customer);
                     setIsOpen(false);
                   }}
-                  className={`relative flex w-full cursor-pointer select-none items-center rounded-lg px-2 py-2 text-sm outline-none transition-colors
+                  className={`focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40 relative flex w-full cursor-pointer select-none items-center rounded-lg px-2 py-2 text-sm outline-none transition-colors
                     ${isHighlighted ? 'bg-zinc-100 dark:bg-[#222736] text-zinc-900 dark:text-[#E6E8EE]' : 'text-zinc-700 dark:text-[#A0A6B5]'}
                     ${isSelected ? 'bg-primary/5 dark:bg-primary/20 font-medium text-primary dark:text-[#4C8DFF]' : 'hover:bg-zinc-100 dark:hover:bg-[#222736] hover:text-zinc-900 dark:hover:text-[#E6E8EE]'}
                   `}
-                >
+                 role="button" tabIndex={0} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); (() => {
+                    onChange(customer.id, customer);
+                    setIsOpen(false);
+                  })(e); } }}>
                   <div className="mr-3 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-zinc-100 dark:bg-[#1D212C] text-zinc-500 dark:text-[#A0A6B5]">
                     {isCompany ? <Building2 size={14} /> : <User size={14} />}
                   </div>

@@ -83,7 +83,7 @@ export default function CompanyCreateEditModal({
   const sectionTitleCls = "text-xs font-bold text-zinc-700 dark:text-[#E6E8EE] uppercase tracking-[0.02em] pb-1.5 border-b border-zinc-200/80 dark:border-[#2A2F3D] mb-3.5";
 
   return createPortal(
-    <div 
+    <div aria-hidden="true" 
       onClick={handleBackdropClick}
       className="fixed inset-0 z-[9999] flex items-center justify-center bg-zinc-900/60 backdrop-blur-xs p-3 sm:p-6 overflow-y-auto animate-fade-in"
     >

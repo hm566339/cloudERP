@@ -489,15 +489,15 @@ export default function DebitNotes() {
       label: 'Debit Note No.',
       sortable: true,
       render: (val, row) => (
-        <span
+        <button type="button"
           onClick={(e) => {
             e.stopPropagation();
             setExpandedRowId(prev => prev === row.id ? null : row.id);
           }}
-          className="font-mono text-xs font-semibold px-2.5 py-1 bg-zinc-100 dark:bg-[#1D212C] text-zinc-900 dark:text-[#E6E8EE] rounded-md border border-zinc-200 dark:border-[#2A2F3D] cursor-pointer hover:bg-zinc-200 dark:hover:bg-[#222736] transition-colors"
+          className="text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40 font-mono text-xs font-semibold px-2.5 py-1 bg-zinc-100 dark:bg-[#1D212C] text-zinc-900 dark:text-[#E6E8EE] rounded-md border border-zinc-200 dark:border-[#2A2F3D] cursor-pointer hover:bg-zinc-200 dark:hover:bg-[#222736] transition-colors"
         >
           {val || row.id?.substring(0, 8) || '—'}
-        </span>
+        </button>
       )
     },
     {

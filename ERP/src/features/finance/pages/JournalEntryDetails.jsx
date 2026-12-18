@@ -195,7 +195,7 @@ export default function JournalEntryDetails() {
             </button>
             {showMoreActions && (
               <>
-                <div 
+                <div aria-hidden="true" 
                   className="fixed inset-0 z-30"
                   onClick={() => setShowMoreActions(false)}
                 />

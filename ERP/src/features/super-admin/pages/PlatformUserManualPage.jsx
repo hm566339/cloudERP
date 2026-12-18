@@ -319,7 +319,7 @@ export default function PlatformUserManualPage() {
     return (
       <div key={folder.id} className="select-none">
         <div
-          className={`group flex items-center justify-between gap-1 px-2 py-1.5 rounded-lg cursor-pointer text-xs transition-colors ${
+          className={`focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40 group flex items-center justify-between gap-1 px-2 py-1.5 rounded-lg cursor-pointer text-xs transition-colors ${
             isSelectedFolder
               ? 'bg-[var(--color-primary-light)] text-[var(--color-primary)] font-semibold'
               : 'text-[var(--color-text-primary)] hover:bg-[var(--color-surface-2)]'
@@ -329,7 +329,10 @@ export default function PlatformUserManualPage() {
             setSelectedFolderId(folder.id);
             toggleFolderExpand(folder.id);
           }}
-        >
+         role="button" tabIndex={0} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); (() => {
+            setSelectedFolderId(folder.id);
+            toggleFolderExpand(folder.id);
+          })(e); } }}>
           <div className="flex items-center gap-1.5 min-w-0">
             {isExpanded ? <ChevronDown size={13} className="shrink-0" /> : <ChevronRight size={13} className="shrink-0" />}
             {isExpanded ? <FolderOpen size={14} className="shrink-0 text-[var(--color-primary)]" /> : <Folder size={14} className="shrink-0 text-[var(--color-text-muted)]" />}
@@ -395,7 +398,7 @@ export default function PlatformUserManualPage() {
                   </span>
                   {file.status === 'DRAFT' && (
                     <span
-                      className={`text-[9px] px-1.5 py-0.5 rounded uppercase font-bold ${
+                      className={`text-[10px] px-1.5 py-0.5 rounded uppercase font-bold ${
                         isSelectedFile ? 'bg-white/20 text-white' : 'bg-amber-500/15 text-amber-600'
                       }`}
                     >

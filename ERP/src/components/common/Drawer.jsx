@@ -55,7 +55,7 @@ export default function Drawer({
       aria-modal="true"
     >
       {/* Backdrop */}
-      <div
+      <div aria-hidden="true"
         onClick={onClose}
         className="fixed inset-0 bg-zinc-900/50 backdrop-blur-xs transition-opacity animate-fade-in"
       />

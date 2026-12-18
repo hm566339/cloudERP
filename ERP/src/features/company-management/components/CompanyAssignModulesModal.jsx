@@ -55,7 +55,7 @@ export default function CompanyAssignModulesModal({
   const companyModules = companyModulesData?.companyModuleResponse || (Array.isArray(companyModulesData) ? companyModulesData : []);
 
   return createPortal(
-    <div 
+    <div aria-hidden="true" 
       onClick={handleBackdropClick}
       className="fixed inset-0 z-50 flex items-center justify-center bg-zinc-950/60 backdrop-blur-xs p-3 sm:p-4 overflow-y-auto animate-fade-in"
     >

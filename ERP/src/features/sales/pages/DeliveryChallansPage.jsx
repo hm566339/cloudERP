@@ -196,7 +196,7 @@ function DeliveryChallanOverview({ challan }) {
       {/* Line Items Table */}
       <div className="bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-lg overflow-hidden shadow-2xs">
         <div className="px-4 py-2.5 bg-zinc-50 dark:bg-[#1D212C] border-b border-zinc-200 dark:border-[#2A2F3D] flex items-center justify-between">
-          <span className="text-[9px] font-bold text-zinc-700 dark:text-[#E6E8EE] uppercase tracking-wider flex items-center gap-1.5">
+          <span className="text-[10px] font-bold text-zinc-700 dark:text-[#E6E8EE] uppercase tracking-wider flex items-center gap-1.5">
             <Package size={13} className="text-zinc-400 dark:text-[#6B7184]" />
             Line Items ({challan.items?.length || 0})
           </span>

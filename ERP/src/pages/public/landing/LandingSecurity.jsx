@@ -192,7 +192,7 @@ export default function LandingSecurity() {
                     <span className="text-[10px] text-[#344454] dark:text-[#34B68A] font-mono bg-[#D8DFE6] dark:bg-[#292E35] px-2 py-0.5 rounded font-semibold border dark:border-[#343A43]">
                       3 Warehouses &bull; Active
                     </span>
-                    <span className="text-[9px] font-mono text-[#6D7E8F] dark:text-[#8B9BB4]">
+                    <span className="text-[10px] font-mono text-[#6D7E8F] dark:text-[#8B9BB4]">
                       {selectedEntity === 'mh' ? 'Active Scope' : 'Entity ID: 101'}
                     </span>
                   </div>
@@ -218,7 +218,7 @@ export default function LandingSecurity() {
                     <span className="text-[10px] text-[#344454] dark:text-[#34B68A] font-mono bg-[#D8DFE6] dark:bg-[#292E35] px-2 py-0.5 rounded font-semibold border dark:border-[#343A43]">
                       Transit Hub &bull; Active
                     </span>
-                    <span className="text-[9px] font-mono text-[#6D7E8F] dark:text-[#8B9BB4]">
+                    <span className="text-[10px] font-mono text-[#6D7E8F] dark:text-[#8B9BB4]">
                       {selectedEntity === 'ka' ? 'Active Scope' : 'Entity ID: 102'}
                     </span>
                   </div>
@@ -243,7 +243,7 @@ export default function LandingSecurity() {
                     </div>
                   </div>
                 </div>
-                <span className="font-mono text-[9px] text-[#34B68A] dark:text-[#34B68A] bg-[#D8DFE6] dark:bg-[#292E35] px-2 py-0.5 rounded border border-[#8B9BB4]/50 dark:border-[#34B68A]/40 font-bold shrink-0">
+                <span className="font-mono text-[10px] text-[#34B68A] dark:text-[#34B68A] bg-[#D8DFE6] dark:bg-[#292E35] px-2 py-0.5 rounded border border-[#8B9BB4]/50 dark:border-[#34B68A]/40 font-bold shrink-0">
                   Encrypted &bull; 0ms Leakage
                 </span>
               </div>

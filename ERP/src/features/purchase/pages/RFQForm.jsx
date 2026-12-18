@@ -517,8 +517,8 @@ export default function RFQForm() {
                           <div
                             key={vendor.id}
                             onClick={() => toggleVendor(vendor.id)}
-                            className={`px-3 py-1.5 cursor-pointer flex items-center gap-2 hover:bg-zinc-50 dark:hover:bg-[#222736] transition-colors ${isSelected ? 'bg-primary/5' : ''}`}
-                          >
+                            className={`focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40 px-3 py-1.5 cursor-pointer flex items-center gap-2 hover:bg-zinc-50 dark:hover:bg-[#222736] transition-colors ${isSelected ? 'bg-primary/5' : ''}`}
+                           role="button" tabIndex={0} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); (() => toggleVendor(vendor.id))(e); } }}>
                             <input
                               type="checkbox"
                               checked={isSelected}
@@ -528,7 +528,7 @@ export default function RFQForm() {
                             <div className="flex flex-col min-w-0">
                               <span className="text-[10px] font-medium text-zinc-800 dark:text-zinc-200 truncate">{vendor.vendorName || vendor.name}</span>
                               {(vendor.vendorCode || vendor.code) && (
-                                <span className="text-[9px] text-zinc-500 dark:text-zinc-400 truncate">{vendor.vendorCode || vendor.code}</span>
+                                <span className="text-[10px] text-zinc-500 dark:text-zinc-400 truncate">{vendor.vendorCode || vendor.code}</span>
                               )}
                             </div>
                           </div>

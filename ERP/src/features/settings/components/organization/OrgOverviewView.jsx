@@ -165,8 +165,8 @@ export default function OrgOverviewView({
                     <div
                       key={kpi.title}
                       onClick={() => onNavigateSection && onNavigateSection(kpi.section)}
-                      className="bg-white dark:bg-[#161922] p-5 rounded-2xl border border-zinc-200 dark:border-[#2A2F3D] shadow-xs hover:border-zinc-300 dark:hover:border-zinc-600 transition-all cursor-pointer group"
-                    >
+                      className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40 bg-white dark:bg-[#161922] p-5 rounded-2xl border border-zinc-200 dark:border-[#2A2F3D] shadow-xs hover:border-zinc-300 dark:hover:border-zinc-600 transition-all cursor-pointer group"
+                     role="button" tabIndex={0} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); (() => onNavigateSection && onNavigateSection(kpi.section))(e); } }}>
                       <div className="flex items-center justify-between mb-3">
                         <span className="text-xs font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
                           {kpi.title}

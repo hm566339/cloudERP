@@ -559,7 +559,7 @@ export default function CreateGrnModal({ isOpen, onClose, purchaseOrder, company
                 <FileText size={14} className="text-zinc-400" />
                 <span className="text-[11px] font-bold text-zinc-700 uppercase tracking-wider">Purchase Order Summary</span>
               </div>
-              <span className="text-[9px] font-bold uppercase tracking-wider text-zinc-400 dark:text-[#6B7184] bg-zinc-100 px-2 py-0.5 rounded border border-zinc-200">
+              <span className="text-[10px] font-bold uppercase tracking-wider text-zinc-400 dark:text-[#6B7184] bg-zinc-100 px-2 py-0.5 rounded border border-zinc-200">
                 Read-Only
               </span>
             </div>

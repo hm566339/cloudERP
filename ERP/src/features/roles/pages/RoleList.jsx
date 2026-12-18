@@ -746,13 +746,17 @@ export default function RoleList() {
                           filteredUsers.map(user => (
                             <div
                               key={user.id}
-                              className={`px-4 py-2 cursor-pointer hover:bg-zinc-50 dark:hover:bg-[#222736] transition-colors ${selectedUserId === user.id ? 'bg-primary/5 text-primary font-semibold' : 'text-zinc-700 dark:text-[#E6E8EE]'}`}
+                              className={`focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40 px-4 py-2 cursor-pointer hover:bg-zinc-50 dark:hover:bg-[#222736] transition-colors ${selectedUserId === user.id ? 'bg-primary/5 text-primary font-semibold' : 'text-zinc-700 dark:text-[#E6E8EE]'}`}
                               onClick={() => {
                                 setSelectedUserId(user.id)
                                 setUserSearchQuery(`${user.fullName || user.username} (${user.empId})`)
                                 setIsDropdownOpen(false)
                               }}
-                            >
+                             role="button" tabIndex={0} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); (() => {
+                                setSelectedUserId(user.id)
+                                setUserSearchQuery(`${user.fullName || user.username} (${user.empId})`)
+                                setIsDropdownOpen(false)
+                              })(e); } }}>
                               <div className="font-semibold text-xs">{user.fullName || user.username}</div>
                               <div className="text-[10px] text-zinc-400 dark:text-[#6B7184] font-medium">{user.empId} • {user.email}</div>
                             </div>
@@ -807,11 +811,11 @@ export default function RoleList() {
                      </div>
                      <div className="p-3.5 flex-1 grid grid-cols-2 gap-x-6 gap-y-2 text-xs">
                        <div>
-                         <div className="text-[9px] text-zinc-400 dark:text-[#6B7184] font-bold uppercase tracking-wider mb-0.5">Username</div>
+                         <div className="text-[10px] text-zinc-400 dark:text-[#6B7184] font-bold uppercase tracking-wider mb-0.5">Username</div>
                          <div className="text-zinc-800 dark:text-[#E6E8EE] font-medium truncate">{user.username || 'N/A'}</div>
                        </div>
                        <div>
-                         <div className="text-[9px] text-zinc-400 dark:text-[#6B7184] font-bold uppercase tracking-wider mb-0.5">Email</div>
+                         <div className="text-[10px] text-zinc-400 dark:text-[#6B7184] font-bold uppercase tracking-wider mb-0.5">Email</div>
                          <div className="text-zinc-600 dark:text-[#A0A6B5] truncate">{user.email || 'N/A'}</div>
                        </div>
                      </div>
