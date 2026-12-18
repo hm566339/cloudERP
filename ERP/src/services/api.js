@@ -1,3 +1,7 @@
+/**
+ * @deprecated Legacy Axios re-export and helper wrappers.
+ * Prefer `apiClient` from `../api/common/client` or RTK Query endpoints in `../api/common/baseApi`.
+ */
 import apiClient from '../api/common/client'
 import { getActiveCompanyId, isOwnerOrSystemAdminUser } from '../api/common/roleCompanyContext'
 
