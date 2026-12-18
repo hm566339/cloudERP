@@ -3,11 +3,11 @@ import { Routes, Route, Navigate, useLocation, useOutletContext, useParams, useS
 import ProtectedRoute from "./ProtectedRoute";
 import RoleRoute from "./RoleRoute";
 import AuthLayout from "../layouts/AuthLayout";
-import CompanyLayout from "../layouts/CompanyLayout";
-import AccountantLayout from "../layouts/AccountantLayout";
-import OwnerLayout from "../layouts/OwnerLayout";
-import AppShellLayout from "../layouts/AppShellLayout";
-import PurchaseModuleLayout from "../components/common/PurchaseModuleLayout";
+const CompanyLayout = lazy(() => import("../layouts/CompanyLayout"));
+const AccountantLayout = lazy(() => import("../layouts/AccountantLayout"));
+const OwnerLayout = lazy(() => import("../layouts/OwnerLayout"));
+const AppShellLayout = lazy(() => import("../layouts/AppShellLayout"));
+const PurchaseModuleLayout = lazy(() => import("../components/common/PurchaseModuleLayout"));
 import { SharedAccountsRoutes } from "./SharedAccountsRoutes";
 import { SharedInventoryRoutes } from "./SharedInventoryRoutes";
 import { SharedCrmRoutes } from "./SharedCrmRoutes";

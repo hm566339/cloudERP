@@ -120,6 +120,38 @@ export default defineConfig(({ mode }) => {
           drop_debugger: mode === "production",
         },
       },
+      rolldownOptions: {
+        output: {
+          codeSplitting: {
+            groups: [
+              {
+                name: "react-vendor",
+                test: /[\\/]node_modules[\\/](react|react-dom|react-router|react-router-dom|scheduler)[\\/]/,
+              },
+              {
+                name: "redux-vendor",
+                test: /[\\/]node_modules[\\/](@reduxjs[\\/]toolkit|react-redux|redux-persist|redux)[\\/]/,
+              },
+              {
+                name: "charts",
+                test: /[\\/]node_modules[\\/](recharts|d3-|victory-vendor)[\\/]/,
+              },
+              {
+                name: "flow",
+                test: /[\\/]node_modules[\\/]@xyflow[\\/]/,
+              },
+              {
+                name: "icons",
+                test: /[\\/]node_modules[\\/]lucide-react[\\/]/,
+              },
+              {
+                name: "forms",
+                test: /[\\/]node_modules[\\/](react-hook-form|@hookform[\\/]resolvers|yup)[\\/]/,
+              },
+            ],
+          },
+        },
+      },
     },
     // Dev server configuration
     server: {
