@@ -190,7 +190,7 @@ export default function PermissionList() {
   };
 
   return (
-    <div className="flex flex-col h-full bg-zinc-50/50 dark:bg-[#0F1117] relative">
+    <div className="flex flex-col h-full bg-zinc-50/50 dark:bg-[#0F1117] relative min-w-0 min-h-0">
       <PageHeader
         title="User Permissions"
         description="Manage permission definitions and action-level access controls."
@@ -208,7 +208,7 @@ export default function PermissionList() {
       
       <ModuleTabs tabs={securityTabs} activeKey="user-permissions" />
 
-      <div className="flex-1 p-6 overflow-hidden flex flex-col">
+      <div className="flex-1 p-6 overflow-hidden flex flex-col min-w-0 min-h-0">
         <DataTable
           permissionFeature="PERMISSION"
           showIndex

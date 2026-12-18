@@ -479,7 +479,7 @@ export default function CustomerManagement() {
   };
 
           return (
-          <div className="flex flex-col h-full bg-zinc-50/50 dark:bg-[#0F1117]">
+          <div className="flex flex-col h-full bg-zinc-50/50 dark:bg-[#0F1117] min-w-0 min-h-0">
             <PageHeader
               title="Customer Management"
               description="Manage customer accounts, balances, and profiles"
@@ -493,7 +493,7 @@ export default function CustomerManagement() {
             </PageHeader>
 
             {/* Main Content Area */}
-              <div className="flex-1 p-2.5 sm:p-4 md:p-6 overflow-hidden flex flex-col min-h-0">
+              <div className="flex-1 p-2.5 sm:p-4 md:p-6 overflow-hidden flex flex-col min-h-0 min-w-0">
                 <DataTable
                   permissionFeature="CUSTOMERS"
                   selectable

@@ -308,7 +308,7 @@ export default function SalesOrdersPage() {
   });
 
   return (
-    <div className="flex flex-col h-full bg-zinc-50/50 dark:bg-[#0F1117] animate-in fade-in">
+    <div className="flex flex-col h-full bg-zinc-50/50 dark:bg-[#0F1117] animate-in fade-in min-w-0 min-h-0">
       {/* ── Page Header ── */}
       <PageHeader title="Sales Orders" description="Manage sales orders" icon={ShoppingCart}>
         {canCreate('SALES_ORDERS') && (
@@ -325,7 +325,7 @@ export default function SalesOrdersPage() {
       <ModuleTabs tabs={salesTabs} />
 
       {/* Main Content Area */}
-      <div className="flex-1 p-6 overflow-hidden flex flex-col">
+      <div className="flex-1 p-6 overflow-hidden flex flex-col min-w-0 min-h-0">
         <DataTable
           selectable
           rowKey="id"

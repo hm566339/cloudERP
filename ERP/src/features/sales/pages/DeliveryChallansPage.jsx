@@ -650,7 +650,7 @@ export default function DeliveryChallansPage() {
   };
 
   return (
-    <div className="flex flex-col h-full bg-zinc-50/50 dark:bg-[#0F1117] animate-in fade-in">
+    <div className="flex flex-col h-full bg-zinc-50/50 dark:bg-[#0F1117] animate-in fade-in min-w-0 min-h-0">
       {/* ── 1. Page Header ── */}
       <PageHeader title="Delivery Challans" description="Manage delivery challans" icon={Truck}>
         <button
@@ -667,7 +667,7 @@ export default function DeliveryChallansPage() {
       <ModuleTabs tabs={salesTabs} />
 
       {/* ── 2. MAIN CARD CONTAINER WITH GENERIC DATA TABLE ── */}
-      <div className="flex-1 p-6 overflow-hidden flex flex-col">
+      <div className="flex-1 p-6 overflow-hidden flex flex-col min-w-0 min-h-0">
         <DataTable
           columns={columns}
           data={challans}

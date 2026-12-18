@@ -756,7 +756,7 @@ export default function APPayments() {
   }), [filters]);
 
   return (
-    <div className="flex-1 flex flex-col min-h-[calc(100vh-6.5rem)] h-full bg-zinc-50/50 dark:bg-[#0F1117]">
+    <div className="flex-1 flex flex-col min-h-[calc(100vh-6.5rem)] h-full bg-zinc-50/50 dark:bg-[#0F1117] min-w-0 min-h-0">
       {/* ── Page Header ── */}
       <PageHeader
         title="Payments"
@@ -778,7 +778,7 @@ export default function APPayments() {
       <ModuleTabs tabs={purchaseTabs} />
 
       {/* ── Table Container ── */}
-      <div className="flex-1 p-6 overflow-hidden flex flex-col min-h-0">
+      <div className="flex-1 p-6 overflow-hidden flex flex-col min-h-0 min-w-0">
         {error && (
           <div className="mb-4 p-4 rounded-xl border border-amber-200 bg-amber-50 text-amber-800 text-xs flex items-center justify-between">
             <span>

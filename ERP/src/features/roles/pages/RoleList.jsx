@@ -531,7 +531,7 @@ export default function RoleList() {
   ], [isAdmin, handleEditRole, handleToggleStatus, handleDeleteRole]);
 
   return (
-    <div className="flex flex-col h-full bg-zinc-50/50 dark:bg-[#0F1117] relative">
+    <div className="flex flex-col h-full bg-zinc-50/50 dark:bg-[#0F1117] relative min-w-0 min-h-0">
       <PageHeader
         title="Role Management"
         description="Design organizational security configurations by allocating system capabilities and overrides"
@@ -554,7 +554,7 @@ export default function RoleList() {
       
       <ModuleTabs tabs={userTabs} activeKey="roles" />
 
-      <div className="flex-1 p-6 overflow-hidden flex flex-col">
+      <div className="flex-1 p-6 overflow-hidden flex flex-col min-w-0 min-h-0">
         <DataTable
           permissionFeature="ROLE"
           selectable

@@ -511,7 +511,7 @@ export default function TrialBalance() {
   };
 
   return (
-    <div className="flex flex-col h-full bg-zinc-50/50 dark:bg-[#0F1117]">
+    <div className="flex flex-col h-full bg-zinc-50/50 dark:bg-[#0F1117] min-w-0 min-h-0">
       {/* 1. Page Header */}
       <PageHeader
         title="Trial Balance"

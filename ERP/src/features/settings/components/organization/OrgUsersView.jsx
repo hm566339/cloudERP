@@ -723,7 +723,7 @@ export default function OrgUsersView({
   };
 
   return (
-    <div className="flex flex-col h-full bg-zinc-50/50 dark:bg-[#0F1117]">
+    <div className="flex flex-col h-full bg-zinc-50/50 dark:bg-[#0F1117] min-w-0 min-h-0">
       <PageHeader
         title="Users & Permissions"
         description="Manage organization members, company assignments, and user privileges"
@@ -739,7 +739,7 @@ export default function OrgUsersView({
       </PageHeader>
 
       {/* Main Content Area */}
-      <div className="flex-1 p-6 overflow-hidden flex flex-col">
+      <div className="flex-1 p-6 overflow-hidden flex flex-col min-w-0 min-h-0">
         <DataTable
           permissionFeature="USER_MANAGEMENT"
           selectable

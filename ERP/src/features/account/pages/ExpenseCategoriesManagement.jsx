@@ -283,7 +283,7 @@ export default function ExpenseCategoriesManagement() {
   ], []);
 
   return (
-    <div className="flex flex-col h-full bg-zinc-50/50 dark:bg-[#0F1117]">
+    <div className="flex flex-col h-full bg-zinc-50/50 dark:bg-[#0F1117] min-w-0 min-h-0">
       <PageHeader
         title="Expense Categories"
         description="Manage expense categories"
@@ -296,7 +296,7 @@ export default function ExpenseCategoriesManagement() {
       </PageHeader>
 
       {/* Main Content Area */}
-      <div className="flex-1 p-6 overflow-hidden flex flex-col">
+      <div className="flex-1 p-6 overflow-hidden flex flex-col min-w-0 min-h-0">
         <DataTable
           columns={columns}
           data={categories}

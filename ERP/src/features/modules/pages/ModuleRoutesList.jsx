@@ -224,7 +224,7 @@ export default function ModuleRoutesList() {
   }
 
   return (
-    <div className="flex flex-col h-full bg-zinc-50/50 dark:bg-[#0F1117] dark:bg-transparent">
+    <div className="flex flex-col h-full bg-zinc-50/50 dark:bg-[#0F1117] dark:bg-transparent min-w-0 min-h-0">
       <PageHeader
         title="Module Routes"
         description="Manage module routes and API endpoint configurations."
@@ -235,7 +235,7 @@ export default function ModuleRoutesList() {
         </button>
       </PageHeader>
 
-      <div className="flex-1 p-6 overflow-hidden flex flex-col">
+      <div className="flex-1 p-6 overflow-hidden flex flex-col min-w-0 min-h-0">
         <DataTable
           columns={columns}
           data={routes}

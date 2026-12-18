@@ -787,7 +787,7 @@ export default function CreditNotes() {
   }, [formData.salesInvoiceId, invoicesList]);
 
   return (
-    <div className="flex flex-col h-full bg-zinc-50/50 dark:bg-[#0F1117] animate-in fade-in">
+    <div className="flex flex-col h-full bg-zinc-50/50 dark:bg-[#0F1117] animate-in fade-in min-w-0 min-h-0">
       {/* Top Header */}
       <PageHeader
         icon={FileMinus}
@@ -805,7 +805,7 @@ export default function CreditNotes() {
       <ModuleTabs tabs={accountingTabs} />
 
       {/* Main Content Area */}
-      <div className="flex-1 p-6 overflow-hidden flex flex-col">
+      <div className="flex-1 p-6 overflow-hidden flex flex-col min-w-0 min-h-0">
         <DataTable
           selectable
           rowKey="id"

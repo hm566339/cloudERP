@@ -503,7 +503,7 @@ export default function SupplierQuotations() {
   ];
 
   return (
-    <div className="flex-1 flex flex-col min-h-[calc(100vh-6.5rem)] h-full bg-zinc-50/50 dark:bg-[#0F1117]">
+    <div className="flex-1 flex flex-col min-h-[calc(100vh-6.5rem)] h-full bg-zinc-50/50 dark:bg-[#0F1117] min-w-0 min-h-0">
       {/* Top Header */}
       <PageHeader
         title="Supplier Quotes"
@@ -525,7 +525,7 @@ export default function SupplierQuotations() {
       <ModuleTabs tabs={purchaseTabs} />
 
       {/* Main Content Area */}
-      <div className="flex-1 p-6 overflow-hidden flex flex-col min-h-0">
+      <div className="flex-1 p-6 overflow-hidden flex flex-col min-h-0 min-w-0">
         <DataTable
           selectable
           rowKey="id"

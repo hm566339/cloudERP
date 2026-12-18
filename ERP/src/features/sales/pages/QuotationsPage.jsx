@@ -879,7 +879,7 @@ const [visibleColumns, setVisibleColumns] = useState(() => {
 });
 
 return (
-  <div className="flex flex-col h-full bg-[var(--color-bg-base)] dark:bg-[var(--color-bg-base)] animate-in fade-in">
+  <div className="flex flex-col h-full bg-[var(--color-bg-base)] dark:bg-[var(--color-bg-base)] animate-in fade-in min-w-0 min-h-0">
     {/* Top Header */}
     <PageHeader
       title="Quotations"
@@ -900,7 +900,7 @@ return (
     <ModuleTabs tabs={salesTabs} />
 
     {/* Main Content Area */}
-    <div className="flex-1 p-6 overflow-hidden flex flex-col">
+    <div className="flex-1 p-6 overflow-hidden flex flex-col min-w-0 min-h-0">
       <DataTable
         permissionFeature="QUOTATIONS"
         selectable

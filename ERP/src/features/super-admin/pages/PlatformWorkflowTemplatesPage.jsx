@@ -393,7 +393,7 @@ export default function PlatformWorkflowTemplatesPage() {
   }
 
   return (
-    <div className="flex flex-col h-full bg-zinc-50/50 dark:bg-[#0F1117] dark:bg-transparent">
+    <div className="flex flex-col h-full bg-zinc-50/50 dark:bg-[#0F1117] dark:bg-transparent min-w-0 min-h-0">
       <PageHeader
         title="Workflow Templates"
         description="Manage SystemAdmin global Default Workflows (Automation Studio) and Approval Workflow Templates."

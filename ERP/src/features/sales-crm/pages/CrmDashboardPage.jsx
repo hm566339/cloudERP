@@ -134,7 +134,7 @@ export default function CrmDashboardPage() {
   ], []);
 
   return (
-    <div className="flex flex-col h-full bg-zinc-50/50 dark:bg-[#0F1117]">
+    <div className="flex flex-col h-full bg-zinc-50/50 dark:bg-[#0F1117] min-w-0 min-h-0">
       <PageHeader
         title="Sales & CRM Executive Command Center"
         description="Real-time deal progression, lead conversion funnels, and revenue attribution"

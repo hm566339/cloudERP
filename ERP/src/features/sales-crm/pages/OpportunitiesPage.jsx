@@ -339,7 +339,7 @@ const rowActions = useMemo(() => {
 }, [oppPerms.canClose]);
 
 return (
-  <div className="flex flex-col h-full bg-zinc-50/50 dark:bg-[#0F1117]">
+  <div className="flex flex-col h-full bg-zinc-50/50 dark:bg-[#0F1117] min-w-0 min-h-0">
     <PageHeader
       title="Opportunities & Pipelines"
       description="Visual deal progression, Kanban pipeline forecasting, and revenue pipeline"
@@ -424,7 +424,7 @@ return (
     </div>
 
     {/* Main View Area */}
-    <div className="flex-1 p-4 sm:p-5 overflow-hidden flex flex-col">
+    <div className="flex-1 p-4 sm:p-5 overflow-hidden flex flex-col min-w-0 min-h-0">
       {viewMode === 'kanban' ? (
         <div className="flex-1 overflow-x-auto overflow-y-hidden">
           <CrmKanbanBoard

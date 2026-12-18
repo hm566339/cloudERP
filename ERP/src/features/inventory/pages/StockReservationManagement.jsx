@@ -355,7 +355,7 @@ export default function StockReservationManagement() {
   );
 
   return (
-    <div className="flex flex-col h-full bg-zinc-50/50 dark:bg-[#0F1117]">
+    <div className="flex flex-col h-full bg-zinc-50/50 dark:bg-[#0F1117] min-w-0 min-h-0">
       <PageHeader
         title="Stock Reservations"
         description="Manage hard allocations of stock for specific orders or processes"
@@ -371,7 +371,7 @@ export default function StockReservationManagement() {
 
       <ModuleTabs tabs={inventoryTabs} />
 
-      <div className="flex-1 p-6 overflow-hidden flex flex-col">
+      <div className="flex-1 p-6 overflow-hidden flex flex-col min-w-0 min-h-0">
         <DataTable
           selectable
           selectedRows={selectedRows}

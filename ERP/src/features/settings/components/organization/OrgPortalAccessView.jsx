@@ -367,7 +367,7 @@ export default function OrgPortalAccessView({ organization, companies = [] }) {
     };
 
     return (
-              <div className="flex flex-col h-full bg-zinc-50/50 dark:bg-[#0F1117]">
+              <div className="flex flex-col h-full bg-zinc-50/50 dark:bg-[#0F1117] min-w-0 min-h-0">
                 <PageHeader
                   title="Portal & Module Access"
                   description="Manage company module entitlements, assigned roles, and user portal permissions"
@@ -409,7 +409,7 @@ export default function OrgPortalAccessView({ organization, companies = [] }) {
             </PageHeader>
 
                       {/* Main Content Area */}
-                      <div className="flex-1 p-6 overflow-hidden flex flex-col space-y-4">
+                      <div className="flex-1 p-6 overflow-hidden flex flex-col space-y-4 min-w-0 min-h-0">
                         {/* Company Selection Toolbar matching Customer Management */}
                         {companies.length > 0 && (
                           <div className="bg-white dark:bg-[#161922] p-3 rounded-2xl border border-zinc-200 dark:border-[#2A2F3D] flex flex-wrap items-center justify-between gap-3 shadow-xs">
@@ -450,7 +450,7 @@ export default function OrgPortalAccessView({ organization, companies = [] }) {
 
                             {/* View Mode Switching: Company Modules Table vs User Portal Access */}
                             {viewMode === 'modules' ? (
-                              <div className="flex-1 overflow-hidden flex flex-col">
+                              <div className="flex-1 overflow-hidden flex flex-col min-w-0 min-h-0">
                                 <DataTable
                                   permissionFeature="MODULE_MANAGEMENT"
                                   selectable
@@ -523,7 +523,7 @@ export default function OrgPortalAccessView({ organization, companies = [] }) {
             />
                           </div>
                             ) : (
-                            <div className="flex-1 overflow-hidden flex flex-col">
+                            <div className="flex-1 overflow-hidden flex flex-col min-w-0 min-h-0">
                               <PortalAccessList companyId={selectedCompanyId} />
                             </div>
         )}

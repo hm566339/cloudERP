@@ -444,7 +444,7 @@ export default function AccountGroups() {
   );
 
   return (
-    <div className="flex flex-col h-full bg-zinc-50/50 dark:bg-[#0F1117]">
+    <div className="flex flex-col h-full bg-zinc-50/50 dark:bg-[#0F1117] min-w-0 min-h-0">
       <PageHeader
         title="Account Groups"
         description="Manage account groups"
@@ -461,7 +461,7 @@ export default function AccountGroups() {
       </PageHeader>
 
       {/* Main Content Area */}
-      <div className="flex-1 p-6 overflow-hidden flex flex-col">
+      <div className="flex-1 p-6 overflow-hidden flex flex-col min-w-0 min-h-0">
         {viewMode === 'TABLE' ? (
           <DataTable
             selectable
@@ -526,7 +526,7 @@ export default function AccountGroups() {
             emptyDescription="Try adjusting your search keywords or filter criteria to find account groups."
           />
         ) : (
-          <div className="bg-white dark:bg-[#161922] rounded-xl shadow-xs border border-zinc-200 dark:border-[#2A2F3D] flex flex-col h-full overflow-hidden">
+          <div className="bg-white dark:bg-[#161922] rounded-xl shadow-xs border border-zinc-200 dark:border-[#2A2F3D] flex flex-col h-full overflow-hidden min-w-0 min-h-0">
             <div className="p-4 border-b border-zinc-200 dark:border-[#2A2F3D] flex items-center justify-between bg-zinc-50/50 dark:bg-[#161922]">
               <div className="flex items-center gap-2">
                 <button

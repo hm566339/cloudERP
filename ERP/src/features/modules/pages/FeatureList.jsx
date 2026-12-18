@@ -613,7 +613,7 @@ export default function FeatureList() {
   const currentActiveKey = isSecuritySettings ? 'feature-permissions' : 'portal-access';
 
   return (
-    <div className="flex flex-col h-full bg-zinc-50/50 dark:bg-[#0F1117] relative">
+    <div className="flex flex-col h-full bg-zinc-50/50 dark:bg-[#0F1117] relative min-w-0 min-h-0">
       <PageHeader
         title="Feature Permissions"
         description="Global system features and module permissions master catalog."
@@ -638,7 +638,7 @@ export default function FeatureList() {
       <ModuleTabs tabs={currentTabs} activeKey={currentActiveKey} />
 
       {/* Main Content Area */}
-      <div className="flex-1 p-6 overflow-hidden flex flex-col">
+      <div className="flex-1 p-6 overflow-hidden flex flex-col min-w-0 min-h-0">
         <div className="mb-4 p-3 bg-gradient-to-r from-indigo-50/90 via-blue-50/60 to-transparent dark:from-indigo-950/40 dark:via-blue-950/20 dark:to-transparent border border-[var(--color-primary)]/40 dark:border-[var(--color-primary)]/40 rounded-xl flex items-center justify-between gap-3 text-xs text-indigo-950 dark:text-indigo-200">
           <div className="flex items-center gap-2">
             <Globe size={16} className="text-[var(--color-primary)] dark:text-[var(--color-primary)] shrink-0" />

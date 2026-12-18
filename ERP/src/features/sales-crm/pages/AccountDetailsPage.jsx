@@ -146,7 +146,7 @@ export default function AccountDetailsPage() {
   ];
 
   return (
-    <div className="flex flex-col h-full bg-zinc-50/50 dark:bg-[#0F1117] overflow-auto p-6 space-y-4">
+    <div className="flex flex-col h-full bg-zinc-50/50 dark:bg-[#0F1117] overflow-auto p-6 space-y-4 min-w-0 min-h-0">
       <div className="flex items-center gap-2">
         <button
           onClick={() => navigate(`${crmBase}/accounts`)}

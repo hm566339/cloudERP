@@ -515,7 +515,7 @@ export default function ReceiptVouchers() {
 };
 
 return (
-  <div className="flex flex-col h-full bg-zinc-50/50 dark:bg-[#0F1117] animate-in fade-in">
+  <div className="flex flex-col h-full bg-zinc-50/50 dark:bg-[#0F1117] animate-in fade-in min-w-0 min-h-0">
     <PageHeader
       title="Receipt Vouchers"
       description="Manage incoming payments and allocations"
@@ -536,7 +536,7 @@ return (
     <ModuleTabs tabs={salesTabs} />
 
     {/* Main Container with Generic DataTable */}
-    <div className="flex-1 p-6 overflow-hidden flex flex-col">
+    <div className="flex-1 p-6 overflow-hidden flex flex-col min-w-0 min-h-0">
       <DataTable
         columns={columns}
         data={receipts}

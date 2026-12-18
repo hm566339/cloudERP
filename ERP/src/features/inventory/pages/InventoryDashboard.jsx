@@ -214,7 +214,7 @@ export default function InventoryDashboard() {
   const totalPages = Math.max(1, Math.ceil(filteredStock.length / pageSize));
 
   return (
-    <div className="flex flex-col h-full bg-zinc-50/50 dark:bg-[#0F1117]">
+    <div className="flex flex-col h-full bg-zinc-50/50 dark:bg-[#0F1117] min-w-0 min-h-0">
       {/* Top PageHeader matching Account Groups standard */}
       <PageHeader
         title="Inventory & Warehouse"

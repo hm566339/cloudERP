@@ -464,7 +464,7 @@ export default function UserList() {
           <div className="w-8 h-8 rounded-full bg-gradient-to-br from-indigo-50 to-indigo-100/70 text-[var(--color-primary)] flex items-center justify-center font-bold text-xs shrink-0 border border-[var(--color-primary)]/40 shadow-2xs">
             {row.name?.charAt(0)?.toUpperCase() || '?'}
           </div>
-          <div className="min-w-0 flex-1 overflow-hidden">
+          <div className="min-w-0 flex-1 overflow-hidden min-h-0">
             <p className="font-semibold text-zinc-900 text-sm truncate group-hover:text-[var(--color-primary)] transition-colors">
               {row.name}
             </p>
@@ -830,7 +830,7 @@ export default function UserList() {
   };
 
   return (
-    <div className="flex flex-col h-full bg-zinc-50/50 dark:bg-[#0F1117] relative">
+    <div className="flex flex-col h-full bg-zinc-50/50 dark:bg-[#0F1117] relative min-w-0 min-h-0">
       <PageHeader
         title="User Management"
         description="Control organizational users, roles assignment, status and password resets"
@@ -844,7 +844,7 @@ export default function UserList() {
       </PageHeader>
       <ModuleTabs tabs={userTabs} activeKey="users" />
 
-      <div className="flex-1 p-6 overflow-hidden flex flex-col">
+      <div className="flex-1 p-6 overflow-hidden flex flex-col min-w-0 min-h-0">
         <DataTable
           permissionFeature="USER"
           selectable

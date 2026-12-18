@@ -352,7 +352,7 @@ import ExportModal from '../../../components/common/ExportModal';
     };
 
     return (
-      <div className="flex flex-col h-full bg-zinc-50/50 dark:bg-[#0F1117] relative">
+      <div className="flex flex-col h-full bg-zinc-50/50 dark:bg-[#0F1117] relative min-w-0 min-h-0">
         <PageHeader
           title="Feature Management"
           description="Manage company features and user portal access."
@@ -370,7 +370,7 @@ import ExportModal from '../../../components/common/ExportModal';
 
         <ModuleTabs tabs={userTabs} activeKey="portal-access" />
 
-        <div className="flex-1 p-6 overflow-hidden flex flex-col">
+        <div className="flex-1 p-6 overflow-hidden flex flex-col min-w-0 min-h-0">
           <DataTable
             showIndex
             selectable

@@ -244,7 +244,7 @@ export default function BankReconciliation() {
   ], [reconcileMutation.isPending]);
 
   return (
-    <div className="flex-1 flex flex-col min-h-[calc(100vh-6.5rem)] h-full bg-zinc-50/50 dark:bg-[#0F1117]">
+    <div className="flex-1 flex flex-col min-h-[calc(100vh-6.5rem)] h-full bg-zinc-50/50 dark:bg-[#0F1117] min-w-0 min-h-0">
       {/* ── Page Header (Matching Customer Management) ── */}
       <PageHeader
         title="Bank Reconciliation"

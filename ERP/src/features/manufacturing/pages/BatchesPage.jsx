@@ -150,7 +150,7 @@ export default function BatchesPage() {
   };
 
   return (
-    <div className="flex flex-col h-full bg-[var(--color-bg-base)] dark:bg-[var(--color-bg-base)] animate-in fade-in">
+    <div className="flex flex-col h-full bg-[var(--color-bg-base)] dark:bg-[var(--color-bg-base)] animate-in fade-in min-w-0 min-h-0">
       <PageHeader
         title="Batch Tracking & QC"
         description="Track inventory batches, manufacturing lots, and quality status"
@@ -159,7 +159,7 @@ export default function BatchesPage() {
 
       <ModuleTabs tabs={manufacturingTabs} />
 
-      <div className="flex-1 p-6 overflow-hidden flex flex-col">
+      <div className="flex-1 p-6 overflow-hidden flex flex-col min-w-0 min-h-0">
         <DataTable
           permissionFeature="MANUFACTURING"
           selectable
