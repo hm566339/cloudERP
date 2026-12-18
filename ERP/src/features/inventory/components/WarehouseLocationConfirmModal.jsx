@@ -61,16 +61,16 @@ export default function WarehouseLocationConfirmModal({ isOpen, onClose, onConfi
             {/* Warehouse Summary */}
             <div className="bg-zinc-50 border border-zinc-200 rounded-md p-4 flex flex-col md:flex-row md:items-center justify-between gap-4">
               <div>
-                <p className="text-[8.8px] font-bold text-zinc-500 uppercase tracking-wider mb-0.5">Warehouse Name</p>
-                <p className="text-[11.2px] font-semibold text-zinc-900">{warehouse.warehouseName}</p>
+                <p className="text-[10px] font-bold text-zinc-500 uppercase tracking-wider mb-0.5">Warehouse Name</p>
+                <p className="text-xs font-semibold text-zinc-900">{warehouse.warehouseName}</p>
               </div>
               <div>
-                <p className="text-[8.8px] font-bold text-zinc-500 uppercase tracking-wider mb-0.5">Type</p>
-                <p className="text-[10.4px] font-medium text-zinc-700">{warehouse.warehouseType}</p>
+                <p className="text-[10px] font-bold text-zinc-500 uppercase tracking-wider mb-0.5">Type</p>
+                <p className="text-xs font-medium text-zinc-700">{warehouse.warehouseType}</p>
               </div>
               <div>
-                <p className="text-[8.8px] font-bold text-zinc-500 uppercase tracking-wider mb-0.5">Status</p>
-                <span className={`px-2 py-0.5 rounded text-[8.8px] font-bold ${warehouse.status === 'ACTIVE' ? 'bg-emerald-100 text-emerald-700' : 'bg-red-100 text-red-700'}`}>
+                <p className="text-[10px] font-bold text-zinc-500 uppercase tracking-wider mb-0.5">Status</p>
+                <span className={`px-2 py-0.5 rounded text-[10px] font-bold ${warehouse.status === 'ACTIVE' ? 'bg-emerald-100 text-emerald-700' : 'bg-red-100 text-red-700'}`}>
                   {warehouse.status}
                 </span>
               </div>
@@ -79,15 +79,15 @@ export default function WarehouseLocationConfirmModal({ isOpen, onClose, onConfi
             {/* Location Details */}
             <div>
               <h3 className="text-xs font-bold text-zinc-800 uppercase tracking-wider mb-2.5 pb-2 border-b border-zinc-100 dark:border-[#2A2F3D]">Location Details</h3>
-              <p className="text-[9.6px] text-zinc-500 mb-4">Please confirm or edit the address before finalizing the warehouse location creation.</p>
+              <p className="text-[11px] text-zinc-500 mb-4">Please confirm or edit the address before finalizing the warehouse location creation.</p>
               
               <div className="grid grid-cols-1 md:grid-cols-2 gap-x-5 gap-y-3">
                 <div className="space-y-1 md:col-span-2">
-                  <label className="text-[9.6px] font-semibold text-zinc-700">Address Line 1 <span className="text-red-500">*</span></label>
+                  <label className="text-[11px] font-semibold text-zinc-700">Address Line 1 <span className="text-red-500">*</span></label>
                   <input 
                     type="text" 
                     name="addressLine1"
-                    className="w-full h-8 px-3 bg-zinc-50 dark:bg-surface-dark border border-zinc-200 dark:border-border-dark rounded-md text-[10.4px] font-medium text-zinc-900 dark:text-zinc-100 focus:bg-white dark:focus:bg-card-dark focus:border-zinc-900 focus:ring-0 outline-none transition-all placeholder:text-zinc-400"
+                    className="w-full h-8 px-3 bg-zinc-50 dark:bg-surface-dark border border-zinc-200 dark:border-border-dark rounded-md text-xs font-medium text-zinc-900 dark:text-zinc-100 focus:bg-white dark:focus:bg-card-dark focus:border-zinc-900 focus:ring-0 outline-none transition-all placeholder:text-zinc-400"
                     value={formData.addressLine1}
                     onChange={handleChange}
                     placeholder="Street address, P.O. box, etc."
@@ -95,55 +95,55 @@ export default function WarehouseLocationConfirmModal({ isOpen, onClose, onConfi
                   />
                 </div>
                 <div className="space-y-1 md:col-span-2">
-                  <label className="text-[9.6px] font-semibold text-zinc-700">Address Line 2</label>
+                  <label className="text-[11px] font-semibold text-zinc-700">Address Line 2</label>
                   <input 
                     type="text" 
                     name="addressLine2"
-                    className="w-full h-8 px-3 bg-zinc-50 dark:bg-surface-dark border border-zinc-200 dark:border-border-dark rounded-md text-[10.4px] font-medium text-zinc-900 dark:text-zinc-100 focus:bg-white dark:focus:bg-card-dark focus:border-zinc-900 focus:ring-0 outline-none transition-all placeholder:text-zinc-400"
+                    className="w-full h-8 px-3 bg-zinc-50 dark:bg-surface-dark border border-zinc-200 dark:border-border-dark rounded-md text-xs font-medium text-zinc-900 dark:text-zinc-100 focus:bg-white dark:focus:bg-card-dark focus:border-zinc-900 focus:ring-0 outline-none transition-all placeholder:text-zinc-400"
                     value={formData.addressLine2}
                     onChange={handleChange}
                     placeholder="Apartment, suite, unit, building, floor, etc."
                   />
                 </div>
                 <div className="space-y-1">
-                  <label className="text-[9.6px] font-semibold text-zinc-700">City <span className="text-red-500">*</span></label>
+                  <label className="text-[11px] font-semibold text-zinc-700">City <span className="text-red-500">*</span></label>
                   <input 
                     type="text" 
                     name="city"
-                    className="w-full h-8 px-3 bg-zinc-50 dark:bg-surface-dark border border-zinc-200 dark:border-border-dark rounded-md text-[10.4px] font-medium text-zinc-900 dark:text-zinc-100 focus:bg-white dark:focus:bg-card-dark focus:border-zinc-900 focus:ring-0 outline-none transition-all"
+                    className="w-full h-8 px-3 bg-zinc-50 dark:bg-surface-dark border border-zinc-200 dark:border-border-dark rounded-md text-xs font-medium text-zinc-900 dark:text-zinc-100 focus:bg-white dark:focus:bg-card-dark focus:border-zinc-900 focus:ring-0 outline-none transition-all"
                     value={formData.city}
                     onChange={handleChange}
                     required
                   />
                 </div>
                 <div className="space-y-1">
-                  <label className="text-[9.6px] font-semibold text-zinc-700">State / Province <span className="text-red-500">*</span></label>
+                  <label className="text-[11px] font-semibold text-zinc-700">State / Province <span className="text-red-500">*</span></label>
                   <input 
                     type="text" 
                     name="state"
-                    className="w-full h-8 px-3 bg-zinc-50 dark:bg-surface-dark border border-zinc-200 dark:border-border-dark rounded-md text-[10.4px] font-medium text-zinc-900 dark:text-zinc-100 focus:bg-white dark:focus:bg-card-dark focus:border-zinc-900 focus:ring-0 outline-none transition-all"
+                    className="w-full h-8 px-3 bg-zinc-50 dark:bg-surface-dark border border-zinc-200 dark:border-border-dark rounded-md text-xs font-medium text-zinc-900 dark:text-zinc-100 focus:bg-white dark:focus:bg-card-dark focus:border-zinc-900 focus:ring-0 outline-none transition-all"
                     value={formData.state}
                     onChange={handleChange}
                     required
                   />
                 </div>
                 <div className="space-y-1">
-                  <label className="text-[9.6px] font-semibold text-zinc-700">Country <span className="text-red-500">*</span></label>
+                  <label className="text-[11px] font-semibold text-zinc-700">Country <span className="text-red-500">*</span></label>
                   <input 
                     type="text" 
                     name="country"
-                    className="w-full h-8 px-3 bg-zinc-50 dark:bg-surface-dark border border-zinc-200 dark:border-border-dark rounded-md text-[10.4px] font-medium text-zinc-900 dark:text-zinc-100 focus:bg-white dark:focus:bg-card-dark focus:border-zinc-900 focus:ring-0 outline-none transition-all"
+                    className="w-full h-8 px-3 bg-zinc-50 dark:bg-surface-dark border border-zinc-200 dark:border-border-dark rounded-md text-xs font-medium text-zinc-900 dark:text-zinc-100 focus:bg-white dark:focus:bg-card-dark focus:border-zinc-900 focus:ring-0 outline-none transition-all"
                     value={formData.country}
                     onChange={handleChange}
                     required
                   />
                 </div>
                 <div className="space-y-1">
-                  <label className="text-[9.6px] font-semibold text-zinc-700">PIN / Zip Code <span className="text-red-500">*</span></label>
+                  <label className="text-[11px] font-semibold text-zinc-700">PIN / Zip Code <span className="text-red-500">*</span></label>
                   <input 
                     type="text" 
                     name="pinCode"
-                    className="w-full h-8 px-3 bg-zinc-50 dark:bg-surface-dark border border-zinc-200 dark:border-border-dark rounded-md text-[10.4px] font-medium text-zinc-900 dark:text-zinc-100 focus:bg-white dark:focus:bg-card-dark focus:border-zinc-900 focus:ring-0 outline-none transition-all"
+                    className="w-full h-8 px-3 bg-zinc-50 dark:bg-surface-dark border border-zinc-200 dark:border-border-dark rounded-md text-xs font-medium text-zinc-900 dark:text-zinc-100 focus:bg-white dark:focus:bg-card-dark focus:border-zinc-900 focus:ring-0 outline-none transition-all"
                     value={formData.pinCode}
                     onChange={handleChange}
                     required
@@ -157,10 +157,10 @@ export default function WarehouseLocationConfirmModal({ isOpen, onClose, onConfi
 
         {/* Footer - Sticky */}
         <div className="px-5 py-3 bg-zinc-50/80 border-t border-zinc-200 shrink-0 flex items-center justify-end gap-3 rounded-b-md">
-          <button type="button" onClick={onClose} className="px-4 py-2 text-[10.4px] font-bold text-zinc-600 hover:text-zinc-900 hover:bg-zinc-200 rounded-md transition-colors">
+          <button type="button" onClick={onClose} className="px-4 py-2 text-xs font-bold text-zinc-600 hover:text-zinc-900 hover:bg-zinc-200 rounded-md transition-colors">
             Cancel
           </button>
-          <button type="submit" form="location-confirm-form" className="px-6 py-2 text-[10.4px] font-bold text-white bg-zinc-900 hover:bg-zinc-800 rounded-md transition-colors shadow-sm">
+          <button type="submit" form="location-confirm-form" className="px-6 py-2 text-xs font-bold text-white bg-zinc-900 hover:bg-zinc-800 rounded-md transition-colors shadow-sm">
             Confirm Location
           </button>
         </div>

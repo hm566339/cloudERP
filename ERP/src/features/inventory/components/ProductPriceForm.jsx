@@ -143,7 +143,7 @@ export default function ProductPriceForm({
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           {/* Product Selector */}
           <div className="sm:col-span-2">
-            <label className="text-[9.6px] font-bold text-zinc-700 mb-1.5 block">
+            <label className="text-[11px] font-bold text-zinc-700 mb-1.5 block">
               Product <span className="text-rose-500">*</span>
             </label>
             <select
@@ -185,7 +185,7 @@ export default function ProductPriceForm({
 
           {/* Price Type */}
           <div>
-            <label className="text-[9.6px] font-bold text-zinc-700 mb-1.5 block">
+            <label className="text-[11px] font-bold text-zinc-700 mb-1.5 block">
               Price Type <span className="text-rose-500">*</span>
             </label>
             <select
@@ -207,7 +207,7 @@ export default function ProductPriceForm({
 
           {/* Currency Code */}
           <div>
-            <label className="text-[9.6px] font-bold text-zinc-700 mb-1.5 block">
+            <label className="text-[11px] font-bold text-zinc-700 mb-1.5 block">
               Currency <span className="text-rose-500">*</span>
             </label>
             <div className="flex gap-2">
@@ -253,7 +253,7 @@ export default function ProductPriceForm({
 
           {/* Price */}
           <div>
-            <label className="text-[9.6px] font-bold text-zinc-700 mb-1.5 block">
+            <label className="text-[11px] font-bold text-zinc-700 mb-1.5 block">
               Price Amount <span className="text-rose-500">*</span>
             </label>
             <div className="relative">
@@ -283,7 +283,7 @@ export default function ProductPriceForm({
 
           {/* Min Quantity */}
           <div>
-            <label className="text-[9.6px] font-bold text-zinc-700 mb-1.5 block">
+            <label className="text-[11px] font-bold text-zinc-700 mb-1.5 block">
               Minimum Quantity <span className="text-rose-500">*</span>
             </label>
             <input
@@ -308,7 +308,7 @@ export default function ProductPriceForm({
 
           {/* Effective From */}
           <div>
-            <label className="text-[9.6px] font-bold text-zinc-700 mb-1.5 block">
+            <label className="text-[11px] font-bold text-zinc-700 mb-1.5 block">
               Effective From <span className="text-rose-500">*</span>
             </label>
             <input
@@ -331,7 +331,7 @@ export default function ProductPriceForm({
           {/* Effective To */}
           <div>
             <div className="flex items-center justify-between mb-1.5">
-              <label className="text-[9.6px] font-bold text-zinc-700 block">
+              <label className="text-[11px] font-bold text-zinc-700 block">
                 Effective To
               </label>
               <span className="text-[9px] text-zinc-400 font-normal">Leave blank for Indefinite</span>
@@ -354,7 +354,7 @@ export default function ProductPriceForm({
 
           {/* Status */}
           <div className="sm:col-span-2 border-t border-zinc-100 pt-4 mt-2">
-            <label className="text-[9.6px] font-bold text-zinc-700 mb-2 block">Price Status</label>
+            <label className="text-[11px] font-bold text-zinc-700 mb-2 block">Price Status</label>
             <div className="flex flex-wrap gap-5">
               <label className="flex items-center gap-2 cursor-pointer">
                 <input

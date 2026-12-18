@@ -112,24 +112,24 @@ const getStatusBadge = (status) => {
   switch (status) {
     case 'POSTED':
     case 'APPROVED':
-      return <span className="px-2.5 py-1 text-[8.8px] font-semibold rounded-md border bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-200 dark:border-emerald-500/30">{status}</span>;
+      return <span className="px-2.5 py-1 text-[10px] font-semibold rounded-md border bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-200 dark:border-emerald-500/30">{status}</span>;
     case 'CANCELLED':
     case 'REJECTED':
-      return <span className="px-2.5 py-1 text-[8.8px] font-semibold rounded-md border bg-rose-50 dark:bg-rose-500/10 text-rose-700 dark:text-rose-400 border-rose-200 dark:border-rose-500/30">{status}</span>;
+      return <span className="px-2.5 py-1 text-[10px] font-semibold rounded-md border bg-rose-50 dark:bg-rose-500/10 text-rose-700 dark:text-rose-400 border-rose-200 dark:border-rose-500/30">{status}</span>;
     case 'DRAFT':
     case 'REVERSED':
-      return <span className="px-2.5 py-1 text-[8.8px] font-semibold rounded-md border bg-zinc-50 dark:bg-[#1D212C] text-zinc-600 dark:text-[#A0A6B5] border-zinc-200 dark:border-[#2A2F3D]">{status}</span>;
+      return <span className="px-2.5 py-1 text-[10px] font-semibold rounded-md border bg-zinc-50 dark:bg-[#1D212C] text-zinc-600 dark:text-[#A0A6B5] border-zinc-200 dark:border-[#2A2F3D]">{status}</span>;
     case 'SUBMITTED':
     default:
-      return <span className="px-2.5 py-1 text-[8.8px] font-semibold rounded-md border bg-blue-50 dark:bg-[#4C8DFF]/10 text-blue-700 dark:text-[#4C8DFF] border-blue-200 dark:border-[#4C8DFF]/30">{status || 'UNKNOWN'}</span>;
+      return <span className="px-2.5 py-1 text-[10px] font-semibold rounded-md border bg-blue-50 dark:bg-[#4C8DFF]/10 text-blue-700 dark:text-[#4C8DFF] border-blue-200 dark:border-[#4C8DFF]/30">{status || 'UNKNOWN'}</span>;
   }
 };
 
 const getPostingBadge = (status) => {
   switch (status) {
-    case 'POSTED': return <span className="px-2.5 py-1 bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 text-[8.8px] font-semibold rounded-md border border-emerald-200 dark:border-emerald-500/30">POSTED</span>;
-    case 'REVERSED': return <span className="px-2.5 py-1 bg-amber-50 dark:bg-amber-500/10 text-amber-700 dark:text-amber-400 text-[8.8px] font-semibold rounded-md border border-amber-200 dark:border-amber-500/30">REVERSED</span>;
-    default: return <span className="px-2.5 py-1 bg-zinc-50 dark:bg-[#1D212C] text-zinc-600 dark:text-[#A0A6B5] text-[8.8px] font-semibold rounded-md border border-zinc-200 dark:border-[#2A2F3D]">{status || 'UNPOSTED'}</span>;
+    case 'POSTED': return <span className="px-2.5 py-1 bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 text-[10px] font-semibold rounded-md border border-emerald-200 dark:border-emerald-500/30">POSTED</span>;
+    case 'REVERSED': return <span className="px-2.5 py-1 bg-amber-50 dark:bg-amber-500/10 text-amber-700 dark:text-amber-400 text-[10px] font-semibold rounded-md border border-amber-200 dark:border-amber-500/30">REVERSED</span>;
+    default: return <span className="px-2.5 py-1 bg-zinc-50 dark:bg-[#1D212C] text-zinc-600 dark:text-[#A0A6B5] text-[10px] font-semibold rounded-md border border-zinc-200 dark:border-[#2A2F3D]">{status || 'UNPOSTED'}</span>;
   }
 };
 

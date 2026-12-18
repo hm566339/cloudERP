@@ -73,33 +73,31 @@ function StatCard({
   return (
     <div
       className={`
-      card p-4 group cursor-default min-w-0 bg-[#F7F7F0] dark:bg-[#161922] border border-[#D5D8CA] dark:border-[#2A2F3D] rounded-xl
-      border-l-[2.4px] ${styles.border}
-      hover:shadow-sm
-      transition-shadow duration-micro ease-enter
-      animate-fade-in
+      card p-4 cursor-default min-w-0 bg-[var(--color-surface)] border border-[var(--color-border)] rounded-xl
+      border-l-[2.5px] ${styles.border}
+      transition-colors duration-150
       `}
     >
       <div className="flex items-start justify-between mb-2">
-        <div className={`w-8 h-8 rounded-lg ${styles.icon} flex items-center justify-center flex-shrink-0 group-hover:scale-105 transition-transform duration-200`}>
+        <div className={`w-8 h-8 rounded-lg ${styles.icon} flex items-center justify-center flex-shrink-0`}>
           {renderIcon()}
         </div>
 
         {trend && effectiveTrendValue && (
-          <div className={`flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[10px] font-bold ${styles.badge}`}>
+          <div className={`flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[10px] font-semibold ${styles.badge}`}>
             <TrendIcon size={10} />
             {effectiveTrendValue}
           </div>
         )}
       </div>
 
-      <p className="text-xl font-bold text-[#2E3D28] dark:text-[#E6E8EE] leading-none mb-1 tracking-tight">
+      <p className="text-xl font-bold text-[var(--color-text-primary)] leading-none mb-1 tracking-tight">
         {value}
       </p>
-      <p className="text-xs font-medium text-[#485942] dark:text-[#A0A6B5]">{label || title}</p>
+      <p className="text-xs font-medium text-[var(--color-text-secondary)]">{label || title}</p>
 
       {effectiveSubtitle && (
-        <p className="text-xs text-[#7A8A6E] dark:text-[#6B7184] mt-1">{effectiveSubtitle}</p>
+        <p className="text-xs text-[var(--color-text-muted)] mt-1">{effectiveSubtitle}</p>
       )}
     </div>
   );

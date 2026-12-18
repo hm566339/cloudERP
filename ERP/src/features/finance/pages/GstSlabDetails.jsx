@@ -127,29 +127,29 @@ export default function GstSlabDetails() {
           {/* KPI Dashboard */}
           <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-2 xl:gap-4 pb-6">
             <div className="bg-white dark:bg-[#161922] p-4 rounded-xl border border-zinc-200 dark:border-[#2A2F3D] shadow-sm flex flex-col justify-center">
-              <p className="text-[8.8px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Total GST Rate</p>
+              <p className="text-[10px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Total GST Rate</p>
               <p className="text-lg font-bold text-blue-600 dark:text-blue-400">{totalRate}%</p>
             </div>
             <div className="bg-white dark:bg-[#161922] p-4 rounded-xl border border-zinc-200 dark:border-[#2A2F3D] shadow-sm flex flex-col justify-center">
-              <p className="text-[8.8px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Taxable Value</p>
+              <p className="text-[10px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Taxable Value</p>
               <p className="text-lg font-bold text-zinc-900 dark:text-zinc-100">₹{(gstSummary.totalTaxableValue || 0).toLocaleString(undefined, {minimumFractionDigits: 2})}</p>
             </div>
             <div className="bg-white dark:bg-[#161922] p-4 rounded-xl border border-zinc-200 dark:border-[#2A2F3D] shadow-sm flex flex-col justify-center">
-              <p className="text-[8.8px] font-bold text-emerald-600 dark:text-emerald-400 uppercase tracking-wider mb-1">Total GST Collected</p>
+              <p className="text-[10px] font-bold text-emerald-600 dark:text-emerald-400 uppercase tracking-wider mb-1">Total GST Collected</p>
               <p className="text-lg font-bold text-emerald-700 dark:text-emerald-300">₹{(gstSummary.totalGstCollected || 0).toLocaleString(undefined, {minimumFractionDigits: 2})}</p>
             </div>
             <div className="bg-white dark:bg-[#161922] p-4 rounded-xl border border-zinc-200 dark:border-[#2A2F3D] shadow-sm flex flex-col justify-center">
-              <p className="text-[8.8px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Net Liability</p>
+              <p className="text-[10px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Net Liability</p>
               <p className={`text-lg font-bold ${(slab.netGstLiability || 0) > 0 ? 'text-red-600 dark:text-red-400' : 'text-emerald-600 dark:text-emerald-400'}`}>
                 ₹{Math.abs(slab.netGstLiability || 0).toLocaleString(undefined, {minimumFractionDigits: 2})}
               </p>
             </div>
             <div className="bg-white dark:bg-[#161922] p-4 rounded-xl border border-zinc-200 dark:border-[#2A2F3D] shadow-sm flex flex-col justify-center">
-              <p className="text-[8.8px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Linked Products</p>
+              <p className="text-[10px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Linked Products</p>
               <p className="text-lg font-bold text-zinc-900 dark:text-zinc-100">{slab.totalLinkedProducts || 0}</p>
             </div>
             <div className="bg-white dark:bg-[#161922] p-4 rounded-xl border border-zinc-200 dark:border-[#2A2F3D] shadow-sm flex flex-col justify-center">
-              <p className="text-[8.8px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Sales / Purchases</p>
+              <p className="text-[10px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Sales / Purchases</p>
               <p className="text-lg font-bold text-zinc-900 dark:text-zinc-100">{slab.totalSalesInvoices || 0} / {slab.totalPurchaseBills || 0}</p>
             </div>
           </div>
@@ -161,7 +161,7 @@ export default function GstSlabDetails() {
                 <button
                   key={tab.id}
                   onClick={() => setActiveTab(tab.id)}
-                  className={`flex items-center justify-center gap-2 px-2 py-2 text-xs xl:text-[10.4px] font-semibold rounded-lg transition-all outline-none ${
+                  className={`flex items-center justify-center gap-2 px-2 py-2 text-xs xl:text-xs font-semibold rounded-lg transition-all outline-none ${
                     activeTab === tab.id 
                       ? 'bg-white dark:bg-[#161922] text-zinc-900 dark:text-zinc-100 shadow-sm border border-zinc-200/60 dark:border-[#2A2F3D]' 
                       : 'text-zinc-500 dark:text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 hover:bg-zinc-100/50 dark:hover:bg-[#222736]'
@@ -183,7 +183,7 @@ export default function GstSlabDetails() {
                 
                 <div className="bg-white dark:bg-[#161922] rounded-xl shadow-sm border border-zinc-200 dark:border-[#2A2F3D] overflow-hidden">
                   <div className="px-5 py-4 border-b border-zinc-100 dark:border-[#2A2F3D] bg-zinc-50/50 dark:bg-[#1D212C]">
-                    <h3 className="text-[10.4px] font-bold text-zinc-800 dark:text-zinc-100 uppercase tracking-wider">Tax Configuration</h3>
+                    <h3 className="text-xs font-bold text-zinc-800 dark:text-zinc-100 uppercase tracking-wider">Tax Configuration</h3>
                   </div>
                   <div className="p-5">
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -225,31 +225,31 @@ export default function GstSlabDetails() {
             {activeTab === 'summary' && (
               <div className="bg-white dark:bg-[#161922] rounded-xl shadow-sm border border-zinc-200 dark:border-[#2A2F3D] overflow-hidden animate-in fade-in">
                 <div className="px-5 py-4 border-b border-zinc-100 dark:border-[#2A2F3D] bg-zinc-50/50 dark:bg-[#1D212C]">
-                  <h3 className="text-[10.4px] font-bold text-zinc-800 dark:text-zinc-100 uppercase tracking-wider">GST Summary</h3>
+                  <h3 className="text-xs font-bold text-zinc-800 dark:text-zinc-100 uppercase tracking-wider">GST Summary</h3>
                 </div>
                 <div className="p-5 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
                   <div className="p-4 bg-zinc-50 dark:bg-[#1D212C] rounded-lg border border-zinc-100 dark:border-[#2A2F3D]">
-                    <p className="text-[8.8px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Total Taxable Value</p>
+                    <p className="text-[10px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Total Taxable Value</p>
                     <p className="text-lg font-bold text-zinc-900 dark:text-zinc-100">₹{(gstSummary.totalTaxableValue || 0).toLocaleString(undefined, {minimumFractionDigits: 2})}</p>
                   </div>
                   <div className="p-4 bg-zinc-50 dark:bg-[#1D212C] rounded-lg border border-zinc-100 dark:border-[#2A2F3D]">
-                    <p className="text-[8.8px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Total CGST Collected</p>
+                    <p className="text-[10px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Total CGST Collected</p>
                     <p className="text-lg font-bold text-zinc-900 dark:text-zinc-100">₹{(gstSummary.totalCgstCollected || 0).toLocaleString(undefined, {minimumFractionDigits: 2})}</p>
                   </div>
                   <div className="p-4 bg-zinc-50 dark:bg-[#1D212C] rounded-lg border border-zinc-100 dark:border-[#2A2F3D]">
-                    <p className="text-[8.8px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Total SGST Collected</p>
+                    <p className="text-[10px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Total SGST Collected</p>
                     <p className="text-lg font-bold text-zinc-900 dark:text-zinc-100">₹{(gstSummary.totalSgstCollected || 0).toLocaleString(undefined, {minimumFractionDigits: 2})}</p>
                   </div>
                   <div className="p-4 bg-zinc-50 dark:bg-[#1D212C] rounded-lg border border-zinc-100 dark:border-[#2A2F3D]">
-                    <p className="text-[8.8px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Total IGST Collected</p>
+                    <p className="text-[10px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Total IGST Collected</p>
                     <p className="text-lg font-bold text-emerald-600 dark:text-emerald-400">₹{(gstSummary.totalIgstCollected || 0).toLocaleString(undefined, {minimumFractionDigits: 2})}</p>
                   </div>
                   <div className="p-4 bg-zinc-50 dark:bg-[#1D212C] rounded-lg border border-zinc-100 dark:border-[#2A2F3D]">
-                    <p className="text-[8.8px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Total CESS Collected</p>
+                    <p className="text-[10px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Total CESS Collected</p>
                     <p className="text-lg font-bold text-zinc-900 dark:text-zinc-100">₹{(gstSummary.totalCessCollected || 0).toLocaleString(undefined, {minimumFractionDigits: 2})}</p>
                   </div>
                   <div className="p-4 bg-blue-50 dark:bg-blue-950/30 rounded-lg border border-blue-200 dark:border-blue-800">
-                    <p className="text-[8.8px] font-bold text-blue-600 dark:text-blue-400 uppercase tracking-wider mb-1">Total GST Amount</p>
+                    <p className="text-[10px] font-bold text-blue-600 dark:text-blue-400 uppercase tracking-wider mb-1">Total GST Amount</p>
                     <p className="text-xl font-bold text-blue-800 dark:text-blue-200">₹{(gstSummary.totalGstAmount || 0).toLocaleString(undefined, {minimumFractionDigits: 2})}</p>
                   </div>
                 </div>
@@ -261,7 +261,7 @@ export default function GstSlabDetails() {
                 {linkedProducts.length > 0 ? (
                   <div className="overflow-x-auto">
                     <table className="erp-table">
-                      <thead className="bg-zinc-50 dark:bg-[#1D212C] border-b border-zinc-200 dark:border-[#2A2F3D] text-zinc-500 dark:text-zinc-400 font-bold uppercase tracking-wider text-[8.8px]">
+                      <thead className="bg-zinc-50 dark:bg-[#1D212C] border-b border-zinc-200 dark:border-[#2A2F3D] text-zinc-500 dark:text-zinc-400 font-bold uppercase tracking-wider text-[10px]">
                         <tr>
                           <th className="p-4">Item Code</th>
                           <th className="p-4">Item Name</th>
@@ -308,7 +308,7 @@ export default function GstSlabDetails() {
                 {salesTransactions.length > 0 ? (
                   <div className="overflow-x-auto">
                     <table className="erp-table">
-                      <thead className="bg-zinc-50 dark:bg-[#1D212C] border-b border-zinc-200 dark:border-[#2A2F3D] text-zinc-500 dark:text-zinc-400 font-bold uppercase tracking-wider text-[8.8px]">
+                      <thead className="bg-zinc-50 dark:bg-[#1D212C] border-b border-zinc-200 dark:border-[#2A2F3D] text-zinc-500 dark:text-zinc-400 font-bold uppercase tracking-wider text-[10px]">
                         <tr>
                           <th className="p-4">Invoice Number</th>
                           <th className="p-4">Invoice Date</th>
@@ -353,7 +353,7 @@ export default function GstSlabDetails() {
                 {purchaseTransactions.length > 0 ? (
                   <div className="overflow-x-auto">
                     <table className="erp-table">
-                      <thead className="bg-zinc-50 dark:bg-[#1D212C] border-b border-zinc-200 dark:border-[#2A2F3D] text-zinc-500 dark:text-zinc-400 font-bold uppercase tracking-wider text-[8.8px]">
+                      <thead className="bg-zinc-50 dark:bg-[#1D212C] border-b border-zinc-200 dark:border-[#2A2F3D] text-zinc-500 dark:text-zinc-400 font-bold uppercase tracking-wider text-[10px]">
                         <tr>
                           <th className="p-4">Invoice Number</th>
                           <th className="p-4">Invoice Date</th>
@@ -428,19 +428,19 @@ export default function GstSlabDetails() {
             {activeTab === 'audit' && (
               <div className="bg-white dark:bg-[#161922] rounded-xl shadow-sm border border-zinc-200 dark:border-[#2A2F3D] overflow-hidden animate-in fade-in">
                 <div className="px-5 py-4 border-b border-zinc-100 dark:border-[#2A2F3D] bg-zinc-50/50 dark:bg-[#1D212C]">
-                  <h3 className="text-[10.4px] font-bold text-zinc-800 dark:text-zinc-100 uppercase tracking-wider">Audit Trail</h3>
+                  <h3 className="text-xs font-bold text-zinc-800 dark:text-zinc-100 uppercase tracking-wider">Audit Trail</h3>
                 </div>
                 <div className="p-6">
                   <dl className="grid grid-cols-1 md:grid-cols-2 gap-8">
                     <div>
-                      <dt className="text-[8.8px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-2">Created Information</dt>
+                      <dt className="text-[10px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-2">Created Information</dt>
                       <dd className="bg-zinc-50 dark:bg-[#1D212C] p-4 rounded-lg border border-zinc-100 dark:border-[#2A2F3D]">
                         <p className="text-sm font-medium text-zinc-900 dark:text-zinc-100">By: {slab.createdBy || 'System'}</p>
                         <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-1">At: {slab.createdAt ? new Date(slab.createdAt).toLocaleString() : '-'}</p>
                       </dd>
                     </div>
                     <div>
-                      <dt className="text-[8.8px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-2">Last Updated Information</dt>
+                      <dt className="text-[10px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-2">Last Updated Information</dt>
                       <dd className="bg-zinc-50 dark:bg-[#1D212C] p-4 rounded-lg border border-zinc-100 dark:border-[#2A2F3D]">
                         <p className="text-sm font-medium text-zinc-900 dark:text-zinc-100">By: {slab.updatedBy || 'System'}</p>
                         <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-1">At: {slab.updatedAt ? new Date(slab.updatedAt).toLocaleString() : '-'}</p>

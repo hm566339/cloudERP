@@ -199,7 +199,7 @@ const JournalEntryOverview = ({ journalId, selectedCompany }) => {
           </div>
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs whitespace-nowrap">
-              <thead className="bg-zinc-50/70 dark:bg-[#1D212C] border-b border-zinc-200 dark:border-[#2A2F3D] text-[8.5px] font-bold text-zinc-500 dark:text-[#A0A6B5] uppercase tracking-wider">
+              <thead className="bg-zinc-50/70 dark:bg-[#1D212C] border-b border-zinc-200 dark:border-[#2A2F3D] text-[10px] font-bold text-zinc-500 dark:text-[#A0A6B5] uppercase tracking-wider">
                 <tr>
                   <th className="px-4 py-2.5 text-center w-12">#</th>
                   <th className="px-4 py-2.5">Account Code</th>

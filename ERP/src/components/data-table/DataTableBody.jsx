@@ -450,7 +450,7 @@ export default function DataTableBody({
 
                                       return (
                                         <div key={colKey} className="space-y-0.5 min-w-0">
-                                          <span className="text-[9.5px] uppercase font-bold text-zinc-400 dark:text-[#6B7184] tracking-wider block truncate">
+                                          <span className="text-[11px] uppercase font-bold text-zinc-400 dark:text-[#6B7184] tracking-wider block truncate">
                                             {col.label || col.header || colKey}
                                           </span>
                                             <div className="text-zinc-800 dark:text-[#E6E8EE] font-medium text-xs">

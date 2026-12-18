@@ -93,12 +93,12 @@ export default function ShortcutHelpModal() {
                           <span>{item.label}</span>
                           {!allowed && <Lock size={11} className="text-zinc-400 shrink-0" title="No module permission" />}
                         </div>
-                        <p className="text-[10.5px] text-zinc-500 dark:text-[#A0A6B5] leading-snug mt-0.5">
+                        <p className="text-xs text-zinc-500 dark:text-[#A0A6B5] leading-snug mt-0.5">
                           {item.description}
                         </p>
                       </div>
                       <div className="flex items-center gap-1 shrink-0">
-                        <kbd className="px-2 py-0.5 text-[10.5px] font-mono font-semibold rounded bg-zinc-100 dark:bg-[#222736] text-zinc-700 dark:text-[#E6E8EE] border border-zinc-300 dark:border-[#3A4154] shadow-2xs">
+                        <kbd className="px-2 py-0.5 text-xs font-mono font-semibold rounded bg-zinc-100 dark:bg-[#222736] text-zinc-700 dark:text-[#E6E8EE] border border-zinc-300 dark:border-[#3A4154] shadow-2xs">
                           {item.keys}
                         </kbd>
                         {item.altKeys && (

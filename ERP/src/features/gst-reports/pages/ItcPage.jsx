@@ -369,7 +369,7 @@ export default function ItcPage() {
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-3 pt-1">
             {isSystemAdmin && (
               <div>
-                <label className="text-[8.8px] font-semibold text-zinc-600 dark:text-zinc-400 mb-1 block">
+                <label className="text-[10px] font-semibold text-zinc-600 dark:text-zinc-400 mb-1 block">
                   Company ID
                 </label>
                 <input
@@ -381,7 +381,7 @@ export default function ItcPage() {
               </div>
             )}
             <div>
-              <label className="text-[8.8px] font-semibold text-zinc-600 dark:text-zinc-400 mb-1 block">
+              <label className="text-[10px] font-semibold text-zinc-600 dark:text-zinc-400 mb-1 block">
                 Branch ID
               </label>
               <input
@@ -392,7 +392,7 @@ export default function ItcPage() {
               />
             </div>
             <div>
-              <label className="text-[8.8px] font-semibold text-zinc-600 dark:text-zinc-400 mb-1 block">
+              <label className="text-[10px] font-semibold text-zinc-600 dark:text-zinc-400 mb-1 block">
                 GST Registration ID
               </label>
               <input
@@ -403,7 +403,7 @@ export default function ItcPage() {
               />
             </div>
             <div>
-              <label className="text-[8.8px] font-semibold text-zinc-600 dark:text-zinc-400 mb-1 block">
+              <label className="text-[10px] font-semibold text-zinc-600 dark:text-zinc-400 mb-1 block">
                 Financial Year ID
               </label>
               <input
@@ -414,13 +414,13 @@ export default function ItcPage() {
               />
             </div>
             <div>
-              <label className="text-[8.8px] font-semibold text-zinc-600 dark:text-zinc-400 mb-1 block">
+              <label className="text-[10px] font-semibold text-zinc-600 dark:text-zinc-400 mb-1 block">
                 Invoice Type
               </label>
               <CustomSelect
                 value={filters.invoiceType}
                 onChange={(e) => handleFilterChange('invoiceType', e.target.value)}
-                className="w-full h-8 px-2.5 bg-white dark:bg-card-dark border border-zinc-200 dark:border-border-dark rounded-md text-[10.4px] text-zinc-800 dark:text-[#E6E8EE] focus:border-primary outline-none cursor-pointer"
+                className="w-full h-8 px-2.5 bg-white dark:bg-card-dark border border-zinc-200 dark:border-border-dark rounded-md text-xs text-zinc-800 dark:text-[#E6E8EE] focus:border-primary outline-none cursor-pointer"
               >
                 <option value="ALL">All Types</option>
                 <option value="B2B">B2B (Business to Business)</option>
@@ -428,7 +428,7 @@ export default function ItcPage() {
               </CustomSelect>
             </div>
             <div>
-              <label className="text-[8.8px] font-semibold text-zinc-600 dark:text-zinc-400 mb-1 block">
+              <label className="text-[10px] font-semibold text-zinc-600 dark:text-zinc-400 mb-1 block">
                 State Code
               </label>
               <input
@@ -441,7 +441,7 @@ export default function ItcPage() {
               />
             </div>
             <div>
-              <label className="text-[8.8px] font-semibold text-zinc-600 dark:text-zinc-400 mb-1 block">
+              <label className="text-[10px] font-semibold text-zinc-600 dark:text-zinc-400 mb-1 block">
                 GST Rate (%)
               </label>
               <input
@@ -453,7 +453,7 @@ export default function ItcPage() {
               />
             </div>
             <div>
-              <label className="text-[8.8px] font-semibold text-zinc-600 dark:text-zinc-400 mb-1 block">
+              <label className="text-[10px] font-semibold text-zinc-600 dark:text-zinc-400 mb-1 block">
                 HSN/SAC Code
               </label>
               <input
@@ -465,7 +465,7 @@ export default function ItcPage() {
               />
             </div>
             <div>
-              <label className="text-[8.8px] font-semibold text-zinc-600 dark:text-zinc-400 mb-1 block">
+              <label className="text-[10px] font-semibold text-zinc-600 dark:text-zinc-400 mb-1 block">
                 Vendor ID
               </label>
               <input
@@ -522,7 +522,7 @@ export default function ItcPage() {
                 </div>
 
                 <div className="overflow-x-auto">
-                  <table className="w-full text-left text-[10.4px] min-w-[640px]">
+                  <table className="w-full text-left text-xs min-w-[640px]">
                     <thead className="bg-zinc-50 dark:bg-[#161922] border-b border-zinc-200 dark:border-[#2A2F3D] text-zinc-600 dark:text-[#A0A6B5] font-semibold uppercase tracking-wider text-xs whitespace-nowrap">
                       <tr>
                         <th className="p-3.5 w-[25%] border-r border-zinc-200 dark:border-border-dark">Category</th>

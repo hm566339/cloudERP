@@ -424,7 +424,7 @@ export default function RecordExpenseModal({
           {/* Form Fields: Only user-input fields (Claim Date & Expense Request) */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <label className="text-[8.8px] font-bold text-zinc-500 dark:text-[#A0A6B5] uppercase tracking-wider mb-1 block">
+              <label className="text-[10px] font-bold text-zinc-500 dark:text-[#A0A6B5] uppercase tracking-wider mb-1 block">
                 Claim Date <span className="text-rose-500">*</span>
               </label>
               <input
@@ -444,7 +444,7 @@ export default function RecordExpenseModal({
             </div>
 
             <div>
-              <label className="text-[8.8px] font-bold text-zinc-500 dark:text-[#A0A6B5] uppercase tracking-wider mb-1 block">
+              <label className="text-[10px] font-bold text-zinc-500 dark:text-[#A0A6B5] uppercase tracking-wider mb-1 block">
                 Expense Request (Optional)
               </label>
               <CustomSelect
@@ -632,7 +632,7 @@ export default function RecordExpenseModal({
           {/* Multi-Line Items Table */}
           <div className="space-y-2">
             <div className="flex items-center justify-between">
-              <label className="text-[8.8px] font-bold text-zinc-700 dark:text-[#E6E8EE] uppercase tracking-wider">
+              <label className="text-[10px] font-bold text-zinc-700 dark:text-[#E6E8EE] uppercase tracking-wider">
                 Expense Line Items <span className="text-rose-500">*</span>
               </label>
               <button

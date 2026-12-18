@@ -31,8 +31,8 @@ export default function PurchaseRequisitionItemsTable({
 }) {
   const colTemplate = 'grid-cols-[3%_13%_11%_8%_8%_8%_11%_10%_10%_12%_6%]';
   const field = (hasErr = false) =>
-    `input-field w-full h-8 text-[8.8px] text-zinc-700 dark:text-zinc-200 bg-white dark:bg-surface-dark ${hasErr ? 'border-rose-300' : ''}`;
-  const errText = 'text-[7.2px] text-rose-600 mt-0.5 font-medium';
+    `input-field w-full h-8 text-[10px] text-zinc-700 dark:text-zinc-200 bg-white dark:bg-surface-dark ${hasErr ? 'border-rose-300' : ''}`;
+  const errText = 'text-[10px] text-rose-600 mt-0.5 font-medium';
 
   return (
     <>
@@ -47,7 +47,7 @@ export default function PurchaseRequisitionItemsTable({
       <div className="px-4 py-2.5 bg-zinc-50/80 dark:bg-card-dark border-b border-zinc-200 dark:border-border-dark flex justify-between items-center flex-none sticky top-0 z-20">
         <div className="flex items-center gap-2">
           <h3 className="text-xs font-bold text-zinc-800 dark:text-zinc-200 uppercase tracking-wider">Requested Items</h3>
-          <span className="text-[8.8px] font-medium text-zinc-500 dark:text-zinc-400 bg-white dark:bg-surface-dark px-2 py-0.5 rounded-full border border-zinc-200 dark:border-border-dark">
+          <span className="text-[10px] font-medium text-zinc-500 dark:text-zinc-400 bg-white dark:bg-surface-dark px-2 py-0.5 rounded-full border border-zinc-200 dark:border-border-dark">
             {items.length} {items.length === 1 ? 'item' : 'items'} requested
           </span>
         </div>
@@ -88,13 +88,13 @@ export default function PurchaseRequisitionItemsTable({
             {items.map((item, idx) => (
               <div key={idx} className={`grid ${colTemplate} w-full bg-white dark:bg-card-dark hover:bg-zinc-50/50 dark:hover:bg-hover-dark/40 min-w-0 border-b border-zinc-100 dark:border-[#2A2F3D] last:border-0 box-border`}>
                 {/* # */}
-                <div className="p-1 pt-2 pb-2 min-w-0 flex items-center justify-center text-[8.8px] text-zinc-400 dark:text-zinc-500 font-medium">
+                <div className="p-1 pt-2 pb-2 min-w-0 flex items-center justify-center text-[10px] text-zinc-400 dark:text-zinc-500 font-medium">
                   {idx + 1}
                 </div>
                 {/* ITEM NAME */}
                 <div className="p-1 pt-2 min-w-0">
                   <CustomSelect
-                    className="input-field w-full h-8 text-[8.8px] text-zinc-700 dark:text-zinc-200 bg-white dark:bg-surface-dark"
+                    className="input-field w-full h-8 text-[10px] text-zinc-700 dark:text-zinc-200 bg-white dark:bg-surface-dark"
                     value={item.productId || item.itemId || ''}
                     onChange={(e) => handleProductSelect(idx, e.target.value)}
                     searchable={true}
@@ -123,7 +123,7 @@ export default function PurchaseRequisitionItemsTable({
                           <button
                             type="button"
                             onClick={() => { closeDropdown(); handleOpenCreateProduct(searchTerm); }}
-                            className="w-full text-left px-3 py-2 text-[9.6px] text-primary hover:bg-zinc-50 dark:hover:bg-[#222736] flex items-center gap-1 font-medium"
+                            className="w-full text-left px-3 py-2 text-[11px] text-primary hover:bg-zinc-50 dark:hover:bg-[#222736] flex items-center gap-1 font-medium"
                           >
                             <Plus size={14} /> Create New Product "{searchTerm}"
                           </button>
@@ -178,7 +178,7 @@ export default function PurchaseRequisitionItemsTable({
                 {/* UNIT */}
                 <div className="p-1 pt-2 min-w-0">
                   <CustomSelect
-                    className="input-field w-full h-8 text-[8.8px] text-zinc-700 dark:text-zinc-200 bg-white dark:bg-surface-dark"
+                    className="input-field w-full h-8 text-[10px] text-zinc-700 dark:text-zinc-200 bg-white dark:bg-surface-dark"
                     value={item.unit || ''}
                     onChange={(e) => handleItemChange(idx, 'unit', e.target.value)}
                     searchable={true}
@@ -211,7 +211,7 @@ export default function PurchaseRequisitionItemsTable({
                 {/* WAREHOUSE */}
                 <div className="p-1 pt-2 min-w-0">
                   <CustomSelect
-                    className="input-field w-full h-8 text-[8.8px] text-zinc-700 dark:text-zinc-200 bg-white dark:bg-surface-dark"
+                    className="input-field w-full h-8 text-[10px] text-zinc-700 dark:text-zinc-200 bg-white dark:bg-surface-dark"
                     value={item.warehouseId || ''}
                     onChange={(e) => {
                       const newWarehouseId = e.target.value;
@@ -243,7 +243,7 @@ export default function PurchaseRequisitionItemsTable({
                 {/* LOCATION */}
                 <div className="p-1 pt-2 min-w-0">
                   <CustomSelect
-                    className="input-field w-full h-8 text-[8.8px] text-zinc-700 dark:text-zinc-200 bg-white dark:bg-surface-dark"
+                    className="input-field w-full h-8 text-[10px] text-zinc-700 dark:text-zinc-200 bg-white dark:bg-surface-dark"
                     value={item.locationId || ''}
                     onChange={(e) => handleItemChange(idx, 'locationId', e.target.value)}
                     searchable={true}

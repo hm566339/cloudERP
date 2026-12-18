@@ -12,7 +12,7 @@ const InvoiceLineItemRow = ({ item, products, productsLoading, companyId, isSyst
       <div className="p-1 pt-2 min-w-0">
         <CustomSelect
           className="w-full min-w-0"
-          buttonClassName={`w-full h-8 px-2 border rounded-md text-[8.8px] text-zinc-700 dark:text-[#E6E8EE] bg-white dark:bg-[#1D212C] flex items-center justify-between outline-none focus:border-zinc-400 focus:ring-1 focus:ring-zinc-900/10 ${error ? '!border-rose-500 !ring-1 !ring-rose-500/20' : 'border-zinc-200 dark:border-[#2A2F3D] hover:border-zinc-300 dark:hover:border-[#3A3F4D]'}`}
+          buttonClassName={`w-full h-8 px-2 border rounded-md text-[10px] text-zinc-700 dark:text-[#E6E8EE] bg-white dark:bg-[#1D212C] flex items-center justify-between outline-none focus:border-zinc-400 focus:ring-1 focus:ring-zinc-900/10 ${error ? '!border-rose-500 !ring-1 !ring-rose-500/20' : 'border-zinc-200 dark:border-[#2A2F3D] hover:border-zinc-300 dark:hover:border-[#3A3F4D]'}`}
           value={item.itemId || ''}
           onChange={e => onUpdate(item.id, 'itemId', e.target.value)}
           searchable={true}
@@ -28,7 +28,7 @@ const InvoiceLineItemRow = ({ item, products, productsLoading, companyId, isSyst
                     closeDropdown();
                     if (onAddNewItem) onAddNewItem(item.id, searchTerm);
                   }}
-                  className="w-full text-left px-3 py-2 text-[9.6px] text-primary hover:bg-zinc-50 dark:hover:bg-[#222736] flex items-center gap-1 font-medium"
+                  className="w-full text-left px-3 py-2 text-[11px] text-primary hover:bg-zinc-50 dark:hover:bg-[#222736] flex items-center gap-1 font-medium"
                 >
                   <Plus size={14} /> Create "{searchTerm}"
                 </button>
@@ -78,7 +78,7 @@ const InvoiceLineItemRow = ({ item, products, productsLoading, companyId, isSyst
             }
           }}
           onAddNew={() => setAddHsnSacTargetRowId(item.id)}
-          buttonClassName="w-full h-8 border border-zinc-200 dark:border-[#2A2F3D] rounded-md text-[8.8px] text-zinc-800 dark:text-[#E6E8EE] hover:border-zinc-300 dark:hover:border-[#3A3F4D] flex items-center justify-between bg-white dark:bg-[#1D212C]"
+          buttonClassName="w-full h-8 border border-zinc-200 dark:border-[#2A2F3D] rounded-md text-[10px] text-zinc-800 dark:text-[#E6E8EE] hover:border-zinc-300 dark:hover:border-[#3A3F4D] flex items-center justify-between bg-white dark:bg-[#1D212C]"
           placeholder="Select HSN/SAC"
           preSelectedCode={item.hsnSacCode}
           preSelectedName={item.hsnSacName}
@@ -88,7 +88,7 @@ const InvoiceLineItemRow = ({ item, products, productsLoading, companyId, isSyst
         <input
           type="text"
           placeholder="Description"
-          className="input-field w-full h-8 text-[8.8px] text-zinc-700 dark:text-[#E6E8EE] bg-white dark:bg-[#1D212C] truncate"
+          className="input-field w-full h-8 text-[10px] text-zinc-700 dark:text-[#E6E8EE] bg-white dark:bg-[#1D212C] truncate"
           value={item.description}
           onChange={e => onUpdate(item.id, 'description', e.target.value)}
         />
@@ -98,7 +98,7 @@ const InvoiceLineItemRow = ({ item, products, productsLoading, companyId, isSyst
           type="number"
           min="0.01"
           step="0.01"
-          className="input-field w-full h-8 text-center text-[8.8px]"
+          className="input-field w-full h-8 text-center text-[10px]"
           value={item.quantity % 1 === 0 ? parseInt(item.quantity) : item.quantity}
           onChange={e => onUpdate(item.id, 'quantity', e.target.value)}
           required
@@ -109,7 +109,7 @@ const InvoiceLineItemRow = ({ item, products, productsLoading, companyId, isSyst
           type="number"
           min="0"
           step="0.01"
-          className="input-field w-full h-8 text-right text-[8.8px]"
+          className="input-field w-full h-8 text-right text-[10px]"
           value={item.unitPrice}
           onChange={e => onUpdate(item.id, 'unitPrice', e.target.value)}
           required
@@ -119,7 +119,7 @@ const InvoiceLineItemRow = ({ item, products, productsLoading, companyId, isSyst
         <input
           type="text"
           placeholder="e.g. PCS"
-          className="input-field w-full h-8 text-center text-[8.8px] uppercase"
+          className="input-field w-full h-8 text-center text-[10px] uppercase"
           value={item.unit}
           onChange={e => onUpdate(item.id, 'unit', e.target.value)}
         />
@@ -131,7 +131,7 @@ const InvoiceLineItemRow = ({ item, products, productsLoading, companyId, isSyst
           max="100"
           step="0.01"
           placeholder="0"
-          className="input-field w-full h-8 text-center text-[8.8px]"
+          className="input-field w-full h-8 text-center text-[10px]"
           value={item.discountPercentage || 0}
           onChange={e => onUpdate(item.id, 'discountPercentage', e.target.value)}
         />
@@ -174,7 +174,7 @@ const InvoiceLineItemRow = ({ item, products, productsLoading, companyId, isSyst
       </div>
 
       {/* Total */}
-      <div className="p-1 pt-2 min-w-0 flex items-center justify-end pr-2 text-[8.8px] font-semibold text-zinc-800 dark:text-[#E6E8EE] truncate">
+      <div className="p-1 pt-2 min-w-0 flex items-center justify-end pr-2 text-[10px] font-semibold text-zinc-800 dark:text-[#E6E8EE] truncate">
         {new Intl.NumberFormat('en-IN', { style: 'currency', currency: currency || 'INR' }).format(item.totalAmount || 0)}
       </div>
 

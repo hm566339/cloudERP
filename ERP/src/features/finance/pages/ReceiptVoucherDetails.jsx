@@ -168,7 +168,7 @@ export default function ReceiptVoucherDetails() {
 
           {/* More Actions Dropdown */}
           <div className="relative group">
-            <button className="h-9 px-3 text-[10.4px] font-semibold text-white bg-zinc-900 hover:bg-zinc-800 dark:bg-zinc-800 dark:hover:bg-zinc-700 rounded-lg transition-all flex items-center gap-1.5 shadow-sm">
+            <button className="h-9 px-3 text-xs font-semibold text-white bg-zinc-900 hover:bg-zinc-800 dark:bg-zinc-800 dark:hover:bg-zinc-700 rounded-lg transition-all flex items-center gap-1.5 shadow-sm">
               More Actions <MoreVertical size={14} className="text-zinc-400" />
             </button>
             <div className="absolute right-0 top-full mt-1 w-48 bg-white dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] rounded-xl shadow-lg opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all z-50 overflow-hidden">
@@ -365,31 +365,31 @@ export default function ReceiptVoucherDetails() {
                       </h4>
                       <div className="grid grid-cols-2 md:grid-cols-4 gap-6 bg-white dark:bg-[#1D212C] p-5 rounded-xl border border-zinc-100 dark:border-[#2A2F3D] shadow-sm">
                         <div>
-                          <p className="text-[8.8px] text-zinc-500 dark:text-zinc-400 font-medium mb-1">Receipt Number</p>
+                          <p className="text-[10px] text-zinc-500 dark:text-zinc-400 font-medium mb-1">Receipt Number</p>
                           <p className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">{receipt.receiptNo || '-'}</p>
                         </div>
                         <div>
-                          <p className="text-[8.8px] text-zinc-500 dark:text-zinc-400 font-medium mb-1">Receipt Date</p>
+                          <p className="text-[10px] text-zinc-500 dark:text-zinc-400 font-medium mb-1">Receipt Date</p>
                           <p className="text-sm font-medium text-zinc-800 dark:text-zinc-200">{receipt.receiptDate ? new Date(receipt.receiptDate).toLocaleDateString() : '-'}</p>
                         </div>
                         <div>
-                          <p className="text-[8.8px] text-zinc-500 dark:text-zinc-400 font-medium mb-1">Receipt Amount</p>
+                          <p className="text-[10px] text-zinc-500 dark:text-zinc-400 font-medium mb-1">Receipt Amount</p>
                           <p className="text-sm font-semibold text-emerald-600 dark:text-emerald-400">{ccy} {receipt.receiptAmount?.toLocaleString(undefined, {minimumFractionDigits: 2})}</p>
                         </div>
                         <div>
-                          <p className="text-[8.8px] text-zinc-500 dark:text-zinc-400 font-medium mb-1">Payment Mode</p>
+                          <p className="text-[10px] text-zinc-500 dark:text-zinc-400 font-medium mb-1">Payment Mode</p>
                           <p className="text-sm font-medium text-zinc-800 dark:text-zinc-200">{receipt.paymentMode || '-'}</p>
                         </div>
                         <div>
-                          <p className="text-[8.8px] text-zinc-500 dark:text-zinc-400 font-medium mb-1">Reference No</p>
+                          <p className="text-[10px] text-zinc-500 dark:text-zinc-400 font-medium mb-1">Reference No</p>
                           <p className="text-sm font-medium text-zinc-800 dark:text-zinc-200">{receipt.referenceNo || '-'}</p>
                         </div>
                         <div>
-                          <p className="text-[8.8px] text-zinc-500 dark:text-zinc-400 font-medium mb-1">Transaction Ref</p>
+                          <p className="text-[10px] text-zinc-500 dark:text-zinc-400 font-medium mb-1">Transaction Ref</p>
                           <p className="text-sm font-medium text-zinc-800 dark:text-zinc-200 break-all">{receipt.transactionReference || '-'}</p>
                         </div>
                         <div className="col-span-2">
-                          <p className="text-[8.8px] text-zinc-500 dark:text-zinc-400 font-medium mb-1">Remarks</p>
+                          <p className="text-[10px] text-zinc-500 dark:text-zinc-400 font-medium mb-1">Remarks</p>
                           <p className="text-sm text-zinc-700 dark:text-zinc-300">{receipt.remarks || '-'}</p>
                         </div>
                       </div>
@@ -401,29 +401,29 @@ export default function ReceiptVoucherDetails() {
                       </h4>
                       <div className="grid grid-cols-2 md:grid-cols-4 gap-6 bg-white dark:bg-[#1D212C] p-5 rounded-xl border border-zinc-100 dark:border-[#2A2F3D] shadow-sm">
                         <div className="col-span-2">
-                          <p className="text-[8.8px] text-zinc-500 dark:text-zinc-400 font-medium mb-1">Bank Name</p>
+                          <p className="text-[10px] text-zinc-500 dark:text-zinc-400 font-medium mb-1">Bank Name</p>
                           <p className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">{receipt.bankAccountInformation?.bankName || '-'}</p>
                         </div>
                         <div className="col-span-2">
-                          <p className="text-[8.8px] text-zinc-500 dark:text-zinc-400 font-medium mb-1">Bank Account / Branch</p>
+                          <p className="text-[10px] text-zinc-500 dark:text-zinc-400 font-medium mb-1">Bank Account / Branch</p>
                           <p className="text-sm font-medium text-zinc-800 dark:text-zinc-200">{receipt.bankAccountInformation?.bankAccount || '-'} {receipt.bankAccountInformation?.branch ? `(${receipt.bankAccountInformation.branch})` : ''}</p>
                         </div>
                         {receipt.receiptInstrumentDetails && (
                           <>
                             <div>
-                              <p className="text-[8.8px] text-zinc-500 dark:text-zinc-400 font-medium mb-1">Instrument No</p>
+                              <p className="text-[10px] text-zinc-500 dark:text-zinc-400 font-medium mb-1">Instrument No</p>
                               <p className="text-sm font-medium text-zinc-800 dark:text-zinc-200">{receipt.receiptInstrumentDetails.instrumentNumber || '-'}</p>
                             </div>
                             <div>
-                              <p className="text-[8.8px] text-zinc-500 dark:text-zinc-400 font-medium mb-1">Instrument Date</p>
+                              <p className="text-[10px] text-zinc-500 dark:text-zinc-400 font-medium mb-1">Instrument Date</p>
                               <p className="text-sm font-medium text-zinc-800 dark:text-zinc-200">{receipt.receiptInstrumentDetails.instrumentDate ? new Date(receipt.receiptInstrumentDetails.instrumentDate).toLocaleDateString() : '-'}</p>
                             </div>
                             <div>
-                              <p className="text-[8.8px] text-zinc-500 dark:text-zinc-400 font-medium mb-1">Drawn On Bank</p>
+                              <p className="text-[10px] text-zinc-500 dark:text-zinc-400 font-medium mb-1">Drawn On Bank</p>
                               <p className="text-sm font-medium text-zinc-800 dark:text-zinc-200">{receipt.receiptInstrumentDetails.drawnOnBank || '-'}</p>
                             </div>
                             <div>
-                              <p className="text-[8.8px] text-zinc-500 dark:text-zinc-400 font-medium mb-1">Clearing Date</p>
+                              <p className="text-[10px] text-zinc-500 dark:text-zinc-400 font-medium mb-1">Clearing Date</p>
                               <p className="text-sm font-medium text-zinc-800 dark:text-zinc-200">{receipt.receiptInstrumentDetails.clearingDate ? new Date(receipt.receiptInstrumentDetails.clearingDate).toLocaleDateString() : '-'}</p>
                             </div>
                           </>
@@ -437,19 +437,19 @@ export default function ReceiptVoucherDetails() {
                       </h4>
                       <div className="grid grid-cols-2 md:grid-cols-4 gap-6 bg-white dark:bg-[#1D212C] p-5 rounded-xl border border-zinc-100 dark:border-[#2A2F3D] shadow-sm">
                         <div className="col-span-2">
-                          <p className="text-[8.8px] text-zinc-500 dark:text-zinc-400 font-medium mb-1">Customer Name</p>
+                          <p className="text-[10px] text-zinc-500 dark:text-zinc-400 font-medium mb-1">Customer Name</p>
                           <p className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">{receipt.customerInformation?.customerName || '-'}</p>
                         </div>
                         <div>
-                          <p className="text-[8.8px] text-zinc-500 dark:text-zinc-400 font-medium mb-1">Customer Code</p>
+                          <p className="text-[10px] text-zinc-500 dark:text-zinc-400 font-medium mb-1">Customer Code</p>
                           <p className="text-sm font-medium text-zinc-800 dark:text-zinc-200">{receipt.customerInformation?.customerCode || '-'}</p>
                         </div>
                         <div>
-                          <p className="text-[8.8px] text-zinc-500 dark:text-zinc-400 font-medium mb-1">GSTIN</p>
+                          <p className="text-[10px] text-zinc-500 dark:text-zinc-400 font-medium mb-1">GSTIN</p>
                           <p className="text-sm font-medium text-zinc-800 dark:text-zinc-200">{receipt.customerInformation?.gstin || '-'}</p>
                         </div>
                         <div className="col-span-4">
-                          <p className="text-[8.8px] text-zinc-500 dark:text-zinc-400 font-medium mb-1">Receivable Account</p>
+                          <p className="text-[10px] text-zinc-500 dark:text-zinc-400 font-medium mb-1">Receivable Account</p>
                           <p className="text-sm font-medium text-zinc-800 dark:text-zinc-200 break-all">{receipt.customerInformation?.receivableAccount || '-'}</p>
                         </div>
                       </div>
@@ -505,19 +505,19 @@ export default function ReceiptVoucherDetails() {
                     {receipt.taxInformation ? (
                        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                           <div className="bg-white dark:bg-[#161922] p-4 rounded-xl border border-zinc-200 dark:border-[#2A2F3D] shadow-sm text-center">
-                            <p className="text-[8.8px] font-bold text-zinc-500 dark:text-zinc-400 uppercase mb-1">TDS Amount</p>
+                            <p className="text-[10px] font-bold text-zinc-500 dark:text-zinc-400 uppercase mb-1">TDS Amount</p>
                             <p className="text-lg font-bold text-rose-600 dark:text-rose-400">{ccy} {receipt.taxInformation.tdsAmount?.toLocaleString(undefined, {minimumFractionDigits: 2}) || '0.00'}</p>
                           </div>
                           <div className="bg-white dark:bg-[#161922] p-4 rounded-xl border border-zinc-200 dark:border-[#2A2F3D] shadow-sm text-center">
-                            <p className="text-[8.8px] font-bold text-zinc-500 dark:text-zinc-400 uppercase mb-1">TDS Section</p>
+                            <p className="text-[10px] font-bold text-zinc-500 dark:text-zinc-400 uppercase mb-1">TDS Section</p>
                             <p className="text-lg font-bold text-zinc-700 dark:text-zinc-300">{receipt.taxInformation.tdsSection || '-'}</p>
                           </div>
                           <div className="bg-white dark:bg-[#161922] p-4 rounded-xl border border-zinc-200 dark:border-[#2A2F3D] shadow-sm text-center">
-                            <p className="text-[8.8px] font-bold text-zinc-500 dark:text-zinc-400 uppercase mb-1">TDS Percentage</p>
+                            <p className="text-[10px] font-bold text-zinc-500 dark:text-zinc-400 uppercase mb-1">TDS Percentage</p>
                             <p className="text-lg font-bold text-zinc-700 dark:text-zinc-300">{receipt.taxInformation.tdsPercentage || '0'}%</p>
                           </div>
                           <div className="bg-white dark:bg-[#161922] p-4 rounded-xl border border-zinc-200 dark:border-[#2A2F3D] shadow-sm text-center">
-                            <p className="text-[8.8px] font-bold text-zinc-500 dark:text-zinc-400 uppercase mb-1">Exchange Gain/Loss</p>
+                            <p className="text-[10px] font-bold text-zinc-500 dark:text-zinc-400 uppercase mb-1">Exchange Gain/Loss</p>
                             <p className="text-lg font-bold text-zinc-700 dark:text-zinc-300">{ccy} {receipt.taxInformation.exchangeGainLossAmount?.toLocaleString(undefined, {minimumFractionDigits: 2}) || '0.00'}</p>
                           </div>
                        </div>
@@ -532,19 +532,19 @@ export default function ReceiptVoucherDetails() {
                       <>
                         <div className="grid grid-cols-2 md:grid-cols-4 gap-6 bg-white dark:bg-[#1D212C] p-5 rounded-xl border border-zinc-100 dark:border-[#2A2F3D] shadow-sm">
                           <div>
-                            <p className="text-[8.8px] text-zinc-500 dark:text-zinc-400 font-medium mb-1">Journal Number</p>
+                            <p className="text-[10px] text-zinc-500 dark:text-zinc-400 font-medium mb-1">Journal Number</p>
                             <p className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">{receipt.generalLedgerPosting.journalNumber || '-'}</p>
                           </div>
                           <div>
-                            <p className="text-[8.8px] text-zinc-500 dark:text-zinc-400 font-medium mb-1">Reverse Journal</p>
+                            <p className="text-[10px] text-zinc-500 dark:text-zinc-400 font-medium mb-1">Reverse Journal</p>
                             <p className="text-sm font-medium text-zinc-800 dark:text-zinc-200">{receipt.generalLedgerPosting.reverseJournalEntryId || '-'}</p>
                           </div>
                           <div>
-                            <p className="text-[8.8px] text-zinc-500 dark:text-zinc-400 font-medium mb-1">Posting Status</p>
+                            <p className="text-[10px] text-zinc-500 dark:text-zinc-400 font-medium mb-1">Posting Status</p>
                             <p className="text-sm font-medium text-zinc-800 dark:text-zinc-200">{receipt.generalLedgerPosting.postingStatus || '-'}</p>
                           </div>
                           <div>
-                            <p className="text-[8.8px] text-zinc-500 dark:text-zinc-400 font-medium mb-1">Posting Date</p>
+                            <p className="text-[10px] text-zinc-500 dark:text-zinc-400 font-medium mb-1">Posting Date</p>
                             <p className="text-sm font-medium text-zinc-800 dark:text-zinc-200">{receipt.generalLedgerPosting.postingDate ? new Date(receipt.generalLedgerPosting.postingDate).toLocaleString() : '-'}</p>
                           </div>
                         </div>
@@ -593,28 +593,28 @@ export default function ReceiptVoucherDetails() {
                         <div className="bg-white dark:bg-[#161922] p-4 rounded-xl border border-zinc-200 dark:border-[#2A2F3D] shadow-sm flex items-center gap-4">
                           <div className="w-10 h-10 rounded-lg bg-blue-50 dark:bg-blue-950/40 flex items-center justify-center text-blue-600 dark:text-blue-400"><Layers size={18} /></div>
                           <div>
-                            <p className="text-[8.8px] font-bold text-zinc-500 dark:text-zinc-400 uppercase">Receivable Ledger</p>
+                            <p className="text-[10px] font-bold text-zinc-500 dark:text-zinc-400 uppercase">Receivable Ledger</p>
                             <p className="text-sm font-semibold text-zinc-900 dark:text-zinc-100 mt-1 break-all">{receipt.ledgerImpact.receivableLedger || '-'}</p>
                           </div>
                         </div>
                         <div className="bg-white dark:bg-[#161922] p-4 rounded-xl border border-zinc-200 dark:border-[#2A2F3D] shadow-sm flex items-center gap-4">
                           <div className="w-10 h-10 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 flex items-center justify-center text-emerald-600 dark:text-emerald-400"><Layers size={18} /></div>
                           <div>
-                            <p className="text-[8.8px] font-bold text-zinc-500 dark:text-zinc-400 uppercase">Bank/Cash Ledger</p>
+                            <p className="text-[10px] font-bold text-zinc-500 dark:text-zinc-400 uppercase">Bank/Cash Ledger</p>
                             <p className="text-sm font-semibold text-zinc-900 dark:text-zinc-100 mt-1 break-all">{receipt.ledgerImpact.bankCashLedger || '-'}</p>
                           </div>
                         </div>
                         <div className="bg-white dark:bg-[#161922] p-4 rounded-xl border border-zinc-200 dark:border-[#2A2F3D] shadow-sm flex items-center gap-4">
                           <div className="w-10 h-10 rounded-lg bg-rose-50 dark:bg-rose-950/40 flex items-center justify-center text-rose-600 dark:text-rose-400"><Layers size={18} /></div>
                           <div>
-                            <p className="text-[8.8px] font-bold text-zinc-500 dark:text-zinc-400 uppercase">TDS Ledger</p>
+                            <p className="text-[10px] font-bold text-zinc-500 dark:text-zinc-400 uppercase">TDS Ledger</p>
                             <p className="text-sm font-semibold text-zinc-900 dark:text-zinc-100 mt-1 break-all">{receipt.ledgerImpact.tdsLedger || '-'}</p>
                           </div>
                         </div>
                         <div className="bg-white dark:bg-[#161922] p-4 rounded-xl border border-zinc-200 dark:border-[#2A2F3D] shadow-sm flex items-center gap-4">
                           <div className="w-10 h-10 rounded-lg bg-zinc-100 dark:bg-[#222736] flex items-center justify-center text-zinc-600 dark:text-zinc-400"><Layers size={18} /></div>
                           <div>
-                            <p className="text-[8.8px] font-bold text-zinc-500 dark:text-zinc-400 uppercase">Exchange Gain/Loss Ledger</p>
+                            <p className="text-[10px] font-bold text-zinc-500 dark:text-zinc-400 uppercase">Exchange Gain/Loss Ledger</p>
                             <p className="text-sm font-semibold text-zinc-900 dark:text-zinc-100 mt-1 break-all">{receipt.ledgerImpact.exchangeGainLossLedger || '-'}</p>
                           </div>
                         </div>
@@ -629,15 +629,15 @@ export default function ReceiptVoucherDetails() {
                     {receipt.receiptReconciliation ? (
                       <div className="grid grid-cols-2 md:grid-cols-3 gap-6 bg-white dark:bg-[#1D212C] p-5 rounded-xl border border-zinc-100 dark:border-[#2A2F3D] shadow-sm">
                         <div>
-                          <p className="text-[8.8px] text-zinc-500 dark:text-zinc-400 font-medium mb-1">Reconciliation Status</p>
+                          <p className="text-[10px] text-zinc-500 dark:text-zinc-400 font-medium mb-1">Reconciliation Status</p>
                           <p className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">{receipt.receiptReconciliation.reconciliationStatus || '-'}</p>
                         </div>
                         <div>
-                          <p className="text-[8.8px] text-zinc-500 dark:text-zinc-400 font-medium mb-1">Cleared Date</p>
+                          <p className="text-[10px] text-zinc-500 dark:text-zinc-400 font-medium mb-1">Cleared Date</p>
                           <p className="text-sm font-medium text-zinc-800 dark:text-zinc-200">{receipt.receiptReconciliation.clearedDate ? new Date(receipt.receiptReconciliation.clearedDate).toLocaleDateString() : '-'}</p>
                         </div>
                         <div>
-                          <p className="text-[8.8px] text-zinc-500 dark:text-zinc-400 font-medium mb-1">Bank Statement Ref</p>
+                          <p className="text-[10px] text-zinc-500 dark:text-zinc-400 font-medium mb-1">Bank Statement Ref</p>
                           <p className="text-sm font-medium text-zinc-800 dark:text-zinc-200">{receipt.receiptReconciliation.bankStatementReference || '-'}</p>
                         </div>
                       </div>
@@ -692,19 +692,19 @@ export default function ReceiptVoucherDetails() {
                       <>
                         <div className="grid grid-cols-2 md:grid-cols-4 gap-6 bg-white dark:bg-[#1D212C] p-5 rounded-xl border border-zinc-100 dark:border-[#2A2F3D] shadow-sm">
                           <div>
-                            <p className="text-[8.8px] text-zinc-500 dark:text-zinc-400 font-medium mb-1">Approval Status</p>
+                            <p className="text-[10px] text-zinc-500 dark:text-zinc-400 font-medium mb-1">Approval Status</p>
                             <p className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">{receipt.approvalWorkflow.approvalStatus || '-'}</p>
                           </div>
                           <div>
-                            <p className="text-[8.8px] text-zinc-500 dark:text-zinc-400 font-medium mb-1">Approved Date</p>
+                            <p className="text-[10px] text-zinc-500 dark:text-zinc-400 font-medium mb-1">Approved Date</p>
                             <p className="text-sm font-medium text-zinc-800 dark:text-zinc-200">{receipt.approvalWorkflow.approvedDate ? new Date(receipt.approvalWorkflow.approvedDate).toLocaleString() : '-'}</p>
                           </div>
                           <div className="col-span-2">
-                            <p className="text-[8.8px] text-zinc-500 dark:text-zinc-400 font-medium mb-1">Approved By</p>
+                            <p className="text-[10px] text-zinc-500 dark:text-zinc-400 font-medium mb-1">Approved By</p>
                             <p className="text-sm font-medium text-zinc-800 dark:text-zinc-200 break-all">{receipt.approvalWorkflow.approvedBy || '-'}</p>
                           </div>
                           <div className="col-span-4">
-                            <p className="text-[8.8px] text-zinc-500 dark:text-zinc-400 font-medium mb-1">Approval Notes</p>
+                            <p className="text-[10px] text-zinc-500 dark:text-zinc-400 font-medium mb-1">Approval Notes</p>
                             <p className="text-sm text-zinc-700 dark:text-zinc-300 whitespace-pre-wrap">{receipt.approvalWorkflow.approvalNotes || '-'}</p>
                           </div>
                         </div>
@@ -824,19 +824,19 @@ export default function ReceiptVoucherDetails() {
                       <>
                         <div className="grid grid-cols-2 md:grid-cols-4 gap-6 bg-white dark:bg-[#1D212C] p-5 rounded-xl border border-zinc-100 dark:border-[#2A2F3D] shadow-sm">
                           <div className="col-span-2">
-                            <p className="text-[8.8px] text-zinc-500 dark:text-zinc-400 font-medium mb-1 flex items-center gap-1"><User size={12}/> Created By</p>
+                            <p className="text-[10px] text-zinc-500 dark:text-zinc-400 font-medium mb-1 flex items-center gap-1"><User size={12}/> Created By</p>
                             <p className="text-sm font-semibold text-zinc-900 dark:text-zinc-100 break-all">{receipt.auditInformation.createdBy || '-'}</p>
                           </div>
                           <div className="col-span-2">
-                            <p className="text-[8.8px] text-zinc-500 dark:text-zinc-400 font-medium mb-1 flex items-center gap-1"><Calendar size={12}/> Created At</p>
+                            <p className="text-[10px] text-zinc-500 dark:text-zinc-400 font-medium mb-1 flex items-center gap-1"><Calendar size={12}/> Created At</p>
                             <p className="text-sm font-medium text-zinc-800 dark:text-zinc-200">{receipt.auditInformation.createdAt ? new Date(receipt.auditInformation.createdAt).toLocaleString() : '-'}</p>
                           </div>
                           <div className="col-span-2">
-                            <p className="text-[8.8px] text-zinc-500 dark:text-zinc-400 font-medium mb-1 flex items-center gap-1"><User size={12}/> Updated By</p>
+                            <p className="text-[10px] text-zinc-500 dark:text-zinc-400 font-medium mb-1 flex items-center gap-1"><User size={12}/> Updated By</p>
                             <p className="text-sm font-semibold text-zinc-900 dark:text-zinc-100 break-all">{receipt.auditInformation.updatedBy || '-'}</p>
                           </div>
                           <div className="col-span-2">
-                            <p className="text-[8.8px] text-zinc-500 dark:text-zinc-400 font-medium mb-1 flex items-center gap-1"><Calendar size={12}/> Updated At</p>
+                            <p className="text-[10px] text-zinc-500 dark:text-zinc-400 font-medium mb-1 flex items-center gap-1"><Calendar size={12}/> Updated At</p>
                             <p className="text-sm font-medium text-zinc-800 dark:text-zinc-200">{receipt.auditInformation.updatedAt ? new Date(receipt.auditInformation.updatedAt).toLocaleString() : '-'}</p>
                           </div>
                         </div>

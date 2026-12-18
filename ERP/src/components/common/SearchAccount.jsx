@@ -389,7 +389,7 @@ export default function SearchAccount({
                             <span className="text-xs font-bold text-zinc-900 dark:text-[#E6E8EE] truncate">
                               {item.title}
                             </span>
-                            <span className="px-1.5 py-0.2 rounded text-[8.5px] font-semibold bg-zinc-100 dark:bg-[#1D212C] text-zinc-600 dark:text-[#A0A6B5] border border-zinc-200 dark:border-[#2A2F3D] uppercase shrink-0">
+                            <span className="px-1.5 py-0.2 rounded text-[10px] font-semibold bg-zinc-100 dark:bg-[#1D212C] text-zinc-600 dark:text-[#A0A6B5] border border-zinc-200 dark:border-[#2A2F3D] uppercase shrink-0">
                               {item.category}
                             </span>
                           </div>
@@ -437,7 +437,7 @@ export default function SearchAccount({
                             {acc.groupName || acc.groupCode || 'Account Group'}
                           </span>
                           {acc.accountType && (
-                            <span className="px-1.5 py-0.2 rounded text-[8.5px] font-semibold bg-zinc-100 dark:bg-[#1D212C] text-zinc-600 dark:text-[#A0A6B5] border border-zinc-200 dark:border-[#2A2F3D] uppercase">
+                            <span className="px-1.5 py-0.2 rounded text-[10px] font-semibold bg-zinc-100 dark:bg-[#1D212C] text-zinc-600 dark:text-[#A0A6B5] border border-zinc-200 dark:border-[#2A2F3D] uppercase">
                               {acc.accountType}
                             </span>
                           )}

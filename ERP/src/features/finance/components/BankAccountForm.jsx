@@ -262,7 +262,7 @@ export default function BankAccountForm({ isOpen, onClose, initialData, onSubmit
             
             {isEditing && initialData?.glAccountCode && (
               <div className="md:col-span-2 mt-2 p-3 bg-zinc-50 dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] rounded-lg">
-                <p className="text-[8.8px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Generated GL Account</p>
+                <p className="text-[10px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Generated GL Account</p>
                 <p className="text-sm font-medium text-zinc-900 dark:text-[#E6E8EE]">
                   {initialData.glAccountCode} - {initialData.glAccountName}
                 </p>

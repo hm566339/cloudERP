@@ -253,7 +253,7 @@ const HsnSacMaster = () => {
       id: 'description',
       label: 'Description',
       sortable: true,
-      render: (val, row) => <div className="text-[10.4px] text-zinc-800 line-clamp-1 truncate" title={row.description}>{row.description || '-'}</div>
+      render: (val, row) => <div className="text-xs text-zinc-800 line-clamp-1 truncate" title={row.description}>{row.description || '-'}</div>
     },
     {
       id: 'type',
@@ -270,7 +270,7 @@ const HsnSacMaster = () => {
       id: 'gstSlabName',
       label: 'GST Rate',
       sortable: true,
-      render: (val, row) => <span className="text-[10.4px] font-medium text-zinc-800">{row.gstSlabName || '—'}</span>
+      render: (val, row) => <span className="text-xs font-medium text-zinc-800">{row.gstSlabName || '—'}</span>
     },
     {
       id: 'deleted',
@@ -424,7 +424,7 @@ const HsnSacMaster = () => {
           customAdvancedFilterRender={() => (
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4 mt-2">
               <div>
-                <label className="text-[8.8px] font-bold text-zinc-500 uppercase tracking-wider mb-1 block">
+                <label className="text-[10px] font-bold text-zinc-500 uppercase tracking-wider mb-1 block">
                   GST Slab
                 </label>
                 <GstSlabSelect

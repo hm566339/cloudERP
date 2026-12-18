@@ -296,27 +296,18 @@ export default function CompanySelect() {
     <div className="min-h-screen w-full flex font-sans bg-white dark:bg-[#0F1117] selection:bg-primary-500/30 overflow-hidden">
 
       {/* ── LEFT PANEL (Branding/Visual) ── */}
-      <div className="hidden lg:flex lg:w-5/12 xl:w-1/2 relative bg-zinc-950 flex-col justify-between p-12 overflow-hidden">
-        {/* Abstract Background Elements */}
-        <div className="absolute inset-0 z-0">
-          <div className="absolute top-[-20%] left-[-10%] w-[70%] h-[70%] rounded-full bg-primary-600/20 blur-[96px] mix-blend-screen animate-blob"></div>
-          <div className="absolute bottom-[-20%] right-[-10%] w-[60%] h-[60%] rounded-full bg-zinc-900/10 blur-[96px] mix-blend-screen animate-blob animation-delay-2000"></div>
-          <div className="absolute inset-0 bg-[url('/noise.svg')] opacity-20 mix-blend-overlay"></div>
-          <div className="absolute inset-0 bg-gradient-to-b from-transparent via-zinc-950/50 to-zinc-950"></div>
-        </div>
-
+      <div className="hidden lg:flex lg:w-5/12 xl:w-1/2 relative bg-zinc-950 flex-col justify-between p-12 overflow-hidden border-r border-zinc-800">
         {/* Logo Area */}
         <div className="relative z-10 mb-2 lg:mb-4">
           <MarkLogo variant="dark" className="w-48 lg:w-[280px] h-auto object-contain object-left" />
         </div>
 
         {/* Hero Text */}
-        <div className="relative z-10 max-w-lg mb-auto mt-auto py-6 animate-fade-in-up">
-          <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/10 border border-white/20 text-white text-xs lg:text-sm font-semibold mb-4 shadow-sm">
-            <Sparkles size={14} className="text-white" />
-            <span>Enterprise Resource Planning</span>
-          </div>
-          <h1 className="text-2xl lg:text-4xl xl:text-5xl font-display font-bold leading-tight tracking-tight mb-3 text-transparent bg-clip-text bg-gradient-to-r from-white to-zinc-400">
+        <div className="relative z-10 max-w-lg mb-auto mt-auto py-6">
+          <p className="text-xs font-semibold uppercase tracking-wider text-emerald-400 mb-3">
+            Enterprise Resource Planning
+          </p>
+          <h1 className="text-2xl lg:text-4xl xl:text-5xl font-display font-bold leading-tight tracking-tight mb-3 text-white">
             The intelligent platform for modern businesses.
           </h1>
           <p className="text-sm lg:text-base text-zinc-400 leading-relaxed mb-6">
@@ -364,7 +355,7 @@ export default function CompanySelect() {
             {currentUser && (
               <button
                 onClick={handleLogout}
-                className="flex items-center gap-2 px-4 py-2 text-[11.2px] font-bold text-zinc-600 dark:text-[#A0A6B5] hover:text-zinc-900 dark:hover:text-[#E6E8EE] hover:bg-zinc-100 dark:hover:bg-[#1D212C] rounded-xl transition-all duration-300"
+                className="flex items-center gap-2 px-4 py-2 text-xs font-semibold text-zinc-600 dark:text-[#A0A6B5] hover:text-zinc-900 dark:hover:text-[#E6E8EE] hover:bg-zinc-100 dark:hover:bg-[#1D212C] rounded-lg transition-colors duration-150"
               >
                 <LogOut size={16} />
                 Log Out
@@ -374,28 +365,28 @@ export default function CompanySelect() {
         </div>
 
         {/* Main Content Area */}
-        <div className="flex-1 flex flex-col justify-center max-w-lg w-full mx-auto px-6 py-8 sm:px-12 sm:py-12 animate-fade-in-up">
+        <div className="flex-1 flex flex-col justify-center max-w-lg w-full mx-auto px-6 py-8 sm:px-12 sm:py-12">
 
-          <div className="space-y-2 mb-10">
-            <h2 className="text-3xl sm:text-4xl font-display font-black tracking-tight text-zinc-900 dark:text-[#E6E8EE]">
+          <div className="space-y-2 mb-8">
+            <h2 className="text-3xl sm:text-4xl font-display font-bold tracking-tight text-zinc-900 dark:text-[#E6E8EE]">
               Select Workspace
             </h2>
-            <p className="text-[12px] sm:text-base text-zinc-500 dark:text-[#A0A6B5] font-medium">
+            <p className="text-sm sm:text-base text-zinc-500 dark:text-[#A0A6B5] font-medium">
               {currentUser ? `Welcome back, ${currentUser.name}. Choose an enterprise to continue.` : 'Choose an enterprise workspace to log in.'}
             </p>
           </div>
 
           <div className="relative min-h-[280px] flex flex-col">
-            <div className="relative group mb-6">
-              <span className="absolute inset-y-0 left-0 pl-5 flex items-center text-zinc-400 dark:text-[#6B7184] group-focus-within:text-primary-600 dark:group-focus-within:text-[#4C8DFF] transition-colors pointer-events-none z-10">
-                <Search size={20} />
+            <div className="relative group mb-5">
+              <span className="absolute inset-y-0 left-0 pl-4 flex items-center text-zinc-400 dark:text-[#6B7184] group-focus-within:text-primary-600 dark:group-focus-within:text-[#4C8DFF] transition-colors pointer-events-none z-10">
+                <Search size={18} />
               </span>
               <input
                 type="text"
                 placeholder="Search workspaces by name or code..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-full pl-14 pr-4 py-4 bg-zinc-50/80 dark:bg-[#161922] hover:bg-zinc-50 dark:hover:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] focus:bg-white dark:focus:bg-[#1D212C] focus:border-primary-500 focus:ring-4 focus:ring-primary-500/10 rounded-2xl text-[12px] font-semibold text-zinc-900 dark:text-[#E6E8EE] placeholder:text-zinc-400 dark:placeholder-[#6B7184] transition-all duration-300 outline-none shadow-sm"
+                className="w-full pl-11 pr-4 py-3 bg-zinc-50 dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] focus:bg-white dark:focus:bg-[#1D212C] focus:border-primary-500 focus:ring-2 focus:ring-primary-500/15 rounded-xl text-sm font-medium text-zinc-900 dark:text-[#E6E8EE] placeholder:text-zinc-400 dark:placeholder-[#6B7184] transition-colors duration-150 outline-none"
               />
             </div>
 
@@ -411,18 +402,17 @@ export default function CompanySelect() {
                     key={company.id}
                     onClick={() => handleSelect(company)}
                     disabled={isSelecting}
-                    className="w-full flex items-center justify-between p-4 bg-white dark:bg-[#161922] border border-zinc-200/80 dark:border-[#2A2F3D] rounded-2xl hover:border-primary-500/40 dark:hover:border-[#4C8DFF]/40 hover:shadow-[0_8px_20px_rgb(0,0,0,0.06)] transition-all duration-300 group active:scale-[0.98] text-left relative overflow-hidden disabled:opacity-60 disabled:cursor-not-allowed dark:hover:bg-[#1D212C]"
+                    className="w-full flex items-center justify-between p-4 bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-xl hover:border-primary-500/60 dark:hover:border-[#4C8DFF]/60 hover:bg-zinc-50/70 dark:hover:bg-[#1D212C] transition-colors duration-150 group text-left disabled:opacity-60 disabled:cursor-not-allowed"
                   >
-                    <div className="absolute inset-0 bg-gradient-to-br from-primary-500/[0.04] to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none"></div>
-                    <div className="flex items-center gap-4 relative z-10">
-                      <div className="w-12 h-12 bg-primary-50 dark:bg-primary-950/40 text-primary-600 dark:text-primary-400 rounded-xl flex items-center justify-center font-bold shrink-0 text-lg border border-primary-100/50 dark:border-primary-800/40 group-hover:bg-primary-100/50 dark:group-hover:bg-primary-900/40 transition-colors">
+                    <div className="flex items-center gap-4">
+                      <div className="w-11 h-11 bg-primary-50 dark:bg-primary-950/40 text-primary-600 dark:text-primary-400 rounded-lg flex items-center justify-center font-bold shrink-0 text-base border border-primary-100 dark:border-primary-800/40">
                         {company?.name?.charAt(0)?.toUpperCase() || '?'}
                       </div>
                       <div className="truncate">
-                        <p className="text-[12.8px] font-bold text-zinc-900 dark:text-[#E6E8EE] group-hover:text-primary-600 dark:group-hover:text-primary-400 transition-colors truncate">
+                        <p className="text-sm font-bold text-zinc-900 dark:text-[#E6E8EE] group-hover:text-primary-600 dark:group-hover:text-primary-400 transition-colors truncate">
                           {company.name}
                         </p>
-                        <p className="text-[10.4px] font-semibold text-zinc-500 dark:text-[#A0A6B5] uppercase tracking-wider truncate mt-0.5">
+                        <p className="text-xs font-semibold text-zinc-500 dark:text-[#A0A6B5] uppercase tracking-wider truncate mt-0.5">
                           Code: {company.code || company.id}
                         </p>
                       </div>
@@ -437,8 +427,8 @@ export default function CompanySelect() {
                   <div className="w-14 h-14 bg-white dark:bg-[#1D212C] rounded-2xl shadow-sm border border-zinc-200 dark:border-[#2A2F3D] flex items-center justify-center mb-5 text-zinc-400 dark:text-[#6B7184]">
                     <Search size={26} />
                   </div>
-                  <h3 className="text-[12.8px] font-bold text-zinc-900 dark:text-[#E6E8EE] mb-1.5">No Workspaces Found</h3>
-                  <p className="text-zinc-500 dark:text-[#A0A6B5] text-[11.2px] font-medium max-w-[160px]">
+                  <h3 className="text-sm font-bold text-zinc-900 dark:text-[#E6E8EE] mb-1.5">No Workspaces Found</h3>
+                  <p className="text-zinc-500 dark:text-[#A0A6B5] text-xs font-medium max-w-[160px]">
                     Try adjusting your search criteria
                   </p>
                 </div>

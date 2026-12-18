@@ -14,7 +14,7 @@ export default function AuditInformation({ createdAt, createdBy, updatedAt, upda
       >
         <div className="flex items-center gap-2">
           <History size={16} className="text-zinc-400 dark:text-[#6B7184]" />
-          <h3 className="text-[10.4px] font-bold text-zinc-800 dark:text-[#E6E8EE] uppercase tracking-wider">Audit Information</h3>
+          <h3 className="text-xs font-bold text-zinc-800 dark:text-[#E6E8EE] uppercase tracking-wider">Audit Information</h3>
         </div>
         {isExpanded ? <ChevronUp size={16} className="text-zinc-400 dark:text-[#6B7184]" /> : <ChevronDown size={16} className="text-zinc-400 dark:text-[#6B7184]" />}
       </button>

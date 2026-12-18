@@ -45,7 +45,7 @@ export default function LandingRoiCalculator() {
             <Calculator size={13} className="text-[#344454] dark:text-[#34B68A]" />
             <span>Interactive Value Assessment</span>
           </span>
-          <h2 className="text-3xl sm:text-4xl lg:text-5xl font-display font-black text-[#344454] dark:text-white tracking-tight">
+          <h2 className="text-3xl sm:text-4xl lg:text-5xl font-display font-bold text-[#344454] dark:text-white tracking-tight">
             Calculate Your Return on Investment
           </h2>
           <p className="text-sm sm:text-base text-[#475768] dark:text-[#8B9BB4] mt-4 leading-relaxed">
@@ -56,7 +56,7 @@ export default function LandingRoiCalculator() {
 
         {/* Calculator Main Box */}
         <RevealOnScroll>
-        <div className="rounded-3xl bg-[#ECEFF2] dark:bg-[#1C1F24] border border-[#CBD3DC] dark:border-[#343A43] p-6 sm:p-10 shadow-lg dark:shadow-none max-w-5xl mx-auto">
+        <div className="rounded-2xl bg-[#ECEFF2] dark:bg-[#1C1F24] border border-[#CBD3DC] dark:border-[#343A43] p-6 sm:p-10 shadow-lg dark:shadow-none max-w-5xl mx-auto">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
             {/* LEFT: Sliders Form with Quick Presets */}
             <div className="lg:col-span-7 space-y-5">
@@ -180,7 +180,7 @@ export default function LandingRoiCalculator() {
             </div>
 
             {/* RIGHT: Results Display Panel */}
-            <div className="lg:col-span-5 bg-[#344454] dark:bg-[#1C1F24] rounded-3xl p-6 sm:p-8 text-white flex flex-col justify-between border border-[#283542] dark:border-[#343A43] shadow-xl">
+            <div className="lg:col-span-5 bg-[#344454] dark:bg-[#1C1F24] rounded-2xl p-6 sm:p-8 text-white flex flex-col justify-between border border-[#283542] dark:border-[#343A43] shadow-xl">
               <div>
                 <div className="flex items-center justify-between pb-3 border-b border-[#475768] dark:border-[#343A43] text-xs">
                   <span className="text-[#D8DFE6] dark:text-[#8B9BB4] font-semibold flex items-center gap-1.5">

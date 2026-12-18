@@ -158,7 +158,7 @@ export default function LandingNavbar({ isAuthenticated, onOpenSignIn }) {
                 className="h-8 w-auto object-contain transition-transform duration-200 group-hover:scale-[1.03]"
               />
               <div className="flex items-center gap-2.5">
-                <span className="font-display font-black text-sm sm:text-[15px] text-[#344454] dark:text-[#E5E7EB] tracking-tight leading-none">
+                <span className="font-display font-bold text-sm sm:text-[15px] text-[#344454] dark:text-[#E5E7EB] tracking-tight leading-none">
                   MARK2 ERP
                 </span>
                 <span className="hidden sm:inline-block h-4 w-px bg-[#CBD3DC] dark:bg-[#343A43]" />

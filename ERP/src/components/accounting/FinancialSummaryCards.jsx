@@ -33,7 +33,7 @@ export default function FinancialSummaryCards({ cards = [] }) {
             className="bg-white dark:bg-[#161922] p-4 rounded-xl border border-zinc-200/90 dark:border-[#2A2F3D] shadow-2xs flex flex-col justify-between transition-all duration-200 hover:shadow-xs hover:border-zinc-300 dark:hover:border-[#3A4154]"
           >
             <div className="flex items-center justify-between gap-2 mb-2">
-              <span className="text-[9.5px] font-bold text-zinc-500 dark:text-[#A0A6B5] uppercase tracking-wider truncate" title={card.label}>
+              <span className="text-[11px] font-bold text-zinc-500 dark:text-[#A0A6B5] uppercase tracking-wider truncate" title={card.label}>
                 {card.label}
               </span>
               {IconComponent && (

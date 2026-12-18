@@ -208,7 +208,7 @@ export default function QuotationComparison() {
                   <div className="px-6 pb-6">
                     <div className="border border-dashed border-zinc-200 rounded-xl p-6 text-center">
                       <FileText className="mx-auto mb-2 text-zinc-300" size={24} />
-                      <p className="text-[10.4px] font-medium text-zinc-500">
+                      <p className="text-xs font-medium text-zinc-500">
                         Item-level pricing is not present in the quotation response. Totals from each quotation are compared below.
                       </p>
                     </div>
@@ -246,7 +246,7 @@ export default function QuotationComparison() {
                           </tr>
                         ))}
                         <tr className="bg-zinc-50/60">
-                          <td className="px-4 py-3 text-[10.4px] font-bold text-zinc-700 sticky left-0 bg-zinc-50/95 z-10">Taxable Amount</td>
+                          <td className="px-4 py-3 text-xs font-bold text-zinc-700 sticky left-0 bg-zinc-50/95 z-10">Taxable Amount</td>
                           {quotations.map((q, qi) => (
                             <td key={q.id} className={`px-4 py-3 text-right text-xs font-bold text-zinc-900 ${qi === 0 ? 'border-l border-zinc-200' : 'border-l border-zinc-100'}`}>
                               {fmt(q.taxableAmount)}
@@ -254,7 +254,7 @@ export default function QuotationComparison() {
                           ))}
                         </tr>
                         <tr>
-                          <td className="px-4 py-3 text-[10.4px] font-bold text-zinc-700 sticky left-0 bg-white dark:bg-card-dark z-10">Tax</td>
+                          <td className="px-4 py-3 text-xs font-bold text-zinc-700 sticky left-0 bg-white dark:bg-card-dark z-10">Tax</td>
                           {quotations.map((q, qi) => (
                             <td key={q.id} className={`px-4 py-3 text-right text-xs font-medium text-zinc-800 ${qi === 0 ? 'border-l border-zinc-200' : 'border-l border-zinc-100'}`}>
                               {fmt(q.taxAmount)}
@@ -262,7 +262,7 @@ export default function QuotationComparison() {
                           ))}
                         </tr>
                         <tr className="bg-zinc-50/60">
-                          <td className="px-4 py-3 text-[10.4px] font-bold text-zinc-700 sticky left-0 bg-zinc-50/95 z-10">Freight</td>
+                          <td className="px-4 py-3 text-xs font-bold text-zinc-700 sticky left-0 bg-zinc-50/95 z-10">Freight</td>
                           {quotations.map((q, qi) => (
                             <td key={q.id} className={`px-4 py-3 text-right text-xs font-medium text-zinc-800 ${qi === 0 ? 'border-l border-zinc-200' : 'border-l border-zinc-100'}`}>
                               {fmt(q.freight)}
@@ -270,7 +270,7 @@ export default function QuotationComparison() {
                           ))}
                         </tr>
                         <tr>
-                          <td className="px-4 py-3 text-[10.4px] font-bold text-zinc-700 sticky left-0 bg-white dark:bg-card-dark z-10">Discount</td>
+                          <td className="px-4 py-3 text-xs font-bold text-zinc-700 sticky left-0 bg-white dark:bg-card-dark z-10">Discount</td>
                           {quotations.map((q, qi) => (
                             <td key={q.id} className={`px-4 py-3 text-right text-xs font-medium text-rose-600 ${qi === 0 ? 'border-l border-zinc-200' : 'border-l border-zinc-100'}`}>
                               {q.discount ? `-${fmt(q.discount)}` : '-'}

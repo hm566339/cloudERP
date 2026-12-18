@@ -40,12 +40,12 @@ export default function ProfitLossSummary({
         </div>
         <div>
           {isNetProfitPositive ? (
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 text-[9.5px] font-bold uppercase rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-400 dark:border-emerald-800/50">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 text-[11px] font-bold uppercase rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-400 dark:border-emerald-800/50">
               <CheckCircle2 size={12} />
               Net Profit: {formatINR(netProfit)} ({marginPercent}% Margin)
             </span>
           ) : (
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 text-[9.5px] font-bold uppercase rounded-md bg-rose-50 text-rose-700 border border-rose-200 dark:bg-rose-950/40 dark:text-rose-400 dark:border-rose-800/50">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 text-[11px] font-bold uppercase rounded-md bg-rose-50 text-rose-700 border border-rose-200 dark:bg-rose-950/40 dark:text-rose-400 dark:border-rose-800/50">
               <AlertCircle size={12} />
               Net Loss: {formatINR(Math.abs(netProfit))} ({marginPercent}% Margin)
             </span>

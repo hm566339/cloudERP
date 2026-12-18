@@ -29,7 +29,7 @@ export default function TransactionFormField({ field, value, error, onChange, di
   const common = { id: field.key, name: field.key, disabled: readOnly, required: field.required, value: value ?? '', onChange: e => setValue(e.target.value), className: inputClass };
   return (
     <div className={field.className || ''}>
-      {field.label && <label htmlFor={field.key} className="block mb-1 text-[8.5px] font-semibold text-zinc-700 dark:text-[#A0A6B5]">{field.label}{field.required && ' *'}</label>}
+      {field.label && <label htmlFor={field.key} className="block mb-1 text-[10px] font-semibold text-zinc-700 dark:text-[#A0A6B5]">{field.label}{field.required && ' *'}</label>}
       {field.type === 'textarea' ? <textarea {...common} rows={field.rows || 3} placeholder={field.placeholder} className={`${inputClass} h-auto py-2 resize-y`} /> :
        field.type === 'checkbox' ? <label className="flex items-center gap-2 text-[10px] text-zinc-700 dark:text-[#A0A6B5]"><input type="checkbox" checked={Boolean(value)} disabled={readOnly} onChange={e => setValue(e.target.checked)} />{field.checkboxLabel || field.label}</label> :
        field.type === 'radio' ? <div className="flex flex-wrap gap-3">{(field.options || []).map(option => <label key={option.value} className="flex items-center gap-1.5 text-[10px] text-zinc-700 dark:text-[#A0A6B5]"><input type="radio" name={field.key} value={option.value} checked={String(value ?? '') === String(option.value)} disabled={readOnly} onChange={e => setValue(e.target.value)} />{option.label}</label>)}</div> :

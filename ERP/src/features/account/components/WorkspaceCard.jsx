@@ -46,8 +46,8 @@ export default function WorkspaceCard({ onClick, isOpen }) {
         )}
       </div>
       <div className="min-w-0 flex-1">
-        <p className="text-[10.4px] font-bold text-[var(--color-text-primary)] dark:text-[#E6E8EE] truncate">{displayName}</p>
-        <p className="text-[8.8px] font-medium text-[var(--color-text-secondary)] dark:text-[#A0A6B5] truncate">ID: {displayCode}</p>
+        <p className="text-xs font-bold text-[var(--color-text-primary)] dark:text-[#E6E8EE] truncate">{displayName}</p>
+        <p className="text-[10px] font-medium text-[var(--color-text-secondary)] dark:text-[#A0A6B5] truncate">ID: {displayCode}</p>
       </div>
       <ChevronDown
         size={16}

@@ -59,7 +59,7 @@ export default function InventoryCostLayerForm({
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           {/* Product ID */}
           <div>
-            <label className="text-[9.6px] font-bold text-zinc-700 mb-1.5 block">
+            <label className="text-[11px] font-bold text-zinc-700 mb-1.5 block">
               Product ID <span className="text-rose-500">*</span>
             </label>
             <input
@@ -67,7 +67,7 @@ export default function InventoryCostLayerForm({
               name="productId"
               value={formData.productId}
               onChange={handleChange}
-              className={`w-full h-9 px-3 rounded-md border dark:border-border-dark text-[10.4px] bg-white dark:bg-surface-dark text-zinc-900 dark:text-zinc-100 transition-all outline-none focus:ring-2 focus:ring-primary/20 ${
+              className={`w-full h-9 px-3 rounded-md border dark:border-border-dark text-xs bg-white dark:bg-surface-dark text-zinc-900 dark:text-zinc-100 transition-all outline-none focus:ring-2 focus:ring-primary/20 ${
                 errors.productId ? 'border-rose-300 focus:border-rose-500' : 'border-zinc-200 focus:border-primary'
               }`}
             />
@@ -80,7 +80,7 @@ export default function InventoryCostLayerForm({
 
           {/* Warehouse ID */}
           <div>
-            <label className="text-[9.6px] font-bold text-zinc-700 mb-1.5 block">
+            <label className="text-[11px] font-bold text-zinc-700 mb-1.5 block">
               Warehouse ID <span className="text-rose-500">*</span>
             </label>
             <input
@@ -88,7 +88,7 @@ export default function InventoryCostLayerForm({
               name="warehouseId"
               value={formData.warehouseId}
               onChange={handleChange}
-              className={`w-full h-9 px-3 rounded-md border dark:border-border-dark text-[10.4px] bg-white dark:bg-surface-dark text-zinc-900 dark:text-zinc-100 transition-all outline-none focus:ring-2 focus:ring-primary/20 ${
+              className={`w-full h-9 px-3 rounded-md border dark:border-border-dark text-xs bg-white dark:bg-surface-dark text-zinc-900 dark:text-zinc-100 transition-all outline-none focus:ring-2 focus:ring-primary/20 ${
                 errors.warehouseId ? 'border-rose-300 focus:border-rose-500' : 'border-zinc-200 focus:border-primary'
               }`}
             />
@@ -101,25 +101,25 @@ export default function InventoryCostLayerForm({
 
           {/* Batch ID */}
           <div>
-            <label className="text-[9.6px] font-bold text-zinc-700 mb-1.5 block">Batch ID</label>
+            <label className="text-[11px] font-bold text-zinc-700 mb-1.5 block">Batch ID</label>
             <input
               type="text"
               name="batchId"
               value={formData.batchId}
               onChange={handleChange}
-              className="w-full h-9 px-3 rounded-md border border-zinc-200 dark:border-border-dark text-[10.4px] bg-white dark:bg-surface-dark text-zinc-900 dark:text-zinc-100 transition-all outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+              className="w-full h-9 px-3 rounded-md border border-zinc-200 dark:border-border-dark text-xs bg-white dark:bg-surface-dark text-zinc-900 dark:text-zinc-100 transition-all outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
             />
           </div>
 
           {/* Source Movement ID */}
           <div>
-            <label className="text-[9.6px] font-bold text-zinc-700 mb-1.5 block">Source Movement ID</label>
+            <label className="text-[11px] font-bold text-zinc-700 mb-1.5 block">Source Movement ID</label>
             <input
               type="text"
               name="sourceMovementId"
               value={formData.sourceMovementId}
               onChange={handleChange}
-              className="w-full h-9 px-3 rounded-md border border-zinc-200 dark:border-border-dark text-[10.4px] bg-white dark:bg-surface-dark text-zinc-900 dark:text-zinc-100 transition-all outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+              className="w-full h-9 px-3 rounded-md border border-zinc-200 dark:border-border-dark text-xs bg-white dark:bg-surface-dark text-zinc-900 dark:text-zinc-100 transition-all outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
             />
           </div>
         </div>
@@ -129,14 +129,14 @@ export default function InventoryCostLayerForm({
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           {/* Received Quantity */}
           <div>
-            <label className="text-[9.6px] font-bold text-zinc-700 mb-1.5 block">Received Quantity</label>
+            <label className="text-[11px] font-bold text-zinc-700 mb-1.5 block">Received Quantity</label>
             <input
               type="number"
               step="any"
               name="receivedQuantity"
               value={formData.receivedQuantity}
               onChange={handleChange}
-              className={`w-full h-9 px-3 rounded-md border dark:border-border-dark text-[10.4px] bg-white dark:bg-surface-dark text-zinc-900 dark:text-zinc-100 transition-all outline-none focus:ring-2 focus:ring-primary/20 ${
+              className={`w-full h-9 px-3 rounded-md border dark:border-border-dark text-xs bg-white dark:bg-surface-dark text-zinc-900 dark:text-zinc-100 transition-all outline-none focus:ring-2 focus:ring-primary/20 ${
                 errors.receivedQuantity ? 'border-rose-300 focus:border-rose-500' : 'border-zinc-200 focus:border-primary'
               }`}
             />
@@ -149,14 +149,14 @@ export default function InventoryCostLayerForm({
 
           {/* Remaining Quantity */}
           <div>
-            <label className="text-[9.6px] font-bold text-zinc-700 mb-1.5 block">Remaining Quantity</label>
+            <label className="text-[11px] font-bold text-zinc-700 mb-1.5 block">Remaining Quantity</label>
             <input
               type="number"
               step="any"
               name="remainingQuantity"
               value={formData.remainingQuantity}
               onChange={handleChange}
-              className={`w-full h-9 px-3 rounded-md border dark:border-border-dark text-[10.4px] bg-white dark:bg-surface-dark text-zinc-900 dark:text-zinc-100 transition-all outline-none focus:ring-2 focus:ring-primary/20 ${
+              className={`w-full h-9 px-3 rounded-md border dark:border-border-dark text-xs bg-white dark:bg-surface-dark text-zinc-900 dark:text-zinc-100 transition-all outline-none focus:ring-2 focus:ring-primary/20 ${
                 errors.remainingQuantity ? 'border-rose-300 focus:border-rose-500' : 'border-zinc-200 focus:border-primary'
               }`}
             />
@@ -169,14 +169,14 @@ export default function InventoryCostLayerForm({
 
           {/* Unit Cost */}
           <div>
-            <label className="text-[9.6px] font-bold text-zinc-700 mb-1.5 block">Unit Cost</label>
+            <label className="text-[11px] font-bold text-zinc-700 mb-1.5 block">Unit Cost</label>
             <input
               type="number"
               step="any"
               name="unitCost"
               value={formData.unitCost}
               onChange={handleChange}
-              className={`w-full h-9 px-3 rounded-md border dark:border-border-dark text-[10.4px] bg-white dark:bg-surface-dark text-zinc-900 dark:text-zinc-100 transition-all outline-none focus:ring-2 focus:ring-primary/20 ${
+              className={`w-full h-9 px-3 rounded-md border dark:border-border-dark text-xs bg-white dark:bg-surface-dark text-zinc-900 dark:text-zinc-100 transition-all outline-none focus:ring-2 focus:ring-primary/20 ${
                 errors.unitCost ? 'border-rose-300 focus:border-rose-500' : 'border-zinc-200 focus:border-primary'
               }`}
             />
@@ -189,14 +189,14 @@ export default function InventoryCostLayerForm({
 
           {/* Total Cost */}
           <div>
-            <label className="text-[9.6px] font-bold text-zinc-700 mb-1.5 block">Total Cost</label>
+            <label className="text-[11px] font-bold text-zinc-700 mb-1.5 block">Total Cost</label>
             <input
               type="number"
               step="any"
               name="totalCost"
               value={formData.totalCost}
               onChange={handleChange}
-              className="w-full h-9 px-3 rounded-md border border-zinc-200 dark:border-border-dark text-[10.4px] bg-white dark:bg-surface-dark text-zinc-900 dark:text-zinc-100 transition-all outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+              className="w-full h-9 px-3 rounded-md border border-zinc-200 dark:border-border-dark text-xs bg-white dark:bg-surface-dark text-zinc-900 dark:text-zinc-100 transition-all outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
             />
           </div>
         </div>
@@ -207,14 +207,14 @@ export default function InventoryCostLayerForm({
           type="button"
           onClick={onCancel}
           disabled={isLoading}
-          className="px-4 py-2 text-[10.4px] font-semibold text-zinc-600 bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-md hover:bg-zinc-50 hover:text-zinc-900 transition-colors disabled:opacity-50"
+          className="px-4 py-2 text-xs font-semibold text-zinc-600 bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-md hover:bg-zinc-50 hover:text-zinc-900 transition-colors disabled:opacity-50"
         >
           Cancel
         </button>
         <button
           type="submit"
           disabled={isLoading}
-          className="px-4 py-2 text-[10.4px] font-semibold text-white bg-zinc-900 border border-transparent rounded-md hover:bg-zinc-800 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
+          className="px-4 py-2 text-xs font-semibold text-white bg-zinc-900 border border-transparent rounded-md hover:bg-zinc-800 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
         >
           {isLoading ? (
             <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />

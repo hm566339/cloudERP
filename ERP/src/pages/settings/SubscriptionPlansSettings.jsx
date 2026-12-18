@@ -374,7 +374,7 @@ export default function SubscriptionPlansSettings() {
               </div>
               <div>
                 <div className="flex items-center gap-2 flex-wrap">
-                  <span className="text-[10.5px] font-bold text-zinc-400 dark:text-zinc-500 uppercase tracking-wider">
+                  <span className="text-xs font-bold text-zinc-400 dark:text-zinc-500 uppercase tracking-wider">
                     Company Active Subscription
                   </span>
                   <span className="text-zinc-300 dark:text-zinc-600">•</span>
@@ -422,7 +422,7 @@ export default function SubscriptionPlansSettings() {
           {/* Allocation & Quota Strip */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
             <div className="bg-zinc-50/80 dark:bg-[#1D212C] p-3 rounded-xl border border-zinc-100 dark:border-[#2A2F3D] space-y-0.5">
-              <div className="flex items-center gap-1.5 text-[10.5px] font-bold text-zinc-400 dark:text-zinc-500 uppercase tracking-wider">
+              <div className="flex items-center gap-1.5 text-xs font-bold text-zinc-400 dark:text-zinc-500 uppercase tracking-wider">
                 <Lock size={12} className={effectiveAccessMode === 'FULL' ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-600 dark:text-amber-400'} />
                 <span>Access Mode</span>
               </div>
@@ -431,7 +431,7 @@ export default function SubscriptionPlansSettings() {
             </div>
 
             <div className="bg-zinc-50/80 dark:bg-[#1D212C] p-3 rounded-xl border border-zinc-100 dark:border-[#2A2F3D] space-y-0.5">
-              <div className="flex items-center gap-1.5 text-[10.5px] font-bold text-zinc-400 dark:text-zinc-500 uppercase tracking-wider">
+              <div className="flex items-center gap-1.5 text-xs font-bold text-zinc-400 dark:text-zinc-500 uppercase tracking-wider">
                 <Clock size={12} className="text-zinc-700 dark:text-zinc-300" />
                 <span>Validity / Cycle</span>
               </div>
@@ -444,7 +444,7 @@ export default function SubscriptionPlansSettings() {
             </div>
 
             <div className="bg-zinc-50/80 dark:bg-[#1D212C] p-3 rounded-xl border border-zinc-100 dark:border-[#2A2F3D] space-y-0.5">
-              <div className="flex items-center gap-1.5 text-[10.5px] font-bold text-zinc-400 dark:text-zinc-500 uppercase tracking-wider">
+              <div className="flex items-center gap-1.5 text-xs font-bold text-zinc-400 dark:text-zinc-500 uppercase tracking-wider">
                 <Building2 size={12} className="text-zinc-700 dark:text-zinc-300" />
                 <span>Companies Quota</span>
               </div>
@@ -455,7 +455,7 @@ export default function SubscriptionPlansSettings() {
             </div>
 
             <div className="bg-zinc-50/80 dark:bg-[#1D212C] p-3 rounded-xl border border-zinc-100 dark:border-[#2A2F3D] space-y-0.5">
-              <div className="flex items-center gap-1.5 text-[10.5px] font-bold text-zinc-400 dark:text-zinc-500 uppercase tracking-wider">
+              <div className="flex items-center gap-1.5 text-xs font-bold text-zinc-400 dark:text-zinc-500 uppercase tracking-wider">
                 <Users size={12} className="text-zinc-700 dark:text-zinc-300" />
                 <span>Users / Company</span>
               </div>

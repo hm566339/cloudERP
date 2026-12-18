@@ -137,7 +137,7 @@ export function SettingsSidebar({
               <h2 className="text-[15px] font-bold text-[var(--color-text-primary)] tracking-tight leading-none">
                 {title}
               </h2>
-              <p className="text-[10.5px] font-medium text-[var(--color-text-secondary)] mt-0.5 leading-tight">
+              <p className="text-xs font-medium text-[var(--color-text-secondary)] mt-0.5 leading-tight">
                 System preferences & controls
               </p>
             </div>

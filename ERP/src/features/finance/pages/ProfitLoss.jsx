@@ -517,7 +517,7 @@ export default function ProfitLoss() {
                 <button
                   type="button"
                   onClick={toggleAllSections}
-                  className="h-9 px-3 text-[10.4px] font-semibold text-zinc-700 hover:text-zinc-900 bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-lg hover:bg-zinc-50 dark:text-[#E6E8EE] dark:hover:text-white dark:bg-[#1D212C] dark:hover:bg-[#222736] transition-all flex items-center gap-1.5 active:scale-95 shadow-2xs"
+                  className="h-9 px-3 text-xs font-semibold text-zinc-700 hover:text-zinc-900 bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-lg hover:bg-zinc-50 dark:text-[#E6E8EE] dark:hover:text-white dark:bg-[#1D212C] dark:hover:bg-[#222736] transition-all flex items-center gap-1.5 active:scale-95 shadow-2xs"
                   title="Expand or collapse all report sections"
                 >
                   <ChevronsUpDown size={13} />
@@ -528,7 +528,7 @@ export default function ProfitLoss() {
                 <button
                   type="button"
                   onClick={() => window.print()}
-                  className="h-9 px-3 text-[10.4px] font-semibold text-zinc-600 dark:text-[#A0A6B5] hover:text-zinc-900 dark:hover:text-[#E6E8EE] bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-lg hover:bg-zinc-50 dark:hover:bg-[#222736] transition-all flex items-center gap-1.5 active:scale-95 shadow-2xs"
+                  className="h-9 px-3 text-xs font-semibold text-zinc-600 dark:text-[#A0A6B5] hover:text-zinc-900 dark:hover:text-[#E6E8EE] bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-lg hover:bg-zinc-50 dark:hover:bg-[#222736] transition-all flex items-center gap-1.5 active:scale-95 shadow-2xs"
                   title="Print Report"
                 >
                   <Printer size={14} />

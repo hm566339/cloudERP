@@ -586,7 +586,7 @@ export default function AppearanceSettings() {
                               </span>
                             )}
                           </div>
-                          <span className="text-[10.5px] text-[var(--color-text-muted)]">
+                          <span className="text-xs text-[var(--color-text-muted)]">
                             {preset.tagline}
                           </span>
                         </div>
@@ -632,7 +632,7 @@ export default function AppearanceSettings() {
                                   10%
                                 </div>
                               </div>
-                              <div className="flex justify-between items-center text-[9.5px] font-mono text-[#7A8A6E] dark:text-[#A0A6B5] mt-1 px-0.5">
+                              <div className="flex justify-between items-center text-[11px] font-mono text-[#7A8A6E] dark:text-[#A0A6B5] mt-1 px-0.5">
                                 <span>{sw60}</span>
                                 <span>{sw30}</span>
                                 <span>{sw10}</span>
@@ -1360,16 +1360,16 @@ export default function AppearanceSettings() {
                   STATUS INDICATORS
                 </span>
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10.5px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-900/60">
+                  <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-900/60">
                     <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
                     <span>Approved</span>
                   </span>
-                  <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10.5px] font-bold bg-amber-100 text-amber-800 border border-amber-200 dark:bg-amber-950/60 dark:text-amber-300 dark:border-amber-900/60">
+                  <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-800 border border-amber-200 dark:bg-amber-950/60 dark:text-amber-300 dark:border-amber-900/60">
                     <Clock size={11} />
                     <span>Pending</span>
                   </span>
                   <span
-                    className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10.5px] font-medium border"
+                    className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium border"
                     style={{
                       backgroundColor: previewPalette.surface2,
                       borderColor: previewPalette.border,

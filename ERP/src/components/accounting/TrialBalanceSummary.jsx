@@ -32,12 +32,12 @@ export default function TrialBalanceSummary({
         </div>
         <div>
           {isBalanced ? (
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 text-[9.5px] font-bold uppercase rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 text-[11px] font-bold uppercase rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200">
               <CheckCircle2 size={12} />
               Balanced (DR = CR)
             </span>
           ) : (
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 text-[9.5px] font-bold uppercase rounded-md bg-rose-50 text-rose-700 border border-rose-200">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 text-[11px] font-bold uppercase rounded-md bg-rose-50 text-rose-700 border border-rose-200">
               <AlertCircle size={12} />
               Out of Balance: Diff {formatINR(difference)}
             </span>

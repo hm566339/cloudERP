@@ -134,15 +134,15 @@ const HsnSacDetails = () => {
             <div className="p-5 grid grid-cols-3 gap-4">
               <div className="text-center p-4 bg-purple-50/50 dark:bg-purple-950/30 rounded-xl border border-purple-100 dark:border-purple-900/40">
                 <p className="text-3xl font-black text-purple-700 dark:text-purple-400">{item.itemMappingCount || 0}</p>
-                <p className="text-[8.8px] font-bold text-purple-600/70 dark:text-purple-400/80 uppercase tracking-wider mt-2">Item Mappings</p>
+                <p className="text-[10px] font-bold text-purple-600/70 dark:text-purple-400/80 uppercase tracking-wider mt-2">Item Mappings</p>
               </div>
               <div className="text-center p-4 bg-blue-50/50 dark:bg-blue-950/30 rounded-xl border border-blue-100 dark:border-blue-900/40">
                 <p className="text-3xl font-black text-blue-700 dark:text-blue-400">{item.invoiceUsageCount || 0}</p>
-                <p className="text-[8.8px] font-bold text-blue-600/70 dark:text-blue-400/80 uppercase tracking-wider mt-2">Invoice Usages</p>
+                <p className="text-[10px] font-bold text-blue-600/70 dark:text-blue-400/80 uppercase tracking-wider mt-2">Invoice Usages</p>
               </div>
               <div className="text-center p-4 bg-emerald-50/50 dark:bg-emerald-950/30 rounded-xl border border-emerald-100 dark:border-emerald-900/40">
                 <p className="text-3xl font-black text-emerald-700 dark:text-emerald-400">{item.taxTransactionCount || 0}</p>
-                <p className="text-[8.8px] font-bold text-emerald-600/70 dark:text-emerald-400/80 uppercase tracking-wider mt-2">Tax Txns</p>
+                <p className="text-[10px] font-bold text-emerald-600/70 dark:text-emerald-400/80 uppercase tracking-wider mt-2">Tax Txns</p>
               </div>
             </div>
           </div>

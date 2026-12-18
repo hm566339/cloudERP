@@ -125,7 +125,7 @@ export default function CustomWarehouseSelect({
                       <div className="flex items-center gap-1.5">
                         <span className="text-xs font-semibold text-zinc-900 dark:text-[#E6E8EE]">{wh.warehouseName}</span>
                         {wh.warehouseCode && (
-                          <span className="px-1.5 py-0.2 rounded text-[9.5px] font-mono bg-zinc-100 dark:bg-[#222736] text-zinc-600 dark:text-[#A0A6B5] border border-zinc-200 dark:border-[#2A2F3D]">
+                          <span className="px-1.5 py-0.2 rounded text-[11px] font-mono bg-zinc-100 dark:bg-[#222736] text-zinc-600 dark:text-[#A0A6B5] border border-zinc-200 dark:border-[#2A2F3D]">
                             {wh.warehouseCode}
                           </span>
                         )}

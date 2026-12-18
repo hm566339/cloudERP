@@ -342,7 +342,7 @@ export default function ExpenseRequestsTab({
       header: 'ROLE',
       render: (val, row) => (
         <span
-          className={`px-2 py-0.5 rounded text-[8.8px] font-semibold border inline-block ${
+          className={`px-2 py-0.5 rounded text-[10px] font-semibold border inline-block ${
             row.roleType === 'DRIVER'
               ? 'bg-purple-50 dark:bg-purple-950/40 text-purple-700 dark:text-purple-400 border-purple-200 dark:border-purple-800'
               : 'bg-blue-50 dark:bg-blue-950/40 text-blue-700 dark:text-[#4C8DFF] border-blue-200 dark:border-blue-800'
@@ -353,7 +353,7 @@ export default function ExpenseRequestsTab({
       ),
       cell: (row) => (
         <span
-          className={`px-2 py-0.5 rounded text-[8.8px] font-semibold border inline-block ${
+          className={`px-2 py-0.5 rounded text-[10px] font-semibold border inline-block ${
             row.roleType === 'DRIVER'
               ? 'bg-purple-50 dark:bg-purple-950/40 text-purple-700 dark:text-purple-400 border-purple-200 dark:border-purple-800'
               : 'bg-blue-50 dark:bg-blue-950/40 text-blue-700 dark:text-[#4C8DFF] border-blue-200 dark:border-blue-800'
@@ -369,12 +369,12 @@ export default function ExpenseRequestsTab({
       label: 'CATEGORY',
       header: 'CATEGORY',
       render: (val, row) => (
-        <span className="px-2 py-0.5 text-[8.8px] font-medium bg-zinc-100 dark:bg-[#1D212C] text-zinc-700 dark:text-zinc-300 border border-zinc-200 dark:border-[#2A2F3D] rounded">
+        <span className="px-2 py-0.5 text-[10px] font-medium bg-zinc-100 dark:bg-[#1D212C] text-zinc-700 dark:text-zinc-300 border border-zinc-200 dark:border-[#2A2F3D] rounded">
           {row.categoryName || 'General'}
         </span>
       ),
       cell: (row) => (
-        <span className="px-2 py-0.5 text-[8.8px] font-medium bg-zinc-100 dark:bg-[#1D212C] text-zinc-700 dark:text-zinc-300 border border-zinc-200 dark:border-[#2A2F3D] rounded">
+        <span className="px-2 py-0.5 text-[10px] font-medium bg-zinc-100 dark:bg-[#1D212C] text-zinc-700 dark:text-zinc-300 border border-zinc-200 dark:border-[#2A2F3D] rounded">
           {row.categoryName || 'General'}
         </span>
       )

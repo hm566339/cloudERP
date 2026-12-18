@@ -99,7 +99,7 @@ export default function ExpenseRequestDetailsModal({
                   {request?.requestNumber || 'Loading...'}
                 </h2>
                 {request?.status && (
-                  <span className={`px-2 py-0.5 rounded text-[8.8px] font-bold border ${STATUS_BADGE[currentStatus] || 'bg-zinc-100 dark:bg-[#222736] text-zinc-600 dark:text-[#A0A6B5]'}`}>
+                  <span className={`px-2 py-0.5 rounded text-[10px] font-bold border ${STATUS_BADGE[currentStatus] || 'bg-zinc-100 dark:bg-[#222736] text-zinc-600 dark:text-[#A0A6B5]'}`}>
                     {request.status.replace(/_/g, ' ')}
                   </span>
                 )}
@@ -234,7 +234,7 @@ export default function ExpenseRequestDetailsModal({
                       <span className="text-[8px] font-bold text-zinc-400 dark:text-[#6B7184] uppercase tracking-wider flex items-center gap-1">
                         <ShoppingCart size={11} /> Sales Order
                       </span>
-                      <span className="font-mono text-zinc-700 dark:text-[#A0A6B5] text-[8.8px] truncate block" title={request.salesOrderId}>
+                      <span className="font-mono text-zinc-700 dark:text-[#A0A6B5] text-[10px] truncate block" title={request.salesOrderId}>
                         {request.salesOrderId}
                       </span>
                     </div>
@@ -244,7 +244,7 @@ export default function ExpenseRequestDetailsModal({
                       <span className="text-[8px] font-bold text-zinc-400 dark:text-[#6B7184] uppercase tracking-wider flex items-center gap-1">
                         <Truck size={11} /> Delivery Challan
                       </span>
-                      <span className="font-mono text-zinc-700 dark:text-[#A0A6B5] text-[8.8px] truncate block" title={request.deliveryChallanId}>
+                      <span className="font-mono text-zinc-700 dark:text-[#A0A6B5] text-[10px] truncate block" title={request.deliveryChallanId}>
                         {request.deliveryChallanId}
                       </span>
                     </div>
@@ -262,7 +262,7 @@ export default function ExpenseRequestDetailsModal({
                       <span className="text-[8px] font-bold text-zinc-400 dark:text-[#6B7184] uppercase tracking-wider block">
                         Claim Ref
                       </span>
-                      <span className="font-mono text-zinc-700 dark:text-[#A0A6B5] text-[8.8px] truncate block" title={request.claimId}>
+                      <span className="font-mono text-zinc-700 dark:text-[#A0A6B5] text-[10px] truncate block" title={request.claimId}>
                         {request.claimId}
                       </span>
                     </div>
@@ -276,7 +276,7 @@ export default function ExpenseRequestDetailsModal({
                   <CheckCircle2 size={16} className="text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
                   <div className="text-emerald-900 dark:text-emerald-200 space-y-0.5">
                     <p className="font-semibold text-xs">Approved</p>
-                    <p className="text-[8.8px] text-emerald-700 dark:text-emerald-400">
+                    <p className="text-[10px] text-emerald-700 dark:text-emerald-400">
                       Approved At: {request.approvedAt ? new Date(request.approvedAt).toLocaleString() : '—'}
                       {request.approvedBy && ` by ${request.approvedBy}`}
                     </p>
@@ -289,7 +289,7 @@ export default function ExpenseRequestDetailsModal({
                   <XCircle size={16} className="text-rose-600 dark:text-rose-400 shrink-0 mt-0.5" />
                   <div className="text-rose-900 dark:text-rose-200 space-y-0.5">
                     <p className="font-semibold text-xs">Rejected</p>
-                    <p className="text-[8.8px] text-rose-800 dark:text-rose-300 font-medium">
+                    <p className="text-[10px] text-rose-800 dark:text-rose-300 font-medium">
                       Reason: {request.rejectionReason || 'No reason provided'}
                     </p>
                     <p className="text-[8px] text-rose-600 dark:text-rose-400">
@@ -304,13 +304,13 @@ export default function ExpenseRequestDetailsModal({
                   <Ban size={16} className="text-zinc-500 dark:text-[#A0A6B5] shrink-0 mt-0.5" />
                   <div className="text-zinc-700 dark:text-[#E6E8EE] space-y-0.5">
                     <p className="font-semibold text-xs">Cancelled</p>
-                    <p className="text-[8.8px] text-zinc-500 dark:text-[#A0A6B5]">This expense request was cancelled and cannot be processed further.</p>
+                    <p className="text-[10px] text-zinc-500 dark:text-[#A0A6B5]">This expense request was cancelled and cannot be processed further.</p>
                   </div>
                 </div>
               )}
 
               {/* Meta Timestamps */}
-              <div className="flex flex-wrap items-center justify-between text-[8.8px] text-zinc-400 dark:text-[#6B7184] pt-2 border-t border-zinc-100 dark:border-[#2A2F3D]">
+              <div className="flex flex-wrap items-center justify-between text-[10px] text-zinc-400 dark:text-[#6B7184] pt-2 border-t border-zinc-100 dark:border-[#2A2F3D]">
                 <span>Created: {request.createdAt ? new Date(request.createdAt).toLocaleString() : '—'}</span>
                 <span>Updated: {request.updatedAt ? new Date(request.updatedAt).toLocaleString() : '—'}</span>
               </div>

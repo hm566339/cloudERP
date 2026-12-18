@@ -439,8 +439,8 @@ export default function QuotationAcceptancePage() {
 
       {/* Acceptance Confirmation Modal */}
       {showAcceptModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 animate-fade-in">
-          <div className="bg-white dark:bg-[#161922] rounded-2xl max-w-sm w-full p-6 shadow-2xl border border-zinc-200 dark:border-[#2A2F3D] text-center">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-[2px] p-4 animate-fade-in">
+          <div className="bg-white dark:bg-[#161922] rounded-2xl max-w-sm w-full p-6 shadow-lg border border-zinc-200 dark:border-[#2A2F3D] text-center">
             <div className="w-12 h-12 rounded-full bg-emerald-100 dark:bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 mx-auto flex items-center justify-center mb-4">
               <CheckCircle2 size={28} />
             </div>
@@ -470,8 +470,8 @@ export default function QuotationAcceptancePage() {
 
       {/* Rejection / Decline Modal */}
       {showRejectModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 animate-fade-in">
-          <div className="bg-white dark:bg-[#161922] rounded-2xl max-w-sm w-full p-6 shadow-2xl border border-zinc-200 dark:border-[#2A2F3D] text-left">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-[2px] p-4 animate-fade-in">
+          <div className="bg-white dark:bg-[#161922] rounded-2xl max-w-sm w-full p-6 shadow-lg border border-zinc-200 dark:border-[#2A2F3D] text-left">
             <div className="w-10 h-10 rounded-full bg-rose-100 dark:bg-rose-500/20 text-rose-600 dark:text-rose-400 flex items-center justify-center mb-3">
               <X size={20} />
             </div>

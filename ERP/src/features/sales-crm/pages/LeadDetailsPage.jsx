@@ -299,7 +299,7 @@ export default function LeadDetailsPage() {
         title="Lead Score"
         value={`${score}/100`}
         valueClass={scoreClass}
-        subtitle={isHot ? '🔥 High Intent' : isWarm ? '⚡ Active Prospect' : '❄️ Nurture Stage'}
+        subtitle={isHot ? 'High Intent' : isWarm ? 'Active Prospect' : 'Nurture Stage'}
         icon={Flame}
       />
       <KPICard
@@ -408,7 +408,7 @@ export default function LeadDetailsPage() {
 
           {/* Lead Qualification Status */}
           <div>
-            <p className="text-[8.5px] font-bold uppercase tracking-wider text-zinc-400 dark:text-[#6B7184] mb-1.5">
+            <p className="text-[10px] font-bold uppercase tracking-wider text-zinc-400 dark:text-[#6B7184] mb-1.5">
               Qualification Status
             </p>
             <div className="flex items-center gap-2">

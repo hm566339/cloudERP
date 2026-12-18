@@ -312,22 +312,22 @@ function OrgRow({ org, serialNumber, buildPath, onStatusToggle }) {
 function OrgStatusBadge({ status }) {
   const s = status || 'UNKNOWN';
   if (s === 'ACTIVE') return (
-    <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[9.5px] font-bold uppercase tracking-wider bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800/60">
+    <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800/60">
       <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" /> Active
     </span>
   );
   if (s === 'SUSPENDED') return (
-    <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[9.5px] font-bold uppercase tracking-wider bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-400 border border-rose-200 dark:border-rose-900/60">
+    <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-400 border border-rose-200 dark:border-rose-900/60">
       <span className="w-1.5 h-1.5 rounded-full bg-rose-500" /> Suspended
     </span>
   );
   if (s === 'INACTIVE') return (
-    <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[9.5px] font-bold uppercase tracking-wider bg-zinc-100 dark:bg-[#1D212C] text-zinc-500 dark:text-[#A0A6B5] border border-zinc-200 dark:border-[#2A2F3D]">
+    <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider bg-zinc-100 dark:bg-[#1D212C] text-zinc-500 dark:text-[#A0A6B5] border border-zinc-200 dark:border-[#2A2F3D]">
       <span className="w-1.5 h-1.5 rounded-full bg-zinc-400" /> Inactive
     </span>
   );
   return (
-    <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[9.5px] font-bold uppercase tracking-wider bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-400 border border-amber-200 dark:border-amber-800/60">
+    <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-400 border border-amber-200 dark:border-amber-800/60">
       <span className="w-1.5 h-1.5 rounded-full bg-amber-500" /> {s}
     </span>
   );

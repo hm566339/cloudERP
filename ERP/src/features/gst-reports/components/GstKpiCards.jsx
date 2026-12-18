@@ -49,7 +49,7 @@ export default function GstKpiCards({
             className="bg-white dark:bg-card-dark p-3.5 rounded-xl border border-zinc-200 dark:border-border-dark shadow-2xs flex flex-col justify-between hover:border-zinc-300 dark:hover:border-zinc-700 transition-colors"
           >
             <div className="flex items-center justify-between gap-1 mb-1">
-              <span className="text-[8.8px] font-bold text-zinc-500 dark:text-[#A0A6B5] uppercase tracking-wider truncate">
+              <span className="text-[10px] font-bold text-zinc-500 dark:text-[#A0A6B5] uppercase tracking-wider truncate">
                 {card.label}
               </span>
               {card.icon && (

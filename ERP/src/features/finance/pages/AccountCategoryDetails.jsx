@@ -299,7 +299,7 @@ export default function AccountCategoryDetails() {
                   {accountGroups.length > 0 ? (
                     <div className="overflow-x-auto">
                       <table className="w-full text-left text-sm whitespace-nowrap">
-                        <thead className="bg-zinc-50 dark:bg-[#1D212C] border-b border-zinc-200 dark:border-[#2A2F3D] text-zinc-500 dark:text-zinc-400 font-bold uppercase tracking-wider text-[8.8px]">
+                        <thead className="bg-zinc-50 dark:bg-[#1D212C] border-b border-zinc-200 dark:border-[#2A2F3D] text-zinc-500 dark:text-zinc-400 font-bold uppercase tracking-wider text-[10px]">
                           <tr>
                             <th className="p-4">Group Code</th>
                             <th className="p-4">Group Name</th>
@@ -352,7 +352,7 @@ export default function AccountCategoryDetails() {
                   {ledgerAccounts.length > 0 ? (
                     <div className="overflow-x-auto">
                       <table className="w-full text-left text-sm whitespace-nowrap">
-                        <thead className="bg-zinc-50 dark:bg-[#1D212C] border-b border-zinc-200 dark:border-[#2A2F3D] text-zinc-500 dark:text-zinc-400 font-bold uppercase tracking-wider text-[8.8px]">
+                        <thead className="bg-zinc-50 dark:bg-[#1D212C] border-b border-zinc-200 dark:border-[#2A2F3D] text-zinc-500 dark:text-zinc-400 font-bold uppercase tracking-wider text-[10px]">
                           <tr>
                             <th className="p-4">Ledger Code</th>
                             <th className="p-4">Ledger Name</th>
@@ -437,7 +437,7 @@ export default function AccountCategoryDetails() {
                   {journalEntries.length > 0 ? (
                     <div className="overflow-x-auto">
                       <table className="w-full text-left text-sm whitespace-nowrap">
-                        <thead className="bg-zinc-50 dark:bg-[#1D212C] border-b border-zinc-200 dark:border-[#2A2F3D] text-zinc-500 dark:text-zinc-400 font-bold uppercase tracking-wider text-[8.8px]">
+                        <thead className="bg-zinc-50 dark:bg-[#1D212C] border-b border-zinc-200 dark:border-[#2A2F3D] text-zinc-500 dark:text-zinc-400 font-bold uppercase tracking-wider text-[10px]">
                           <tr>
                             <th className="p-4">Date</th>
                             <th className="p-4">Voucher Number</th>

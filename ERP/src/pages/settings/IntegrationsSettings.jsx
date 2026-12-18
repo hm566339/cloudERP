@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { MessageSquare, CreditCard, Cloud } from 'lucide-react';
 import {
   SettingsLayout,
   SettingsPageHeader,
@@ -17,9 +18,9 @@ export default function IntegrationsSettings() {
   };
 
   const integrations = [
-    { id: 'slack', name: 'Slack', description: 'Send system notifications to Slack channels.', icon: '💬' },
-    { id: 'stripe', name: 'Stripe', description: 'Process payments and handle subscriptions.', icon: '💳' },
-    { id: 'salesforce', name: 'Salesforce', description: 'Sync customer data with your CRM.', icon: '☁️' }
+    { id: 'slack', name: 'Slack', description: 'Send system notifications to Slack channels.', icon: MessageSquare },
+    { id: 'stripe', name: 'Stripe', description: 'Process payments and handle subscriptions.', icon: CreditCard },
+    { id: 'salesforce', name: 'Salesforce', description: 'Sync customer data with your CRM.', icon: Cloud }
   ];
 
   return (
@@ -31,10 +32,14 @@ export default function IntegrationsSettings() {
 
       <SettingsCard title="Connected Services" description="Manage connections to external applications.">
         <div className="space-y-4">
-          {integrations.map(service => (
+          {integrations.map(service => {
+            const Icon = service.icon;
+            return (
             <div key={service.id} className="flex items-center justify-between p-4 border border-[#D5D8CA] dark:border-border-dark rounded-lg">
               <div className="flex items-center gap-4">
-                <div className="text-2xl">{service.icon}</div>
+                <div className="w-10 h-10 rounded-lg bg-[#E2E8D5] dark:bg-surface-dark text-[#2E3D28] dark:text-zinc-200 flex items-center justify-center shrink-0">
+                  <Icon size={20} />
+                </div>
                 <div>
                   <h3 className="font-semibold text-[#2E3D28] dark:text-zinc-100">{service.name}</h3>
                   <p className="text-sm text-[#485942] dark:text-zinc-400">{service.description}</p>
@@ -50,7 +55,8 @@ export default function IntegrationsSettings() {
                 {connected[service.id] ? 'Disconnect' : 'Connect'}
               </button>
             </div>
-          ))}
+            );
+          })}
         </div>
       </SettingsCard>
     </SettingsLayout>

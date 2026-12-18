@@ -124,7 +124,7 @@ export default function PurchaseNavigation() {
             <Link
               key={item.id}
               to={targetUrl}
-              className={`flex items-center gap-2 px-3 py-1.5 rounded-lg text-[10.4px] font-semibold transition-all duration-200 ${
+              className={`flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all duration-200 ${
                 isActive
                   ? 'bg-zinc-100 dark:bg-hover-dark text-zinc-900 dark:text-zinc-100 shadow-sm border border-zinc-200 dark:border-border-dark'
                   : 'text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 hover:bg-zinc-50 dark:hover:bg-hover-dark border border-transparent'

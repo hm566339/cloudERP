@@ -357,7 +357,7 @@ export default function ExpenseRequestModal({
           {/* Request Type & Date */}
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className="text-[8.8px] font-bold text-zinc-600 dark:text-[#A0A6B5] uppercase tracking-wider mb-1 block">
+              <label className="text-[10px] font-bold text-zinc-600 dark:text-[#A0A6B5] uppercase tracking-wider mb-1 block">
                 Request Type <span className="text-rose-500">*</span>
               </label>
               <CustomSelect
@@ -378,7 +378,7 @@ export default function ExpenseRequestModal({
             </div>
 
             <div>
-              <label className="text-[8.8px] font-bold text-zinc-600 dark:text-[#A0A6B5] uppercase tracking-wider mb-1 block">
+              <label className="text-[10px] font-bold text-zinc-600 dark:text-[#A0A6B5] uppercase tracking-wider mb-1 block">
                 Date <span className="text-rose-500">*</span>
               </label>
               <input
@@ -396,7 +396,7 @@ export default function ExpenseRequestModal({
           <div className="grid grid-cols-2 gap-4">
             {/* ROLE / TYPE Dropdown */}
             <div>
-              <label className="text-[8.8px] font-bold text-zinc-600 dark:text-[#A0A6B5] uppercase tracking-wider mb-1 block">
+              <label className="text-[10px] font-bold text-zinc-600 dark:text-[#A0A6B5] uppercase tracking-wider mb-1 block">
                 Role / Type <span className="text-rose-500">*</span>
               </label>
               <CustomSelect
@@ -412,7 +412,7 @@ export default function ExpenseRequestModal({
             {/* EMPLOYEE / DRIVER Searchable Dropdown */}
             <div>
               <div className="flex items-center justify-between mb-1">
-                <label className="text-[8.8px] font-bold text-zinc-600 dark:text-[#A0A6B5] uppercase tracking-wider block">
+                <label className="text-[10px] font-bold text-zinc-600 dark:text-[#A0A6B5] uppercase tracking-wider block">
                   Employee / Driver <span className="text-rose-500">*</span>
                 </label>
                 {peopleError && (
@@ -459,7 +459,7 @@ export default function ExpenseRequestModal({
           <div className="grid grid-cols-2 gap-4">
             <div>
               <div className="flex items-center justify-between mb-1">
-                <label className="text-[8.8px] font-bold text-zinc-600 dark:text-[#A0A6B5] uppercase tracking-wider block">
+                <label className="text-[10px] font-bold text-zinc-600 dark:text-[#A0A6B5] uppercase tracking-wider block">
                   Category <span className="text-rose-500">*</span>
                 </label>
                 {categoriesError && (
@@ -510,7 +510,7 @@ export default function ExpenseRequestModal({
             </div>
 
             <div>
-              <label className="text-[8.8px] font-bold text-zinc-600 dark:text-[#A0A6B5] uppercase tracking-wider mb-1 block">
+              <label className="text-[10px] font-bold text-zinc-600 dark:text-[#A0A6B5] uppercase tracking-wider mb-1 block">
                 Requested Amount (₹) <span className="text-rose-500">*</span>
               </label>
               <div className="relative">
@@ -535,7 +535,7 @@ export default function ExpenseRequestModal({
           {/* Vehicle Number (optional if Driver) */}
           {formData.roleType === 'DRIVER' && (
             <div>
-              <label className="text-[8.8px] font-bold text-zinc-600 dark:text-[#A0A6B5] uppercase tracking-wider mb-1 block">
+              <label className="text-[10px] font-bold text-zinc-600 dark:text-[#A0A6B5] uppercase tracking-wider mb-1 block">
                 Vehicle Number (Optional)
               </label>
               <input
@@ -550,7 +550,7 @@ export default function ExpenseRequestModal({
 
           {/* Purpose / Description */}
           <div>
-            <label className="text-[8.8px] font-bold text-zinc-600 dark:text-[#A0A6B5] uppercase tracking-wider mb-1 block">
+            <label className="text-[10px] font-bold text-zinc-600 dark:text-[#A0A6B5] uppercase tracking-wider mb-1 block">
               Purpose / Description <span className="text-rose-500">*</span>
             </label>
             <textarea
@@ -568,7 +568,7 @@ export default function ExpenseRequestModal({
 
           {/* Additional Notes */}
           <div>
-            <label className="text-[8.8px] font-bold text-zinc-600 dark:text-[#A0A6B5] uppercase tracking-wider mb-1 block">
+            <label className="text-[10px] font-bold text-zinc-600 dark:text-[#A0A6B5] uppercase tracking-wider mb-1 block">
               Additional Notes (Optional)
             </label>
             <input

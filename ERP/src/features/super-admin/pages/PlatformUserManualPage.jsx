@@ -524,7 +524,7 @@ export default function PlatformUserManualPage() {
               {/* File Metadata Header */}
               <div className="grid grid-cols-1 md:grid-cols-12 gap-3 pb-3 border-b border-[var(--color-border)]">
                 <div className="md:col-span-5">
-                  <label className="block text-[10.5px] font-semibold text-[var(--color-text-muted)] uppercase mb-1">
+                  <label className="block text-xs font-semibold text-[var(--color-text-muted)] uppercase mb-1">
                     Page Title
                   </label>
                   <input
@@ -535,7 +535,7 @@ export default function PlatformUserManualPage() {
                   />
                 </div>
                 <div className="md:col-span-3">
-                  <label className="block text-[10.5px] font-semibold text-[var(--color-text-muted)] uppercase mb-1">
+                  <label className="block text-xs font-semibold text-[var(--color-text-muted)] uppercase mb-1">
                     Module / Folder Path
                   </label>
                   <input
@@ -547,7 +547,7 @@ export default function PlatformUserManualPage() {
                   />
                 </div>
                 <div className="md:col-span-2">
-                  <label className="block text-[10.5px] font-semibold text-[var(--color-text-muted)] uppercase mb-1">
+                  <label className="block text-xs font-semibold text-[var(--color-text-muted)] uppercase mb-1">
                     Status
                   </label>
                   <select
@@ -560,7 +560,7 @@ export default function PlatformUserManualPage() {
                   </select>
                 </div>
                 <div className="md:col-span-2">
-                  <label className="block text-[10.5px] font-semibold text-[var(--color-text-muted)] uppercase mb-1">
+                  <label className="block text-xs font-semibold text-[var(--color-text-muted)] uppercase mb-1">
                     Sort Order
                   </label>
                   <input
@@ -571,7 +571,7 @@ export default function PlatformUserManualPage() {
                   />
                 </div>
                 <div className="md:col-span-12">
-                  <label className="block text-[10.5px] font-semibold text-[var(--color-text-muted)] uppercase mb-1">
+                  <label className="block text-xs font-semibold text-[var(--color-text-muted)] uppercase mb-1">
                     Summary
                   </label>
                   <input

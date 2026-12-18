@@ -38,7 +38,7 @@ export function ToastAlert({ alert, onClose }) {
       className={`flex items-start gap-3 p-4 rounded-xl border shadow-xl shadow-slate-200/50 dark:shadow-none animate-slide-up ${bgColor} ${textColor} transition-all duration-300 backdrop-blur-xl`}
     >
       <div className="flex-shrink-0 mt-0.5">{icon}</div>
-      <div className="flex-grow text-[10.4px] font-medium leading-relaxed">{alert.message}</div>
+      <div className="flex-grow text-xs font-medium leading-relaxed">{alert.message}</div>
       <button
         onClick={onClose}
         className="flex-shrink-0 ml-auto text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200 transition-colors"

@@ -97,27 +97,27 @@ function DeliveryChallanOverview({ challan }) {
       {/* Metadata Grid */}
       <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-4">
         <div className="space-y-1">
-          <span className="text-[8.5px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#6B7184]">Customer</span>
+          <span className="text-[10px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#6B7184]">Customer</span>
           <p className="text-xs font-semibold text-zinc-900 dark:text-[#E6E8EE] truncate">{challan.customerName || '—'}</p>
         </div>
 
         <div className="space-y-1">
-          <span className="text-[8.5px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#6B7184]">Source Sales Order</span>
+          <span className="text-[10px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#6B7184]">Source Sales Order</span>
           <p className="text-xs font-semibold text-zinc-900 dark:text-[#E6E8EE] font-mono">{challan.sourceSalesOrderNumber || '—'}</p>
         </div>
 
         <div className="space-y-1">
-          <span className="text-[8.5px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#6B7184]">Challan Date</span>
+          <span className="text-[10px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#6B7184]">Challan Date</span>
           <p className="text-xs font-semibold text-zinc-900 dark:text-[#E6E8EE]">{fmtDate(challan.dcDate)}</p>
         </div>
 
         <div className="space-y-1">
-          <span className="text-[8.5px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#6B7184]">Dispatch Date</span>
+          <span className="text-[10px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#6B7184]">Dispatch Date</span>
           <p className="text-xs font-semibold text-zinc-900 dark:text-[#E6E8EE]">{fmtDate(challan.dispatchDate)}</p>
         </div>
 
         <div className="space-y-1">
-          <span className="text-[8.5px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#6B7184]">Status</span>
+          <span className="text-[10px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#6B7184]">Status</span>
           <div>
             <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium ${
               challan.status === 'CONFIRMED'
@@ -132,39 +132,39 @@ function DeliveryChallanOverview({ challan }) {
         </div>
 
         <div className="space-y-1">
-          <span className="text-[8.5px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#6B7184]">Billing State</span>
+          <span className="text-[10px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#6B7184]">Billing State</span>
           <p className="text-xs font-semibold text-zinc-900 dark:text-[#E6E8EE]">{challan.billingStateCode || '—'}</p>
         </div>
 
         <div className="space-y-1">
-          <span className="text-[8.5px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#6B7184]">Transporter</span>
+          <span className="text-[10px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#6B7184]">Transporter</span>
           <p className="text-xs font-semibold text-zinc-900 dark:text-[#E6E8EE] truncate">
             {challan.transporterName && !isUuid(challan.transporterName) ? challan.transporterName : '—'}
           </p>
         </div>
 
         <div className="space-y-1">
-          <span className="text-[8.5px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#6B7184]">Vehicle Number</span>
+          <span className="text-[10px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#6B7184]">Vehicle Number</span>
           <p className="text-xs font-semibold text-zinc-900 dark:text-[#E6E8EE] font-mono">{challan.vehicleNumber || '—'}</p>
         </div>
 
         <div className="space-y-1">
-          <span className="text-[8.5px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#6B7184]">LR Number</span>
+          <span className="text-[10px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#6B7184]">LR Number</span>
           <p className="text-xs font-semibold text-zinc-900 dark:text-[#E6E8EE] font-mono">{challan.lrNumber || '—'}</p>
         </div>
 
         <div className="space-y-1">
-          <span className="text-[8.5px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#6B7184]">Reference Number</span>
+          <span className="text-[10px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#6B7184]">Reference Number</span>
           <p className="text-xs font-semibold text-zinc-900 dark:text-[#E6E8EE] font-mono">{challan.referenceNumber || '—'}</p>
         </div>
 
         <div className="space-y-1">
-          <span className="text-[8.5px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#6B7184]">Subtotal</span>
+          <span className="text-[10px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#6B7184]">Subtotal</span>
           <p className="text-xs font-semibold text-zinc-900 dark:text-[#E6E8EE] font-mono">{fmtCurrency(challan.subtotal)}</p>
         </div>
 
         <div className="space-y-1">
-          <span className="text-[8.5px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#6B7184]">Total Amount</span>
+          <span className="text-[10px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#6B7184]">Total Amount</span>
           <p className="text-xs font-bold text-indigo-700 dark:text-indigo-400 font-mono">{fmtCurrency(challan.totalAmount)}</p>
         </div>
       </div>
@@ -172,21 +172,21 @@ function DeliveryChallanOverview({ challan }) {
       {/* Addresses & Notes */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
         <div className="bg-white dark:bg-[#161922] p-3 rounded-lg border border-zinc-200/80 dark:border-[#2A2F3D] shadow-2xs space-y-1">
-          <span className="text-[8.5px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#6B7184] flex items-center gap-1">
+          <span className="text-[10px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#6B7184] flex items-center gap-1">
             <MapPin size={11} /> Billing Address
           </span>
           <p className="text-zinc-700 dark:text-[#A0A6B5] leading-relaxed">{formatAddress(challan.billingAddressSnapshot)}</p>
         </div>
 
         <div className="bg-white dark:bg-[#161922] p-3 rounded-lg border border-zinc-200/80 dark:border-[#2A2F3D] shadow-2xs space-y-1">
-          <span className="text-[8.5px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#6B7184] flex items-center gap-1">
+          <span className="text-[10px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#6B7184] flex items-center gap-1">
             <Truck size={11} /> Delivery Address
           </span>
           <p className="text-zinc-700 dark:text-[#A0A6B5] leading-relaxed">{formatAddress(challan.deliveryAddressSnapshot)}</p>
         </div>
 
         <div className="bg-white dark:bg-[#161922] p-3 rounded-lg border border-zinc-200/80 dark:border-[#2A2F3D] shadow-2xs space-y-1">
-          <span className="text-[8.5px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#6B7184] flex items-center gap-1">
+          <span className="text-[10px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#6B7184] flex items-center gap-1">
             <FileText size={11} /> Notes
           </span>
           <p className="text-zinc-700 dark:text-[#A0A6B5] leading-relaxed">{challan.notes || '—'}</p>

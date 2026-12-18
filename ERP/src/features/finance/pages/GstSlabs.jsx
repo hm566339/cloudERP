@@ -182,7 +182,7 @@ const GstSlabs = () => {
       sortable: true,
       render: (val, row) => {
         const total = (row.cgstRate || 0) + (row.sgstRate || 0) + (row.igstRate || 0) + (row.cessRate || 0);
-        return <span className="font-semibold text-[11.2px] text-zinc-900">{total}%</span>;
+        return <span className="font-semibold text-xs text-zinc-900">{total}%</span>;
       }
     },
     {

@@ -71,7 +71,7 @@ function SidebarNavItem({ item, location, level = 0, onLinkClick }) {
         {Icon && <Icon size={level > 0 ? 16 : 18} className="shrink-0" />}
         <span className="truncate flex-1">{item.label}</span>
         {shortcutHint && (
-          <kbd className="ml-auto shrink-0 px-1 py-0.5 text-[9.5px] font-mono font-medium rounded bg-zinc-100/80 dark:bg-[#222736] text-zinc-500 dark:text-[#A0A6B5] border border-zinc-200/80 dark:border-[#2A2F3D]">
+          <kbd className="ml-auto shrink-0 px-1 py-0.5 text-[11px] font-mono font-medium rounded bg-zinc-100/80 dark:bg-[#222736] text-zinc-500 dark:text-[#A0A6B5] border border-zinc-200/80 dark:border-[#2A2F3D]">
             {shortcutHint}
           </kbd>
         )}

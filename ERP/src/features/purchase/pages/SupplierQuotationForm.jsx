@@ -547,9 +547,9 @@ export default function SupplierQuotationForm() {
   const cardTitle = 'text-[8px] font-bold text-zinc-800 dark:text-zinc-200 uppercase tracking-wider';
   const label = 'text-[8px] font-semibold text-zinc-700 dark:text-zinc-300 block mb-1';
   const field = (hasErr = false) =>
-    `input-field w-full h-8 text-[8.8px] text-zinc-700 dark:text-zinc-200 bg-white dark:bg-surface-dark border border-zinc-200 dark:border-border-dark ${hasErr ? 'border-rose-300 dark:border-rose-500' : ''}`;
+    `input-field w-full h-8 text-[10px] text-zinc-700 dark:text-zinc-200 bg-white dark:bg-surface-dark border border-zinc-200 dark:border-border-dark ${hasErr ? 'border-rose-300 dark:border-rose-500' : ''}`;
   const disabledField = `${field()} !bg-zinc-50 dark:!bg-[#1D212C]/60 text-zinc-500 dark:text-zinc-400 cursor-not-allowed font-medium`;
-  const errText = 'text-[7.2px] text-rose-600 dark:text-rose-400 mt-0.5 font-medium';
+  const errText = 'text-[10px] text-rose-600 dark:text-rose-400 mt-0.5 font-medium';
   const btnSecondary = 'px-4 py-2 text-xs font-semibold text-zinc-600 dark:text-zinc-300 bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-md hover:bg-zinc-50 dark:hover:bg-[#222736] shadow-xs transition-colors flex items-center gap-2';
   const btnPrimary = 'px-4 py-2 text-xs font-bold text-white bg-primary rounded-md hover:bg-primary/90 shadow-xs disabled:opacity-50 disabled:cursor-not-allowed transition-colors flex items-center gap-2';
   const colTemplate = 'grid-cols-[36px_minmax(120px,1.4fr)_minmax(110px,1.3fr)_85px_65px_95px_105px_95px_110px_minmax(110px,1.2fr)]';
@@ -631,7 +631,7 @@ export default function SupplierQuotationForm() {
                   />
                 )}
                 {errors.rfqId && <p className={errText}>{errors.rfqId}</p>}
-                {rfqsLoading && <p className="text-[7.2px] text-zinc-400 mt-0.5">Loading RFQs...</p>}
+                {rfqsLoading && <p className="text-[10px] text-zinc-400 mt-0.5">Loading RFQs...</p>}
               </div>
 
               {/* Supplier */}
@@ -674,7 +674,7 @@ export default function SupplierQuotationForm() {
                 )}
                 {errors.vendorId && <p className={errText}>{errors.vendorId}</p>}
                 {formData.rfqId && rfqVendors.length > 0 && (
-                  <p className="text-[7.2px] text-zinc-400 mt-0.5">
+                  <p className="text-[10px] text-zinc-400 mt-0.5">
                     {rfqVendors.length} {rfqVendors.length === 1 ? 'supplier' : 'suppliers'} invited
                   </p>
                 )}
@@ -792,13 +792,13 @@ export default function SupplierQuotationForm() {
             <div className="flex items-center gap-2">
               <h3 className="text-xs font-bold text-zinc-800 dark:text-zinc-200 uppercase tracking-wider">QUOTE ITEMS</h3>
               {items.length > 0 && (
-                <span className="text-[8.8px] font-medium text-zinc-500 dark:text-zinc-400 bg-white dark:bg-surface-dark px-2 py-0.5 rounded-full border border-zinc-200 dark:border-border-dark shadow-2xs">
+                <span className="text-[10px] font-medium text-zinc-500 dark:text-zinc-400 bg-white dark:bg-surface-dark px-2 py-0.5 rounded-full border border-zinc-200 dark:border-border-dark shadow-2xs">
                   {items.length} {items.length === 1 ? 'item' : 'items'} loaded
                 </span>
               )}
             </div>
             {formData.rfqId && (
-              <span className="text-[8.8px] font-medium text-zinc-400 dark:text-zinc-500">
+              <span className="text-[10px] font-medium text-zinc-400 dark:text-zinc-500">
                 Loaded from selected RFQ
               </span>
             )}
@@ -845,7 +845,7 @@ export default function SupplierQuotationForm() {
                         className={`grid ${colTemplate} w-full bg-white dark:bg-card-dark hover:bg-zinc-50/50 dark:hover:bg-hover-dark/40 min-w-0 border-b border-zinc-100 dark:border-border-dark last:border-0 box-border transition-colors`}
                       >
                         {/* # */}
-                        <div className="p-1 pt-2 pb-2 min-w-0 flex items-center justify-center text-[8.8px] text-zinc-400 dark:text-zinc-500 font-medium">
+                        <div className="p-1 pt-2 pb-2 min-w-0 flex items-center justify-center text-[10px] text-zinc-400 dark:text-zinc-500 font-medium">
                           {idx + 1}
                         </div>
 
@@ -940,7 +940,7 @@ export default function SupplierQuotationForm() {
                               placeholder="0"
                               className={`${field(errors[`item_${idx}_tax`])} text-right pr-4`}
                             />
-                            <span className="absolute right-1.5 top-1/2 -translate-y-1/2 text-[8.8px] text-zinc-400 dark:text-zinc-500 pointer-events-none">
+                            <span className="absolute right-1.5 top-1/2 -translate-y-1/2 text-[10px] text-zinc-400 dark:text-zinc-500 pointer-events-none">
                               %
                             </span>
                           </div>
@@ -951,7 +951,7 @@ export default function SupplierQuotationForm() {
 
                         {/* TOTAL (Line Subtotal + Tax) */}
                         <div className="p-1 pt-2 min-w-0 flex items-center justify-end pr-2">
-                          <span className="text-[9.6px] font-semibold text-zinc-800 dark:text-zinc-200 font-mono">
+                          <span className="text-[11px] font-semibold text-zinc-800 dark:text-zinc-200 font-mono">
                             {fmt(lineTotal)}
                           </span>
                         </div>
@@ -979,34 +979,34 @@ export default function SupplierQuotationForm() {
             <div className="bg-white dark:bg-card-dark p-3.5 rounded-xl border border-zinc-200 dark:border-border-dark shadow-2xs space-y-2.5">
               <div className="flex items-center justify-between pb-2 border-b border-zinc-100 dark:border-[#2A2F3D]">
                 <h3 className="text-xs font-bold text-zinc-800 dark:text-zinc-200 uppercase tracking-wider">QUOTATION SUMMARY</h3>
-                <span className="text-[8.8px] font-medium text-zinc-500 dark:text-zinc-400 bg-zinc-50 dark:bg-surface-dark border border-zinc-200 dark:border-border-dark px-2 py-0.5 rounded-full">
+                <span className="text-[10px] font-medium text-zinc-500 dark:text-zinc-400 bg-zinc-50 dark:bg-surface-dark border border-zinc-200 dark:border-border-dark px-2 py-0.5 rounded-full">
                   {items.length} {items.length === 1 ? 'item' : 'items'}
                 </span>
               </div>
               <div className="flex flex-col sm:flex-row justify-between items-start sm:items-end gap-4">
-                <div className="text-[9.6px] text-zinc-500 dark:text-zinc-400">
+                <div className="text-[11px] text-zinc-500 dark:text-zinc-400">
                   <span className="font-semibold text-zinc-700 dark:text-zinc-300">Commercial Summary:</span> Review subtotal, freight, discount, and tax calculations before saving.
                 </div>
                 <div className="w-full sm:max-w-xs space-y-1.5">
-                  <div className="flex justify-between items-center text-[9.6px]">
+                  <div className="flex justify-between items-center text-[11px]">
                     <span className="text-zinc-600 dark:text-zinc-400 font-medium">Total Items</span>
                     <span className="font-semibold text-zinc-800 dark:text-zinc-200">{items.length}</span>
                   </div>
-                  <div className="flex justify-between items-center text-[9.6px]">
+                  <div className="flex justify-between items-center text-[11px]">
                     <span className="text-zinc-600 dark:text-zinc-400 font-medium">Subtotal</span>
                     <span className="font-semibold text-zinc-800 dark:text-zinc-200 font-mono">{fmt(totals.subtotal)}</span>
                   </div>
-                  <div className="flex justify-between items-center text-[9.6px]">
+                  <div className="flex justify-between items-center text-[11px]">
                     <span className="text-zinc-600 dark:text-zinc-400 font-medium">Freight</span>
                     <span className="font-semibold text-zinc-800 dark:text-zinc-200 font-mono">{fmt(totals.freight)}</span>
                   </div>
-                  <div className="flex justify-between items-center text-[9.6px]">
+                  <div className="flex justify-between items-center text-[11px]">
                     <span className="text-zinc-600 dark:text-zinc-400 font-medium">Discount</span>
                     <span className="font-semibold text-rose-600 dark:text-rose-400 font-mono">
                       {totals.discount > 0 ? `-${fmt(totals.discount)}` : fmt(0)}
                     </span>
                   </div>
-                  <div className="flex justify-between items-center text-[9.6px]">
+                  <div className="flex justify-between items-center text-[11px]">
                     <span className="text-zinc-600 dark:text-zinc-400 font-medium">Tax</span>
                     <span className="font-semibold text-zinc-800 dark:text-zinc-200 font-mono">{fmt(totals.tax)}</span>
                   </div>

@@ -411,8 +411,8 @@ export default function Login() {
   // ── Render: Loading Organization Resolution ──
   if (isOrgMode && isOrgLoading) {
     return (
-      <div className="w-full max-w-[368px] mx-auto animate-fade-in-up">
-        <div className="bg-white dark:bg-zinc-900 rounded-[2rem] p-8 sm:p-12 shadow-[0_8px_40px_rgb(0,0,0,0.06)] dark:shadow-none border border-zinc-100 dark:border-zinc-800 flex flex-col items-center justify-center space-y-4 text-center">
+      <div className="w-full max-w-[368px] mx-auto">
+        <div className="bg-white dark:bg-zinc-900 rounded-2xl p-8 sm:p-10 shadow-sm border border-zinc-200 dark:border-zinc-800 flex flex-col items-center justify-center space-y-4 text-center">
           <div className="w-12 h-12 rounded-2xl bg-zinc-50 dark:bg-zinc-800 border border-zinc-200/80 dark:border-zinc-700/80 flex items-center justify-center">
             <Loader2 className="w-6 h-6 text-zinc-700 dark:text-zinc-300 animate-spin" />
           </div>
@@ -428,13 +428,13 @@ export default function Login() {
   // ── Render: Organization Not Found State ──
   if (isOrgMode && isOrgNotFound) {
     return (
-      <div className="w-full max-w-[400px] mx-auto animate-fade-in-up">
-        <div className="bg-[#F6F8FA] dark:bg-[#22262C] rounded-3xl p-8 sm:p-10 shadow-xl dark:shadow-[0_24px_60px_rgba(0,0,0,0.45)] border border-[#CBD3DC] dark:border-[#343A43] text-center space-y-5">
-          <div className="w-14 h-14 rounded-2xl bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 border border-rose-200 dark:border-rose-900/50 flex items-center justify-center mx-auto shadow-sm">
+      <div className="w-full max-w-[400px] mx-auto">
+        <div className="bg-[#F6F8FA] dark:bg-[#22262C] rounded-2xl p-8 sm:p-10 shadow-sm border border-[#CBD3DC] dark:border-[#343A43] text-center space-y-5">
+          <div className="w-14 h-14 rounded-xl bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 border border-rose-200 dark:border-rose-900/50 flex items-center justify-center mx-auto">
             <Building2 size={26} />
           </div>
           <div className="space-y-2">
-            <h2 className="text-xl font-display font-black text-[#344454] dark:text-[#E5E7EB] tracking-tight">
+            <h2 className="text-xl font-display font-bold text-[#344454] dark:text-[#E5E7EB] tracking-tight">
               Organization Not Found
             </h2>
             <p className="text-xs text-[#475768] dark:text-[#8B9BB4] leading-relaxed max-w-xs mx-auto">

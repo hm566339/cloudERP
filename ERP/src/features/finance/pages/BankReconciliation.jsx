@@ -452,7 +452,7 @@ export default function BankReconciliation() {
               {/* Outstanding Deposits */}
               <div className="bg-white dark:bg-[#161922] rounded-xl shadow-xs border border-zinc-200 dark:border-[#2A2F3D] p-4 flex items-center justify-between">
                 <div>
-                  <p className="text-[10.5px] font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
+                  <p className="text-xs font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
                     Outstanding Deposits
                   </p>
                   <p className="text-lg font-bold font-mono text-zinc-900 dark:text-[#E6E8EE] mt-0.5">
@@ -467,7 +467,7 @@ export default function BankReconciliation() {
               {/* Outstanding Withdrawals */}
               <div className="bg-white dark:bg-[#161922] rounded-xl shadow-xs border border-zinc-200 dark:border-[#2A2F3D] p-4 flex items-center justify-between">
                 <div>
-                  <p className="text-[10.5px] font-bold uppercase tracking-wider text-rose-600 dark:text-rose-400">
+                  <p className="text-xs font-bold uppercase tracking-wider text-rose-600 dark:text-rose-400">
                     Outstanding Withdrawals
                   </p>
                   <p className="text-lg font-bold font-mono text-zinc-900 dark:text-[#E6E8EE] mt-0.5">
@@ -482,7 +482,7 @@ export default function BankReconciliation() {
               {/* Transactions State */}
               <div className="bg-white dark:bg-[#161922] rounded-xl shadow-xs border border-zinc-200 dark:border-[#2A2F3D] p-4 flex items-center justify-between">
                 <div>
-                  <p className="text-[10.5px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5]">
+                  <p className="text-xs font-bold uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5]">
                     Transactions State
                   </p>
                   <p className="text-lg font-bold font-mono text-zinc-900 dark:text-[#E6E8EE] mt-0.5 flex items-center gap-1.5">

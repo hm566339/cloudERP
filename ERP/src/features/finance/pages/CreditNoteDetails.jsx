@@ -229,41 +229,41 @@ export default function CreditNoteDetails() {
                   onClick={() => setShowMoreActions(false)}
                 />
                 <div className="absolute right-0 top-full mt-1 w-56 bg-white dark:bg-[#1D212C] rounded-xl shadow-xl border border-zinc-200 dark:border-[#2A2F3D] py-1.5 z-40">
-                  <button onClick={() => alert('Email functionality coming soon')} className="w-full text-left px-4 py-2 text-[10.4px] font-medium text-zinc-700 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-[#222736] hover:text-blue-600 dark:hover:text-blue-400 flex items-center gap-2">
+                  <button onClick={() => alert('Email functionality coming soon')} className="w-full text-left px-4 py-2 text-xs font-medium text-zinc-700 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-[#222736] hover:text-blue-600 dark:hover:text-blue-400 flex items-center gap-2">
                     <Mail size={14} /> Email Credit Note
                   </button>
-                  <button onClick={() => navigate(buildPath('/accounts/masters/customers'))} className="w-full text-left px-4 py-2 text-[10.4px] font-medium text-zinc-700 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-[#222736] hover:text-blue-600 dark:hover:text-blue-400 flex items-center gap-2">
+                  <button onClick={() => navigate(buildPath('/accounts/masters/customers'))} className="w-full text-left px-4 py-2 text-xs font-medium text-zinc-700 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-[#222736] hover:text-blue-600 dark:hover:text-blue-400 flex items-center gap-2">
                     <Building2 size={14} /> View Customer Ledger
                   </button>
                   <div className="h-px bg-zinc-100 dark:bg-[#2A2F3D] my-1" />
                   
                   {master.status === 'DRAFT' && (
-                    <button onClick={() => { setShowMoreActions(false); handleAction(submitMutation, 'Submit'); }} className="w-full text-left px-4 py-2 text-[10.4px] font-medium text-emerald-600 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 flex items-center gap-2">
+                    <button onClick={() => { setShowMoreActions(false); handleAction(submitMutation, 'Submit'); }} className="w-full text-left px-4 py-2 text-xs font-medium text-emerald-600 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 flex items-center gap-2">
                       <CheckSquare size={14} /> Submit
                     </button>
                   )}
                   {master.status === 'SUBMITTED' && (
                     <>
-                      <button onClick={() => { setShowMoreActions(false); handleAction(approveMutation, 'Approve'); }} className="w-full text-left px-4 py-2 text-[10.4px] font-medium text-emerald-600 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 flex items-center gap-2">
+                      <button onClick={() => { setShowMoreActions(false); handleAction(approveMutation, 'Approve'); }} className="w-full text-left px-4 py-2 text-xs font-medium text-emerald-600 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 flex items-center gap-2">
                         <CheckSquare size={14} /> Approve
                       </button>
-                      <button onClick={() => { setShowMoreActions(false); handleAction(rejectMutation, 'Reject'); }} className="w-full text-left px-4 py-2 text-[10.4px] font-medium text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 flex items-center gap-2">
+                      <button onClick={() => { setShowMoreActions(false); handleAction(rejectMutation, 'Reject'); }} className="w-full text-left px-4 py-2 text-xs font-medium text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 flex items-center gap-2">
                         <XCircle size={14} /> Reject
                       </button>
                     </>
                   )}
                   {master.status === 'APPROVED' && master.postingStatus !== 'POSTED' && (
-                    <button onClick={() => { setShowMoreActions(false); handleAction(postMutation, 'Post to GL'); }} className="w-full text-left px-4 py-2 text-[10.4px] font-medium text-blue-600 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-950/40 flex items-center gap-2">
+                    <button onClick={() => { setShowMoreActions(false); handleAction(postMutation, 'Post to GL'); }} className="w-full text-left px-4 py-2 text-xs font-medium text-blue-600 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-950/40 flex items-center gap-2">
                       <FileDigit size={14} /> Post to GL
                     </button>
                   )}
                   {master.postingStatus === 'POSTED' && (
-                    <button onClick={() => { setShowMoreActions(false); handleAction(reverseMutation, 'Reverse'); }} className="w-full text-left px-4 py-2 text-[10.4px] font-medium text-amber-600 dark:text-amber-400 hover:bg-amber-50 dark:hover:bg-amber-950/40 flex items-center gap-2">
+                    <button onClick={() => { setShowMoreActions(false); handleAction(reverseMutation, 'Reverse'); }} className="w-full text-left px-4 py-2 text-xs font-medium text-amber-600 dark:text-amber-400 hover:bg-amber-50 dark:hover:bg-amber-950/40 flex items-center gap-2">
                       <Undo size={14} /> Reverse
                     </button>
                   )}
                   {(master.status === 'DRAFT' || master.status === 'REVERSED') && (
-                    <button onClick={() => { setShowMoreActions(false); handleAction(cancelMutation, 'Cancel'); }} className="w-full text-left px-4 py-2 text-[10.4px] font-medium text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 flex items-center gap-2">
+                    <button onClick={() => { setShowMoreActions(false); handleAction(cancelMutation, 'Cancel'); }} className="w-full text-left px-4 py-2 text-xs font-medium text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 flex items-center gap-2">
                       <XCircle size={14} /> Cancel
                     </button>
                   )}
@@ -363,19 +363,19 @@ export default function CreditNoteDetails() {
               </h3>
             </div>
             <div className="p-2 flex flex-col">
-              <button onClick={handleEditClick} className="w-full text-left px-4 py-2.5 text-[10.4px] font-medium text-zinc-700 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-[#222736] hover:text-blue-600 dark:hover:text-blue-400 rounded-md transition-colors flex items-center gap-2">
+              <button onClick={handleEditClick} className="w-full text-left px-4 py-2.5 text-xs font-medium text-zinc-700 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-[#222736] hover:text-blue-600 dark:hover:text-blue-400 rounded-md transition-colors flex items-center gap-2">
                 <Edit size={14} /> Edit Credit Note
               </button>
-              <button onClick={() => window.print()} className="w-full text-left px-4 py-2.5 text-[10.4px] font-medium text-zinc-700 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-[#222736] hover:text-blue-600 dark:hover:text-blue-400 rounded-md transition-colors flex items-center gap-2">
+              <button onClick={() => window.print()} className="w-full text-left px-4 py-2.5 text-xs font-medium text-zinc-700 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-[#222736] hover:text-blue-600 dark:hover:text-blue-400 rounded-md transition-colors flex items-center gap-2">
                 <Printer size={14} /> Print Credit Note
               </button>
-              <button onClick={() => window.print()} className="w-full text-left px-4 py-2.5 text-[10.4px] font-medium text-zinc-700 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-[#222736] hover:text-blue-600 dark:hover:text-blue-400 rounded-md transition-colors flex items-center gap-2">
+              <button onClick={() => window.print()} className="w-full text-left px-4 py-2.5 text-xs font-medium text-zinc-700 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-[#222736] hover:text-blue-600 dark:hover:text-blue-400 rounded-md transition-colors flex items-center gap-2">
                 <Download size={14} /> Export PDF
               </button>
-              <button onClick={() => alert('Email functionality coming soon')} className="w-full text-left px-4 py-2.5 text-[10.4px] font-medium text-zinc-700 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-[#222736] hover:text-blue-600 dark:hover:text-blue-400 rounded-md transition-colors flex items-center gap-2">
+              <button onClick={() => alert('Email functionality coming soon')} className="w-full text-left px-4 py-2.5 text-xs font-medium text-zinc-700 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-[#222736] hover:text-blue-600 dark:hover:text-blue-400 rounded-md transition-colors flex items-center gap-2">
                 <Mail size={14} /> Email Customer
               </button>
-              <button onClick={() => navigate(buildPath('/accounts/masters/customers'))} className="w-full text-left px-4 py-2.5 text-[10.4px] font-medium text-zinc-700 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-[#222736] hover:text-blue-600 dark:hover:text-blue-400 rounded-md transition-colors flex items-center gap-2">
+              <button onClick={() => navigate(buildPath('/accounts/masters/customers'))} className="w-full text-left px-4 py-2.5 text-xs font-medium text-zinc-700 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-[#222736] hover:text-blue-600 dark:hover:text-blue-400 rounded-md transition-colors flex items-center gap-2">
                 <Building2 size={14} /> View Customer Ledger
               </button>
             </div>
@@ -799,7 +799,7 @@ export default function CreditNoteDetails() {
         <form onSubmit={handleEditSubmit} className="space-y-4">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <label className="block text-[8.8px] font-semibold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1.5">Note Date</label>
+              <label className="block text-[10px] font-semibold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1.5">Note Date</label>
               <input
                 type="date"
                 required
@@ -809,7 +809,7 @@ export default function CreditNoteDetails() {
               />
             </div>
             <div>
-              <label className="block text-[8.8px] font-semibold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1.5">Reference No</label>
+              <label className="block text-[10px] font-semibold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1.5">Reference No</label>
               <input
                 type="text"
                 value={formData.referenceNo}
@@ -819,7 +819,7 @@ export default function CreditNoteDetails() {
               />
             </div>
             <div className="col-span-2">
-              <label className="block text-[8.8px] font-semibold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1.5">Reason</label>
+              <label className="block text-[10px] font-semibold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1.5">Reason</label>
               <textarea
                 value={formData.reason}
                 onChange={e => setFormData({ ...formData, reason: e.target.value })}

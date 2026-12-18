@@ -176,7 +176,7 @@ export default function BudgetLines() {
       render: (val, row) => (
         <div>
           <div className="font-semibold text-zinc-900">{row.accountName || '-'}</div>
-          {row.accountCode && <div className="text-[8.8px] text-zinc-500 font-mono mt-0.5">{row.accountCode}</div>}
+          {row.accountCode && <div className="text-[10px] text-zinc-500 font-mono mt-0.5">{row.accountCode}</div>}
         </div>
       )
     },

@@ -159,7 +159,7 @@ export default function LandingDemoPreview() {
           transform: `perspective(1200px) rotateX(${tilt.rx}deg) rotateY(${tilt.ry}deg)`,
           transition: 'transform 0.25s cubic-bezier(0.2, 0.8, 0.4, 1)'
         }}
-        className="rounded-3xl border border-[#CBD3DC] dark:border-[#343A43] dark:border-t-[#34B68A]/70 bg-[#F6F8FA] dark:bg-[#1C1F24] p-3 sm:p-5 shadow-[0_25px_70px_-15px_rgba(46,61,40,0.18)] dark:shadow-[0_30px_90px_-20px_rgba(0,0,0,0.85),0_0_50px_rgba(16,185,129,0.12)] text-left transition-colors duration-300"
+        className="rounded-2xl border border-[#CBD3DC] dark:border-[#343A43] dark:border-t-[#34B68A]/70 bg-[#F6F8FA] dark:bg-[#1C1F24] p-3 sm:p-5 shadow-[0_25px_70px_-15px_rgba(46,61,40,0.18)] dark:shadow-[0_30px_90px_-20px_rgba(0,0,0,0.85),0_0_50px_rgba(16,185,129,0.12)] text-left transition-colors duration-300"
       >
         {/* Window Header Mock */}
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between pb-3 border-b border-[#CBD3DC] dark:border-[#343A43] text-xs gap-2">

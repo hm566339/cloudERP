@@ -1130,7 +1130,7 @@ export default function InvoiceFormModal({ isOpen, onClose, onSubmit, initialDat
         return (
           <div className="flex flex-col gap-1 w-full">
             {field.label && (
-              <label className="block text-[8.5px] font-semibold text-zinc-700 mb-0.5">
+              <label className="block text-[10px] font-semibold text-zinc-700 mb-0.5">
                 {field.label}{field.required ? ' *' : ''}
               </label>
             )}
@@ -1194,7 +1194,7 @@ export default function InvoiceFormModal({ isOpen, onClose, onSubmit, initialDat
           return {
             ...field,
             render: ({ value, setValue, disabled }) => (
-              <input type="date" value={value || ''} onChange={e => setValue(e.target.value)} disabled={disabled} required={field.required} className="input-field w-28 h-7 text-[8.8px]" />
+              <input type="date" value={value || ''} onChange={e => setValue(e.target.value)} disabled={disabled} required={field.required} className="input-field w-28 h-7 text-[10px]" />
             )
           };
         }

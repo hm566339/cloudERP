@@ -349,14 +349,14 @@ export default function VendorManagement() {
     <button
       type="button"
       onClick={() => handleCreate({ vendorName: searchTerm })}
-      className="w-full text-left px-3 py-2 text-[10.4px] text-zinc-700 hover:bg-zinc-50 hover:text-zinc-900 transition-colors flex items-center gap-2"
+      className="w-full text-left px-3 py-2 text-xs text-zinc-700 hover:bg-zinc-50 hover:text-zinc-900 transition-colors flex items-center gap-2"
     >
       <div className="w-6 h-6 rounded-md bg-primary/10 flex items-center justify-center shrink-0">
         <Plus size={14} className="text-primary" />
       </div>
       <div className="flex flex-col min-w-0">
         <span className="font-semibold truncate">Create "{searchTerm}"</span>
-        <span className="text-[8.8px] text-zinc-500">Add as new vendor</span>
+        <span className="text-[10px] text-zinc-500">Add as new vendor</span>
       </div>
     </button>
   );

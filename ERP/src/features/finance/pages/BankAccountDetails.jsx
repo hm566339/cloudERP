@@ -166,14 +166,14 @@ export default function BankAccountDetails() {
         <div className="flex items-center gap-2">
           <button
             onClick={() => setIsEditModalOpen(true)}
-            className="h-9 px-4 text-[10.4px] font-semibold text-zinc-700 dark:text-zinc-200 hover:text-zinc-900 dark:hover:text-white bg-white dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] rounded-lg hover:bg-zinc-50 dark:hover:bg-[#222736] transition-all flex items-center gap-1.5 shadow-sm"
+            className="h-9 px-4 text-xs font-semibold text-zinc-700 dark:text-zinc-200 hover:text-zinc-900 dark:hover:text-white bg-white dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] rounded-lg hover:bg-zinc-50 dark:hover:bg-[#222736] transition-all flex items-center gap-1.5 shadow-sm"
           >
             <Edit size={14} />
             Edit
           </button>
 
           <div className="relative group">
-            <button className="h-9 px-3 text-[10.4px] font-semibold text-zinc-700 dark:text-zinc-200 hover:text-zinc-900 dark:hover:text-white bg-white dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] rounded-lg hover:bg-zinc-50 dark:hover:bg-[#222736] transition-all flex items-center gap-1.5 shadow-sm">
+            <button className="h-9 px-3 text-xs font-semibold text-zinc-700 dark:text-zinc-200 hover:text-zinc-900 dark:hover:text-white bg-white dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] rounded-lg hover:bg-zinc-50 dark:hover:bg-[#222736] transition-all flex items-center gap-1.5 shadow-sm">
               <MoreVertical size={14} />
             </button>
             <div className="absolute right-0 top-full mt-1 w-48 bg-white dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] rounded-xl shadow-lg opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all z-50 py-1">
@@ -193,42 +193,42 @@ export default function BankAccountDetails() {
             <div className="absolute top-0 right-0 p-3 opacity-10 group-hover:opacity-20 transition-opacity">
               <DollarSign size={32} className="text-emerald-600 dark:text-emerald-400" />
             </div>
-            <p className="text-[8.8px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Current Balance</p>
+            <p className="text-[10px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Current Balance</p>
             <p className={`text-lg font-bold ${balance.currentBalance >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-red-600 dark:text-red-400'}`}>
               ₹ {formatCurrency(Math.abs(balance.currentBalance || 0))}
             </p>
           </div>
 
           <div className="bg-white dark:bg-[#161922] p-4 rounded-xl border border-zinc-200 dark:border-[#2A2F3D] shadow-sm relative overflow-hidden group hover:border-emerald-200 dark:hover:border-emerald-800/60 transition-colors">
-            <p className="text-[8.8px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Available Balance</p>
+            <p className="text-[10px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Available Balance</p>
             <p className={`text-lg font-bold ${balance.availableBalance >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-red-600 dark:text-red-400'}`}>
               ₹ {formatCurrency(Math.abs(balance.availableBalance || 0))}
             </p>
           </div>
 
           <div className="bg-white dark:bg-[#161922] p-4 rounded-xl border border-zinc-200 dark:border-[#2A2F3D] shadow-sm relative overflow-hidden group hover:border-blue-200 dark:hover:border-blue-800/60 transition-colors">
-            <p className="text-[8.8px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Reconciled Balance</p>
+            <p className="text-[10px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Reconciled Balance</p>
             <p className="text-lg font-bold text-blue-600 dark:text-blue-400">
               ₹ {formatCurrency(Math.abs(balance.reconciledBalance || 0))}
             </p>
           </div>
 
           <div className="bg-white dark:bg-[#161922] p-4 rounded-xl border border-zinc-200 dark:border-[#2A2F3D] shadow-sm relative overflow-hidden group hover:border-amber-200 dark:hover:border-amber-800/60 transition-colors">
-            <p className="text-[8.8px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Uncleared Amount</p>
+            <p className="text-[10px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Uncleared Amount</p>
             <p className="text-lg font-bold text-amber-600 dark:text-amber-400">
               ₹ {formatCurrency(balance.unclearedAmount || 0)}
             </p>
           </div>
 
           <div className="bg-white dark:bg-[#161922] p-4 rounded-xl border border-zinc-200 dark:border-[#2A2F3D] shadow-sm">
-            <p className="text-[8.8px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Total Receipts</p>
+            <p className="text-[10px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Total Receipts</p>
             <p className="text-lg font-bold text-zinc-900 dark:text-zinc-100">
               ₹ {formatCurrency(stats.totalReceipts || 0)}
             </p>
           </div>
 
           <div className="bg-white dark:bg-[#161922] p-4 rounded-xl border border-zinc-200 dark:border-[#2A2F3D] shadow-sm">
-            <p className="text-[8.8px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Total Payments</p>
+            <p className="text-[10px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Total Payments</p>
             <p className="text-lg font-bold text-zinc-900 dark:text-zinc-100">
               ₹ {formatCurrency(stats.totalPayments || 0)}
             </p>
@@ -245,38 +245,38 @@ export default function BankAccountDetails() {
           {/* Summary Card */}
           <div className="bg-white dark:bg-[#161922] rounded-xl border border-zinc-200 dark:border-[#2A2F3D] shadow-sm overflow-hidden">
             <div className="px-5 py-4 border-b border-zinc-100 dark:border-[#2A2F3D] bg-zinc-50/50 dark:bg-[#1D212C]">
-              <h3 className="text-[10.4px] font-bold text-zinc-900 dark:text-zinc-100 flex items-center gap-2 uppercase tracking-wide">
+              <h3 className="text-xs font-bold text-zinc-900 dark:text-zinc-100 flex items-center gap-2 uppercase tracking-wide">
                 <Building2 size={16} className="text-zinc-500 dark:text-zinc-400" />
                 Account Summary
               </h3>
             </div>
             <div className="p-5 space-y-4">
               <div>
-                <p className="text-[8.8px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider">Bank Name</p>
-                <p className="text-[10.4px] font-medium text-zinc-900 dark:text-zinc-100 mt-0.5">{master.bankName}</p>
+                <p className="text-[10px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider">Bank Name</p>
+                <p className="text-xs font-medium text-zinc-900 dark:text-zinc-100 mt-0.5">{master.bankName}</p>
               </div>
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <p className="text-[8.8px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider">Account Number</p>
-                  <p className="text-[10.4px] font-medium text-zinc-900 dark:text-zinc-100 mt-0.5 font-mono">{maskAccountNumber(master.accountNumber)}</p>
+                  <p className="text-[10px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider">Account Number</p>
+                  <p className="text-xs font-medium text-zinc-900 dark:text-zinc-100 mt-0.5 font-mono">{maskAccountNumber(master.accountNumber)}</p>
                 </div>
                 <div>
-                  <p className="text-[8.8px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider">IFSC Code</p>
-                  <p className="text-[10.4px] font-medium text-zinc-900 dark:text-zinc-100 mt-0.5 font-mono">{master.ifscCode}</p>
+                  <p className="text-[10px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider">IFSC Code</p>
+                  <p className="text-xs font-medium text-zinc-900 dark:text-zinc-100 mt-0.5 font-mono">{master.ifscCode}</p>
                 </div>
                 <div>
-                  <p className="text-[8.8px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider">Branch</p>
-                  <p className="text-[10.4px] font-medium text-zinc-900 dark:text-zinc-100 mt-0.5">{master.branchName}</p>
+                  <p className="text-[10px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider">Branch</p>
+                  <p className="text-xs font-medium text-zinc-900 dark:text-zinc-100 mt-0.5">{master.branchName}</p>
                 </div>
                 <div>
-                  <p className="text-[8.8px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider">Account Type</p>
-                  <p className="text-[10.4px] font-medium text-zinc-900 dark:text-zinc-100 mt-0.5 capitalize">{master.accountType}</p>
+                  <p className="text-[10px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider">Account Type</p>
+                  <p className="text-xs font-medium text-zinc-900 dark:text-zinc-100 mt-0.5 capitalize">{master.accountType}</p>
                 </div>
               </div>
               {master.upiId && (
                 <div>
-                  <p className="text-[8.8px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider">UPI ID</p>
-                  <p className="text-[10.4px] font-medium text-zinc-900 dark:text-zinc-100 mt-0.5 font-mono">{master.upiId}</p>
+                  <p className="text-[10px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider">UPI ID</p>
+                  <p className="text-xs font-medium text-zinc-900 dark:text-zinc-100 mt-0.5 font-mono">{master.upiId}</p>
                 </div>
               )}
             </div>
@@ -285,7 +285,7 @@ export default function BankAccountDetails() {
           {/* Quick Actions Card */}
           <div className="bg-white dark:bg-[#161922] rounded-xl border border-zinc-200 dark:border-[#2A2F3D] shadow-sm overflow-hidden">
             <div className="px-5 py-4 border-b border-zinc-100 dark:border-[#2A2F3D] bg-zinc-50/50 dark:bg-[#1D212C]">
-              <h3 className="text-[10.4px] font-bold text-zinc-900 dark:text-zinc-100 flex items-center gap-2 uppercase tracking-wide">
+              <h3 className="text-xs font-bold text-zinc-900 dark:text-zinc-100 flex items-center gap-2 uppercase tracking-wide">
                 <Activity size={16} className="text-zinc-500 dark:text-zinc-400" />
                 Quick Actions
               </h3>
@@ -293,7 +293,7 @@ export default function BankAccountDetails() {
             <div className="p-2">
               <button
                 onClick={() => setIsEditModalOpen(true)}
-                className="w-full text-left px-3 py-2.5 rounded-lg text-[10.4px] font-medium text-zinc-700 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-[#222736] hover:text-zinc-900 dark:hover:text-white flex items-center gap-3 transition-colors"
+                className="w-full text-left px-3 py-2.5 rounded-lg text-xs font-medium text-zinc-700 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-[#222736] hover:text-zinc-900 dark:hover:text-white flex items-center gap-3 transition-colors"
               >
                 <Edit size={16} className="text-zinc-400 dark:text-zinc-500" /> Edit Account Details
               </button>
@@ -342,25 +342,25 @@ export default function BankAccountDetails() {
 
                 {/* Company Info */}
                 <div>
-                  <h4 className="text-[9.6px] font-bold text-zinc-400 dark:text-[#6B7184] uppercase tracking-wider mb-4 flex items-center gap-2">
+                  <h4 className="text-[11px] font-bold text-zinc-400 dark:text-[#6B7184] uppercase tracking-wider mb-4 flex items-center gap-2">
                     <Building2 size={14} /> Company Information
                   </h4>
                   <div className="bg-white dark:bg-[#161922] rounded-xl border border-zinc-200 dark:border-[#2A2F3D] p-5 grid grid-cols-2 md:grid-cols-4 gap-6">
                     <div>
-                      <p className="text-[8.8px] font-bold text-zinc-500 dark:text-[#6B7184] uppercase tracking-wider">Company Name</p>
-                      <p className="text-[10.4px] font-semibold text-zinc-900 dark:text-[#E6E8EE] mt-1">{company.name || '-'}</p>
+                      <p className="text-[10px] font-bold text-zinc-500 dark:text-[#6B7184] uppercase tracking-wider">Company Name</p>
+                      <p className="text-xs font-semibold text-zinc-900 dark:text-[#E6E8EE] mt-1">{company.name || '-'}</p>
                     </div>
                     <div>
-                      <p className="text-[8.8px] font-bold text-zinc-500 dark:text-[#6B7184] uppercase tracking-wider">GSTIN</p>
-                      <p className="text-[10.4px] font-semibold text-zinc-900 dark:text-[#E6E8EE] mt-1">{company.gstin || '-'}</p>
+                      <p className="text-[10px] font-bold text-zinc-500 dark:text-[#6B7184] uppercase tracking-wider">GSTIN</p>
+                      <p className="text-xs font-semibold text-zinc-900 dark:text-[#E6E8EE] mt-1">{company.gstin || '-'}</p>
                     </div>
                     <div>
-                      <p className="text-[8.8px] font-bold text-zinc-500 dark:text-[#6B7184] uppercase tracking-wider">PAN</p>
-                      <p className="text-[10.4px] font-semibold text-zinc-900 dark:text-[#E6E8EE] mt-1">{company.pan || '-'}</p>
+                      <p className="text-[10px] font-bold text-zinc-500 dark:text-[#6B7184] uppercase tracking-wider">PAN</p>
+                      <p className="text-xs font-semibold text-zinc-900 dark:text-[#E6E8EE] mt-1">{company.pan || '-'}</p>
                     </div>
                     <div>
-                      <p className="text-[8.8px] font-bold text-zinc-500 dark:text-[#6B7184] uppercase tracking-wider">Base Currency</p>
-                      <p className="text-[10.4px] font-semibold text-zinc-900 dark:text-[#E6E8EE] mt-1">{company.baseCurrency || 'INR'}</p>
+                      <p className="text-[10px] font-bold text-zinc-500 dark:text-[#6B7184] uppercase tracking-wider">Base Currency</p>
+                      <p className="text-xs font-semibold text-zinc-900 dark:text-[#E6E8EE] mt-1">{company.baseCurrency || 'INR'}</p>
                     </div>
                   </div>
                 </div>
@@ -369,25 +369,25 @@ export default function BankAccountDetails() {
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   {/* GL Account */}
                   <div>
-                    <h4 className="text-[9.6px] font-bold text-zinc-400 dark:text-[#6B7184] uppercase tracking-wider mb-4 flex items-center gap-2">
+                    <h4 className="text-[11px] font-bold text-zinc-400 dark:text-[#6B7184] uppercase tracking-wider mb-4 flex items-center gap-2">
                       <Layers size={14} /> Linked GL Account
                     </h4>
                     <div className="bg-white dark:bg-[#161922] rounded-xl border border-zinc-200 dark:border-[#2A2F3D] p-5 space-y-4">
                       <div>
-                        <p className="text-[8.8px] font-bold text-zinc-500 dark:text-[#6B7184] uppercase tracking-wider">Account Code & Name</p>
-                        <p className="text-[10.4px] font-semibold text-zinc-900 dark:text-[#E6E8EE] mt-1 flex items-center gap-2">
+                        <p className="text-[10px] font-bold text-zinc-500 dark:text-[#6B7184] uppercase tracking-wider">Account Code & Name</p>
+                        <p className="text-xs font-semibold text-zinc-900 dark:text-[#E6E8EE] mt-1 flex items-center gap-2">
                           <span className="font-mono bg-zinc-100 dark:bg-[#222736] text-zinc-800 dark:text-[#E6E8EE] px-1.5 py-0.5 rounded text-xs">{linkedGl.glAccountCode || '-'}</span>
                           {linkedGl.glAccountName || '-'}
                         </p>
                       </div>
                       <div className="grid grid-cols-2 gap-4">
                         <div>
-                          <p className="text-[8.8px] font-bold text-zinc-500 dark:text-[#6B7184] uppercase tracking-wider">Account Type</p>
-                          <p className="text-[10.4px] font-medium text-zinc-900 dark:text-[#E6E8EE] mt-1">{linkedGl.accountType || '-'}</p>
+                          <p className="text-[10px] font-bold text-zinc-500 dark:text-[#6B7184] uppercase tracking-wider">Account Type</p>
+                          <p className="text-xs font-medium text-zinc-900 dark:text-[#E6E8EE] mt-1">{linkedGl.accountType || '-'}</p>
                         </div>
                         <div>
-                          <p className="text-[8.8px] font-bold text-zinc-500 dark:text-[#6B7184] uppercase tracking-wider">Ledger Balance</p>
-                          <p className="text-[10.4px] font-medium text-zinc-900 dark:text-[#E6E8EE] mt-1">₹ {formatCurrency(linkedGl.currentLedgerBalance || 0)}</p>
+                          <p className="text-[10px] font-bold text-zinc-500 dark:text-[#6B7184] uppercase tracking-wider">Ledger Balance</p>
+                          <p className="text-xs font-medium text-zinc-900 dark:text-[#E6E8EE] mt-1">₹ {formatCurrency(linkedGl.currentLedgerBalance || 0)}</p>
                         </div>
                       </div>
                     </div>
@@ -395,25 +395,25 @@ export default function BankAccountDetails() {
 
                   {/* Ledger Account */}
                   <div>
-                    <h4 className="text-[9.6px] font-bold text-zinc-400 dark:text-[#6B7184] uppercase tracking-wider mb-4 flex items-center gap-2">
+                    <h4 className="text-[11px] font-bold text-zinc-400 dark:text-[#6B7184] uppercase tracking-wider mb-4 flex items-center gap-2">
                       <FileText size={14} /> Linked Ledger Account
                     </h4>
                     <div className="bg-white dark:bg-[#161922] rounded-xl border border-zinc-200 dark:border-[#2A2F3D] p-5 space-y-4">
                       <div>
-                        <p className="text-[8.8px] font-bold text-zinc-500 dark:text-[#6B7184] uppercase tracking-wider">Ledger Code & Name</p>
-                        <p className="text-[10.4px] font-semibold text-zinc-900 dark:text-[#E6E8EE] mt-1 flex items-center gap-2">
+                        <p className="text-[10px] font-bold text-zinc-500 dark:text-[#6B7184] uppercase tracking-wider">Ledger Code & Name</p>
+                        <p className="text-xs font-semibold text-zinc-900 dark:text-[#E6E8EE] mt-1 flex items-center gap-2">
                           <span className="font-mono bg-zinc-100 dark:bg-[#222736] text-zinc-800 dark:text-[#E6E8EE] px-1.5 py-0.5 rounded text-xs">{linkedLedger.ledgerCode || '-'}</span>
                           {linkedLedger.ledgerName || '-'}
                         </p>
                       </div>
                       <div className="grid grid-cols-2 gap-4">
                         <div>
-                          <p className="text-[8.8px] font-bold text-zinc-500 dark:text-[#6B7184] uppercase tracking-wider">Opening Balance</p>
-                          <p className="text-[10.4px] font-medium text-zinc-900 dark:text-[#E6E8EE] mt-1">₹ {formatCurrency(linkedLedger.openingBalance || 0)}</p>
+                          <p className="text-[10px] font-bold text-zinc-500 dark:text-[#6B7184] uppercase tracking-wider">Opening Balance</p>
+                          <p className="text-xs font-medium text-zinc-900 dark:text-[#E6E8EE] mt-1">₹ {formatCurrency(linkedLedger.openingBalance || 0)}</p>
                         </div>
                         <div>
-                          <p className="text-[8.8px] font-bold text-zinc-500 dark:text-[#6B7184] uppercase tracking-wider">Closing Balance</p>
-                          <p className="text-[10.4px] font-medium text-zinc-900 dark:text-[#E6E8EE] mt-1">₹ {formatCurrency(linkedLedger.closingBalance || 0)}</p>
+                          <p className="text-[10px] font-bold text-zinc-500 dark:text-[#6B7184] uppercase tracking-wider">Closing Balance</p>
+                          <p className="text-xs font-medium text-zinc-900 dark:text-[#E6E8EE] mt-1">₹ {formatCurrency(linkedLedger.closingBalance || 0)}</p>
                         </div>
                       </div>
                     </div>
@@ -429,27 +429,27 @@ export default function BankAccountDetails() {
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                   {/* Balance Cards */}
                   <div className="bg-white dark:bg-[#161922] p-5 rounded-xl border border-zinc-200 dark:border-[#2A2F3D] shadow-sm">
-                    <p className="text-[8.8px] font-bold text-zinc-500 dark:text-[#6B7184] uppercase tracking-wider mb-2">Opening Balance</p>
+                    <p className="text-[10px] font-bold text-zinc-500 dark:text-[#6B7184] uppercase tracking-wider mb-2">Opening Balance</p>
                     <p className="text-2xl font-bold text-zinc-900 dark:text-[#E6E8EE]">₹ {formatCurrency(balance.openingBalance || 0)}</p>
                   </div>
                   <div className="bg-white dark:bg-[#161922] p-5 rounded-xl border border-zinc-200 dark:border-[#2A2F3D] shadow-sm border-l-4 border-l-emerald-500">
-                    <p className="text-[8.8px] font-bold text-zinc-500 dark:text-[#6B7184] uppercase tracking-wider mb-2">Current Balance</p>
+                    <p className="text-[10px] font-bold text-zinc-500 dark:text-[#6B7184] uppercase tracking-wider mb-2">Current Balance</p>
                     <p className="text-2xl font-bold text-emerald-600 dark:text-emerald-400">₹ {formatCurrency(balance.currentBalance || 0)}</p>
                   </div>
                   <div className="bg-white dark:bg-[#161922] p-5 rounded-xl border border-zinc-200 dark:border-[#2A2F3D] shadow-sm border-l-4 border-l-blue-500">
-                    <p className="text-[8.8px] font-bold text-zinc-500 dark:text-[#6B7184] uppercase tracking-wider mb-2">Reconciled Balance</p>
+                    <p className="text-[10px] font-bold text-zinc-500 dark:text-[#6B7184] uppercase tracking-wider mb-2">Reconciled Balance</p>
                     <p className="text-2xl font-bold text-blue-600 dark:text-blue-400">₹ {formatCurrency(balance.reconciledBalance || 0)}</p>
                   </div>
                   <div className="bg-white dark:bg-[#161922] p-5 rounded-xl border border-zinc-200 dark:border-[#2A2F3D] shadow-sm border-l-4 border-l-amber-500">
-                    <p className="text-[8.8px] font-bold text-zinc-500 dark:text-[#6B7184] uppercase tracking-wider mb-2">Uncleared Amount</p>
+                    <p className="text-[10px] font-bold text-zinc-500 dark:text-[#6B7184] uppercase tracking-wider mb-2">Uncleared Amount</p>
                     <p className="text-2xl font-bold text-amber-600 dark:text-amber-400">₹ {formatCurrency(balance.unclearedAmount || 0)}</p>
                   </div>
                   <div className="bg-white dark:bg-[#161922] p-5 rounded-xl border border-zinc-200 dark:border-[#2A2F3D] shadow-sm border-l-4 border-l-indigo-500">
-                    <p className="text-[8.8px] font-bold text-zinc-500 dark:text-[#6B7184] uppercase tracking-wider mb-2">Available Balance</p>
+                    <p className="text-[10px] font-bold text-zinc-500 dark:text-[#6B7184] uppercase tracking-wider mb-2">Available Balance</p>
                     <p className="text-2xl font-bold text-indigo-600 dark:text-indigo-400">₹ {formatCurrency(balance.availableBalance || 0)}</p>
                   </div>
                   <div className="bg-white dark:bg-[#161922] p-5 rounded-xl border border-zinc-200 dark:border-[#2A2F3D] shadow-sm">
-                    <p className="text-[8.8px] font-bold text-zinc-500 dark:text-[#6B7184] uppercase tracking-wider mb-2">Closing Balance</p>
+                    <p className="text-[10px] font-bold text-zinc-500 dark:text-[#6B7184] uppercase tracking-wider mb-2">Closing Balance</p>
                     <p className="text-2xl font-bold text-zinc-900 dark:text-[#E6E8EE]">₹ {formatCurrency(balance.closingBalance || 0)}</p>
                   </div>
                 </div>
@@ -671,7 +671,7 @@ export default function BankAccountDetails() {
             {activeTab === 'audit' && (
               <div className="p-6 animate-in fade-in duration-300">
                 <div className="bg-white dark:bg-[#161922] rounded-xl border border-zinc-200 dark:border-[#2A2F3D] p-6 max-w-2xl shadow-sm">
-                  <h3 className="text-[10.4px] font-bold text-zinc-900 dark:text-[#E6E8EE] flex items-center gap-2 uppercase tracking-wide mb-6">
+                  <h3 className="text-xs font-bold text-zinc-900 dark:text-[#E6E8EE] flex items-center gap-2 uppercase tracking-wide mb-6">
                     <Activity size={16} className="text-zinc-500 dark:text-[#A0A6B5]" />
                     Audit Information
                   </h3>

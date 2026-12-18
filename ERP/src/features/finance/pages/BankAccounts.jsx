@@ -303,7 +303,7 @@ export default function BankAccounts() {
       label: 'Account Type',
       sortable: false,
       render: (val, row) => (
-        <span className="px-2 py-1 text-[8.8px] font-semibold rounded-md bg-blue-50 dark:bg-[#4C8DFF]/10 text-blue-700 dark:text-[#4C8DFF] border border-blue-200 dark:border-[#4C8DFF]/30 uppercase">
+        <span className="px-2 py-1 text-[10px] font-semibold rounded-md bg-blue-50 dark:bg-[#4C8DFF]/10 text-blue-700 dark:text-[#4C8DFF] border border-blue-200 dark:border-[#4C8DFF]/30 uppercase">
           {row.accountType}
         </span>
       )

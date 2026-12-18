@@ -678,7 +678,7 @@ export default function JournalLineDetails() {
                                 <div className="pl-4">
                                   <p className="text-sm font-bold text-zinc-900 dark:text-zinc-100">{log.action || 'Action Performed'}</p>
                                   <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">{log.performedAt ? new Date(log.performedAt).toLocaleString() : '-'} by {log.performedBy || 'System'}</p>
-                                  <p className="text-sm text-zinc-700 dark:text-zinc-300 mt-2 bg-zinc-50 dark:bg-[#1D212C] p-2 rounded border border-zinc-100 dark:border-[#2A2F3D] font-mono text-[8.8px] break-all">{log.details || '—'}</p>
+                                  <p className="text-sm text-zinc-700 dark:text-zinc-300 mt-2 bg-zinc-50 dark:bg-[#1D212C] p-2 rounded border border-zinc-100 dark:border-[#2A2F3D] font-mono text-[10px] break-all">{log.details || '—'}</p>
                                 </div>
                               </div>
                             ))}

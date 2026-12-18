@@ -543,7 +543,7 @@ export default function GenericEntityDetails({ endpoint, entityName }) {
                       className="p-3 rounded-lg border border-zinc-200/60 dark:border-[#2A2F3D] bg-zinc-50/50 dark:bg-[#1D212C]/40 flex flex-col justify-between"
                     >
                       <div>
-                        <p className="text-[8.5px] font-bold uppercase tracking-wider text-zinc-400 dark:text-[#6B7184] mb-1">
+                        <p className="text-[10px] font-bold uppercase tracking-wider text-zinc-400 dark:text-[#6B7184] mb-1">
                           {item.label}
                         </p>
                         {item.friendlyName && (

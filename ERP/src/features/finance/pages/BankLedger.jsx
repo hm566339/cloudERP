@@ -534,7 +534,7 @@ export default function BankLedger() {
           <div className="shadow-sm overflow-hidden border border-zinc-200 dark:border-[#2A2F3D] rounded-xl bg-white dark:bg-[#161922]">
             <div className="overflow-x-auto">
               <table className="w-full text-left text-sm whitespace-nowrap">
-                <thead className="bg-zinc-50/90 dark:bg-[#1D212C]/90 border-b border-zinc-200 dark:border-[#2A2F3D] text-zinc-600 dark:text-zinc-400 uppercase tracking-wider text-[8.8px] font-bold sticky top-0 z-10 backdrop-blur-sm">
+                <thead className="bg-zinc-50/90 dark:bg-[#1D212C]/90 border-b border-zinc-200 dark:border-[#2A2F3D] text-zinc-600 dark:text-zinc-400 uppercase tracking-wider text-[10px] font-bold sticky top-0 z-10 backdrop-blur-sm">
                   <tr>
                     <th className="px-4 py-3.5 w-28">DATE</th>
                     <th className="px-4 py-3.5 w-44">REF / UTR NO.</th>
@@ -606,7 +606,7 @@ export default function BankLedger() {
                             </div>
                             
                             {record.utrNo ? (
-                              <div className="flex items-center gap-1 text-[8.8px] text-zinc-500 dark:text-zinc-400 font-mono mt-0.5">
+                              <div className="flex items-center gap-1 text-[10px] text-zinc-500 dark:text-zinc-400 font-mono mt-0.5">
                                 <span>UTR: {record.utrNo}</span>
                                 <button
                                   type="button"
@@ -618,7 +618,7 @@ export default function BankLedger() {
                                 </button>
                               </div>
                             ) : (
-                              <div className="text-[8.8px] text-zinc-400 dark:text-zinc-500 font-mono mt-0.5">UTR: —</div>
+                              <div className="text-[10px] text-zinc-400 dark:text-zinc-500 font-mono mt-0.5">UTR: —</div>
                             )}
                           </td>
 
@@ -631,7 +631,7 @@ export default function BankLedger() {
                               {record.narration || '—'}
                             </div>
                             {record.transactionType && (
-                              <span className="inline-block mt-1 px-2 py-0.5 rounded text-[7.2px] font-bold tracking-wider uppercase bg-zinc-100 dark:bg-[#222736] text-zinc-600 dark:text-zinc-300 border border-zinc-200 dark:border-[#2A2F3D]">
+                              <span className="inline-block mt-1 px-2 py-0.5 rounded text-[10px] font-bold tracking-wider uppercase bg-zinc-100 dark:bg-[#222736] text-zinc-600 dark:text-zinc-300 border border-zinc-200 dark:border-[#2A2F3D]">
                                 {record.transactionType}
                               </span>
                             )}
@@ -663,11 +663,11 @@ export default function BankLedger() {
                           {/* Status */}
                           <td className="px-4 py-3.5 text-center">
                             {record.reconciled ? (
-                              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[8.8px] font-semibold bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800/60">
+                              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800/60">
                                 <CheckCircle size={12} /> Reconciled
                               </span>
                             ) : (
-                              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[8.8px] font-medium bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-400 border border-amber-200 dark:border-amber-800/60">
+                              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-medium bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-400 border border-amber-200 dark:border-amber-800/60">
                                 <XCircle size={12} /> Unreconciled
                               </span>
                             )}

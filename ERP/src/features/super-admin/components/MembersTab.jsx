@@ -108,7 +108,7 @@ export default function MembersTab({ organizationId, org, buildPath }) {
                     </div>
                   </td>
                   <td className="py-3.5 px-4">
-                    <span className="font-mono text-[10.5px] font-bold text-indigo-700 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-950/40 px-2 py-0.5 rounded-md border border-indigo-200 dark:border-indigo-800/40 uppercase">
+                    <span className="font-mono text-xs font-bold text-indigo-700 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-950/40 px-2 py-0.5 rounded-md border border-indigo-200 dark:border-indigo-800/40 uppercase">
                       {m.role || 'ORGANIZATION_ADMIN'}
                     </span>
                   </td>

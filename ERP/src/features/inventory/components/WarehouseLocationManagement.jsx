@@ -299,7 +299,7 @@ export default function WarehouseLocationManagement({ warehouseId }) {
               <button
                 type="button"
                 onClick={() => setShowAdvancedFilters(!showAdvancedFilters)}
-                className={`h-9 px-3 text-[10.4px] font-semibold rounded-lg border transition-all flex items-center gap-1.5 active:scale-95 ${
+                className={`h-9 px-3 text-xs font-semibold rounded-lg border transition-all flex items-center gap-1.5 active:scale-95 ${
                   showAdvancedFilters || activeAdvancedFilterCount > 0
                     ? 'bg-zinc-100 border-zinc-300 text-zinc-900 shadow-sm'
                     : 'bg-white dark:bg-surface-dark border-zinc-200 dark:border-border-dark text-zinc-700 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-hover-dark/40'
@@ -308,7 +308,7 @@ export default function WarehouseLocationManagement({ warehouseId }) {
                 <SlidersHorizontal size={14} />
                 <span>Filters</span>
                 {activeAdvancedFilterCount > 0 && (
-                  <span className="w-5 h-5 rounded-full bg-zinc-900 text-white text-[8.8px] flex items-center justify-center font-bold ml-0.5">
+                  <span className="w-5 h-5 rounded-full bg-zinc-900 text-white text-[10px] flex items-center justify-center font-bold ml-0.5">
                     {activeAdvancedFilterCount}
                   </span>
                 )}
@@ -341,7 +341,7 @@ export default function WarehouseLocationManagement({ warehouseId }) {
             <div className="mt-4 pt-3 border-t border-zinc-100 animate-in fade-in slide-in-from-top-2 duration-200">
               <div className="bg-zinc-50 p-4 rounded-xl border border-zinc-200/80">
                 <div className="flex items-center justify-between mb-3">
-                  <span className="text-[9.6px] font-bold text-zinc-700 uppercase tracking-wider flex items-center gap-1.5">
+                  <span className="text-[11px] font-bold text-zinc-700 uppercase tracking-wider flex items-center gap-1.5">
                     <Filter size={13} className="text-zinc-500" /> Search Fields
                   </span>
                   <div className="flex gap-2">
@@ -352,29 +352,29 @@ export default function WarehouseLocationManagement({ warehouseId }) {
 
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                   <div>
-                    <label className="text-[8.8px] font-semibold text-zinc-600 mb-1 block">Location Code</label>
+                    <label className="text-[10px] font-semibold text-zinc-600 mb-1 block">Location Code</label>
                     <input
                       type="text"
                       value={filters.locationCode || ''}
                       onChange={(e) => setFilter('locationCode', e.target.value)}
-                      className="w-full h-8 px-2.5 bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-md text-[10.4px] outline-none focus:border-zinc-400"
+                      className="w-full h-8 px-2.5 bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-md text-xs outline-none focus:border-zinc-400"
                     />
                   </div>
                   <div>
-                    <label className="text-[8.8px] font-semibold text-zinc-600 mb-1 block">Location Name</label>
+                    <label className="text-[10px] font-semibold text-zinc-600 mb-1 block">Location Name</label>
                     <input
                       type="text"
                       value={filters.locationName || ''}
                       onChange={(e) => setFilter('locationName', e.target.value)}
-                      className="w-full h-8 px-2.5 bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-md text-[10.4px] outline-none focus:border-zinc-400"
+                      className="w-full h-8 px-2.5 bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-md text-xs outline-none focus:border-zinc-400"
                     />
                   </div>
                   <div>
-                    <label className="text-[8.8px] font-semibold text-zinc-600 mb-1 block">Status</label>
+                    <label className="text-[10px] font-semibold text-zinc-600 mb-1 block">Status</label>
                     <select
                       value={filters.isActive !== undefined ? String(filters.isActive) : ''}
                       onChange={(e) => setFilter('isActive', e.target.value)}
-                      className="w-full h-8 px-2.5 bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-md text-[10.4px] outline-none focus:border-zinc-400"
+                      className="w-full h-8 px-2.5 bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-md text-xs outline-none focus:border-zinc-400"
                     >
                       <option value="">All Statuses</option>
                       <option value="true">Active</option>

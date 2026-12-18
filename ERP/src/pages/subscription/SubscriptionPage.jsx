@@ -352,7 +352,7 @@ return (
     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-3 border-b border-zinc-200/70 dark:border-[#2A2F3D]">
       <div>
         <div className="flex flex-wrap items-center gap-2 text-xs font-medium text-zinc-500 dark:text-[#A0A6B5] mb-1.5">
-          <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md text-[9.5px] font-bold uppercase tracking-wider bg-blue-50 text-blue-700 border border-blue-200 dark:bg-blue-950/40 dark:text-blue-400 dark:border-blue-800/50">
+          <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md text-[11px] font-bold uppercase tracking-wider bg-blue-50 text-blue-700 border border-blue-200 dark:bg-blue-950/40 dark:text-blue-400 dark:border-blue-800/50">
             <ShieldCheck size={11} />
             Enterprise Licensing
           </span>
@@ -363,7 +363,7 @@ return (
           {orgCode && (
             <>
               <span className="text-zinc-300 dark:text-[#2A2F3D]">•</span>
-              <span className="font-mono text-[10.5px] font-bold text-zinc-700 dark:text-[#E6E8EE] bg-zinc-100 dark:bg-[#1D212C] px-1.5 py-0.5 rounded border border-zinc-200 dark:border-[#2A2F3D]">
+              <span className="font-mono text-xs font-bold text-zinc-700 dark:text-[#E6E8EE] bg-zinc-100 dark:bg-[#1D212C] px-1.5 py-0.5 rounded border border-zinc-200 dark:border-[#2A2F3D]">
                 {orgCode}
               </span>
             </>
@@ -435,7 +435,7 @@ return (
         <div className="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-6">
           <div className="space-y-3 max-w-2xl">
             <div className="flex flex-wrap items-center gap-2.5">
-              <span className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md text-[9.5px] font-bold uppercase tracking-wider border ${isTrial
+              <span className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md text-[11px] font-bold uppercase tracking-wider border ${isTrial
                 ? 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-400 dark:border-emerald-800/40'
                 : isActive
                   ? 'bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-950/40 dark:text-blue-400 dark:border-blue-800/40'
@@ -584,7 +584,7 @@ return (
                 </p>
               </div>
             </div>
-            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[9.5px] font-bold uppercase tracking-wider bg-zinc-100 text-zinc-700 border border-zinc-200 dark:bg-[#1D212C] dark:text-[#A0A6B5] dark:border-[#2A2F3D]">
+            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-bold uppercase tracking-wider bg-zinc-100 text-zinc-700 border border-zinc-200 dark:bg-[#1D212C] dark:text-[#A0A6B5] dark:border-[#2A2F3D]">
               Limit: {companyQuotaLabel}
             </span>
           </div>
@@ -612,7 +612,7 @@ return (
                   </div>
 
                   <div className="flex items-center gap-2 shrink-0">
-                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[9.5px] font-bold uppercase tracking-wider bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-400 dark:border-emerald-800/50">
+                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-bold uppercase tracking-wider bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-400 dark:border-emerald-800/50">
                       <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" /> Active
                     </span>
                     <Link
@@ -682,7 +682,7 @@ return (
                 style={{ width: `${maxAllowedCompanies ? Math.min(100, (createdCompaniesCount / maxAllowedCompanies) * 100) : 100}%` }}
               />
             </div>
-            <div className="flex justify-between text-[10.5px] text-zinc-400 dark:text-[#6B7184]">
+            <div className="flex justify-between text-xs text-zinc-400 dark:text-[#6B7184]">
               <span>{createdCompaniesCount} created</span>
               <span>{maxAllowedCompanies ? `${maxAllowedCompanies} max allowed` : 'Uncapped'}</span>
             </div>
@@ -724,7 +724,7 @@ return (
                 </p>
               </div>
             </div>
-            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[9.5px] font-bold uppercase tracking-wider bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-400 dark:border-emerald-800/50">
+            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-bold uppercase tracking-wider bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-400 dark:border-emerald-800/50">
               <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" /> Entitled
             </span>
           </div>
@@ -750,13 +750,13 @@ return (
                       <span className="text-xs font-semibold text-zinc-900 dark:text-[#E6E8EE] block truncate">
                         {meta.label}
                       </span>
-                      <span className="text-[10.5px] text-zinc-500 dark:text-[#A0A6B5] block truncate">
+                      <span className="text-xs text-zinc-500 dark:text-[#A0A6B5] block truncate">
                         {meta.desc}
                       </span>
                     </div>
                   </div>
 
-                  <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[9.5px] font-bold uppercase tracking-wider border shrink-0 ${isEnabled
+                  <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-bold uppercase tracking-wider border shrink-0 ${isEnabled
                     ? 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-400 dark:border-emerald-800/50'
                     : 'bg-zinc-100 text-zinc-500 border-zinc-200 dark:bg-[#161922] dark:text-[#6B7184] dark:border-[#2A2F3D]'
                     }`}>
@@ -810,7 +810,7 @@ return (
                 }`}
             >
               <span>Annual</span>
-              <span className="bg-emerald-100 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-400 text-[9.5px] font-bold px-1 py-0.2 rounded">
+              <span className="bg-emerald-100 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-400 text-[11px] font-bold px-1 py-0.2 rounded">
                 -20%
               </span>
             </button>
@@ -922,19 +922,19 @@ return (
                       {p.name}
                     </h3>
                     {current ? (
-                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[9.5px] font-bold uppercase tracking-wider bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-400 dark:border-emerald-800/50">
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-bold uppercase tracking-wider bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-400 dark:border-emerald-800/50">
                         <Check size={10} className="stroke-[3]" /> Current Plan
                       </span>
                     ) : isPopular ? (
-                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[9.5px] font-bold uppercase tracking-wider bg-[#2E3D28] text-white dark:bg-[#4C8DFF] dark:text-white">
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-bold uppercase tracking-wider bg-[#2E3D28] text-white dark:bg-[#4C8DFF] dark:text-white">
                         <Sparkles size={10} className="text-amber-300" /> Recommended
                       </span>
                     ) : p.isTrial ? (
-                      <span className="text-[9.5px] font-bold px-2 py-0.5 rounded-md bg-blue-50 text-blue-700 border border-blue-100 dark:bg-blue-950/40 dark:text-blue-400 dark:border-blue-800/50 uppercase">
+                      <span className="text-[11px] font-bold px-2 py-0.5 rounded-md bg-blue-50 text-blue-700 border border-blue-100 dark:bg-blue-950/40 dark:text-blue-400 dark:border-blue-800/50 uppercase">
                         Evaluation
                       </span>
                     ) : (
-                      <span className="text-[9.5px] font-bold px-2 py-0.5 rounded-md bg-zinc-100 text-zinc-600 border border-zinc-200 dark:bg-[#1D212C] dark:text-[#A0A6B5] dark:border-[#2A2F3D] uppercase">
+                      <span className="text-[11px] font-bold px-2 py-0.5 rounded-md bg-zinc-100 text-zinc-600 border border-zinc-200 dark:bg-[#1D212C] dark:text-[#A0A6B5] dark:border-[#2A2F3D] uppercase">
                         Scalable
                       </span>
                     )}
@@ -979,7 +979,7 @@ return (
 
                   {/* Real Modules from Backend Plan */}
                   <div className="space-y-1.5">
-                    <span className="text-[9.5px] font-bold text-zinc-400 dark:text-[#6B7184] uppercase tracking-wider block">
+                    <span className="text-[11px] font-bold text-zinc-400 dark:text-[#6B7184] uppercase tracking-wider block">
                       Included Platform Modules {modules.length > 0 ? `(${modules.length})` : ''}
                     </span>
                     {modules.length > 0 ? (
@@ -1025,7 +1025,7 @@ return (
                         <ArrowRight size={13} />
                       </button>
                       {!canBuy && (
-                        <p className="text-[10.5px] text-zinc-400 dark:text-[#6B7184] text-center mt-1.5">
+                        <p className="text-xs text-zinc-400 dark:text-[#6B7184] text-center mt-1.5">
                           Owner or Admin role required
                         </p>
                       )}
@@ -1068,7 +1068,7 @@ return (
               <span className="font-semibold text-zinc-900 dark:text-[#E6E8EE] font-mono text-[11px]">
                 #INV-{new Date().getFullYear()}-001
               </span>
-              <span className="inline-flex items-center gap-1 px-2 py-0.2 rounded text-[9.5px] font-bold uppercase tracking-wider bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-400 dark:border-emerald-800/50">
+              <span className="inline-flex items-center gap-1 px-2 py-0.2 rounded text-[11px] font-bold uppercase tracking-wider bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-400 dark:border-emerald-800/50">
                 Active Cycle
               </span>
             </div>
@@ -1077,7 +1077,7 @@ return (
             </span>
           </div>
 
-          <p className="text-zinc-500 dark:text-[#A0A6B5] text-[11.5px] leading-relaxed">
+          <p className="text-zinc-500 dark:text-[#A0A6B5] text-xs leading-relaxed">
             {activePlanName} Evaluation statement issued to <strong className="text-zinc-800 dark:text-[#E6E8EE]">{orgName}</strong> ({orgCode}). Billed with zero outstanding dues.
           </p>
 
@@ -1103,7 +1103,7 @@ return (
             </span>
           </div>
 
-          <p className="text-zinc-500 dark:text-[#A0A6B5] text-[11.5px] leading-relaxed">
+          <p className="text-zinc-500 dark:text-[#A0A6B5] text-xs leading-relaxed">
             Need custom annual billing, multi-subsidiary quota expansion, or procurement via corporate Purchase Order (PO) / NEFT / RTGS?
           </p>
 

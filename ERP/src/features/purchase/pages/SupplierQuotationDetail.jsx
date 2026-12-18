@@ -405,39 +405,39 @@ export default function SupplierQuotationDetail() {
             <h3 className="text-sm font-bold text-zinc-900 uppercase tracking-wider mb-4 pb-2 border-b border-zinc-100 dark:border-[#2A2F3D]">Totals</h3>
             <div className="flex justify-end">
               <div className="w-full max-w-sm space-y-2">
-                <div className="flex justify-between items-center text-[10.4px]">
+                <div className="flex justify-between items-center text-xs">
                   <span className="text-zinc-500">Taxable Amount</span>
                   <span className="font-semibold text-zinc-800">{fmt(totals.taxable)}</span>
                 </div>
                 {totals.discount > 0 && (
-                  <div className="flex justify-between items-center text-[10.4px]">
+                  <div className="flex justify-between items-center text-xs">
                     <span className="text-zinc-500">Discount</span>
                     <span className="font-semibold text-rose-600">-{fmt(totals.discount)}</span>
                   </div>
                 )}
                 {totals.freight > 0 && (
-                  <div className="flex justify-between items-center text-[10.4px]">
+                  <div className="flex justify-between items-center text-xs">
                     <span className="text-zinc-500">Freight</span>
                     <span className="font-semibold text-zinc-800">{fmt(totals.freight)}</span>
                   </div>
                 )}
-                <div className="flex justify-between items-center text-[10.4px]">
+                <div className="flex justify-between items-center text-xs">
                   <span className="text-zinc-500">CGST</span>
                   <span className="font-semibold text-zinc-800">{fmt(totals.cgst)}</span>
                 </div>
-                <div className="flex justify-between items-center text-[10.4px]">
+                <div className="flex justify-between items-center text-xs">
                   <span className="text-zinc-500">SGST</span>
                   <span className="font-semibold text-zinc-800">{fmt(totals.sgst)}</span>
                 </div>
-                <div className="flex justify-between items-center text-[10.4px]">
+                <div className="flex justify-between items-center text-xs">
                   <span className="text-zinc-500">IGST</span>
                   <span className="font-semibold text-zinc-800">{fmt(totals.igst)}</span>
                 </div>
-                <div className="flex justify-between items-center text-[10.4px]">
+                <div className="flex justify-between items-center text-xs">
                   <span className="text-zinc-500">CESS</span>
                   <span className="font-semibold text-zinc-800">{fmt(totals.cess)}</span>
                 </div>
-                <div className="flex justify-between items-center text-[10.4px] border-t border-zinc-200 pt-2">
+                <div className="flex justify-between items-center text-xs border-t border-zinc-200 pt-2">
                   <span className="text-zinc-600 font-semibold">Tax</span>
                   <span className="font-semibold text-zinc-800">{fmt(totals.tax)}</span>
                 </div>

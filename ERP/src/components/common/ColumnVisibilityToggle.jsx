@@ -59,7 +59,7 @@ export default function ColumnVisibilityToggle({ columns = [], allColumns = [], 
                   key={colKey}
                   type="button"
                   onClick={() => toggleColumn(colKey)}
-                  className="w-full text-left px-3 py-2 text-[10.4px] font-medium text-zinc-700 dark:text-[#E6E8EE] hover:bg-zinc-100/80 dark:hover:bg-[#222736] hover:text-zinc-900 dark:hover:text-[#E6E8EE] rounded-md transition-colors flex items-center gap-2.5 cursor-pointer"
+                  className="w-full text-left px-3 py-2 text-xs font-medium text-zinc-700 dark:text-[#E6E8EE] hover:bg-zinc-100/80 dark:hover:bg-[#222736] hover:text-zinc-900 dark:hover:text-[#E6E8EE] rounded-md transition-colors flex items-center gap-2.5 cursor-pointer"
                   role="menuitem"
                 >
                   <div className={`w-4 h-4 border rounded flex items-center justify-center transition-colors ${isVisible ? 'bg-zinc-900 dark:bg-[#4C8DFF] border-zinc-900 dark:border-[#4C8DFF]' : 'border-zinc-300 dark:border-[#2A2F3D] bg-white dark:bg-[#161922]'}`}>

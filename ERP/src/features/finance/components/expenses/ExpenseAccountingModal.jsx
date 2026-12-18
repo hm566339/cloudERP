@@ -117,7 +117,7 @@ export default function ExpenseAccountingModal({ isOpen, onClose, expense = null
               <CheckCircle size={15} className="text-emerald-600 dark:text-emerald-400" />
               <span className="font-semibold">Voucher is perfectly balanced (Total Debits = Total Credits).</span>
             </div>
-            <span className="text-[8.8px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">Audit Verified</span>
+            <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">Audit Verified</span>
           </div>
 
           <div className="flex items-center justify-end gap-2.5 pt-2">

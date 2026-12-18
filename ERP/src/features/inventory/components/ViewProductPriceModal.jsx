@@ -71,7 +71,7 @@ export default function ViewProductPriceModal({
           {/* Top Overview Box */}
           <div className="p-4 rounded-xl bg-gradient-to-br from-zinc-50 to-zinc-100/50 border border-zinc-200/80 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
             <div>
-              <span className="text-[9.6px] font-bold text-zinc-500 uppercase tracking-wider block mb-1">
+              <span className="text-[11px] font-bold text-zinc-500 uppercase tracking-wider block mb-1">
                 Product
               </span>
               <h3 className="text-base font-bold text-zinc-900 leading-tight">
@@ -92,7 +92,7 @@ export default function ViewProductPriceModal({
             </div>
 
             <div className="sm:text-right shrink-0">
-              <span className="text-[9.6px] font-bold text-zinc-500 uppercase tracking-wider block mb-0.5">
+              <span className="text-[11px] font-bold text-zinc-500 uppercase tracking-wider block mb-0.5">
                 Rate & Currency
               </span>
               <div className="text-xl font-black text-zinc-900">
@@ -109,7 +109,7 @@ export default function ViewProductPriceModal({
             
             {/* Status */}
             <div className="p-3.5 rounded-lg border border-zinc-200 bg-zinc-50/30">
-              <span className="text-[9.6px] font-bold text-zinc-500 uppercase tracking-wider block mb-1">
+              <span className="text-[11px] font-bold text-zinc-500 uppercase tracking-wider block mb-1">
                 Status
               </span>
               <div className="flex items-center gap-2 mt-1">
@@ -135,7 +135,7 @@ export default function ViewProductPriceModal({
 
             {/* Constraints */}
             <div className="p-3.5 rounded-lg border border-zinc-200 bg-zinc-50/30">
-              <span className="text-[9.6px] font-bold text-zinc-500 uppercase tracking-wider block mb-1">
+              <span className="text-[11px] font-bold text-zinc-500 uppercase tracking-wider block mb-1">
                 Quantity Constraints
               </span>
               <div className="flex items-center gap-1.5 text-sm font-semibold text-zinc-800 mt-1">
@@ -150,7 +150,7 @@ export default function ViewProductPriceModal({
 
             {/* Effective From */}
             <div className="p-3.5 rounded-lg border border-zinc-200 bg-zinc-50/30">
-              <span className="text-[9.6px] font-bold text-zinc-500 uppercase tracking-wider block mb-1">
+              <span className="text-[11px] font-bold text-zinc-500 uppercase tracking-wider block mb-1">
                 Effective From
               </span>
               <div className="flex items-center gap-2 text-sm font-semibold text-zinc-800 mt-1">
@@ -161,7 +161,7 @@ export default function ViewProductPriceModal({
 
             {/* Effective To */}
             <div className="p-3.5 rounded-lg border border-zinc-200 bg-zinc-50/30">
-              <span className="text-[9.6px] font-bold text-zinc-500 uppercase tracking-wider block mb-1">
+              <span className="text-[11px] font-bold text-zinc-500 uppercase tracking-wider block mb-1">
                 Effective To (Validity End)
               </span>
               <div className="flex items-center gap-2 text-sm font-semibold text-zinc-800 mt-1">
@@ -176,7 +176,7 @@ export default function ViewProductPriceModal({
 
           {/* Audit & Technical Information */}
           <div className="p-4 rounded-lg bg-zinc-50 border border-zinc-200/80 space-y-2">
-            <span className="text-[9.6px] font-bold text-zinc-500 uppercase tracking-wider block mb-2">
+            <span className="text-[11px] font-bold text-zinc-500 uppercase tracking-wider block mb-2">
               System References
             </span>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">

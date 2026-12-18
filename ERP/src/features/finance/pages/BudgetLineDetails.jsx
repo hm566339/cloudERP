@@ -38,7 +38,7 @@ import { useRoutePath } from "../../../hooks/useRoutePath";
 
 const ReadOnlyField = ({ label, value, valueClass = "text-zinc-900 dark:text-zinc-100", icon: Icon }) => (
   <div className="bg-zinc-50/70 dark:bg-[#1D212C] rounded-2xl p-4 border border-zinc-100 dark:border-[#2A2F3D]">
-    <div className="flex items-center gap-1.5 text-[8.8px] font-bold uppercase tracking-[0.2em] text-zinc-400 dark:text-zinc-500 mb-1.5">
+    <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.2em] text-zinc-400 dark:text-zinc-500 mb-1.5">
       {Icon && <Icon size={13} className="text-zinc-400 dark:text-zinc-500" />}
       {label}
     </div>
@@ -47,8 +47,8 @@ const ReadOnlyField = ({ label, value, valueClass = "text-zinc-900 dark:text-zin
 );
 
 const SummaryCard = ({ label, value, valueClass, icon: Icon, subtitle }) => (
-  <div className="rounded-3xl border border-zinc-200 dark:border-[#2A2F3D] bg-white dark:bg-[#161922] p-6 shadow-sm flex flex-col justify-between hover:-translate-y-0.5 transition-all">
-    <div className="flex items-center justify-between text-[8.8px] font-bold uppercase tracking-[0.24em] text-zinc-400 dark:text-zinc-500">
+  <div className="rounded-xl border border-zinc-200 dark:border-[#2A2F3D] bg-white dark:bg-[#161922] p-6 shadow-sm flex flex-col justify-between  transition-all">
+    <div className="flex items-center justify-between text-[11px] font-bold uppercase tracking-[0.24em] text-zinc-400 dark:text-zinc-500">
       <span>{label}</span>
       {Icon && <Icon size={18} className="text-zinc-400 dark:text-zinc-500" />}
     </div>
@@ -60,7 +60,7 @@ const SummaryCard = ({ label, value, valueClass, icon: Icon, subtitle }) => (
 );
 
 const DetailCard = ({ title, icon: Icon, children, className = "" }) => (
-  <div className={`rounded-3xl border border-zinc-200 dark:border-[#2A2F3D] bg-white dark:bg-[#161922] p-6 shadow-sm h-full ${className}`}>
+  <div className={`rounded-xl border border-zinc-200 dark:border-[#2A2F3D] bg-white dark:bg-[#161922] p-6 shadow-sm h-full ${className}`}>
     <div className="flex items-center gap-2.5 text-xs font-bold uppercase tracking-[0.22em] text-zinc-900 dark:text-zinc-100 mb-6 pb-4 border-b border-zinc-100 dark:border-[#2A2F3D]">
       {Icon && <Icon size={16} className="text-zinc-500 dark:text-zinc-400" />}
       <span>{title}</span>
@@ -88,7 +88,7 @@ const HealthBanner = ({ health }) => {
     : 'bg-rose-600 text-white';
 
   return (
-    <div className={`rounded-3xl border p-6 shadow-sm ${bgClass}`}>
+    <div className={`rounded-xl border p-6 shadow-sm ${bgClass}`}>
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div className="flex items-start gap-4">
           <div className={`p-3 rounded-2xl ${badgeClass} shrink-0 mt-0.5`}>
@@ -97,7 +97,7 @@ const HealthBanner = ({ health }) => {
           <div>
             <div className="flex items-center gap-2">
               <h3 className="font-bold text-base">Health Status: {health?.healthStatus || 'Healthy'}</h3>
-              <span className={`px-2.5 py-0.5 text-[8.8px] font-bold uppercase tracking-wider rounded-full ${badgeClass}`}>
+              <span className={`px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider rounded-full ${badgeClass}`}>
                 {health?.riskLevel || 'LOW'} Risk
               </span>
             </div>
@@ -105,7 +105,7 @@ const HealthBanner = ({ health }) => {
           </div>
         </div>
         <div className="shrink-0 text-right md:border-l border-zinc-200/60 dark:border-[#2A2F3D] md:pl-6">
-          <p className="text-[8.8px] uppercase tracking-wider font-bold opacity-75">Progress</p>
+          <p className="text-[11px] uppercase tracking-wider font-bold opacity-75">Progress</p>
           <p className="text-2xl font-bold">{health?.progressPercentage?.toFixed(1) || '0.0'}%</p>
         </div>
       </div>
@@ -120,12 +120,12 @@ const LoadingSkeleton = () => (
       <div className="w-48 h-10 bg-zinc-200 dark:bg-[#1D212C] rounded-xl animate-pulse" />
     </div>
     <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-5 gap-4">
-      {[...Array(5)].map((_, i) => <div key={i} className="h-32 bg-zinc-200 dark:bg-[#1D212C] rounded-3xl animate-pulse" />)}
+      {[...Array(5)].map((_, i) => <div key={i} className="h-32 bg-zinc-200 dark:bg-[#1D212C] rounded-xl animate-pulse" />)}
     </div>
-    <div className="h-28 bg-zinc-200 dark:bg-[#1D212C] rounded-3xl animate-pulse" />
+    <div className="h-28 bg-zinc-200 dark:bg-[#1D212C] rounded-xl animate-pulse" />
     <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-      <div className="h-64 bg-zinc-200 dark:bg-[#1D212C] rounded-3xl animate-pulse" />
-      <div className="h-64 bg-zinc-200 dark:bg-[#1D212C] rounded-3xl animate-pulse" />
+      <div className="h-64 bg-zinc-200 dark:bg-[#1D212C] rounded-xl animate-pulse" />
+      <div className="h-64 bg-zinc-200 dark:bg-[#1D212C] rounded-xl animate-pulse" />
     </div>
   </div>
 );
@@ -229,7 +229,7 @@ export default function BudgetLineDetails() {
                   <span className="font-mono text-xs px-2.5 py-1 rounded-md bg-zinc-100 dark:bg-[#1D212C] text-zinc-700 dark:text-zinc-300 font-semibold border border-zinc-200 dark:border-[#2A2F3D]">
                     {budgetLine.accountCode || glAccount.accountCode || '-'}
                   </span>
-                  <span className={`px-2.5 py-1 text-[8.8px] font-bold uppercase rounded-md border ${
+                  <span className={`px-2.5 py-1 text-[11px] font-bold uppercase rounded-md border ${
                     approval.approvalStatus === 'APPROVED' ? 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 border-emerald-200 dark:border-emerald-800/60' : 'bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-400 border-amber-200 dark:border-amber-800/60'
                   }`}>
                     {approval.approvalStatus || 'APPROVED'}
@@ -401,7 +401,7 @@ export default function BudgetLineDetails() {
         {activeTab === 'analytics' && (
           <div className="space-y-6">
             {/* Monthly Trend Visual Breakdown */}
-            <div className="rounded-3xl border border-zinc-200 dark:border-[#2A2F3D] bg-white dark:bg-[#161922] p-6 shadow-sm">
+            <div className="rounded-xl border border-zinc-200 dark:border-[#2A2F3D] bg-white dark:bg-[#161922] p-6 shadow-sm">
               <div className="flex items-center justify-between mb-6 pb-4 border-b border-zinc-100 dark:border-[#2A2F3D]">
                 <div>
                   <h2 className="text-xs font-bold uppercase tracking-[0.22em] text-zinc-900 dark:text-zinc-100">Monthly Allocation & Utilization Trend</h2>
@@ -430,7 +430,7 @@ export default function BudgetLineDetails() {
                             style={{ width: `${Math.min(itemPct, 100)}%` }}
                           />
                         </div>
-                        <div className="flex justify-between text-[8.8px] text-zinc-600 dark:text-zinc-400 font-medium pt-1">
+                        <div className="flex justify-between text-[11px] text-zinc-600 dark:text-zinc-400 font-medium pt-1">
                           <span>Allocated: {formatCurrency(itemAlloc)}</span>
                           <span className="text-emerald-700 dark:text-emerald-400 font-semibold">Utilized: {formatCurrency(itemUtil)}</span>
                         </div>
@@ -468,7 +468,7 @@ export default function BudgetLineDetails() {
         {activeTab === 'documents' && (
           <div className="space-y-6">
             {/* Related Documents Grid */}
-            <div className="rounded-3xl border border-zinc-200 dark:border-[#2A2F3D] bg-white dark:bg-[#161922] p-6 shadow-sm">
+            <div className="rounded-xl border border-zinc-200 dark:border-[#2A2F3D] bg-white dark:bg-[#161922] p-6 shadow-sm">
               <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.22em] text-zinc-900 dark:text-zinc-100 mb-6 pb-4 border-b border-zinc-100 dark:border-[#2A2F3D]">
                 <FileText size={16} className="text-zinc-500 dark:text-zinc-400" />
                 <span>Related Document Counters</span>
@@ -484,14 +484,14 @@ export default function BudgetLineDetails() {
                 ].map((doc, idx) => (
                   <div key={idx} className="rounded-2xl border border-zinc-100 dark:border-[#2A2F3D] bg-zinc-50/70 dark:bg-[#1D212C] p-4 text-center">
                     <p className="text-2xl font-bold text-zinc-900 dark:text-zinc-100">{doc.count}</p>
-                    <p className="text-[8.8px] font-semibold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mt-1">{doc.label}</p>
+                    <p className="text-[11px] font-semibold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mt-1">{doc.label}</p>
                   </div>
                 ))}
               </div>
             </div>
 
             {/* Transactions Table */}
-            <div className="rounded-3xl border border-zinc-200 dark:border-[#2A2F3D] bg-white dark:bg-[#161922] shadow-sm overflow-hidden">
+            <div className="rounded-xl border border-zinc-200 dark:border-[#2A2F3D] bg-white dark:bg-[#161922] shadow-sm overflow-hidden">
               <div className="px-6 py-5 bg-zinc-50/70 dark:bg-[#1D212C] border-b border-zinc-200 dark:border-[#2A2F3D] flex items-center justify-between">
                 <div>
                   <h2 className="text-xs font-bold uppercase tracking-[0.22em] text-zinc-900 dark:text-zinc-100">Budget Transactions</h2>
@@ -511,7 +511,7 @@ export default function BudgetLineDetails() {
               ) : (
                 <div className="overflow-x-auto">
                   <table className="min-w-full text-left text-sm text-zinc-700 dark:text-zinc-300">
-                    <thead className="bg-zinc-50 dark:bg-[#1D212C] text-[8.8px] uppercase tracking-wider text-zinc-500 dark:text-zinc-400 font-bold border-b border-zinc-200 dark:border-[#2A2F3D]">
+                    <thead className="bg-zinc-50 dark:bg-[#1D212C] text-[11px] uppercase tracking-wider text-zinc-500 dark:text-zinc-400 font-bold border-b border-zinc-200 dark:border-[#2A2F3D]">
                       <tr>
                         <th className="px-6 py-4">Transaction ID</th>
                         <th className="px-6 py-4">Date</th>
@@ -535,7 +535,7 @@ export default function BudgetLineDetails() {
             </div>
 
             {/* Attachments Section */}
-            <div className="rounded-3xl border border-zinc-200 dark:border-[#2A2F3D] bg-white dark:bg-[#161922] p-6 shadow-sm">
+            <div className="rounded-xl border border-zinc-200 dark:border-[#2A2F3D] bg-white dark:bg-[#161922] p-6 shadow-sm">
               <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.22em] text-zinc-900 dark:text-zinc-100 mb-6 pb-4 border-b border-zinc-100 dark:border-[#2A2F3D]">
                 <Paperclip size={16} className="text-zinc-500 dark:text-zinc-400" />
                 <span>Attachments</span>

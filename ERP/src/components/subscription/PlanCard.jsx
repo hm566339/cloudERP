@@ -111,7 +111,7 @@ export default function PlanCard({
         <div className="bg-zinc-50/80 dark:bg-[#1D212C] rounded-xl p-3 border border-zinc-200/60 dark:border-[#2A2F3D] grid grid-cols-2 gap-3 text-xs">
           {/* Max Companies Quota */}
           <div className="space-y-0.5">
-            <div className="flex items-center gap-1 text-[10.5px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider">
+            <div className="flex items-center gap-1 text-xs font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider">
               <Building2 size={12} className="text-zinc-700 dark:text-zinc-300" />
               <span>Companies Limit</span>
             </div>
@@ -127,7 +127,7 @@ export default function PlanCard({
 
           {/* Max Users / Company Quota */}
           <div className="space-y-0.5">
-            <div className="flex items-center gap-1 text-[10.5px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider">
+            <div className="flex items-center gap-1 text-xs font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider">
               <Users size={12} className="text-zinc-700 dark:text-zinc-300" />
               <span>Users / Company</span>
             </div>

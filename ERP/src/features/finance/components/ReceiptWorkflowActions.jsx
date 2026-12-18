@@ -118,7 +118,7 @@ export default function ReceiptWorkflowActions({
               key={action.key}
               onClick={() => handleAction(action)}
               disabled={loading}
-              className={`h-9 px-4 text-[10.4px] font-semibold ${colors.text} ${colors.bg} border ${colors.border} rounded-lg transition-all flex items-center gap-1.5 shadow-sm disabled:opacity-50 disabled:cursor-not-allowed`}
+              className={`h-9 px-4 text-xs font-semibold ${colors.text} ${colors.bg} border ${colors.border} rounded-lg transition-all flex items-center gap-1.5 shadow-sm disabled:opacity-50 disabled:cursor-not-allowed`}
             >
               {loading
                 ? <RefreshCw size={14} className={`animate-spin ${colors.icon}`} />

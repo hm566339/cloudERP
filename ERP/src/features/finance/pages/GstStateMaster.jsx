@@ -30,9 +30,9 @@ const getStatusBadge = (active) => {
 
 const getTypeBadge = (isUnionTerritory) => {
   if (isUnionTerritory) {
-    return <span className="px-2.5 py-1 text-[8.8px] font-semibold rounded-md border bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-500/10 dark:text-[#4C8DFF] dark:border-blue-500/20">Union Territory</span>;
+    return <span className="px-2.5 py-1 text-[10px] font-semibold rounded-md border bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-500/10 dark:text-[#4C8DFF] dark:border-blue-500/20">Union Territory</span>;
   }
-  return <span className="px-2.5 py-1 text-[8.8px] font-semibold rounded-md border bg-zinc-50 text-zinc-600 border-zinc-200 dark:bg-[#1D212C] dark:text-[#A0A6B5] dark:border-[#2A2F3D]">State</span>;
+  return <span className="px-2.5 py-1 text-[10px] font-semibold rounded-md border bg-zinc-50 text-zinc-600 border-zinc-200 dark:bg-[#1D212C] dark:text-[#A0A6B5] dark:border-[#2A2F3D]">State</span>;
 };
 
 const StateOverview = ({ stateData }) => {
@@ -41,7 +41,7 @@ const StateOverview = ({ stateData }) => {
       <div className="flex justify-between items-start mb-4">
         <div>
           <h3 className="text-lg font-bold text-zinc-900 dark:text-[#E6E8EE]">{stateData.stateName || '-'}</h3>
-          <p className="text-[8.8px] text-zinc-500 dark:text-[#6B7184] font-medium tracking-wide mt-1">
+          <p className="text-[10px] text-zinc-500 dark:text-[#6B7184] font-medium tracking-wide mt-1">
             Display Name: <span className="font-semibold text-zinc-700 dark:text-[#A0A6B5]">{stateData.displayName || '-'}</span> | 
             Code: <span className="font-semibold text-zinc-700 dark:text-[#A0A6B5]">{stateData.stateCode || '-'}</span>
           </p>

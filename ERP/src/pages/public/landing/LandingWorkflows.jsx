@@ -73,7 +73,7 @@ export default function LandingWorkflows({ onSelectModule }) {
             <GitBranch size={13} className="text-[#8B9BB4] dark:text-[#34B68A]" />
             <span>End-to-End Enterprise Automation</span>
           </div>
-          <h2 className="text-3xl sm:text-4xl lg:text-5xl font-display font-black tracking-tight text-white">
+          <h2 className="text-3xl sm:text-4xl lg:text-5xl font-display font-bold tracking-tight text-white">
             Connected Pipelines with Built-in Governance
           </h2>
           <p className="mt-4 text-sm sm:text-base text-[#ECEFF2] dark:text-[#8B9BB4] leading-relaxed">
@@ -104,7 +104,7 @@ export default function LandingWorkflows({ onSelectModule }) {
 
         {/* Pipeline Flow Visualizer Card */}
         <RevealOnScroll>
-        <div className="bg-[#283542]/95 dark:bg-[#22262C]/95 rounded-3xl border border-[#475768] dark:border-[#343A43] p-6 sm:p-10 shadow-2xl backdrop-blur-sm">
+        <div className="bg-[#283542]/95 dark:bg-[#22262C]/95 rounded-2xl border border-[#475768] dark:border-[#343A43] p-6 sm:p-10 shadow-2xl backdrop-blur-sm">
           <div className="mb-8 flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#475768] dark:border-[#343A43] pb-4">
             <div>
               <h3 className="text-lg sm:text-xl font-bold text-white flex items-center gap-2">

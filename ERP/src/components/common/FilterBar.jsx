@@ -77,7 +77,7 @@ export default function FilterBar({
           {priorityFilters.map(filter => (
             <div key={filter.key} className={isMinimal ? "w-[104px]" : "flex-1 min-w-[96px]"}>
               {!isMinimal && (
-                <label className="text-[8.8px] font-bold text-zinc-500 dark:text-[#A0A6B5] uppercase tracking-wider mb-1 block truncate" title={filter.label}>
+                <label className="text-[10px] font-bold text-zinc-500 dark:text-[#A0A6B5] uppercase tracking-wider mb-1 block truncate" title={filter.label}>
                   {filter.label}
                 </label>
               )}
@@ -98,8 +98,8 @@ export default function FilterBar({
                       options={selectOptions}
                       placeholder={defaultAllLabel}
                       searchable={filter.searchable ?? ((filter.options?.length || 0) > 10)}
-                      className="w-full h-9 px-3 bg-white dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] rounded-lg text-[10.4px] font-medium text-zinc-800 dark:text-[#E6E8EE] focus-within:border-zinc-400 dark:focus-within:border-[#4C8DFF] focus-within:ring-1 focus-within:ring-zinc-900/10 dark:focus-within:ring-[#4C8DFF]/20 transition-all cursor-pointer"
-                      dropdownClassName="bg-white dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] rounded-lg shadow-lg py-1 max-h-[200px] overflow-y-auto min-w-full z-50 text-[10.4px]"
+                      className="w-full h-9 px-3 bg-white dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] rounded-lg text-xs font-medium text-zinc-800 dark:text-[#E6E8EE] focus-within:border-zinc-400 dark:focus-within:border-[#4C8DFF] focus-within:ring-1 focus-within:ring-zinc-900/10 dark:focus-within:ring-[#4C8DFF]/20 transition-all cursor-pointer"
+                      dropdownClassName="bg-white dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] rounded-lg shadow-lg py-1 max-h-[200px] overflow-y-auto min-w-full z-50 text-xs"
                     />
                   );
                 })()
@@ -115,7 +115,7 @@ export default function FilterBar({
                   type="date"
                   value={filter.value || ''}
                   onChange={(e) => onFilterChange(filter.key, e.target.value)}
-                  className="w-full h-9 px-3 bg-white dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] rounded-lg text-[10.4px] text-zinc-800 dark:text-[#E6E8EE] focus:border-zinc-400 dark:focus:border-[#4C8DFF] focus:ring-1 focus:ring-zinc-900/10 dark:focus:ring-[#4C8DFF]/20 outline-none transition-all"
+                  className="w-full h-9 px-3 bg-white dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] rounded-lg text-xs text-zinc-800 dark:text-[#E6E8EE] focus:border-zinc-400 dark:focus:border-[#4C8DFF] focus:ring-1 focus:ring-zinc-900/10 dark:focus:ring-[#4C8DFF]/20 outline-none transition-all"
                 />
               ) : (
                 <input
@@ -123,7 +123,7 @@ export default function FilterBar({
                   placeholder={filter.label}
                   value={filter.value || ''}
                   onChange={(e) => onFilterChange(filter.key, e.target.value)}
-                  className="w-full h-9 px-3 bg-white dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] rounded-lg text-[10.4px] text-zinc-800 dark:text-[#E6E8EE] placeholder-zinc-400 dark:placeholder-[#6B7184] focus:border-zinc-400 dark:focus:border-[#4C8DFF] focus:ring-1 focus:ring-zinc-900/10 dark:focus:ring-[#4C8DFF]/20 outline-none transition-all"
+                  className="w-full h-9 px-3 bg-white dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] rounded-lg text-xs text-zinc-800 dark:text-[#E6E8EE] placeholder-zinc-400 dark:placeholder-[#6B7184] focus:border-zinc-400 dark:focus:border-[#4C8DFF] focus:ring-1 focus:ring-zinc-900/10 dark:focus:ring-[#4C8DFF]/20 outline-none transition-all"
                 />
               )}
             </div>
@@ -135,7 +135,7 @@ export default function FilterBar({
           <button
             type="button"
             onClick={onClearAll}
-            className="h-9 px-3 text-[10.4px] font-semibold text-zinc-600 dark:text-[#A0A6B5] hover:text-zinc-900 dark:hover:text-[#E6E8EE] bg-white dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] rounded-lg hover:bg-zinc-50 dark:hover:bg-[#222736] transition-all flex items-center gap-1.5 active:scale-95"
+            className="h-9 px-3 text-xs font-semibold text-zinc-600 dark:text-[#A0A6B5] hover:text-zinc-900 dark:hover:text-[#E6E8EE] bg-white dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] rounded-lg hover:bg-zinc-50 dark:hover:bg-[#222736] transition-all flex items-center gap-1.5 active:scale-95"
             title="Reset all filters"
           >
             <span>Reset</span>
@@ -145,7 +145,7 @@ export default function FilterBar({
             <button
               type="button"
               onClick={() => setIsSidebarOpen(true)}
-              className={`h-9 px-3 text-[10.4px] font-semibold rounded-lg border transition-all flex items-center gap-1.5 active:scale-95 ${sidebarActiveCount > 0
+              className={`h-9 px-3 text-xs font-semibold rounded-lg border transition-all flex items-center gap-1.5 active:scale-95 ${sidebarActiveCount > 0
                   ? 'bg-zinc-100 dark:bg-[#222736] border-zinc-300 dark:border-[#4C8DFF] text-zinc-900 dark:text-[#E6E8EE] shadow-sm'
                   : 'bg-white dark:bg-[#1D212C] border-zinc-200 dark:border-[#2A2F3D] text-zinc-700 dark:text-[#A0A6B5] hover:bg-zinc-50 dark:hover:bg-[#222736]'
                 }`}
@@ -153,7 +153,7 @@ export default function FilterBar({
               <Filter size={14} />
               <span>Filters</span>
               {sidebarActiveCount > 0 && (
-                <span className="w-5 h-5 rounded-full bg-zinc-900 dark:bg-[#4C8DFF] text-white dark:text-white text-[8.8px] flex items-center justify-center font-bold ml-0.5">
+                <span className="w-5 h-5 rounded-full bg-zinc-900 dark:bg-[#4C8DFF] text-white dark:text-white text-[10px] flex items-center justify-center font-bold ml-0.5">
                   {sidebarActiveCount}
                 </span>
               )}
@@ -180,7 +180,7 @@ export default function FilterBar({
           {activeFilterBadges.map((badge) => (
             <span
               key={badge.id}
-              className="inline-flex items-center gap-1.5 px-2 py-1 rounded bg-zinc-100 dark:bg-[#1D212C] text-zinc-700 dark:text-[#E6E8EE] text-[8.8px] font-bold tracking-wide border border-zinc-200 dark:border-[#2A2F3D]"
+              className="inline-flex items-center gap-1.5 px-2 py-1 rounded bg-zinc-100 dark:bg-[#1D212C] text-zinc-700 dark:text-[#E6E8EE] text-[10px] font-bold tracking-wide border border-zinc-200 dark:border-[#2A2F3D]"
             >
               {badge.label}
               <button 

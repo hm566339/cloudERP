@@ -35,7 +35,7 @@ export const SupplierQuotationLineItemRow = ({
               onUpdate(item.id, 'igstRate', selectedHsn.igstRate || 0);
             }
           }}
-          buttonClassName="w-full h-8 border border-zinc-200 dark:border-[#2A2F3D] rounded-md text-[8.8px] bg-white dark:bg-[#1D212C] text-zinc-800 dark:text-[#E6E8EE]"
+          buttonClassName="w-full h-8 border border-zinc-200 dark:border-[#2A2F3D] rounded-md text-[10px] bg-white dark:bg-[#1D212C] text-zinc-800 dark:text-[#E6E8EE]"
           placeholder="Select HSN"
           preSelectedCode={item.hsnSacCode}
         />
@@ -45,7 +45,7 @@ export const SupplierQuotationLineItemRow = ({
       <div className="p-1 pt-2 min-w-0">
         <input
           type="text"
-          className="w-full h-8 px-2 border border-zinc-200 dark:border-[#2A2F3D] rounded-md text-[8.8px] bg-white dark:bg-[#1D212C] text-zinc-800 dark:text-[#E6E8EE] outline-none"
+          className="w-full h-8 px-2 border border-zinc-200 dark:border-[#2A2F3D] rounded-md text-[10px] bg-white dark:bg-[#1D212C] text-zinc-800 dark:text-[#E6E8EE] outline-none"
           value={item.description || ''}
           onChange={e => onUpdate(item.id, 'description', e.target.value)}
           placeholder="Description"
@@ -62,7 +62,7 @@ export const SupplierQuotationLineItemRow = ({
         <input
           type="number"
           min="0"
-          className="w-full h-8 px-2 border border-zinc-200 dark:border-[#2A2F3D] rounded-md text-right text-[8.8px] bg-white dark:bg-[#1D212C] text-zinc-800 dark:text-[#E6E8EE] outline-none"
+          className="w-full h-8 px-2 border border-zinc-200 dark:border-[#2A2F3D] rounded-md text-right text-[10px] bg-white dark:bg-[#1D212C] text-zinc-800 dark:text-[#E6E8EE] outline-none"
           value={item.unitPrice || 0}
           onChange={e => onUpdate(item.id, 'unitPrice', parseFloat(e.target.value) || 0)}
         />
@@ -74,7 +74,7 @@ export const SupplierQuotationLineItemRow = ({
           type="number"
           min="0"
           max="100"
-          className="w-full h-8 px-2 border border-zinc-200 dark:border-[#2A2F3D] rounded-md text-right text-[8.8px] bg-white dark:bg-[#1D212C] text-zinc-800 dark:text-[#E6E8EE] outline-none"
+          className="w-full h-8 px-2 border border-zinc-200 dark:border-[#2A2F3D] rounded-md text-right text-[10px] bg-white dark:bg-[#1D212C] text-zinc-800 dark:text-[#E6E8EE] outline-none"
           value={item.discountPercentage || 0}
           onChange={e => onUpdate(item.id, 'discountPercentage', parseFloat(e.target.value) || 0)}
         />

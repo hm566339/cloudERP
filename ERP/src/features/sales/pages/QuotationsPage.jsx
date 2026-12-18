@@ -592,7 +592,7 @@ export default function QuotationsPage() {
         <div>
           <div className="font-semibold text-zinc-900 dark:text-[#E6E8EE]">{row.customer?.customerName || row.customerName || '—'}</div>
           {(row.customer?.customerCode || row.customerCode) && (
-            <div className="text-[8.8px] text-zinc-500 dark:text-[#6B7184] mt-0.5">{row.customer?.customerCode || row.customerCode}</div>
+            <div className="text-[10px] text-zinc-500 dark:text-[#6B7184] mt-0.5">{row.customer?.customerCode || row.customerCode}</div>
           )}
         </div>
       )
@@ -1037,15 +1037,15 @@ return (
             <p className="text-sm text-zinc-600 dark:text-[#A0A6B5] mb-4">Are you sure you want to send this quotation again?</p>
             <div className="bg-zinc-50 dark:bg-[#161922] border border-zinc-100 dark:border-[#2A2F3D] rounded-lg p-3 space-y-2 mb-4">
               <div className="flex justify-between">
-                <span className="text-[8.8px] font-semibold text-zinc-500 dark:text-[#6B7184] uppercase">Quotation</span>
+                <span className="text-[10px] font-semibold text-zinc-500 dark:text-[#6B7184] uppercase">Quotation</span>
                 <span className="text-sm font-medium text-zinc-900 dark:text-[#E6E8EE]">{quotationToSendEmail.quotationNumber || '—'}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-[8.8px] font-semibold text-zinc-500 dark:text-[#6B7184] uppercase">Customer</span>
+                <span className="text-[10px] font-semibold text-zinc-500 dark:text-[#6B7184] uppercase">Customer</span>
                 <span className="text-sm font-medium text-zinc-900 dark:text-[#E6E8EE]">{quotationToSendEmail.customer?.customerName || quotationToSendEmail.customerName || '—'}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-[8.8px] font-semibold text-zinc-500 dark:text-[#6B7184] uppercase">Email</span>
+                <span className="text-[10px] font-semibold text-zinc-500 dark:text-[#6B7184] uppercase">Email</span>
                 <span className="text-sm font-medium text-zinc-900 dark:text-[#E6E8EE]">{quotationToSendEmail.customer?.email || quotationToSendEmail.customerEmail || '—'}</span>
               </div>
             </div>

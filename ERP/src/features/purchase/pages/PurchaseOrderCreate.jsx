@@ -370,10 +370,10 @@ export default function PurchaseOrderCreate({ initialData }) {
   const cardTitle = 'text-[8px] font-bold text-zinc-800 dark:text-zinc-200 uppercase tracking-wider';
   const label = 'text-[8px] font-semibold text-zinc-700 dark:text-zinc-300 block mb-1';
   const field = (hasErr = false) =>
-    `input-field w-full h-8 text-[8.8px] text-zinc-700 dark:text-zinc-200 bg-white dark:bg-surface-dark border border-zinc-200 dark:border-[#2A2F3D] rounded-md px-2 focus:ring-1 focus:ring-zinc-900/10 focus:border-zinc-400 outline-none transition-all ${
+    `input-field w-full h-8 text-[10px] text-zinc-700 dark:text-zinc-200 bg-white dark:bg-surface-dark border border-zinc-200 dark:border-[#2A2F3D] rounded-md px-2 focus:ring-1 focus:ring-zinc-900/10 focus:border-zinc-400 outline-none transition-all ${
       hasErr ? 'border-rose-300 dark:border-rose-500' : ''
     }`;
-  const errText = 'text-[7.2px] text-rose-600 dark:text-rose-400 mt-0.5 font-medium';
+  const errText = 'text-[10px] text-rose-600 dark:text-rose-400 mt-0.5 font-medium';
   const btnSecondary =
     'px-4 py-2 text-xs font-semibold text-zinc-600 dark:text-zinc-300 bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-md hover:bg-zinc-50 dark:hover:bg-[#222736] shadow-xs transition-colors flex items-center gap-2 cursor-pointer';
   const btnPrimary =
@@ -458,7 +458,7 @@ export default function PurchaseOrderCreate({ initialData }) {
                     }
                   }}
                   searchable={true}
-                  className={`w-full h-8 text-[8.8px] text-zinc-700 dark:text-zinc-200 bg-white dark:bg-surface-dark ${
+                  className={`w-full h-8 text-[10px] text-zinc-700 dark:text-zinc-200 bg-white dark:bg-surface-dark ${
                     errors.vendorId ? 'border-rose-300' : ''
                   }`}
                 >
@@ -563,7 +563,7 @@ export default function PurchaseOrderCreate({ initialData }) {
                       }
                     }}
                     searchable={true}
-                    className="w-full h-8 text-[8.8px] text-zinc-700 dark:text-zinc-200 bg-white dark:bg-surface-dark"
+                    className="w-full h-8 text-[10px] text-zinc-700 dark:text-zinc-200 bg-white dark:bg-surface-dark"
                   >
                     <option value="">Select State...</option>
                     {gstStates.map(s => {
@@ -690,7 +690,7 @@ export default function PurchaseOrderCreate({ initialData }) {
             <div className="flex items-center gap-2">
               <h3 className="text-xs font-bold text-zinc-800 dark:text-zinc-200 uppercase tracking-wider">ORDER ITEMS</h3>
               {formData.items.length > 0 && (
-                <span className="text-[8.8px] font-medium text-zinc-500 dark:text-zinc-400 bg-white dark:bg-surface-dark px-2 py-0.5 rounded-full border border-zinc-200 dark:border-border-dark shadow-2xs">
+                <span className="text-[10px] font-medium text-zinc-500 dark:text-zinc-400 bg-white dark:bg-surface-dark px-2 py-0.5 rounded-full border border-zinc-200 dark:border-border-dark shadow-2xs">
                   {formData.items.length} {formData.items.length === 1 ? 'item' : 'items'}
                 </span>
               )}
@@ -733,7 +733,7 @@ export default function PurchaseOrderCreate({ initialData }) {
                       className={`grid ${colTemplate} w-full bg-white dark:bg-card-dark hover:bg-zinc-50/50 dark:hover:bg-hover-dark/40 min-w-0 border-b border-zinc-100 dark:border-[#2A2F3D] last:border-0 box-border transition-colors`}
                     >
                       {/* # */}
-                      <div className="p-1 pt-2 pb-2 min-w-0 flex items-center justify-center text-[8.8px] text-zinc-400 font-medium">
+                      <div className="p-1 pt-2 pb-2 min-w-0 flex items-center justify-center text-[10px] text-zinc-400 font-medium">
                         {idx + 1}
                       </div>
 
@@ -757,7 +757,7 @@ export default function PurchaseOrderCreate({ initialData }) {
                             }
                           }}
                           searchable={true}
-                          className={`w-full h-8 text-[8.8px] text-zinc-700 dark:text-zinc-200 bg-white dark:bg-surface-dark ${
+                          className={`w-full h-8 text-[10px] text-zinc-700 dark:text-zinc-200 bg-white dark:bg-surface-dark ${
                             errors[`item_${idx}_itemId`] ? 'border-rose-300' : ''
                           }`}
                         >
@@ -790,7 +790,7 @@ export default function PurchaseOrderCreate({ initialData }) {
                           value={item.warehouseId || ''}
                           onChange={(e) => handleItemChange(item.id, 'warehouseId', e.target.value)}
                           searchable={true}
-                          className="w-full h-8 text-[8.8px] text-zinc-700 dark:text-zinc-200 bg-white dark:bg-surface-dark"
+                          className="w-full h-8 text-[10px] text-zinc-700 dark:text-zinc-200 bg-white dark:bg-surface-dark"
                         >
                           <option value="">Warehouse</option>
                           {warehouses.map(w => (
@@ -863,7 +863,7 @@ export default function PurchaseOrderCreate({ initialData }) {
 
                       {/* TOTAL (calculated) */}
                       <div className="p-1 pt-2 min-w-0 flex items-center justify-end pr-2">
-                        <span className="text-[9.6px] font-semibold text-zinc-800 font-mono">
+                        <span className="text-[11px] font-semibold text-zinc-800 font-mono">
                           {fmt(lineTotal)}
                         </span>
                       </div>
@@ -896,36 +896,36 @@ export default function PurchaseOrderCreate({ initialData }) {
             <div className="bg-white dark:bg-card-dark p-3.5 rounded-xl border border-zinc-200 dark:border-border-dark shadow-2xs space-y-2.5">
               <div className="flex items-center justify-between pb-2 border-b border-zinc-100 dark:border-[#2A2F3D]">
                 <h3 className="text-xs font-bold text-zinc-800 dark:text-zinc-200 uppercase tracking-wider">ORDER SUMMARY</h3>
-                <span className="text-[8.8px] font-medium text-zinc-500 dark:text-zinc-400 bg-zinc-50 dark:bg-surface-dark border border-zinc-200 dark:border-border-dark px-2 py-0.5 rounded-full">
+                <span className="text-[10px] font-medium text-zinc-500 dark:text-zinc-400 bg-zinc-50 dark:bg-surface-dark border border-zinc-200 dark:border-border-dark px-2 py-0.5 rounded-full">
                   {totals.totalItems} {totals.totalItems === 1 ? 'item' : 'items'}
                 </span>
               </div>
               <div className="flex flex-col sm:flex-row justify-between items-start sm:items-end gap-4">
-                <div className="text-[9.6px] text-zinc-500 dark:text-zinc-400">
+                <div className="text-[11px] text-zinc-500 dark:text-zinc-400">
                   <span className="font-semibold text-zinc-700 dark:text-zinc-300">Commercial Summary:</span> Review subtotal, freight, other charges, and tax calculations before saving.
                 </div>
                 <div className="w-full sm:max-w-xs space-y-1.5">
-                  <div className="flex justify-between items-center text-[9.6px]">
+                  <div className="flex justify-between items-center text-[11px]">
                     <span className="text-zinc-600 dark:text-zinc-400 font-medium">Total Items</span>
                     <span className="font-semibold text-zinc-800 dark:text-zinc-200">{totals.totalItems}</span>
                   </div>
-                  <div className="flex justify-between items-center text-[9.6px]">
+                  <div className="flex justify-between items-center text-[11px]">
                     <span className="text-zinc-600 dark:text-zinc-400 font-medium">Subtotal</span>
                     <span className="font-semibold text-zinc-800 dark:text-zinc-200 font-mono">{fmt(totals.subtotal)}</span>
                   </div>
-                  <div className="flex justify-between items-center text-[9.6px]">
+                  <div className="flex justify-between items-center text-[11px]">
                     <span className="text-zinc-600 dark:text-zinc-400 font-medium">Taxable Amount</span>
                     <span className="font-semibold text-zinc-800 dark:text-zinc-200 font-mono">{fmt(totals.taxableAmount)}</span>
                   </div>
-                  <div className="flex justify-between items-center text-[9.6px]">
+                  <div className="flex justify-between items-center text-[11px]">
                     <span className="text-zinc-600 dark:text-zinc-400 font-medium">Freight</span>
                     <span className="font-semibold text-zinc-800 dark:text-zinc-200 font-mono">{fmt(totals.freight)}</span>
                   </div>
-                  <div className="flex justify-between items-center text-[9.6px]">
+                  <div className="flex justify-between items-center text-[11px]">
                     <span className="text-zinc-600 dark:text-zinc-400 font-medium">Other Charges</span>
                     <span className="font-semibold text-zinc-800 dark:text-zinc-200 font-mono">{fmt(totals.otherCharges)}</span>
                   </div>
-                  <div className="flex justify-between items-center text-[9.6px]">
+                  <div className="flex justify-between items-center text-[11px]">
                     <span className="text-zinc-600 dark:text-zinc-400 font-medium">Tax</span>
                     <span className="font-semibold text-zinc-800 dark:text-zinc-200 font-mono">{fmt(totals.tax)}</span>
                   </div>

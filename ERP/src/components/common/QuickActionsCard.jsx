@@ -51,7 +51,7 @@ export default function QuickActionsCard({ title = 'Quick Actions', actions = []
     >
       {/* Header */}
       <div className="px-4 py-3.5 border-b border-zinc-100 dark:border-[#2A2F3D] bg-zinc-50/50 dark:bg-[#1D212C]">
-        <h3 className="font-bold text-zinc-800 dark:text-[#E6E8EE] text-[13.5px] tracking-tight">{title}</h3>
+        <h3 className="font-bold text-zinc-800 dark:text-[#E6E8EE] text-sm tracking-tight">{title}</h3>
       </div>
 
       {/* Actions list */}

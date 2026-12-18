@@ -325,14 +325,14 @@ export default function ChartOfAccountsModal({
                       setInitialGroupData(searchTerm ? { name: searchTerm } : null);
                       setIsGroupFormOpen(true);
                     }}
-                    className="w-full text-left px-3 py-2 text-[10.4px] text-zinc-700 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-[#222736] hover:text-zinc-900 dark:hover:text-white transition-colors flex items-center gap-2"
+                    className="w-full text-left px-3 py-2 text-xs text-zinc-700 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-[#222736] hover:text-zinc-900 dark:hover:text-white transition-colors flex items-center gap-2"
                   >
                     <div className="w-6 h-6 rounded-md bg-primary/10 flex items-center justify-center shrink-0">
                       <Plus size={14} className="text-primary" />
                     </div>
                     <div className="flex flex-col min-w-0">
                       <span className="font-semibold truncate">Create {searchTerm ? `"${searchTerm}"` : 'New Account Group'}</span>
-                      <span className="text-[8.8px] text-zinc-500 dark:text-zinc-400">Add as new account group</span>
+                      <span className="text-[10px] text-zinc-500 dark:text-zinc-400">Add as new account group</span>
                     </div>
                   </button>
                 );
@@ -366,14 +366,14 @@ export default function ChartOfAccountsModal({
                       setInitialParentAccountData(searchTerm ? { accountName: searchTerm, postingAllowed: false } : { postingAllowed: false });
                       setIsParentAccountFormOpen(true);
                     }}
-                    className="w-full text-left px-3 py-2 text-[10.4px] text-zinc-700 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-[#222736] hover:text-zinc-900 dark:hover:text-white transition-colors flex items-center gap-2"
+                    className="w-full text-left px-3 py-2 text-xs text-zinc-700 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-[#222736] hover:text-zinc-900 dark:hover:text-white transition-colors flex items-center gap-2"
                   >
                     <div className="w-6 h-6 rounded-md bg-primary/10 flex items-center justify-center shrink-0">
                       <Plus size={14} className="text-primary" />
                     </div>
                     <div className="flex flex-col min-w-0">
                       <span className="font-semibold truncate">Create {searchTerm ? `"${searchTerm}"` : 'New Parent Account'}</span>
-                      <span className="text-[8.8px] text-zinc-500 dark:text-zinc-400">Add as new parent account</span>
+                      <span className="text-[10px] text-zinc-500 dark:text-zinc-400">Add as new parent account</span>
                     </div>
                   </button>
                 );
@@ -456,10 +456,10 @@ export default function ChartOfAccountsModal({
             </>
           ) : (
             <>
-              <button type="button" onClick={onClose} className="px-5 py-2 text-[10.4px] font-bold text-zinc-700 dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-white hover:bg-zinc-200/50 dark:hover:bg-[#222736] bg-white dark:bg-[#1D212C] border border-zinc-300 dark:border-[#2A2F3D] rounded-md transition-all active:scale-95">
+              <button type="button" onClick={onClose} className="px-5 py-2 text-xs font-bold text-zinc-700 dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-white hover:bg-zinc-200/50 dark:hover:bg-[#222736] bg-white dark:bg-[#1D212C] border border-zinc-300 dark:border-[#2A2F3D] rounded-md transition-all active:scale-95">
                 Cancel
               </button>
-              <button type="submit" form="chart-of-accounts-form" className="flex items-center gap-2 px-5 py-2 text-[10.4px] font-bold text-white bg-zinc-900 dark:bg-[#4C8DFF] hover:bg-zinc-800 dark:hover:bg-[#3A78E6] rounded-md transition-all active:scale-95" disabled={isCreating || isUpdating}>
+              <button type="submit" form="chart-of-accounts-form" className="flex items-center gap-2 px-5 py-2 text-xs font-bold text-white bg-zinc-900 dark:bg-[#4C8DFF] hover:bg-zinc-800 dark:hover:bg-[#3A78E6] rounded-md transition-all active:scale-95" disabled={isCreating || isUpdating}>
                 {isCreating || isUpdating ? 'Saving...' : 'Save Account'}
               </button>
             </>

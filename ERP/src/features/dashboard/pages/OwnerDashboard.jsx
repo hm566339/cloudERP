@@ -624,12 +624,12 @@ function OwnerDashboardContent() {
                       </div>
 
                       {mod.isEntitled ? (
-                        <span className="inline-flex items-center gap-1.5 text-[10.5px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 border border-emerald-200/80 dark:border-emerald-900/60 shrink-0">
+                        <span className="inline-flex items-center gap-1.5 text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 border border-emerald-200/80 dark:border-emerald-900/60 shrink-0">
                           <CheckCircle2 size={12} className="text-emerald-600 dark:text-emerald-400" />
                           <span>Active</span>
                         </span>
                       ) : (
-                        <span className="inline-flex items-center gap-1.5 text-[10.5px] font-medium text-[#485942] dark:text-[#A0A6B5] bg-[#EDEEE4] dark:bg-[#1D212C] px-2.5 py-0.5 rounded-full border border-[#D5D8CA] dark:border-[#2A2F3D] shrink-0">
+                        <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#485942] dark:text-[#A0A6B5] bg-[#EDEEE4] dark:bg-[#1D212C] px-2.5 py-0.5 rounded-full border border-[#D5D8CA] dark:border-[#2A2F3D] shrink-0">
                           <Lock size={11} className="text-[#7A8A6E] dark:text-[#6B7184]" />
                           <span>Not Provisioned</span>
                         </span>
@@ -735,7 +735,7 @@ function OwnerDashboardContent() {
                           <span>Active</span>
                         </span>
                         {isCurrent && (
-                          <span className="inline-flex items-center gap-1 text-[9.5px] font-bold text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/40 px-1.5 py-0.2 rounded border border-emerald-200/60 dark:border-emerald-900/60">
+                          <span className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/40 px-1.5 py-0.2 rounded border border-emerald-200/60 dark:border-emerald-900/60">
                             <Check size={10} />
                             <span>Current</span>
                           </span>
@@ -856,7 +856,7 @@ function OwnerDashboardContent() {
                         {/* Workspace Context */}
                         <td className="py-3.5 px-5 font-medium">
                           {isCurrent ? (
-                            <span className="inline-flex items-center gap-1 text-[10.5px] font-bold text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/40 px-2 py-0.5 rounded-md border border-emerald-200/60 dark:border-emerald-900/60">
+                            <span className="inline-flex items-center gap-1 text-xs font-bold text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/40 px-2 py-0.5 rounded-md border border-emerald-200/60 dark:border-emerald-900/60">
                               <Check size={11} className="text-emerald-600 dark:text-emerald-400" />
                               <span>Current Active</span>
                             </span>

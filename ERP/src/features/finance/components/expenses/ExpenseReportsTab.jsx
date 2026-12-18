@@ -249,7 +249,7 @@ export default function ExpenseReportsTab({ companyId }) {
           <div className="absolute top-0 right-0 p-4 opacity-5 group-hover:opacity-10 transition-opacity">
             <IndianRupee size={48} />
           </div>
-          <span className="text-[8.8px] font-bold text-zinc-400 dark:text-[#6B7184] uppercase tracking-wider block">Total Recorded Expenses</span>
+          <span className="text-[10px] font-bold text-zinc-400 dark:text-[#6B7184] uppercase tracking-wider block">Total Recorded Expenses</span>
           {isLoadingSummary ? (
             <div className="mt-1 space-y-1.5">
               <Skeleton className="h-8 w-32" />
@@ -260,7 +260,7 @@ export default function ExpenseReportsTab({ companyId }) {
               <span className="text-2xl font-extrabold text-zinc-900 dark:text-[#E6E8EE] mt-1 block">
                 ₹{(summaryData?.totalRecordedExpenses || 0).toLocaleString()}
               </span>
-              <span className="text-[8.8px] text-zinc-500 dark:text-[#6B7184] mt-0.5 block">
+              <span className="text-[10px] text-zinc-500 dark:text-[#6B7184] mt-0.5 block">
                 {summaryData?.totalRecordedExpenseCount || 0} vouchers in selected period
               </span>
             </>
@@ -272,7 +272,7 @@ export default function ExpenseReportsTab({ companyId }) {
           <div className="absolute top-0 right-0 p-4 opacity-5 group-hover:opacity-10 transition-opacity">
             <LayoutDashboard size={48} />
           </div>
-          <span className="text-[8.8px] font-bold text-zinc-400 dark:text-[#6B7184] uppercase tracking-wider block">Pending Advance / Requests</span>
+          <span className="text-[10px] font-bold text-zinc-400 dark:text-[#6B7184] uppercase tracking-wider block">Pending Advance / Requests</span>
           {isLoadingSummary ? (
              <div className="mt-1 space-y-1.5">
               <Skeleton className="h-8 w-32" />
@@ -283,7 +283,7 @@ export default function ExpenseReportsTab({ companyId }) {
               <span className="text-2xl font-extrabold text-amber-600 dark:text-amber-400 mt-1 block">
                 ₹{(summaryData?.pendingAdvanceRequests || 0).toLocaleString()}
               </span>
-              <span className="text-[8.8px] text-zinc-500 dark:text-[#6B7184] mt-0.5 block">Awaiting management authorization</span>
+              <span className="text-[10px] text-zinc-500 dark:text-[#6B7184] mt-0.5 block">Awaiting management authorization</span>
             </>
           )}
         </div>
@@ -293,7 +293,7 @@ export default function ExpenseReportsTab({ companyId }) {
           <div className="absolute top-0 right-0 p-4 opacity-5 group-hover:opacity-10 transition-opacity">
             <RotateCcw size={48} />
           </div>
-          <span className="text-[8.8px] font-bold text-zinc-400 dark:text-[#6B7184] uppercase tracking-wider block">Pending Reimbursement Due</span>
+          <span className="text-[10px] font-bold text-zinc-400 dark:text-[#6B7184] uppercase tracking-wider block">Pending Reimbursement Due</span>
           {isLoadingSummary ? (
              <div className="mt-1 space-y-1.5">
               <Skeleton className="h-8 w-32" />
@@ -304,7 +304,7 @@ export default function ExpenseReportsTab({ companyId }) {
               <span className="text-2xl font-extrabold text-rose-600 dark:text-rose-400 mt-1 block">
                 ₹{(summaryData?.pendingReimbursementDue || 0).toLocaleString()}
               </span>
-              <span className="text-[8.8px] text-zinc-500 dark:text-[#6B7184] mt-0.5 block">Driver & staff payable balance</span>
+              <span className="text-[10px] text-zinc-500 dark:text-[#6B7184] mt-0.5 block">Driver & staff payable balance</span>
             </>
           )}
         </div>
@@ -314,7 +314,7 @@ export default function ExpenseReportsTab({ companyId }) {
            <div className="absolute top-0 right-0 p-4 opacity-5 group-hover:opacity-10 transition-opacity">
             <ShoppingCart size={48} />
           </div>
-          <span className="text-[8.8px] font-bold text-zinc-400 dark:text-[#6B7184] uppercase tracking-wider block">Total Reimbursements Settled</span>
+          <span className="text-[10px] font-bold text-zinc-400 dark:text-[#6B7184] uppercase tracking-wider block">Total Reimbursements Settled</span>
           {isLoadingSummary ? (
              <div className="mt-1 space-y-1.5">
               <Skeleton className="h-8 w-32" />
@@ -325,7 +325,7 @@ export default function ExpenseReportsTab({ companyId }) {
               <span className="text-2xl font-extrabold text-emerald-600 dark:text-emerald-400 mt-1 block">
                 ₹{(summaryData?.totalReimbursementsSettled || 0).toLocaleString()}
               </span>
-              <span className="text-[8.8px] text-zinc-500 dark:text-[#6B7184] mt-0.5 block">Disbursed via bank / cash accounts</span>
+              <span className="text-[10px] text-zinc-500 dark:text-[#6B7184] mt-0.5 block">Disbursed via bank / cash accounts</span>
             </>
           )}
         </div>
@@ -475,40 +475,40 @@ export default function ExpenseReportsTab({ companyId }) {
               <tr>
                 {activeTab === 'staff-driver' && (
                   <>
-                    <th className="px-4 py-2.5 text-[9.6px] font-bold text-zinc-500 dark:text-[#6B7184] uppercase tracking-wider">Staff / Driver Name</th>
-                    <th className="px-4 py-2.5 text-[9.6px] font-bold text-zinc-500 dark:text-[#6B7184] uppercase tracking-wider">Role</th>
-                    <th className="px-4 py-2.5 text-[9.6px] font-bold text-zinc-500 dark:text-[#6B7184] uppercase tracking-wider text-right">Vouchers</th>
-                    <th className="px-4 py-2.5 text-[9.6px] font-bold text-zinc-500 dark:text-[#6B7184] uppercase tracking-wider text-right">Self Paid (Reimbursable)</th>
-                    <th className="px-4 py-2.5 text-[9.6px] font-bold text-zinc-500 dark:text-[#6B7184] uppercase tracking-wider text-right">Company Paid</th>
-                    <th className="px-4 py-2.5 text-[9.6px] font-bold text-zinc-500 dark:text-[#6B7184] uppercase tracking-wider text-right">Total Amount (₹)</th>
+                    <th className="px-4 py-2.5 text-[11px] font-bold text-zinc-500 dark:text-[#6B7184] uppercase tracking-wider">Staff / Driver Name</th>
+                    <th className="px-4 py-2.5 text-[11px] font-bold text-zinc-500 dark:text-[#6B7184] uppercase tracking-wider">Role</th>
+                    <th className="px-4 py-2.5 text-[11px] font-bold text-zinc-500 dark:text-[#6B7184] uppercase tracking-wider text-right">Vouchers</th>
+                    <th className="px-4 py-2.5 text-[11px] font-bold text-zinc-500 dark:text-[#6B7184] uppercase tracking-wider text-right">Self Paid (Reimbursable)</th>
+                    <th className="px-4 py-2.5 text-[11px] font-bold text-zinc-500 dark:text-[#6B7184] uppercase tracking-wider text-right">Company Paid</th>
+                    <th className="px-4 py-2.5 text-[11px] font-bold text-zinc-500 dark:text-[#6B7184] uppercase tracking-wider text-right">Total Amount (₹)</th>
                   </>
                 )}
                 {activeTab === 'category' && (
                   <>
-                    <th className="px-4 py-2.5 text-[9.6px] font-bold text-zinc-500 dark:text-[#6B7184] uppercase tracking-wider">Category</th>
-                    <th className="px-4 py-2.5 text-[9.6px] font-bold text-zinc-500 dark:text-[#6B7184] uppercase tracking-wider text-right">Vouchers</th>
-                    <th className="px-4 py-2.5 text-[9.6px] font-bold text-zinc-500 dark:text-[#6B7184] uppercase tracking-wider text-right">Self Paid</th>
-                    <th className="px-4 py-2.5 text-[9.6px] font-bold text-zinc-500 dark:text-[#6B7184] uppercase tracking-wider text-right">Company Paid</th>
-                    <th className="px-4 py-2.5 text-[9.6px] font-bold text-zinc-500 dark:text-[#6B7184] uppercase tracking-wider text-right">Total Amount (₹)</th>
+                    <th className="px-4 py-2.5 text-[11px] font-bold text-zinc-500 dark:text-[#6B7184] uppercase tracking-wider">Category</th>
+                    <th className="px-4 py-2.5 text-[11px] font-bold text-zinc-500 dark:text-[#6B7184] uppercase tracking-wider text-right">Vouchers</th>
+                    <th className="px-4 py-2.5 text-[11px] font-bold text-zinc-500 dark:text-[#6B7184] uppercase tracking-wider text-right">Self Paid</th>
+                    <th className="px-4 py-2.5 text-[11px] font-bold text-zinc-500 dark:text-[#6B7184] uppercase tracking-wider text-right">Company Paid</th>
+                    <th className="px-4 py-2.5 text-[11px] font-bold text-zinc-500 dark:text-[#6B7184] uppercase tracking-wider text-right">Total Amount (₹)</th>
                   </>
                 )}
                 {activeTab === 'vehicles' && (
                   <>
-                    <th className="px-4 py-2.5 text-[9.6px] font-bold text-zinc-500 dark:text-[#6B7184] uppercase tracking-wider">Vehicle</th>
-                    <th className="px-4 py-2.5 text-[9.6px] font-bold text-zinc-500 dark:text-[#6B7184] uppercase tracking-wider text-right">Vouchers</th>
-                    <th className="px-4 py-2.5 text-[9.6px] font-bold text-zinc-500 dark:text-[#6B7184] uppercase tracking-wider text-right">Fuel</th>
-                    <th className="px-4 py-2.5 text-[9.6px] font-bold text-zinc-500 dark:text-[#6B7184] uppercase tracking-wider text-right">Maintenance</th>
-                    <th className="px-4 py-2.5 text-[9.6px] font-bold text-zinc-500 dark:text-[#6B7184] uppercase tracking-wider text-right">Total Amount (₹)</th>
+                    <th className="px-4 py-2.5 text-[11px] font-bold text-zinc-500 dark:text-[#6B7184] uppercase tracking-wider">Vehicle</th>
+                    <th className="px-4 py-2.5 text-[11px] font-bold text-zinc-500 dark:text-[#6B7184] uppercase tracking-wider text-right">Vouchers</th>
+                    <th className="px-4 py-2.5 text-[11px] font-bold text-zinc-500 dark:text-[#6B7184] uppercase tracking-wider text-right">Fuel</th>
+                    <th className="px-4 py-2.5 text-[11px] font-bold text-zinc-500 dark:text-[#6B7184] uppercase tracking-wider text-right">Maintenance</th>
+                    <th className="px-4 py-2.5 text-[11px] font-bold text-zinc-500 dark:text-[#6B7184] uppercase tracking-wider text-right">Total Amount (₹)</th>
                   </>
                 )}
                 {activeTab === 'sales-order-dc' && (
                   <>
-                    <th className="px-4 py-2.5 text-[9.6px] font-bold text-zinc-500 dark:text-[#6B7184] uppercase tracking-wider">Sales Order</th>
-                    <th className="px-4 py-2.5 text-[9.6px] font-bold text-zinc-500 dark:text-[#6B7184] uppercase tracking-wider">Delivery Challan</th>
-                    <th className="px-4 py-2.5 text-[9.6px] font-bold text-zinc-500 dark:text-[#6B7184] uppercase tracking-wider">Employee / Driver</th>
-                    <th className="px-4 py-2.5 text-[9.6px] font-bold text-zinc-500 dark:text-[#6B7184] uppercase tracking-wider">Vehicle</th>
-                    <th className="px-4 py-2.5 text-[9.6px] font-bold text-zinc-500 dark:text-[#6B7184] uppercase tracking-wider text-right">Vouchers</th>
-                    <th className="px-4 py-2.5 text-[9.6px] font-bold text-zinc-500 dark:text-[#6B7184] uppercase tracking-wider text-right">Total Amount (₹)</th>
+                    <th className="px-4 py-2.5 text-[11px] font-bold text-zinc-500 dark:text-[#6B7184] uppercase tracking-wider">Sales Order</th>
+                    <th className="px-4 py-2.5 text-[11px] font-bold text-zinc-500 dark:text-[#6B7184] uppercase tracking-wider">Delivery Challan</th>
+                    <th className="px-4 py-2.5 text-[11px] font-bold text-zinc-500 dark:text-[#6B7184] uppercase tracking-wider">Employee / Driver</th>
+                    <th className="px-4 py-2.5 text-[11px] font-bold text-zinc-500 dark:text-[#6B7184] uppercase tracking-wider">Vehicle</th>
+                    <th className="px-4 py-2.5 text-[11px] font-bold text-zinc-500 dark:text-[#6B7184] uppercase tracking-wider text-right">Vouchers</th>
+                    <th className="px-4 py-2.5 text-[11px] font-bold text-zinc-500 dark:text-[#6B7184] uppercase tracking-wider text-right">Total Amount (₹)</th>
                   </>
                 )}
               </tr>
@@ -536,43 +536,43 @@ export default function ExpenseReportsTab({ companyId }) {
                 <>
                   {activeTab === 'staff-driver' && reportData.map((row, idx) => (
                     <tr key={row.employeeId || idx} className="hover:bg-zinc-50/60 dark:hover:bg-[#1D212C]/60 transition-colors group">
-                      <td className="p-3.5 pl-4 text-[10.4px] font-bold text-zinc-900 dark:text-[#E6E8EE]">{row.employeeName || '—'}</td>
-                      <td className="p-3.5 text-[10.4px] text-zinc-600 dark:text-[#A0A6B5]">{row.role || '—'}</td>
-                      <td className="p-3.5 text-[10.4px] text-right font-medium text-zinc-900 dark:text-[#E6E8EE]">{row.voucherCount || 0}</td>
-                      <td className="p-3.5 text-[10.4px] text-right text-rose-600 dark:text-rose-400 font-medium">₹{(row.selfPaidReimbursable || 0).toLocaleString()}</td>
-                      <td className="p-3.5 text-[10.4px] text-right text-emerald-600 dark:text-emerald-400 font-medium">₹{(row.companyPaid || 0).toLocaleString()}</td>
-                      <td className="p-3.5 pr-4 text-[10.4px] text-right font-extrabold text-zinc-900 dark:text-[#E6E8EE]">₹{(row.totalAmount || 0).toLocaleString()}</td>
+                      <td className="p-3.5 pl-4 text-xs font-bold text-zinc-900 dark:text-[#E6E8EE]">{row.employeeName || '—'}</td>
+                      <td className="p-3.5 text-xs text-zinc-600 dark:text-[#A0A6B5]">{row.role || '—'}</td>
+                      <td className="p-3.5 text-xs text-right font-medium text-zinc-900 dark:text-[#E6E8EE]">{row.voucherCount || 0}</td>
+                      <td className="p-3.5 text-xs text-right text-rose-600 dark:text-rose-400 font-medium">₹{(row.selfPaidReimbursable || 0).toLocaleString()}</td>
+                      <td className="p-3.5 text-xs text-right text-emerald-600 dark:text-emerald-400 font-medium">₹{(row.companyPaid || 0).toLocaleString()}</td>
+                      <td className="p-3.5 pr-4 text-xs text-right font-extrabold text-zinc-900 dark:text-[#E6E8EE]">₹{(row.totalAmount || 0).toLocaleString()}</td>
                     </tr>
                   ))}
                   
                   {activeTab === 'category' && reportData.map((row, idx) => (
                     <tr key={row.categoryId || idx} className="hover:bg-zinc-50/60 dark:hover:bg-[#1D212C]/60 transition-colors group">
-                      <td className="p-3.5 pl-4 text-[10.4px] font-bold text-zinc-900 dark:text-[#E6E8EE]">{row.categoryName || '—'}</td>
-                      <td className="p-3.5 text-[10.4px] text-right font-medium text-zinc-900 dark:text-[#E6E8EE]">{row.voucherCount || 0}</td>
-                      <td className="p-3.5 text-[10.4px] text-right text-rose-600 dark:text-rose-400 font-medium">₹{(row.selfPaidAmount || 0).toLocaleString()}</td>
-                      <td className="p-3.5 text-[10.4px] text-right text-emerald-600 dark:text-emerald-400 font-medium">₹{(row.companyPaidAmount || 0).toLocaleString()}</td>
-                      <td className="p-3.5 pr-4 text-[10.4px] text-right font-extrabold text-zinc-900 dark:text-[#E6E8EE]">₹{(row.totalAmount || 0).toLocaleString()}</td>
+                      <td className="p-3.5 pl-4 text-xs font-bold text-zinc-900 dark:text-[#E6E8EE]">{row.categoryName || '—'}</td>
+                      <td className="p-3.5 text-xs text-right font-medium text-zinc-900 dark:text-[#E6E8EE]">{row.voucherCount || 0}</td>
+                      <td className="p-3.5 text-xs text-right text-rose-600 dark:text-rose-400 font-medium">₹{(row.selfPaidAmount || 0).toLocaleString()}</td>
+                      <td className="p-3.5 text-xs text-right text-emerald-600 dark:text-emerald-400 font-medium">₹{(row.companyPaidAmount || 0).toLocaleString()}</td>
+                      <td className="p-3.5 pr-4 text-xs text-right font-extrabold text-zinc-900 dark:text-[#E6E8EE]">₹{(row.totalAmount || 0).toLocaleString()}</td>
                     </tr>
                   ))}
 
                   {activeTab === 'vehicles' && reportData.map((row, idx) => (
                     <tr key={row.vehicleId || idx} className="hover:bg-zinc-50/60 dark:hover:bg-[#1D212C]/60 transition-colors group">
-                      <td className="p-3.5 pl-4 text-[10.4px] font-mono font-bold text-zinc-900 dark:text-[#E6E8EE]">{row.vehicleNumber || '—'}</td>
-                      <td className="p-3.5 text-[10.4px] text-right font-medium text-zinc-900 dark:text-[#E6E8EE]">{row.voucherCount || 0}</td>
-                      <td className="p-3.5 text-[10.4px] text-right text-amber-600 dark:text-amber-400 font-medium">₹{(row.fuelAmount || 0).toLocaleString()}</td>
-                      <td className="p-3.5 text-[10.4px] text-right text-blue-600 dark:text-blue-400 font-medium">₹{(row.maintenanceAmount || 0).toLocaleString()}</td>
-                      <td className="p-3.5 pr-4 text-[10.4px] text-right font-extrabold text-zinc-900 dark:text-[#E6E8EE]">₹{(row.totalAmount || 0).toLocaleString()}</td>
+                      <td className="p-3.5 pl-4 text-xs font-mono font-bold text-zinc-900 dark:text-[#E6E8EE]">{row.vehicleNumber || '—'}</td>
+                      <td className="p-3.5 text-xs text-right font-medium text-zinc-900 dark:text-[#E6E8EE]">{row.voucherCount || 0}</td>
+                      <td className="p-3.5 text-xs text-right text-amber-600 dark:text-amber-400 font-medium">₹{(row.fuelAmount || 0).toLocaleString()}</td>
+                      <td className="p-3.5 text-xs text-right text-blue-600 dark:text-blue-400 font-medium">₹{(row.maintenanceAmount || 0).toLocaleString()}</td>
+                      <td className="p-3.5 pr-4 text-xs text-right font-extrabold text-zinc-900 dark:text-[#E6E8EE]">₹{(row.totalAmount || 0).toLocaleString()}</td>
                     </tr>
                   ))}
 
                   {activeTab === 'sales-order-dc' && reportData.map((row, idx) => (
                     <tr key={row.salesOrderId || row.deliveryChallanId || idx} className="hover:bg-zinc-50/60 dark:hover:bg-[#1D212C]/60 transition-colors group">
-                      <td className="p-3.5 pl-4 text-[10.4px] font-bold text-indigo-600 dark:text-indigo-400">{row.salesOrderNo || '—'}</td>
-                      <td className="p-3.5 text-[10.4px] font-bold text-blue-600 dark:text-blue-400">{row.deliveryChallanNo || '—'}</td>
-                      <td className="p-3.5 text-[10.4px] font-medium text-zinc-700 dark:text-[#A0A6B5]">{row.employeeName || '—'}</td>
-                      <td className="p-3.5 text-[10.4px] font-mono text-zinc-600 dark:text-[#A0A6B5]">{row.vehicleNumber || '—'}</td>
-                      <td className="p-3.5 text-[10.4px] text-right font-medium text-zinc-900 dark:text-[#E6E8EE]">{row.voucherCount || 0}</td>
-                      <td className="p-3.5 pr-4 text-[10.4px] text-right font-extrabold text-zinc-900 dark:text-[#E6E8EE]">₹{(row.totalAmount || 0).toLocaleString()}</td>
+                      <td className="p-3.5 pl-4 text-xs font-bold text-indigo-600 dark:text-indigo-400">{row.salesOrderNo || '—'}</td>
+                      <td className="p-3.5 text-xs font-bold text-blue-600 dark:text-blue-400">{row.deliveryChallanNo || '—'}</td>
+                      <td className="p-3.5 text-xs font-medium text-zinc-700 dark:text-[#A0A6B5]">{row.employeeName || '—'}</td>
+                      <td className="p-3.5 text-xs font-mono text-zinc-600 dark:text-[#A0A6B5]">{row.vehicleNumber || '—'}</td>
+                      <td className="p-3.5 text-xs text-right font-medium text-zinc-900 dark:text-[#E6E8EE]">{row.voucherCount || 0}</td>
+                      <td className="p-3.5 pr-4 text-xs text-right font-extrabold text-zinc-900 dark:text-[#E6E8EE]">₹{(row.totalAmount || 0).toLocaleString()}</td>
                     </tr>
                   ))}
                 </>

@@ -332,27 +332,27 @@ export default function PaymentVoucherDetails() {
                 </div>
                 <div className="p-5 space-y-4">
                   <div>
-                    <p className="text-[8.8px] font-bold text-zinc-500 uppercase tracking-wider mb-1">Voucher No</p>
+                    <p className="text-[10px] font-bold text-zinc-500 uppercase tracking-wider mb-1">Voucher No</p>
                     <p className="text-sm font-semibold text-zinc-900 font-mono bg-zinc-100 px-2 py-1 rounded inline-block border border-zinc-200">{displayValue(v.voucherNo)}</p>
                   </div>
                   <div>
-                    <p className="text-[8.8px] font-bold text-zinc-500 uppercase tracking-wider mb-1">Date</p>
+                    <p className="text-[10px] font-bold text-zinc-500 uppercase tracking-wider mb-1">Date</p>
                     <p className="text-sm font-medium text-zinc-800">{displayValue(v.voucherDate)}</p>
                   </div>
                   <div>
-                    <p className="text-[8.8px] font-bold text-zinc-500 uppercase tracking-wider mb-1">Vendor</p>
+                    <p className="text-[10px] font-bold text-zinc-500 uppercase tracking-wider mb-1">Vendor</p>
                     <p className="text-sm font-semibold text-zinc-900">{displayValue(vendorInfo.vendorName)}</p>
                   </div>
                   <div>
-                    <p className="text-[8.8px] font-bold text-zinc-500 uppercase tracking-wider mb-1">Payment Mode</p>
+                    <p className="text-[10px] font-bold text-zinc-500 uppercase tracking-wider mb-1">Payment Mode</p>
                     <p className="text-sm font-medium text-zinc-800">{displayValue(v.paymentMode)}</p>
                   </div>
                   <div>
-                    <p className="text-[8.8px] font-bold text-zinc-500 uppercase tracking-wider mb-1">Reference / UTR</p>
+                    <p className="text-[10px] font-bold text-zinc-500 uppercase tracking-wider mb-1">Reference / UTR</p>
                     <p className="text-sm font-medium text-zinc-800">{displayValue(v.referenceNo)}</p>
                   </div>
                   <div>
-                    <p className="text-[8.8px] font-bold text-zinc-500 uppercase tracking-wider mb-1">Remarks</p>
+                    <p className="text-[10px] font-bold text-zinc-500 uppercase tracking-wider mb-1">Remarks</p>
                     <p className="text-sm font-medium text-zinc-600 bg-zinc-50 p-2.5 rounded-md border border-zinc-100 leading-relaxed">
                       {v.remarks || 'No remarks provided.'}
                     </p>
@@ -417,37 +417,37 @@ export default function PaymentVoucherDetails() {
                         <div className="space-y-4">
                           <div className="grid grid-cols-2 gap-4">
                             <div>
-                              <p className="text-[8.8px] font-bold text-zinc-500 uppercase tracking-wider">Vendor Name</p>
+                              <p className="text-[10px] font-bold text-zinc-500 uppercase tracking-wider">Vendor Name</p>
                               <p className="text-sm font-semibold text-zinc-900 mt-1">{displayValue(vendorInfo.vendorName)}</p>
                             </div>
                             <div>
-                              <p className="text-[8.8px] font-bold text-zinc-500 uppercase tracking-wider">Vendor Code</p>
+                              <p className="text-[10px] font-bold text-zinc-500 uppercase tracking-wider">Vendor Code</p>
                               <p className="text-sm font-medium text-zinc-800 mt-1">{displayValue(vendorInfo.vendorCode)}</p>
                             </div>
                           </div>
                           <div className="grid grid-cols-2 gap-4">
                             <div>
-                              <p className="text-[8.8px] font-bold text-zinc-500 uppercase tracking-wider">GSTIN</p>
+                              <p className="text-[10px] font-bold text-zinc-500 uppercase tracking-wider">GSTIN</p>
                               <p className="text-sm font-medium text-zinc-800 mt-1">{displayValue(vendorInfo.gstin)}</p>
                             </div>
                             <div>
-                              <p className="text-[8.8px] font-bold text-zinc-500 uppercase tracking-wider">PAN</p>
+                              <p className="text-[10px] font-bold text-zinc-500 uppercase tracking-wider">PAN</p>
                               <p className="text-sm font-medium text-zinc-800 mt-1">{displayValue(vendorInfo.pan)}</p>
                             </div>
                           </div>
                           <div className="grid grid-cols-2 gap-4">
                             <div>
-                              <p className="text-[8.8px] font-bold text-zinc-500 uppercase tracking-wider">Email</p>
+                              <p className="text-[10px] font-bold text-zinc-500 uppercase tracking-wider">Email</p>
                               <p className="text-sm font-medium text-zinc-800 mt-1">{displayValue(vendorInfo.email)}</p>
                             </div>
                             <div>
-                              <p className="text-[8.8px] font-bold text-zinc-500 uppercase tracking-wider">Phone</p>
+                              <p className="text-[10px] font-bold text-zinc-500 uppercase tracking-wider">Phone</p>
                               <p className="text-sm font-medium text-zinc-800 mt-1">{displayValue(vendorInfo.phone)}</p>
                             </div>
                           </div>
                           <div className="grid grid-cols-1 gap-4">
                             <div>
-                              <p className="text-[8.8px] font-bold text-zinc-500 uppercase tracking-wider">Address</p>
+                              <p className="text-[10px] font-bold text-zinc-500 uppercase tracking-wider">Address</p>
                               <p className="text-sm font-medium text-zinc-800 mt-1">{displayValue(vendorInfo.address)}</p>
                             </div>
                           </div>
@@ -462,17 +462,17 @@ export default function PaymentVoucherDetails() {
                         <div className="space-y-4">
                           <div className="grid grid-cols-1 gap-4">
                             <div>
-                              <p className="text-[8.8px] font-bold text-zinc-500 uppercase tracking-wider">Company Name</p>
+                              <p className="text-[10px] font-bold text-zinc-500 uppercase tracking-wider">Company Name</p>
                               <p className="text-sm font-semibold text-zinc-900 mt-1">{displayValue(companyInfo.companyName)}</p>
                             </div>
                           </div>
                           <div className="grid grid-cols-2 gap-4">
                             <div>
-                              <p className="text-[8.8px] font-bold text-zinc-500 uppercase tracking-wider">Base Currency</p>
+                              <p className="text-[10px] font-bold text-zinc-500 uppercase tracking-wider">Base Currency</p>
                               <p className="text-sm font-medium text-zinc-800 mt-1">{curr}</p>
                             </div>
                             <div>
-                              <p className="text-[8.8px] font-bold text-zinc-500 uppercase tracking-wider">Company GSTIN</p>
+                              <p className="text-[10px] font-bold text-zinc-500 uppercase tracking-wider">Company GSTIN</p>
                               <p className="text-sm font-medium text-zinc-800 mt-1">{displayValue(companyInfo.companyGstin)}</p>
                             </div>
                           </div>
@@ -578,29 +578,29 @@ export default function PaymentVoucherDetails() {
                     {bankInfo.bankName || bankInfo.accountName ? (
                       <div className="grid grid-cols-2 gap-y-6 gap-x-8 bg-zinc-50 p-6 rounded-xl border border-zinc-100">
                         <div>
-                          <p className="text-[8.8px] font-bold text-zinc-500 uppercase tracking-wider">Bank Name</p>
+                          <p className="text-[10px] font-bold text-zinc-500 uppercase tracking-wider">Bank Name</p>
                           <p className="text-sm font-semibold text-zinc-900 mt-1">{displayValue(bankInfo.bankName)}</p>
                         </div>
                         <div>
-                          <p className="text-[8.8px] font-bold text-zinc-500 uppercase tracking-wider">Account Name</p>
+                          <p className="text-[10px] font-bold text-zinc-500 uppercase tracking-wider">Account Name</p>
                           <p className="text-sm font-medium text-zinc-900 mt-1">{displayValue(bankInfo.accountName)}</p>
                         </div>
                         <div>
-                          <p className="text-[8.8px] font-bold text-zinc-500 uppercase tracking-wider">Account Number</p>
+                          <p className="text-[10px] font-bold text-zinc-500 uppercase tracking-wider">Account Number</p>
                           <p className="text-sm font-mono font-medium text-zinc-900 dark:text-zinc-100 bg-white dark:bg-surface-dark px-2 py-1 rounded inline-block mt-1 border border-zinc-200 dark:border-border-dark">
                             {displayValue(bankInfo.accountNumber)}
                           </p>
                         </div>
                         <div>
-                          <p className="text-[8.8px] font-bold text-zinc-500 uppercase tracking-wider">IFSC / Routing</p>
+                          <p className="text-[10px] font-bold text-zinc-500 uppercase tracking-wider">IFSC / Routing</p>
                           <p className="text-sm font-medium text-zinc-900 mt-1">{displayValue(bankInfo.ifscCode)}</p>
                         </div>
                         <div>
-                          <p className="text-[8.8px] font-bold text-zinc-500 uppercase tracking-wider">Branch</p>
+                          <p className="text-[10px] font-bold text-zinc-500 uppercase tracking-wider">Branch</p>
                           <p className="text-sm font-medium text-zinc-900 mt-1">{displayValue(bankInfo.branch)}</p>
                         </div>
                         <div>
-                          <p className="text-[8.8px] font-bold text-zinc-500 uppercase tracking-wider">Account Type</p>
+                          <p className="text-[10px] font-bold text-zinc-500 uppercase tracking-wider">Account Type</p>
                           <p className="text-sm font-medium text-zinc-900 mt-1">{displayValue(bankInfo.accountType)}</p>
                         </div>
                       </div>
@@ -622,31 +622,31 @@ export default function PaymentVoucherDetails() {
                     </h3>
                     <div className="grid grid-cols-2 gap-y-6 gap-x-8 bg-zinc-50 p-6 rounded-xl border border-zinc-100">
                       <div>
-                        <p className="text-[8.8px] font-bold text-zinc-500 uppercase tracking-wider">Payment Mode</p>
+                        <p className="text-[10px] font-bold text-zinc-500 uppercase tracking-wider">Payment Mode</p>
                         <span className="inline-block mt-1 px-2.5 py-1 bg-zinc-800 text-white text-xs font-semibold rounded-md shadow-sm">
                           {displayValue(instrumentInfo.paymentMode || v.paymentMode)}
                         </span>
                       </div>
                       <div>
-                        <p className="text-[8.8px] font-bold text-zinc-500 uppercase tracking-wider">Transaction Date</p>
+                        <p className="text-[10px] font-bold text-zinc-500 uppercase tracking-wider">Transaction Date</p>
                         <p className="text-sm font-medium text-zinc-900 mt-1">{displayValue(v.voucherDate)}</p>
                       </div>
                       <div>
-                        <p className="text-[8.8px] font-bold text-zinc-500 uppercase tracking-wider">Reference No / UTR</p>
+                        <p className="text-[10px] font-bold text-zinc-500 uppercase tracking-wider">Reference No / UTR</p>
                         <p className="text-sm font-mono font-medium text-zinc-900 dark:text-zinc-100 bg-white dark:bg-surface-dark px-2 py-1 rounded inline-block mt-1 border border-zinc-200 dark:border-border-dark">
                           {displayValue(instrumentInfo.utrNumber || v.referenceNo)}
                         </p>
                       </div>
                       <div>
-                        <p className="text-[8.8px] font-bold text-zinc-500 uppercase tracking-wider">Gateway Reference</p>
+                        <p className="text-[10px] font-bold text-zinc-500 uppercase tracking-wider">Gateway Reference</p>
                         <p className="text-sm font-medium text-zinc-900 mt-1">{displayValue(instrumentInfo.gatewayReference)}</p>
                       </div>
                       <div>
-                        <p className="text-[8.8px] font-bold text-zinc-500 uppercase tracking-wider">Cheque Number</p>
+                        <p className="text-[10px] font-bold text-zinc-500 uppercase tracking-wider">Cheque Number</p>
                         <p className="text-sm font-medium text-zinc-900 mt-1">{displayValue(instrumentInfo.chequeNumber)}</p>
                       </div>
                       <div>
-                        <p className="text-[8.8px] font-bold text-zinc-500 uppercase tracking-wider">Cheque Date</p>
+                        <p className="text-[10px] font-bold text-zinc-500 uppercase tracking-wider">Cheque Date</p>
                         <p className="text-sm font-medium text-zinc-900 mt-1">{displayValue(instrumentInfo.chequeDate)}</p>
                       </div>
                     </div>
@@ -662,19 +662,19 @@ export default function PaymentVoucherDetails() {
                     {(taxInfo.tdsDeducted > 0 || taxInfo.gstAdjustment > 0) ? (
                       <div className="grid grid-cols-2 gap-y-6 gap-x-8 bg-zinc-50 p-6 rounded-xl border border-zinc-100">
                         <div>
-                          <p className="text-[8.8px] font-bold text-zinc-500 uppercase tracking-wider">TDS Deducted</p>
+                          <p className="text-[10px] font-bold text-zinc-500 uppercase tracking-wider">TDS Deducted</p>
                           <p className="text-sm font-bold text-zinc-900 mt-1">{curr} {fmt(taxInfo.tdsDeducted || 0)}</p>
                         </div>
                         <div>
-                          <p className="text-[8.8px] font-bold text-zinc-500 uppercase tracking-wider">TDS Section</p>
+                          <p className="text-[10px] font-bold text-zinc-500 uppercase tracking-wider">TDS Section</p>
                           <p className="text-sm font-medium text-zinc-900 mt-1">{displayValue(taxInfo.tdsSection)}</p>
                         </div>
                         <div>
-                          <p className="text-[8.8px] font-bold text-zinc-500 uppercase tracking-wider">TDS Rate</p>
+                          <p className="text-[10px] font-bold text-zinc-500 uppercase tracking-wider">TDS Rate</p>
                           <p className="text-sm font-medium text-zinc-900 mt-1">{taxInfo.tdsRate ? `${taxInfo.tdsRate}%` : '-'}</p>
                         </div>
                         <div>
-                          <p className="text-[8.8px] font-bold text-zinc-500 uppercase tracking-wider">GST Adjustment</p>
+                          <p className="text-[10px] font-bold text-zinc-500 uppercase tracking-wider">GST Adjustment</p>
                           <p className="text-sm font-medium text-zinc-900 mt-1">{curr} {fmt(taxInfo.gstAdjustment || 0)}</p>
                         </div>
                       </div>
@@ -808,25 +808,25 @@ export default function PaymentVoucherDetails() {
                     </h3>
                     <div className="grid grid-cols-2 gap-y-6 gap-x-8 bg-zinc-50 p-6 rounded-xl border border-zinc-100">
                       <div>
-                        <p className="text-[8.8px] font-bold text-zinc-500 uppercase tracking-wider">Reconciliation Status</p>
+                        <p className="text-[10px] font-bold text-zinc-500 uppercase tracking-wider">Reconciliation Status</p>
                         <span className={`inline-block mt-1 px-2.5 py-1 text-xs font-semibold rounded-md ${reconInfo.reconciliationStatus === 'CLEARED' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}`}>
                           {reconInfo.reconciliationStatus || 'UNRECONCILED'}
                         </span>
                       </div>
                       <div>
-                        <p className="text-[8.8px] font-bold text-zinc-500 uppercase tracking-wider">Reconciliation Date</p>
+                        <p className="text-[10px] font-bold text-zinc-500 uppercase tracking-wider">Reconciliation Date</p>
                         <p className="text-sm font-medium text-zinc-900 mt-1">{displayValue(reconInfo.bankReconciliationDate)}</p>
                       </div>
                       <div>
-                        <p className="text-[8.8px] font-bold text-zinc-500 uppercase tracking-wider">Cleared Amount</p>
+                        <p className="text-[10px] font-bold text-zinc-500 uppercase tracking-wider">Cleared Amount</p>
                         <p className="text-sm font-bold text-emerald-600 mt-1">{curr} {fmt(reconInfo.clearedAmount || 0)}</p>
                       </div>
                       <div>
-                        <p className="text-[8.8px] font-bold text-zinc-500 uppercase tracking-wider">Uncleared Amount</p>
+                        <p className="text-[10px] font-bold text-zinc-500 uppercase tracking-wider">Uncleared Amount</p>
                         <p className="text-sm font-bold text-amber-600 mt-1">{curr} {fmt(reconInfo.unclearedAmount || total)}</p>
                       </div>
                       <div className="col-span-2">
-                        <p className="text-[8.8px] font-bold text-zinc-500 uppercase tracking-wider">Reconciliation Remarks</p>
+                        <p className="text-[10px] font-bold text-zinc-500 uppercase tracking-wider">Reconciliation Remarks</p>
                         <p className="text-sm font-medium text-zinc-900 mt-1">{displayValue(reconInfo.reconciliationRemarks)}</p>
                       </div>
                     </div>
@@ -991,39 +991,39 @@ export default function PaymentVoucherDetails() {
                     </h3>
                     <div className="grid grid-cols-2 gap-y-6 gap-x-8 bg-zinc-50 p-6 rounded-xl border border-zinc-100">
                       <div>
-                        <p className="text-[8.8px] font-bold text-zinc-500 uppercase tracking-wider">Record ID</p>
+                        <p className="text-[10px] font-bold text-zinc-500 uppercase tracking-wider">Record ID</p>
                         <p className="text-sm font-mono text-zinc-500 mt-1">{v.voucherId}</p>
                       </div>
                       <div>
-                        <p className="text-[8.8px] font-bold text-zinc-500 uppercase tracking-wider">Company ID</p>
+                        <p className="text-[10px] font-bold text-zinc-500 uppercase tracking-wider">Company ID</p>
                         <p className="text-sm font-mono text-zinc-500 mt-1">{companyInfo.companyId || '-'}</p>
                       </div>
                       <div>
-                        <p className="text-[8.8px] font-bold text-zinc-500 uppercase tracking-wider">Created By</p>
+                        <p className="text-[10px] font-bold text-zinc-500 uppercase tracking-wider">Created By</p>
                         <p className="text-sm font-semibold text-zinc-900 mt-1 flex items-center gap-2">
                           <User size={14} className="text-zinc-400" /> {auditInfo.createdBy || '-'}
                         </p>
                       </div>
                       <div>
-                        <p className="text-[8.8px] font-bold text-zinc-500 uppercase tracking-wider">Created At</p>
+                        <p className="text-[10px] font-bold text-zinc-500 uppercase tracking-wider">Created At</p>
                         <p className="text-sm font-medium text-zinc-900 mt-1 flex items-center gap-2">
                           <Clock size={14} className="text-zinc-400" /> {auditInfo.createdAt ? new Date(auditInfo.createdAt).toLocaleString() : '-'}
                         </p>
                       </div>
                       <div>
-                        <p className="text-[8.8px] font-bold text-zinc-500 uppercase tracking-wider">Last Updated By</p>
+                        <p className="text-[10px] font-bold text-zinc-500 uppercase tracking-wider">Last Updated By</p>
                         <p className="text-sm font-semibold text-zinc-900 mt-1 flex items-center gap-2">
                           <User size={14} className="text-zinc-400" /> {auditInfo.updatedBy || '-'}
                         </p>
                       </div>
                       <div>
-                        <p className="text-[8.8px] font-bold text-zinc-500 uppercase tracking-wider">Last Updated At</p>
+                        <p className="text-[10px] font-bold text-zinc-500 uppercase tracking-wider">Last Updated At</p>
                         <p className="text-sm font-medium text-zinc-900 mt-1 flex items-center gap-2">
                           <Clock size={14} className="text-zinc-400" /> {auditInfo.updatedAt ? new Date(auditInfo.updatedAt).toLocaleString() : '-'}
                         </p>
                       </div>
                       <div className="col-span-2 pt-4 border-t border-zinc-200/60">
-                        <p className="text-[8.8px] font-bold text-zinc-500 uppercase tracking-wider">Deleted Status</p>
+                        <p className="text-[10px] font-bold text-zinc-500 uppercase tracking-wider">Deleted Status</p>
                         <span className={`inline-block mt-1 px-2.5 py-1 text-xs font-semibold rounded-md ${auditInfo.isDeleted ? 'bg-red-100 text-red-800' : 'bg-emerald-100 text-emerald-800'}`}>
                           {auditInfo.isDeleted ? 'DELETED' : 'ACTIVE'}
                         </span>

@@ -150,7 +150,7 @@ export default function PurchaseDashboard() {
  <p className="text-xs font-bold text-zinc-800 dark:text-[#E6E8EE] mt-0.5">{req.item}</p>
  <p className="text-[8px] text-zinc-500 dark:text-[#A0A6B5]">Created by: {req.creator}</p>
  </div>
- <span className={`badge text-[7.2px] font-bold capitalize ${
+ <span className={`badge text-[10px] font-bold capitalize ${
  req.status === 'approved' ? 'badge-success ' : req.status === 'rejected' ? 'badge-danger' : 'badge-warning '
  }`}>
  {req.status}

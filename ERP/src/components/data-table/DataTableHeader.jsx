@@ -246,7 +246,7 @@ export default function DataTableHeader({
                     type="button"
                     onClick={() => action.onClick && action.onClick(selectedRows)}
                     disabled={action.disabled}
-                    className={`h-9 px-3 text-[10.4px] font-semibold rounded-lg border transition-all flex items-center gap-1.5 active:scale-95 shadow-2xs cursor-pointer ${action.className || 'bg-white border-zinc-200 text-zinc-700 hover:bg-zinc-50 dark:bg-[#1D212C] dark:border-[#2A2F3D] dark:text-[#E6E8EE] dark:hover:bg-[#222736]'
+                    className={`h-9 px-3 text-xs font-semibold rounded-lg border transition-all flex items-center gap-1.5 active:scale-95 shadow-2xs cursor-pointer ${action.className || 'bg-white border-zinc-200 text-zinc-700 hover:bg-zinc-50 dark:bg-[#1D212C] dark:border-[#2A2F3D] dark:text-[#E6E8EE] dark:hover:bg-[#222736]'
                       }`}
                     title={action.tooltip || action.label}
                   >
@@ -262,7 +262,7 @@ export default function DataTableHeader({
               <button
                 type="button"
                 onClick={onExport}
-                className="h-9 px-3 text-[10.4px] font-semibold text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] bg-[var(--color-surface)] dark:bg-[#1D212C] border border-[var(--color-border)] dark:border-[#2A2F3D] rounded-lg hover:bg-[var(--color-surface-2)] dark:text-[#E6E8EE] dark:hover:text-white dark:hover:bg-[#222736] transition-all flex items-center gap-1.5 active:scale-95 shadow-2xs cursor-pointer"
+                className="h-9 px-3 text-xs font-semibold text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] bg-[var(--color-surface)] dark:bg-[#1D212C] border border-[var(--color-border)] dark:border-[#2A2F3D] rounded-lg hover:bg-[var(--color-surface-2)] dark:text-[#E6E8EE] dark:hover:text-white dark:hover:bg-[#222736] transition-all flex items-center gap-1.5 active:scale-95 shadow-2xs cursor-pointer"
                 title={exportLabel}
               >
                 <Download size={14} />
@@ -291,7 +291,7 @@ export default function DataTableHeader({
               <button
                 type="button"
                 onClick={onReset}
-                className="h-9 px-3 text-[10.4px] font-semibold text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] bg-[var(--color-surface)] dark:bg-[#1D212C] border border-[var(--color-border)] dark:border-[#2A2F3D] rounded-lg hover:bg-[var(--color-surface-2)] dark:text-[#A0A6B5] dark:hover:text-[#E6E8EE] dark:hover:bg-[#222736] transition-all flex items-center gap-1.5 active:scale-95 shadow-2xs cursor-pointer"
+                className="h-9 px-3 text-xs font-semibold text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] bg-[var(--color-surface)] dark:bg-[#1D212C] border border-[var(--color-border)] dark:border-[#2A2F3D] rounded-lg hover:bg-[var(--color-surface-2)] dark:text-[#A0A6B5] dark:hover:text-[#E6E8EE] dark:hover:bg-[#222736] transition-all flex items-center gap-1.5 active:scale-95 shadow-2xs cursor-pointer"
                 title="Reset all filters"
               >
                 <RotateCcw size={14} />
@@ -304,7 +304,7 @@ export default function DataTableHeader({
               <button
                 type="button"
                 onClick={onToggleAdvanced}
-                className={`h-9 px-3 text-[10.4px] font-semibold rounded-lg border transition-all flex items-center gap-1.5 active:scale-95 cursor-pointer ${isAdvancedOpen || activeAdvancedCount > 0
+                className={`h-9 px-3 text-xs font-semibold rounded-lg border transition-all flex items-center gap-1.5 active:scale-95 cursor-pointer ${isAdvancedOpen || activeAdvancedCount > 0
                     ? 'bg-[var(--color-surface-2)] border-[var(--color-border)] text-[var(--color-text-primary)] shadow-xs dark:bg-[#222736] dark:border-[#4C8DFF]/50 dark:text-[#E6E8EE]'
                     : 'bg-[var(--color-surface)] border border-[var(--color-border)] text-[var(--color-text-secondary)] hover:bg-[var(--color-surface-2)] hover:text-[var(--color-text-primary)] shadow-2xs dark:bg-[#1D212C] dark:border-[#2A2F3D] dark:text-[#A0A6B5] dark:hover:text-[#E6E8EE] dark:hover:bg-[#222736]'
                   }`}
@@ -312,7 +312,7 @@ export default function DataTableHeader({
                 <SlidersHorizontal size={14} />
                 <span>Advanced Filters</span>
                 {activeAdvancedCount > 0 && (
-                  <span className="w-5 h-5 rounded-full bg-[var(--color-primary)] text-white dark:bg-[#4C8DFF] text-[8.8px] flex items-center justify-center font-bold ml-0.5">
+                  <span className="w-5 h-5 rounded-full bg-[var(--color-primary)] text-white dark:bg-[#4C8DFF] text-[10px] flex items-center justify-center font-bold ml-0.5">
                     {activeAdvancedCount}
                   </span>
                 )}

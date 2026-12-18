@@ -100,7 +100,7 @@ export default function ProcessReimbursementModal({ isOpen, onClose, reimburseme
 
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className="text-[8.8px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1 block">
+              <label className="text-[10px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1 block">
                 Disbursal Amount (₹) <span className="text-rose-500">*</span>
               </label>
               <div className="relative">
@@ -119,7 +119,7 @@ export default function ProcessReimbursementModal({ isOpen, onClose, reimburseme
             </div>
 
             <div>
-              <label className="text-[8.8px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1 block">
+              <label className="text-[10px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1 block">
                 Payment Date <span className="text-rose-500">*</span>
               </label>
               <input
@@ -133,7 +133,7 @@ export default function ProcessReimbursementModal({ isOpen, onClose, reimburseme
           </div>
 
           <div>
-            <label className="text-[8.8px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1 block">
+            <label className="text-[10px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1 block">
               Payment Method <span className="text-rose-500">*</span>
             </label>
             <CustomSelect
@@ -148,7 +148,7 @@ export default function ProcessReimbursementModal({ isOpen, onClose, reimburseme
           </div>
 
           <div>
-            <label className="text-[8.8px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1 block">
+            <label className="text-[10px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1 block">
               Source Bank / Cash Ledger <span className="text-rose-500">*</span>
             </label>
             <CustomSelect
@@ -163,7 +163,7 @@ export default function ProcessReimbursementModal({ isOpen, onClose, reimburseme
           </div>
 
           <div>
-            <label className="text-[8.8px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1 block">
+            <label className="text-[10px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1 block">
               Transaction / UTR Reference
             </label>
             <input

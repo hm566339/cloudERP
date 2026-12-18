@@ -180,7 +180,7 @@ const ExportModal = ({
           {!hideDateRange && (
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-1.5">
-                <label className="text-[10.4px] font-semibold text-zinc-700 dark:text-[#A0A6B5]">Date From</label>
+                <label className="text-xs font-semibold text-zinc-700 dark:text-[#A0A6B5]">Date From</label>
                 <input
                   type="date"
                   value={dateFrom}
@@ -189,7 +189,7 @@ const ExportModal = ({
                 />
               </div>
               <div className="space-y-1.5">
-                <label className="text-[10.4px] font-semibold text-zinc-700 dark:text-[#A0A6B5]">Date To</label>
+                <label className="text-xs font-semibold text-zinc-700 dark:text-[#A0A6B5]">Date To</label>
                 <input
                   type="date"
                   value={dateTo}
@@ -201,7 +201,7 @@ const ExportModal = ({
           )}
 
           <div className="space-y-2">
-            <label className="text-[10.4px] font-semibold text-zinc-700 dark:text-[#A0A6B5]">Export Format</label>
+            <label className="text-xs font-semibold text-zinc-700 dark:text-[#A0A6B5]">Export Format</label>
             <div className="grid grid-cols-3 gap-3">
               <button
                 type="button"

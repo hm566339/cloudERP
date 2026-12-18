@@ -621,7 +621,7 @@ export default function CreateGrnModal({ isOpen, onClose, purchaseOrder, company
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3.5">
               {/* GRN Number */}
               <div>
-                <label className="text-[10.5px] font-bold text-zinc-600 block mb-1">
+                <label className="text-xs font-bold text-zinc-600 block mb-1">
                   GRN Number <span className="text-zinc-400 font-normal">(Optional)</span>
                 </label>
                 <input
@@ -635,7 +635,7 @@ export default function CreateGrnModal({ isOpen, onClose, purchaseOrder, company
 
               {/* Custom GRN Date */}
               <div>
-                <label className="text-[10.5px] font-bold text-zinc-600 block mb-1">
+                <label className="text-xs font-bold text-zinc-600 block mb-1">
                   GRN Date <span className="text-rose-500">*</span>
                 </label>
                 <CustomDatePicker
@@ -649,7 +649,7 @@ export default function CreateGrnModal({ isOpen, onClose, purchaseOrder, company
 
               {/* Custom Warehouse Selector */}
               <div>
-                <label className="text-[10.5px] font-bold text-zinc-600 block mb-1">
+                <label className="text-xs font-bold text-zinc-600 block mb-1">
                   Receiving Warehouse <span className="text-rose-500">*</span>
                 </label>
                 <CustomWarehouseSelect
@@ -665,7 +665,7 @@ export default function CreateGrnModal({ isOpen, onClose, purchaseOrder, company
 
               {/* Delivery Note Number */}
               <div>
-                <label className="text-[10.5px] font-bold text-zinc-600 block mb-1">
+                <label className="text-xs font-bold text-zinc-600 block mb-1">
                   Delivery Note Number
                 </label>
                 <input
@@ -679,7 +679,7 @@ export default function CreateGrnModal({ isOpen, onClose, purchaseOrder, company
 
               {/* Custom Delivery Note Date */}
               <div>
-                <label className="text-[10.5px] font-bold text-zinc-600 block mb-1">
+                <label className="text-xs font-bold text-zinc-600 block mb-1">
                   Delivery Note Date
                 </label>
                 <CustomDatePicker
@@ -692,7 +692,7 @@ export default function CreateGrnModal({ isOpen, onClose, purchaseOrder, company
 
               {/* Vehicle Number */}
               <div>
-                <label className="text-[10.5px] font-bold text-zinc-600 block mb-1">
+                <label className="text-xs font-bold text-zinc-600 block mb-1">
                   Vehicle Number
                 </label>
                 <input
@@ -706,7 +706,7 @@ export default function CreateGrnModal({ isOpen, onClose, purchaseOrder, company
 
               {/* Transporter Name */}
               <div className="sm:col-span-2">
-                <label className="text-[10.5px] font-bold text-zinc-600 block mb-1">
+                <label className="text-xs font-bold text-zinc-600 block mb-1">
                   Transporter / Courier Name
                 </label>
                 <input

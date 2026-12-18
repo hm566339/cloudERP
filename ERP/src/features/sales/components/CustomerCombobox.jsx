@@ -178,8 +178,7 @@ export default function CustomerCombobox({ value, onChange, onAddNewCustomer, er
           <div className="max-h-[240px] overflow-y-auto overflow-x-hidden p-1">
             {displayCustomers.length === 0 && !isFetching && !searchTerm && (
               <div className="py-6 text-center text-sm text-zinc-500 dark:text-[#6B7184]">
-                <p className="text-base mb-1">😕</p>
-                No customer found
+                                No customer found
               </div>
             )}
             
@@ -212,7 +211,7 @@ export default function CustomerCombobox({ value, onChange, onAddNewCustomer, er
                       {cName}
                     </span>
                     {contactInfo && (
-                      <span className="flex items-center gap-1 text-[8.8px] text-zinc-500 dark:text-[#6B7184] truncate mt-0.5">
+                      <span className="flex items-center gap-1 text-[10px] text-zinc-500 dark:text-[#6B7184] truncate mt-0.5">
                         {isMobile ? <Phone size={10} /> : <Mail size={10} />}
                         {contactInfo}
                       </span>
@@ -240,11 +239,11 @@ export default function CustomerCombobox({ value, onChange, onAddNewCustomer, er
                 >
                   <Plus size={16} className="text-zinc-600 dark:text-[#A0A6B5] mt-0.5 shrink-0" />
                   <div className="min-w-0 flex-1">
-                    <div className="font-semibold text-zinc-900 dark:text-[#E6E8EE] text-[10.4px] truncate">
+                    <div className="font-semibold text-zinc-900 dark:text-[#E6E8EE] text-xs truncate">
                       {searchTerm ? `Create "${searchTerm}"` : 'Add New Customer'}
                     </div>
                     {searchTerm && (
-                      <div className="text-[8.8px] text-zinc-500 dark:text-[#6B7184] mt-0.5 truncate">
+                      <div className="text-[10px] text-zinc-500 dark:text-[#6B7184] mt-0.5 truncate">
                         Add New Customer
                       </div>
                     )}

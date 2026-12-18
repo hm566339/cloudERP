@@ -291,7 +291,7 @@ export default function OwnerSidebar({
                         </div>
 
                         {!collapsedMode && (
-                          <span className="inline-flex items-center gap-1 text-[9.5px] font-semibold text-emerald-600 bg-emerald-50 dark:bg-[#34C38F]/15 dark:text-[#34C38F] dark:border-[#34C38F]/30 px-2 py-0.5 rounded-full border border-emerald-200/60 shrink-0">
+                          <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-600 bg-emerald-50 dark:bg-[#34C38F]/15 dark:text-[#34C38F] dark:border-[#34C38F]/30 px-2 py-0.5 rounded-full border border-emerald-200/60 shrink-0">
                             <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
                             Active
                           </span>

@@ -205,14 +205,14 @@ export default function AccountGroupForm({ initialData, onSubmit, onSuccess, onC
                     setInitialCategoryData(searchTerm ? { categoryName: searchTerm } : null);
                     setIsCategoryFormOpen(true);
                   }}
-                  className="w-full text-left px-3 py-2 text-[10.4px] text-zinc-700 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-[#222736] hover:text-zinc-900 dark:hover:text-white transition-colors flex items-center gap-2"
+                  className="w-full text-left px-3 py-2 text-xs text-zinc-700 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-[#222736] hover:text-zinc-900 dark:hover:text-white transition-colors flex items-center gap-2"
                 >
                   <div className="w-6 h-6 rounded-md bg-primary/10 flex items-center justify-center shrink-0">
                     <Plus size={14} className="text-primary" />
                   </div>
                   <div className="flex flex-col min-w-0">
                     <span className="font-semibold truncate">Create {searchTerm ? `"${searchTerm}"` : 'New Category'}</span>
-                    <span className="text-[8.8px] text-zinc-500 dark:text-zinc-400">Add as new category</span>
+                    <span className="text-[10px] text-zinc-500 dark:text-zinc-400">Add as new category</span>
                   </div>
                 </button>
               );
@@ -239,14 +239,14 @@ export default function AccountGroupForm({ initialData, onSubmit, onSuccess, onC
                     setInitialParentGroupData(searchTerm ? { name: searchTerm } : null);
                     setIsParentGroupFormOpen(true);
                   }}
-                  className="w-full text-left px-3 py-2 text-[10.4px] text-zinc-700 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-[#222736] hover:text-zinc-900 dark:hover:text-white transition-colors flex items-center gap-2"
+                  className="w-full text-left px-3 py-2 text-xs text-zinc-700 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-[#222736] hover:text-zinc-900 dark:hover:text-white transition-colors flex items-center gap-2"
                 >
                   <div className="w-6 h-6 rounded-md bg-primary/10 flex items-center justify-center shrink-0">
                     <Plus size={14} className="text-primary" />
                   </div>
                   <div className="flex flex-col min-w-0">
                     <span className="font-semibold truncate">Create {searchTerm ? `"${searchTerm}"` : 'New Parent Group'}</span>
-                    <span className="text-[8.8px] text-zinc-500 dark:text-zinc-400">Add as new parent group</span>
+                    <span className="text-[10px] text-zinc-500 dark:text-zinc-400">Add as new parent group</span>
                   </div>
                 </button>
               );
@@ -256,13 +256,13 @@ export default function AccountGroupForm({ initialData, onSubmit, onSuccess, onC
 
         {/* Group Code */}
         <div className="space-y-1 w-full">
-          <label className="text-[10.4px] font-semibold text-zinc-700 dark:text-zinc-300">Group Code</label>
+          <label className="text-xs font-semibold text-zinc-700 dark:text-zinc-300">Group Code</label>
           <input
             type="text"
             name="code"
             value={formData.code}
             onChange={handleChange}
-            className={`w-full h-9 px-3 bg-white dark:bg-[#161922] border rounded-lg text-[10.4px] font-medium text-zinc-800 dark:text-[#E6E8EE] outline-none transition-colors ${
+            className={`w-full h-9 px-3 bg-white dark:bg-[#161922] border rounded-lg text-xs font-medium text-zinc-800 dark:text-[#E6E8EE] outline-none transition-colors ${
               errors.code ? 'border-red-500 focus:border-red-500' : 'border-zinc-200 dark:border-[#2A2F3D] focus:border-zinc-400 dark:focus:border-zinc-500'
             }`}
             placeholder="e.g. 1000"
@@ -272,13 +272,13 @@ export default function AccountGroupForm({ initialData, onSubmit, onSuccess, onC
         
         {/* Group Name */}
         <div className="space-y-1 w-full">
-          <label className="text-[10.4px] font-semibold text-zinc-700 dark:text-zinc-300">Group Name <span className="text-red-500">*</span></label>
+          <label className="text-xs font-semibold text-zinc-700 dark:text-zinc-300">Group Name <span className="text-red-500">*</span></label>
           <input
             type="text"
             name="name"
             value={formData.name}
             onChange={handleChange}
-            className={`w-full h-9 px-3 bg-white dark:bg-[#161922] border rounded-lg text-[10.4px] font-medium text-zinc-800 dark:text-[#E6E8EE] outline-none transition-colors ${
+            className={`w-full h-9 px-3 bg-white dark:bg-[#161922] border rounded-lg text-xs font-medium text-zinc-800 dark:text-[#E6E8EE] outline-none transition-colors ${
               errors.name ? 'border-red-500 focus:border-red-500' : 'border-zinc-200 dark:border-[#2A2F3D] focus:border-zinc-400 dark:focus:border-zinc-500'
             }`}
             placeholder="e.g. Current Assets"
@@ -293,7 +293,7 @@ export default function AccountGroupForm({ initialData, onSubmit, onSuccess, onC
           type="button"
           onClick={onCancel}
           disabled={isLoading}
-          className="px-5 py-2 text-[10.4px] font-bold text-zinc-700 dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-white hover:bg-zinc-200/50 dark:hover:bg-[#222736] bg-white dark:bg-[#1D212C] border border-zinc-300 dark:border-[#2A2F3D] rounded-md transition-all active:scale-95 disabled:opacity-50"
+          className="px-5 py-2 text-xs font-bold text-zinc-700 dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-white hover:bg-zinc-200/50 dark:hover:bg-[#222736] bg-white dark:bg-[#1D212C] border border-zinc-300 dark:border-[#2A2F3D] rounded-md transition-all active:scale-95 disabled:opacity-50"
         >
           Cancel
         </button>
@@ -301,7 +301,7 @@ export default function AccountGroupForm({ initialData, onSubmit, onSuccess, onC
           type="submit"
           form="account-group-form"
           disabled={isLoading}
-          className="flex items-center justify-center gap-2 px-5 py-2 text-[10.4px] font-bold text-white bg-zinc-900 dark:bg-[#4C8DFF] hover:bg-zinc-800 dark:hover:bg-[#3A78E6] rounded-md transition-all active:scale-95 disabled:opacity-50"
+          className="flex items-center justify-center gap-2 px-5 py-2 text-xs font-bold text-white bg-zinc-900 dark:bg-[#4C8DFF] hover:bg-zinc-800 dark:hover:bg-[#3A78E6] rounded-md transition-all active:scale-95 disabled:opacity-50"
         >
           {isLoading && <span className="animate-spin w-4 h-4 border-2 border-white border-t-transparent rounded-full" />}
           {isEditing ? 'Update Group' : 'Create Group'}

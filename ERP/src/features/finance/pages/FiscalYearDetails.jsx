@@ -421,7 +421,7 @@ export default function FiscalYearDetails() {
                   ) : (
                     <div className="overflow-x-auto">
                       <table className="w-full text-left text-sm whitespace-nowrap">
-                        <thead className="bg-zinc-50 dark:bg-[#1D212C] border-b border-zinc-200 dark:border-[#2A2F3D] text-zinc-500 dark:text-zinc-400 font-bold uppercase tracking-wider text-[8.8px]">
+                        <thead className="bg-zinc-50 dark:bg-[#1D212C] border-b border-zinc-200 dark:border-[#2A2F3D] text-zinc-500 dark:text-zinc-400 font-bold uppercase tracking-wider text-[10px]">
                           <tr>
                             <th className="p-4">Period</th>
                             <th className="p-4">Start Date</th>
@@ -495,7 +495,7 @@ export default function FiscalYearDetails() {
                   <div className="bg-white dark:bg-[#161922] rounded-md shadow-sm border border-zinc-200 dark:border-[#2A2F3D] overflow-hidden">
                     <div className="px-5 py-4 border-b border-zinc-100 dark:border-[#2A2F3D] bg-zinc-50 dark:bg-[#1D212C] flex items-center gap-2">
                       <BarChart2 size={16} className="text-blue-500" />
-                      <h3 className="text-[10.4px] font-bold text-zinc-800 dark:text-zinc-100 uppercase tracking-wider">Trial Balance Summary</h3>
+                      <h3 className="text-xs font-bold text-zinc-800 dark:text-zinc-100 uppercase tracking-wider">Trial Balance Summary</h3>
                     </div>
                     <div className="p-5 space-y-4">
                       <div className="flex justify-between items-center p-3 bg-zinc-50 dark:bg-[#1D212C] rounded-md border border-zinc-100 dark:border-[#2A2F3D]">
@@ -517,7 +517,7 @@ export default function FiscalYearDetails() {
                   <div className="bg-white dark:bg-[#161922] rounded-md shadow-sm border border-zinc-200 dark:border-[#2A2F3D] overflow-hidden">
                     <div className="px-5 py-4 border-b border-zinc-100 dark:border-[#2A2F3D] bg-zinc-50 dark:bg-[#1D212C] flex items-center gap-2">
                       <Activity size={16} className="text-emerald-500" />
-                      <h3 className="text-[10.4px] font-bold text-zinc-800 dark:text-zinc-100 uppercase tracking-wider">Profit & Loss Summary</h3>
+                      <h3 className="text-xs font-bold text-zinc-800 dark:text-zinc-100 uppercase tracking-wider">Profit & Loss Summary</h3>
                     </div>
                     <div className="p-5 space-y-4">
                       <div className="flex justify-between items-center p-3 bg-emerald-50/50 dark:bg-emerald-950/30 rounded-md border border-emerald-100 dark:border-emerald-800/50">
@@ -539,7 +539,7 @@ export default function FiscalYearDetails() {
                   <div className="bg-white dark:bg-[#161922] rounded-md shadow-sm border border-zinc-200 dark:border-[#2A2F3D] overflow-hidden">
                     <div className="px-5 py-4 border-b border-zinc-100 dark:border-[#2A2F3D] bg-zinc-50 dark:bg-[#1D212C] flex items-center gap-2">
                       <Building2 size={16} className="text-purple-500" />
-                      <h3 className="text-[10.4px] font-bold text-zinc-800 dark:text-zinc-100 uppercase tracking-wider">Balance Sheet Summary</h3>
+                      <h3 className="text-xs font-bold text-zinc-800 dark:text-zinc-100 uppercase tracking-wider">Balance Sheet Summary</h3>
                     </div>
                     <div className="p-5 space-y-4">
                       <div className="flex justify-between items-center p-3 bg-blue-50/50 dark:bg-blue-950/30 rounded-md border border-blue-100 dark:border-blue-800/50">
@@ -561,7 +561,7 @@ export default function FiscalYearDetails() {
                   <div className="bg-white dark:bg-[#161922] rounded-md shadow-sm border border-zinc-200 dark:border-[#2A2F3D] overflow-hidden">
                     <div className="px-5 py-4 border-b border-zinc-100 dark:border-[#2A2F3D] bg-zinc-50 dark:bg-[#1D212C] flex items-center gap-2">
                       <CreditCard size={16} className="text-orange-500" />
-                      <h3 className="text-[10.4px] font-bold text-zinc-800 dark:text-zinc-100 uppercase tracking-wider">Cash Flow Summary</h3>
+                      <h3 className="text-xs font-bold text-zinc-800 dark:text-zinc-100 uppercase tracking-wider">Cash Flow Summary</h3>
                     </div>
                     <div className="p-5 space-y-4">
                       <div className="flex justify-between items-center p-3 bg-emerald-50/50 dark:bg-emerald-950/30 rounded-md border border-emerald-100 dark:border-emerald-800/50">
@@ -594,7 +594,7 @@ export default function FiscalYearDetails() {
                   ) : (
                     <div className="overflow-x-auto">
                       <table className="w-full text-left text-sm whitespace-nowrap">
-                        <thead className="bg-zinc-50 dark:bg-[#1D212C] border-b border-zinc-200 dark:border-[#2A2F3D] text-zinc-500 dark:text-zinc-400 font-bold uppercase tracking-wider text-[8.8px]">
+                        <thead className="bg-zinc-50 dark:bg-[#1D212C] border-b border-zinc-200 dark:border-[#2A2F3D] text-zinc-500 dark:text-zinc-400 font-bold uppercase tracking-wider text-[10px]">
                           <tr>
                             <th className="p-4">Voucher Number</th>
                             <th className="p-4">Type</th>

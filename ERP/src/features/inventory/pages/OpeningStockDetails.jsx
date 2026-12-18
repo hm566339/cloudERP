@@ -252,14 +252,14 @@ export default function OpeningStockDetails() {
           <button
             type="button"
             onClick={() => navigate(-1)}
-            className="px-4 py-2 text-[10.4px] font-semibold text-zinc-600 bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-lg hover:bg-zinc-50 dark:hover:bg-[#222736] transition-colors"
+            className="px-4 py-2 text-xs font-semibold text-zinc-600 bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-lg hover:bg-zinc-50 dark:hover:bg-[#222736] transition-colors"
           >
             Cancel
           </button>
           <button
             onClick={handleSubmit}
             disabled={isLoading}
-            className="px-4 py-2 text-[10.4px] font-semibold text-white bg-zinc-900 border border-transparent rounded-lg hover:bg-zinc-800 transition-colors disabled:opacity-50 flex items-center gap-2 shadow-sm"
+            className="px-4 py-2 text-xs font-semibold text-white bg-zinc-900 border border-transparent rounded-lg hover:bg-zinc-800 transition-colors disabled:opacity-50 flex items-center gap-2 shadow-sm"
           >
             {isLoading ? (
               <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
@@ -278,7 +278,7 @@ export default function OpeningStockDetails() {
             <h2 className="text-base font-bold text-zinc-900 border-b border-zinc-100 dark:border-[#2A2F3D] pb-3 mb-4">Document Details</h2>
             
             <div>
-              <label className="text-[9.6px] font-bold text-zinc-700 mb-1.5 block">
+              <label className="text-[11px] font-bold text-zinc-700 mb-1.5 block">
                 Document Number <span className="text-rose-500">*</span>
               </label>
               <input
@@ -287,22 +287,22 @@ export default function OpeningStockDetails() {
                 value={formData.openingStockNo}
                 onChange={handleChange}
                 placeholder="e.g. OS-2026-001"
-                className={`w-full h-9 px-3 rounded-md border text-[10.4px] outline-none transition-all focus:ring-2 focus:ring-primary/20 ${
+                className={`w-full h-9 px-3 rounded-md border text-xs outline-none transition-all focus:ring-2 focus:ring-primary/20 ${
                   errors.openingStockNo ? 'border-rose-300 focus:border-rose-500' : 'border-zinc-200 focus:border-primary'
                 }`}
               />
-              {errors.openingStockNo && <p className="text-[8.8px] text-rose-500 mt-1 font-medium">{errors.openingStockNo}</p>}
+              {errors.openingStockNo && <p className="text-[10px] text-rose-500 mt-1 font-medium">{errors.openingStockNo}</p>}
             </div>
 
             <div>
-              <label className="text-[9.6px] font-bold text-zinc-700 mb-1.5 block">
+              <label className="text-[11px] font-bold text-zinc-700 mb-1.5 block">
                 Warehouse <span className="text-rose-500">*</span>
               </label>
               <select
                 name="warehouseId"
                 value={formData.warehouseId}
                 onChange={handleChange}
-                className={`w-full h-9 px-3 rounded-md border text-[10.4px] outline-none transition-all focus:ring-2 focus:ring-primary/20 ${
+                className={`w-full h-9 px-3 rounded-md border text-xs outline-none transition-all focus:ring-2 focus:ring-primary/20 ${
                   errors.warehouseId ? 'border-rose-300 focus:border-rose-500' : 'border-zinc-200 focus:border-primary'
                 }`}
               >
@@ -313,11 +313,11 @@ export default function OpeningStockDetails() {
                   </option>
                 ))}
               </select>
-              {errors.warehouseId && <p className="text-[8.8px] text-rose-500 mt-1 font-medium">{errors.warehouseId}</p>}
+              {errors.warehouseId && <p className="text-[10px] text-rose-500 mt-1 font-medium">{errors.warehouseId}</p>}
             </div>
 
             <div>
-              <label className="text-[9.6px] font-bold text-zinc-700 mb-1.5 block">
+              <label className="text-[11px] font-bold text-zinc-700 mb-1.5 block">
                 Opening Date <span className="text-rose-500">*</span>
               </label>
               <input
@@ -325,19 +325,19 @@ export default function OpeningStockDetails() {
                 name="openingDate"
                 value={formData.openingDate}
                 onChange={handleChange}
-                className={`w-full h-9 px-3 rounded-md border text-[10.4px] outline-none transition-all focus:ring-2 focus:ring-primary/20 ${
+                className={`w-full h-9 px-3 rounded-md border text-xs outline-none transition-all focus:ring-2 focus:ring-primary/20 ${
                   errors.openingDate ? 'border-rose-300 focus:border-rose-500' : 'border-zinc-200 focus:border-primary'
                 }`}
               />
             </div>
 
             <div>
-              <label className="text-[9.6px] font-bold text-zinc-700 mb-1.5 block">Status</label>
+              <label className="text-[11px] font-bold text-zinc-700 mb-1.5 block">Status</label>
               <select
                 name="status"
                 value={formData.status}
                 onChange={handleChange}
-                className="w-full h-9 px-3 rounded-md border border-zinc-200 text-[10.4px] outline-none transition-all focus:border-primary focus:ring-2 focus:ring-primary/20"
+                className="w-full h-9 px-3 rounded-md border border-zinc-200 text-xs outline-none transition-all focus:border-primary focus:ring-2 focus:ring-primary/20"
               >
                 <option value="DRAFT">Draft</option>
                 <option value="SUBMITTED">Submitted</option>
@@ -346,14 +346,14 @@ export default function OpeningStockDetails() {
             </div>
 
             <div>
-              <label className="text-[9.6px] font-bold text-zinc-700 mb-1.5 block">Remarks</label>
+              <label className="text-[11px] font-bold text-zinc-700 mb-1.5 block">Remarks</label>
               <textarea
                 name="remarks"
                 value={formData.remarks}
                 onChange={handleChange}
                 rows={3}
                 placeholder="Add any notes here..."
-                className="w-full p-3 rounded-md border border-zinc-200 text-[10.4px] outline-none transition-all focus:border-primary focus:ring-2 focus:ring-primary/20 resize-none"
+                className="w-full p-3 rounded-md border border-zinc-200 text-xs outline-none transition-all focus:border-primary focus:ring-2 focus:ring-primary/20 resize-none"
               />
             </div>
           </div>
@@ -398,7 +398,7 @@ export default function OpeningStockDetails() {
               ) : (
                 <table className="w-full text-left border-collapse">
                   <thead>
-                    <tr className="border-b border-zinc-200 text-[8.8px] uppercase tracking-wider text-zinc-500 font-bold bg-zinc-50/50">
+                    <tr className="border-b border-zinc-200 text-[10px] uppercase tracking-wider text-zinc-500 font-bold bg-zinc-50/50">
                     <th className="px-3 py-2 w-10 text-center">#</th>
                       <th className="px-3 py-2 min-w-[150px]">Product *</th>
                       <th className="px-3 py-2 min-w-[130px]">Location *</th>

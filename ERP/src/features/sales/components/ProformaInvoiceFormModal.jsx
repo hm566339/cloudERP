@@ -601,7 +601,7 @@ export default function ProformaInvoiceFormModal({
             return {
               ...field,
               render: ({ value, setValue, error, disabled }) => mode === 'create' ? (
-                <input value={formData.customerName || sourceQuotation?.customerName || ''} disabled className="input-field w-full h-8 text-[8.8px] bg-zinc-50 dark:bg-[#1D212C] text-zinc-800 dark:text-[#E6E8EE]" />
+                <input value={formData.customerName || sourceQuotation?.customerName || ''} disabled className="input-field w-full h-8 text-[10px] bg-zinc-50 dark:bg-[#1D212C] text-zinc-800 dark:text-[#E6E8EE]" />
               ) : (
                 <div>
                   <CustomerCombobox value={value || ''} onChange={setValue} error={error} disabled={disabled} />

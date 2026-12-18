@@ -92,7 +92,7 @@ export default function ExpenseDetailsModal({
                   {expense?.claimNo || 'Expense Claim Details'}
                 </h2>
                 {expense?.status && (
-                  <span className={`px-2 py-0.5 rounded text-[8.8px] font-bold border ${STATUS_BADGE[expense.status] || 'bg-zinc-100 dark:bg-[#1D212C]'}`}>
+                  <span className={`px-2 py-0.5 rounded text-[10px] font-bold border ${STATUS_BADGE[expense.status] || 'bg-zinc-100 dark:bg-[#1D212C]'}`}>
                     {expense.status.replace(/_/g, ' ')}
                   </span>
                 )}

@@ -284,7 +284,7 @@ export default function VendorDetails() {
                 <InfoField label="PAN Number" value={vendor.panNo} mono />
                 
                 <div>
-                  <p className="text-[8.5px] font-bold uppercase tracking-wider text-zinc-400 dark:text-[#6B7184] mb-1.5">TDS Info</p>
+                  <p className="text-[10px] font-bold uppercase tracking-wider text-zinc-400 dark:text-[#6B7184] mb-1.5">TDS Info</p>
                   <div className="bg-zinc-50/50 dark:bg-[#1D212C] p-2.5 rounded-md border border-zinc-200/60 dark:border-[#2A2F3D]">
                     <div className="flex justify-between items-center text-sm mb-1.5">
                       <span className="text-zinc-500 dark:text-[#A0A6B5] font-medium">Applicable</span>
@@ -425,7 +425,7 @@ export default function VendorDetails() {
                     <div>
                       <div className="overflow-x-auto">
                         <table className="w-full text-left text-sm whitespace-nowrap">
-                          <thead className="bg-white dark:bg-[#1D212C] border-b border-zinc-200 dark:border-[#2A2F3D] text-[8.8px] uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5] font-bold">
+                          <thead className="bg-white dark:bg-[#1D212C] border-b border-zinc-200 dark:border-[#2A2F3D] text-[10px] uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5] font-bold">
                             <tr>
                               <th className="px-6 py-4">Invoice No</th>
                               <th className="px-6 py-4">Date</th>
@@ -480,7 +480,7 @@ export default function VendorDetails() {
                     <div>
                       <div className="overflow-x-auto">
                         <table className="w-full text-left text-sm whitespace-nowrap">
-                          <thead className="bg-white dark:bg-[#1D212C] border-b border-zinc-200 dark:border-[#2A2F3D] text-[8.8px] uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5] font-bold">
+                          <thead className="bg-white dark:bg-[#1D212C] border-b border-zinc-200 dark:border-[#2A2F3D] text-[10px] uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5] font-bold">
                             <tr>
                               <th className="px-6 py-4">Payment No</th>
                               <th className="px-6 py-4">Date</th>
@@ -629,7 +629,7 @@ export default function VendorDetails() {
                     <div>
                       <div className="overflow-x-auto">
                         <table className="w-full text-left text-sm whitespace-nowrap">
-                          <thead className="bg-white dark:bg-[#1D212C] border-b border-zinc-200 dark:border-[#2A2F3D] text-[8.8px] uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5] font-bold">
+                          <thead className="bg-white dark:bg-[#1D212C] border-b border-zinc-200 dark:border-[#2A2F3D] text-[10px] uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5] font-bold">
                             <tr>
                               <th className="px-6 py-4">Date</th>
                               <th className="px-6 py-4">Voucher</th>

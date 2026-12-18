@@ -76,28 +76,28 @@ export default function GstInvoiceDrawer({
       {/* Tax Breakdown Strip */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2">
         <div className="p-2.5 rounded-lg bg-white/60 dark:bg-card-dark/60 border border-zinc-100 dark:border-border-dark">
-          <p className="text-[8.8px] font-bold text-zinc-400 uppercase">CGST</p>
+          <p className="text-[10px] font-bold text-zinc-400 uppercase">CGST</p>
           <p className="text-xs font-semibold font-mono text-zinc-700 dark:text-zinc-300 mt-0.5">
             {currency} {formatCurrency(cgstVal)}
           </p>
         </div>
 
         <div className="p-2.5 rounded-lg bg-white/60 dark:bg-card-dark/60 border border-zinc-100 dark:border-border-dark">
-          <p className="text-[8.8px] font-bold text-zinc-400 uppercase">SGST</p>
+          <p className="text-[10px] font-bold text-zinc-400 uppercase">SGST</p>
           <p className="text-xs font-semibold font-mono text-zinc-700 dark:text-zinc-300 mt-0.5">
             {currency} {formatCurrency(sgstVal)}
           </p>
         </div>
 
         <div className="p-2.5 rounded-lg bg-white/60 dark:bg-card-dark/60 border border-zinc-100 dark:border-border-dark">
-          <p className="text-[8.8px] font-bold text-zinc-400 uppercase">IGST</p>
+          <p className="text-[10px] font-bold text-zinc-400 uppercase">IGST</p>
           <p className="text-xs font-semibold font-mono text-zinc-700 dark:text-zinc-300 mt-0.5">
             {currency} {formatCurrency(igstVal)}
           </p>
         </div>
 
         <div className="p-2.5 rounded-lg bg-white/60 dark:bg-card-dark/60 border border-zinc-100 dark:border-border-dark">
-          <p className="text-[8.8px] font-bold text-zinc-400 uppercase">CESS</p>
+          <p className="text-[10px] font-bold text-zinc-400 uppercase">CESS</p>
           <p className="text-xs font-semibold font-mono text-zinc-700 dark:text-zinc-300 mt-0.5">
             {currency} {formatCurrency(cessVal)}
           </p>

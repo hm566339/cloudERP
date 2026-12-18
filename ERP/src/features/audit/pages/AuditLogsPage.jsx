@@ -32,7 +32,7 @@ const getActionBadge = (action) => {
     'AUTO_APPROVED': 'bg-zinc-100 text-zinc-700',
   };
   const style = styles[action] || 'bg-zinc-100 text-zinc-700';
-  return <span className={`px-2 py-0.5 inline-flex items-center text-[8.8px] font-bold uppercase tracking-wide rounded-full ${style}`}>{action}</span>;
+  return <span className={`px-2 py-0.5 inline-flex items-center text-[10px] font-bold uppercase tracking-wide rounded-full ${style}`}>{action}</span>;
 };
 
 // A simple syntax highlighted JSON viewer
@@ -251,9 +251,9 @@ export default function AuditLogsPage({ moduleFilter } = {}) {
   const activeAdvancedFilterCount = ['performedBy', 'ipAddress'].filter(k => filters[k] !== '' && filters[k] !== null && filters[k] !== undefined).length;
 
   // Style tokens matching Customer Management
-  const label = 'mb-1 block text-[8.8px] font-bold text-zinc-500 uppercase tracking-wider';
-  const fieldCls = `w-full h-9 px-3 bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-lg text-[10.4px] text-zinc-800 placeholder-zinc-400 focus:border-zinc-400 focus:ring-1 focus:ring-zinc-900/10 outline-none transition-all`;
-  const resetBtn = 'h-9 px-3 text-[10.4px] font-semibold text-zinc-600 hover:text-zinc-900 bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-lg hover:bg-zinc-50 transition-all flex items-center gap-1.5 active:scale-95';
+  const label = 'mb-1 block text-[10px] font-bold text-zinc-500 uppercase tracking-wider';
+  const fieldCls = `w-full h-9 px-3 bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-lg text-xs text-zinc-800 placeholder-zinc-400 focus:border-zinc-400 focus:ring-1 focus:ring-zinc-900/10 outline-none transition-all`;
+  const resetBtn = 'h-9 px-3 text-xs font-semibold text-zinc-600 hover:text-zinc-900 bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-lg hover:bg-zinc-50 transition-all flex items-center gap-1.5 active:scale-95';
 
   return (
     <div className="flex flex-col h-full bg-zinc-50/50 dark:bg-[#0F1117] dark:bg-[#0F1117]">
@@ -297,7 +297,7 @@ export default function AuditLogsPage({ moduleFilter } = {}) {
                   {/* Search Module */}
                   <div>
                     <div className="flex items-center justify-between mb-1">
-                      <label className="text-[8.8px] font-bold text-zinc-500 uppercase tracking-wider">Module</label>
+                      <label className="text-[10px] font-bold text-zinc-500 uppercase tracking-wider">Module</label>
                       {modulesError && (
                         <button
                           type="button"
@@ -421,7 +421,7 @@ export default function AuditLogsPage({ moduleFilter } = {}) {
                   <button
                     type="button"
                     onClick={() => setShowAdvancedFilters(!showAdvancedFilters)}
-                    className={`h-9 px-3 text-[10.4px] font-semibold rounded-lg border transition-all flex items-center gap-1.5 active:scale-95 ${showAdvancedFilters || activeAdvancedFilterCount > 0
+                    className={`h-9 px-3 text-xs font-semibold rounded-lg border transition-all flex items-center gap-1.5 active:scale-95 ${showAdvancedFilters || activeAdvancedFilterCount > 0
                       ? 'bg-zinc-100 border-zinc-300 text-zinc-900 shadow-sm'
                       : 'bg-white dark:bg-surface-dark border-zinc-200 dark:border-border-dark text-zinc-700 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-hover-dark/40'
                       }`}
@@ -429,7 +429,7 @@ export default function AuditLogsPage({ moduleFilter } = {}) {
                     <SlidersHorizontal size={14} />
                     <span>Advanced Filters</span>
                     {activeAdvancedFilterCount > 0 && (
-                      <span className="w-5 h-5 rounded-full bg-zinc-900 text-white text-[8.8px] flex items-center justify-center font-bold ml-0.5">
+                      <span className="w-5 h-5 rounded-full bg-zinc-900 text-white text-[10px] flex items-center justify-center font-bold ml-0.5">
                         {activeAdvancedFilterCount}
                       </span>
                     )}
@@ -453,7 +453,7 @@ export default function AuditLogsPage({ moduleFilter } = {}) {
               <div className="pt-3 border-t border-zinc-100 animate-in fade-in slide-in-from-top-2 duration-200">
                 <div className="bg-zinc-50/70 p-4 rounded-xl border border-zinc-200/80 space-y-4">
                   <div className="flex items-center justify-between">
-                    <span className="text-[9.6px] font-bold text-zinc-700 uppercase tracking-wider flex items-center gap-1.5">
+                    <span className="text-[11px] font-bold text-zinc-700 uppercase tracking-wider flex items-center gap-1.5">
                       <Filter size={13} className="text-zinc-500" />
                       EXTENDED SEARCH & FILTER OPTIONS
                     </span>
@@ -469,25 +469,25 @@ export default function AuditLogsPage({ moduleFilter } = {}) {
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
                     <div>
-                      <label className="text-[8.8px] font-semibold text-zinc-600 mb-1 block">User / Performed By</label>
+                      <label className="text-[10px] font-semibold text-zinc-600 mb-1 block">User / Performed By</label>
                       <input
                         type="text"
                         name="performedBy"
                         value={filters.performedBy}
                         onChange={handleFilterChange}
                         placeholder="User ID..."
-                        className="w-full h-8 px-2.5 bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-md text-[10.4px] text-zinc-800 focus:border-zinc-400 outline-none"
+                        className="w-full h-8 px-2.5 bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-md text-xs text-zinc-800 focus:border-zinc-400 outline-none"
                       />
                     </div>
                     <div>
-                      <label className="text-[8.8px] font-semibold text-zinc-600 mb-1 block">IP Address</label>
+                      <label className="text-[10px] font-semibold text-zinc-600 mb-1 block">IP Address</label>
                       <input
                         type="text"
                         name="ipAddress"
                         value={filters.ipAddress}
                         onChange={handleFilterChange}
                         placeholder="Search IP..."
-                        className="w-full h-8 px-2.5 bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-md text-[10.4px] text-zinc-800 focus:border-zinc-400 outline-none"
+                        className="w-full h-8 px-2.5 bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-md text-xs text-zinc-800 focus:border-zinc-400 outline-none"
                       />
                     </div>
                   </div>

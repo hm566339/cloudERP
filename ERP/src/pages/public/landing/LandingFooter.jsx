@@ -40,7 +40,7 @@ export default function LandingFooter({ onOpenSignIn, onSelectModule }) {
               className="h-8 w-auto object-contain transition-transform duration-200 group-hover:scale-[1.03]"
             />
             <div className="flex items-center gap-2.5">
-              <span className="font-display font-black text-sm sm:text-base text-[#344454] dark:text-[#E5E7EB] tracking-tight leading-none">
+              <span className="font-display font-bold text-sm sm:text-base text-[#344454] dark:text-[#E5E7EB] tracking-tight leading-none">
                 Mark2 ERP
               </span>
               <span className="h-4 w-px bg-[#CBD3DC] dark:bg-[#343A43]" />

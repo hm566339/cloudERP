@@ -9,7 +9,7 @@ export default function ProformaInvoiceSummary({ pi }) {
       <div className="bg-white dark:bg-[#161922] rounded-xl shadow-sm border border-zinc-200 dark:border-[#2A2F3D] p-4">
         <div className="flex items-center gap-2 text-zinc-500 dark:text-[#6B7184] mb-2">
           <User size={14} />
-          <span className="text-[8.8px] font-bold uppercase tracking-wider">Customer</span>
+          <span className="text-[10px] font-bold uppercase tracking-wider">Customer</span>
         </div>
         <p className="font-semibold text-zinc-900 dark:text-[#E6E8EE] truncate" title={pi.customerName}>{pi.customerName || '—'}</p>
         <p className="text-xs text-zinc-500 dark:text-[#6B7184] mt-0.5">{pi.customerCode || '—'}</p>
@@ -18,7 +18,7 @@ export default function ProformaInvoiceSummary({ pi }) {
       <div className="bg-white dark:bg-[#161922] rounded-xl shadow-sm border border-zinc-200 dark:border-[#2A2F3D] p-4">
         <div className="flex items-center gap-2 text-zinc-500 dark:text-[#6B7184] mb-2">
           <FileText size={14} />
-          <span className="text-[8.8px] font-bold uppercase tracking-wider">Quotation</span>
+          <span className="text-[10px] font-bold uppercase tracking-wider">Quotation</span>
         </div>
         <p className="font-mono font-semibold text-zinc-900 dark:text-[#E6E8EE] truncate">{pi.sourceQuotationNumber || pi.quotation?.quotationNumber || 'Direct PI'}</p>
       </div>
@@ -26,7 +26,7 @@ export default function ProformaInvoiceSummary({ pi }) {
       <div className="bg-white dark:bg-[#161922] rounded-xl shadow-sm border border-zinc-200 dark:border-[#2A2F3D] p-4">
         <div className="flex items-center gap-2 text-zinc-500 dark:text-[#6B7184] mb-2">
           <Calendar size={14} />
-          <span className="text-[8.8px] font-bold uppercase tracking-wider">PI Date</span>
+          <span className="text-[10px] font-bold uppercase tracking-wider">PI Date</span>
         </div>
         <p className="font-semibold text-zinc-900 dark:text-[#E6E8EE]">{pi.piDate || '—'}</p>
       </div>
@@ -34,7 +34,7 @@ export default function ProformaInvoiceSummary({ pi }) {
       <div className="bg-white dark:bg-[#161922] rounded-xl shadow-sm border border-zinc-200 dark:border-[#2A2F3D] p-4">
         <div className="flex items-center gap-2 text-zinc-500 dark:text-[#6B7184] mb-2">
           <Clock size={14} />
-          <span className="text-[8.8px] font-bold uppercase tracking-wider">Valid Till</span>
+          <span className="text-[10px] font-bold uppercase tracking-wider">Valid Till</span>
         </div>
         <p className="font-semibold text-zinc-900 dark:text-[#E6E8EE]">{pi.piValidTill || '—'}</p>
       </div>
@@ -42,7 +42,7 @@ export default function ProformaInvoiceSummary({ pi }) {
       <div className="bg-white dark:bg-[#161922] rounded-xl shadow-sm border border-zinc-200 dark:border-[#2A2F3D] p-4 bg-indigo-50/30 dark:bg-indigo-950/20 border-indigo-100 dark:border-indigo-900/30">
         <div className="flex items-center gap-2 text-indigo-600 dark:text-indigo-400 mb-2">
           <DollarSign size={14} />
-          <span className="text-[8.8px] font-bold uppercase tracking-wider">Total Amount</span>
+          <span className="text-[10px] font-bold uppercase tracking-wider">Total Amount</span>
         </div>
         <p className="font-bold text-lg text-indigo-900 dark:text-indigo-300">{pi.currency || 'INR'} {fmt(pi.totalAmount)}</p>
       </div>
@@ -50,7 +50,7 @@ export default function ProformaInvoiceSummary({ pi }) {
       <div className="bg-white dark:bg-[#161922] rounded-xl shadow-sm border border-zinc-200 dark:border-[#2A2F3D] p-4">
         <div className="flex items-center gap-2 text-zinc-500 dark:text-[#6B7184] mb-2">
           <Activity size={14} />
-          <span className="text-[8.8px] font-bold uppercase tracking-wider">Payment</span>
+          <span className="text-[10px] font-bold uppercase tracking-wider">Payment</span>
         </div>
         <p className="font-semibold text-zinc-900 dark:text-[#E6E8EE]">{pi.paymentSummary?.paymentStatus?.replace(/_/g, ' ') || 'PENDING'}</p>
       </div>

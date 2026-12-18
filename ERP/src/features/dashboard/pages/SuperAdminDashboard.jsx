@@ -301,16 +301,12 @@ export default function SuperAdminDashboard() {
     <div className="w-full px-5 lg:px-8 py-6 space-y-7 animate-fade-in pb-16">
 
       {/* ── Top Executive Command Bar ── */}
-      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-zinc-900 via-zinc-800 to-zinc-900 text-white p-6 sm:p-7 shadow-sm border border-zinc-700/60">
-        {/* Subtle decorative glowing background blurs */}
-        <div className="absolute -top-12 -right-12 w-64 h-64 bg-blue-500/10 rounded-full blur-3xl pointer-events-none" />
-        <div className="absolute -bottom-12 -left-12 w-64 h-64 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none" />
-
+      <div className="relative overflow-hidden rounded-2xl bg-zinc-900 dark:bg-[#161922] text-white p-6 sm:p-7 shadow-sm border border-zinc-800 dark:border-[#2A2F3D]">
         <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
           <div className="space-y-1.5 max-w-2xl">
             <div className="flex flex-wrap items-center gap-2 mb-2">
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider bg-white/10 text-emerald-300 border border-emerald-400/20 backdrop-blur-sm">
-                <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-semibold uppercase tracking-wider bg-zinc-800 text-emerald-400 border border-zinc-700">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
                 Live Control Center
               </span>
               <span className="text-zinc-400 text-xs font-medium">
@@ -874,7 +870,7 @@ export default function SuperAdminDashboard() {
                             </td>
 
                             <td className="py-3.5 px-4">
-                              <span className={`inline-flex items-center px-2.5 py-0.5 rounded-md text-[10.5px] font-bold uppercase tracking-wider border ${getModuleBadge(moduleName)}`}>
+                              <span className={`inline-flex items-center px-2.5 py-0.5 rounded-md text-xs font-bold uppercase tracking-wider border ${getModuleBadge(moduleName)}`}>
                                 {moduleName}
                               </span>
                             </td>
@@ -891,7 +887,7 @@ export default function SuperAdminDashboard() {
                                   <ExternalLink size={10} />
                                 </a>
                               ) : (
-                                <span className="inline-flex items-center gap-1.5 font-mono text-[10.5px] font-medium text-zinc-500 dark:text-[#A0A6B5] bg-zinc-50 dark:bg-[#1D212C] px-2 py-0.5 rounded border border-zinc-200/70 dark:border-[#2A2F3D]">
+                                <span className="inline-flex items-center gap-1.5 font-mono text-xs font-medium text-zinc-500 dark:text-[#A0A6B5] bg-zinc-50 dark:bg-[#1D212C] px-2 py-0.5 rounded border border-zinc-200/70 dark:border-[#2A2F3D]">
                                   <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
                                   Default Platform Gateway
                                 </span>
@@ -1005,7 +1001,7 @@ export default function SuperAdminDashboard() {
                 </h3>
               </div>
 
-              <span className="inline-flex items-center gap-1.5 text-[9.5px] font-bold text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/40 px-2.5 py-0.5 rounded-full border border-emerald-200 dark:border-emerald-800/40 uppercase tracking-wider">
+              <span className="inline-flex items-center gap-1.5 text-[11px] font-bold text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/40 px-2.5 py-0.5 rounded-full border border-emerald-200 dark:border-emerald-800/40 uppercase tracking-wider">
                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
                 Operational
               </span>
@@ -1022,7 +1018,7 @@ export default function SuperAdminDashboard() {
                     </div>
                     <span className="text-[10px] font-bold text-zinc-600 dark:text-[#A0A6B5] uppercase tracking-wider">API Gateway</span>
                   </div>
-                  <span className="inline-flex items-center gap-1 text-[9.5px] font-bold text-emerald-700 dark:text-emerald-400 uppercase tracking-wider">
+                  <span className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-700 dark:text-emerald-400 uppercase tracking-wider">
                     <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" /> Operational
                   </span>
                 </div>
@@ -1038,7 +1034,7 @@ export default function SuperAdminDashboard() {
                     </div>
                     <span className="text-[10px] font-bold text-zinc-600 dark:text-[#A0A6B5] uppercase tracking-wider">Database Clusters</span>
                   </div>
-                  <span className="inline-flex items-center gap-1 text-[9.5px] font-bold text-emerald-700 dark:text-emerald-400 uppercase tracking-wider">
+                  <span className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-700 dark:text-emerald-400 uppercase tracking-wider">
                     <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" /> Connected
                   </span>
                 </div>
@@ -1055,11 +1051,11 @@ export default function SuperAdminDashboard() {
                     <span className="text-[10px] font-bold text-zinc-600 dark:text-[#A0A6B5] uppercase tracking-wider">Active Sessions</span>
                   </div>
                   {liveStatsLoaded ? (
-                    <span className="inline-flex items-center gap-1 text-[9.5px] font-bold text-emerald-700 dark:text-emerald-400 uppercase tracking-wider">
+                    <span className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-700 dark:text-emerald-400 uppercase tracking-wider">
                       <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" /> {activeSessions} Live
                     </span>
                   ) : (
-                    <span className="inline-flex items-center gap-1 text-[9.5px] font-bold text-amber-700 dark:text-amber-400 uppercase tracking-wider">
+                    <span className="inline-flex items-center gap-1 text-[11px] font-bold text-amber-700 dark:text-amber-400 uppercase tracking-wider">
                       <span className="w-1.5 h-1.5 rounded-full bg-amber-500" /> Standby
                     </span>
                   )}
@@ -1090,7 +1086,7 @@ export default function SuperAdminDashboard() {
                     </div>
                     <span className="text-[10px] font-bold text-zinc-600 dark:text-[#A0A6B5] uppercase tracking-wider">Module Pipeline</span>
                   </div>
-                  <span className="inline-flex items-center gap-1 text-[9.5px] font-bold text-emerald-700 dark:text-emerald-400 uppercase tracking-wider">
+                  <span className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-700 dark:text-emerald-400 uppercase tracking-wider">
                     <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" /> {activeAssignments} Connected
                   </span>
                 </div>
@@ -1176,7 +1172,7 @@ export default function SuperAdminDashboard() {
           </div>
 
           {/* 3. Platform Architecture Snapshot Card */}
-          <div className="rounded-2xl border border-zinc-200/80 dark:border-[#2A2F3D] bg-gradient-to-br from-zinc-50 to-zinc-100/60 dark:from-[#161922] dark:to-[#1D212C] p-5 space-y-3">
+          <div className="rounded-xl border border-zinc-200 dark:border-[#2A2F3D] bg-zinc-50 dark:bg-[#161922] p-5 space-y-3">
             <div className="flex items-center gap-2 text-zinc-800 dark:text-[#E6E8EE]">
               <Globe size={15} className="text-blue-600 dark:text-[#4C8DFF]" />
               <h4 className="text-xs font-bold uppercase tracking-wider text-zinc-700 dark:text-[#E6E8EE]">Platform Deployment</h4>

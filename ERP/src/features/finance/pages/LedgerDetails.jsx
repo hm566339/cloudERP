@@ -371,7 +371,7 @@ export default function LedgerDetails() {
                   ) : (
                     <div className="overflow-x-auto">
                       <table className="w-full text-left text-sm whitespace-nowrap">
-                        <thead className="bg-white dark:bg-[#1D212C] border-b border-zinc-200 dark:border-[#2A2F3D] text-[8.8px] uppercase tracking-wider text-zinc-500 dark:text-zinc-400 font-bold">
+                        <thead className="bg-white dark:bg-[#1D212C] border-b border-zinc-200 dark:border-[#2A2F3D] text-[10px] uppercase tracking-wider text-zinc-500 dark:text-zinc-400 font-bold">
                           <tr>
                             <th className="px-6 py-4">Date</th>
                             <th className="px-6 py-4">Voucher No</th>
@@ -424,7 +424,7 @@ export default function LedgerDetails() {
                   ) : (
                     <div className="overflow-x-auto">
                       <table className="w-full text-left text-sm whitespace-nowrap">
-                        <thead className="bg-white dark:bg-[#1D212C] border-b border-zinc-200 dark:border-[#2A2F3D] text-[8.8px] uppercase tracking-wider text-zinc-500 dark:text-zinc-400 font-bold">
+                        <thead className="bg-white dark:bg-[#1D212C] border-b border-zinc-200 dark:border-[#2A2F3D] text-[10px] uppercase tracking-wider text-zinc-500 dark:text-zinc-400 font-bold">
                           <tr>
                             <th className="px-6 py-4">Voucher No</th>
                             <th className="px-6 py-4">Voucher Type</th>

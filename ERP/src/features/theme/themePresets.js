@@ -339,6 +339,30 @@ export const DEFAULT_APPEARANCE_SETTINGS = {
 
 export const STORAGE_KEY = 'erp_appearance_settings';
 export const ACTIVE_ORG_KEY = 'erp_active_org_id';
+export const USER_MODE_OVERRIDE_KEY = 'erp_user_theme_mode_override';
+
+export function getUserModeOverride() {
+  if (typeof localStorage === 'undefined') return null;
+  try {
+    const val = localStorage.getItem(USER_MODE_OVERRIDE_KEY);
+    return val === 'light' || val === 'dark' || val === 'system' ? val : null;
+  } catch {
+    return null;
+  }
+}
+
+export function setUserModeOverride(mode) {
+  if (typeof localStorage === 'undefined') return;
+  try {
+    if (mode === 'light' || mode === 'dark' || mode === 'system') {
+      localStorage.setItem(USER_MODE_OVERRIDE_KEY, mode);
+    } else {
+      localStorage.removeItem(USER_MODE_OVERRIDE_KEY);
+    }
+  } catch {
+    // ignore storage errors
+  }
+}
 
 /**
  * Returns tenant-scoped storage key for multi-tenant theme isolation.

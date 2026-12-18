@@ -512,7 +512,7 @@ export default function PaymentVoucherFormModal({ isOpen, onClose, initialData, 
           <div className="flex-1 overflow-auto bg-zinc-50/30">
             <table className="w-full text-left border-collapse whitespace-nowrap">
               <thead className="bg-zinc-100/80 text-zinc-500 sticky top-0 z-10 border-b border-zinc-200">
-                <tr className="h-[24px] text-[8.8px]">
+                <tr className="h-[24px] text-[10px]">
                   <th className="p-1 font-semibold min-w-[240px]">AP Invoice</th>
                   <th className="p-1 font-semibold w-[120px] text-right">Invoice Balance</th>
                   <th className="p-1 font-semibold w-[160px]">Allocated Amount</th>
@@ -548,7 +548,7 @@ export default function PaymentVoucherFormModal({ isOpen, onClose, initialData, 
                         <input 
                           type="number" 
                           step="0.01" 
-                          className="input-field w-full h-8 text-right text-[8.8px]" 
+                          className="input-field w-full h-8 text-right text-[10px]" 
                           value={alloc.allocatedAmount} 
                           onChange={(e) => handleAllocationChange(index, 'allocatedAmount', e.target.value)}
                           placeholder="0.00"

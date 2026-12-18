@@ -128,27 +128,27 @@ const getCategoryBadge = (category) => {
   const lower = cat.toLowerCase();
   if (lower.includes('operating')) {
     return (
-      <span className="inline-flex items-center px-2 py-0.5 rounded text-[8.5px] font-bold uppercase tracking-wider bg-blue-50 dark:bg-blue-950/40 text-blue-700 dark:text-blue-400 border border-blue-200 dark:border-blue-800/50">
+      <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-blue-50 dark:bg-blue-950/40 text-blue-700 dark:text-blue-400 border border-blue-200 dark:border-blue-800/50">
         {cat}
       </span>
     );
   }
   if (lower.includes('investing')) {
     return (
-      <span className="inline-flex items-center px-2 py-0.5 rounded text-[8.5px] font-bold uppercase tracking-wider bg-purple-50 dark:bg-purple-950/40 text-purple-700 dark:text-purple-300 border border-purple-200 dark:border-purple-800/50">
+      <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-purple-50 dark:bg-purple-950/40 text-purple-700 dark:text-purple-300 border border-purple-200 dark:border-purple-800/50">
         {cat}
       </span>
     );
   }
   if (lower.includes('financing')) {
     return (
-      <span className="inline-flex items-center px-2 py-0.5 rounded text-[8.5px] font-bold uppercase tracking-wider bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800/50">
+      <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800/50">
         {cat}
       </span>
     );
   }
   return (
-    <span className="inline-flex items-center px-2 py-0.5 rounded text-[8.5px] font-bold uppercase tracking-wider bg-zinc-100 dark:bg-[#1D212C] text-zinc-600 dark:text-[#A0A6B5] border border-zinc-200 dark:border-[#2A2F3D]">
+    <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-zinc-100 dark:bg-[#1D212C] text-zinc-600 dark:text-[#A0A6B5] border border-zinc-200 dark:border-[#2A2F3D]">
       {cat}
     </span>
   );
@@ -659,7 +659,7 @@ export default function CashFlow() {
           {/* Card 1: Opening Cash Balance */}
           <div className="bg-white dark:bg-[#161922] p-4 rounded-xl border border-zinc-200 dark:border-[#2A2F3D] shadow-2xs flex flex-col justify-between hover:border-zinc-300 dark:hover:border-[#3A4154] transition-all">
             <div className="flex items-center justify-between gap-2 mb-1.5">
-              <span className="text-[9.5px] font-bold text-zinc-500 dark:text-[#A0A6B5] uppercase tracking-wider">
+              <span className="text-[11px] font-bold text-zinc-500 dark:text-[#A0A6B5] uppercase tracking-wider">
                 Opening Cash Balance
               </span>
               <div className="w-7 h-7 rounded-lg bg-blue-50 dark:bg-[#1D212C] text-[#4F8CFF] flex items-center justify-center shrink-0 border border-blue-100 dark:border-[#2A2F3D]">
@@ -679,7 +679,7 @@ export default function CashFlow() {
           {/* Card 2: Cash Inflow */}
           <div className="bg-white dark:bg-[#161922] p-4 rounded-xl border border-zinc-200 dark:border-[#2A2F3D] shadow-2xs flex flex-col justify-between hover:border-zinc-300 dark:hover:border-[#3A4154] transition-all">
             <div className="flex items-center justify-between gap-2 mb-1.5">
-              <span className="text-[9.5px] font-bold text-zinc-500 dark:text-[#A0A6B5] uppercase tracking-wider">
+              <span className="text-[11px] font-bold text-zinc-500 dark:text-[#A0A6B5] uppercase tracking-wider">
                 Total Cash Inflow
               </span>
               <div className="w-7 h-7 rounded-lg bg-emerald-50 dark:bg-[#1D212C] text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0 border border-emerald-100 dark:border-[#2A2F3D]">
@@ -699,7 +699,7 @@ export default function CashFlow() {
           {/* Card 3: Cash Outflow */}
           <div className="bg-white dark:bg-[#161922] p-4 rounded-xl border border-zinc-200 dark:border-[#2A2F3D] shadow-2xs flex flex-col justify-between hover:border-zinc-300 dark:hover:border-[#3A4154] transition-all">
             <div className="flex items-center justify-between gap-2 mb-1.5">
-              <span className="text-[9.5px] font-bold text-zinc-500 dark:text-[#A0A6B5] uppercase tracking-wider">
+              <span className="text-[11px] font-bold text-zinc-500 dark:text-[#A0A6B5] uppercase tracking-wider">
                 Total Cash Outflow
               </span>
               <div className="w-7 h-7 rounded-lg bg-rose-50 dark:bg-[#1D212C] text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0 border border-rose-100 dark:border-[#2A2F3D]">
@@ -719,7 +719,7 @@ export default function CashFlow() {
           {/* Card 4: Closing Cash Balance */}
           <div className="bg-white dark:bg-[#161922] p-4 rounded-xl border border-zinc-200 dark:border-[#2A2F3D] shadow-2xs flex flex-col justify-between hover:border-zinc-300 dark:hover:border-[#3A4154] transition-all">
             <div className="flex items-center justify-between gap-2 mb-1.5">
-              <span className="text-[9.5px] font-bold text-zinc-500 dark:text-[#A0A6B5] uppercase tracking-wider">
+              <span className="text-[11px] font-bold text-zinc-500 dark:text-[#A0A6B5] uppercase tracking-wider">
                 Closing Cash Balance
               </span>
               <div className="w-7 h-7 rounded-lg bg-blue-50 dark:bg-[#1D212C] text-[#4F8CFF] flex items-center justify-center shrink-0 border border-blue-100 dark:border-[#2A2F3D]">
@@ -894,7 +894,7 @@ export default function CashFlow() {
               <button
                 type="button"
                 onClick={() => handleExport('excel')}
-                className="h-8 px-2.5 text-[10.5px] font-semibold text-zinc-600 dark:text-[#A0A6B5] hover:text-zinc-900 dark:hover:text-[#E6E8EE] bg-white dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] rounded-lg hover:bg-zinc-50 dark:hover:bg-[#222736] transition-all flex items-center gap-1 shadow-2xs"
+                className="h-8 px-2.5 text-xs font-semibold text-zinc-600 dark:text-[#A0A6B5] hover:text-zinc-900 dark:hover:text-[#E6E8EE] bg-white dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] rounded-lg hover:bg-zinc-50 dark:hover:bg-[#222736] transition-all flex items-center gap-1 shadow-2xs"
                 title="Download Excel Spreadsheet"
               >
                 <FileSpreadsheet size={13} className="text-emerald-600 dark:text-emerald-400" />
@@ -904,7 +904,7 @@ export default function CashFlow() {
               <button
                 type="button"
                 onClick={() => handleExport('pdf')}
-                className="h-8 px-2.5 text-[10.5px] font-semibold text-zinc-600 dark:text-[#A0A6B5] hover:text-zinc-900 dark:hover:text-[#E6E8EE] bg-white dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] rounded-lg hover:bg-zinc-50 dark:hover:bg-[#222736] transition-all flex items-center gap-1 shadow-2xs"
+                className="h-8 px-2.5 text-xs font-semibold text-zinc-600 dark:text-[#A0A6B5] hover:text-zinc-900 dark:hover:text-[#E6E8EE] bg-white dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] rounded-lg hover:bg-zinc-50 dark:hover:bg-[#222736] transition-all flex items-center gap-1 shadow-2xs"
                 title="Download PDF Document"
               >
                 <FileText size={13} className="text-rose-600 dark:text-rose-400" />
@@ -915,14 +915,14 @@ export default function CashFlow() {
                 allColumns={ALL_COLUMNS.map((c) => ({ id: c.key, label: c.label }))}
                 visibleColumns={visibleColumns}
                 setVisibleColumns={setVisibleColumns}
-                buttonClassName="h-8 px-2.5 text-[10.5px] font-semibold text-zinc-600 dark:text-[#A0A6B5] hover:text-zinc-900 dark:hover:text-[#E6E8EE] bg-white dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] rounded-lg hover:bg-zinc-50 dark:hover:bg-[#222736] transition-all flex items-center gap-1 shadow-2xs"
+                buttonClassName="h-8 px-2.5 text-xs font-semibold text-zinc-600 dark:text-[#A0A6B5] hover:text-zinc-900 dark:hover:text-[#E6E8EE] bg-white dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] rounded-lg hover:bg-zinc-50 dark:hover:bg-[#222736] transition-all flex items-center gap-1 shadow-2xs"
               />
 
               <button
                 type="button"
                 onClick={() => fetchReport()}
                 disabled={loading}
-                className="h-8 px-2.5 text-[10.5px] font-semibold text-zinc-600 dark:text-[#A0A6B5] hover:text-zinc-900 dark:hover:text-[#E6E8EE] bg-white dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] rounded-lg hover:bg-zinc-50 dark:hover:bg-[#222736] transition-all flex items-center gap-1 shadow-2xs"
+                className="h-8 px-2.5 text-xs font-semibold text-zinc-600 dark:text-[#A0A6B5] hover:text-zinc-900 dark:hover:text-[#E6E8EE] bg-white dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] rounded-lg hover:bg-zinc-50 dark:hover:bg-[#222736] transition-all flex items-center gap-1 shadow-2xs"
                 title="Refresh Statement Data"
               >
                 <RefreshCw size={13} className={loading ? 'animate-spin text-[#4F8CFF]' : ''} />
@@ -936,7 +936,7 @@ export default function CashFlow() {
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-3 items-end">
               {/* 1. Live Search */}
               <div>
-                <label className="text-[8.8px] font-bold text-zinc-500 dark:text-[#A0A6B5] uppercase tracking-wider mb-1 block">
+                <label className="text-[10px] font-bold text-zinc-500 dark:text-[#A0A6B5] uppercase tracking-wider mb-1 block">
                   Search
                 </label>
                 <div className="relative">
@@ -962,7 +962,7 @@ export default function CashFlow() {
 
               {/* 2. Fiscal Year */}
               <div>
-                <label className="text-[8.8px] font-bold text-zinc-500 dark:text-[#A0A6B5] uppercase tracking-wider mb-1 block">
+                <label className="text-[10px] font-bold text-zinc-500 dark:text-[#A0A6B5] uppercase tracking-wider mb-1 block">
                   Fiscal Year
                 </label>
                 <select
@@ -980,7 +980,7 @@ export default function CashFlow() {
 
               {/* 3. Date From */}
               <div>
-                <label className="text-[8.8px] font-bold text-zinc-500 dark:text-[#A0A6B5] uppercase tracking-wider mb-1 block">
+                <label className="text-[10px] font-bold text-zinc-500 dark:text-[#A0A6B5] uppercase tracking-wider mb-1 block">
                   Date From
                 </label>
                 <input
@@ -993,7 +993,7 @@ export default function CashFlow() {
 
               {/* 4. Date To */}
               <div>
-                <label className="text-[8.8px] font-bold text-zinc-500 dark:text-[#A0A6B5] uppercase tracking-wider mb-1 block">
+                <label className="text-[10px] font-bold text-zinc-500 dark:text-[#A0A6B5] uppercase tracking-wider mb-1 block">
                   Date To
                 </label>
                 <input
@@ -1007,7 +1007,7 @@ export default function CashFlow() {
               {/* 5. Cash Flow Type + Advanced / Reset */}
               <div className="flex items-center gap-2">
                 <div className="flex-1">
-                  <label className="text-[8.8px] font-bold text-zinc-500 dark:text-[#A0A6B5] uppercase tracking-wider mb-1 block">
+                  <label className="text-[10px] font-bold text-zinc-500 dark:text-[#A0A6B5] uppercase tracking-wider mb-1 block">
                     Cash Flow Type
                   </label>
                   <select
@@ -1026,7 +1026,7 @@ export default function CashFlow() {
                   <button
                     type="button"
                     onClick={() => setIsAdvancedFiltersOpen((prev) => !prev)}
-                    className={`h-9 px-2.5 text-[10.5px] font-semibold rounded-lg border transition-all flex items-center gap-1 ${
+                    className={`h-9 px-2.5 text-xs font-semibold rounded-lg border transition-all flex items-center gap-1 ${
                       isAdvancedFiltersOpen || activeAdvancedCount > 0
                         ? 'bg-blue-50 border-blue-300 text-blue-700 dark:bg-[#1D212C] dark:border-[#4F8CFF] dark:text-[#4F8CFF]'
                         : 'bg-white dark:bg-[#1D212C] border-zinc-200 dark:border-[#2A2F3D] text-zinc-600 dark:text-[#A0A6B5]'
@@ -1044,7 +1044,7 @@ export default function CashFlow() {
                   <button
                     type="button"
                     onClick={handleResetFilters}
-                    className="h-9 px-2.5 text-[10.5px] font-semibold rounded-lg bg-white dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] text-zinc-500 hover:text-zinc-900 dark:hover:text-[#E6E8EE] transition-all flex items-center gap-1"
+                    className="h-9 px-2.5 text-xs font-semibold rounded-lg bg-white dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] text-zinc-500 hover:text-zinc-900 dark:hover:text-[#E6E8EE] transition-all flex items-center gap-1"
                     title="Reset All Filters"
                   >
                     <RotateCcw size={13} />
@@ -1056,12 +1056,12 @@ export default function CashFlow() {
             {/* Collapsible Advanced Filters Drawer */}
             {isAdvancedFiltersOpen && (
               <div className="pt-3 border-t border-zinc-100 dark:border-[#2A2F3D] animate-in fade-in duration-150">
-                <span className="text-[9.5px] font-bold text-zinc-500 dark:text-[#A0A6B5] uppercase tracking-wider block mb-2">
+                <span className="text-[11px] font-bold text-zinc-500 dark:text-[#A0A6B5] uppercase tracking-wider block mb-2">
                   Organizational &amp; Allocation Filters
                 </span>
                 <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
                   <div>
-                    <label className="text-[8.8px] font-semibold text-zinc-600 dark:text-[#A0A6B5] mb-1 block">
+                    <label className="text-[10px] font-semibold text-zinc-600 dark:text-[#A0A6B5] mb-1 block">
                       Branch ID
                     </label>
                     <input
@@ -1073,7 +1073,7 @@ export default function CashFlow() {
                     />
                   </div>
                   <div>
-                    <label className="text-[8.8px] font-semibold text-zinc-600 dark:text-[#A0A6B5] mb-1 block">
+                    <label className="text-[10px] font-semibold text-zinc-600 dark:text-[#A0A6B5] mb-1 block">
                       Department ID
                     </label>
                     <input

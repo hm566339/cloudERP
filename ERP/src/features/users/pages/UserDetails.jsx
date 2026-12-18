@@ -600,7 +600,7 @@ export default function UserDetails() {
                   <InfoField label="Email Address" value={user.email || '-'} />
                   
                   <div>
-                    <p className="text-[8.5px] font-bold uppercase tracking-wider text-zinc-400 dark:text-[#6B7184] mb-1">
+                    <p className="text-[10px] font-bold uppercase tracking-wider text-zinc-400 dark:text-[#6B7184] mb-1">
                       Email Status
                     </p>
                     <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider border ${
@@ -613,7 +613,7 @@ export default function UserDetails() {
                   </div>
 
                   <div>
-                    <p className="text-[8.5px] font-bold uppercase tracking-wider text-zinc-400 dark:text-[#6B7184] mb-1">
+                    <p className="text-[10px] font-bold uppercase tracking-wider text-zinc-400 dark:text-[#6B7184] mb-1">
                       Account Status
                     </p>
                     <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider border ${
@@ -627,7 +627,7 @@ export default function UserDetails() {
 
                   {user.notes && (
                     <div className="pt-2 border-t border-zinc-100">
-                      <p className="text-[8.5px] font-bold uppercase tracking-wider text-zinc-400 dark:text-[#6B7184] mb-1.5">
+                      <p className="text-[10px] font-bold uppercase tracking-wider text-zinc-400 dark:text-[#6B7184] mb-1.5">
                         Onboarding Notes
                       </p>
                       <div className="bg-amber-50/70 border border-amber-200/80 rounded-lg p-3 text-xs text-zinc-700 leading-relaxed whitespace-pre-wrap">
@@ -708,7 +708,7 @@ export default function UserDetails() {
                             <span className="font-bold text-xs text-zinc-900 dark:text-[#E6E8EE] uppercase tracking-wide truncate">
                               {roleName}
                             </span>
-                            <span className={`text-[8.5px] font-bold px-1.5 py-0.2 rounded-full uppercase tracking-wider border ${
+                            <span className={`text-[10px] font-bold px-1.5 py-0.2 rounded-full uppercase tracking-wider border ${
                               status === 'ACTIVE' 
                                 ? 'bg-emerald-50 text-emerald-700 border-emerald-200' 
                                 : 'bg-rose-50 text-rose-700 border-rose-200'
@@ -716,7 +716,7 @@ export default function UserDetails() {
                               {status}
                             </span>
                           </div>
-                          <p className="text-[9.5px] text-zinc-400">
+                          <p className="text-[11px] text-zinc-400">
                             Created: {roleObj?.createdAt ? new Date(roleObj.createdAt).toLocaleDateString() : '-'}
                           </p>
                         </div>
@@ -937,7 +937,7 @@ export default function UserDetails() {
                           <p className="font-bold text-xs text-zinc-900 dark:text-[#E6E8EE] truncate">
                             {feat.featureName || feat.name || feat.featureCode}
                           </p>
-                          <p className="font-mono text-[9.5px] text-zinc-500 dark:text-[#A0A6B5] mt-0.5">
+                          <p className="font-mono text-[11px] text-zinc-500 dark:text-[#A0A6B5] mt-0.5">
                             {feat.featureCode || feat.code}
                           </p>
                           {feat.moduleName && (
@@ -946,7 +946,7 @@ export default function UserDetails() {
                             </p>
                           )}
                         </div>
-                        <span className={`shrink-0 text-[8.5px] font-bold px-1.5 py-0.5 rounded uppercase tracking-wider border ${
+                        <span className={`shrink-0 text-[10px] font-bold px-1.5 py-0.5 rounded uppercase tracking-wider border ${
                           feat.source === 'USER'
                             ? 'bg-violet-50 text-violet-700 border-violet-200'
                             : 'bg-indigo-50 text-indigo-700 border-indigo-200'
@@ -1003,7 +1003,7 @@ export default function UserDetails() {
                               {perm.permissionCode || `${perm.featureCode}_${perm.action}`}
                             </td>
                             <td className="px-4 py-2.5 text-center">
-                              <span className={`inline-flex items-center px-1.5 py-0.5 rounded text-[8.5px] font-bold uppercase tracking-wider border ${
+                              <span className={`inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider border ${
                                 perm.source === 'USER'
                                   ? 'bg-violet-50 text-violet-700 border-violet-200'
                                   : 'bg-indigo-50 text-indigo-700 border-indigo-200'

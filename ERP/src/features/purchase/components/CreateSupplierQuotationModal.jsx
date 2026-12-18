@@ -225,7 +225,7 @@ function HsnSacCellSelect({ value, onChange, hsnSacList, fallbackHsn }) {
           isOpen ? 'border-zinc-900 ring-1 ring-zinc-900/10' : 'border-zinc-200 hover:border-zinc-300'
         }`}
       >
-        <span className={`truncate flex-1 font-mono ${selected ? 'font-semibold text-zinc-900' : 'text-zinc-400 font-sans text-[10.5px]'}`}>
+        <span className={`truncate flex-1 font-mono ${selected ? 'font-semibold text-zinc-900' : 'text-zinc-400 font-sans text-xs'}`}>
           {selected
             ? (selected.description ? `${selected.code || selected.hsnCode} - ${selected.description}` : (selected.code || selected.hsnCode || selected.sacCode))
             : 'Select...'}
@@ -298,7 +298,7 @@ function HsnSacCellSelect({ value, onChange, hsnSacList, fallbackHsn }) {
                       <div className="flex items-center gap-1.5">
                         <span className="font-mono text-xs font-bold text-zinc-900">{code}</span>
                         {h.type && (
-                          <span className="px-1.5 py-0.2 rounded text-[9.5px] font-semibold bg-zinc-100 text-zinc-600 border border-zinc-200/70">
+                          <span className="px-1.5 py-0.2 rounded text-[11px] font-semibold bg-zinc-100 text-zinc-600 border border-zinc-200/70">
                             {h.type}
                           </span>
                         )}
@@ -841,7 +841,7 @@ export default function CreateSupplierQuotationModal({
           return {
             ...field,
             render: ({ value, setValue, disabled }) => (
-              <input type="date" value={value || ''} onChange={e => setValue(e.target.value)} disabled={disabled} required={field.required} className="input-field w-28 h-7 text-[8.8px]" />
+              <input type="date" value={value || ''} onChange={e => setValue(e.target.value)} disabled={disabled} required={field.required} className="input-field w-28 h-7 text-[10px]" />
             )
           };
         }
@@ -978,7 +978,7 @@ export default function CreateSupplierQuotationModal({
                                   <div className="truncate">
                                     <div className="flex items-center gap-1.5">
                                       <span className="font-semibold text-zinc-900 truncate">{v.name}</span>
-                                      {v.code && <span className="px-1.5 py-0.5 rounded text-[9.5px] font-mono bg-zinc-100 text-zinc-600 border border-zinc-200 shrink-0">{v.code}</span>}
+                                      {v.code && <span className="px-1.5 py-0.5 rounded text-[11px] font-mono bg-zinc-100 text-zinc-600 border border-zinc-200 shrink-0">{v.code}</span>}
                                     </div>
                                   </div>
                                 </div>

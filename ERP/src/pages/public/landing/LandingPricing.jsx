@@ -59,7 +59,7 @@ export default function LandingPricing() {
           <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#D8DFE6] dark:bg-[#22262C] border border-[#CBD3DC] dark:border-[#343A43] text-[#344454] dark:text-[#34B68A] text-xs font-bold uppercase tracking-wider mb-3">
             <span>Transparent Evaluation</span>
           </span>
-          <h2 className="text-3xl sm:text-4xl lg:text-5xl font-display font-black text-[#344454] dark:text-white tracking-tight">
+          <h2 className="text-3xl sm:text-4xl lg:text-5xl font-display font-bold text-[#344454] dark:text-white tracking-tight">
             Start Free, Scale Without Surprises
           </h2>
           <p className="text-sm sm:text-base text-[#475768] dark:text-[#8B9BB4] mt-4 leading-relaxed">
@@ -108,12 +108,12 @@ export default function LandingPricing() {
             return (
               <div
                 key={plan.id}
-                className={`rounded-3xl p-6 sm:p-7 flex flex-col justify-between transition-all duration-200 relative ${
+                className={`rounded-2xl p-6 sm:p-7 flex flex-col justify-between transition-colors duration-150 relative ${
                   isTrial
-                    ? 'bg-[#F6F8FA] dark:bg-[#22262C] border-2 border-[#344454] dark:border-[#34B68A] shadow-xl dark:shadow-[0_20px_45px_rgba(0,0,0,0.6)] lg:-translate-y-2 hover:shadow-2xl'
+                    ? 'bg-[#F6F8FA] dark:bg-[#22262C] border-2 border-[#344454] dark:border-[#34B68A] shadow-md'
                     : isEnterprise
-                    ? 'bg-[#344454] dark:bg-[#292E35] text-white border border-[#283542] dark:border-[#8B9BB4]/40 shadow-lg hover:-translate-y-1.5 hover:shadow-2xl'
-                    : 'bg-[#F6F8FA] dark:bg-[#22262C] border border-[#CBD3DC] dark:border-[#343A43] shadow-xs hover:border-[#8B9BB4] dark:hover:border-[#34B68A]/60 hover:-translate-y-1.5 hover:shadow-lg'
+                    ? 'bg-[#344454] dark:bg-[#292E35] text-white border border-[#283542] dark:border-[#8B9BB4]/40 shadow-sm'
+                    : 'bg-[#F6F8FA] dark:bg-[#22262C] border border-[#CBD3DC] dark:border-[#343A43] hover:border-[#8B9BB4] dark:hover:border-[#34B68A]/60'
                 }`}
               >
                 {/* Popular Pill */}
@@ -263,7 +263,7 @@ export default function LandingPricing() {
                   <HelpCircle size={13} className="text-[#344454] dark:text-[#34B68A]" />
                   <span>Questions &amp; Answers</span>
                 </span>
-                <h3 className="text-2xl sm:text-3xl lg:text-4xl font-display font-black text-[#344454] dark:text-white tracking-tight leading-tight">
+                <h3 className="text-2xl sm:text-3xl lg:text-4xl font-display font-bold text-[#344454] dark:text-white tracking-tight leading-tight">
                   Frequently Asked Questions
                 </h3>
                 <p className="text-xs sm:text-sm text-[#475768] dark:text-[#8B9BB4] leading-relaxed">
@@ -361,7 +361,7 @@ export default function LandingPricing() {
       {/* Enterprise Inquiry / Direct Checkout Modal */}
       {enterpriseModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4">
-          <div className="w-full max-w-lg rounded-3xl bg-[#F6F8FA] dark:bg-[#22262C] border border-[#CBD3DC] dark:border-[#343A43] p-6 sm:p-7 shadow-2xl space-y-4">
+          <div className="w-full max-w-lg rounded-2xl bg-[#F6F8FA] dark:bg-[#22262C] border border-[#CBD3DC] dark:border-[#343A43] p-6 sm:p-7 shadow-2xl space-y-4">
             <div className="flex items-start justify-between gap-3">
               <div>
                 <h3 className="text-lg font-bold text-[#344454] dark:text-white">Enterprise Plan Inquiry</h3>

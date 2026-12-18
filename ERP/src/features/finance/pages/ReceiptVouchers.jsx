@@ -39,7 +39,7 @@ const ReceiptOverview = ({ receipt }) => {
       <div className="flex justify-between items-start mb-4">
         <div>
           <h3 className="text-lg font-bold text-zinc-900 dark:text-[#E6E8EE]">{receipt.customerName || '-'}</h3>
-          <p className="text-[8.8px] text-zinc-500 dark:text-[#A0A6B5] font-medium uppercase tracking-wide mt-1">
+          <p className="text-[10px] text-zinc-500 dark:text-[#A0A6B5] font-medium uppercase tracking-wide mt-1">
             Date: {receipt.receiptDate ? new Date(receipt.receiptDate).toLocaleDateString() : '-'} | Mode: {receipt.paymentMode || '-'} | Ref: {receipt.referenceNo || '-'} | Curr: {receipt.currency || 'INR'}
           </p>
         </div>
@@ -293,7 +293,7 @@ export default function ReceiptVouchers() {
             {receipt.receiptNo}
           </span>
           {receipt.referenceNo && (
-            <div className="text-[8.8px] text-zinc-500 mt-0.5">Ref: {receipt.referenceNo}</div>
+            <div className="text-[10px] text-zinc-500 mt-0.5">Ref: {receipt.referenceNo}</div>
           )}
         </div>
       )
@@ -322,7 +322,7 @@ export default function ReceiptVouchers() {
       sortable: true,
       sortKey: 'receiptDate',
       render: (val, receipt) => (
-        <span className="text-[10.4px] text-zinc-700 font-medium">
+        <span className="text-xs text-zinc-700 font-medium">
           {receipt.receiptDate ? new Date(receipt.receiptDate).toLocaleDateString() : '-'}
         </span>
       )
@@ -333,7 +333,7 @@ export default function ReceiptVouchers() {
       sortable: true,
       sortKey: 'paymentMode',
       render: (val, receipt) => (
-        <span className="text-[10.4px] text-zinc-700 font-medium">{receipt.paymentMode || '-'}</span>
+        <span className="text-xs text-zinc-700 font-medium">{receipt.paymentMode || '-'}</span>
       )
     },
     {

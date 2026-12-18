@@ -1,6 +1,5 @@
 import React, { useMemo, useState, useEffect } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
-import { Zap } from 'lucide-react';
 import { useRoutePath } from '../../hooks/useRoutePath';
 import { useAuth } from '../../hooks/useAuth';
 import { documentFlowApi } from '../../api/common/documentFlow.api';
@@ -316,7 +315,7 @@ export default function ModuleTabs({ tabs = salesTabs, module, activeKey, active
     detectedModule === 'SALES' && activeItemKey ? nextStepByTabKey[activeItemKey] || null : null;
 
   return (
-    <div className="bg-[var(--color-surface-2)]/90 dark:bg-[#161922]/90 backdrop-blur-md border-b border-[var(--color-border)] dark:border-[#2A2F3D] px-3 sm:px-6 py-2 sm:py-2.5 overflow-x-auto hide-scrollbar touch-scroll shrink-0 shadow-[0_4px_20px_-10px_rgba(0,0,0,0.02)]">
+    <div className="bg-[var(--color-surface)] dark:bg-[#161922] border-b border-[var(--color-border)] dark:border-[#2A2F3D] px-3 sm:px-6 py-2 sm:py-2.5 overflow-x-auto hide-scrollbar touch-scroll shrink-0">
       <div className="flex items-center gap-1 min-w-max">
         {effectiveTabs.map((item) => {
           const Icon = item.icon;
@@ -325,8 +324,8 @@ export default function ModuleTabs({ tabs = salesTabs, module, activeKey, active
           const isActive = itemKey === activeItemKey;
           const isNextStep = !isActive && itemKey === primaryNextStepKey;
 
-          const tabClassName = `flex items-center gap-2 px-3 py-1.5 rounded-lg text-[10.4px] font-semibold whitespace-nowrap shrink-0 transition-all duration-200 ${isActive
-              ? 'bg-[var(--color-primary)] text-white shadow-xs border border-[var(--color-primary)] dark:bg-[#4C8DFF] dark:text-white dark:border-[#4C8DFF]'
+          const tabClassName = `flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap shrink-0 transition-colors duration-150 ${isActive
+              ? 'bg-[var(--color-primary)] text-white font-semibold border border-[var(--color-primary)] dark:bg-[#4C8DFF] dark:text-white dark:border-[#4C8DFF]'
               : isNextStep
                 ? 'text-[var(--color-primary)] bg-[var(--color-primary)]/5 hover:bg-[var(--color-primary)]/10 dark:text-[#7EB0FF] dark:bg-[#4C8DFF]/10 dark:hover:bg-[#4C8DFF]/20 border border-[var(--color-primary)]/20 dark:border-[#4C8DFF]/25'
                 : 'text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] hover:bg-[var(--color-sidebar-hover-bg)]/60 dark:text-[#A0A6B5] dark:hover:text-[#E6E8EE] dark:hover:bg-[#222736] border border-transparent'
@@ -356,14 +355,13 @@ export default function ModuleTabs({ tabs = salesTabs, module, activeKey, active
           const automationBadge = hasAutomation ? (
             <span
               data-automation-count={tabAutomation.count}
-              className={`inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full text-[9px] font-bold leading-none ${
+              className={`inline-flex items-center justify-center px-1.5 py-0.5 rounded text-[10px] font-medium tabular-nums leading-none ${
                 isActive
                   ? 'bg-white/20 text-white'
-                  : 'bg-emerald-500/10 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300 border border-emerald-500/20'
+                  : 'bg-zinc-100 text-zinc-600 dark:bg-[#222736] dark:text-[#A0A6B5]'
               }`}
               title={automationTooltip}
             >
-              <Zap size={9} className="shrink-0" />
               {tabAutomation.count}
             </span>
           ) : null;
@@ -378,7 +376,7 @@ export default function ModuleTabs({ tabs = salesTabs, module, activeKey, active
                 aria-current={isActive ? 'page' : undefined}
                 title={tabTitle}
               >
-                {Icon && <Icon size={14} className={isActive ? 'text-white' : 'text-zinc-400 dark:text-[#6B7184]'} />}
+                {Icon && <Icon size={14} strokeWidth={1.75} className={isActive ? 'text-white' : 'text-current opacity-70'} />}
                 {item.label}
                 {automationBadge}
                 {nextBadge}
@@ -394,7 +392,7 @@ export default function ModuleTabs({ tabs = salesTabs, module, activeKey, active
               aria-current={isActive ? 'page' : undefined}
               title={tabTitle}
             >
-              {Icon && <Icon size={14} className={isActive ? 'text-white' : 'text-zinc-400 dark:text-[#6B7184]'} />}
+              {Icon && <Icon size={14} strokeWidth={1.75} className={isActive ? 'text-white' : 'text-current opacity-70'} />}
               {item.label}
               {automationBadge}
               {nextBadge}

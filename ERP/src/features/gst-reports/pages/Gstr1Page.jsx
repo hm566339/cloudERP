@@ -247,7 +247,7 @@ export default function Gstr1Page() {
           advancedContent={
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-3 pt-1">
               <div>
-                <label className="text-[8.8px] font-semibold text-zinc-600 dark:text-zinc-400 mb-1 block">
+                <label className="text-[10px] font-semibold text-zinc-600 dark:text-zinc-400 mb-1 block">
                   Invoice Type
                 </label>
                 <CustomSelect
@@ -263,7 +263,7 @@ export default function Gstr1Page() {
               </div>
 
               <div>
-                <label className="text-[8.8px] font-semibold text-zinc-600 dark:text-zinc-400 mb-1 block">
+                <label className="text-[10px] font-semibold text-zinc-600 dark:text-zinc-400 mb-1 block">
                   State Code
                 </label>
                 <input
@@ -277,7 +277,7 @@ export default function Gstr1Page() {
               </div>
 
               <div>
-                <label className="text-[8.8px] font-semibold text-zinc-600 dark:text-zinc-400 mb-1 block">
+                <label className="text-[10px] font-semibold text-zinc-600 dark:text-zinc-400 mb-1 block">
                   GST Rate (%)
                 </label>
                 <input
@@ -290,7 +290,7 @@ export default function Gstr1Page() {
               </div>
 
               <div>
-                <label className="text-[8.8px] font-semibold text-zinc-600 dark:text-zinc-400 mb-1 block">
+                <label className="text-[10px] font-semibold text-zinc-600 dark:text-zinc-400 mb-1 block">
                   HSN/SAC Code
                 </label>
                 <input
@@ -303,7 +303,7 @@ export default function Gstr1Page() {
               </div>
 
               <div>
-                <label className="text-[8.8px] font-semibold text-zinc-600 dark:text-zinc-400 mb-1 block">
+                <label className="text-[10px] font-semibold text-zinc-600 dark:text-zinc-400 mb-1 block">
                   Customer ID
                 </label>
                 <input

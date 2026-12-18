@@ -664,7 +664,7 @@ export default function SalesInvoiceDetails() {
 
                 <div className="bg-white dark:bg-[#161922] rounded-xl shadow-sm border border-zinc-200 dark:border-[#2A2F3D] overflow-hidden">
                   <div className="px-5 py-4 border-b border-zinc-100 dark:border-[#2A2F3D] bg-zinc-50/50 dark:bg-[#1D212C] flex items-center justify-between">
-                    <h3 className="text-[10.4px] font-bold text-zinc-800 dark:text-[#E6E8EE] uppercase tracking-wider">Payment History</h3>
+                    <h3 className="text-xs font-bold text-zinc-800 dark:text-[#E6E8EE] uppercase tracking-wider">Payment History</h3>
                     {outstandingAmount > 0 && (
                       <button
                         onClick={() => setSelectedInvoiceForPayment(inv)}
@@ -796,22 +796,22 @@ export default function SalesInvoiceDetails() {
                 {/* Top Level Inventory Movement */}
                 <div className="bg-white dark:bg-[#161922] rounded-xl shadow-sm border border-zinc-200 dark:border-[#2A2F3D] overflow-hidden">
                   <div className="px-5 py-4 border-b border-zinc-100 dark:border-[#2A2F3D] bg-zinc-50/50 dark:bg-[#1D212C]">
-                    <h3 className="text-[10.4px] font-bold text-zinc-800 dark:text-[#E6E8EE] uppercase tracking-wider">Inventory Stock Movements</h3>
+                    <h3 className="text-xs font-bold text-zinc-800 dark:text-[#E6E8EE] uppercase tracking-wider">Inventory Stock Movements</h3>
                   </div>
                   <div className="p-6">
                     <dl className="grid grid-cols-1 sm:grid-cols-3 gap-6">
                       <div className="flex flex-col gap-1">
-                        <dt className="text-[8.8px] font-bold text-zinc-500 dark:text-[#6B7184] uppercase tracking-wider">Stock Movement</dt>
+                        <dt className="text-[10px] font-bold text-zinc-500 dark:text-[#6B7184] uppercase tracking-wider">Stock Movement</dt>
                         <dd className="text-sm font-medium text-zinc-900 dark:text-[#E6E8EE]">{inventoryInfo.stockMovement || 'N/A'}</dd>
                       </div>
                       <div className="flex flex-col gap-1">
-                        <dt className="text-[8.8px] font-bold text-zinc-500 dark:text-[#6B7184] uppercase tracking-wider">Inventory Sync Status</dt>
+                        <dt className="text-[10px] font-bold text-zinc-500 dark:text-[#6B7184] uppercase tracking-wider">Inventory Sync Status</dt>
                         <dd className={`text-sm font-bold ${inventoryInfo.inventorySyncStatus === 'SUCCESS' ? 'text-emerald-600 dark:text-emerald-400' : inventoryInfo.inventorySyncStatus === 'FAILED' ? 'text-rose-600 dark:text-rose-400' : 'text-zinc-600 dark:text-[#A0A6B5]'}`}>
                           {inventoryInfo.inventorySyncStatus || 'N/A'}
                         </dd>
                       </div>
                       <div className="flex flex-col gap-1">
-                        <dt className="text-[8.8px] font-bold text-zinc-500 dark:text-[#6B7184] uppercase tracking-wider">Inventory Transaction ID</dt>
+                        <dt className="text-[10px] font-bold text-zinc-500 dark:text-[#6B7184] uppercase tracking-wider">Inventory Transaction ID</dt>
                         <dd className="text-sm font-mono text-zinc-700 dark:text-[#A0A6B5]">{inventoryInfo.inventoryTransactionId || 'N/A'}</dd>
                       </div>
                     </dl>
@@ -821,7 +821,7 @@ export default function SalesInvoiceDetails() {
                 {/* Line Items Inventory Details */}
                 <div className="bg-white dark:bg-[#161922] rounded-xl shadow-sm border border-zinc-200 dark:border-[#2A2F3D] overflow-hidden">
                   <div className="px-5 py-4 border-b border-zinc-100 dark:border-[#2A2F3D] bg-zinc-50/50 dark:bg-[#1D212C]">
-                    <h3 className="text-[10.4px] font-bold text-zinc-800 dark:text-[#E6E8EE] uppercase tracking-wider">Invoice Items Inventory</h3>
+                    <h3 className="text-xs font-bold text-zinc-800 dark:text-[#E6E8EE] uppercase tracking-wider">Invoice Items Inventory</h3>
                   </div>
                   {isEmpty(lineItems) ? (
                     <div className="p-6 text-center text-sm font-medium text-zinc-500 dark:text-[#6B7184]">
@@ -890,7 +890,7 @@ export default function SalesInvoiceDetails() {
             {activeTab === 'delivery' && (
               <div className="bg-white dark:bg-[#161922] rounded-xl shadow-sm border border-zinc-200 dark:border-[#2A2F3D] overflow-hidden max-w-4xl animate-in fade-in">
                 <div className="px-5 py-4 border-b border-zinc-100 dark:border-[#2A2F3D] bg-zinc-50/50 dark:bg-[#1D212C]">
-                  <h3 className="text-[10.4px] font-bold text-zinc-800 dark:text-[#E6E8EE] uppercase tracking-wider">Dispatch & Delivery Details</h3>
+                  <h3 className="text-xs font-bold text-zinc-800 dark:text-[#E6E8EE] uppercase tracking-wider">Dispatch & Delivery Details</h3>
                 </div>
                 <div className="p-6">
                   <dl className="grid grid-cols-1 sm:grid-cols-2 gap-6">
@@ -902,7 +902,7 @@ export default function SalesInvoiceDetails() {
                       ['Transport Doc No / LR', deliveryInfo.trackingNumber || deliveryInfo.lrNumber || deliveryInfo.transportDocNo || inv.transportDocNo || '-'],
                     ].map(([label, val]) => (
                       <div key={label} className="flex flex-col gap-1">
-                        <dt className="text-[8.8px] font-bold text-zinc-500 dark:text-[#6B7184] uppercase tracking-wider">{label}</dt>
+                        <dt className="text-[10px] font-bold text-zinc-500 dark:text-[#6B7184] uppercase tracking-wider">{label}</dt>
                         <dd className="text-sm font-medium text-zinc-900 dark:text-[#E6E8EE]">{val || '-'}</dd>
                       </div>
                     ))}
@@ -915,24 +915,24 @@ export default function SalesInvoiceDetails() {
             {activeTab === 'approval' && (
               <div className="bg-white dark:bg-[#161922] rounded-xl shadow-sm border border-zinc-200 dark:border-[#2A2F3D] overflow-hidden max-w-4xl animate-in fade-in">
                 <div className="px-5 py-4 border-b border-zinc-100 dark:border-[#2A2F3D] bg-zinc-50/50 dark:bg-[#1D212C]">
-                  <h3 className="text-[10.4px] font-bold text-zinc-800 dark:text-[#E6E8EE] uppercase tracking-wider">Approval Workflow</h3>
+                  <h3 className="text-xs font-bold text-zinc-800 dark:text-[#E6E8EE] uppercase tracking-wider">Approval Workflow</h3>
                 </div>
                 <div className="p-6">
                   <dl className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                     <div className="flex flex-col gap-1">
-                      <dt className="text-[8.8px] font-bold text-zinc-500 dark:text-[#6B7184] uppercase tracking-wider">Approval Status</dt>
+                      <dt className="text-[10px] font-bold text-zinc-500 dark:text-[#6B7184] uppercase tracking-wider">Approval Status</dt>
                       <dd className="mt-1"><StatusBadge status={approvalInfo.status || inv.status || 'APPROVED'} /></dd>
                     </div>
                     <div className="flex flex-col gap-1">
-                      <dt className="text-[8.8px] font-bold text-zinc-500 dark:text-[#6B7184] uppercase tracking-wider">Approved By</dt>
+                      <dt className="text-[10px] font-bold text-zinc-500 dark:text-[#6B7184] uppercase tracking-wider">Approved By</dt>
                       <dd className="text-sm font-medium text-zinc-900 dark:text-[#E6E8EE] mt-1">{approvalInfo.approvedBy || approvalInfo.approverName || inv.approverName || '-'}</dd>
                     </div>
                     <div className="flex flex-col gap-1">
-                      <dt className="text-[8.8px] font-bold text-zinc-500 dark:text-[#6B7184] uppercase tracking-wider">Approved Date</dt>
+                      <dt className="text-[10px] font-bold text-zinc-500 dark:text-[#6B7184] uppercase tracking-wider">Approved Date</dt>
                       <dd className="text-sm font-medium text-zinc-900 dark:text-[#E6E8EE] mt-1">{approvalInfo.approvedDate || inv.approvedAt ? new Date(approvalInfo.approvedDate || inv.approvedAt).toLocaleString() : '-'}</dd>
                     </div>
                     <div className="flex flex-col gap-1">
-                      <dt className="text-[8.8px] font-bold text-zinc-500 dark:text-[#6B7184] uppercase tracking-wider">Approval Notes</dt>
+                      <dt className="text-[10px] font-bold text-zinc-500 dark:text-[#6B7184] uppercase tracking-wider">Approval Notes</dt>
                       <dd className="text-sm font-medium text-zinc-900 dark:text-[#E6E8EE] mt-1">{approvalInfo.notes || approvalInfo.approvalNotes || '-'}</dd>
                     </div>
                   </dl>
@@ -985,19 +985,19 @@ export default function SalesInvoiceDetails() {
             {activeTab === 'audit' && (
               <div className="bg-white dark:bg-[#161922] rounded-xl shadow-sm border border-zinc-200 dark:border-[#2A2F3D] overflow-hidden animate-in fade-in max-w-4xl">
                 <div className="px-5 py-4 border-b border-zinc-100 dark:border-[#2A2F3D] bg-zinc-50/50 dark:bg-[#1D212C]">
-                  <h3 className="text-[10.4px] font-bold text-zinc-800 dark:text-[#E6E8EE] uppercase tracking-wider">Audit Trail</h3>
+                  <h3 className="text-xs font-bold text-zinc-800 dark:text-[#E6E8EE] uppercase tracking-wider">Audit Trail</h3>
                 </div>
                 <div className="p-6">
                   <dl className="grid grid-cols-1 md:grid-cols-2 gap-8">
                     <div>
-                      <dt className="text-[8.8px] font-bold text-zinc-500 dark:text-[#6B7184] uppercase tracking-wider mb-2">Created Information</dt>
+                      <dt className="text-[10px] font-bold text-zinc-500 dark:text-[#6B7184] uppercase tracking-wider mb-2">Created Information</dt>
                       <dd className="bg-zinc-50 dark:bg-[#1D212C] p-4 rounded-lg border border-zinc-100 dark:border-[#2A2F3D]">
                         <p className="text-sm font-medium text-zinc-900 dark:text-[#E6E8EE]">By: {auditInfo.createdBy || auditInfo.createdByName || inv.createdByName || '-'}</p>
                         <p className="text-xs text-zinc-500 dark:text-[#6B7184] mt-1">At: {auditInfo.createdAt || inv.createdAt ? new Date(auditInfo.createdAt || inv.createdAt).toLocaleString() : '-'}</p>
                       </dd>
                     </div>
                     <div>
-                      <dt className="text-[8.8px] font-bold text-zinc-500 dark:text-[#6B7184] uppercase tracking-wider mb-2">Last Updated Information</dt>
+                      <dt className="text-[10px] font-bold text-zinc-500 dark:text-[#6B7184] uppercase tracking-wider mb-2">Last Updated Information</dt>
                       <dd className="bg-zinc-50 dark:bg-[#1D212C] p-4 rounded-lg border border-zinc-100 dark:border-[#2A2F3D]">
                         <p className="text-sm font-medium text-zinc-900 dark:text-[#E6E8EE]">By: {auditInfo.updatedBy || auditInfo.updatedByName || inv.updatedByName || '-'}</p>
                         <p className="text-xs text-zinc-500 dark:text-[#6B7184] mt-1">At: {auditInfo.updatedAt || inv.updatedAt ? new Date(auditInfo.updatedAt || inv.updatedAt).toLocaleString() : '-'}</p>

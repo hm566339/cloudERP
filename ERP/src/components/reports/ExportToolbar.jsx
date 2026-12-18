@@ -11,7 +11,7 @@ export default function ExportToolbar({ options: rawOptions = [], exporting, can
           type="button"
           disabled={!!exporting}
           onClick={() => onExport(opt.id || opt.type)}
-          className="btn-secondary text-[9.6px] whitespace-nowrap"
+          className="btn-secondary text-[11px] whitespace-nowrap"
           title={opt.description}
         >
           {exporting === (opt.id || opt.type) ? <Loader2 size={14} className="animate-spin text-zinc-500 dark:text-[#A0A6B5]" /> : <Download size={14} className="text-zinc-500 dark:text-[#A0A6B5]" />}
@@ -22,7 +22,7 @@ export default function ExportToolbar({ options: rawOptions = [], exporting, can
         <button
           type="button"
           onClick={onPrint}
-          className="btn-secondary text-[9.6px] whitespace-nowrap"
+          className="btn-secondary text-[11px] whitespace-nowrap"
         >
           <Printer size={14} className="text-zinc-500 dark:text-[#A0A6B5]" />
           Print

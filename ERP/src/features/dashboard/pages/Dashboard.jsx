@@ -99,13 +99,13 @@ export default function Dashboard() {
   const outOfStockVal = invMetrics.find(m => m.label.toLowerCase().includes('out'))?.value || 0
 
   const allModules = [
-    { id: 'finance', name: 'Finance & Accounts', icon: Banknote, color: 'text-emerald-500', bg: 'bg-emerald-50', path: buildPath('accounts/dashboard') },
-    { id: 'hr', name: 'HR & Employees', icon: Building2, color: 'text-purple-500', bg: 'bg-purple-50', path: buildPath('hr') },
-    { id: 'inventory', name: 'Inventory Management', icon: Box, color: 'text-amber-500', bg: 'bg-amber-50', path: buildPath('inventory') },
-    { id: 'sales', name: 'Sales & CRM', icon: ShoppingCart, color: 'text-indigo-500', bg: 'bg-indigo-50', path: buildPath('sales-crm') },
-    { id: 'crm', name: 'Sales & CRM', icon: ShoppingCart, color: 'text-indigo-500', bg: 'bg-indigo-50', path: buildPath('sales-crm') },
-    { id: 'purchase', name: 'Purchase Management', icon: Briefcase, color: 'text-rose-500', bg: 'bg-rose-50', path: buildPath('purchases') },
-    { id: 'manufacturing', name: 'Manufacturing', icon: Factory, color: 'text-orange-500', bg: 'bg-orange-50', path: buildPath('manufacturing') },
+    { id: 'finance', name: 'Finance & Accounts', icon: Banknote, color: 'text-emerald-600 dark:text-emerald-400', bg: 'bg-emerald-50 dark:bg-emerald-950/40', path: buildPath('accounts/dashboard') },
+    { id: 'hr', name: 'HR & Employees', icon: Building2, color: 'text-sky-600 dark:text-sky-400', bg: 'bg-sky-50 dark:bg-sky-950/40', path: buildPath('hr') },
+    { id: 'inventory', name: 'Inventory Management', icon: Box, color: 'text-amber-600 dark:text-amber-400', bg: 'bg-amber-50 dark:bg-amber-950/40', path: buildPath('inventory') },
+    { id: 'sales', name: 'Sales & CRM', icon: ShoppingCart, color: 'text-[var(--color-primary)]', bg: 'bg-[var(--color-primary-light)]', path: buildPath('sales-crm') },
+    { id: 'crm', name: 'Sales & CRM', icon: ShoppingCart, color: 'text-[var(--color-primary)]', bg: 'bg-[var(--color-primary-light)]', path: buildPath('sales-crm') },
+    { id: 'purchase', name: 'Purchase Management', icon: Briefcase, color: 'text-rose-600 dark:text-rose-400', bg: 'bg-rose-50 dark:bg-rose-950/40', path: buildPath('purchases') },
+    { id: 'manufacturing', name: 'Manufacturing', icon: Factory, color: 'text-orange-600 dark:text-orange-400', bg: 'bg-orange-50 dark:bg-orange-950/40', path: buildPath('manufacturing') },
   ]
 
   // Filter out duplicates (e.g. sales and crm map to same path)
@@ -289,7 +289,7 @@ export default function Dashboard() {
                     <span className={`text-xs font-semibold text-center leading-snug line-clamp-2 ${isActive ? 'text-zinc-800 dark:text-[#E6E8EE]' : 'text-zinc-400 dark:text-[#6B7184]'}`}>
                       {config.name}
                     </span>
-                    <div className={`mt-2.5 flex items-center gap-1 text-[8.5px] font-semibold px-2 py-0.5 rounded-full ${
+                    <div className={`mt-2.5 flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-full ${
                       isActive
                         ? 'text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200/60 dark:border-emerald-900/60'
                         : 'text-zinc-500 dark:text-[#A0A6B5] bg-zinc-100 dark:bg-[#1D212C] border border-zinc-200/60 dark:border-[#2A2F3D]'

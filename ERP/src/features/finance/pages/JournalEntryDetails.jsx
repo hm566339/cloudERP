@@ -162,7 +162,7 @@ export default function JournalEntryDetails() {
               <StatusBadge status={journal.status} />
               <StatusBadge status={journal.isBalanced ? 'BALANCED' : 'UNBALANCED'} />
               {(journal.sourceModule || sourceTx.sourceNumber) && (
-                <span className="px-2.5 py-1 text-[8.8px] font-semibold rounded-md border bg-zinc-100 dark:bg-[#1D212C] text-zinc-700 dark:text-zinc-300 border-zinc-200 dark:border-[#2A2F3D] uppercase">
+                <span className="px-2.5 py-1 text-[10px] font-semibold rounded-md border bg-zinc-100 dark:bg-[#1D212C] text-zinc-700 dark:text-zinc-300 border-zinc-200 dark:border-[#2A2F3D] uppercase">
                   {journal.sourceModule || sourceTx.sourceModule || 'Source Tx'}
                 </span>
               )}
@@ -200,26 +200,26 @@ export default function JournalEntryDetails() {
                   onClick={() => setShowMoreActions(false)}
                 />
                 <div className="absolute right-0 top-full mt-1 w-56 bg-white dark:bg-[#1D212C] rounded-xl shadow-xl border border-zinc-200 dark:border-[#2A2F3D] py-1.5 z-40">
-                  <button className="w-full text-left px-4 py-2 text-[10.4px] font-medium text-zinc-700 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-[#222736] hover:text-blue-600 dark:hover:text-blue-400 flex items-center gap-2">
+                  <button className="w-full text-left px-4 py-2 text-xs font-medium text-zinc-700 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-[#222736] hover:text-blue-600 dark:hover:text-blue-400 flex items-center gap-2">
                      <Copy size={14} /> Clone Journal
                   </button>
-                  <button className="w-full text-left px-4 py-2 text-[10.4px] font-medium text-zinc-700 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-[#222736] hover:text-blue-600 dark:hover:text-blue-400 flex items-center gap-2">
+                  <button className="w-full text-left px-4 py-2 text-xs font-medium text-zinc-700 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-[#222736] hover:text-blue-600 dark:hover:text-blue-400 flex items-center gap-2">
                     <Building2 size={14} /> View General Ledger
                   </button>
                   <div className="h-px bg-zinc-100 dark:bg-[#2A2F3D] my-1" />
                   
                   {journal.status === 'DRAFT' && (
-                    <button onClick={() => { setShowMoreActions(false); handleAction(postMutation, 'Post'); }} className="w-full text-left px-4 py-2 text-[10.4px] font-medium text-emerald-600 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-950/30 flex items-center gap-2">
+                    <button onClick={() => { setShowMoreActions(false); handleAction(postMutation, 'Post'); }} className="w-full text-left px-4 py-2 text-xs font-medium text-emerald-600 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-950/30 flex items-center gap-2">
                       <CheckSquare size={14} /> Post Journal
                     </button>
                   )}
                   {journal.status === 'POSTED' && (
-                    <button onClick={() => { setShowMoreActions(false); handleAction(reverseMutation, 'Reverse'); }} className="w-full text-left px-4 py-2 text-[10.4px] font-medium text-amber-600 dark:text-amber-400 hover:bg-amber-50 dark:hover:bg-amber-950/30 flex items-center gap-2">
+                    <button onClick={() => { setShowMoreActions(false); handleAction(reverseMutation, 'Reverse'); }} className="w-full text-left px-4 py-2 text-xs font-medium text-amber-600 dark:text-amber-400 hover:bg-amber-50 dark:hover:bg-amber-950/30 flex items-center gap-2">
                       <RotateCcw size={14} /> Reverse Journal
                     </button>
                   )}
                   {journal.status !== 'CANCELLED' && journal.status !== 'REVERSED' && (
-                    <button onClick={() => { setShowMoreActions(false); handleAction(cancelMutation, 'Cancel'); }} className="w-full text-left px-4 py-2 text-[10.4px] font-medium text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/30 flex items-center gap-2">
+                    <button onClick={() => { setShowMoreActions(false); handleAction(cancelMutation, 'Cancel'); }} className="w-full text-left px-4 py-2 text-xs font-medium text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/30 flex items-center gap-2">
                       <XCircle size={14} /> Cancel Journal
                     </button>
                   )}
@@ -295,17 +295,17 @@ export default function JournalEntryDetails() {
             </div>
             <div className="p-2 flex flex-col">
               {journal.status === 'DRAFT' && (
-                <button onClick={() => setIsEditModalOpen(true)} className="w-full text-left px-4 py-2.5 text-[10.4px] font-medium text-zinc-700 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-[#222736] hover:text-blue-600 dark:hover:text-blue-400 rounded-md transition-colors flex items-center gap-2">
+                <button onClick={() => setIsEditModalOpen(true)} className="w-full text-left px-4 py-2.5 text-xs font-medium text-zinc-700 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-[#222736] hover:text-blue-600 dark:hover:text-blue-400 rounded-md transition-colors flex items-center gap-2">
                   <Edit size={14} /> Edit Journal
                 </button>
               )}
-              <button onClick={() => window.print()} className="w-full text-left px-4 py-2.5 text-[10.4px] font-medium text-zinc-700 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-[#222736] hover:text-blue-600 dark:hover:text-blue-400 rounded-md transition-colors flex items-center gap-2">
+              <button onClick={() => window.print()} className="w-full text-left px-4 py-2.5 text-xs font-medium text-zinc-700 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-[#222736] hover:text-blue-600 dark:hover:text-blue-400 rounded-md transition-colors flex items-center gap-2">
                 <Printer size={14} /> Print Journal
               </button>
-              <button className="w-full text-left px-4 py-2.5 text-[10.4px] font-medium text-zinc-700 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-[#222736] hover:text-blue-600 dark:hover:text-blue-400 rounded-md transition-colors flex items-center gap-2">
+              <button className="w-full text-left px-4 py-2.5 text-xs font-medium text-zinc-700 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-[#222736] hover:text-blue-600 dark:hover:text-blue-400 rounded-md transition-colors flex items-center gap-2">
                 <Download size={14} /> Export PDF
               </button>
-              <button className="w-full text-left px-4 py-2.5 text-[10.4px] font-medium text-zinc-700 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-[#222736] hover:text-blue-600 dark:hover:text-blue-400 rounded-md transition-colors flex items-center gap-2">
+              <button className="w-full text-left px-4 py-2.5 text-xs font-medium text-zinc-700 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-[#222736] hover:text-blue-600 dark:hover:text-blue-400 rounded-md transition-colors flex items-center gap-2">
                 <Building2 size={14} /> View General Ledger
               </button>
             </div>
@@ -320,7 +320,7 @@ export default function JournalEntryDetails() {
               <button
                 key={tab.id}
                 onClick={() => setActiveTab(tab.id)}
-                className={`flex items-center gap-2 px-5 py-3.5 text-[10.4px] font-semibold whitespace-nowrap border-b-2 transition-all ${
+                className={`flex items-center gap-2 px-5 py-3.5 text-xs font-semibold whitespace-nowrap border-b-2 transition-all ${
                   activeTab === tab.id
                     ? 'border-zinc-900 dark:border-blue-500 text-blue-700 dark:text-blue-400 bg-white dark:bg-[#161922] shadow-[0_-2px_0_0_rgba(37,99,235,0.02)_inset]'
                     : 'border-transparent text-zinc-500 dark:text-zinc-400 hover:text-zinc-800 dark:hover:text-zinc-200 hover:bg-zinc-100/50 dark:hover:bg-[#222736] hover:border-zinc-300 dark:hover:border-zinc-600'
@@ -417,7 +417,7 @@ export default function JournalEntryDetails() {
                   <div className="border border-zinc-200 dark:border-[#2A2F3D] rounded-xl overflow-hidden shadow-sm flex-1 flex flex-col">
                     <div className="overflow-x-auto flex-1">
                       <table className="w-full text-left text-sm whitespace-nowrap">
-                        <thead className="bg-zinc-50 dark:bg-[#1D212C] border-b border-zinc-200 dark:border-[#2A2F3D] text-[8.8px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider sticky top-0 z-10">
+                        <thead className="bg-zinc-50 dark:bg-[#1D212C] border-b border-zinc-200 dark:border-[#2A2F3D] text-[10px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider sticky top-0 z-10">
                           <tr>
                             <th className="px-4 py-3 text-center w-12">#</th>
                             <th className="px-4 py-3">Account Code</th>
@@ -483,7 +483,7 @@ export default function JournalEntryDetails() {
                     </div>
                     <div className="overflow-x-auto">
                       <table className="w-full text-left text-sm whitespace-nowrap">
-                        <thead className="bg-zinc-50 dark:bg-[#1D212C] border-b border-zinc-200 dark:border-[#2A2F3D] text-[8.8px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider">
+                        <thead className="bg-zinc-50 dark:bg-[#1D212C] border-b border-zinc-200 dark:border-[#2A2F3D] text-[10px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider">
                           <tr>
                             <th className="px-4 py-3">Account Code</th>
                             <th className="px-4 py-3">Account Name</th>
@@ -675,7 +675,7 @@ export default function JournalEntryDetails() {
                             <div className="pl-4">
                               <p className="text-sm font-bold text-zinc-900 dark:text-zinc-100">{log.action || 'Action Performed'}</p>
                               <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">{log.performedAt ? new Date(log.performedAt).toLocaleString() : '-'} by {log.performedBy || 'System'}</p>
-                              <p className="text-sm text-zinc-700 dark:text-zinc-300 mt-2 bg-zinc-50 dark:bg-[#1D212C] p-2 rounded border border-zinc-100 dark:border-[#2A2F3D] font-mono text-[8.8px] break-all">{log.details || '—'}</p>
+                              <p className="text-sm text-zinc-700 dark:text-zinc-300 mt-2 bg-zinc-50 dark:bg-[#1D212C] p-2 rounded border border-zinc-100 dark:border-[#2A2F3D] font-mono text-[10px] break-all">{log.details || '—'}</p>
                             </div>
                           </div>
                         ))}

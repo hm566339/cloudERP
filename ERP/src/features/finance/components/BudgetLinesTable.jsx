@@ -69,7 +69,7 @@ const BudgetLinesTable = ({ headerId }) => {
       </div>
       
       <div className="overflow-x-auto">
-        <table className="w-full text-left text-[11.2px]">
+        <table className="w-full text-left text-xs">
           <thead className="bg-zinc-50/50 dark:bg-[#1D212C]/50 border-b border-zinc-200 dark:border-[#2A2F3D]">
             <tr className="text-zinc-500 dark:text-zinc-400 font-semibold whitespace-nowrap">
               <th className="px-4 py-2.5">ACCOUNT</th>

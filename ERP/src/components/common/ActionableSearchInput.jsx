@@ -50,7 +50,7 @@ export default function ActionableSearchInput({
   return (
     <div className="relative group z-20" ref={containerRef}>
       {label && (
-        <label className="text-[8.8px] font-bold text-zinc-500 dark:text-[#A0A6B5] uppercase tracking-wider mb-1 block">
+        <label className="text-[10px] font-bold text-zinc-500 dark:text-[#A0A6B5] uppercase tracking-wider mb-1 block">
           {label}
         </label>
       )}
@@ -62,7 +62,7 @@ export default function ActionableSearchInput({
           value={localValue || ''}
           onChange={(e) => setLocalValue(e.target.value)}
           onFocus={() => setIsFocused(true)}
-          className="w-full h-9 pl-8 pr-8 bg-white dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] rounded-lg text-[10.4px] text-zinc-800 dark:text-[#E6E8EE] placeholder-zinc-400 dark:placeholder-[#6B7184] focus:border-zinc-400 dark:focus:border-[#4C8DFF] focus:ring-1 focus:ring-zinc-900/10 dark:focus:ring-[#4C8DFF]/20 outline-none transition-all"
+          className="w-full h-9 pl-8 pr-8 bg-white dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] rounded-lg text-xs text-zinc-800 dark:text-[#E6E8EE] placeholder-zinc-400 dark:placeholder-[#6B7184] focus:border-zinc-400 dark:focus:border-[#4C8DFF] focus:ring-1 focus:ring-zinc-900/10 dark:focus:ring-[#4C8DFF]/20 outline-none transition-all"
         />
         {localValue && (
           <button
@@ -89,11 +89,11 @@ export default function ActionableSearchInput({
           >
             <Plus size={16} className="text-zinc-600 dark:text-[#4C8DFF] mt-0.5 shrink-0" />
             <div className="min-w-0 flex-1">
-              <div className="font-semibold text-zinc-900 dark:text-[#E6E8EE] text-[10.4px] truncate">
+              <div className="font-semibold text-zinc-900 dark:text-[#E6E8EE] text-xs truncate">
                 {createTitle ? createTitle(localValue) : `Create "${localValue}"`}
               </div>
               {createSubtext && (
-                <div className="text-[8.8px] text-zinc-500 dark:text-[#A0A6B5] mt-0.5 truncate">
+                <div className="text-[10px] text-zinc-500 dark:text-[#A0A6B5] mt-0.5 truncate">
                   {createSubtext}
                 </div>
               )}

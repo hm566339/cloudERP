@@ -44,7 +44,7 @@ export default function LandingFeatures() {
                 <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#D8DFE6] dark:bg-[#22262C] border border-[#CBD3DC] dark:border-[#343A43] text-[#344454] dark:text-[#34B68A] text-[11px] font-bold uppercase tracking-wider mb-3">
                   Core Architecture Benefits
                 </span>
-                <h2 className="text-3xl sm:text-4xl lg:text-5xl font-display font-black text-[#344454] dark:text-white tracking-tight">
+                <h2 className="text-3xl sm:text-4xl lg:text-5xl font-display font-bold text-[#344454] dark:text-white tracking-tight">
                   Engineered for Modern Enterprise Scale
                 </h2>
                 <p className="text-xs sm:text-sm text-[#475768] dark:text-[#8B9BB4] mt-2 leading-relaxed">
@@ -57,7 +57,7 @@ export default function LandingFeatures() {
             </div>
           }
           footer={
-            <div className="mt-6 p-5 sm:p-6 rounded-3xl bg-[#F6F8FA] dark:bg-[#22262C] border border-[#CBD3DC] dark:border-[#343A43] flex flex-col sm:flex-row items-center justify-between gap-4 shadow-xs dark:shadow-none">
+            <div className="mt-6 p-5 sm:p-6 rounded-2xl bg-[#F6F8FA] dark:bg-[#22262C] border border-[#CBD3DC] dark:border-[#343A43] flex flex-col sm:flex-row items-center justify-between gap-4">
               <div className="flex flex-wrap items-center justify-center sm:justify-start gap-x-6 gap-y-2 text-xs font-semibold text-[#344454] dark:text-[#D8DFE6]">
                 <span className="flex items-center gap-1.5">
                   <CheckCircle2 size={14} className="text-[#34B68A] dark:text-[#34B68A]" />
@@ -87,10 +87,10 @@ export default function LandingFeatures() {
               return (
                 <div
                   key={i}
-                  className="w-[280px] sm:w-[310px] shrink-0 snap-start group p-6 rounded-3xl border border-[#CBD3DC] dark:border-[#343A43] bg-[#F6F8FA] dark:bg-[#22262C] hover:bg-[#FFFFFF] dark:hover:bg-[#292E35] hover:border-[#8B9BB4] dark:hover:border-[#34B68A]/60 hover:shadow-lg dark:hover:shadow-[0_15px_35px_rgba(0,0,0,0.5)] hover:-translate-y-1 transition-all duration-200 flex flex-col justify-between"
+                  className="w-[280px] sm:w-[310px] shrink-0 snap-start group p-6 rounded-2xl border border-[#CBD3DC] dark:border-[#343A43] bg-[#F6F8FA] dark:bg-[#22262C] hover:bg-[#FFFFFF] dark:hover:bg-[#292E35] hover:border-[#8B9BB4] dark:hover:border-[#34B68A]/60 transition-colors duration-150 flex flex-col justify-between"
                 >
                   <div>
-                    <div className="w-10 h-10 rounded-2xl bg-[#344454] dark:bg-[#292E35] text-white dark:text-[#34B68A] border dark:border-[#343A43] flex items-center justify-center font-bold text-xs mb-4 group-hover:scale-110 transition-transform">
+                    <div className="w-10 h-10 rounded-xl bg-[#344454] dark:bg-[#292E35] text-white dark:text-[#34B68A] border dark:border-[#343A43] flex items-center justify-center font-bold text-xs mb-4">
                       <Icon size={20} />
                     </div>
                     <h3 className="text-base font-bold text-[#344454] dark:text-[#E5E7EB] mb-2 group-hover:text-[#283542] dark:group-hover:text-white transition-colors">

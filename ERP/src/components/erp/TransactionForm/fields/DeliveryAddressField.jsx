@@ -124,7 +124,7 @@ export default function DeliveryAddressField({
 
   return (
     <div>
-      <label className="block mb-1 text-[8.5px] font-semibold text-zinc-700 dark:text-[#A0A6B5]">Delivery Address</label>
+      <label className="block mb-1 text-[10px] font-semibold text-zinc-700 dark:text-[#A0A6B5]">Delivery Address</label>
       {mode === 'existing' ? (
         <CustomSelect
           value={value || ''}
@@ -152,7 +152,7 @@ export default function DeliveryAddressField({
               onChange={event => updateCustomAddress(key, event.target.value)}
               placeholder={`${placeholder}${required ? ' *' : ''}`}
               disabled={disabled}
-              className="input-field w-full h-7 text-[8.8px]"
+              className="input-field w-full h-7 text-[10px]"
             />
           ))}
           <CustomSelect
@@ -163,7 +163,7 @@ export default function DeliveryAddressField({
             searchable
             disabled={disabled}
             className="w-full"
-            buttonClassName="w-full h-7 px-2 border border-zinc-200 dark:border-[#2A2F3D] rounded-md bg-white dark:bg-[#1D212C] text-[8.8px] text-zinc-800 dark:text-[#E6E8EE] flex items-center justify-between outline-none focus:border-zinc-400 dark:focus:border-[#4C8DFF] focus:ring-1 focus:ring-zinc-900/10 dark:focus:ring-[#4C8DFF]/20 disabled:bg-zinc-50 dark:disabled:bg-[#161922] disabled:text-zinc-400 dark:disabled:text-[#6B7184]"
+            buttonClassName="w-full h-7 px-2 border border-zinc-200 dark:border-[#2A2F3D] rounded-md bg-white dark:bg-[#1D212C] text-[10px] text-zinc-800 dark:text-[#E6E8EE] flex items-center justify-between outline-none focus:border-zinc-400 dark:focus:border-[#4C8DFF] focus:ring-1 focus:ring-zinc-900/10 dark:focus:ring-[#4C8DFF]/20 disabled:bg-zinc-50 dark:disabled:bg-[#161922] disabled:text-zinc-400 dark:disabled:text-[#6B7184]"
           />
           <label className="flex items-center gap-1.5 text-[8px] text-zinc-600 dark:text-[#A0A6B5]">
             <input

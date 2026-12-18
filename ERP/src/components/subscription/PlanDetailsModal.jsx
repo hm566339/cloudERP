@@ -96,13 +96,13 @@ export default function PlanDetailsModal({
             </div>
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <span className="text-[10.5px] font-semibold text-zinc-500 dark:text-[#6B7184] block">Companies Quota</span>
+                <span className="text-xs font-semibold text-zinc-500 dark:text-[#6B7184] block">Companies Quota</span>
                 <span className="text-sm font-black text-zinc-900 dark:text-[#E6E8EE]">
                   {formatPlanLimit(plan.maxCompanies, 'companies')}
                 </span>
               </div>
               <div>
-                <span className="text-[10.5px] font-semibold text-zinc-500 dark:text-[#6B7184] block">Users / Company Quota</span>
+                <span className="text-xs font-semibold text-zinc-500 dark:text-[#6B7184] block">Users / Company Quota</span>
                 <span className="text-sm font-black text-zinc-900 dark:text-[#E6E8EE]">
                   {formatPlanLimit(plan.maxUsersPerCompany, 'users')}
                 </span>
@@ -112,7 +112,7 @@ export default function PlanDetailsModal({
 
           {/* Modules List */}
           <div className="space-y-2">
-            <span className="text-[10.5px] font-bold text-zinc-400 dark:text-[#6B7184] uppercase tracking-wider block">
+            <span className="text-xs font-bold text-zinc-400 dark:text-[#6B7184] uppercase tracking-wider block">
               Entitled Modules ({activeModules.length})
             </span>
             <div className="grid grid-cols-2 gap-2">

@@ -135,12 +135,8 @@ export default function LandingHero({ children, onSelectModule }) {
         }
       `}</style>
 
-      {/* Subtle Background Dot-Grid & Soft Ambient Glow */}
-      <div className="absolute inset-0 hero-dot-grid opacity-30 dark:opacity-35 pointer-events-none z-0 [mask-image:radial-gradient(ellipse_75%_65%_at_50%_30%,black_40%,transparent_100%)]" />
-      <div className="absolute top-[-80px] left-1/2 -translate-x-1/2 w-full max-w-7xl h-[680px] pointer-events-none z-0 overflow-hidden">
-        <div className="absolute top-[5%] right-[10%] w-[460px] h-[420px] bg-[#34B68A]/15 dark:bg-[#34B68A]/20 rounded-full blur-[130px] animate-ambient-glow" />
-        <div className="absolute top-[20%] left-[6%] w-[360px] h-[360px] bg-[#8B9BB4]/25 dark:bg-[#34B68A]/10 rounded-full blur-[120px] animate-ambient-glow" style={{ animationDelay: '3.5s' }} />
-      </div>
+      {/* Subtle Background Dot-Grid */}
+      <div className="absolute inset-0 hero-dot-grid opacity-20 dark:opacity-25 pointer-events-none z-0 [mask-image:radial-gradient(ellipse_75%_65%_at_50%_30%,black_40%,transparent_100%)]" />
 
       {/* ── MAIN SPLIT HERO GRID ── */}
       <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -149,25 +145,22 @@ export default function LandingHero({ children, onSelectModule }) {
           <div className="lg:col-span-6 text-center lg:text-left">
             {/* Eyebrow Pill */}
             <div
-              className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#F6F8FA]/90 dark:bg-[#1C1F24]/90 border border-[#CBD3DC] dark:border-[#34B68A]/40 text-[#344454] dark:text-[#D8DFE6] text-[11px] font-semibold mb-5 shadow-sm backdrop-blur-md animate-hero-stagger"
+              className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#F6F8FA] dark:bg-[#1C1F24] border border-[#CBD3DC] dark:border-[#343A43] text-[#344454] dark:text-[#D8DFE6] text-[11px] font-semibold mb-5 animate-hero-stagger"
               style={{ animationDelay: '0ms' }}
             >
-              <span className="relative flex h-2 w-2">
-                <span className="animate-radar-pulse absolute inline-flex h-full w-full rounded-full bg-[#34B68A] dark:bg-[#34B68A] opacity-80" />
-                <span className="relative inline-flex rounded-full h-2 w-2 bg-[#34B68A] dark:bg-[#34B68A]" />
-              </span>
+              <span className="inline-flex rounded-full h-2 w-2 bg-[#2D9F78] dark:bg-[#34B68A]" />
               <span>Multi-Company Enterprise Cloud ERP</span>
-              <span className="text-[#34B68A] dark:text-[#34B68A]">•</span>
+              <span className="text-[#2D9F78] dark:text-[#34B68A]">•</span>
               <span className="font-mono text-[10px] text-[#475768] dark:text-[#8B9BB4]">v2.4 GST Ready</span>
             </div>
 
             {/* Display Headline */}
             <h1
-              className="text-4xl sm:text-5xl xl:text-[58px] font-display font-black tracking-tight text-[#344454] dark:text-white leading-[1.06] animate-hero-stagger"
+              className="text-4xl sm:text-5xl xl:text-[56px] font-display font-bold tracking-tight text-[#344454] dark:text-white leading-[1.08] animate-hero-stagger"
               style={{ animationDelay: '70ms' }}
             >
               <span className="block text-[#344454] dark:text-[#F6F8FA]">Unify Your Business.</span>
-              <span className="block mt-1 bg-gradient-to-r from-[#344454] via-[#34B68A] to-[#344454] dark:from-[#F6F8FA] dark:via-[#34B68A] dark:to-[#8B9BB4] bg-clip-text text-transparent animate-hero-gradient">
+              <span className="block mt-1 text-[#1E825D] dark:text-[#34B68A]">
                 Control Every Operation.
               </span>
             </h1>
@@ -187,7 +180,7 @@ export default function LandingHero({ children, onSelectModule }) {
             >
               <Link
                 to="/try-free"
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 h-12 rounded-xl bg-[#34B68A] text-[#17191D] text-sm font-bold hover:bg-[#34B68A] active:bg-[#2CA17A] transition-all duration-150 active:scale-[0.98] animate-cta-glow group shadow-md"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 h-12 rounded-xl bg-[#344454] hover:bg-[#283542] dark:bg-[#34B68A] dark:hover:bg-[#2CA17A] text-white dark:text-[#17191D] text-sm font-semibold transition-colors duration-150 group shadow-sm"
               >
                 <Sparkles size={16} className="text-[#17191D]" />
                 <span>Start 30-Day Free Trial</span>
@@ -226,15 +219,15 @@ export default function LandingHero({ children, onSelectModule }) {
               style={{ animationDelay: '300ms' }}
             >
               <div>
-                <div className="text-xl sm:text-2xl font-display font-black text-[#344454] dark:text-white">11</div>
+                <div className="text-xl sm:text-2xl font-display font-bold text-[#344454] dark:text-white">11</div>
                 <div className="text-[11px] font-medium text-[#6D7E8F] dark:text-[#8B9BB4]">Unified Modules</div>
               </div>
               <div>
-                <div className="text-xl sm:text-2xl font-display font-black text-[#34B68A] dark:text-[#34B68A]">100%</div>
+                <div className="text-xl sm:text-2xl font-display font-bold text-[#34B68A] dark:text-[#34B68A]">100%</div>
                 <div className="text-[11px] font-medium text-[#6D7E8F] dark:text-[#8B9BB4]">GST &amp; GL Sync</div>
               </div>
               <div>
-                <div className="text-xl sm:text-2xl font-display font-black text-[#344454] dark:text-white">4x</div>
+                <div className="text-xl sm:text-2xl font-display font-bold text-[#344454] dark:text-white">4x</div>
                 <div className="text-[11px] font-medium text-[#6D7E8F] dark:text-[#8B9BB4]">Trial Entities</div>
               </div>
             </div>
@@ -245,7 +238,7 @@ export default function LandingHero({ children, onSelectModule }) {
             className="lg:col-span-6 animate-hero-stagger"
             style={{ animationDelay: '220ms' }}
           >
-            <div className="rounded-3xl bg-[#F6F8FA]/95 dark:bg-[#22262C]/95 border border-[#CBD3DC] dark:border-[#343A43] p-5 sm:p-6 shadow-2xl dark:shadow-[0_24px_60px_rgba(0,0,0,0.55)] backdrop-blur-md space-y-4 relative overflow-hidden">
+            <div className="rounded-2xl bg-[#F6F8FA]/95 dark:bg-[#22262C]/95 border border-[#CBD3DC] dark:border-[#343A43] p-5 sm:p-6 shadow-2xl dark:shadow-[0_24px_60px_rgba(0,0,0,0.55)] backdrop-blur-md space-y-4 relative overflow-hidden">
               {/* Top Auto-Advance Progress Line */}
               <div className="absolute top-0 left-0 right-0 h-1 bg-[#E2E7EC] dark:bg-[#292E35]">
                 <div
@@ -317,7 +310,7 @@ export default function LandingHero({ children, onSelectModule }) {
                         {activeSpotlight.delta}
                       </span>
                     </div>
-                    <div className="text-lg sm:text-xl font-display font-black text-[#344454] dark:text-white mt-1">
+                    <div className="text-lg sm:text-xl font-display font-bold text-[#344454] dark:text-white mt-1">
                       {activeSpotlight.metricValue}
                     </div>
                   </div>

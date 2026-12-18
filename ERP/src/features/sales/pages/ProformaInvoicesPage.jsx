@@ -78,7 +78,7 @@ const ProformaInvoiceOverview = ({ pi, isLoading, isError, onRetry }) => {
       ) : isError ? (
         <div className="flex flex-col items-center justify-center py-10 text-center">
           <p className="text-sm font-medium text-zinc-600 dark:text-[#A0A6B5]">Unable to load Proforma Invoice details.</p>
-          <button onClick={onRetry} className="mt-3 h-9 px-3 text-[10.4px] font-semibold text-zinc-600 dark:text-[#A0A6B5] hover:text-zinc-900 dark:hover:text-[#E6E8EE] bg-white dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] rounded-lg hover:bg-zinc-50 dark:hover:bg-[#222736] transition-all flex items-center gap-2">
+          <button onClick={onRetry} className="mt-3 h-9 px-3 text-xs font-semibold text-zinc-600 dark:text-[#A0A6B5] hover:text-zinc-900 dark:hover:text-[#E6E8EE] bg-white dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] rounded-lg hover:bg-zinc-50 dark:hover:bg-[#222736] transition-all flex items-center gap-2">
             <RefreshCw size={14} /> Retry
           </button>
         </div>

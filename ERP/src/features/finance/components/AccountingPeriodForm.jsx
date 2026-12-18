@@ -131,14 +131,14 @@ export default function AccountingPeriodForm({ initialData, onSubmit, onCancel, 
                       setFiscalYearFormData(prev => ({ ...prev, fiscalYear: searchTerm || '' }));
                       setIsFiscalYearFormOpen(true);
                     }}
-                    className="w-full text-left px-3 py-2 text-[10.4px] text-zinc-700 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-[#222736] hover:text-zinc-900 dark:hover:text-white transition-colors flex items-center gap-2"
+                    className="w-full text-left px-3 py-2 text-xs text-zinc-700 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-[#222736] hover:text-zinc-900 dark:hover:text-white transition-colors flex items-center gap-2"
                   >
                     <div className="w-6 h-6 rounded-md bg-primary/10 flex items-center justify-center shrink-0">
                       <Plus size={14} className="text-primary" />
                     </div>
                     <div className="flex flex-col min-w-0">
                       <span className="font-semibold truncate">Create {searchTerm ? `"${searchTerm}"` : 'New Fiscal Year'}</span>
-                      <span className="text-[8.8px] text-zinc-500 dark:text-zinc-400">Add as new fiscal year</span>
+                      <span className="text-[10px] text-zinc-500 dark:text-zinc-400">Add as new fiscal year</span>
                     </div>
                   </button>
                 );
@@ -151,7 +151,7 @@ export default function AccountingPeriodForm({ initialData, onSubmit, onCancel, 
 
         {/* Period Name */}
         <div className="space-y-1 w-full">
-          <label className="text-[10.4px] font-semibold text-zinc-700 dark:text-zinc-300">
+          <label className="text-xs font-semibold text-zinc-700 dark:text-zinc-300">
             Period Name <span className="text-red-500">*</span>
           </label>
           <input
@@ -160,7 +160,7 @@ export default function AccountingPeriodForm({ initialData, onSubmit, onCancel, 
             value={formData.periodName}
             onChange={handleChange}
             disabled={isLoading}
-            className={`w-full h-9 px-3 bg-white dark:bg-[#161922] border rounded-lg text-[10.4px] font-medium text-zinc-800 dark:text-[#E6E8EE] outline-none transition-colors ${
+            className={`w-full h-9 px-3 bg-white dark:bg-[#161922] border rounded-lg text-xs font-medium text-zinc-800 dark:text-[#E6E8EE] outline-none transition-colors ${
               errors.periodName ? 'border-red-500 focus:border-red-500' : 'border-zinc-200 dark:border-[#2A2F3D] focus:border-zinc-400 dark:focus:border-zinc-500 focus:ring-1 focus:ring-zinc-900/10 dark:focus:ring-white/10'
             } disabled:bg-zinc-50 dark:disabled:bg-[#1D212C] disabled:text-zinc-500 dark:disabled:text-zinc-400`}
             placeholder="e.g. Jan 2026"
@@ -170,7 +170,7 @@ export default function AccountingPeriodForm({ initialData, onSubmit, onCancel, 
 
         {/* Start Date */}
         <div className="space-y-1 w-full">
-          <label className="text-[10.4px] font-semibold text-zinc-700 dark:text-zinc-300">
+          <label className="text-xs font-semibold text-zinc-700 dark:text-zinc-300">
             Start Date <span className="text-red-500">*</span>
           </label>
           <input
@@ -179,7 +179,7 @@ export default function AccountingPeriodForm({ initialData, onSubmit, onCancel, 
             value={formData.startDate}
             onChange={handleChange}
             disabled={isLoading}
-            className={`w-full h-9 px-3 bg-white dark:bg-[#161922] border rounded-lg text-[10.4px] font-medium text-zinc-800 dark:text-[#E6E8EE] outline-none transition-colors ${
+            className={`w-full h-9 px-3 bg-white dark:bg-[#161922] border rounded-lg text-xs font-medium text-zinc-800 dark:text-[#E6E8EE] outline-none transition-colors ${
               errors.startDate ? 'border-red-500 focus:border-red-500' : 'border-zinc-200 dark:border-[#2A2F3D] focus:border-zinc-400 dark:focus:border-zinc-500 focus:ring-1 focus:ring-zinc-900/10 dark:focus:ring-white/10'
             } disabled:bg-zinc-50 dark:disabled:bg-[#1D212C] disabled:text-zinc-500 dark:disabled:text-zinc-400`}
           />
@@ -188,7 +188,7 @@ export default function AccountingPeriodForm({ initialData, onSubmit, onCancel, 
         
         {/* End Date */}
         <div className="space-y-1 w-full">
-          <label className="text-[10.4px] font-semibold text-zinc-700 dark:text-zinc-300">
+          <label className="text-xs font-semibold text-zinc-700 dark:text-zinc-300">
             End Date <span className="text-red-500">*</span>
           </label>
           <input
@@ -197,7 +197,7 @@ export default function AccountingPeriodForm({ initialData, onSubmit, onCancel, 
             value={formData.endDate}
             onChange={handleChange}
             disabled={isLoading}
-            className={`w-full h-9 px-3 bg-white dark:bg-[#161922] border rounded-lg text-[10.4px] font-medium text-zinc-800 dark:text-[#E6E8EE] outline-none transition-colors ${
+            className={`w-full h-9 px-3 bg-white dark:bg-[#161922] border rounded-lg text-xs font-medium text-zinc-800 dark:text-[#E6E8EE] outline-none transition-colors ${
               errors.endDate ? 'border-red-500 focus:border-red-500' : 'border-zinc-200 dark:border-[#2A2F3D] focus:border-zinc-400 dark:focus:border-zinc-500 focus:ring-1 focus:ring-zinc-900/10 dark:focus:ring-white/10'
             } disabled:bg-zinc-50 dark:disabled:bg-[#1D212C] disabled:text-zinc-500 dark:disabled:text-zinc-400`}
           />
@@ -211,7 +211,7 @@ export default function AccountingPeriodForm({ initialData, onSubmit, onCancel, 
           type="button"
           onClick={onCancel}
           disabled={isLoading}
-          className="px-5 py-2 text-[10.4px] font-bold text-zinc-700 dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-white hover:bg-zinc-200/50 dark:hover:bg-[#222736] bg-white dark:bg-[#1D212C] border border-zinc-300 dark:border-[#2A2F3D] rounded-md transition-all active:scale-95 disabled:opacity-50"
+          className="px-5 py-2 text-xs font-bold text-zinc-700 dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-white hover:bg-zinc-200/50 dark:hover:bg-[#222736] bg-white dark:bg-[#1D212C] border border-zinc-300 dark:border-[#2A2F3D] rounded-md transition-all active:scale-95 disabled:opacity-50"
         >
           Cancel
         </button>
@@ -219,7 +219,7 @@ export default function AccountingPeriodForm({ initialData, onSubmit, onCancel, 
           type="submit"
           form="accounting-period-form"
           disabled={isLoading}
-          className="flex items-center justify-center gap-2 px-5 py-2 text-[10.4px] font-bold text-white bg-zinc-900 dark:bg-[#4C8DFF] hover:bg-zinc-800 dark:hover:bg-[#3A78E6] rounded-md transition-all active:scale-95 disabled:opacity-50"
+          className="flex items-center justify-center gap-2 px-5 py-2 text-xs font-bold text-white bg-zinc-900 dark:bg-[#4C8DFF] hover:bg-zinc-800 dark:hover:bg-[#3A78E6] rounded-md transition-all active:scale-95 disabled:opacity-50"
         >
           {isLoading ? (
             <>
@@ -247,38 +247,38 @@ export default function AccountingPeriodForm({ initialData, onSubmit, onCancel, 
             <div className="flex-1 overflow-y-auto px-6 py-5 custom-scrollbar bg-white dark:bg-[#161922]">
               <form id="inline-fiscal-year-form" onSubmit={handleCreateFiscalYearSubmit} className="flex flex-col gap-y-4">
                 <div className="space-y-1 w-full">
-                  <label className="text-[10.4px] font-semibold text-zinc-700 dark:text-zinc-300">Fiscal Year <span className="text-red-500">*</span></label>
+                  <label className="text-xs font-semibold text-zinc-700 dark:text-zinc-300">Fiscal Year <span className="text-red-500">*</span></label>
                   <input
                     type="text"
                     name="fiscalYear"
                     value={fiscalYearFormData.fiscalYear}
                     onChange={handleFiscalYearFormChange}
-                    className="w-full h-9 px-3 bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-lg text-[10.4px] font-medium text-zinc-800 dark:text-[#E6E8EE] outline-none focus:border-zinc-400 dark:focus:border-zinc-500 focus:ring-1 focus:ring-zinc-900/10 dark:focus:ring-white/10 transition-colors"
+                    className="w-full h-9 px-3 bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-lg text-xs font-medium text-zinc-800 dark:text-[#E6E8EE] outline-none focus:border-zinc-400 dark:focus:border-zinc-500 focus:ring-1 focus:ring-zinc-900/10 dark:focus:ring-white/10 transition-colors"
                     placeholder="e.g. 2026-2027"
                     required
                   />
                 </div>
                 
                 <div className="space-y-1 w-full">
-                  <label className="text-[10.4px] font-semibold text-zinc-700 dark:text-zinc-300">Start Date <span className="text-red-500">*</span></label>
+                  <label className="text-xs font-semibold text-zinc-700 dark:text-zinc-300">Start Date <span className="text-red-500">*</span></label>
                   <input
                     type="date"
                     name="startDate"
                     value={fiscalYearFormData.startDate}
                     onChange={handleFiscalYearFormChange}
-                    className="w-full h-9 px-3 bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-lg text-[10.4px] font-medium text-zinc-800 dark:text-[#E6E8EE] outline-none focus:border-zinc-400 dark:focus:border-zinc-500 focus:ring-1 focus:ring-zinc-900/10 dark:focus:ring-white/10 transition-colors"
+                    className="w-full h-9 px-3 bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-lg text-xs font-medium text-zinc-800 dark:text-[#E6E8EE] outline-none focus:border-zinc-400 dark:focus:border-zinc-500 focus:ring-1 focus:ring-zinc-900/10 dark:focus:ring-white/10 transition-colors"
                     required
                   />
                 </div>
                 
                 <div className="space-y-1 w-full">
-                  <label className="text-[10.4px] font-semibold text-zinc-700 dark:text-zinc-300">End Date <span className="text-red-500">*</span></label>
+                  <label className="text-xs font-semibold text-zinc-700 dark:text-zinc-300">End Date <span className="text-red-500">*</span></label>
                   <input
                     type="date"
                     name="endDate"
                     value={fiscalYearFormData.endDate}
                     onChange={handleFiscalYearFormChange}
-                    className="w-full h-9 px-3 bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-lg text-[10.4px] font-medium text-zinc-800 dark:text-[#E6E8EE] outline-none focus:border-zinc-400 dark:focus:border-zinc-500 focus:ring-1 focus:ring-zinc-900/10 dark:focus:ring-white/10 transition-colors"
+                    className="w-full h-9 px-3 bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-lg text-xs font-medium text-zinc-800 dark:text-[#E6E8EE] outline-none focus:border-zinc-400 dark:focus:border-zinc-500 focus:ring-1 focus:ring-zinc-900/10 dark:focus:ring-white/10 transition-colors"
                     required
                   />
                 </div>
@@ -291,7 +291,7 @@ export default function AccountingPeriodForm({ initialData, onSubmit, onCancel, 
                     onChange={handleFiscalYearFormChange}
                     className="w-4 h-4 text-zinc-900 rounded border-zinc-300 dark:border-[#2A2F3D] focus:ring-zinc-900 dark:focus:ring-[#4C8DFF]"
                   />
-                  <span className="text-[10.4px] font-semibold text-zinc-700 dark:text-zinc-300 group-hover:text-zinc-900 dark:group-hover:text-white transition-colors">
+                  <span className="text-xs font-semibold text-zinc-700 dark:text-zinc-300 group-hover:text-zinc-900 dark:group-hover:text-white transition-colors">
                     Mark this Fiscal Year as Closed
                   </span>
                 </label>
@@ -301,7 +301,7 @@ export default function AccountingPeriodForm({ initialData, onSubmit, onCancel, 
                 <button
                   type="button"
                   onClick={() => setIsFiscalYearFormOpen(false)}
-                  className="px-5 py-2 text-[10.4px] font-bold text-zinc-700 dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-white hover:bg-zinc-200/50 dark:hover:bg-[#222736] bg-white dark:bg-[#1D212C] border border-zinc-300 dark:border-[#2A2F3D] rounded-md transition-all active:scale-95 disabled:opacity-50"
+                  className="px-5 py-2 text-xs font-bold text-zinc-700 dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-white hover:bg-zinc-200/50 dark:hover:bg-[#222736] bg-white dark:bg-[#1D212C] border border-zinc-300 dark:border-[#2A2F3D] rounded-md transition-all active:scale-95 disabled:opacity-50"
                 >
                   Cancel
                 </button>
@@ -309,7 +309,7 @@ export default function AccountingPeriodForm({ initialData, onSubmit, onCancel, 
                   type="submit"
                   form="inline-fiscal-year-form"
                   disabled={isCreatingFiscalYear}
-                  className="flex items-center justify-center gap-2 px-5 py-2 text-[10.4px] font-bold text-white bg-zinc-900 dark:bg-[#4C8DFF] hover:bg-zinc-800 dark:hover:bg-[#3A78E6] rounded-md transition-all active:scale-95 disabled:opacity-50"
+                  className="flex items-center justify-center gap-2 px-5 py-2 text-xs font-bold text-white bg-zinc-900 dark:bg-[#4C8DFF] hover:bg-zinc-800 dark:hover:bg-[#3A78E6] rounded-md transition-all active:scale-95 disabled:opacity-50"
                 >
                   {isCreatingFiscalYear && (
                     <span className="animate-spin w-4 h-4 border-2 border-white border-t-transparent rounded-full" />

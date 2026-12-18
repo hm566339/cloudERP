@@ -253,7 +253,7 @@ export default function FinancialStatementTable({
                               )}
                               {showCategory && (
                                 <td className="py-2.5 px-4 text-zinc-500 dark:text-[#A0A6B5]">
-                                  <span className="inline-flex items-center text-[8.5px] uppercase font-bold px-2 py-0.5 rounded bg-zinc-100 dark:bg-[#1D212C] text-zinc-600 dark:text-[#A0A6B5] border border-zinc-200 dark:border-[#2A2F3D]">
+                                  <span className="inline-flex items-center text-[10px] uppercase font-bold px-2 py-0.5 rounded bg-zinc-100 dark:bg-[#1D212C] text-zinc-600 dark:text-[#A0A6B5] border border-zinc-200 dark:border-[#2A2F3D]">
                                     {row.accountType || row.category || 'General'}
                                   </span>
                                 </td>

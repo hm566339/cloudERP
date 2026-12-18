@@ -482,7 +482,7 @@ export default function GeneralLedger() {
         <div className="flex flex-col gap-0.5 font-mono text-zinc-800 dark:text-[#E6E8EE]">
           <span className="font-semibold">{row.voucherNumber || '—'}</span>
           {val ? (
-            <span className="text-zinc-500 dark:text-[#6B7184] text-[8.5px] uppercase font-semibold">
+            <span className="text-zinc-500 dark:text-[#6B7184] text-[10px] uppercase font-semibold">
               UTR: {val}
             </span>
           ) : null}
@@ -502,7 +502,7 @@ export default function GeneralLedger() {
               {val || row.description || `${voucherTypeDisplay ? voucherTypeDisplay + ' - ' : ''}${row.accountName || '—'}`}
             </div>
             {voucherTypeDisplay && (
-              <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[7.5px] font-bold uppercase tracking-wider bg-zinc-100 dark:bg-[#1D212C] text-zinc-600 dark:text-[#A0A6B5] border border-zinc-200 dark:border-[#2A2F3D]">
+              <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-zinc-100 dark:bg-[#1D212C] text-zinc-600 dark:text-[#A0A6B5] border border-zinc-200 dark:border-[#2A2F3D]">
                 {voucherTypeDisplay}
               </span>
             )}
@@ -784,7 +784,7 @@ export default function GeneralLedger() {
                     if (!filters.accountId) { setError("Please select an account first."); return; }
                     window.print();
                   }}
-                  className="h-9 px-3 text-[10.4px] font-semibold text-zinc-600 dark:text-[#A0A6B5] hover:text-zinc-900 dark:hover:text-[#E6E8EE] bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-lg hover:bg-zinc-50 dark:hover:bg-[#222736] transition-all flex items-center gap-1.5 active:scale-95 shadow-2xs"
+                  className="h-9 px-3 text-xs font-semibold text-zinc-600 dark:text-[#A0A6B5] hover:text-zinc-900 dark:hover:text-[#E6E8EE] bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-lg hover:bg-zinc-50 dark:hover:bg-[#222736] transition-all flex items-center gap-1.5 active:scale-95 shadow-2xs"
                   title="Print Report"
                 >
                   <Printer size={14} />

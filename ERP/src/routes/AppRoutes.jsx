@@ -103,6 +103,9 @@ const GlobalCrmDefaultsPage = lazy(
 const PlatformUserManualPage = lazy(
   () => import("../features/super-admin/pages/PlatformUserManualPage"),
 );
+const SuperAdminSettingsPage = lazy(
+  () => import("../features/super-admin/pages/SuperAdminSettingsPage"),
+);
 
 // ─── Dashboard ────────────────────────────────────────────────────────────────
 const Dashboard = lazy(() => import("../features/dashboard/pages/Dashboard"));
@@ -503,6 +506,11 @@ function CompanyProfileRedirect() {
   return <Navigate to={`/company/${encodeURIComponent(companyId || '')}/profile`} replace />;
 }
 
+function CompanySettingsRedirect({ sub = 'general' }) {
+  const { companyId } = useParams();
+  return <Navigate to={`/company/${encodeURIComponent(companyId || '')}/settings/${sub}`} replace />;
+}
+
 export default function AppRoutes() {
   const isRehydrated = useAppSelector(selectIsRehydrated);
   const sessionStatus = useAppSelector(state => state.auth.sessionStatus);
@@ -627,6 +635,7 @@ export default function AppRoutes() {
     };
   }, [sessionStatus, isPublicPage, activeCompanyId, currentUserId, hasHrModule]);
 
+  const resolvedTheme = useAppSelector((s) => s.theme?.resolvedTheme || 'light');
   const shouldSkipAppearance = !activeOrgId || isPublicPage;
   const { data: orgAppearance } = useGetOrganizationAppearanceQuery(
     activeOrgId ? { organizationId: activeOrgId } : undefined,
@@ -635,17 +644,24 @@ export default function AppRoutes() {
     }
   );
 
+  // Sync organization appearance only when org context, ERP/public boundary, or backend appearance changes
+  // (never re-apply stale backend appearanceMode on every internal route navigation)
   React.useEffect(() => {
     if (activeOrgId && !isPublicPage) {
       if (orgAppearance) {
-        dispatch(applyAllAppearanceSettings({ ...orgAppearance, orgId: activeOrgId }));
+        dispatch(applyAllAppearanceSettings({ ...orgAppearance, orgId: activeOrgId, _preserveUserMode: true }));
       } else {
         dispatch(setOrganizationId(activeOrgId));
       }
-    } else if (isPublicPage && isPublicLandingPath(currentPath)) {
-      applyLandingSageTheme();
     }
-  }, [activeOrgId, isPublicPage, currentPath, orgAppearance, dispatch]);
+  }, [activeOrgId, isPublicPage, orgAppearance, dispatch]);
+
+  // Keep public landing pages on the Slate/Sage landing palette while respecting user's light/dark mode
+  React.useEffect(() => {
+    if (isPublicPage && isPublicLandingPath(currentPath)) {
+      applyLandingSageTheme(resolvedTheme);
+    }
+  }, [isPublicPage, currentPath, resolvedTheme]);
 
   const [authTimedOut, setAuthTimedOut] = React.useState(false);
 
@@ -1098,21 +1114,21 @@ export default function AppRoutes() {
             <Route path="reports/bs" element={<BalanceSheet />} />
 
             {/* Utility */}
-            <Route path="settings" element={<Navigate to="general" replace />} />
+            <Route path="settings" element={<CompanySettingsRedirect sub="general" />} />
             <Route path="settings/general" element={<GeneralSettings />} />
             <Route path="settings/security" element={<SecuritySettings />} />
             <Route path="settings/security/features" element={<FeatureList />} />
             <Route path="settings/security/permissions" element={<PermissionList />} />
             <Route path="settings/notifications" element={<NotificationsSettings />} />
             <Route path="settings/security/roles" element={<RolePermissionsSettings />} />
-            <Route path="settings/security/users" element={<Navigate to="/settings/security/roles" replace />} />
+            <Route path="settings/security/users" element={<CompanySettingsRedirect sub="security/roles" />} />
             <Route path="settings/integrations" element={<IntegrationsSettings />} />
             <Route path="settings/audit-logs" element={<AuditLogsSettings />} />
             <Route path="settings/preferences" element={<PreferencesSettings />} />
             <Route path="settings/appearance" element={<AppearanceSettings />} />
             <Route path="settings/guide" element={<UserManualGuidePage />} />
-            <Route path="settings/themes" element={<Navigate to="settings/appearance" replace />} />
-            <Route path="settings/appearance-themes" element={<Navigate to="settings/appearance" replace />} />
+            <Route path="settings/themes" element={<CompanySettingsRedirect sub="appearance" />} />
+            <Route path="settings/appearance-themes" element={<CompanySettingsRedirect sub="appearance" />} />
             <Route path="settings/plans" element={<SubscriptionPlansSettings />} />
             <Route path="settings/sales" element={<SalesSettings />} />
             <Route path="settings/account" element={<SalesSettings />} />
@@ -1171,8 +1187,11 @@ export default function AppRoutes() {
             <Route path="integrations/providers" element={<GlobalIntegrationProvidersPage />} />
 
             <Route path="reports" element={<FinancialReports />} />
+            <Route path="plans" element={<SubscriptionPlansSettings />} />
+            <Route path="system-logs" element={<SystemLogsPage />} />
             <Route path="audit-logs" element={<AuditLogsPage />} />
-            <Route path="settings" element={<SettingsPage />} />
+            <Route path="settings" element={<SuperAdminSettingsPage />} />
+            <Route path="settings/*" element={<SuperAdminSettingsPage />} />
             <Route path="profile" element={<ProfilePage />} />
           </Route>
 

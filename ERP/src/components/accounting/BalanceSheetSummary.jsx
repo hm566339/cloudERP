@@ -76,12 +76,12 @@ export default function BalanceSheetSummary({
         </div>
         <div>
           {isEquationBalanced ? (
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 text-[9.5px] font-bold uppercase rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-400 dark:border-emerald-800/50">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 text-[11px] font-bold uppercase rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-400 dark:border-emerald-800/50">
               <CheckCircle2 size={12} />
               Balanced (Assets = L + E)
             </span>
           ) : (
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 text-[9.5px] font-bold uppercase rounded-md bg-rose-50 text-rose-700 border border-rose-200 dark:bg-rose-950/40 dark:text-rose-400 dark:border-rose-800/50">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 text-[11px] font-bold uppercase rounded-md bg-rose-50 text-rose-700 border border-rose-200 dark:bg-rose-950/40 dark:text-rose-400 dark:border-rose-800/50">
               <AlertCircle size={12} />
               Out of Balance: Diff {formatINR(difference)}
             </span>
@@ -99,7 +99,7 @@ export default function BalanceSheetSummary({
               className="bg-white dark:bg-[#1D212C] p-3.5 rounded-lg border border-zinc-200/80 dark:border-[#2A2F3D] shadow-2xs flex flex-col justify-between"
             >
               <div className="flex items-center justify-between gap-2 mb-1.5">
-                <span className="text-[9.5px] font-bold text-zinc-500 dark:text-[#A0A6B5] uppercase tracking-wider">
+                <span className="text-[11px] font-bold text-zinc-500 dark:text-[#A0A6B5] uppercase tracking-wider">
                   {kpi.label}
                 </span>
                 <div className={`p-1 rounded-md ${kpi.bg}`}>
@@ -113,7 +113,7 @@ export default function BalanceSheetSummary({
                 </span>
                 {kpi.badge && (
                   <span
-                    className={`inline-flex items-center gap-1 px-1.5 py-0.2 rounded text-[8.5px] font-bold uppercase tracking-wider ${
+                    className={`inline-flex items-center gap-1 px-1.5 py-0.2 rounded text-[10px] font-bold uppercase tracking-wider ${
                       kpi.isSuccess
                         ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-400'
                         : 'bg-rose-50 text-rose-700 dark:bg-rose-950/40 dark:text-rose-400'

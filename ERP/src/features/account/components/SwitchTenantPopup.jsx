@@ -599,7 +599,7 @@ function normalizeCompanyRecord(c) {
                       {comp.name}
                     </p>
                   </div>
-                  <p className="text-[9.5px] text-zinc-400 dark:text-[#A0A6B5] truncate mt-0.5">
+                  <p className="text-[11px] text-zinc-400 dark:text-[#A0A6B5] truncate mt-0.5">
                     Code: <span className="font-mono">{comp.code}</span>
                   </p>
                 </div>
@@ -627,7 +627,7 @@ function normalizeCompanyRecord(c) {
       </div>
 
       {/* ── Bottom Footer Summary ── */}
-      <div className="px-3.5 py-2 border-t border-[#D5D8CA] dark:border-[#2A2F3D] bg-[#EDEEE4]/50 dark:bg-[#1D212C]/40 flex items-center justify-between text-[9.5px] text-zinc-400 dark:text-[#A0A6B5]">
+      <div className="px-3.5 py-2 border-t border-[#D5D8CA] dark:border-[#2A2F3D] bg-[#EDEEE4]/50 dark:bg-[#1D212C]/40 flex items-center justify-between text-[11px] text-zinc-400 dark:text-[#A0A6B5]">
         <span>{companyList.length} total {companyList.length === 1 ? 'company' : 'companies'}</span>
         {isSwitching ? (
           <span className="flex items-center gap-1.5 text-blue-600 dark:text-[#4C8DFF] font-medium">

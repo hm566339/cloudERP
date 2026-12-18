@@ -784,7 +784,7 @@ export default function SalesInvoices() {
                 <button
                   onClick={handleBulkEmail}
                   disabled={isProcessingBulk}
-                  className="btn-secondary flex items-center gap-1.5 h-9 px-3 text-[10.4px] bg-white dark:bg-[#1D212C] text-zinc-700 dark:text-[#E6E8EE] border border-zinc-200 dark:border-[#2A2F3D] rounded-lg hover:bg-zinc-50 dark:hover:bg-[#222736] disabled:opacity-50 transition-colors"
+                  className="btn-secondary flex items-center gap-1.5 h-9 px-3 text-xs bg-white dark:bg-[#1D212C] text-zinc-700 dark:text-[#E6E8EE] border border-zinc-200 dark:border-[#2A2F3D] rounded-lg hover:bg-zinc-50 dark:hover:bg-[#222736] disabled:opacity-50 transition-colors"
                   title="Send via Email"
                 >
                   {isProcessingBulk ? <RefreshCw size={16} className="animate-spin" /> : <Mail size={16} />}
@@ -793,7 +793,7 @@ export default function SalesInvoices() {
                 <button
                   onClick={handleBulkDownload}
                   disabled={isProcessingBulk}
-                  className="btn-secondary flex items-center gap-1.5 h-9 px-3 text-[10.4px] bg-white dark:bg-[#1D212C] text-zinc-700 dark:text-[#E6E8EE] border border-zinc-200 dark:border-[#2A2F3D] rounded-lg hover:bg-zinc-50 dark:hover:bg-[#222736] disabled:opacity-50 transition-colors"
+                  className="btn-secondary flex items-center gap-1.5 h-9 px-3 text-xs bg-white dark:bg-[#1D212C] text-zinc-700 dark:text-[#E6E8EE] border border-zinc-200 dark:border-[#2A2F3D] rounded-lg hover:bg-zinc-50 dark:hover:bg-[#222736] disabled:opacity-50 transition-colors"
                   title="Download PDF"
                 >
                   {isProcessingBulk ? <RefreshCw size={16} className="animate-spin" /> : <Download size={16} />}

@@ -879,7 +879,7 @@ export default function PurchaseRequests() {
         title="Reject Purchase Requisition"
         maxWidth="max-w-md"
       >
-        <label className="block text-[10.4px] font-bold text-zinc-700 mb-1">
+        <label className="block text-xs font-bold text-zinc-700 mb-1">
           Rejection Reason <span className="text-rose-500">*</span>
         </label>
         <textarea
@@ -887,7 +887,7 @@ export default function PurchaseRequests() {
           onChange={(e) => setRejectReason(e.target.value)}
           placeholder="Enter rejection reason..."
           rows={4}
-          className="w-full px-3 py-2 bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-lg text-[10.4px] text-zinc-800 focus:border-zinc-400 focus:ring-1 focus:ring-zinc-900/10 outline-none transition-all resize-none"
+          className="w-full px-3 py-2 bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-lg text-xs text-zinc-800 focus:border-zinc-400 focus:ring-1 focus:ring-zinc-900/10 outline-none transition-all resize-none"
         />
         <div className="flex justify-end gap-3 mt-4">
           <button

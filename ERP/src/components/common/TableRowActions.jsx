@@ -194,7 +194,7 @@ export default function TableRowActions({
                     action.onClick();
                     setIsOpen(false);
                   }}
-                  className={`w-[calc(100%-12px)] mx-1.5 my-0.5 text-left px-3 py-2 rounded-lg text-[10.4px] font-medium transition-colors flex items-center gap-2
+                  className={`w-[calc(100%-12px)] mx-1.5 my-0.5 text-left px-3 py-2 rounded-lg text-xs font-medium transition-colors flex items-center gap-2
                     ${action.disabled
                       ? 'text-zinc-400 cursor-not-allowed opacity-60'
                       : action.className ? action.className : 'text-zinc-700 hover:bg-zinc-100 hover:text-zinc-900'

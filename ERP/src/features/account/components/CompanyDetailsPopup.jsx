@@ -6,7 +6,7 @@ import { selectAccountSelectedCompany } from '../store/accountCompanySlice'
 function Row({ label, value }) {
   return (
     <div className="flex items-center justify-between gap-2">
-      <span className="text-[8.8px] font-semibold text-[var(--color-text-secondary)] dark:text-[#A0A6B5] uppercase whitespace-nowrap">{label}</span>
+      <span className="text-[10px] font-semibold text-[var(--color-text-secondary)] dark:text-[#A0A6B5] uppercase whitespace-nowrap">{label}</span>
       <span className="text-xs font-medium text-[var(--color-text-primary)] dark:text-[#E6E8EE] text-right truncate max-w-[112px]">{value || '—'}</span>
     </div>
   )
@@ -38,7 +38,7 @@ export default function CompanyDetailsPopup({ open }) {
       <div className="px-4 py-3 border-b border-[var(--color-border)] dark:border-[#2A2F3D] flex items-center justify-between gap-2">
         <span className="text-sm font-bold text-[var(--color-text-primary)] dark:text-[#E6E8EE] truncate">{company.companyName}</span>
         <span
-          className={`shrink-0 inline-flex items-center gap-1 text-[8.8px] font-semibold px-2 py-0.5 rounded-full ${
+          className={`shrink-0 inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-full ${
             company.active ? 'bg-emerald-50 dark:bg-[#34C38F]/15 text-emerald-700 dark:text-[#34C38F]' : 'bg-red-50 dark:bg-[#F0616D]/15 text-red-700 dark:text-[#F0616D]'
           }`}
         >
