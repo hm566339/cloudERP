@@ -362,4 +362,4 @@ export default function FeatureAccessTab({ user, onRefresh }) {
       )}
     </div>
   );
-}
+}
