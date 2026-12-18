@@ -42,6 +42,7 @@ function StatCard({
   loading = false,
   subtitle = null,
   description = null,
+  compact = false,
 }) {
   const styles = CARD_VARIANTS[variant] || CARD_VARIANTS.default;
 
@@ -67,19 +68,49 @@ function StatCard({
       return icon;
     }
     const IconComponent = icon || Activity;
-    return <IconComponent size={16} />;
+    return <IconComponent size={compact ? 14 : 15} />;
   };
+
+  if (compact) {
+    return (
+      <div
+        className={`
+        card px-3 py-2.5 cursor-default min-w-0 bg-[var(--color-surface)] border border-[var(--color-border)] rounded-lg
+        border-l-[2.5px] ${styles.border}
+        transition-colors duration-150 flex items-center gap-2.5
+        `}
+      >
+        <div className={`w-7 h-7 rounded-md ${styles.icon} flex items-center justify-center flex-shrink-0`}>
+          {renderIcon()}
+        </div>
+        <div className="min-w-0 flex-1">
+          <p className="text-[11px] font-medium text-[var(--color-text-secondary)] truncate leading-tight">
+            {label || title}
+          </p>
+          <p className="text-base font-bold text-[var(--color-text-primary)] leading-tight tracking-tight mt-0.5 truncate">
+            {value}
+          </p>
+        </div>
+        {trend && effectiveTrendValue && (
+          <div className={`flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[10px] font-semibold shrink-0 ${styles.badge}`}>
+            <TrendIcon size={10} />
+            {effectiveTrendValue}
+          </div>
+        )}
+      </div>
+    );
+  }
 
   return (
     <div
       className={`
-      card p-4 cursor-default min-w-0 bg-[var(--color-surface)] border border-[var(--color-border)] rounded-xl
+      card p-3.5 cursor-default min-w-0 bg-[var(--color-surface)] border border-[var(--color-border)] rounded-xl
       border-l-[2.5px] ${styles.border}
       transition-colors duration-150
       `}
     >
-      <div className="flex items-start justify-between mb-2">
-        <div className={`w-8 h-8 rounded-lg ${styles.icon} flex items-center justify-center flex-shrink-0`}>
+      <div className="flex items-center justify-between mb-1.5">
+        <div className={`w-7 h-7 rounded-lg ${styles.icon} flex items-center justify-center flex-shrink-0`}>
           {renderIcon()}
         </div>
 
@@ -91,13 +122,13 @@ function StatCard({
         )}
       </div>
 
-      <p className="text-xl font-bold text-[var(--color-text-primary)] leading-none mb-1 tracking-tight">
+      <p className="text-lg font-bold text-[var(--color-text-primary)] leading-tight mb-0.5 tracking-tight">
         {value}
       </p>
-      <p className="text-xs font-medium text-[var(--color-text-secondary)]">{label || title}</p>
+      <p className="text-xs font-medium text-[var(--color-text-secondary)] truncate">{label || title}</p>
 
       {effectiveSubtitle && (
-        <p className="text-xs text-[var(--color-text-muted)] mt-1">{effectiveSubtitle}</p>
+        <p className="text-[11px] text-[var(--color-text-muted)] mt-0.5 truncate">{effectiveSubtitle}</p>
       )}
     </div>
   );

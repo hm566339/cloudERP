@@ -422,8 +422,8 @@ function AccountDashboard() {
                   const liquidityCards = enriched.filter((c) => c.meta.group === 'liquidity');
                   const operationCards = enriched.filter((c) => c.meta.group === 'operations');
 
-                  const renderCardGroup = (items, gridColsClass) => (
-                    <div className={`grid ${gridColsClass} gap-3`}>
+                  const renderCardGroup = (items, gridColsClass, compact = false) => (
+                    <div className={`grid ${gridColsClass} gap-2.5`}>
                       {items.map(({ card, idx, variant, trend, trendDir, formattedValue }) => (
                         <StatCard
                           key={card.id || idx}
@@ -433,37 +433,38 @@ function AccountDashboard() {
                           trend={trend ? trendDir : null}
                           trendValue={trend ? `${trend.value}%` : null}
                           variant={variant}
+                          compact={compact}
                         />
                       ))}
                     </div>
                   );
 
                   return (
-                    <div className="space-y-4">
+                    <div className="space-y-3.5">
                       {primaryCards.length > 0 && (
                         <div>
-                          <p className="text-[11px] font-semibold uppercase tracking-wider text-[var(--color-text-muted)] mb-2">
+                          <p className="text-[11px] font-semibold uppercase tracking-wider text-[var(--color-text-muted)] mb-1.5">
                             Financial Overview
                           </p>
-                          {renderCardGroup(primaryCards, 'grid-cols-1 xs:grid-cols-2 lg:grid-cols-4')}
+                          {renderCardGroup(primaryCards, 'grid-cols-1 xs:grid-cols-2 lg:grid-cols-4', false)}
                         </div>
                       )}
 
                       {liquidityCards.length > 0 && (
                         <div>
-                          <p className="text-[11px] font-semibold uppercase tracking-wider text-[var(--color-text-muted)] mb-2">
+                          <p className="text-[11px] font-semibold uppercase tracking-wider text-[var(--color-text-muted)] mb-1.5">
                             Cash, Banking &amp; Tax
                           </p>
-                          {renderCardGroup(liquidityCards, 'grid-cols-1 xs:grid-cols-2 sm:grid-cols-3 lg:grid-cols-5')}
+                          {renderCardGroup(liquidityCards, 'grid-cols-1 xs:grid-cols-2 sm:grid-cols-3 lg:grid-cols-5', true)}
                         </div>
                       )}
 
                       {operationCards.length > 0 && (
                         <div>
-                          <p className="text-[11px] font-semibold uppercase tracking-wider text-[var(--color-text-muted)] mb-2">
+                          <p className="text-[11px] font-semibold uppercase tracking-wider text-[var(--color-text-muted)] mb-1.5">
                             Operations &amp; Controls
                           </p>
-                          {renderCardGroup(operationCards, 'grid-cols-1 xs:grid-cols-2 sm:grid-cols-3 lg:grid-cols-4')}
+                          {renderCardGroup(operationCards, 'grid-cols-1 xs:grid-cols-2 sm:grid-cols-3 lg:grid-cols-4', true)}
                         </div>
                       )}
                     </div>
@@ -528,6 +529,7 @@ function AccountDashboard() {
                         dataKeys={CHART_DATA_KEYS}
                         xAxisKey="label"
                         colors={chartColors}
+                        height={180}
                       />
                       </div>
                     );
