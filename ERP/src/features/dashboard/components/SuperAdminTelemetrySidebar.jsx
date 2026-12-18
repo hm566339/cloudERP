@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import {
   Activity, Server, Database, Radio, Cpu, Zap,
   Building2, Users, Layers, ShieldCheck, Globe, ChevronRight,
+  Plus, Briefcase, Network,
 } from "lucide-react";
 
 export default function SuperAdminTelemetrySidebar({

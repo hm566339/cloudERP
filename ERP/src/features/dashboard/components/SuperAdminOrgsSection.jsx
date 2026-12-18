@@ -1,6 +1,6 @@
 import React from "react";
 import { Link } from "react-router-dom";
-import { Building2, ChevronRight, ArrowRight, Search, XCircle, Plus } from "lucide-react";
+import { Building2, ChevronRight, ArrowRight, Search, XCircle, Plus, Briefcase } from "lucide-react";
 import { TableSkeleton } from "../../../components/common/SkeletonLoader";
 import DataTablePagination from "../../../components/data-table/DataTablePagination";
 import { getSerialNumber } from "../../../utils/serialNumberHelper";
