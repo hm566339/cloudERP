@@ -90,10 +90,66 @@ function getMappedPath(title, originalPath) {
 }
 
 const CHART_DATA_KEYS = ['value'];
-const EXPENSE_CHART_COLORS = ['#C66B62'];
-const REVENUE_CHART_COLORS = ['#2E3D28'];
-const CASH_FLOW_COLORS = ['#A9B887'];
-const DEFAULT_CHART_COLORS = ['#2E3D28', '#A9B887', '#74865A'];
+const EXPENSE_CHART_COLORS = ['#E11D48'];
+const REVENUE_CHART_COLORS = ['#059669'];
+const CASH_FLOW_COLORS = ['#0284C7'];
+const RECEIVABLE_CHART_COLORS = ['#0D9488'];
+const DEFAULT_CHART_COLORS = ['#059669', '#0284C7', '#D97706'];
+
+function getCardMeta(card, rawVal) {
+  const key = `${card?.id || ''} ${card?.title || ''}`.toLowerCase();
+  const numVal = typeof rawVal === 'number' ? rawVal : Number(rawVal);
+
+  // Determine group & currency formatting
+  const isPrimary =
+    key.includes('revenue') ||
+    key.includes('expense') ||
+    key.includes('receivable') ||
+    key.includes('payable');
+
+  const isLiquidity =
+    key.includes('cash') ||
+    key.includes('bank') ||
+    key.includes('collection') ||
+    key.includes('payment') ||
+    key.includes('gst') ||
+    key.includes('tax');
+
+  const isCurrency =
+    isPrimary ||
+    isLiquidity;
+
+  // Semantic variant
+  let variant = 'default';
+  if (key.includes('revenue') || key.includes('collection') || key.includes('health')) {
+    variant = 'success';
+  } else if (key.includes('expense') || key.includes('payable') || key.includes('payment')) {
+    variant = !Number.isNaN(numVal) && numVal > 0 ? 'warning' : 'default';
+  } else if (key.includes('gst') || key.includes('tax') || key.includes('approval')) {
+    variant = !Number.isNaN(numVal) && numVal > 0 ? 'warning' : 'default';
+  } else if (key.includes('receivable') || key.includes('cash') || key.includes('bank')) {
+    variant = 'info';
+  }
+
+  return {
+    group: isPrimary ? 'primary' : isLiquidity ? 'liquidity' : 'operations',
+    isCurrency,
+    variant,
+  };
+}
+
+function formatCardValue(val, isCurrency) {
+  if (val === null || val === undefined) return isCurrency ? '₹0' : '0';
+  if (typeof val === 'number') {
+    const formatted = val.toLocaleString('en-IN');
+    return isCurrency ? `₹${formatted}` : formatted;
+  }
+  const str = String(val).trim();
+  if (isCurrency && /^\d[\d,.]*$/.test(str)) {
+    return `₹${str}`;
+  }
+  return str;
+}
 
 // ══════════════════════════════════════════════════════════════════
 // MAIN DASHBOARD COMPONENT
@@ -255,7 +311,7 @@ function AccountDashboard() {
   }, [approvals]);
 
   return (
-    <div className="flex flex-col h-full bg-[#E8E9DF] dark:bg-[#0F1117]">
+    <div className="flex flex-col h-full bg-[var(--color-bg)]">
       {/* ────────── Page Header ────────── */}
       <PageHeader
         title={isSuperAdmin ? 'Super Admin Dashboard' : 'Account Dashboard'}
@@ -276,79 +332,54 @@ function AccountDashboard() {
         </div>
       </PageHeader>
 
-      <div className="flex-1 overflow-auto space-y-4 p-4">
-        {/* Profile + Security Row */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <div className="bg-[var(--color-surface)] rounded-xl border border-[var(--color-border)] md:col-span-2 overflow-hidden min-w-0">
-            <div className="px-4 py-3 border-b border-[var(--color-border)] bg-[var(--color-surface-2)]/60 flex items-center gap-2.5">
-              <div className="w-8 h-8 rounded-lg bg-[var(--color-surface)] border border-[var(--color-border)] flex items-center justify-center text-[var(--color-primary)] shrink-0">
-                <User size={16} />
-              </div>
-              <div>
-                <h3 className="text-sm font-semibold text-[var(--color-text-primary)]">Personal Information</h3>
-                <p className="text-xs text-[var(--color-text-muted)]">Your profile details</p>
-              </div>
+      <div className="flex-1 overflow-auto space-y-5 p-4 lg:p-5">
+        {/* Compact Account & Security Strip */}
+        <div className="bg-[var(--color-surface)] rounded-xl border border-[var(--color-border)] px-4 py-3 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="w-10 h-10 rounded-full bg-[var(--color-primary)]/10 border border-[var(--color-primary)]/20 flex items-center justify-center text-[var(--color-primary)] shrink-0">
+              <User size={18} />
             </div>
-            <div className="p-4">
-              <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
-                <div>
-                  <label className="text-[10px] font-semibold text-[var(--color-text-muted)] uppercase tracking-wider">Full Name</label>
-                  <p className="text-sm font-semibold text-[var(--color-text-primary)] mt-1">
-                    {currentUser?.fullName || currentUser?.name || currentUser?.displayName || (currentUser?.firstName || currentUser?.lastName ? `${currentUser.firstName || ''} ${currentUser.lastName || ''}`.trim() : null) || currentUser?.username || 'Unknown'}
-                  </p>
-                </div>
-                <div>
-                  <label className="text-[10px] font-semibold text-[var(--color-text-muted)] uppercase tracking-wider">Email Address</label>
-                  <p className="text-sm font-semibold text-[var(--color-text-primary)] mt-1 truncate">{currentUser?.email || 'N/A'}</p>
-                </div>
-                <div>
-                  <label className="text-[10px] font-semibold text-[var(--color-text-muted)] uppercase tracking-wider">Role</label>
-                  <div className="mt-1">
-                    <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium capitalize bg-[var(--color-surface-2)] text-[var(--color-text-primary)] border border-[var(--color-border)]">
-                      {roleLabel}
-                    </span>
-                  </div>
-                </div>
-                <div>
-                  <label className="text-[10px] font-semibold text-[var(--color-text-muted)] uppercase tracking-wider">Modules</label>
-                  <p className="text-sm font-semibold text-[var(--color-text-primary)] mt-1">{accessibleModuleCount} accessible</p>
-                </div>
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="text-sm font-semibold text-[var(--color-text-primary)] truncate">
+                  {currentUser?.fullName || currentUser?.name || currentUser?.displayName || (currentUser?.firstName || currentUser?.lastName ? `${currentUser.firstName || ''} ${currentUser.lastName || ''}`.trim() : null) || currentUser?.username || 'Unknown'}
+                </span>
+                <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-medium capitalize bg-[var(--color-surface-2)] text-[var(--color-text-secondary)] border border-[var(--color-border)]">
+                  {roleLabel}
+                </span>
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-medium bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border border-emerald-200/70 dark:border-emerald-800/50">
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+                  Secure
+                </span>
+              </div>
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs text-[var(--color-text-muted)] mt-0.5">
+                <span className="truncate">{currentUser?.email || 'N/A'}</span>
+                <span>•</span>
+                <span>{accessibleModuleCount} modules accessible</span>
               </div>
             </div>
           </div>
 
-          <div className="bg-[var(--color-surface)] rounded-xl border border-[var(--color-border)] overflow-hidden min-w-0">
-            <div className="px-4 py-3 border-b border-[var(--color-border)] bg-[var(--color-surface-2)]/60 flex items-center gap-2.5">
-              <div className="w-8 h-8 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200/70 dark:border-emerald-800/50 flex items-center justify-center text-emerald-600 dark:text-emerald-400 shrink-0">
-                <Shield size={16} />
-              </div>
-              <div>
-                <h3 className="text-sm font-semibold text-[var(--color-text-primary)]">Security Status</h3>
-                <p className="text-xs text-[var(--color-text-muted)]">Account protection</p>
-              </div>
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
+            <div className="hidden sm:flex items-center gap-1.5">
+              {rbac.permissions.slice(0, 3).map(p => (
+                <span key={p} className="text-[10px] font-semibold uppercase tracking-wider px-2 py-1 rounded bg-[var(--color-surface-2)] text-[var(--color-text-secondary)] border border-[var(--color-border)]">
+                  {p}
+                </span>
+              ))}
+              {rbac.permissions.length > 3 && (
+                <span className="text-[10px] font-semibold uppercase tracking-wider px-2 py-1 rounded bg-[var(--color-surface-2)] text-[var(--color-text-muted)] border border-[var(--color-border)]">
+                  +{rbac.permissions.length - 3}
+                </span>
+              )}
             </div>
-            <div className="p-4">
-              <div className="flex items-center gap-2 mb-3">
-                <span className="w-2 h-2 rounded-full bg-emerald-500 ring-2 ring-emerald-500/20" />
-                <span className="text-sm font-semibold text-[var(--color-text-primary)]">Account is secure</span>
-              </div>
-              <div className="flex flex-wrap gap-2 mb-5">
-                {rbac.permissions.slice(0, 3).map(p => (
-                  <span key={p} className="text-[10px] font-bold uppercase tracking-wider px-2 py-1 rounded bg-[var(--color-surface-2)] dark:bg-[#1D212C] text-[var(--color-text-primary)] dark:text-[#A0A6B5] border border-[var(--color-border)] dark:border-[#2A2F3D]">
-                    {p}
-                  </span>
-                ))}
-                {rbac.permissions.length > 3 && (
-                  <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-1 rounded bg-[var(--color-surface-2)] dark:bg-[#1D212C] text-[var(--color-text-primary)] dark:text-[#A0A6B5] border border-[var(--color-border)] dark:border-[#2A2F3D]">
-                    +{rbac.permissions.length - 3} MORE
-                  </span>
-                )}
-              </div>
-              <button className="w-full inline-flex justify-center items-center px-4 py-2 border border-[var(--color-border)] dark:border-[#2A2F3D] shadow-sm text-sm font-medium rounded-md text-[var(--color-text-primary)] dark:text-[#E6E8EE] bg-[var(--color-surface)] dark:bg-[#1D212C] hover:bg-[var(--color-surface-2)] dark:hover:bg-[#222736] focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[var(--color-primary)]/15 transition-colors">
-                <Key size={14} className="mr-2 text-[var(--color-primary)]" />
-                Change Password
-              </button>
-            </div>
+            <button
+              type="button"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 border border-[var(--color-border)] text-xs font-medium rounded-lg text-[var(--color-text-primary)] bg-[var(--color-surface)] hover:bg-[var(--color-surface-2)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/30 transition-colors"
+            >
+              <Key size={13} className="text-[var(--color-primary)]" />
+              Change Password
+            </button>
           </div>
         </div>
 
@@ -367,30 +398,81 @@ function AccountDashboard() {
                   ))}
                 </div>
               ) : cards.length > 0 ? (
-                <div className="grid grid-cols-1 xs:grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3.5">
-                  {cards.map((card, idx) => {
-                    const val = card.data?.value ?? card.data ?? 0;
+                (() => {
+                  const enriched = cards.map((card, idx) => {
+                    const rawVal = card.data?.value ?? card.data ?? 0;
                     const trend = card.data?.trend;
                     const trendDir = trend?.direction === 'UP' ? 'up' : trend?.direction === 'DOWN' ? 'down' : 'neutral';
-                    const variant = trendDir === 'up' ? 'success' : trendDir === 'down' ? 'danger' : 'default';
+                    const meta = getCardMeta(card, rawVal);
+                    const variant = trend
+                      ? (trendDir === 'up' ? 'success' : trendDir === 'down' ? 'danger' : meta.variant)
+                      : meta.variant;
+                    return {
+                      card,
+                      idx,
+                      meta,
+                      variant,
+                      trend,
+                      trendDir,
+                      formattedValue: formatCardValue(rawVal, meta.isCurrency),
+                    };
+                  });
 
-                    return (
-                      <StatCard
-                        key={card.id || idx}
-                        title={card.title}
-                        value={typeof val === 'number' ? val.toLocaleString('en-IN') : val}
-                        icon={getIconForWidget(card)}
-                        trend={trend ? trendDir : null}
-                        trendValue={trend ? `${trend.value}%` : null}
-                        variant={variant}
-                      />
-                    );
-                  })}
-                </div>
+                  const primaryCards = enriched.filter((c) => c.meta.group === 'primary');
+                  const liquidityCards = enriched.filter((c) => c.meta.group === 'liquidity');
+                  const operationCards = enriched.filter((c) => c.meta.group === 'operations');
+
+                  const renderCardGroup = (items, gridColsClass) => (
+                    <div className={`grid ${gridColsClass} gap-3`}>
+                      {items.map(({ card, idx, variant, trend, trendDir, formattedValue }) => (
+                        <StatCard
+                          key={card.id || idx}
+                          title={card.title}
+                          value={<span className="tabular-nums">{formattedValue}</span>}
+                          icon={getIconForWidget(card)}
+                          trend={trend ? trendDir : null}
+                          trendValue={trend ? `${trend.value}%` : null}
+                          variant={variant}
+                        />
+                      ))}
+                    </div>
+                  );
+
+                  return (
+                    <div className="space-y-4">
+                      {primaryCards.length > 0 && (
+                        <div>
+                          <p className="text-[11px] font-semibold uppercase tracking-wider text-[var(--color-text-muted)] mb-2">
+                            Financial Overview
+                          </p>
+                          {renderCardGroup(primaryCards, 'grid-cols-1 xs:grid-cols-2 lg:grid-cols-4')}
+                        </div>
+                      )}
+
+                      {liquidityCards.length > 0 && (
+                        <div>
+                          <p className="text-[11px] font-semibold uppercase tracking-wider text-[var(--color-text-muted)] mb-2">
+                            Cash, Banking &amp; Tax
+                          </p>
+                          {renderCardGroup(liquidityCards, 'grid-cols-1 xs:grid-cols-2 sm:grid-cols-3 lg:grid-cols-5')}
+                        </div>
+                      )}
+
+                      {operationCards.length > 0 && (
+                        <div>
+                          <p className="text-[11px] font-semibold uppercase tracking-wider text-[var(--color-text-muted)] mb-2">
+                            Operations &amp; Controls
+                          </p>
+                          {renderCardGroup(operationCards, 'grid-cols-1 xs:grid-cols-2 sm:grid-cols-3 lg:grid-cols-4')}
+                        </div>
+                      )}
+                    </div>
+                  );
+                })()
               ) : (
-                <div className="bg-[#F7F7F0] dark:bg-[#161922] rounded-xl border border-[#D5D8CA] dark:border-[#2A2F3D] shadow-sm p-8 text-center flex flex-col items-center justify-center">
-                  <BarChart3 className="mx-auto text-zinc-300 mb-2" size={32} />
-                  <p className="text-sm text-[#485942] font-medium">No metric cards available for your role.</p>
+                <div className="bg-[var(--color-surface)] rounded-xl border border-[var(--color-border)] shadow-sm p-8 text-center flex flex-col items-center justify-center">
+                  <BarChart3 className="mx-auto text-[var(--color-text-muted)] opacity-50 mb-2" size={32} />
+                  <p className="text-sm text-[var(--color-text-secondary)] font-medium">No metric cards available for your role.</p>
                 </div>
               )}
             </DashboardSection>
@@ -422,22 +504,30 @@ function AccountDashboard() {
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
                   {charts.map((chart, idx) => {
                     const isLastOdd = charts.length % 2 === 1 && idx === charts.length - 1;
+                    const titleLower = (chart.title || chart.id || '').toLowerCase();
+                    const chartType =
+                      titleLower.includes('aging') || titleLower.includes('cash')
+                        ? 'bar'
+                        : 'area';
+                    const chartColors = titleLower.includes('expense') || titleLower.includes('payable')
+                      ? EXPENSE_CHART_COLORS
+                      : titleLower.includes('revenue') || titleLower.includes('sales')
+                        ? REVENUE_CHART_COLORS
+                        : titleLower.includes('cash')
+                          ? CASH_FLOW_COLORS
+                          : titleLower.includes('receivable')
+                            ? RECEIVABLE_CHART_COLORS
+                            : DEFAULT_CHART_COLORS;
+
                     return (
                       <div key={chart.id || idx} className={isLastOdd ? 'lg:col-span-2' : ''}>
                       <ChartCard
                         title={chart.title}
-                        type="area"
+                        type={chartType}
                         data={Array.isArray(chart.data) ? chart.data : []}
                         dataKeys={CHART_DATA_KEYS}
                         xAxisKey="label"
-                        colors={(() => {
-                          const titleLower = (chart.title || chart.id || '').toLowerCase();
-                          if (titleLower.includes('expense') || titleLower.includes('payable')) return EXPENSE_CHART_COLORS;
-                          if (titleLower.includes('revenue') || titleLower.includes('sales')) return REVENUE_CHART_COLORS;
-                          if (titleLower.includes('cash')) return CASH_FLOW_COLORS;
-                          if (titleLower.includes('receivable')) return ['#2E3D28', '#74865A'];
-                          return DEFAULT_CHART_COLORS;
-                        })()}
+                        colors={chartColors}
                       />
                       </div>
                     );
