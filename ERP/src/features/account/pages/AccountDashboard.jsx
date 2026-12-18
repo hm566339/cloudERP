@@ -15,7 +15,7 @@ import {
   Clock, Bell, Zap, BarChart3, Eye, ArrowUpRight,
   FileText, Wallet, CreditCard, Receipt, BookOpen,
   DollarSign, Landmark, Scale, ShieldCheck, Briefcase,
-  CircleDollarSign, Navigation
+  CircleDollarSign, Navigation, Settings
 } from 'lucide-react';
 
 import PageHeader from '../../../components/common/PageHeader';
@@ -48,12 +48,17 @@ const ICON_MAP = {
   'bank': Landmark,
   'budget': Scale,
   'gl': BookOpen,
+  'ledger': BookOpen,
+  'trial': Scale,
+  'setting': Settings,
+  'user': Users,
   'journal': FileText,
   'receipt': Receipt,
   'payment': CircleDollarSign,
   'gst': ShieldCheck,
   'tax': ShieldCheck,
   'audit': Eye,
+  'log': FileText,
   'default': BarChart3
 };
 
