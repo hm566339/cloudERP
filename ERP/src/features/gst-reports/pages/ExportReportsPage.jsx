@@ -88,10 +88,10 @@ export default function ExportReportsPage() {
       {/* Cross-report Navigation Tabs */}
       <ModuleTabs tabs={gstTabs} />
 
-      <div className="p-6 space-y-6 flex-1">
+      <div className="p-0 space-y-0 flex-1 bg-[var(--color-surface)] min-h-full">
       {/* Error Alert */}
       {error && (
-        <div className="bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-800/40 text-rose-700 dark:text-rose-300 p-4 rounded-xl flex items-start gap-3 shadow-xs">
+        <div className="bg-rose-50 dark:bg-rose-950/30 border-b border-rose-200 dark:border-rose-800/40 text-rose-700 dark:text-rose-300 px-4 py-3 rounded-none flex items-start gap-3">
           <AlertCircle size={18} className="text-rose-500 shrink-0 mt-0.5" />
           <div className="text-xs font-medium">{error}</div>
         </div>
@@ -109,11 +109,11 @@ export default function ExportReportsPage() {
       />
 
       {/* Export Options Cards Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-0 divide-y md:divide-y-0 md:divide-x divide-[var(--color-border)] border-b border-[var(--color-border)] bg-[var(--color-surface)]">
         {gstExportOptions.map((option) => (
           <div
             key={option.id}
-            className="bg-white dark:bg-card-dark rounded-xl border border-zinc-200 dark:border-border-dark shadow-xs p-5 flex flex-col justify-between gap-4 hover:border-zinc-300 dark:hover:border-zinc-600 transition-colors group"
+            className="bg-[var(--color-surface)] p-4 flex flex-col justify-between gap-3 group"
           >
             <div>
               <div className="flex items-center justify-between gap-2">

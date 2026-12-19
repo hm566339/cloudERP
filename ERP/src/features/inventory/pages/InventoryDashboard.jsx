@@ -53,7 +53,7 @@ function MetricCard({ label, value, type, icon }) {
     : value !== null && value !== undefined ? String(value) : "—";
 
   return (
-    <div className="bg-[var(--color-surface)] p-3.5 rounded-xl border border-[var(--color-border)] hover:border-[var(--color-primary)]/40 transition-colors flex flex-col justify-between min-w-0">
+    <div className="bg-[var(--color-surface)] p-3.5 rounded-none border border-[var(--color-border)] hover:border-[var(--color-primary)]/40 transition-colors flex flex-col justify-between min-w-0">
       <div className="flex items-center justify-between w-full gap-2">
         <p className="text-[11px] font-semibold text-[var(--color-text-muted)] tracking-wider uppercase truncate">{label}</p>
         <div className="w-7 h-7 rounded-lg bg-[var(--color-surface-2)] flex items-center justify-center shrink-0 border border-[var(--color-border)] text-[var(--color-primary)]">
@@ -76,7 +76,7 @@ function AlertBanner({ label, value, type }) {
   };
   const cls = colorMap[type] || colorMap.default;
   return (
-    <div className={`flex items-center justify-between px-4 py-2.5 rounded-xl border text-xs font-medium shadow-2xs ${cls}`}>
+    <div className={`flex items-center justify-between px-4 py-2.5 rounded-none border text-xs font-medium ${cls}`}>
       <span className="flex items-center gap-2 font-semibold">
         <AlertTriangle size={14} className="shrink-0" />
         <span className="truncate">{label}</span>
@@ -238,16 +238,16 @@ export default function InventoryDashboard() {
       )}
 
       {/* Main Content Area */}
-      <div className="flex-1 p-6 overflow-y-auto flex flex-col gap-6">
+      <div className="flex-1 p-0 overflow-y-auto flex flex-col gap-0">
         {/* Metric Cards Section */}
         {isLoading ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-0">
             {[1, 2, 3, 4].map((i) => (
-              <div key={i} className="bg-white dark:bg-[#161922] p-5 rounded-xl border border-zinc-200/80 dark:border-[#2A2F3D] h-24 animate-pulse" />
+              <div key={i} className="bg-white dark:bg-[#161922] p-3 rounded-none border border-zinc-200/80 dark:border-[#2A2F3D] h-24 animate-pulse" />
             ))}
           </div>
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-0">
             {computedMetricCards.map((m, i) => (
               <MetricCard key={i} label={m.label} value={m.value} type={m.type} icon={m.icon} />
             ))}
@@ -258,7 +258,7 @@ export default function InventoryDashboard() {
         {alerts.length > 0 && (
           <div className="space-y-2">
             <p className="text-[10px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5]">Alerts</p>
-            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-2">
+            <div className="grid gap-0 sm:grid-cols-2 lg:grid-cols-2">
               {alerts.map((a, i) => (
                 <AlertBanner key={i} label={a.label} value={a.value} type={a.type} />
               ))}
@@ -268,7 +268,7 @@ export default function InventoryDashboard() {
 
         {/* Fallback low-stock warnings when no backend alerts array */}
         {alerts.length === 0 && (canViewModule("inv_alerts") || canViewModule("inventory")) && lowStockItems.length > 0 && (
-          <div className="bg-rose-50/60 dark:bg-rose-950/20 border border-rose-200/80 dark:border-rose-800/40 p-4 rounded-xl space-y-3">
+          <div className="bg-rose-50/60 dark:bg-rose-950/20 border border-rose-200/80 dark:border-rose-800/40 p-4 rounded-none space-y-3">
             <div className="flex items-center gap-2 text-rose-800 dark:text-rose-400">
               <AlertTriangle size={16} className="shrink-0" />
               <h3 className="text-xs font-bold uppercase tracking-wider">Low Stock Warnings ({lowStockItems.length})</h3>
@@ -279,7 +279,7 @@ export default function InventoryDashboard() {
                 const qty = item.inStock ?? item.availableQuantity ?? item.quantity ?? 0;
                 const min = item.reorderLevel ?? item.reorderPoint ?? 10;
                 return (
-                  <div key={item.id} className="text-xs flex items-center justify-between bg-white dark:bg-[#161922] px-3 py-2 rounded-lg border border-rose-100 dark:border-rose-900/40 shadow-2xs">
+                  <div key={item.id} className="text-xs flex items-center justify-between bg-white dark:bg-[#161922] px-3 py-2 rounded-none border border-rose-100 dark:border-rose-900/40">
                     <span className="font-semibold text-zinc-800 dark:text-[#E6E8EE] truncate mr-2">{itemName}</span>
                     <span className="text-[10px] bg-rose-100 dark:bg-rose-950/60 text-rose-700 dark:text-rose-400 px-2 py-0.5 rounded font-mono font-bold shrink-0">
                       QTY: {qty} / Min: {min}
@@ -293,9 +293,9 @@ export default function InventoryDashboard() {
 
         {/* Stock Registry + Barcode / QR Utility Split Layout */}
         {(canViewModule("inv_tracking") || canViewModule("inventory")) && (
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-0 items-start">
             {/* Stock Registry Table Card (2 cols on lg) */}
-            <div className="bg-white dark:bg-[#161922] rounded-xl border border-zinc-200/80 dark:border-[#2A2F3D] shadow-2xs lg:col-span-2 flex flex-col overflow-hidden">
+            <div className="bg-white dark:bg-[#161922] rounded-none border border-zinc-200/80 dark:border-[#2A2F3D] lg:col-span-2 flex flex-col overflow-hidden">
               {/* Toolbar */}
               <div className="px-5 py-3.5 border-b border-zinc-200/80 dark:border-[#2A2F3D] flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-zinc-50/50 dark:bg-[#161922]">
                 <div className="flex items-center gap-2">
@@ -443,7 +443,7 @@ export default function InventoryDashboard() {
             </div>
 
             {/* Barcode / QR Utility Panel Card (1 col on lg) */}
-            <div className="bg-white dark:bg-[#161922] rounded-xl border border-zinc-200/80 dark:border-[#2A2F3D] shadow-2xs lg:col-span-1 flex flex-col overflow-hidden">
+            <div className="bg-white dark:bg-[#161922] rounded-none border border-zinc-200/80 dark:border-[#2A2F3D] lg:col-span-1 flex flex-col overflow-hidden">
               {/* Header */}
               <div className="px-5 py-3.5 border-b border-zinc-200/80 dark:border-[#2A2F3D] flex items-center justify-between bg-zinc-50/50 dark:bg-[#161922]">
                 <div className="flex items-center gap-2">
@@ -466,7 +466,7 @@ export default function InventoryDashboard() {
               {/* Body */}
               {selectedBarcodeItem ? (
                 <div className="p-6 space-y-5 animate-fade-in flex flex-col justify-between">
-                  <div className="space-y-4">
+                  <div className="space-y-0">
                     <div className="text-center">
                       <p className="text-sm font-bold text-zinc-900 dark:text-[#E6E8EE]">{selectedBarcodeItem.name}</p>
                       <span className="text-[10px] text-zinc-600 dark:text-[#A0A6B5] uppercase font-mono mt-1 bg-zinc-100 dark:bg-[#1D212C] inline-block px-2.5 py-0.5 rounded-md border border-zinc-200/60 dark:border-[#2A2F3D] font-semibold">
@@ -478,7 +478,7 @@ export default function InventoryDashboard() {
                     </div>
 
                     {/* Barcode Visualization */}
-                    <div className="bg-white dark:bg-[#1D212C] p-4 rounded-xl border border-zinc-200/80 dark:border-[#2A2F3D] shadow-2xs text-center">
+                    <div className="bg-white dark:bg-[#1D212C] p-4 rounded-none border border-zinc-200/80 dark:border-[#2A2F3D] text-center">
                       <div className="flex gap-0.5 h-12 w-48 mx-auto items-center justify-center p-1">
                         {[1, 3, 2, 1, 4, 2, 1, 3, 1, 2, 4, 1, 2].map((w, i) => (
                           <div key={i} style={{ width: `${w}px` }} className="h-full bg-zinc-900 dark:bg-[#E6E8EE] rounded-xs" />
@@ -490,7 +490,7 @@ export default function InventoryDashboard() {
                     </div>
 
                     {/* QR Code Visualization */}
-                    <div className="bg-white dark:bg-[#1D212C] p-4 rounded-xl border border-zinc-200/80 dark:border-[#2A2F3D] shadow-2xs text-center flex flex-col items-center">
+                    <div className="bg-white dark:bg-[#1D212C] p-4 rounded-none border border-zinc-200/80 dark:border-[#2A2F3D] text-center flex flex-col items-center">
                       <div className="w-24 h-24 p-1.5 flex flex-col justify-between border border-zinc-100 dark:border-[#2A2F3D] rounded-lg bg-zinc-50/50 dark:bg-[#161922]">
                         <div className="flex justify-between">
                           <div className="w-6 h-6 border-[2.4px] border-zinc-900 dark:border-[#E6E8EE] flex items-center justify-center rounded-xs">

@@ -249,7 +249,7 @@ export default function HrOrganizationPage({ initialTab = 'branches' }) {
         }}
       />
 
-      <div className="flex-1 p-6 overflow-hidden flex flex-col min-h-0">
+ <div className="flex-1 overflow-hidden flex flex-col min-h-0">
         {activeTab === 'branches' && (
           <HrResourceTab
             title="Branches"

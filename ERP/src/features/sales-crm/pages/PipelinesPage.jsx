@@ -50,11 +50,11 @@ export default function PipelinesPage() {
         </div>
       </PageHeader>
 
-      <div className="flex-1 p-6 overflow-auto flex flex-col space-y-4">
+      <div className="flex-1 p-0 overflow-auto flex flex-col space-y-0">
         {isLoading ? (
           <div className="p-8 text-center text-xs text-zinc-400">Loading pipelines...</div>
         ) : pipelines.length === 0 ? (
-          <div className="p-12 bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-xl text-center space-y-3">
+          <div className="p-12 bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-none text-center space-y-3">
             <Layers size={36} className="mx-auto text-zinc-400" />
             <p className="text-sm font-semibold text-zinc-700 dark:text-[#E6E8EE]">No pipelines configured</p>
             <p className="text-xs text-zinc-500">Create a sales pipeline to structure stages and probabilities for your deals.</p>

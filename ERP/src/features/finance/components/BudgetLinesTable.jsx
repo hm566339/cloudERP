@@ -54,7 +54,7 @@ const BudgetLinesTable = ({ headerId }) => {
   };
 
   return (
-    <div className="bg-white dark:bg-[#161922] rounded-lg border border-zinc-200 dark:border-[#2A2F3D] overflow-hidden shadow-sm">
+    <div className="bg-white dark:bg-[#161922] rounded-none border border-zinc-200 dark:border-[#2A2F3D] overflow-hidden">
       <div className="flex items-center justify-between p-3 border-b border-zinc-200 dark:border-[#2A2F3D] bg-zinc-50/80 dark:bg-[#1D212C]/80">
         <h4 className="text-xs font-bold text-zinc-800 dark:text-[#E6E8EE] uppercase tracking-wider">Budget Lines</h4>
         <RequirePermission module="BUDGET" action="CREATE">

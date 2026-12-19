@@ -19,7 +19,7 @@ export default function WorkflowCommentsPanel({
   };
 
   return (
-    <div className="bg-white dark:bg-[#161922] rounded-xl border border-zinc-200 dark:border-[#2A2F3D] shadow-sm overflow-hidden flex flex-col">
+    <div className="bg-white dark:bg-[#161922] rounded-none border border-zinc-200 dark:border-[#2A2F3D] overflow-hidden flex flex-col">
       <div className="p-4 border-b border-zinc-100 dark:border-[#2A2F3D] flex items-center justify-between">
         <div className="flex items-center gap-2">
           <MessageSquare size={16} className="text-zinc-500" />

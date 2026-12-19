@@ -39,7 +39,7 @@ export default function GstPeriodFilter({
   };
 
   return (
-    <div className={`bg-white dark:bg-card-dark rounded-xl border border-zinc-200 dark:border-border-dark shadow-xs p-4 space-y-3 ${className}`}>
+    <div className={`bg-white dark:bg-card-dark rounded-none border border-zinc-200 dark:border-border-dark p-4 space-y-3 ${className}`}>
       <form onSubmit={handleSubmit}>
         <div className="flex flex-wrap items-end justify-between gap-3">
           {/* Left Grid: Month, Year, GSTIN */}

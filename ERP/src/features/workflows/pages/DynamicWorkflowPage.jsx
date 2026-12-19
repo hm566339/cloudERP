@@ -156,7 +156,7 @@ export default function DynamicWorkflowPage() {
 
   if (loading) {
     return (
-      <div className="p-6 max-w-6xl mx-auto space-y-4">
+      <div className="p-3 w-full space-y-3">
         <ListSkeleton count={4} />
       </div>
     );
@@ -164,7 +164,7 @@ export default function DynamicWorkflowPage() {
 
   if (error) {
     return (
-      <div className="p-6 max-w-4xl mx-auto">
+      <div className="p-3 w-full">
         <ErrorState
           title="Workflow Unavailable"
           message={error}
@@ -175,7 +175,7 @@ export default function DynamicWorkflowPage() {
   }
 
   return (
-    <div className="h-full overflow-y-auto p-4 sm:p-6 max-w-6xl mx-auto dark:bg-page-dark">
+    <div className="h-full overflow-y-auto p-3 w-full dark:bg-page-dark">
       <WorkflowRenderer
         workflowData={workflowData}
         onAction={handleAction}

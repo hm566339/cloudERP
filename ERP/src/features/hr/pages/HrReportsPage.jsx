@@ -79,10 +79,10 @@ export default function HrReportsPage() {
 
       <ModuleTabs tabs={REPORT_TABS} module="HR" activeTab={activeTab} onTabChange={setActiveTab} />
 
-      <div className="flex-1 p-6 overflow-hidden flex flex-col gap-4 min-h-0 min-w-0">
+      <div className="flex-1 p-0 overflow-hidden flex flex-col gap-0 min-h-0 min-w-0">
 
         {/* Filter Bar */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 p-4 rounded-xl border border-zinc-200 dark:border-[#2A2F3D] bg-white dark:bg-[#161922]">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 p-4 rounded-none border border-zinc-200 dark:border-[#2A2F3D] bg-white dark:bg-[#161922]">
           {activeTab === 'attendance' && (
             <>
               <FormField label="From Date"><Input type="date" value={fromDate} onChange={(e) => setFromDate(e.target.value)} /></FormField>
@@ -125,7 +125,7 @@ export default function HrReportsPage() {
                 ['Late', attReport.lateCount ?? 0],
                 ['OT Hours', attReport.totalOvertimeHours ?? 0],
               ].map(([lbl, val]) => (
-                <div key={lbl} className="p-3 rounded-xl border border-zinc-200 dark:border-[#2A2F3D] bg-white dark:bg-[#161922]">
+                <div key={lbl} className="p-3 rounded-none border border-zinc-200 dark:border-[#2A2F3D] bg-white dark:bg-[#161922]">
                   <div className="text-[11px] text-zinc-500">{lbl}</div>
                   <div className="text-lg font-bold text-zinc-900 dark:text-[#E6E8EE]">{val}</div>
                 </div>
@@ -161,7 +161,7 @@ export default function HrReportsPage() {
                 ['Approved Days', leaveReport.totalApprovedDays ?? 0],
                 ['LWP Days', leaveReport.totalLwpDays ?? 0],
               ].map(([lbl, val]) => (
-                <div key={lbl} className="p-3 rounded-xl border border-zinc-200 dark:border-[#2A2F3D] bg-white dark:bg-[#161922]">
+                <div key={lbl} className="p-3 rounded-none border border-zinc-200 dark:border-[#2A2F3D] bg-white dark:bg-[#161922]">
                   <div className="text-[11px] text-zinc-500">{lbl}</div>
                   <div className="text-lg font-bold text-zinc-900 dark:text-[#E6E8EE]">{val}</div>
                 </div>
@@ -195,7 +195,7 @@ export default function HrReportsPage() {
                 ['Total Deductions', payrollReport.totalDeductions ?? 0],
                 ['Total Net Pay', payrollReport.totalNetPay ?? 0],
               ].map(([lbl, val]) => (
-                <div key={lbl} className="p-3 rounded-xl border border-zinc-200 dark:border-[#2A2F3D] bg-white dark:bg-[#161922]">
+                <div key={lbl} className="p-3 rounded-none border border-zinc-200 dark:border-[#2A2F3D] bg-white dark:bg-[#161922]">
                   <div className="text-[11px] text-zinc-500">{lbl}</div>
                   <div className="text-lg font-bold text-zinc-900 dark:text-[#E6E8EE]">{val}</div>
                 </div>
@@ -223,7 +223,7 @@ export default function HrReportsPage() {
         )}
 
         {activeTab === 'statutory' && (
-          <div className="rounded-xl border border-zinc-200 dark:border-[#2A2F3D] bg-white dark:bg-[#161922] p-5 space-y-4">
+          <div className="rounded-none border border-zinc-200 dark:border-[#2A2F3D] bg-white dark:bg-[#161922] p-3 space-y-4">
             <div className="flex items-center justify-between">
               <h2 className="text-sm font-bold text-zinc-900 dark:text-[#E6E8EE]">
                 Statutory Summary ({statReport.ruleType || statutoryType.toUpperCase()})

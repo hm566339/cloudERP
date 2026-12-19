@@ -81,10 +81,10 @@ export default function GstSlabDetails() {
 
   return (
     <>
-    <div className="animate-fade-in pb-12 bg-zinc-50/30 dark:bg-[#0F1117] min-h-screen">
+    <div className="animate-fade-in pb-0 bg-[var(--color-surface)] min-h-full flex flex-col">
       {/* Sticky Header Section */}
       <div className="sticky top-0 z-40 bg-white dark:bg-[#161922] border-b border-zinc-200 dark:border-[#2A2F3D] shadow-sm pt-4 pb-0 mb-6">
-        <div className="max-w-[1280px] mx-auto px-4 md:px-8">
+        <div className="w-full">
           <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-4">
             
             <div className="flex items-center gap-4">
@@ -126,36 +126,36 @@ export default function GstSlabDetails() {
 
           {/* KPI Dashboard */}
           <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-2 xl:gap-4 pb-6">
-            <div className="bg-white dark:bg-[#161922] p-4 rounded-xl border border-zinc-200 dark:border-[#2A2F3D] shadow-sm flex flex-col justify-center">
+            <div className="bg-[var(--color-surface)] p-4 rounded-none border border-zinc-200 dark:border-[#2A2F3D] flex flex-col justify-center">
               <p className="text-[10px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Total GST Rate</p>
               <p className="text-lg font-bold text-blue-600 dark:text-blue-400">{totalRate}%</p>
             </div>
-            <div className="bg-white dark:bg-[#161922] p-4 rounded-xl border border-zinc-200 dark:border-[#2A2F3D] shadow-sm flex flex-col justify-center">
+            <div className="bg-[var(--color-surface)] p-4 rounded-none border border-zinc-200 dark:border-[#2A2F3D] flex flex-col justify-center">
               <p className="text-[10px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Taxable Value</p>
               <p className="text-lg font-bold text-zinc-900 dark:text-zinc-100">₹{(gstSummary.totalTaxableValue || 0).toLocaleString(undefined, {minimumFractionDigits: 2})}</p>
             </div>
-            <div className="bg-white dark:bg-[#161922] p-4 rounded-xl border border-zinc-200 dark:border-[#2A2F3D] shadow-sm flex flex-col justify-center">
+            <div className="bg-[var(--color-surface)] p-4 rounded-none border border-zinc-200 dark:border-[#2A2F3D] flex flex-col justify-center">
               <p className="text-[10px] font-bold text-emerald-600 dark:text-emerald-400 uppercase tracking-wider mb-1">Total GST Collected</p>
               <p className="text-lg font-bold text-emerald-700 dark:text-emerald-300">₹{(gstSummary.totalGstCollected || 0).toLocaleString(undefined, {minimumFractionDigits: 2})}</p>
             </div>
-            <div className="bg-white dark:bg-[#161922] p-4 rounded-xl border border-zinc-200 dark:border-[#2A2F3D] shadow-sm flex flex-col justify-center">
+            <div className="bg-[var(--color-surface)] p-4 rounded-none border border-zinc-200 dark:border-[#2A2F3D] flex flex-col justify-center">
               <p className="text-[10px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Net Liability</p>
               <p className={`text-lg font-bold ${(slab.netGstLiability || 0) > 0 ? 'text-red-600 dark:text-red-400' : 'text-emerald-600 dark:text-emerald-400'}`}>
                 ₹{Math.abs(slab.netGstLiability || 0).toLocaleString(undefined, {minimumFractionDigits: 2})}
               </p>
             </div>
-            <div className="bg-white dark:bg-[#161922] p-4 rounded-xl border border-zinc-200 dark:border-[#2A2F3D] shadow-sm flex flex-col justify-center">
+            <div className="bg-[var(--color-surface)] p-4 rounded-none border border-zinc-200 dark:border-[#2A2F3D] flex flex-col justify-center">
               <p className="text-[10px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Linked Products</p>
               <p className="text-lg font-bold text-zinc-900 dark:text-zinc-100">{slab.totalLinkedProducts || 0}</p>
             </div>
-            <div className="bg-white dark:bg-[#161922] p-4 rounded-xl border border-zinc-200 dark:border-[#2A2F3D] shadow-sm flex flex-col justify-center">
+            <div className="bg-[var(--color-surface)] p-4 rounded-none border border-zinc-200 dark:border-[#2A2F3D] flex flex-col justify-center">
               <p className="text-[10px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Sales / Purchases</p>
               <p className="text-lg font-bold text-zinc-900 dark:text-zinc-100">{slab.totalSalesInvoices || 0} / {slab.totalPurchaseBills || 0}</p>
             </div>
           </div>
           
           {/* Tabs Grid */}
-          <div className="bg-zinc-50/80 dark:bg-[#1D212C] rounded-lg shadow-sm border border-zinc-200/80 dark:border-[#2A2F3D] p-1.5 mb-0 translate-y-3 mx-auto w-full max-w-full overflow-hidden">
+          <div className="bg-zinc-50/80 dark:bg-[#1D212C] rounded-none shadow-sm border border-zinc-200/80 dark:border-[#2A2F3D] p-1.5 mb-0 translate-y-3 mx-auto w-full max-w-full overflow-hidden">
             <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-7 gap-1.5">
               {tabs.map(tab => (
                 <button
@@ -176,30 +176,30 @@ export default function GstSlabDetails() {
         </div>
       </div>
 
-      <div className="max-w-[1280px] mx-auto px-4 md:px-8 mt-8">
+      <div className="w-full mt-8">
 
             {activeTab === 'overview' && (
-              <div className="space-y-6 max-w-4xl animate-in fade-in slide-in-from-bottom-2">
+              <div className="space-y-0 max-w-4xl animate-in fade-in slide-in-from-bottom-2">
                 
-                <div className="bg-white dark:bg-[#161922] rounded-xl shadow-sm border border-zinc-200 dark:border-[#2A2F3D] overflow-hidden">
+                <div className="bg-[var(--color-surface)] rounded-none border border-zinc-200 dark:border-[#2A2F3D] overflow-hidden">
                   <div className="px-5 py-4 border-b border-zinc-100 dark:border-[#2A2F3D] bg-zinc-50/50 dark:bg-[#1D212C]">
                     <h3 className="text-xs font-bold text-zinc-800 dark:text-zinc-100 uppercase tracking-wider">Tax Configuration</h3>
                   </div>
-                  <div className="p-5">
+                  <div className="p-3">
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                      <div className="flex justify-between items-center p-4 bg-zinc-50 dark:bg-[#1D212C] rounded-lg border border-zinc-100 dark:border-[#2A2F3D]">
+                      <div className="flex justify-between items-center p-4 bg-zinc-50 dark:bg-[#1D212C] rounded-none border border-zinc-100 dark:border-[#2A2F3D]">
                         <span className="text-sm font-medium text-zinc-700 dark:text-zinc-300">GST Type</span>
                         <span className="text-sm font-bold text-zinc-900 dark:text-zinc-100">{taxConfiguration.gstType || slab.gstType || 'Standard'}</span>
                       </div>
-                      <div className="flex justify-between items-center p-4 bg-zinc-50 dark:bg-[#1D212C] rounded-lg border border-zinc-100 dark:border-[#2A2F3D]">
+                      <div className="flex justify-between items-center p-4 bg-zinc-50 dark:bg-[#1D212C] rounded-none border border-zinc-100 dark:border-[#2A2F3D]">
                         <span className="text-sm font-medium text-zinc-700 dark:text-zinc-300">Intra-State Tax</span>
                         <span className="text-sm font-bold text-zinc-900 dark:text-zinc-100">CGST + SGST</span>
                       </div>
-                      <div className="flex justify-between items-center p-4 bg-zinc-50 dark:bg-[#1D212C] rounded-lg border border-zinc-100 dark:border-[#2A2F3D]">
+                      <div className="flex justify-between items-center p-4 bg-zinc-50 dark:bg-[#1D212C] rounded-none border border-zinc-100 dark:border-[#2A2F3D]">
                         <span className="text-sm font-medium text-zinc-700 dark:text-zinc-300">Inter-State Tax</span>
                         <span className="text-sm font-bold text-zinc-900 dark:text-zinc-100">IGST</span>
                       </div>
-                      <div className="flex justify-between items-center p-4 bg-zinc-50 dark:bg-[#1D212C] rounded-lg border border-zinc-100 dark:border-[#2A2F3D]">
+                      <div className="flex justify-between items-center p-4 bg-zinc-50 dark:bg-[#1D212C] rounded-none border border-zinc-100 dark:border-[#2A2F3D]">
                         <span className="text-sm font-medium text-zinc-700 dark:text-zinc-300">Reverse Charge</span>
                         {taxConfiguration.reverseCharge ? (
                           <span className="px-2 py-1 bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-400 rounded text-xs font-bold border border-blue-100 dark:border-blue-800">Applicable</span>
@@ -207,7 +207,7 @@ export default function GstSlabDetails() {
                           <span className="px-2 py-1 bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400 rounded text-xs font-bold border border-zinc-200 dark:border-[#2A2F3D]">N/A</span>
                         )}
                       </div>
-                      <div className="flex justify-between items-center p-4 bg-zinc-50 dark:bg-[#1D212C] rounded-lg border border-zinc-100 dark:border-[#2A2F3D]">
+                      <div className="flex justify-between items-center p-4 bg-zinc-50 dark:bg-[#1D212C] rounded-none border border-zinc-100 dark:border-[#2A2F3D]">
                         <span className="text-sm font-medium text-zinc-700 dark:text-zinc-300">Composition Scheme</span>
                         {taxConfiguration.compositionApplicable ? (
                           <span className="px-2 py-1 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 rounded text-xs font-bold border border-emerald-100 dark:border-emerald-800">Applicable</span>
@@ -223,32 +223,32 @@ export default function GstSlabDetails() {
             )}
 
             {activeTab === 'summary' && (
-              <div className="bg-white dark:bg-[#161922] rounded-xl shadow-sm border border-zinc-200 dark:border-[#2A2F3D] overflow-hidden animate-in fade-in">
+              <div className="bg-[var(--color-surface)] rounded-none border border-zinc-200 dark:border-[#2A2F3D] overflow-hidden animate-in fade-in">
                 <div className="px-5 py-4 border-b border-zinc-100 dark:border-[#2A2F3D] bg-zinc-50/50 dark:bg-[#1D212C]">
                   <h3 className="text-xs font-bold text-zinc-800 dark:text-zinc-100 uppercase tracking-wider">GST Summary</h3>
                 </div>
-                <div className="p-5 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
-                  <div className="p-4 bg-zinc-50 dark:bg-[#1D212C] rounded-lg border border-zinc-100 dark:border-[#2A2F3D]">
+                <div className="p-3 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-0">
+                  <div className="p-4 bg-zinc-50 dark:bg-[#1D212C] rounded-none border border-zinc-100 dark:border-[#2A2F3D]">
                     <p className="text-[10px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Total Taxable Value</p>
                     <p className="text-lg font-bold text-zinc-900 dark:text-zinc-100">₹{(gstSummary.totalTaxableValue || 0).toLocaleString(undefined, {minimumFractionDigits: 2})}</p>
                   </div>
-                  <div className="p-4 bg-zinc-50 dark:bg-[#1D212C] rounded-lg border border-zinc-100 dark:border-[#2A2F3D]">
+                  <div className="p-4 bg-zinc-50 dark:bg-[#1D212C] rounded-none border border-zinc-100 dark:border-[#2A2F3D]">
                     <p className="text-[10px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Total CGST Collected</p>
                     <p className="text-lg font-bold text-zinc-900 dark:text-zinc-100">₹{(gstSummary.totalCgstCollected || 0).toLocaleString(undefined, {minimumFractionDigits: 2})}</p>
                   </div>
-                  <div className="p-4 bg-zinc-50 dark:bg-[#1D212C] rounded-lg border border-zinc-100 dark:border-[#2A2F3D]">
+                  <div className="p-4 bg-zinc-50 dark:bg-[#1D212C] rounded-none border border-zinc-100 dark:border-[#2A2F3D]">
                     <p className="text-[10px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Total SGST Collected</p>
                     <p className="text-lg font-bold text-zinc-900 dark:text-zinc-100">₹{(gstSummary.totalSgstCollected || 0).toLocaleString(undefined, {minimumFractionDigits: 2})}</p>
                   </div>
-                  <div className="p-4 bg-zinc-50 dark:bg-[#1D212C] rounded-lg border border-zinc-100 dark:border-[#2A2F3D]">
+                  <div className="p-4 bg-zinc-50 dark:bg-[#1D212C] rounded-none border border-zinc-100 dark:border-[#2A2F3D]">
                     <p className="text-[10px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Total IGST Collected</p>
                     <p className="text-lg font-bold text-emerald-600 dark:text-emerald-400">₹{(gstSummary.totalIgstCollected || 0).toLocaleString(undefined, {minimumFractionDigits: 2})}</p>
                   </div>
-                  <div className="p-4 bg-zinc-50 dark:bg-[#1D212C] rounded-lg border border-zinc-100 dark:border-[#2A2F3D]">
+                  <div className="p-4 bg-zinc-50 dark:bg-[#1D212C] rounded-none border border-zinc-100 dark:border-[#2A2F3D]">
                     <p className="text-[10px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Total CESS Collected</p>
                     <p className="text-lg font-bold text-zinc-900 dark:text-zinc-100">₹{(gstSummary.totalCessCollected || 0).toLocaleString(undefined, {minimumFractionDigits: 2})}</p>
                   </div>
-                  <div className="p-4 bg-blue-50 dark:bg-blue-950/30 rounded-lg border border-blue-200 dark:border-blue-800">
+                  <div className="p-4 bg-blue-50 dark:bg-blue-950/30 rounded-none border border-blue-200 dark:border-blue-800">
                     <p className="text-[10px] font-bold text-blue-600 dark:text-blue-400 uppercase tracking-wider mb-1">Total GST Amount</p>
                     <p className="text-xl font-bold text-blue-800 dark:text-blue-200">₹{(gstSummary.totalGstAmount || 0).toLocaleString(undefined, {minimumFractionDigits: 2})}</p>
                   </div>
@@ -257,7 +257,7 @@ export default function GstSlabDetails() {
             )}
 
             {activeTab === 'products' && (
-              <div className="bg-white dark:bg-[#161922] rounded-xl shadow-sm border border-zinc-200 dark:border-[#2A2F3D] overflow-hidden animate-in fade-in">
+              <div className="bg-[var(--color-surface)] rounded-none border border-zinc-200 dark:border-[#2A2F3D] overflow-hidden animate-in fade-in">
                 {linkedProducts.length > 0 ? (
                   <div className="overflow-x-auto">
                     <table className="erp-table">
@@ -304,7 +304,7 @@ export default function GstSlabDetails() {
             )}
 
             {activeTab === 'sales' && (
-              <div className="bg-white dark:bg-[#161922] rounded-xl shadow-sm border border-zinc-200 dark:border-[#2A2F3D] overflow-hidden animate-in fade-in">
+              <div className="bg-[var(--color-surface)] rounded-none border border-zinc-200 dark:border-[#2A2F3D] overflow-hidden animate-in fade-in">
                 {salesTransactions.length > 0 ? (
                   <div className="overflow-x-auto">
                     <table className="erp-table">
@@ -349,7 +349,7 @@ export default function GstSlabDetails() {
             )}
 
             {activeTab === 'purchases' && (
-              <div className="bg-white dark:bg-[#161922] rounded-xl shadow-sm border border-zinc-200 dark:border-[#2A2F3D] overflow-hidden animate-in fade-in">
+              <div className="bg-[var(--color-surface)] rounded-none border border-zinc-200 dark:border-[#2A2F3D] overflow-hidden animate-in fade-in">
                 {purchaseTransactions.length > 0 ? (
                   <div className="overflow-x-auto">
                     <table className="erp-table">
@@ -394,9 +394,9 @@ export default function GstSlabDetails() {
             )}
 
             {activeTab === 'recent' && (
-              <div className="bg-white dark:bg-[#161922] rounded-xl shadow-sm border border-zinc-200 dark:border-[#2A2F3D] overflow-hidden animate-in fade-in">
+              <div className="bg-[var(--color-surface)] rounded-none border border-zinc-200 dark:border-[#2A2F3D] overflow-hidden animate-in fade-in">
                 {recentTransactions.length > 0 ? (
-                  <div className="p-6">
+                  <div className="p-3">
                     <div className="relative border-l-2 border-zinc-100 dark:border-[#2A2F3D] ml-4 space-y-8">
                       {recentTransactions.map((txn, idx) => (
                         <div key={idx} className="relative pl-6">
@@ -426,11 +426,11 @@ export default function GstSlabDetails() {
             )}
 
             {activeTab === 'audit' && (
-              <div className="bg-white dark:bg-[#161922] rounded-xl shadow-sm border border-zinc-200 dark:border-[#2A2F3D] overflow-hidden animate-in fade-in">
+              <div className="bg-[var(--color-surface)] rounded-none border border-zinc-200 dark:border-[#2A2F3D] overflow-hidden animate-in fade-in">
                 <div className="px-5 py-4 border-b border-zinc-100 dark:border-[#2A2F3D] bg-zinc-50/50 dark:bg-[#1D212C]">
                   <h3 className="text-xs font-bold text-zinc-800 dark:text-zinc-100 uppercase tracking-wider">Audit Trail</h3>
                 </div>
-                <div className="p-6">
+                <div className="p-3">
                   <dl className="grid grid-cols-1 md:grid-cols-2 gap-8">
                     <div>
                       <dt className="text-[10px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-2">Created Information</dt>

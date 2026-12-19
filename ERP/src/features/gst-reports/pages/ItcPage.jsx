@@ -28,7 +28,7 @@ const TaxBreakdownCard = ({ title, data, currency, variant = 'availed' }) => {
     : 'bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300 border-rose-200 dark:border-rose-800';
 
   return (
-    <div className="bg-white dark:bg-card-dark rounded-xl border border-zinc-200 dark:border-border-dark shadow-xs p-4 flex flex-col justify-between">
+    <div className="bg-white dark:bg-card-dark rounded-none border border-zinc-200 dark:border-border-dark p-4 flex flex-col justify-between">
       <div className="flex items-center justify-between pb-3 border-b border-zinc-100 dark:border-border-dark mb-3">
         <h4 className="text-[11px] font-bold text-zinc-900 dark:text-[#E6E8EE] tracking-tight">{title}</h4>
         <span className={`text-[10px] font-bold uppercase px-2 py-0.5 rounded border ${badgeClass}`}>
@@ -337,7 +337,7 @@ export default function ItcPage() {
       {/* Cross-report Navigation Tabs */}
       <ModuleTabs tabs={gstTabs} />
 
-      <div className="p-6 space-y-6 flex-1">
+      <div className="p-0 space-y-0 flex-1">
       {/* Error Banner */}
       {error && (
         <div className="bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-800/40 text-rose-700 dark:text-rose-300 p-6 rounded-xl flex flex-col items-center text-center">
@@ -509,7 +509,7 @@ export default function ItcPage() {
           ) : (
             <>
               {/* Summary Statement Table */}
-              <div className="bg-white dark:bg-card-dark rounded-xl shadow-xs border border-zinc-200 dark:border-border-dark overflow-hidden">
+              <div className="bg-white dark:bg-card-dark rounded-none border border-zinc-200 dark:border-border-dark overflow-hidden">
                 <div className="p-4 border-b border-zinc-200 dark:border-border-dark flex items-center justify-between">
                   <div>
                     <h3 className="text-xs font-bold text-zinc-900 dark:text-[#E6E8EE]">
@@ -605,7 +605,7 @@ export default function ItcPage() {
               </div>
 
               {/* Collapsible Quick Metrics Drawer */}
-              <div className="bg-white dark:bg-card-dark rounded-xl shadow-xs border border-zinc-200 dark:border-border-dark overflow-hidden">
+              <div className="bg-white dark:bg-card-dark rounded-none border border-zinc-200 dark:border-border-dark overflow-hidden">
                 <div
                   className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40 p-4 flex items-center justify-between cursor-pointer hover:bg-zinc-50/80 dark:hover:bg-hover-dark/30 transition-colors"
                   onClick={() => setIsSummaryExpanded(!isSummaryExpanded)}
@@ -626,7 +626,7 @@ export default function ItcPage() {
                 {isSummaryExpanded && (
                   <div className="p-4 border-t border-zinc-200 dark:border-border-dark bg-zinc-50/50 dark:bg-surface-dark/30">
                     <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
-                      <div className="p-3 bg-white dark:bg-card-dark border border-zinc-200 dark:border-border-dark rounded-lg">
+                      <div className="p-3 bg-white dark:bg-card-dark border border-zinc-200 dark:border-border-dark rounded-none">
                         <p className="text-[8px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">
                           Opening
                         </p>
@@ -634,7 +634,7 @@ export default function ItcPage() {
                           {currency} {formatCurrency(reportData?.openingBalance || 0)}
                         </p>
                       </div>
-                      <div className="p-3 bg-white dark:bg-card-dark border border-zinc-200 dark:border-border-dark rounded-lg">
+                      <div className="p-3 bg-white dark:bg-card-dark border border-zinc-200 dark:border-border-dark rounded-none">
                         <p className="text-[8px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">
                           Availed
                         </p>
@@ -642,7 +642,7 @@ export default function ItcPage() {
                           {currency} {formatCurrency(summary.totalItcAvailed || 0)}
                         </p>
                       </div>
-                      <div className="p-3 bg-white dark:bg-card-dark border border-zinc-200 dark:border-border-dark rounded-lg">
+                      <div className="p-3 bg-white dark:bg-card-dark border border-zinc-200 dark:border-border-dark rounded-none">
                         <p className="text-[8px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">
                           Utilized
                         </p>
@@ -650,7 +650,7 @@ export default function ItcPage() {
                           {currency} {formatCurrency(summary.totalItcUtilized || 0)}
                         </p>
                       </div>
-                      <div className="p-3 bg-white dark:bg-card-dark border border-zinc-200 dark:border-border-dark rounded-lg">
+                      <div className="p-3 bg-white dark:bg-card-dark border border-zinc-200 dark:border-border-dark rounded-none">
                         <p className="text-[8px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">
                           Net Available
                         </p>
@@ -658,7 +658,7 @@ export default function ItcPage() {
                           {currency} {formatCurrency(summary.netItcAvailable || 0)}
                         </p>
                       </div>
-                      <div className="p-3 bg-white dark:bg-card-dark border border-zinc-200 dark:border-border-dark rounded-lg">
+                      <div className="p-3 bg-white dark:bg-card-dark border border-zinc-200 dark:border-border-dark rounded-none">
                         <p className="text-[8px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">
                           Closing
                         </p>
@@ -673,7 +673,7 @@ export default function ItcPage() {
 
               {/* Pagination if applicable */}
               {pagination && (pagination.totalPages > 1 || filters.page > 1) && (
-                <div className="bg-white dark:bg-card-dark rounded-xl shadow-xs border border-zinc-200 dark:border-border-dark overflow-hidden">
+                <div className="bg-white dark:bg-card-dark rounded-none border border-zinc-200 dark:border-border-dark overflow-hidden">
                   <Pagination
                     currentPage={filters.page}
                     totalPages={pagination.totalPages || 1}
@@ -691,7 +691,7 @@ export default function ItcPage() {
               )}
 
               {/* Bottom Report Info Card */}
-              <div className="bg-white dark:bg-card-dark rounded-xl p-4 border border-zinc-200 dark:border-border-dark flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shadow-2xs">
+              <div className="bg-white dark:bg-card-dark rounded-none p-4 border border-zinc-200 dark:border-border-dark flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
                 <div className="flex items-center gap-3">
                   <div className="p-2 rounded-lg bg-primary/10 text-primary">
                     <FileText size={18} />

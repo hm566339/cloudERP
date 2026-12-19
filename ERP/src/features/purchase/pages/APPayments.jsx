@@ -778,7 +778,7 @@ export default function APPayments() {
       <ModuleTabs tabs={purchaseTabs} />
 
       {/* ── Table Container ── */}
-      <div className="flex-1 p-6 overflow-hidden flex flex-col min-h-0 min-w-0">
+ <div className="flex-1 overflow-hidden flex flex-col min-h-0 min-w-0">
         {error && (
           <div className="mb-4 p-4 rounded-xl border border-amber-200 bg-amber-50 text-amber-800 text-xs flex items-center justify-between">
             <span>

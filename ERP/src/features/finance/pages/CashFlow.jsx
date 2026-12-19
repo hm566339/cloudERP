@@ -586,7 +586,7 @@ export default function CashFlow() {
       <ModuleTabs tabs={accountingTabs} />
 
       {/* Main Content Container with natural scrolling */}
-      <div className="flex-1 p-4 sm:p-6 flex flex-col gap-5 max-w-[1700px] w-full mx-auto">
+      <div className="flex-1 p-0 p-0 flex flex-col gap-0 w-full">
         {/* Error Alert */}
         {error && (
           <div className="flex items-center gap-3 bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800/50 text-rose-700 dark:text-rose-400 px-4 py-3 rounded-xl text-sm font-medium shadow-2xs">
@@ -596,7 +596,7 @@ export default function CashFlow() {
         )}
 
         {/* 3. Reporting Entity & Audit Metadata Panel (Compact & Responsive) */}
-        <div className="bg-white dark:bg-[#161922] rounded-xl border border-zinc-200 dark:border-[#2A2F3D] p-3.5 sm:p-4 shadow-2xs">
+        <div className="bg-white dark:bg-[#161922] rounded-none border border-zinc-200 dark:border-[#2A2F3D] p-3.5 sm:p-4">
           <div className="flex flex-wrap items-center justify-between gap-3 pb-2.5 mb-3 border-b border-zinc-100 dark:border-[#2A2F3D]">
             <div className="flex items-center gap-2">
               <Building2 size={15} className="text-[#4F8CFF]" />
@@ -655,19 +655,17 @@ export default function CashFlow() {
         </div>
 
         {/* 4. Cash Flow Summary Cards (Primary 4 Cards) */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-0 divide-y sm:divide-y-0 sm:divide-x divide-[var(--color-border)] border-b border-[var(--color-border)] bg-[var(--color-surface)]">
           {/* Card 1: Opening Cash Balance */}
-          <div className="bg-white dark:bg-[#161922] p-4 rounded-xl border border-zinc-200 dark:border-[#2A2F3D] shadow-2xs flex flex-col justify-between hover:border-zinc-300 dark:hover:border-[#3A4154] transition-colors">
-            <div className="flex items-center justify-between gap-2 mb-1.5">
+          <div className="p-3 flex flex-col justify-between">
+            <div className="flex items-center justify-between gap-2 mb-1">
               <span className="text-[11px] font-bold text-zinc-500 dark:text-[#A0A6B5] uppercase tracking-wider">
                 Opening Cash Balance
               </span>
-              <div className="w-7 h-7 rounded-lg bg-blue-50 dark:bg-[#1D212C] text-[#4F8CFF] flex items-center justify-center shrink-0 border border-blue-100 dark:border-[#2A2F3D]">
-                <Landmark size={14} />
-              </div>
+              <Landmark size={14} className="text-[#4F8CFF] shrink-0" />
             </div>
-            <div className="my-1">
-              <span className="text-xl sm:text-2xl font-extrabold text-[#4F8CFF] tabular-nums font-mono block truncate">
+            <div className="my-0.5">
+              <span className="text-lg sm:text-xl font-extrabold text-[#4F8CFF] tabular-nums font-mono block truncate">
                 {formatMoney(openingCash, baseCurrency)}
               </span>
             </div>
@@ -677,17 +675,15 @@ export default function CashFlow() {
           </div>
 
           {/* Card 2: Cash Inflow */}
-          <div className="bg-white dark:bg-[#161922] p-4 rounded-xl border border-zinc-200 dark:border-[#2A2F3D] shadow-2xs flex flex-col justify-between hover:border-zinc-300 dark:hover:border-[#3A4154] transition-colors">
-            <div className="flex items-center justify-between gap-2 mb-1.5">
+          <div className="p-3 flex flex-col justify-between">
+            <div className="flex items-center justify-between gap-2 mb-1">
               <span className="text-[11px] font-bold text-zinc-500 dark:text-[#A0A6B5] uppercase tracking-wider">
                 Total Cash Inflow
               </span>
-              <div className="w-7 h-7 rounded-lg bg-emerald-50 dark:bg-[#1D212C] text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0 border border-emerald-100 dark:border-[#2A2F3D]">
-                <TrendingUp size={14} />
-              </div>
+              <TrendingUp size={14} className="text-emerald-600 dark:text-emerald-400 shrink-0" />
             </div>
-            <div className="my-1">
-              <span className="text-xl sm:text-2xl font-extrabold text-emerald-600 dark:text-emerald-400 tabular-nums font-mono block truncate">
+            <div className="my-0.5">
+              <span className="text-lg sm:text-xl font-extrabold text-emerald-600 dark:text-emerald-400 tabular-nums font-mono block truncate">
                 {formatMoney(totalInflow, baseCurrency)}
               </span>
             </div>
@@ -697,17 +693,15 @@ export default function CashFlow() {
           </div>
 
           {/* Card 3: Cash Outflow */}
-          <div className="bg-white dark:bg-[#161922] p-4 rounded-xl border border-zinc-200 dark:border-[#2A2F3D] shadow-2xs flex flex-col justify-between hover:border-zinc-300 dark:hover:border-[#3A4154] transition-colors">
-            <div className="flex items-center justify-between gap-2 mb-1.5">
+          <div className="p-3 flex flex-col justify-between">
+            <div className="flex items-center justify-between gap-2 mb-1">
               <span className="text-[11px] font-bold text-zinc-500 dark:text-[#A0A6B5] uppercase tracking-wider">
                 Total Cash Outflow
               </span>
-              <div className="w-7 h-7 rounded-lg bg-rose-50 dark:bg-[#1D212C] text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0 border border-rose-100 dark:border-[#2A2F3D]">
-                <TrendingDown size={14} />
-              </div>
+              <TrendingDown size={14} className="text-rose-600 dark:text-rose-400 shrink-0" />
             </div>
-            <div className="my-1">
-              <span className="text-xl sm:text-2xl font-extrabold text-rose-600 dark:text-rose-400 tabular-nums font-mono block truncate">
+            <div className="my-0.5">
+              <span className="text-lg sm:text-xl font-extrabold text-rose-600 dark:text-rose-400 tabular-nums font-mono block truncate">
                 {formatMoney(totalOutflow, baseCurrency)}
               </span>
             </div>
@@ -717,17 +711,15 @@ export default function CashFlow() {
           </div>
 
           {/* Card 4: Closing Cash Balance */}
-          <div className="bg-white dark:bg-[#161922] p-4 rounded-xl border border-zinc-200 dark:border-[#2A2F3D] shadow-2xs flex flex-col justify-between hover:border-zinc-300 dark:hover:border-[#3A4154] transition-colors">
-            <div className="flex items-center justify-between gap-2 mb-1.5">
+          <div className="p-3 flex flex-col justify-between">
+            <div className="flex items-center justify-between gap-2 mb-1">
               <span className="text-[11px] font-bold text-zinc-500 dark:text-[#A0A6B5] uppercase tracking-wider">
                 Closing Cash Balance
               </span>
-              <div className="w-7 h-7 rounded-lg bg-blue-50 dark:bg-[#1D212C] text-[#4F8CFF] flex items-center justify-center shrink-0 border border-blue-100 dark:border-[#2A2F3D]">
-                <Wallet size={14} />
-              </div>
+              <Wallet size={14} className="text-[#4F8CFF] shrink-0" />
             </div>
-            <div className="my-1">
-              <span className="text-xl sm:text-2xl font-extrabold text-[#4F8CFF] tabular-nums font-mono block truncate">
+            <div className="my-0.5">
+              <span className="text-lg sm:text-xl font-extrabold text-[#4F8CFF] tabular-nums font-mono block truncate">
                 {formatMoney(closingCash, baseCurrency)}
               </span>
             </div>
@@ -738,8 +730,8 @@ export default function CashFlow() {
         </div>
 
         {/* 5. Secondary KPI Cards (Row 2 - 8 Metrics) */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 xl:grid-cols-8 gap-2.5">
-          <div className="bg-white dark:bg-[#161922] p-3 rounded-lg border border-zinc-200 dark:border-[#2A2F3D] shadow-2xs">
+        <div className="grid grid-cols-2 sm:grid-cols-4 xl:grid-cols-8 gap-0 divide-y sm:divide-y-0 sm:divide-x divide-[var(--color-border)] border-b border-[var(--color-border)] bg-[var(--color-surface)]">
+          <div className="p-2.5">
             <span className="text-[10px] font-bold text-zinc-400 dark:text-[#6B7184] uppercase tracking-wider block truncate">
               Net Operating
             </span>
@@ -748,7 +740,7 @@ export default function CashFlow() {
             </span>
           </div>
 
-          <div className="bg-white dark:bg-[#161922] p-3 rounded-lg border border-zinc-200 dark:border-[#2A2F3D] shadow-2xs">
+          <div className="p-2.5">
             <span className="text-[10px] font-bold text-zinc-400 dark:text-[#6B7184] uppercase tracking-wider block truncate">
               Net Investing
             </span>
@@ -757,7 +749,7 @@ export default function CashFlow() {
             </span>
           </div>
 
-          <div className="bg-white dark:bg-[#161922] p-3 rounded-lg border border-zinc-200 dark:border-[#2A2F3D] shadow-2xs">
+          <div className="p-2.5">
             <span className="text-[10px] font-bold text-zinc-400 dark:text-[#6B7184] uppercase tracking-wider block truncate">
               Net Financing
             </span>
@@ -766,7 +758,7 @@ export default function CashFlow() {
             </span>
           </div>
 
-          <div className="bg-white dark:bg-[#161922] p-3 rounded-lg border border-zinc-200 dark:border-[#2A2F3D] shadow-2xs">
+          <div className="p-2.5">
             <span className="text-[10px] font-bold text-zinc-400 dark:text-[#6B7184] uppercase tracking-wider block truncate">
               Net Cash Flow
             </span>
@@ -775,7 +767,7 @@ export default function CashFlow() {
             </span>
           </div>
 
-          <div className="bg-white dark:bg-[#161922] p-3 rounded-lg border border-zinc-200 dark:border-[#2A2F3D] shadow-2xs">
+          <div className="p-2.5">
             <span className="text-[10px] font-bold text-zinc-400 dark:text-[#6B7184] uppercase tracking-wider block truncate">
               Transactions
             </span>
@@ -784,7 +776,7 @@ export default function CashFlow() {
             </span>
           </div>
 
-          <div className="bg-white dark:bg-[#161922] p-3 rounded-lg border border-zinc-200 dark:border-[#2A2F3D] shadow-2xs">
+          <div className="p-2.5">
             <span className="text-[10px] font-bold text-zinc-400 dark:text-[#6B7184] uppercase tracking-wider block truncate">
               Prev Net Cash
             </span>
@@ -793,7 +785,7 @@ export default function CashFlow() {
             </span>
           </div>
 
-          <div className="bg-white dark:bg-[#161922] p-3 rounded-lg border border-zinc-200 dark:border-[#2A2F3D] shadow-2xs">
+          <div className="p-2.5">
             <span className="text-[10px] font-bold text-zinc-400 dark:text-[#6B7184] uppercase tracking-wider block truncate">
               Variance Amt
             </span>
@@ -802,7 +794,7 @@ export default function CashFlow() {
             </span>
           </div>
 
-          <div className="bg-white dark:bg-[#161922] p-3 rounded-lg border border-zinc-200 dark:border-[#2A2F3D] shadow-2xs">
+          <div className="p-2.5">
             <span className="text-[10px] font-bold text-zinc-400 dark:text-[#6B7184] uppercase tracking-wider block truncate">
               Variance %
             </span>
@@ -813,7 +805,7 @@ export default function CashFlow() {
         </div>
 
         {/* 6. Main Unified Report Card Container */}
-        <div className="bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-xl shadow-2xs overflow-hidden flex flex-col">
+        <div className="bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-none overflow-hidden flex flex-col">
           {/* Section Navigation Tabs & Filter Bar Header */}
           <div className="border-b border-zinc-200 dark:border-[#2A2F3D] bg-zinc-50/70 dark:bg-[#141720] px-4 pt-3 flex flex-wrap items-center justify-between gap-3">
             {/* View Sub-Tabs */}

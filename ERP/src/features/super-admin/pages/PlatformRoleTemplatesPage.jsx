@@ -378,7 +378,7 @@ export default function PlatformRoleTemplatesPage() {
 
   if (!isSuperAdminGlobal) {
     return (
-      <div className="p-8 text-center bg-white dark:bg-[#161922] rounded-2xl shadow-sm border border-zinc-100 dark:border-[#2A2F3D] m-6">
+      <div className="p-8 text-center bg-white dark:bg-[#161922] rounded-none border border-zinc-100 dark:border-[#2A2F3D] m-6">
         <h2 className="text-xl font-semibold text-zinc-800 dark:text-[#E6E8EE]">Access Denied</h2>
         <p className="text-zinc-500 dark:text-[#A0A6B5] mt-2">
           You do not have permission to manage platform role templates.
@@ -411,7 +411,7 @@ export default function PlatformRoleTemplatesPage() {
         </div>
       </PageHeader>
 
-      <div className="flex-1 flex flex-col p-4 sm:p-6 space-y-4">
+      <div className="flex-1 flex flex-col p-0 p-0 space-y-0">
         {syncSummary && (
           <div className="flex items-center justify-between gap-3 px-4 py-3 rounded-xl bg-emerald-50/80 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800/50 text-xs text-emerald-800 dark:text-emerald-200">
             <div className="flex items-center gap-2">
@@ -435,7 +435,7 @@ export default function PlatformRoleTemplatesPage() {
         )}
 
         {/* Search Toolbar */}
-        <div className="flex items-center justify-between gap-3 bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-xl p-3">
+        <div className="flex items-center justify-between gap-3 bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-none p-3">
           <div className="relative flex-1 max-w-sm">
             <Search className="w-3.5 h-3.5 text-zinc-400 absolute left-3 top-1/2 -translate-y-1/2" />
             <input
@@ -452,7 +452,7 @@ export default function PlatformRoleTemplatesPage() {
         </div>
 
         {/* Templates Table */}
-        <div className="flex-1 flex flex-col bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-xl overflow-hidden">
+        <div className="flex-1 flex flex-col bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-none overflow-hidden">
           {loading ? (
             <div className="p-10 text-center text-xs text-zinc-500 dark:text-[#A0A6B5]">
               Loading system role templates...
@@ -579,7 +579,7 @@ export default function PlatformRoleTemplatesPage() {
       {/* Create / Edit Modal */}
       {isModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-zinc-900/50 backdrop-blur-xs">
-          <div className="w-full max-w-2xl bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-xl shadow-sm flex flex-col max-h-[90vh]">
+          <div className="w-full max-w-2xl bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-none flex flex-col max-h-[90vh]">
             <div className="px-5 py-4 border-b border-zinc-200 dark:border-[#2A2F3D] flex items-center justify-between">
               <div>
                 <h3 className="text-sm font-bold text-zinc-900 dark:text-[#E6E8EE]">

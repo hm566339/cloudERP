@@ -416,7 +416,7 @@ const handleDelete = (tenant) => {
 
   // Sub-row expanded drawer
   const renderExpandedRow = (tenant) => (
-            <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-6 p-2 text-xs">
+            <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-3 p-2 text-xs">
               <div className="space-y-1">
                 <span className="font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">Legal Name</span>
                 <p className="font-semibold text-zinc-900 dark:text-zinc-100">{tenant.legalName || tenant.name || '-'}</p>
@@ -475,7 +475,7 @@ const handleDelete = (tenant) => {
   };
 
                           return (
-                          <div className="flex flex-col h-full bg-zinc-50/50 dark:bg-[#0F1117] min-w-0 min-h-0">
+                          <div className="flex flex-col h-full bg-[var(--color-surface)] min-w-0 min-h-0">
                             <PageHeader
                               title="Companies Management"
                               description="Manage operating companies, subsidiary entities, and workspaces"
@@ -491,7 +491,7 @@ const handleDelete = (tenant) => {
                             </PageHeader>
 
                             {/* Main Content Area */}
-                            <div className="flex-1 p-6 overflow-hidden flex flex-col min-w-0 min-h-0">
+ <div className="flex-1 overflow-hidden flex flex-col min-w-0 min-h-0">
                               <DataTable
                                 permissionFeature="COMPANY"
                                 selectable

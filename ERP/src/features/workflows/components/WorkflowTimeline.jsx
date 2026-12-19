@@ -15,14 +15,14 @@ const ACTION_ICONS = {
 export default function WorkflowTimeline({ auditTrail = [] }) {
   if (!auditTrail || auditTrail.length === 0) {
     return (
-      <div className="bg-white dark:bg-[#161922] rounded-xl border border-zinc-200 dark:border-[#2A2F3D] p-6 text-center text-xs text-zinc-400">
+      <div className="bg-white dark:bg-[#161922] rounded-none border border-zinc-200 dark:border-[#2A2F3D] p-3 text-center text-xs text-zinc-400">
         No workflow actions recorded in audit trail yet.
       </div>
     );
   }
 
   return (
-    <div className="bg-white dark:bg-[#161922] rounded-xl border border-zinc-200 dark:border-[#2A2F3D] p-4 sm:p-5 shadow-sm">
+    <div className="bg-white dark:bg-[#161922] rounded-none border border-zinc-200 dark:border-[#2A2F3D] p-4 sm:p-3">
       <div className="mb-4 pb-3 border-b border-zinc-100 dark:border-[#2A2F3D] flex items-center justify-between">
         <div>
           <h3 className="text-sm font-bold text-zinc-900">Immutable Audit Trail</h3>

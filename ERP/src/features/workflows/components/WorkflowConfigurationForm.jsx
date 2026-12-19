@@ -154,7 +154,7 @@ export default function WorkflowConfigurationForm({
 
       <Field label="Description">
         <textarea
-          rows={2}
+          rows={3}
           className="w-full rounded-lg border border-zinc-200 dark:border-[#2A2F3D] bg-white dark:bg-[#1D212C] px-2.5 py-2 text-xs text-zinc-900 dark:text-[#E6E8EE] placeholder-zinc-400 dark:placeholder-zinc-500 focus:outline-none focus:border-zinc-900 dark:focus:border-primary focus:ring-1 focus:ring-zinc-900 dark:focus:ring-primary transition-colors disabled:bg-zinc-50 dark:disabled:bg-[#161922] resize-none"
           disabled={!canEdit}
           value={workflow.description}

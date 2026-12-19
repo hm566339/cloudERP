@@ -10,6 +10,7 @@ import HrResourceTab from '../components/HrResourceTab';
 import HrStatusBadge from '../components/HrStatusBadge';
 import HrWorkflowCell from '../components/HrWorkflowCell';
 import HrCrudModal, { extractHrApiError } from '../components/HrCrudModal';
+import AttendanceCalendarView from '../components/AttendanceCalendarView';
 import useHrPermissions from '../hooks/useHrPermissions';
 import useHrTabWorkflows from '../hooks/useHrTabWorkflows';
 import { triggerAutoCheckIn, getBrowserGeoCoordinates } from '../../../api/hr/hr.api';
@@ -28,6 +29,7 @@ import {
 
 const SUB_TABS = [
   { key: 'records', label: 'Attendance Records' },
+  { key: 'calendar', label: 'Attendance Calendar' },
   { key: 'punches', label: 'Punch Logs' },
   { key: 'corrections', label: 'Corrections' },
   { key: 'face-cameras', label: 'Face Cameras' },
@@ -161,22 +163,22 @@ export default function AttendancePage({ initialTab = 'records' }) {
         description="Track daily attendance, punch logs, workflow corrections, face recognition consent, and biometric device sync."
         icon={Clock}
       >
-        <div className="flex items-center gap-2">
-          <Button size="sm" variant="secondary" onClick={handleWebCheckIn} disabled={isCheckingIn}>
-            <MapPin size={14} className="mr-1.5" /> {isCheckingIn ? 'Locating...' : 'Web Check-In (GPS)'}
+        <div className="flex flex-wrap items-center gap-2 shrink-0">
+          <Button size="sm" variant="secondary" icon={MapPin} onClick={handleWebCheckIn} disabled={isCheckingIn} className="whitespace-nowrap">
+            {isCheckingIn ? 'Locating...' : 'Web Check-In (GPS)'}
           </Button>
           {perms.canUpdate && (
-            <Button size="sm" variant="secondary" onClick={() => setIsRollupOpen(true)}>
-              <RefreshCw size={14} className="mr-1.5" /> Rollup Punches
+            <Button size="sm" variant="secondary" icon={RefreshCw} onClick={() => setIsRollupOpen(true)} className="whitespace-nowrap">
+              Rollup Punches
             </Button>
           )}
           {activeCreateLabel && perms.canCreate && (
             <button
               type="button"
               onClick={() => setCreateTrigger((c) => c + 1)}
-              className="btn-primary flex items-center gap-2"
+              className="btn-primary flex items-center gap-1.5 whitespace-nowrap"
             >
-              <Plus size={16} /> <span>{activeCreateLabel}</span>
+              <Plus size={15} /> <span>{activeCreateLabel}</span>
             </button>
           )}
         </div>
@@ -192,7 +194,7 @@ export default function AttendancePage({ initialTab = 'records' }) {
         }}
       />
 
-      <div className="flex-1 p-6 overflow-hidden flex flex-col min-h-0">
+ <div className="flex-1 overflow-hidden flex flex-col min-h-0">
         {(checkInStatus?.reason === 'OUTSIDE_GEOFENCE' || checkInStatus?.reason === 'LOCATION_REQUIRED') && (
           <div className="mb-4 p-3 rounded-xl border border-amber-200 dark:border-amber-900/50 bg-amber-50 dark:bg-amber-950/30 text-amber-800 dark:text-amber-300 text-xs flex items-center justify-between gap-3 shrink-0">
             <div className="flex items-center gap-2">
@@ -243,7 +245,10 @@ export default function AttendancePage({ initialTab = 'records' }) {
                   { label: 'Present', value: 'PRESENT' },
                   { label: 'Absent', value: 'ABSENT' },
                   { label: 'Half Day', value: 'HALF_DAY' },
-                  { label: 'On Leave', value: 'ON_LEAVE' },
+                  { label: 'Late', value: 'LATE' },
+                  { label: 'On Leave', value: 'LEAVE' },
+                  { label: 'Work From Home', value: 'WORK_FROM_HOME' },
+                  { label: 'Weekly Off', value: 'WEEKLY_OFF' },
                   { label: 'Holiday', value: 'HOLIDAY' },
                 ],
               },
@@ -252,6 +257,10 @@ export default function AttendancePage({ initialTab = 'records' }) {
               { name: 'remarks', label: 'Remarks', type: 'textarea' },
             ]}
           />
+        )}
+
+        {activeTab === 'calendar' && (
+          <AttendanceCalendarView companyId={companyId} />
         )}
 
         {activeTab === 'punches' && (

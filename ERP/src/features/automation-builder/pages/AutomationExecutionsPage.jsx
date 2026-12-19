@@ -111,7 +111,7 @@ export function AutomationExecutionsPage() {
   return (
     <div className="min-h-screen bg-slate-50 dark:bg-slate-950 p-6 md:p-8 text-slate-900 dark:text-slate-100">
       {/* Header */}
-      <div className="max-w-7xl mx-auto space-y-6">
+      <div className="w-full space-y-3">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
             <div className="flex items-center gap-2 mb-1">
@@ -152,7 +152,7 @@ export function AutomationExecutionsPage() {
         </div>
 
         {/* Filter Toolbar */}
-        <div className="flex flex-wrap items-center gap-2 bg-white dark:bg-slate-900 p-2 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm">
+        <div className="flex flex-wrap items-center gap-2 bg-white dark:bg-slate-900 p-2 rounded-none border border-slate-200 dark:border-slate-800">
           {['ALL', 'COMPLETED', 'RUNNING', 'FAILED', 'CANCELLED'].map((st) => (
             <button
               key={st}
@@ -184,7 +184,7 @@ export function AutomationExecutionsPage() {
             <p className="text-sm">Loading execution logs...</p>
           </div>
         ) : executions.length === 0 ? (
-          <div className="text-center py-16 px-4 bg-white dark:bg-slate-900 rounded-2xl border border-dashed border-slate-200 dark:border-slate-800">
+          <div className="text-center py-16 px-4 bg-white dark:bg-slate-900 rounded-none border border-dashed border-slate-200 dark:border-slate-800">
             <Terminal className="w-12 h-12 mx-auto text-slate-400 mb-3" />
             <h3 className="text-base font-semibold text-slate-800 dark:text-slate-200">No executions found</h3>
             <p className="text-sm text-slate-500 dark:text-slate-400 max-w-sm mx-auto mt-1">
@@ -192,7 +192,7 @@ export function AutomationExecutionsPage() {
             </p>
           </div>
         ) : (
-          <div className="overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm">
+          <div className="overflow-hidden rounded-none border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
             <div className="overflow-x-auto">
               <table className="w-full text-left text-sm text-slate-600 dark:text-slate-300">
                 <thead className="bg-slate-50/75 dark:bg-slate-950/50 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-slate-800">

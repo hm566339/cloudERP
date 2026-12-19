@@ -173,7 +173,7 @@ export default function StockTransferDetails() {
   }
 
   return (
-    <div className="animate-fade-in pb-12 max-w-7xl mx-auto">
+    <div className="animate-fade-in pb-0 w-full">
       {/* Header Actions */}
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6 gap-4">
         <div className="flex items-center gap-3">
@@ -183,7 +183,7 @@ export default function StockTransferDetails() {
           >
             <ArrowLeft size={20} />
           </button>
-          <div className="w-10 h-10 rounded-xl bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] flex items-center justify-center shadow-sm">
+          <div className="w-10 h-10 rounded-none bg-[var(--color-surface)] border border-zinc-200 dark:border-[#2A2F3D] flex items-center justify-center">
             <ArrowLeftRight size={20} className="text-zinc-600" />
           </div>
           <div>
@@ -248,14 +248,14 @@ export default function StockTransferDetails() {
         </div>
       </div>
 
-      <div className="space-y-6">
+      <div className="space-y-0">
         
         {/* Header Form */}
-        <div className="card p-6 bg-white dark:bg-card-dark shadow-sm border border-zinc-200/80 dark:border-border-dark">
+        <div className="card p-3 bg-white dark:bg-card-dark shadow-sm border border-zinc-200/80 dark:border-border-dark">
           <h2 className="text-xs font-bold text-zinc-800 mb-4 uppercase tracking-wider flex items-center gap-2 border-b border-zinc-100 dark:border-[#2A2F3D] pb-2">
             Transfer Details
           </h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-0">
             <div>
               <label className="text-[11px] font-bold text-zinc-700 mb-1.5 block">
                 Transfer No <span className="text-rose-500">*</span>
@@ -369,7 +369,7 @@ export default function StockTransferDetails() {
           
           <div className="flex-1 overflow-x-auto">
             {errors.lines && (
-              <div className="p-3 m-4 bg-rose-50 border border-rose-200 rounded-md text-sm text-rose-600 flex items-center gap-2">
+              <div className="p-3 m-4 bg-rose-50 border border-rose-200 rounded-none text-sm text-rose-600 flex items-center gap-2">
                 <AlertCircle size={16} /> {errors.lines}
               </div>
             )}

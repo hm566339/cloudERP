@@ -28,7 +28,7 @@ export default function AddressSection({ billingAddress, deliveryAddress }) {
   };
 
   return (
-    <div className="bg-white dark:bg-[#161922] rounded-xl shadow-sm border border-zinc-200 dark:border-[#2A2F3D] overflow-hidden mb-6">
+    <div className="bg-white dark:bg-[#161922] rounded-none border border-zinc-200 dark:border-[#2A2F3D] overflow-hidden mb-6">
       <div className="p-6 grid grid-cols-1 md:grid-cols-2 gap-8">
         <div>
           <span className="text-xs font-semibold text-zinc-500 dark:text-[#6B7184] uppercase tracking-wider mb-2 block">Billing Address</span>

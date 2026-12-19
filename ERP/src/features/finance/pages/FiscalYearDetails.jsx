@@ -13,12 +13,13 @@ import Modal from '../../../components/common/Modal';
 import ErrorState from '../../../components/common/ErrorState';
 import { PageLoader } from '../../../components/common/SkeletonLoader';
 import { confirmDialog } from '../../../utils/confirmDialog';
-import KPICard from '../../../components/common/KPICard';
+import DetailsSummaryStrip from '../../../components/common/DetailsSummaryStrip';
 import EmptyState from '../../../components/common/EmptyState';
 import { useRoutePath } from '../../../hooks/useRoutePath';
 import EntityHeader from '../../../components/common/EntityHeader';
 import InfoCard, { InfoField } from '../../../components/common/InfoCard';
 import QuickActionsCard from '../../../components/common/QuickActionsCard';
+import DetailsTabs from '../../../components/common/DetailsTabs';
 
 const fmt = (n) => (n ?? 0).toLocaleString('en-IN', { minimumFractionDigits: 2 });
 
@@ -190,57 +191,19 @@ export default function FiscalYearDetails() {
   const isEmpty = (arr) => !arr || arr.length === 0;
 
   const kpiStrip = (
-    <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 xl:grid-cols-8 gap-2 pb-6">
-      <KPICard
-        title="Total Revenue"
-        value={`₹${fmt(fs.totalRevenue)}`}
-        valueClass="text-emerald-700"
-        icon={TrendingUp}
-      />
-      <KPICard
-        title="Total Expenses"
-        value={`₹${fmt(fs.totalExpenses)}`}
-        valueClass="text-red-700"
-        icon={TrendingDown}
-      />
-      <KPICard
-        title="Gross Profit"
-        value={`₹${fmt(fs.grossProfit)}`}
-        valueClass={(fs.grossProfit || 0) >= 0 ? 'text-emerald-700' : 'text-red-700'}
-        icon={Activity}
-      />
-      <KPICard
-        title="Net Profit"
-        value={`₹${fmt(fs.netProfit)}`}
-        valueClass={(fs.netProfit || 0) >= 0 ? 'text-emerald-700' : 'text-red-700'}
-        icon={BarChart2}
-      />
-      <KPICard
-        title="Total Assets"
-        value={`₹${fmt(fs.totalAssets)}`}
-        valueClass="text-blue-700"
-        icon={Building2}
-      />
-      <KPICard
-        title="Total Liabilities"
-        value={`₹${fmt(fs.totalLiabilities)}`}
-        valueClass="text-red-700"
-        icon={ArrowLeft}
-      />
-      <KPICard
-        title="Total Txns"
-        value={totalTransactions}
-        valueClass="text-zinc-900"
-        icon={FileText}
-      />
-      <KPICard
-        title="Periods"
-        value={totalAccountingPeriods}
-        subtitle={`${openPeriods} Open / ${closedPeriods} Closed`}
-        valueClass="text-zinc-900"
-        icon={Clock}
-      />
-    </div>
+    <DetailsSummaryStrip
+      className="border-x-0 border-b-0 lg:grid-cols-6 xl:grid-cols-8"
+      items={[
+        { label: 'Total Revenue', value: `₹${fmt(fs.totalRevenue)}`, variant: 'success' },
+        { label: 'Total Expenses', value: `₹${fmt(fs.totalExpenses)}`, variant: 'danger' },
+        { label: 'Gross Profit', value: `₹${fmt(fs.grossProfit)}`, variant: (fs.grossProfit || 0) >= 0 ? 'success' : 'danger' },
+        { label: 'Net Profit', value: `₹${fmt(fs.netProfit)}`, variant: (fs.netProfit || 0) >= 0 ? 'success' : 'danger' },
+        { label: 'Total Assets', value: `₹${fmt(fs.totalAssets)}`, variant: 'info' },
+        { label: 'Total Liabilities', value: `₹${fmt(fs.totalLiabilities)}`, variant: 'danger' },
+        { label: 'Total Txns', value: totalTransactions },
+        { label: 'Periods', value: totalAccountingPeriods, hint: `${openPeriods} Open / ${closedPeriods} Closed` },
+      ]}
+    />
   );
 
   const headerActions = [
@@ -315,7 +278,7 @@ export default function FiscalYearDetails() {
   ];
 
   return (
-    <div className="animate-fade-in pb-12 bg-zinc-50/30 dark:bg-[#0F1117] min-h-screen">
+    <div className="animate-fade-in pb-0 bg-[var(--color-surface)] min-h-full flex flex-col">
       <EntityHeader
         onBack={() => navigate(buildPath('/accounts/organization/financial-years'))}
         title={`Fiscal Year ${fy.fiscalYear}`}
@@ -325,13 +288,13 @@ export default function FiscalYearDetails() {
         sticky
       />
 
-      <div className="max-w-[1280px] mx-auto px-4 md:px-8 mt-6">
-        <div className="flex flex-col lg:flex-row gap-8">
+      <div className="w-full flex-1 flex flex-col">
+        <div className="flex flex-col lg:flex-row gap-0 flex-1">
           
           {/* LEFT SIDEBAR (30%) */}
-          <div className="w-full lg:w-[30%] space-y-5">
+          <div className="w-full lg:w-72 xl:w-80 shrink-0 space-y-0 lg:border-r lg:border-[var(--color-border)] bg-[var(--color-surface)]">
             <InfoCard title="Fiscal Year Summary" icon={Calendar} iconBg="bg-blue-50 dark:bg-blue-900/30" iconColor="text-blue-600 dark:text-blue-400">
-              <div className="space-y-4">
+              <div className="space-y-0">
                 <InfoField label="Fiscal Year" value={fy.fiscalYear} mono />
                 <InfoField label="Start Date" value={fy.startDate} />
                 <InfoField label="End Date" value={fy.endDate} />
@@ -341,7 +304,7 @@ export default function FiscalYearDetails() {
             </InfoCard>
 
             <InfoCard title="Company Information" icon={Building} iconBg="bg-[var(--color-primary-light)] dark:bg-[var(--color-primary-light)]" iconColor="text-[var(--color-primary)] dark:text-[var(--color-primary)]">
-              <div className="space-y-4">
+              <div className="space-y-0">
                 <InfoField label="Company" value={fy.companyName} />
                 <InfoField label="Company Code" value={companyCode} mono />
                 <InfoField label="GSTIN" value={gstin} />
@@ -354,37 +317,20 @@ export default function FiscalYearDetails() {
           </div>
 
           {/* RIGHT TABS AREA (70%) */}
-          <div className="w-full lg:w-[70%]">
-            <div className="bg-zinc-100/50 dark:bg-[#1D212C] p-1.5 rounded-lg border border-zinc-200/50 dark:border-[#2A2F3D] overflow-x-auto mb-6">
-              <div className="flex items-center min-w-max gap-1">
-                {TABS.map((tab) => (
-                  <button
-                    key={tab.id}
-                    onClick={() => setActiveTab(tab.id)}
-                    className={`flex items-center justify-center gap-2 px-2 py-2 text-xs xl:text-sm font-semibold rounded-md transition-colors outline-none ${
-                      activeTab === tab.id 
-                        ? 'bg-white dark:bg-[#161922] text-zinc-900 dark:text-zinc-100 shadow-[0_1px_3px_rgba(0,0,0,0.05)] border border-zinc-200/60 dark:border-[#2A2F3D]' 
-                        : 'text-zinc-500 dark:text-zinc-400 hover:text-zinc-800 dark:hover:text-zinc-200 hover:bg-zinc-100/80 dark:hover:bg-[#222736] border border-transparent'
-                    }`}
-                  >
-                    <tab.icon size={14} strokeWidth={activeTab === tab.id ? 2.5 : 2} className={activeTab === tab.id ? "text-zinc-900 dark:text-zinc-100" : "text-zinc-400 dark:text-zinc-500"} />
-                    <span className="truncate">{tab.label}</span>
-                  </button>
-                ))}
-              </div>
-            </div>
+          <div className="w-full lg:flex-1 min-w-0 space-y-0 bg-[var(--color-surface)] flex flex-col">
+            <DetailsTabs tabs={TABS} activeTab={activeTab} onChange={setActiveTab} />
 
-            <div className="min-h-[400px]">
+            <div className="flex-1">
 
               {/* OVERVIEW TAB */}
               {activeTab === 'overview' && (
-                <div className="animate-fade-in space-y-6">
+                <div className="animate-fade-in space-y-0">
                   
-                  <div className="bg-white dark:bg-[#161922] rounded-md shadow-sm border border-zinc-200 dark:border-[#2A2F3D] overflow-hidden">
-                    <div className="px-6 py-4 border-b border-zinc-100 dark:border-[#2A2F3D] bg-zinc-50 dark:bg-[#1D212C] flex items-center justify-between">
+                  <div className="bg-[var(--color-surface)] rounded-none border border-zinc-200 dark:border-[#2A2F3D] overflow-hidden">
+                    <div className="px-3 py-2 border-b border-zinc-100 dark:border-[#2A2F3D] bg-zinc-50 dark:bg-[#1D212C] flex items-center justify-between">
                       <h3 className="text-sm font-bold text-zinc-800 dark:text-zinc-100 uppercase tracking-wider">Transaction Summary</h3>
                     </div>
-                    <div className="p-6 grid grid-cols-2 sm:grid-cols-4 gap-6">
+                    <div className="p-3 grid grid-cols-2 sm:grid-cols-4 gap-6">
                       {[
                         ['Journal Entries', ts.totalJournalEntries, FileText, 'text-blue-600 dark:text-blue-400', 'bg-blue-50 dark:bg-blue-900/30'],
                         ['Sales Invoices', ts.totalSalesInvoices, ShoppingCart, 'text-emerald-600 dark:text-emerald-400', 'bg-emerald-50 dark:bg-emerald-900/30'],
@@ -395,7 +341,7 @@ export default function FiscalYearDetails() {
                         ['Debit Notes', ts.totalDebitNotes, FileText, 'text-[var(--color-primary)] dark:text-[var(--color-primary)]', 'bg-[var(--color-primary-light)] dark:bg-[var(--color-primary-light)]'],
                         ['Total', totalTransactions, Activity, 'text-zinc-600 dark:text-zinc-300', 'bg-zinc-100 dark:bg-zinc-800']
                       ].map(([label, val, Icon, iconColor, iconBg]) => (
-                        <div key={label} className="p-5 bg-zinc-50 dark:bg-[#1D212C] rounded-md border border-zinc-100 dark:border-[#2A2F3D] flex flex-col justify-between">
+                        <div key={label} className="p-3 bg-zinc-50 dark:bg-[#1D212C] rounded-none border border-zinc-100 dark:border-[#2A2F3D] flex flex-col justify-between">
                           <div className={`w-8 h-8 rounded-md ${iconBg} ${iconColor} flex items-center justify-center mb-4`}>
                             <Icon size={16} />
                           </div>
@@ -411,8 +357,8 @@ export default function FiscalYearDetails() {
 
               {/* ACCOUNTING PERIODS TAB */}
               {activeTab === 'periods' && (
-                <div className="animate-fade-in bg-white dark:bg-[#161922] rounded-md shadow-sm border border-zinc-200 dark:border-[#2A2F3D] overflow-hidden">
-                  <div className="px-6 py-4 border-b border-zinc-100 dark:border-[#2A2F3D] bg-zinc-50 dark:bg-[#1D212C] flex items-center justify-between">
+                <div className="animate-fade-in bg-[var(--color-surface)] rounded-none border border-zinc-200 dark:border-[#2A2F3D] overflow-hidden">
+                  <div className="px-3 py-2 border-b border-zinc-100 dark:border-[#2A2F3D] bg-zinc-50 dark:bg-[#1D212C] flex items-center justify-between">
                     <h3 className="text-sm font-bold text-zinc-800 dark:text-zinc-100 uppercase tracking-wider">Accounting Periods</h3>
                     <span className="text-xs font-bold bg-zinc-200 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 px-2.5 py-1 rounded-md">{accountingPeriods.length || 0} Total</span>
                   </div>
@@ -465,8 +411,8 @@ export default function FiscalYearDetails() {
 
               {/* FINANCIAL SUMMARY TAB */}
               {activeTab === 'financial' && (
-                <div className="animate-fade-in space-y-6">
-                  <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
+                <div className="animate-fade-in space-y-0">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-0">
                     {[
                       { label: 'Total Revenue', val: fs.totalRevenue, color: 'text-emerald-700 dark:text-emerald-400', border: 'border-emerald-200 dark:border-emerald-800/60' },
                       { label: 'Total Expenses', val: fs.totalExpenses, color: 'text-rose-700 dark:text-rose-400', border: 'border-rose-200 dark:border-rose-800/60' },
@@ -478,7 +424,7 @@ export default function FiscalYearDetails() {
                       { label: 'Opening Balance', val: fs.openingBalance || fy.openingBalance, color: 'text-blue-700 dark:text-blue-400', border: 'border-blue-200 dark:border-blue-800/60' },
                       { label: 'Closing Balance', val: fs.closingBalance || fy.closingBalance, color: 'text-blue-700 dark:text-blue-400', border: 'border-blue-200 dark:border-blue-800/60' },
                     ].map(({ label, val, color, border }) => (
-                      <div key={label} className={`p-6 rounded-md border ${border} bg-white dark:bg-[#161922] shadow-sm flex flex-col`}>
+                      <div key={label} className={`p-3 rounded-none border ${border} bg-[var(--color-surface)] flex flex-col`}>
                         <p className="text-[10px] font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 mb-2">{label}</p>
                         <p className={`text-2xl font-bold ${color}`}>₹{fmt(val)}</p>
                       </div>
@@ -492,21 +438,21 @@ export default function FiscalYearDetails() {
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6 animate-fade-in">
                   
                   {/* Trial Balance */}
-                  <div className="bg-white dark:bg-[#161922] rounded-md shadow-sm border border-zinc-200 dark:border-[#2A2F3D] overflow-hidden">
+                  <div className="bg-[var(--color-surface)] rounded-none border border-zinc-200 dark:border-[#2A2F3D] overflow-hidden">
                     <div className="px-5 py-4 border-b border-zinc-100 dark:border-[#2A2F3D] bg-zinc-50 dark:bg-[#1D212C] flex items-center gap-2">
                       <BarChart2 size={16} className="text-blue-500" />
                       <h3 className="text-xs font-bold text-zinc-800 dark:text-zinc-100 uppercase tracking-wider">Trial Balance Summary</h3>
                     </div>
-                    <div className="p-5 space-y-4">
-                      <div className="flex justify-between items-center p-3 bg-zinc-50 dark:bg-[#1D212C] rounded-md border border-zinc-100 dark:border-[#2A2F3D]">
+                    <div className="p-3 space-y-0">
+                      <div className="flex justify-between items-center p-3 bg-zinc-50 dark:bg-[#1D212C] rounded-none border border-zinc-100 dark:border-[#2A2F3D]">
                         <span className="text-xs font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider">Total Debit</span>
                         <span className="text-sm font-bold text-rose-600 dark:text-rose-400">₹{fmt(tb.totalDebit)}</span>
                       </div>
-                      <div className="flex justify-between items-center p-3 bg-zinc-50 dark:bg-[#1D212C] rounded-md border border-zinc-100 dark:border-[#2A2F3D]">
+                      <div className="flex justify-between items-center p-3 bg-zinc-50 dark:bg-[#1D212C] rounded-none border border-zinc-100 dark:border-[#2A2F3D]">
                         <span className="text-xs font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider">Total Credit</span>
                         <span className="text-sm font-bold text-emerald-600 dark:text-emerald-400">₹{fmt(tb.totalCredit)}</span>
                       </div>
-                      <div className={`flex justify-between items-center p-3 rounded-md border ${(tb.difference || 0) !== 0 ? 'bg-rose-50 dark:bg-rose-950/40 border-rose-200 dark:border-rose-800' : 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-800'}`}>
+                      <div className={`flex justify-between items-center p-3 rounded-none border ${(tb.difference || 0) !== 0 ? 'bg-rose-50 dark:bg-rose-950/40 border-rose-200 dark:border-rose-800' : 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-800'}`}>
                         <span className="text-xs font-bold text-zinc-700 dark:text-zinc-300 uppercase tracking-wider">Difference</span>
                         <span className={`text-sm font-bold ${(tb.difference || 0) !== 0 ? 'text-rose-700 dark:text-rose-300' : 'text-emerald-700 dark:text-emerald-300'}`}>₹{fmt(tb.difference)}</span>
                       </div>
@@ -514,21 +460,21 @@ export default function FiscalYearDetails() {
                   </div>
 
                   {/* Profit & Loss */}
-                  <div className="bg-white dark:bg-[#161922] rounded-md shadow-sm border border-zinc-200 dark:border-[#2A2F3D] overflow-hidden">
+                  <div className="bg-[var(--color-surface)] rounded-none border border-zinc-200 dark:border-[#2A2F3D] overflow-hidden">
                     <div className="px-5 py-4 border-b border-zinc-100 dark:border-[#2A2F3D] bg-zinc-50 dark:bg-[#1D212C] flex items-center gap-2">
                       <Activity size={16} className="text-emerald-500" />
                       <h3 className="text-xs font-bold text-zinc-800 dark:text-zinc-100 uppercase tracking-wider">Profit & Loss Summary</h3>
                     </div>
-                    <div className="p-5 space-y-4">
-                      <div className="flex justify-between items-center p-3 bg-emerald-50/50 dark:bg-emerald-950/30 rounded-md border border-emerald-100 dark:border-emerald-800/50">
+                    <div className="p-3 space-y-0">
+                      <div className="flex justify-between items-center p-3 bg-emerald-50/50 dark:bg-emerald-950/30 rounded-none border border-emerald-100 dark:border-emerald-800/50">
                         <span className="text-xs font-bold text-emerald-700 dark:text-emerald-300 uppercase tracking-wider">Total Revenue</span>
                         <span className="text-sm font-bold text-emerald-700 dark:text-emerald-300">₹{fmt(pl.totalRevenue)}</span>
                       </div>
-                      <div className="flex justify-between items-center p-3 bg-rose-50/50 dark:bg-rose-950/30 rounded-md border border-rose-100 dark:border-rose-800/50">
+                      <div className="flex justify-between items-center p-3 bg-rose-50/50 dark:bg-rose-950/30 rounded-none border border-rose-100 dark:border-rose-800/50">
                         <span className="text-xs font-bold text-rose-700 dark:text-rose-300 uppercase tracking-wider">Total Expenses</span>
                         <span className="text-sm font-bold text-rose-700 dark:text-rose-300">₹{fmt(pl.totalExpenses)}</span>
                       </div>
-                      <div className="flex justify-between items-center p-3 bg-zinc-50 dark:bg-[#1D212C] rounded-md border border-zinc-100 dark:border-[#2A2F3D]">
+                      <div className="flex justify-between items-center p-3 bg-zinc-50 dark:bg-[#1D212C] rounded-none border border-zinc-100 dark:border-[#2A2F3D]">
                         <span className="text-xs font-bold text-zinc-700 dark:text-zinc-300 uppercase tracking-wider">Net Profit</span>
                         <span className={`text-sm font-bold ${(pl.netProfit || 0) >= 0 ? 'text-emerald-700 dark:text-emerald-300' : 'text-rose-700 dark:text-rose-300'}`}>₹{fmt(pl.netProfit)}</span>
                       </div>
@@ -536,21 +482,21 @@ export default function FiscalYearDetails() {
                   </div>
 
                   {/* Balance Sheet */}
-                  <div className="bg-white dark:bg-[#161922] rounded-md shadow-sm border border-zinc-200 dark:border-[#2A2F3D] overflow-hidden">
+                  <div className="bg-[var(--color-surface)] rounded-none border border-zinc-200 dark:border-[#2A2F3D] overflow-hidden">
                     <div className="px-5 py-4 border-b border-zinc-100 dark:border-[#2A2F3D] bg-zinc-50 dark:bg-[#1D212C] flex items-center gap-2">
                       <Building2 size={16} className="text-[var(--color-primary)]" />
                       <h3 className="text-xs font-bold text-zinc-800 dark:text-zinc-100 uppercase tracking-wider">Balance Sheet Summary</h3>
                     </div>
-                    <div className="p-5 space-y-4">
-                      <div className="flex justify-between items-center p-3 bg-blue-50/50 dark:bg-blue-950/30 rounded-md border border-blue-100 dark:border-blue-800/50">
+                    <div className="p-3 space-y-0">
+                      <div className="flex justify-between items-center p-3 bg-blue-50/50 dark:bg-blue-950/30 rounded-none border border-blue-100 dark:border-blue-800/50">
                         <span className="text-xs font-bold text-blue-700 dark:text-blue-300 uppercase tracking-wider">Total Assets</span>
                         <span className="text-sm font-bold text-blue-700 dark:text-blue-300">₹{fmt(bs.totalAssets)}</span>
                       </div>
-                      <div className="flex justify-between items-center p-3 bg-rose-50/50 dark:bg-rose-950/30 rounded-md border border-rose-100 dark:border-rose-800/50">
+                      <div className="flex justify-between items-center p-3 bg-rose-50/50 dark:bg-rose-950/30 rounded-none border border-rose-100 dark:border-rose-800/50">
                         <span className="text-xs font-bold text-rose-700 dark:text-rose-300 uppercase tracking-wider">Total Liabilities</span>
                         <span className="text-sm font-bold text-rose-700 dark:text-rose-300">₹{fmt(bs.totalLiabilities)}</span>
                       </div>
-                      <div className="flex justify-between items-center p-3 bg-blue-50/50 dark:bg-blue-950/30 rounded-md border border-blue-100 dark:border-blue-800/50">
+                      <div className="flex justify-between items-center p-3 bg-blue-50/50 dark:bg-blue-950/30 rounded-none border border-blue-100 dark:border-blue-800/50">
                         <span className="text-xs font-bold text-blue-700 dark:text-blue-300 uppercase tracking-wider">Total Equity</span>
                         <span className="text-sm font-bold text-blue-700 dark:text-blue-300">₹{fmt(bs.totalEquity)}</span>
                       </div>
@@ -558,21 +504,21 @@ export default function FiscalYearDetails() {
                   </div>
 
                   {/* Cash Flow */}
-                  <div className="bg-white dark:bg-[#161922] rounded-md shadow-sm border border-zinc-200 dark:border-[#2A2F3D] overflow-hidden">
+                  <div className="bg-[var(--color-surface)] rounded-none border border-zinc-200 dark:border-[#2A2F3D] overflow-hidden">
                     <div className="px-5 py-4 border-b border-zinc-100 dark:border-[#2A2F3D] bg-zinc-50 dark:bg-[#1D212C] flex items-center gap-2">
                       <CreditCard size={16} className="text-orange-500" />
                       <h3 className="text-xs font-bold text-zinc-800 dark:text-zinc-100 uppercase tracking-wider">Cash Flow Summary</h3>
                     </div>
-                    <div className="p-5 space-y-4">
-                      <div className="flex justify-between items-center p-3 bg-emerald-50/50 dark:bg-emerald-950/30 rounded-md border border-emerald-100 dark:border-emerald-800/50">
+                    <div className="p-3 space-y-0">
+                      <div className="flex justify-between items-center p-3 bg-emerald-50/50 dark:bg-emerald-950/30 rounded-none border border-emerald-100 dark:border-emerald-800/50">
                         <span className="text-xs font-bold text-emerald-700 dark:text-emerald-300 uppercase tracking-wider">Total Receipts</span>
                         <span className="text-sm font-bold text-emerald-700 dark:text-emerald-300">₹{fmt(cf.totalReceipts)}</span>
                       </div>
-                      <div className="flex justify-between items-center p-3 bg-rose-50/50 dark:bg-rose-950/30 rounded-md border border-rose-100 dark:border-rose-800/50">
+                      <div className="flex justify-between items-center p-3 bg-rose-50/50 dark:bg-rose-950/30 rounded-none border border-rose-100 dark:border-rose-800/50">
                         <span className="text-xs font-bold text-rose-700 dark:text-rose-300 uppercase tracking-wider">Total Payments</span>
                         <span className="text-sm font-bold text-rose-700 dark:text-rose-300">₹{fmt(cf.totalPayments)}</span>
                       </div>
-                      <div className="flex justify-between items-center p-3 bg-zinc-50 dark:bg-[#1D212C] rounded-md border border-zinc-100 dark:border-[#2A2F3D]">
+                      <div className="flex justify-between items-center p-3 bg-zinc-50 dark:bg-[#1D212C] rounded-none border border-zinc-100 dark:border-[#2A2F3D]">
                         <span className="text-xs font-bold text-zinc-700 dark:text-zinc-300 uppercase tracking-wider">Net Cash Flow</span>
                         <span className={`text-sm font-bold ${(cf.netCashFlow || 0) >= 0 ? 'text-emerald-700 dark:text-emerald-300' : 'text-rose-700 dark:text-rose-300'}`}>₹{fmt(cf.netCashFlow)}</span>
                       </div>
@@ -584,8 +530,8 @@ export default function FiscalYearDetails() {
 
               {/* TRANSACTIONS TAB */}
               {activeTab === 'transactions' && (
-                <div className="animate-fade-in bg-white dark:bg-[#161922] rounded-md shadow-sm border border-zinc-200 dark:border-[#2A2F3D] overflow-hidden">
-                  <div className="px-6 py-4 border-b border-zinc-100 dark:border-[#2A2F3D] bg-zinc-50 dark:bg-[#1D212C] flex items-center justify-between">
+                <div className="animate-fade-in bg-[var(--color-surface)] rounded-none border border-zinc-200 dark:border-[#2A2F3D] overflow-hidden">
+                  <div className="px-3 py-2 border-b border-zinc-100 dark:border-[#2A2F3D] bg-zinc-50 dark:bg-[#1D212C] flex items-center justify-between">
                     <h3 className="text-sm font-bold text-zinc-800 dark:text-zinc-100 uppercase tracking-wider">All Transactions</h3>
                     <span className="text-xs font-bold bg-zinc-200 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 px-2.5 py-1 rounded-md">{transactionsList.length || 0} Total</span>
                   </div>
@@ -624,13 +570,13 @@ export default function FiscalYearDetails() {
 
               {/* YEAR END CLOSING TAB */}
               {activeTab === 'closing' && (
-                <div className="animate-fade-in bg-white dark:bg-[#161922] rounded-md shadow-sm border border-zinc-200 dark:border-[#2A2F3D] overflow-hidden max-w-3xl">
-                  <div className="px-6 py-4 border-b border-zinc-100 dark:border-[#2A2F3D] bg-zinc-50 dark:bg-[#1D212C] flex items-center justify-between">
+                <div className="animate-fade-in bg-[var(--color-surface)] rounded-none border border-zinc-200 dark:border-[#2A2F3D] overflow-hidden max-w-3xl">
+                  <div className="px-3 py-2 border-b border-zinc-100 dark:border-[#2A2F3D] bg-zinc-50 dark:bg-[#1D212C] flex items-center justify-between">
                     <h3 className="text-sm font-bold text-zinc-800 dark:text-zinc-100 uppercase tracking-wider">Year End Closing Information</h3>
                   </div>
-                  <div className="p-6">
+                  <div className="p-3">
                     {fy.isClosed || ye.closingStatus === 'CLOSED' ? (
-                      <div className="border border-red-200 dark:border-red-900/50 rounded-md p-6 bg-red-50/30 dark:bg-red-950/20">
+                      <div className="border border-red-200 dark:border-red-900/50 rounded-none p-3 bg-red-50/30 dark:bg-red-950/20">
                         <div className="flex items-center gap-3 mb-6">
                           <div className="w-10 h-10 rounded-full bg-red-100 dark:bg-red-900/40 text-red-600 dark:text-red-400 flex items-center justify-center">
                             <Lock size={20} />
@@ -656,7 +602,7 @@ export default function FiscalYearDetails() {
                         </dl>
                       </div>
                     ) : (
-                      <div className="p-12 text-center flex flex-col items-center bg-amber-50/50 dark:bg-amber-950/20 rounded-md border border-amber-200 dark:border-amber-900/40">
+                      <div className="p-12 text-center flex flex-col items-center bg-amber-50/50 dark:bg-amber-950/20 rounded-none border border-amber-200 dark:border-amber-900/40">
                         <ShieldAlert size={64} className="mb-4 text-amber-500" />
                         <h4 className="text-xl font-bold text-zinc-900 dark:text-zinc-100">Fiscal Year is Open</h4>
                         <p className="text-sm text-zinc-600 dark:text-zinc-400 font-medium mt-2 max-w-md">Closing the fiscal year will lock all accounting periods and calculate year-end opening balances for the next year.</p>
@@ -671,15 +617,15 @@ export default function FiscalYearDetails() {
 
               {/* RECENT TRANSACTIONS TAB */}
               {activeTab === 'recent' && (
-                <div className="animate-fade-in bg-white dark:bg-[#161922] rounded-md shadow-sm border border-zinc-200 dark:border-[#2A2F3D] overflow-hidden">
-                  <div className="px-6 py-4 border-b border-zinc-100 dark:border-[#2A2F3D] bg-zinc-50 dark:bg-[#1D212C] flex items-center justify-between">
+                <div className="animate-fade-in bg-[var(--color-surface)] rounded-none border border-zinc-200 dark:border-[#2A2F3D] overflow-hidden">
+                  <div className="px-3 py-2 border-b border-zinc-100 dark:border-[#2A2F3D] bg-zinc-50 dark:bg-[#1D212C] flex items-center justify-between">
                     <h3 className="text-sm font-bold text-zinc-800 dark:text-zinc-100 uppercase tracking-wider">Recent Transactions</h3>
                     <span className="text-xs font-bold bg-zinc-200 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 px-2.5 py-1 rounded-md">{recentTransactions.length || 0} Total</span>
                   </div>
                   {isEmpty(recentTransactions) ? (
                     <EmptyState icon={Activity} title="No Recent Transactions" description="There are no recent transactions recorded for this fiscal year." />
                   ) : (
-                    <div className="p-6">
+                    <div className="p-3">
                       <div className="relative border-l-2 border-zinc-200 dark:border-[#2A2F3D] ml-4 space-y-8">
                         {recentTransactions.map((txn, idx) => (
                           <div key={idx} className="relative pl-6">
@@ -708,15 +654,15 @@ export default function FiscalYearDetails() {
 
               {/* AUDIT LOG TAB */}
               {activeTab === 'audit' && (
-                <div className="animate-fade-in bg-white dark:bg-[#161922] rounded-md shadow-sm border border-zinc-200 dark:border-[#2A2F3D] overflow-hidden">
-                  <div className="px-6 py-4 border-b border-zinc-100 dark:border-[#2A2F3D] bg-zinc-50 dark:bg-[#1D212C] flex items-center justify-between">
+                <div className="animate-fade-in bg-[var(--color-surface)] rounded-none border border-zinc-200 dark:border-[#2A2F3D] overflow-hidden">
+                  <div className="px-3 py-2 border-b border-zinc-100 dark:border-[#2A2F3D] bg-zinc-50 dark:bg-[#1D212C] flex items-center justify-between">
                     <h3 className="text-sm font-bold text-zinc-800 dark:text-zinc-100 uppercase tracking-wider">Audit Trail</h3>
                   </div>
-                  <div className="p-6">
+                  <div className="p-3">
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-                       <div className="border border-zinc-200 dark:border-[#2A2F3D] rounded-md p-5 bg-zinc-50/50 dark:bg-[#1D212C]/50">
+                       <div className="border border-zinc-200 dark:border-[#2A2F3D] rounded-none p-3 bg-zinc-50/50 dark:bg-[#1D212C]/50">
                           <p className="text-[10px] font-bold uppercase tracking-wider text-zinc-400 dark:text-zinc-500 mb-4 flex items-center gap-2"><ArrowRightLeft size={14} /> Created Record</p>
-                          <div className="space-y-4">
+                          <div className="space-y-0">
                              <div>
                                <p className="text-xs text-zinc-500 dark:text-zinc-400 font-semibold mb-1">Created By</p>
                                <p className="text-sm font-mono font-bold text-zinc-900 dark:text-zinc-100 bg-white dark:bg-[#161922] inline-block px-2 py-1 rounded-md border border-zinc-200 dark:border-[#2A2F3D]">{createdBy}</p>
@@ -727,9 +673,9 @@ export default function FiscalYearDetails() {
                              </div>
                           </div>
                        </div>
-                       <div className="border border-zinc-200 dark:border-[#2A2F3D] rounded-md p-5 bg-zinc-50/50 dark:bg-[#1D212C]/50">
+                       <div className="border border-zinc-200 dark:border-[#2A2F3D] rounded-none p-3 bg-zinc-50/50 dark:bg-[#1D212C]/50">
                           <p className="text-[10px] font-bold uppercase tracking-wider text-zinc-400 dark:text-zinc-500 mb-4 flex items-center gap-2"><Edit2 size={14} /> Last Updated</p>
-                          <div className="space-y-4">
+                          <div className="space-y-0">
                              <div>
                                <p className="text-xs text-zinc-500 dark:text-zinc-400 font-semibold mb-1">Updated By</p>
                                <p className="text-sm font-mono font-bold text-zinc-900 dark:text-zinc-100 bg-white dark:bg-[#161922] inline-block px-2 py-1 rounded-md border border-zinc-200 dark:border-[#2A2F3D]">{updatedBy}</p>
@@ -757,7 +703,7 @@ export default function FiscalYearDetails() {
         size="md"
       >
         <form onSubmit={handleEditSubmit} className="space-y-4">
-          <div className="space-y-4">
+          <div className="space-y-0">
             <div className="space-y-1">
               <label className="text-xs font-bold text-zinc-700 dark:text-zinc-300 uppercase tracking-wider">Fiscal Year <span className="text-red-500">*</span></label>
               <input

@@ -9,7 +9,6 @@ import {
   Plus,
   ArrowRight,
   Clock,
-  Sparkles,
   PhoneCall,
   CheckSquare
 } from 'lucide-react';
@@ -164,9 +163,9 @@ export default function CrmDashboardPage() {
         </div>
       </PageHeader>
 
-      <div className="flex-1 p-6 overflow-auto flex flex-col space-y-6">
+      <div className="flex-1 p-0 overflow-auto flex flex-col space-y-0">
         {/* KPI Stats Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 shrink-0">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-0 shrink-0">
           <StatCard
             title="Active Leads"
             value={dashboard.totalLeads ?? 124}
@@ -202,9 +201,9 @@ export default function CrmDashboardPage() {
         </div>
 
         {/* Visual Analytics Row */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 shrink-0">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-0 shrink-0">
           {/* Pipeline Distribution BarChart */}
-          <div className="lg:col-span-2 bg-white dark:bg-[#161922] p-5 rounded-xl border border-zinc-200 dark:border-[#2A2F3D] shadow-sm">
+          <div className="lg:col-span-2 bg-white dark:bg-[#161922] p-3 rounded-none border border-zinc-200 dark:border-[#2A2F3D]">
             <div className="flex items-center justify-between mb-4">
               <div>
                 <h2 className="text-sm font-bold text-zinc-900 dark:text-white">Pipeline Value by Stage</h2>
@@ -221,14 +220,14 @@ export default function CrmDashboardPage() {
                     formatter={(val) => [`₹${Number(val).toLocaleString('en-IN')}`, 'Pipeline Value']}
                     contentStyle={{ backgroundColor: '#1C202B', borderColor: '#2A2F3D', color: '#fff', fontSize: '12px' }}
                   />
-                  <Bar dataKey="value" fill="#6366F1" radius={[4, 4, 0, 0]} />
+                  <Bar dataKey="value" fill="var(--color-primary, #059669)" radius={[4, 4, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
             </div>
           </div>
 
           {/* Lead Ingestion Breakdown PieChart */}
-          <div className="bg-white dark:bg-[#161922] p-5 rounded-xl border border-zinc-200 dark:border-[#2A2F3D] shadow-sm">
+          <div className="bg-white dark:bg-[#161922] p-3 rounded-none border border-zinc-200 dark:border-[#2A2F3D]">
             <div className="flex items-center justify-between mb-2">
               <div>
                 <h2 className="text-sm font-bold text-zinc-900 dark:text-white">Lead Attribution Source</h2>
@@ -270,15 +269,16 @@ export default function CrmDashboardPage() {
         </div>
 
         {/* Operational Grids Row */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-0">
           {/* Recent Inbound Leads */}
-          <div className="lg:col-span-2 bg-white dark:bg-[#161922] p-5 rounded-xl border border-zinc-200 dark:border-[#2A2F3D] shadow-sm space-y-3">
-            <div className="flex items-center justify-between">
+          <div className="lg:col-span-2 bg-white dark:bg-[#161922] rounded-none border border-zinc-200 dark:border-[#2A2F3D] flex flex-col overflow-hidden">
+            <div className="flex items-center justify-between px-5 py-4 border-b border-zinc-100 dark:border-[#2A2F3D]">
               <div>
                 <h2 className="text-sm font-bold text-zinc-900 dark:text-white">Recent Inbound Leads</h2>
                 <p className="text-xs text-zinc-500">Latest leads qualified & assigned</p>
               </div>
               <button
+                type="button"
                 onClick={() => navigate(`${crmBase}/leads`)}
                 className="text-xs text-primary font-semibold hover:underline flex items-center gap-1"
               >
@@ -286,18 +286,21 @@ export default function CrmDashboardPage() {
               </button>
             </div>
 
-            <DataTable
-              permissionFeature="CRM"
-              data={recentLeads}
-              columns={leadColumns}
-              isLoading={false}
-              rowKey="id"
-              itemName="leads"
-            />
+            <div className="flex-1 min-h-0">
+              <DataTable
+                permissionFeature="CRM"
+                data={recentLeads}
+                columns={leadColumns}
+                isLoading={false}
+                rowKey="id"
+                itemName="leads"
+                className="border-0 shadow-none rounded-none"
+              />
+            </div>
           </div>
 
           {/* Pending Follow-Up Tasks */}
-          <div className="bg-white dark:bg-[#161922] p-5 rounded-xl border border-zinc-200 dark:border-[#2A2F3D] shadow-sm space-y-3">
+          <div className="bg-white dark:bg-[#161922] p-3 rounded-none border border-zinc-200 dark:border-[#2A2F3D] space-y-3">
             <div className="flex items-center justify-between">
               <div>
                 <h2 className="text-sm font-bold text-zinc-900 dark:text-white">Upcoming Tasks</h2>

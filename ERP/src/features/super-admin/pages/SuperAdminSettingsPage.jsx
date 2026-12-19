@@ -71,39 +71,39 @@ export default function SuperAdminSettingsPage() {
   const themeMode = useAppSelector((s) => s.theme?.mode || 'system');
 
   return (
-    <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+    <div className="w-full min-h-full flex flex-col bg-[var(--color-surface)] space-y-0 animate-fade-in">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-[var(--color-border)]">
-        <div className="flex items-center gap-3.5">
-          <div className="w-11 h-11 rounded-xl bg-[var(--color-surface-2)] border border-[var(--color-border)] flex items-center justify-center text-[var(--color-primary)]">
-            <Settings size={22} />
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-3 py-2.5 border-b border-[var(--color-border)] bg-[var(--color-surface)]">
+        <div className="flex items-center gap-3">
+          <div className="w-9 h-9 rounded-md bg-[var(--color-surface-2)] border border-[var(--color-border)] flex items-center justify-center text-[var(--color-primary)] shrink-0">
+            <Settings size={18} />
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <h1 className="text-xl sm:text-2xl font-display font-bold text-[var(--color-text-primary)] tracking-tight">
+              <h1 className="text-base sm:text-lg font-semibold text-[var(--color-text-primary)] tracking-tight">
                 Platform Settings
               </h1>
-              <span className="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
+              <span className="px-1.5 py-0.5 rounded text-[10px] font-semibold uppercase tracking-wider bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
                 Super Admin
               </span>
             </div>
-            <p className="text-xs sm:text-sm text-[var(--color-text-secondary)] mt-0.5">
+            <p className="text-xs text-[var(--color-text-secondary)] mt-0.5">
               Manage your administrator console preferences and access global platform configurations.
             </p>
           </div>
         </div>
 
-        <div className="flex items-center gap-2.5">
+        <div className="flex items-center gap-2 shrink-0">
           <Link
             to="/super-admin/user-manual"
-            className="inline-flex items-center gap-1.5 px-3.5 h-9 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] text-xs font-semibold text-[var(--color-text-primary)] hover:bg-[var(--color-surface-2)] transition-colors"
+            className="inline-flex items-center gap-1.5 px-3 h-8 rounded-md border border-[var(--color-border)] bg-[var(--color-surface)] text-xs font-semibold text-[var(--color-text-primary)] hover:bg-[var(--color-surface-2)] transition-colors"
           >
             <BookOpen size={14} />
             <span>User Manual</span>
           </Link>
           <Link
             to="/super-admin/profile"
-            className="inline-flex items-center gap-1.5 px-3.5 h-9 rounded-lg bg-[var(--color-primary)] text-white text-xs font-semibold hover:opacity-90 transition-opacity"
+            className="inline-flex items-center gap-1.5 px-3 h-8 rounded-md bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] text-white text-xs font-semibold transition-colors"
           >
             <User size={14} />
             <span>Admin Profile</span>
@@ -112,11 +112,11 @@ export default function SuperAdminSettingsPage() {
       </div>
 
       {/* Top Grid: Console Appearance & Admin Session */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-0 divide-y lg:divide-y-0 lg:divide-x divide-[var(--color-border)] border-b border-[var(--color-border)]">
         {/* Console Appearance */}
-        <div className="lg:col-span-7 rounded-2xl bg-[var(--color-surface)] border border-[var(--color-border)] p-5 sm:p-6 space-y-4">
+        <div className="lg:col-span-7 bg-[var(--color-surface)] p-3.5 space-y-3">
           <div>
-            <h2 className="text-sm font-bold text-[var(--color-text-primary)]">
+            <h2 className="text-sm font-semibold text-[var(--color-text-primary)]">
               Console Appearance
             </h2>
             <p className="text-xs text-[var(--color-text-secondary)] mt-0.5">
@@ -124,7 +124,7 @@ export default function SuperAdminSettingsPage() {
             </p>
           </div>
 
-          <div className="grid grid-cols-3 gap-3">
+          <div className="grid grid-cols-3 gap-2">
             {THEME_MODES.map(({ id, label, icon: Icon }) => {
               const isActive = themeMode === id;
               return (
@@ -132,13 +132,13 @@ export default function SuperAdminSettingsPage() {
                   key={id}
                   type="button"
                   onClick={() => dispatch(setThemeMode(id))}
-                  className={`flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl border text-xs font-semibold transition-colors cursor-pointer ${
+                  className={`flex items-center justify-center gap-1.5 py-2 px-3 rounded-md border text-xs font-semibold transition-colors cursor-pointer ${
                     isActive
-                      ? 'bg-[var(--color-primary)] text-white border-[var(--color-primary)] shadow-xs'
+                      ? 'bg-[var(--color-primary)] text-white border-[var(--color-primary)]'
                       : 'bg-[var(--color-surface-2)] text-[var(--color-text-secondary)] border-[var(--color-border)] hover:text-[var(--color-text-primary)]'
                   }`}
                 >
-                  <Icon size={15} />
+                  <Icon size={14} />
                   <span>{label}</span>
                 </button>
               );
@@ -147,33 +147,33 @@ export default function SuperAdminSettingsPage() {
         </div>
 
         {/* Active Super Admin Session */}
-        <div className="lg:col-span-5 rounded-2xl bg-[var(--color-surface)] border border-[var(--color-border)] p-5 sm:p-6 flex flex-col justify-between space-y-4">
+        <div className="lg:col-span-5 bg-[var(--color-surface)] p-3.5 flex flex-col justify-between space-y-3">
           <div className="flex items-start justify-between gap-3">
             <div>
-              <h2 className="text-sm font-bold text-[var(--color-text-primary)]">
+              <h2 className="text-sm font-semibold text-[var(--color-text-primary)]">
                 Administrator Session
               </h2>
               <p className="text-xs text-[var(--color-text-secondary)] mt-0.5">
                 Signed in with global platform privileges.
               </p>
             </div>
-            <ShieldCheck size={18} className="text-emerald-500 shrink-0" />
+            <ShieldCheck size={16} className="text-emerald-500 shrink-0" />
           </div>
 
-          <div className="space-y-2 text-xs pt-2 border-t border-[var(--color-border)]">
-            <div className="flex items-center justify-between gap-2">
+          <div className="divide-y divide-[var(--color-border)] text-xs border-t border-[var(--color-border)]">
+            <div className="flex items-center justify-between gap-2 py-1.5">
               <span className="text-[var(--color-text-secondary)]">Account</span>
               <span className="font-semibold text-[var(--color-text-primary)] truncate">
                 {currentUser?.fullName || currentUser?.username || 'Super Admin'}
               </span>
             </div>
-            <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center justify-between gap-2 py-1.5">
               <span className="text-[var(--color-text-secondary)]">Email</span>
               <span className="font-mono text-[11px] text-[var(--color-text-primary)] truncate">
                 {currentUser?.email || '—'}
               </span>
             </div>
-            <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center justify-between gap-2 pt-1.5">
               <span className="text-[var(--color-text-secondary)]">Scope</span>
               <span className="font-mono text-[11px] text-emerald-600 dark:text-emerald-400 font-semibold">
                 GLOBAL_PLATFORM
@@ -184,30 +184,32 @@ export default function SuperAdminSettingsPage() {
       </div>
 
       {/* Global Platform Configuration Shortcuts */}
-      <div className="space-y-3">
-        <h2 className="text-sm font-bold text-[var(--color-text-primary)]">
-          Global Platform Configuration
-        </h2>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+      <div className="flex-1 flex flex-col bg-[var(--color-surface)]">
+        <div className="px-3 py-2 border-b border-[var(--color-border)] bg-[var(--color-surface-2)]/60">
+          <h2 className="text-sm font-semibold text-[var(--color-text-primary)]">
+            Global Platform Configuration
+          </h2>
+        </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-0">
           {PLATFORM_CONFIG_LINKS.map((item) => {
             const Icon = item.icon;
             return (
               <Link
                 key={item.path}
                 to={item.path}
-                className="group rounded-2xl bg-[var(--color-surface)] border border-[var(--color-border)] hover:border-[var(--color-primary)]/60 p-5 transition-colors flex flex-col justify-between gap-3"
+                className="group rounded-none bg-[var(--color-surface)] border-r border-b border-[var(--color-border)] hover:bg-[var(--color-surface-2)]/50 p-4 transition-colors flex flex-col justify-between gap-3"
               >
                 <div className="flex items-start justify-between gap-3">
-                  <div className="w-9 h-9 rounded-xl bg-[var(--color-surface-2)] border border-[var(--color-border)] flex items-center justify-center text-[var(--color-primary)]">
-                    <Icon size={18} />
+                  <div className="w-8 h-8 rounded-md bg-[var(--color-surface-2)] border border-[var(--color-border)] flex items-center justify-center text-[var(--color-primary)]">
+                    <Icon size={16} />
                   </div>
                   <ArrowUpRight
-                    size={15}
-                    className="text-[var(--color-text-secondary)] group-hover:text-[var(--color-primary)] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-colors"
+                    size={14}
+                    className="text-[var(--color-text-muted)] group-hover:text-[var(--color-primary)] transition-colors"
                   />
                 </div>
                 <div>
-                  <h3 className="text-sm font-bold text-[var(--color-text-primary)]">
+                  <h3 className="text-sm font-semibold text-[var(--color-text-primary)]">
                     {item.title}
                   </h3>
                   <p className="text-xs text-[var(--color-text-secondary)] mt-1 leading-relaxed">

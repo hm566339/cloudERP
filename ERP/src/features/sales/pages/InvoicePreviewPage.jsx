@@ -184,7 +184,7 @@ export default function InvoicePreviewPage() {
         <div className="w-full lg:w-[256px] flex-none p-2 bg-zinc-50/40 dark:bg-[#161922]/50 overflow-y-auto overflow-x-hidden flex flex-col gap-2">
           
           {/* 1. CUSTOMER DETAILS */}
-          <div className="flex-none border border-zinc-200 dark:border-[#2A2F3D] rounded-lg p-2.5 bg-white dark:bg-[#161922] shadow-2xs space-y-1.5">
+          <div className="flex-none border border-zinc-200 dark:border-[#2A2F3D] rounded-none p-2.5 bg-white dark:bg-[#161922] space-y-1.5">
             <div className="flex items-center justify-between pb-1 border-b border-zinc-100 dark:border-[#2A2F3D]">
               <h3 className="text-[8px] font-bold text-zinc-800 dark:text-[#E6E8EE] uppercase tracking-wider">Customer Details</h3>
             </div>
@@ -211,7 +211,7 @@ export default function InvoicePreviewPage() {
           </div>
 
           {/* 2. INVOICE TERMS */}
-          <div className="flex-none border border-zinc-200 dark:border-[#2A2F3D] rounded-lg p-2.5 bg-white dark:bg-[#161922] shadow-2xs space-y-1.5">
+          <div className="flex-none border border-zinc-200 dark:border-[#2A2F3D] rounded-none p-2.5 bg-white dark:bg-[#161922] space-y-1.5">
             <div className="flex items-center justify-between pb-1 border-b border-zinc-100 dark:border-[#2A2F3D]">
               <h3 className="text-[8px] font-bold text-zinc-800 dark:text-[#E6E8EE] uppercase tracking-wider">Invoice Terms</h3>
             </div>
@@ -232,7 +232,7 @@ export default function InvoicePreviewPage() {
           </div>
 
           {/* 3. NOTES */}
-          <div className="flex-none border border-zinc-200 dark:border-[#2A2F3D] rounded-lg p-2.5 bg-white dark:bg-[#161922] shadow-2xs space-y-1.5 mb-2">
+          <div className="flex-none border border-zinc-200 dark:border-[#2A2F3D] rounded-none p-2.5 bg-white dark:bg-[#161922] space-y-1.5 mb-2">
             <div className="flex items-center justify-between pb-1 border-b border-zinc-100 dark:border-[#2A2F3D]">
               <h3 className="text-[8px] font-bold text-zinc-800 dark:text-[#E6E8EE] uppercase tracking-wider">Notes & Conditions</h3>
             </div>
@@ -385,7 +385,7 @@ export default function InvoicePreviewPage() {
           
           {/* 4. Right-Side Bottom: INVOICE SUMMARY */}
           <div className="p-4 border-t border-zinc-200 dark:border-[#2A2F3D] bg-zinc-50/40 dark:bg-[#161922]/50 mt-auto flex-none">
-            <div className="bg-white dark:bg-[#161922] p-3.5 rounded-xl border border-zinc-200 dark:border-[#2A2F3D] flex flex-col justify-between shadow-2xs space-y-2.5">
+            <div className="bg-white dark:bg-[#161922] p-3.5 rounded-none border border-zinc-200 dark:border-[#2A2F3D] flex flex-col justify-between space-y-2.5">
               <div className="flex items-center justify-between pb-2 border-b border-zinc-100 dark:border-[#2A2F3D]">
                 <h3 className="text-xs font-bold text-zinc-800 dark:text-[#E6E8EE] uppercase tracking-wider">Invoice Summary</h3>
               </div>

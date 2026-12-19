@@ -90,7 +90,7 @@ export default function BankAccountDetails() {
   };
 
   const renderEmptyState = (title, message) => (
-    <div className="flex flex-col items-center justify-center p-12 text-center border border-dashed border-zinc-200 dark:border-[#2A2F3D] rounded-xl bg-zinc-50/50 dark:bg-[#161922]">
+    <div className="flex flex-col items-center justify-center p-12 text-center border border-dashed border-zinc-200 dark:border-[#2A2F3D] rounded-none bg-zinc-50/50 dark:bg-[#161922]">
       <div className="w-12 h-12 rounded-full bg-zinc-100 dark:bg-[#1D212C] flex items-center justify-center mb-4">
         <SearchX className="text-zinc-400 dark:text-zinc-500" size={24} />
       </div>
@@ -101,7 +101,7 @@ export default function BankAccountDetails() {
 
   if (isLoading && !apiData) {
     return (
-      <div className="p-8 space-y-6 animate-pulse bg-zinc-50/50 dark:bg-[#0F1117] min-h-screen">
+      <div className="p-8 space-y-0 animate-pulse bg-zinc-50/50 dark:bg-[#0F1117] min-h-screen">
         <div className="h-20 bg-zinc-200 dark:bg-[#1D212C] rounded-xl w-full"></div>
         <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-4">
           {[...Array(6)].map((_, i) => <div key={i} className="h-24 bg-zinc-200 dark:bg-[#1D212C] rounded-xl"></div>)}
@@ -131,7 +131,7 @@ export default function BankAccountDetails() {
     <div className="flex flex-col min-h-screen bg-zinc-50 dark:bg-[#0F1117]">
 
       {/* 1. Sticky Header */}
-      <div className="sticky top-0 z-20 bg-white dark:bg-[#161922] border-b border-zinc-200 dark:border-[#2A2F3D] shadow-sm px-6 py-4 flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="sticky top-0 z-20 bg-white dark:bg-[#161922] border-b border-zinc-200 dark:border-[#2A2F3D] shadow-sm px-3 py-2 flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div className="flex items-center gap-4">
           <button
             onClick={() => navigate(buildPath('/accounts/masters/bank-accounts'))}
@@ -147,11 +147,11 @@ export default function BankAccountDetails() {
           <div>
             <div className="flex items-center gap-2">
               <h1 className="text-xl font-bold text-zinc-900 dark:text-zinc-100 leading-none">{master.bankName}</h1>
-              <span className={`px-2 py-0.5 text-[8px] font-bold rounded-md border ${master.isActive ? 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 border-emerald-200 dark:border-emerald-800/50' : 'bg-red-50 dark:bg-red-950/40 text-red-700 dark:text-red-400 border-red-200 dark:border-red-800/50'
+              <span className={`px-2 py-0.5 text-[11px] font-bold rounded-md border ${master.isActive ? 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 border-emerald-200 dark:border-emerald-800/50' : 'bg-red-50 dark:bg-red-950/40 text-red-700 dark:text-red-400 border-red-200 dark:border-red-800/50'
                 }`}>
                 {master.isActive ? 'ACTIVE' : 'INACTIVE'}
               </span>
-              <span className="px-2 py-0.5 text-[8px] font-bold rounded-md bg-blue-50 dark:bg-blue-950/40 text-blue-700 dark:text-blue-400 border border-blue-200 dark:border-blue-800/50 uppercase">
+              <span className="px-2 py-0.5 text-[11px] font-bold rounded-md bg-blue-50 dark:bg-blue-950/40 text-blue-700 dark:text-blue-400 border border-blue-200 dark:border-blue-800/50 uppercase">
                 {master.accountType}
               </span>
             </div>
@@ -187,9 +187,9 @@ export default function BankAccountDetails() {
       </div>
 
       {/* 2. Top KPI Cards */}
-      <div className="p-6 pb-2">
+      <div className="p-3 pb-2">
         <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-4">
-          <div className="bg-white dark:bg-[#161922] p-4 rounded-xl border border-zinc-200 dark:border-[#2A2F3D] shadow-sm relative overflow-hidden group hover:border-emerald-200 dark:hover:border-emerald-800/60 transition-colors">
+          <div className="bg-[var(--color-surface)] p-4 rounded-none border border-zinc-200 dark:border-[#2A2F3D] relative overflow-hidden group hover:border-emerald-200 dark:hover:border-emerald-800/60 transition-colors">
             <div className="absolute top-0 right-0 p-3 opacity-10 group-hover:opacity-20 transition-opacity">
               <DollarSign size={32} className="text-emerald-600 dark:text-emerald-400" />
             </div>
@@ -199,35 +199,35 @@ export default function BankAccountDetails() {
             </p>
           </div>
 
-          <div className="bg-white dark:bg-[#161922] p-4 rounded-xl border border-zinc-200 dark:border-[#2A2F3D] shadow-sm relative overflow-hidden group hover:border-emerald-200 dark:hover:border-emerald-800/60 transition-colors">
+          <div className="bg-[var(--color-surface)] p-4 rounded-none border border-zinc-200 dark:border-[#2A2F3D] relative overflow-hidden group hover:border-emerald-200 dark:hover:border-emerald-800/60 transition-colors">
             <p className="text-[10px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Available Balance</p>
             <p className={`text-lg font-bold ${balance.availableBalance >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-red-600 dark:text-red-400'}`}>
               ₹ {formatCurrency(Math.abs(balance.availableBalance || 0))}
             </p>
           </div>
 
-          <div className="bg-white dark:bg-[#161922] p-4 rounded-xl border border-zinc-200 dark:border-[#2A2F3D] shadow-sm relative overflow-hidden group hover:border-blue-200 dark:hover:border-blue-800/60 transition-colors">
+          <div className="bg-[var(--color-surface)] p-4 rounded-none border border-zinc-200 dark:border-[#2A2F3D] relative overflow-hidden group hover:border-blue-200 dark:hover:border-blue-800/60 transition-colors">
             <p className="text-[10px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Reconciled Balance</p>
             <p className="text-lg font-bold text-blue-600 dark:text-blue-400">
               ₹ {formatCurrency(Math.abs(balance.reconciledBalance || 0))}
             </p>
           </div>
 
-          <div className="bg-white dark:bg-[#161922] p-4 rounded-xl border border-zinc-200 dark:border-[#2A2F3D] shadow-sm relative overflow-hidden group hover:border-amber-200 dark:hover:border-amber-800/60 transition-colors">
+          <div className="bg-[var(--color-surface)] p-4 rounded-none border border-zinc-200 dark:border-[#2A2F3D] relative overflow-hidden group hover:border-amber-200 dark:hover:border-amber-800/60 transition-colors">
             <p className="text-[10px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Uncleared Amount</p>
             <p className="text-lg font-bold text-amber-600 dark:text-amber-400">
               ₹ {formatCurrency(balance.unclearedAmount || 0)}
             </p>
           </div>
 
-          <div className="bg-white dark:bg-[#161922] p-4 rounded-xl border border-zinc-200 dark:border-[#2A2F3D] shadow-sm">
+          <div className="bg-[var(--color-surface)] p-4 rounded-none border border-zinc-200 dark:border-[#2A2F3D]">
             <p className="text-[10px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Total Receipts</p>
             <p className="text-lg font-bold text-zinc-900 dark:text-zinc-100">
               ₹ {formatCurrency(stats.totalReceipts || 0)}
             </p>
           </div>
 
-          <div className="bg-white dark:bg-[#161922] p-4 rounded-xl border border-zinc-200 dark:border-[#2A2F3D] shadow-sm">
+          <div className="bg-[var(--color-surface)] p-4 rounded-none border border-zinc-200 dark:border-[#2A2F3D]">
             <p className="text-[10px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Total Payments</p>
             <p className="text-lg font-bold text-zinc-900 dark:text-zinc-100">
               ₹ {formatCurrency(stats.totalPayments || 0)}
@@ -237,20 +237,20 @@ export default function BankAccountDetails() {
       </div>
 
       {/* Main Layout: 30% Sidebar / 70% Content */}
-      <div className="flex-1 p-6 pt-4 flex flex-col lg:flex-row gap-6 items-start">
+      <div className="flex-1 p-3 pt-4 flex flex-col lg:flex-row gap-0 items-start">
 
         {/* Left Sidebar (30%) */}
-        <div className="w-full lg:w-[30%] space-y-6 shrink-0">
+        <div className="w-full lg:w-72 xl:w-80 shrink-0 space-y-0 lg:border-r lg:border-[var(--color-border)] bg-[var(--color-surface)]">
 
           {/* Summary Card */}
-          <div className="bg-white dark:bg-[#161922] rounded-xl border border-zinc-200 dark:border-[#2A2F3D] shadow-sm overflow-hidden">
+          <div className="bg-[var(--color-surface)] rounded-none border border-zinc-200 dark:border-[#2A2F3D] overflow-hidden">
             <div className="px-5 py-4 border-b border-zinc-100 dark:border-[#2A2F3D] bg-zinc-50/50 dark:bg-[#1D212C]">
               <h3 className="text-xs font-bold text-zinc-900 dark:text-zinc-100 flex items-center gap-2 uppercase tracking-wide">
                 <Building2 size={16} className="text-zinc-500 dark:text-zinc-400" />
                 Account Summary
               </h3>
             </div>
-            <div className="p-5 space-y-4">
+            <div className="p-3 space-y-0">
               <div>
                 <p className="text-[10px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider">Bank Name</p>
                 <p className="text-xs font-medium text-zinc-900 dark:text-zinc-100 mt-0.5">{master.bankName}</p>
@@ -283,7 +283,7 @@ export default function BankAccountDetails() {
           </div>
 
           {/* Quick Actions Card */}
-          <div className="bg-white dark:bg-[#161922] rounded-xl border border-zinc-200 dark:border-[#2A2F3D] shadow-sm overflow-hidden">
+          <div className="bg-[var(--color-surface)] rounded-none border border-zinc-200 dark:border-[#2A2F3D] overflow-hidden">
             <div className="px-5 py-4 border-b border-zinc-100 dark:border-[#2A2F3D] bg-zinc-50/50 dark:bg-[#1D212C]">
               <h3 className="text-xs font-bold text-zinc-900 dark:text-zinc-100 flex items-center gap-2 uppercase tracking-wide">
                 <Activity size={16} className="text-zinc-500 dark:text-zinc-400" />
@@ -312,7 +312,7 @@ export default function BankAccountDetails() {
         </div>
 
         {/* Right Main Content (70%) */}
-        <div className="w-full lg:w-[70%] bg-white dark:bg-[#161922] rounded-xl border border-zinc-200 dark:border-[#2A2F3D] shadow-sm flex flex-col min-h-[480px] overflow-hidden">
+        <div className="w-full lg:flex-1 min-w-0 space-y-0 bg-[var(--color-surface)] flex flex-col">
 
           {/* Tabs Header */}
           <div className="bg-zinc-50/80 dark:bg-[#1D212C] border-b border-zinc-200/80 dark:border-[#2A2F3D] p-1.5 sticky top-0 z-10 overflow-x-auto no-scrollbar">
@@ -338,14 +338,14 @@ export default function BankAccountDetails() {
 
             {/* OVERVIEW TAB */}
             {activeTab === 'overview' && (
-              <div className="p-6 space-y-8 animate-in fade-in slide-in-from-bottom-2 duration-300">
+              <div className="p-3 space-y-8 animate-in fade-in slide-in-from-bottom-2 duration-300">
 
                 {/* Company Info */}
                 <div>
                   <h4 className="text-[11px] font-bold text-zinc-400 dark:text-[#6B7184] uppercase tracking-wider mb-4 flex items-center gap-2">
                     <Building2 size={14} /> Company Information
                   </h4>
-                  <div className="bg-white dark:bg-[#161922] rounded-xl border border-zinc-200 dark:border-[#2A2F3D] p-5 grid grid-cols-2 md:grid-cols-4 gap-6">
+                  <div className="bg-[var(--color-surface)] rounded-none border border-zinc-200 dark:border-[#2A2F3D] p-3 grid grid-cols-2 md:grid-cols-4 gap-6">
                     <div>
                       <p className="text-[10px] font-bold text-zinc-500 dark:text-[#6B7184] uppercase tracking-wider">Company Name</p>
                       <p className="text-xs font-semibold text-zinc-900 dark:text-[#E6E8EE] mt-1">{company.name || '-'}</p>
@@ -372,7 +372,7 @@ export default function BankAccountDetails() {
                     <h4 className="text-[11px] font-bold text-zinc-400 dark:text-[#6B7184] uppercase tracking-wider mb-4 flex items-center gap-2">
                       <Layers size={14} /> Linked GL Account
                     </h4>
-                    <div className="bg-white dark:bg-[#161922] rounded-xl border border-zinc-200 dark:border-[#2A2F3D] p-5 space-y-4">
+                    <div className="bg-[var(--color-surface)] rounded-none border border-zinc-200 dark:border-[#2A2F3D] p-3 space-y-0">
                       <div>
                         <p className="text-[10px] font-bold text-zinc-500 dark:text-[#6B7184] uppercase tracking-wider">Account Code & Name</p>
                         <p className="text-xs font-semibold text-zinc-900 dark:text-[#E6E8EE] mt-1 flex items-center gap-2">
@@ -398,7 +398,7 @@ export default function BankAccountDetails() {
                     <h4 className="text-[11px] font-bold text-zinc-400 dark:text-[#6B7184] uppercase tracking-wider mb-4 flex items-center gap-2">
                       <FileText size={14} /> Linked Ledger Account
                     </h4>
-                    <div className="bg-white dark:bg-[#161922] rounded-xl border border-zinc-200 dark:border-[#2A2F3D] p-5 space-y-4">
+                    <div className="bg-[var(--color-surface)] rounded-none border border-zinc-200 dark:border-[#2A2F3D] p-3 space-y-0">
                       <div>
                         <p className="text-[10px] font-bold text-zinc-500 dark:text-[#6B7184] uppercase tracking-wider">Ledger Code & Name</p>
                         <p className="text-xs font-semibold text-zinc-900 dark:text-[#E6E8EE] mt-1 flex items-center gap-2">
@@ -425,30 +425,30 @@ export default function BankAccountDetails() {
 
             {/* BALANCE SUMMARY TAB */}
             {activeTab === 'balance' && (
-              <div className="p-6 animate-in fade-in slide-in-from-bottom-2 duration-300">
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              <div className="p-3 animate-in fade-in slide-in-from-bottom-2 duration-300">
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-0">
                   {/* Balance Cards */}
-                  <div className="bg-white dark:bg-[#161922] p-5 rounded-xl border border-zinc-200 dark:border-[#2A2F3D] shadow-sm">
+                  <div className="bg-[var(--color-surface)] p-3 rounded-none border border-zinc-200 dark:border-[#2A2F3D]">
                     <p className="text-[10px] font-bold text-zinc-500 dark:text-[#6B7184] uppercase tracking-wider mb-2">Opening Balance</p>
                     <p className="text-2xl font-bold text-zinc-900 dark:text-[#E6E8EE]">₹ {formatCurrency(balance.openingBalance || 0)}</p>
                   </div>
-                  <div className="bg-white dark:bg-[#161922] p-5 rounded-xl border border-zinc-200 dark:border-[#2A2F3D] shadow-sm border-l-4 border-l-emerald-500">
+                  <div className="bg-[var(--color-surface)] p-3 rounded-none border border-zinc-200 dark:border-[#2A2F3D] border-l-4 border-l-emerald-500">
                     <p className="text-[10px] font-bold text-zinc-500 dark:text-[#6B7184] uppercase tracking-wider mb-2">Current Balance</p>
                     <p className="text-2xl font-bold text-emerald-600 dark:text-emerald-400">₹ {formatCurrency(balance.currentBalance || 0)}</p>
                   </div>
-                  <div className="bg-white dark:bg-[#161922] p-5 rounded-xl border border-zinc-200 dark:border-[#2A2F3D] shadow-sm border-l-4 border-l-blue-500">
+                  <div className="bg-[var(--color-surface)] p-3 rounded-none border border-zinc-200 dark:border-[#2A2F3D] border-l-4 border-l-blue-500">
                     <p className="text-[10px] font-bold text-zinc-500 dark:text-[#6B7184] uppercase tracking-wider mb-2">Reconciled Balance</p>
                     <p className="text-2xl font-bold text-blue-600 dark:text-blue-400">₹ {formatCurrency(balance.reconciledBalance || 0)}</p>
                   </div>
-                  <div className="bg-white dark:bg-[#161922] p-5 rounded-xl border border-zinc-200 dark:border-[#2A2F3D] shadow-sm border-l-4 border-l-amber-500">
+                  <div className="bg-[var(--color-surface)] p-3 rounded-none border border-zinc-200 dark:border-[#2A2F3D] border-l-4 border-l-amber-500">
                     <p className="text-[10px] font-bold text-zinc-500 dark:text-[#6B7184] uppercase tracking-wider mb-2">Uncleared Amount</p>
                     <p className="text-2xl font-bold text-amber-600 dark:text-amber-400">₹ {formatCurrency(balance.unclearedAmount || 0)}</p>
                   </div>
-                  <div className="bg-white dark:bg-[#161922] p-5 rounded-xl border border-zinc-200 dark:border-[#2A2F3D] shadow-sm border-l-4 border-l-indigo-500">
+                  <div className="bg-[var(--color-surface)] p-4 rounded-none border border-[var(--color-border)] border-l-4 border-l-[var(--color-primary)]">
                     <p className="text-[10px] font-bold text-zinc-500 dark:text-[#6B7184] uppercase tracking-wider mb-2">Available Balance</p>
                     <p className="text-2xl font-bold text-[var(--color-primary)] dark:text-[var(--color-primary)]">₹ {formatCurrency(balance.availableBalance || 0)}</p>
                   </div>
-                  <div className="bg-white dark:bg-[#161922] p-5 rounded-xl border border-zinc-200 dark:border-[#2A2F3D] shadow-sm">
+                  <div className="bg-[var(--color-surface)] p-3 rounded-none border border-zinc-200 dark:border-[#2A2F3D]">
                     <p className="text-[10px] font-bold text-zinc-500 dark:text-[#6B7184] uppercase tracking-wider mb-2">Closing Balance</p>
                     <p className="text-2xl font-bold text-zinc-900 dark:text-[#E6E8EE]">₹ {formatCurrency(balance.closingBalance || 0)}</p>
                   </div>
@@ -460,7 +460,7 @@ export default function BankAccountDetails() {
             {activeTab === 'transactions' && (
               <div className="animate-in fade-in duration-300">
                 {profile.bankTransactions && profile.bankTransactions.length > 0 ? (
-                  <div className="overflow-x-auto min-w-0 max-w-full custom-scrollbar border border-zinc-200 dark:border-[#2A2F3D] rounded-xl shadow-sm">
+                  <div className="overflow-x-auto min-w-0 max-w-full custom-scrollbar border border-zinc-200 dark:border-[#2A2F3D] rounded-none shadow-sm">
                     <table className="w-full min-w-[700px] text-left border-collapse whitespace-nowrap text-sm" aria-label="Bank Transactions Table">
                       <thead className="bg-zinc-100/80 dark:bg-[#1D212C] border-b border-zinc-200 dark:border-[#2A2F3D] sticky top-0 z-10">
                         <tr>
@@ -500,7 +500,7 @@ export default function BankAccountDetails() {
             {activeTab === 'payment-vouchers' && (
               <div className="animate-in fade-in duration-300">
                 {profile.paymentVouchers && profile.paymentVouchers.length > 0 ? (
-                  <div className="overflow-x-auto min-w-0 max-w-full custom-scrollbar border border-zinc-200 dark:border-[#2A2F3D] rounded-xl shadow-sm">
+                  <div className="overflow-x-auto min-w-0 max-w-full custom-scrollbar border border-zinc-200 dark:border-[#2A2F3D] rounded-none shadow-sm">
                     <table className="w-full min-w-[620px] text-left border-collapse whitespace-nowrap text-sm" aria-label="Payment Vouchers Table">
                       <thead className="bg-zinc-100/80 dark:bg-[#1D212C] border-b border-zinc-200 dark:border-[#2A2F3D] sticky top-0 z-10">
                         <tr>
@@ -538,7 +538,7 @@ export default function BankAccountDetails() {
             {activeTab === 'receipt-vouchers' && (
               <div className="animate-in fade-in duration-300">
                 {profile.receiptVouchers && profile.receiptVouchers.length > 0 ? (
-                  <div className="overflow-x-auto min-w-0 max-w-full custom-scrollbar border border-zinc-200 dark:border-[#2A2F3D] rounded-xl shadow-sm">
+                  <div className="overflow-x-auto min-w-0 max-w-full custom-scrollbar border border-zinc-200 dark:border-[#2A2F3D] rounded-none shadow-sm">
                     <table className="w-full min-w-[620px] text-left border-collapse whitespace-nowrap text-sm" aria-label="Receipt Vouchers Table">
                       <thead className="bg-zinc-100/80 dark:bg-[#1D212C] border-b border-zinc-200 dark:border-[#2A2F3D] sticky top-0 z-10">
                         <tr>
@@ -574,11 +574,11 @@ export default function BankAccountDetails() {
 
             {/* LEDGER POSTING TAB */}
             {activeTab === 'ledger' && (
-              <div className="p-6 animate-in fade-in duration-300">
+              <div className="p-3 animate-in fade-in duration-300">
                 {profile.generalLedgerPostings && profile.generalLedgerPostings.length > 0 ? (
-                  <div className="space-y-6">
+                  <div className="space-y-0">
                     {profile.generalLedgerPostings.map((gl, idx) => (
-                      <div key={idx} className="bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-xl overflow-hidden shadow-sm">
+                      <div key={idx} className="bg-[var(--color-surface)] border border-zinc-200 dark:border-[#2A2F3D] rounded-none overflow-hidden">
                         <div className="bg-zinc-50/80 dark:bg-[#1D212C] px-4 py-3 border-b border-zinc-200 dark:border-[#2A2F3D] flex items-center justify-between">
                           <div className="flex items-center gap-3">
                             <span className="font-mono text-xs font-bold px-2 py-1 bg-zinc-200 dark:bg-[#222736] text-zinc-800 dark:text-[#E6E8EE] rounded">{gl.journalNumber}</span>
@@ -628,9 +628,9 @@ export default function BankAccountDetails() {
 
             {/* RECONCILIATION TAB */}
             {activeTab === 'reconciliation' && (
-              <div className="p-6 animate-in fade-in duration-300">
+              <div className="p-3 animate-in fade-in duration-300">
                 {profile.bankReconciliation ? (
-                  <div className="bg-white dark:bg-[#161922] rounded-xl border border-zinc-200 dark:border-[#2A2F3D] p-6 max-w-3xl mx-auto shadow-sm">
+                  <div className="bg-[var(--color-surface)] rounded-none border border-zinc-200 dark:border-[#2A2F3D] p-3 max-w-3xl mx-auto">
                     <div className="flex items-center justify-between mb-8 pb-4 border-b border-zinc-100 dark:border-[#2A2F3D]">
                       <div>
                         <h3 className="text-lg font-bold text-zinc-900 dark:text-[#E6E8EE]">Bank Reconciliation</h3>
@@ -641,7 +641,7 @@ export default function BankAccountDetails() {
                       </span>
                     </div>
 
-                    <div className="space-y-4">
+                    <div className="space-y-0">
                       <div className="flex justify-between items-center p-3 rounded-lg bg-zinc-50 dark:bg-[#1D212C]">
                         <span className="text-sm font-semibold text-zinc-700 dark:text-[#A0A6B5]">Cleared Balance</span>
                         <span className="text-sm font-bold text-zinc-900 dark:text-[#E6E8EE]">₹ {formatCurrency(profile.bankReconciliation.clearedBalance)}</span>
@@ -655,7 +655,7 @@ export default function BankAccountDetails() {
                         <span className="text-sm font-bold text-red-600 dark:text-red-400">₹ {formatCurrency(profile.bankReconciliation.outstandingCheques)}</span>
                       </div>
                       <div className="my-4 border-t border-dashed border-zinc-200 dark:border-[#2A2F3D]"></div>
-                      <div className="flex justify-between items-center p-4 rounded-xl bg-zinc-100/80 dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D]">
+                      <div className="flex justify-between items-center p-4 rounded-none bg-zinc-100/80 dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D]">
                         <span className="text-base font-bold text-zinc-900 dark:text-[#E6E8EE]">Reconciliation Difference</span>
                         <span className={`text-lg font-bold ${profile.bankReconciliation.reconciliationDifference !== 0 ? 'text-red-600 dark:text-red-400' : 'text-emerald-600 dark:text-emerald-400'}`}>
                           ₹ {formatCurrency(profile.bankReconciliation.reconciliationDifference)}
@@ -669,13 +669,13 @@ export default function BankAccountDetails() {
 
             {/* AUDIT TAB */}
             {activeTab === 'audit' && (
-              <div className="p-6 animate-in fade-in duration-300">
-                <div className="bg-white dark:bg-[#161922] rounded-xl border border-zinc-200 dark:border-[#2A2F3D] p-6 max-w-2xl shadow-sm">
+              <div className="p-3 animate-in fade-in duration-300">
+                <div className="bg-[var(--color-surface)] rounded-none border border-zinc-200 dark:border-[#2A2F3D] p-3 max-w-2xl">
                   <h3 className="text-xs font-bold text-zinc-900 dark:text-[#E6E8EE] flex items-center gap-2 uppercase tracking-wide mb-6">
                     <Activity size={16} className="text-zinc-500 dark:text-[#A0A6B5]" />
                     Audit Information
                   </h3>
-                  <div className="space-y-6">
+                  <div className="space-y-0">
                     <div className="flex gap-4 items-start relative">
                       <div className="w-8 h-8 rounded-full bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0 border border-blue-100 dark:border-blue-900/50 z-10">
                         <Plus size={16} />
@@ -705,7 +705,7 @@ export default function BankAccountDetails() {
 
             {/* OTHER TABS (Attachments, Related) - Empty for now */}
             {(activeTab === 'attachments' || activeTab === 'related') && (
-              <div className="p-6 animate-in fade-in duration-300 h-full flex items-center justify-center">
+              <div className="p-3 animate-in fade-in duration-300 h-full flex items-center justify-center">
                 {renderEmptyState('Coming Soon', 'This section is under development.')}
               </div>
             )}

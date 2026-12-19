@@ -370,7 +370,7 @@ import ExportModal from '../../../components/common/ExportModal';
 
         <ModuleTabs tabs={userTabs} activeKey="portal-access" />
 
-        <div className="flex-1 p-6 overflow-hidden flex flex-col min-w-0 min-h-0">
+ <div className="flex-1 overflow-hidden flex flex-col min-w-0 min-h-0">
           <DataTable
             showIndex
             selectable
@@ -459,7 +459,7 @@ import ExportModal from '../../../components/common/ExportModal';
 
         {showAssignModal && (
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-zinc-950/60 backdrop-blur-sm p-4">
-            <div className="max-w-md w-full bg-white dark:bg-[#161922] rounded-xl border border-zinc-200 dark:border-[#2A2F3D] shadow-sm p-6 space-y-5 animate-slide-up">
+            <div className="max-w-md w-full bg-white dark:bg-[#161922] rounded-none border border-zinc-200 dark:border-[#2A2F3D] p-3 space-y-5 animate-slide-up">
               <div className="flex justify-between items-center border-b border-zinc-100 dark:border-[#2A2F3D] pb-3.5">
                 <h3 className="text-base font-bold text-zinc-900 dark:text-[#E6E8EE] flex items-center gap-2">
                   <Users size={18} className="text-[var(--color-primary)] dark:text-primary" />

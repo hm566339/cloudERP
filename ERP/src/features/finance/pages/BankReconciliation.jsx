@@ -244,7 +244,7 @@ export default function BankReconciliation() {
   ], [reconcileMutation.isPending]);
 
   return (
-    <div className="flex-1 flex flex-col min-h-[calc(100vh-6.5rem)] h-full bg-zinc-50/50 dark:bg-[#0F1117] min-w-0 min-h-0">
+    <div className="flex-1 flex flex-col min-h-full h-full bg-[var(--color-surface)] min-w-0">
       {/* ── Page Header (Matching Customer Management) ── */}
       <PageHeader
         title="Bank Reconciliation"
@@ -269,17 +269,17 @@ export default function BankReconciliation() {
       </PageHeader>
 
       {/* ── Main Content Area ── */}
-      <div className="flex-1 p-6 overflow-y-auto space-y-6">
-        {/* 1. Control Panel Card */}
-        <div className="bg-white dark:bg-[#161922] rounded-xl shadow-xs border border-zinc-200 dark:border-[#2A2F3D] p-5">
-          <div className="flex items-center gap-2 pb-3 mb-4 border-b border-zinc-100 dark:border-[#2A2F3D]">
-            <Building2 size={16} className="text-zinc-500 dark:text-[#A0A6B5]" />
-            <h2 className="text-xs font-bold uppercase tracking-wider text-zinc-700 dark:text-[#E6E8EE]">
+      <div className="flex-1 p-0 overflow-y-auto space-y-0 flex flex-col">
+        {/* 1. Control Panel */}
+        <div className="bg-[var(--color-surface)] rounded-none border-b border-[var(--color-border)] p-3">
+          <div className="flex items-center gap-2 pb-2 mb-3 border-b border-[var(--color-border)]">
+            <Building2 size={15} className="text-[var(--color-text-muted)]" />
+            <h2 className="text-xs font-bold uppercase tracking-wider text-[var(--color-text-secondary)]">
               Reconciliation Parameters
             </h2>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 items-end">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 items-end">
             <div>
               <label className="text-xs font-semibold text-zinc-700 dark:text-[#E6E8EE] mb-1.5 block">
                 Select Bank Account <span className="text-rose-500">*</span>
@@ -330,72 +330,68 @@ export default function BankReconciliation() {
 
         {/* 2. Empty State (When no bank account selected) */}
         {!filters.bankAccountId ? (
-          <div className="bg-white dark:bg-[#161922] rounded-xl shadow-xs border border-zinc-200 dark:border-[#2A2F3D] p-12 text-center">
-            <div className="w-12 h-12 rounded-full bg-zinc-100 dark:bg-[#1D212C] flex items-center justify-center text-zinc-400 dark:text-[#A0A6B5] mb-3 mx-auto border border-zinc-200 dark:border-[#2A2F3D]">
-              <Calculator size={22} strokeWidth={1.5} />
+          <div className="flex-1 bg-[var(--color-surface)] rounded-none p-8 text-center flex flex-col items-center justify-center">
+            <div className="w-11 h-11 rounded-full bg-[var(--color-surface-2)] flex items-center justify-center text-[var(--color-text-muted)] mb-3 mx-auto border border-[var(--color-border)]">
+              <Calculator size={20} strokeWidth={1.5} />
             </div>
-            <h3 className="text-sm font-semibold text-zinc-900 dark:text-[#E6E8EE] tracking-tight mb-1">
+            <h3 className="text-sm font-semibold text-[var(--color-text-primary)] tracking-tight mb-1">
               Select a bank account to begin reconciliation
             </h3>
-            <p className="text-xs text-zinc-500 dark:text-[#A0A6B5] leading-relaxed max-w-sm mx-auto">
+            <p className="text-xs text-[var(--color-text-muted)] leading-relaxed max-w-sm mx-auto">
               Choose an account from the dropdown above to view book balances, enter statement totals, and reconcile unmatched transactions.
             </p>
           </div>
         ) : isLoading && !data ? (
           /* Loading Skeletons */
-          <div className="space-y-4">
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-              <div className="h-24 bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-xl animate-pulse" />
-              <div className="h-24 bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-xl animate-pulse" />
-              <div className="h-24 bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-xl animate-pulse" />
-              <div className="h-24 bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-xl animate-pulse" />
+          <div className="space-y-0">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-[var(--color-border)] border-b border-[var(--color-border)]">
+              <div className="h-20 bg-[var(--color-surface-2)] animate-pulse" />
+              <div className="h-20 bg-[var(--color-surface-2)] animate-pulse" />
+              <div className="h-20 bg-[var(--color-surface-2)] animate-pulse" />
+              <div className="h-20 bg-[var(--color-surface-2)] animate-pulse" />
             </div>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              <div className="h-20 bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-xl animate-pulse" />
-              <div className="h-20 bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-xl animate-pulse" />
-              <div className="h-20 bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-xl animate-pulse" />
+            <div className="grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-[var(--color-border)] border-b border-[var(--color-border)]">
+              <div className="h-16 bg-[var(--color-surface-2)] animate-pulse" />
+              <div className="h-16 bg-[var(--color-surface-2)] animate-pulse" />
+              <div className="h-16 bg-[var(--color-surface-2)] animate-pulse" />
             </div>
           </div>
         ) : (
           /* Reconciliation Content */
           <>
             {/* Primary Metrics Grid */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-[var(--color-border)] border-b border-[var(--color-border)] bg-[var(--color-surface)]">
               {/* Book Balance */}
-              <div className="bg-white dark:bg-[#161922] rounded-xl shadow-xs border border-zinc-200 dark:border-[#2A2F3D] p-4.5 flex flex-col justify-between">
-                <div className="flex items-center justify-between text-zinc-500 dark:text-[#A0A6B5] mb-2">
+              <div className="p-3 flex flex-col justify-between">
+                <div className="flex items-center justify-between text-[var(--color-text-muted)] mb-1">
                   <span className="text-[11px] font-bold uppercase tracking-wider">Book Balance</span>
-                  <div className="w-7 h-7 rounded-lg bg-blue-50 dark:bg-[#4C8DFF]/10 flex items-center justify-center text-blue-600 dark:text-[#4C8DFF]">
-                    <Building2 size={15} />
-                  </div>
+                  <Building2 size={14} className="text-blue-600 dark:text-[#4C8DFF]" />
                 </div>
-                <p className="text-xl font-bold font-mono text-zinc-900 dark:text-[#E6E8EE]">
+                <p className="text-lg font-bold font-mono text-[var(--color-text-primary)]">
                   {formatCurrency(summary.bookBalance)}
                 </p>
               </div>
 
               {/* Statement Balance */}
-              <div className="bg-white dark:bg-[#161922] rounded-xl shadow-xs border border-zinc-200 dark:border-[#2A2F3D] p-4.5 flex flex-col justify-between">
-                <div className="flex items-center justify-between text-zinc-500 dark:text-[#A0A6B5] mb-2">
+              <div className="p-3 flex flex-col justify-between">
+                <div className="flex items-center justify-between text-[var(--color-text-muted)] mb-1">
                   <span className="text-[11px] font-bold uppercase tracking-wider">Statement Balance</span>
-                  <div className="w-7 h-7 rounded-lg bg-[var(--color-primary-light)] dark:bg-[var(--color-primary-light)] flex items-center justify-center text-[var(--color-primary)] dark:text-[var(--color-primary)]">
-                    <FileCheck2 size={15} />
-                  </div>
+                  <FileCheck2 size={14} className="text-[var(--color-primary)]" />
                 </div>
-                <p className="text-xl font-bold font-mono text-zinc-900 dark:text-[#E6E8EE]">
+                <p className="text-lg font-bold font-mono text-[var(--color-text-primary)]">
                   {formatCurrency(summary.bankStatementBalance)}
                 </p>
               </div>
 
               {/* Difference */}
               <div
-                className={`rounded-xl shadow-xs border p-4.5 flex flex-col justify-between ${
+                className={`p-3 flex flex-col justify-between ${
                   isBalanced
-                    ? 'bg-emerald-50/50 dark:bg-emerald-500/10 border-emerald-200 dark:border-emerald-500/20'
-                    : 'bg-rose-50/50 dark:bg-rose-500/10 border-rose-200 dark:border-rose-500/20'
+                    ? 'bg-emerald-50/40 dark:bg-emerald-500/10'
+                    : 'bg-rose-50/40 dark:bg-rose-500/10'
                 }`}
               >
-                <div className="flex items-center justify-between mb-2">
+                <div className="flex items-center justify-between mb-1">
                   <span
                     className={`text-[11px] font-bold uppercase tracking-wider ${
                       isBalanced ? 'text-emerald-700 dark:text-emerald-400' : 'text-rose-700 dark:text-rose-400'
@@ -403,19 +399,15 @@ export default function BankReconciliation() {
                   >
                     Difference
                   </span>
-                  <div
-                    className={`w-7 h-7 rounded-lg flex items-center justify-center ${
-                      isBalanced
-                        ? 'bg-emerald-100 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-400'
-                        : 'bg-rose-100 dark:bg-rose-500/20 text-rose-700 dark:text-rose-400'
-                    }`}
-                  >
-                    {isBalanced ? <CheckCircle size={15} /> : <AlertCircle size={15} />}
-                  </div>
+                  {isBalanced ? (
+                    <CheckCircle size={14} className="text-emerald-600 dark:text-emerald-400" />
+                  ) : (
+                    <AlertCircle size={14} className="text-rose-600 dark:text-rose-400" />
+                  )}
                 </div>
                 <div className="flex items-baseline justify-between">
                   <p
-                    className={`text-xl font-bold font-mono ${
+                    className={`text-lg font-bold font-mono ${
                       isBalanced ? 'text-emerald-700 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'
                     }`}
                   >
@@ -434,79 +426,71 @@ export default function BankReconciliation() {
               </div>
 
               {/* Total Outstanding */}
-              <div className="bg-white dark:bg-[#161922] rounded-xl shadow-xs border border-zinc-200 dark:border-[#2A2F3D] p-4.5 flex flex-col justify-between">
-                <div className="flex items-center justify-between text-zinc-500 dark:text-[#A0A6B5] mb-2">
+              <div className="p-3 flex flex-col justify-between">
+                <div className="flex items-center justify-between text-[var(--color-text-muted)] mb-1">
                   <span className="text-[11px] font-bold uppercase tracking-wider">Total Outstanding</span>
-                  <div className="w-7 h-7 rounded-lg bg-amber-50 dark:bg-amber-500/10 flex items-center justify-center text-amber-600 dark:text-amber-400">
-                    <Calculator size={15} />
-                  </div>
+                  <Calculator size={14} className="text-amber-600 dark:text-amber-400" />
                 </div>
-                <p className="text-xl font-bold font-mono text-zinc-900 dark:text-[#E6E8EE]">
+                <p className="text-lg font-bold font-mono text-[var(--color-text-primary)]">
                   {formatCurrency(summary.totalOutstanding)}
                 </p>
               </div>
             </div>
 
             {/* Secondary Details Grid */}
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div className="grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-[var(--color-border)] border-b border-[var(--color-border)] bg-[var(--color-surface)]">
               {/* Outstanding Deposits */}
-              <div className="bg-white dark:bg-[#161922] rounded-xl shadow-xs border border-zinc-200 dark:border-[#2A2F3D] p-4 flex items-center justify-between">
+              <div className="p-3 flex items-center justify-between">
                 <div>
-                  <p className="text-xs font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
+                  <p className="text-[11px] font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
                     Outstanding Deposits
                   </p>
-                  <p className="text-lg font-bold font-mono text-zinc-900 dark:text-[#E6E8EE] mt-0.5">
+                  <p className="text-base font-bold font-mono text-[var(--color-text-primary)] mt-0.5">
                     {formatCurrency(summary.outstandingDeposits)}
                   </p>
                 </div>
-                <div className="w-9 h-9 rounded-full bg-emerald-50 dark:bg-emerald-500/10 flex items-center justify-center text-emerald-600 dark:text-emerald-400">
-                  <ArrowDownLeft size={18} />
-                </div>
+                <ArrowDownLeft size={16} className="text-emerald-600 dark:text-emerald-400" />
               </div>
 
               {/* Outstanding Withdrawals */}
-              <div className="bg-white dark:bg-[#161922] rounded-xl shadow-xs border border-zinc-200 dark:border-[#2A2F3D] p-4 flex items-center justify-between">
+              <div className="p-3 flex items-center justify-between">
                 <div>
-                  <p className="text-xs font-bold uppercase tracking-wider text-rose-600 dark:text-rose-400">
+                  <p className="text-[11px] font-bold uppercase tracking-wider text-rose-600 dark:text-rose-400">
                     Outstanding Withdrawals
                   </p>
-                  <p className="text-lg font-bold font-mono text-zinc-900 dark:text-[#E6E8EE] mt-0.5">
+                  <p className="text-base font-bold font-mono text-[var(--color-text-primary)] mt-0.5">
                     {formatCurrency(summary.outstandingWithdrawals)}
                   </p>
                 </div>
-                <div className="w-9 h-9 rounded-full bg-rose-50 dark:bg-rose-500/10 flex items-center justify-center text-rose-600 dark:text-rose-400">
-                  <ArrowUpRight size={18} />
-                </div>
+                <ArrowUpRight size={16} className="text-rose-600 dark:text-rose-400" />
               </div>
 
               {/* Transactions State */}
-              <div className="bg-white dark:bg-[#161922] rounded-xl shadow-xs border border-zinc-200 dark:border-[#2A2F3D] p-4 flex items-center justify-between">
+              <div className="p-3 flex items-center justify-between">
                 <div>
-                  <p className="text-xs font-bold uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5]">
+                  <p className="text-[11px] font-bold uppercase tracking-wider text-[var(--color-text-muted)]">
                     Transactions State
                   </p>
-                  <p className="text-lg font-bold font-mono text-zinc-900 dark:text-[#E6E8EE] mt-0.5 flex items-center gap-1.5">
+                  <p className="text-base font-bold font-mono text-[var(--color-text-primary)] mt-0.5 flex items-center gap-1.5">
                     <span className="text-emerald-600 dark:text-emerald-400" title="Matched Count">
                       {summary.matchedTransactionCount || 0}
                     </span>
-                    <span className="text-zinc-400 dark:text-[#6B7184] text-xs font-normal">matched /</span>
+                    <span className="text-[var(--color-text-muted)] text-xs font-normal">matched /</span>
                     <span className="text-amber-600 dark:text-amber-400" title="Unmatched Count">
                       {summary.unmatchedTransactionCount || 0}
                     </span>
-                    <span className="text-zinc-400 dark:text-[#6B7184] text-xs font-normal">unmatched</span>
+                    <span className="text-[var(--color-text-muted)] text-xs font-normal">unmatched</span>
                   </p>
                 </div>
-                <div className="w-9 h-9 rounded-full bg-zinc-100 dark:bg-[#222736] flex items-center justify-center text-zinc-500 dark:text-[#A0A6B5]">
-                  <CheckCircle size={18} />
-                </div>
+                <CheckCircle size={16} className="text-[var(--color-text-muted)]" />
               </div>
             </div>
 
             {/* 3. Unmatched Transactions Section Header & DataTable */}
-            <div className="space-y-3">
-              <div className="flex items-center justify-between px-1">
-                <div className="flex items-center gap-2.5">
-                  <h3 className="text-sm font-bold tracking-tight text-zinc-900 dark:text-[#E6E8EE]">
+            <div className="space-y-0 flex-1 flex flex-col">
+              <div className="flex items-center justify-between px-3 py-2 border-b border-[var(--color-border)] bg-[var(--color-surface-2)]">
+                <div className="flex items-center gap-2">
+                  <h3 className="text-xs font-bold uppercase tracking-wider text-[var(--color-text-secondary)]">
                     Unmatched Transactions
                   </h3>
                   <span className="bg-amber-100 dark:bg-amber-500/20 text-amber-700 dark:text-amber-400 px-2 py-0.5 rounded-full text-[11px] font-mono font-semibold">

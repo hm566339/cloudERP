@@ -45,7 +45,7 @@ export default function FinancialReports() {
   ];
 
   return (
-    <div className="max-w-7xl mx-auto pb-12">
+    <div className="w-full p-3 space-y-3">
       <ReportHeader 
         title="Financial Reports" 
         subtitle="Access all key financial statements and accounting reports"

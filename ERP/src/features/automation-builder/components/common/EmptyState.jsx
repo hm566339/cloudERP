@@ -42,7 +42,7 @@ export function LoadingState({ message = 'Loading automation workflows...' }) {
 
 export function ErrorState({ title = 'Error', message = 'Something went wrong', onRetry }) {
   return (
-    <div className="w-full max-w-md mx-auto my-12 p-6 bg-white dark:bg-[#161922] border border-rose-200 dark:border-rose-900/50 rounded-xl shadow-xs text-center space-y-3">
+    <div className="w-full max-w-md mx-auto my-12 p-3 bg-white dark:bg-[#161922] border border-rose-200 dark:border-rose-900/50 rounded-none text-center space-y-3">
       <div className="w-11 h-11 mx-auto rounded-full bg-rose-50 dark:bg-rose-950/60 flex items-center justify-center text-rose-600 dark:text-rose-400">
         <AlertCircle className="w-5 h-5" />
       </div>
@@ -64,7 +64,7 @@ export function PermissionDeniedState({
   message = 'You do not have administrative permissions to view or edit automation workflows.',
 }) {
   return (
-    <div className="w-full max-w-md mx-auto my-16 p-8 bg-white dark:bg-[#161922] border border-amber-200 dark:border-amber-900/50 rounded-xl shadow-xs text-center space-y-3">
+    <div className="w-full max-w-md mx-auto my-16 p-8 bg-white dark:bg-[#161922] border border-amber-200 dark:border-amber-900/50 rounded-none text-center space-y-3">
       <div className="w-11 h-11 mx-auto rounded-full bg-amber-50 dark:bg-amber-950/60 flex items-center justify-center text-amber-600 dark:text-amber-400">
         <ShieldAlert className="w-5 h-5" />
       </div>
@@ -76,7 +76,7 @@ export function PermissionDeniedState({
 
 export function EmptyWorkflowsState({ onCreateNew }) {
   return (
-    <div className="w-full max-w-md mx-auto my-12 p-8 bg-white dark:bg-[#161922] border border-dashed border-zinc-300 dark:border-[#2A2F3D] rounded-xl text-center space-y-4">
+    <div className="w-full max-w-md mx-auto my-12 p-8 bg-white dark:bg-[#161922] border border-dashed border-zinc-300 dark:border-[#2A2F3D] rounded-none text-center space-y-4">
       <div className="w-11 h-11 mx-auto rounded-xl bg-zinc-100 dark:bg-[#222736] border border-zinc-200 dark:border-[#2A2F3D] flex items-center justify-center text-zinc-700 dark:text-[#E6E8EE]">
         <Zap className="w-5 h-5" />
       </div>

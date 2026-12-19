@@ -231,7 +231,7 @@ export default function WorkflowActionButtons({
   }
 
   return (
-    <div className={`flex flex-wrap items-center justify-between gap-3 p-3 bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-xl shadow-xs ${className}`}>
+    <div className={`flex flex-wrap items-center justify-between gap-3 p-3 bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-none ${className}`}>
       {/* Status & Alerts */}
       <div className="flex items-center gap-2">
         {uiState?.currentStage && (

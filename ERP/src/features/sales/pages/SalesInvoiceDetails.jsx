@@ -330,7 +330,7 @@ export default function SalesInvoiceDetails() {
   return (
     <div className="flex flex-col h-full bg-zinc-50/50 dark:bg-[#0F1117]">
       {/* Sticky Header */}
-      <div className="sticky top-0 z-20 flex flex-col md:flex-row md:items-center justify-between gap-4 p-6 bg-white dark:bg-[#161922] border-b border-zinc-200 dark:border-[#2A2F3D] shadow-sm">
+      <div className="sticky top-0 z-20 flex flex-col md:flex-row md:items-center justify-between gap-4 p-3 bg-white dark:bg-[#161922] border-b border-zinc-200 dark:border-[#2A2F3D] shadow-sm">
         <div className="flex items-center gap-4">
           <button
             onClick={() => navigate(buildPath('/accounts/sales/invoices'))}
@@ -467,38 +467,38 @@ export default function SalesInvoiceDetails() {
       </div>
 
       {/* Top 8 KPI Cards (Color Coded: Paid -> Green, Outstanding -> Red, Draft -> Orange) */}
-      <div className="p-6 bg-white dark:bg-[#161922] border-b border-zinc-200 dark:border-[#2A2F3D]">
+      <div className="p-3 bg-white dark:bg-[#161922] border-b border-zinc-200 dark:border-[#2A2F3D]">
         <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-3">
-          <div className="p-3.5 rounded-xl border border-zinc-200 dark:border-[#2A2F3D] bg-zinc-50/50 dark:bg-[#1D212C] flex flex-col">
-            <p className="text-[8px] font-bold text-zinc-500 dark:text-[#6B7184] uppercase tracking-wider mb-1">Grand Total</p>
+          <div className="p-3.5 rounded-none border border-zinc-200 dark:border-[#2A2F3D] bg-zinc-50/50 dark:bg-[#1D212C] flex flex-col">
+            <p className="text-[11px] font-bold text-zinc-500 dark:text-[#6B7184] uppercase tracking-wider mb-1">Grand Total</p>
             <p className="text-base font-bold text-zinc-900 dark:text-[#E6E8EE]">{curr} {fmt(totalAmount)}</p>
           </div>
-          <div className="p-3.5 rounded-xl border border-zinc-200 dark:border-[#2A2F3D] bg-zinc-50/50 dark:bg-[#1D212C] flex flex-col">
-            <p className="text-[8px] font-bold text-zinc-500 dark:text-[#6B7184] uppercase tracking-wider mb-1">Taxable Amount</p>
+          <div className="p-3.5 rounded-none border border-zinc-200 dark:border-[#2A2F3D] bg-zinc-50/50 dark:bg-[#1D212C] flex flex-col">
+            <p className="text-[11px] font-bold text-zinc-500 dark:text-[#6B7184] uppercase tracking-wider mb-1">Taxable Amount</p>
             <p className="text-base font-bold text-zinc-900 dark:text-[#E6E8EE]">{curr} {fmt(inv.taxableAmount ?? inv.subtotal)}</p>
           </div>
-          <div className="p-3.5 rounded-xl border border-zinc-200 dark:border-[#2A2F3D] bg-zinc-50/50 dark:bg-[#1D212C] flex flex-col">
-            <p className="text-[8px] font-bold text-zinc-500 dark:text-[#6B7184] uppercase tracking-wider mb-1">Total Tax</p>
+          <div className="p-3.5 rounded-none border border-zinc-200 dark:border-[#2A2F3D] bg-zinc-50/50 dark:bg-[#1D212C] flex flex-col">
+            <p className="text-[11px] font-bold text-zinc-500 dark:text-[#6B7184] uppercase tracking-wider mb-1">Total Tax</p>
             <p className="text-base font-bold text-zinc-900 dark:text-[#E6E8EE]">{curr} {fmt(inv.taxAmount ?? inv.totalTax)}</p>
           </div>
-          <div className="p-3.5 rounded-xl border border-red-100 dark:border-red-900/30 bg-red-50/30 dark:bg-red-950/20 flex flex-col">
-            <p className="text-[8px] font-bold text-red-600 dark:text-red-400 uppercase tracking-wider mb-1">Outstanding</p>
+          <div className="p-3.5 rounded-none border border-red-100 dark:border-red-900/30 bg-red-50/30 dark:bg-red-950/20 flex flex-col">
+            <p className="text-[11px] font-bold text-red-600 dark:text-red-400 uppercase tracking-wider mb-1">Outstanding</p>
             <p className="text-base font-bold text-red-700 dark:text-red-400">{curr} {fmt(outstandingAmount)}</p>
           </div>
-          <div className="p-3.5 rounded-xl border border-emerald-100 dark:border-emerald-900/30 bg-emerald-50/30 dark:bg-emerald-950/20 flex flex-col">
-            <p className="text-[8px] font-bold text-emerald-600 dark:text-emerald-400 uppercase tracking-wider mb-1">Total Received</p>
+          <div className="p-3.5 rounded-none border border-emerald-100 dark:border-emerald-900/30 bg-emerald-50/30 dark:bg-emerald-950/20 flex flex-col">
+            <p className="text-[11px] font-bold text-emerald-600 dark:text-emerald-400 uppercase tracking-wider mb-1">Total Received</p>
             <p className="text-base font-bold text-emerald-700 dark:text-emerald-400">{curr} {fmt(receivedAmount)}</p>
           </div>
-          <div className="p-3.5 rounded-xl border border-emerald-100 dark:border-emerald-900/30 bg-emerald-50/30 dark:bg-emerald-950/20 flex flex-col">
-            <p className="text-[8px] font-bold text-emerald-600 dark:text-emerald-400 uppercase tracking-wider mb-1">Payment %</p>
+          <div className="p-3.5 rounded-none border border-emerald-100 dark:border-emerald-900/30 bg-emerald-50/30 dark:bg-emerald-950/20 flex flex-col">
+            <p className="text-[11px] font-bold text-emerald-600 dark:text-emerald-400 uppercase tracking-wider mb-1">Payment %</p>
             <p className="text-base font-bold text-emerald-700 dark:text-emerald-400">{paymentPercentage}%</p>
           </div>
-          <div className="p-3.5 rounded-xl border border-amber-100 dark:border-amber-900/30 bg-amber-50/30 dark:bg-amber-950/20 flex flex-col">
-            <p className="text-[8px] font-bold text-amber-600 dark:text-[#F5B544] uppercase tracking-wider mb-1">Days Outstanding</p>
+          <div className="p-3.5 rounded-none border border-amber-100 dark:border-amber-900/30 bg-amber-50/30 dark:bg-amber-950/20 flex flex-col">
+            <p className="text-[11px] font-bold text-amber-600 dark:text-[#F5B544] uppercase tracking-wider mb-1">Days Outstanding</p>
             <p className="text-base font-bold text-amber-700 dark:text-[#F5B544]">{inv.daysOutstanding || 0} d</p>
           </div>
-          <div className="p-3.5 rounded-xl border border-zinc-200 dark:border-[#2A2F3D] bg-zinc-50/50 dark:bg-[#1D212C] flex flex-col">
-            <p className="text-[8px] font-bold text-zinc-500 dark:text-[#6B7184] uppercase tracking-wider mb-1">Item Count</p>
+          <div className="p-3.5 rounded-none border border-zinc-200 dark:border-[#2A2F3D] bg-zinc-50/50 dark:bg-[#1D212C] flex flex-col">
+            <p className="text-[11px] font-bold text-zinc-500 dark:text-[#6B7184] uppercase tracking-wider mb-1">Item Count</p>
             <p className="text-base font-bold text-zinc-900 dark:text-[#E6E8EE]">{inv.itemCount || lineItems.length}</p>
           </div>
         </div>
@@ -507,7 +507,7 @@ export default function SalesInvoiceDetails() {
       <div className="flex-1 flex flex-col lg:flex-row overflow-hidden">
         {/* Left Sidebar (30%) */}
         <div className="w-full lg:w-80 flex-shrink-0 border-r border-zinc-200 dark:border-[#2A2F3D] bg-white dark:bg-[#161922] overflow-y-auto hidden lg:block">
-          <div className="p-6 space-y-8">
+          <div className="p-3 space-y-8">
             <div>
               <h3 className="text-sm font-bold text-zinc-900 dark:text-[#E6E8EE] uppercase tracking-wider mb-4 pb-2 border-b border-zinc-100 dark:border-[#2A2F3D]">Invoice Summary</h3>
               <dl className="space-y-4">
@@ -583,7 +583,7 @@ export default function SalesInvoiceDetails() {
             </div>
           </div>
 
-          <div className="flex-1 overflow-y-auto p-6">
+          <div className="flex-1 overflow-y-auto p-3">
 
             {/* ── OVERVIEW TAB ── */}
             {activeTab === 'overview' && (
@@ -622,7 +622,7 @@ export default function SalesInvoiceDetails() {
 
             {/* ── TAX SUMMARY TAB ── */}
             {activeTab === 'tax' && (
-              <div className="space-y-6 max-w-4xl animate-in fade-in">
+              <div className="space-y-0 max-w-4xl animate-in fade-in">
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                   {[
                     { label: 'Taxable Amount', val: taxSummary.taxableAmount ?? inv.taxableAmount ?? inv.subtotal, color: 'text-zinc-900 dark:text-[#E6E8EE]' },
@@ -635,8 +635,8 @@ export default function SalesInvoiceDetails() {
                     { label: 'Total Tax', val: taxSummary.totalTax ?? inv.taxAmount, color: 'text-blue-700 dark:text-[#4C8DFF]' },
                     { label: 'Grand Total', val: taxSummary.grandTotal ?? totalAmount, color: 'text-emerald-700 dark:text-emerald-400' },
                   ].map(({ label, val, color }) => (
-                    <div key={label} className="p-5 bg-white dark:bg-[#161922] rounded-xl border border-zinc-200 dark:border-[#2A2F3D] shadow-sm flex flex-col">
-                      <p className="text-[8px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#6B7184] mb-1">{label}</p>
+                    <div key={label} className="p-3 bg-[var(--color-surface)] rounded-none border border-zinc-200 dark:border-[#2A2F3D] flex flex-col">
+                      <p className="text-[11px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#6B7184] mb-1">{label}</p>
                       <p className={`text-xl font-bold ${color}`}>{curr} {fmt(val)}</p>
                     </div>
                   ))}
@@ -646,23 +646,23 @@ export default function SalesInvoiceDetails() {
 
             {/* ── PAYMENTS TAB ── */}
             {activeTab === 'payments' && (
-              <div className="space-y-6 max-w-4xl animate-in fade-in">
+              <div className="space-y-0 max-w-4xl animate-in fade-in">
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                  <div className="p-5 bg-emerald-50/50 dark:bg-emerald-950/20 border border-emerald-100 dark:border-emerald-900/30 rounded-xl flex flex-col">
-                    <p className="text-[8px] font-bold text-emerald-600 dark:text-emerald-400 uppercase tracking-wider mb-1">Total Received</p>
+                  <div className="p-3 bg-emerald-50/50 dark:bg-emerald-950/20 border border-emerald-100 dark:border-emerald-900/30 rounded-none flex flex-col">
+                    <p className="text-[11px] font-bold text-emerald-600 dark:text-emerald-400 uppercase tracking-wider mb-1">Total Received</p>
                     <p className="text-xl font-bold text-emerald-700 dark:text-emerald-400">{curr} {fmt(receivedAmount)}</p>
                   </div>
-                  <div className="p-5 bg-red-50/50 dark:bg-red-950/20 border border-red-100 dark:border-red-900/30 rounded-xl flex flex-col">
-                    <p className="text-[8px] font-bold text-red-600 dark:text-red-400 uppercase tracking-wider mb-1">Outstanding Amount</p>
+                  <div className="p-3 bg-red-50/50 dark:bg-red-950/20 border border-red-100 dark:border-red-900/30 rounded-none flex flex-col">
+                    <p className="text-[11px] font-bold text-red-600 dark:text-red-400 uppercase tracking-wider mb-1">Outstanding Amount</p>
                     <p className="text-xl font-bold text-red-700 dark:text-red-400">{curr} {fmt(outstandingAmount)}</p>
                   </div>
-                  <div className="p-5 bg-blue-50/50 dark:bg-blue-950/20 border border-blue-100 dark:border-blue-900/30 rounded-xl flex flex-col">
-                    <p className="text-[8px] font-bold text-blue-600 dark:text-[#4C8DFF] uppercase tracking-wider mb-1">Payment Percentage</p>
+                  <div className="p-3 bg-blue-50/50 dark:bg-blue-950/20 border border-blue-100 dark:border-blue-900/30 rounded-none flex flex-col">
+                    <p className="text-[11px] font-bold text-blue-600 dark:text-[#4C8DFF] uppercase tracking-wider mb-1">Payment Percentage</p>
                     <p className="text-xl font-bold text-blue-700 dark:text-[#4C8DFF]">{paymentPercentage}%</p>
                   </div>
                 </div>
 
-                <div className="bg-white dark:bg-[#161922] rounded-xl shadow-sm border border-zinc-200 dark:border-[#2A2F3D] overflow-hidden">
+                <div className="bg-[var(--color-surface)] rounded-none border border-zinc-200 dark:border-[#2A2F3D] overflow-hidden">
                   <div className="px-5 py-4 border-b border-zinc-100 dark:border-[#2A2F3D] bg-zinc-50/50 dark:bg-[#1D212C] flex items-center justify-between">
                     <h3 className="text-xs font-bold text-zinc-800 dark:text-[#E6E8EE] uppercase tracking-wider">Payment History</h3>
                     {outstandingAmount > 0 && (
@@ -708,8 +708,8 @@ export default function SalesInvoiceDetails() {
 
             {/* ── JOURNAL ENTRY TAB ── */}
             {activeTab === 'journals' && (
-              <div className="bg-white dark:bg-[#161922] rounded-xl shadow-sm border border-zinc-200 dark:border-[#2A2F3D] overflow-hidden animate-in fade-in max-w-4xl">
-                <div className="p-5 border-b border-zinc-100 dark:border-[#2A2F3D] bg-zinc-50/50 dark:bg-[#1D212C] flex flex-wrap items-center justify-between gap-4">
+              <div className="bg-[var(--color-surface)] rounded-none border border-zinc-200 dark:border-[#2A2F3D] overflow-hidden animate-in fade-in max-w-4xl">
+                <div className="p-3 border-b border-zinc-100 dark:border-[#2A2F3D] bg-zinc-50/50 dark:bg-[#1D212C] flex flex-wrap items-center justify-between gap-4">
                   <div>
                     <p className="text-xs font-bold text-zinc-500 dark:text-[#6B7184] uppercase tracking-wider">Voucher Number</p>
                     <p className="text-base font-mono font-bold text-zinc-900 dark:text-[#E6E8EE]">{journalEntry.voucherNumber || `JV-${inv.invoiceNumber || 'INV'}`}</p>
@@ -723,7 +723,7 @@ export default function SalesInvoiceDetails() {
                     <StatusBadge status={inv.glPostingStatus || 'DRAFT'} />
                   </div>
                 </div>
-                <div className="p-6 space-y-6">
+                <div className="p-3 space-y-0">
                   <div className="overflow-x-auto min-w-0 custom-scrollbar">
                     <table className="w-full text-left text-sm whitespace-nowrap" aria-label="Journal Entries Table">
                       <thead className="bg-zinc-50 dark:bg-[#1D212C] border-b border-zinc-200 dark:border-[#2A2F3D] text-zinc-600 dark:text-[#A0A6B5] font-semibold uppercase tracking-wider text-xs sticky top-0 z-10">
@@ -776,11 +776,11 @@ export default function SalesInvoiceDetails() {
                   { name: 'Output IGST Ledger', code: '2203-IGST', type: 'CREDIT', amt: inv.igstAmount ?? 0, color: 'text-emerald-600 dark:text-emerald-400' },
                   { name: 'Output CESS Ledger', code: '2204-CESS', type: 'CREDIT', amt: inv.cessAmount ?? 0, color: 'text-emerald-600 dark:text-emerald-400' },
                 ].map(({ name, code, type, amt, color }) => (
-                  <div key={code} className="p-5 bg-white dark:bg-[#161922] rounded-xl border border-zinc-200 dark:border-[#2A2F3D] shadow-sm flex flex-col justify-between">
+                  <div key={code} className="p-3 bg-[var(--color-surface)] rounded-none border border-zinc-200 dark:border-[#2A2F3D] flex flex-col justify-between">
                     <div>
                       <div className="flex items-center justify-between">
                         <span className="font-mono text-xs font-bold text-zinc-500 dark:text-[#A0A6B5] bg-zinc-100 dark:bg-[#1D212C] px-2 py-0.5 rounded">{code}</span>
-                        <span className={`text-[8px] font-bold uppercase tracking-wider px-2 py-0.5 rounded ${type === 'DEBIT' ? 'bg-red-50 text-red-700 dark:bg-red-950/20 dark:text-red-400' : 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/20 dark:text-emerald-400'}`}>{type}</span>
+                        <span className={`text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 rounded ${type === 'DEBIT' ? 'bg-red-50 text-red-700 dark:bg-red-950/20 dark:text-red-400' : 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/20 dark:text-emerald-400'}`}>{type}</span>
                       </div>
                       <h4 className="text-sm font-bold text-zinc-900 dark:text-[#E6E8EE] mt-2">{name}</h4>
                     </div>
@@ -792,13 +792,13 @@ export default function SalesInvoiceDetails() {
 
             {/* ── INVENTORY TAB ── */}
             {activeTab === 'inventory' && (
-              <div className="space-y-6 max-w-4xl animate-in fade-in">
+              <div className="space-y-0 max-w-4xl animate-in fade-in">
                 {/* Top Level Inventory Movement */}
-                <div className="bg-white dark:bg-[#161922] rounded-xl shadow-sm border border-zinc-200 dark:border-[#2A2F3D] overflow-hidden">
+                <div className="bg-[var(--color-surface)] rounded-none border border-zinc-200 dark:border-[#2A2F3D] overflow-hidden">
                   <div className="px-5 py-4 border-b border-zinc-100 dark:border-[#2A2F3D] bg-zinc-50/50 dark:bg-[#1D212C]">
                     <h3 className="text-xs font-bold text-zinc-800 dark:text-[#E6E8EE] uppercase tracking-wider">Inventory Stock Movements</h3>
                   </div>
-                  <div className="p-6">
+                  <div className="p-3">
                     <dl className="grid grid-cols-1 sm:grid-cols-3 gap-6">
                       <div className="flex flex-col gap-1">
                         <dt className="text-[10px] font-bold text-zinc-500 dark:text-[#6B7184] uppercase tracking-wider">Stock Movement</dt>
@@ -819,57 +819,57 @@ export default function SalesInvoiceDetails() {
                 </div>
 
                 {/* Line Items Inventory Details */}
-                <div className="bg-white dark:bg-[#161922] rounded-xl shadow-sm border border-zinc-200 dark:border-[#2A2F3D] overflow-hidden">
+                <div className="bg-[var(--color-surface)] rounded-none border border-zinc-200 dark:border-[#2A2F3D] overflow-hidden">
                   <div className="px-5 py-4 border-b border-zinc-100 dark:border-[#2A2F3D] bg-zinc-50/50 dark:bg-[#1D212C]">
                     <h3 className="text-xs font-bold text-zinc-800 dark:text-[#E6E8EE] uppercase tracking-wider">Invoice Items Inventory</h3>
                   </div>
                   {isEmpty(lineItems) ? (
-                    <div className="p-6 text-center text-sm font-medium text-zinc-500 dark:text-[#6B7184]">
+                    <div className="p-3 text-center text-sm font-medium text-zinc-500 dark:text-[#6B7184]">
                       No line items available.
                     </div>
                   ) : (
                     <div className="divide-y divide-zinc-100 dark:divide-[#2A2F3D]">
                       {lineItems.map((item, idx) => (
-                        <div key={idx} className="p-6">
+                        <div key={idx} className="p-3">
                           <div className="mb-4">
                             <h4 className="text-sm font-bold text-zinc-900 dark:text-[#E6E8EE]">{item.itemName || item.name || `Item ${idx + 1}`}</h4>
                             {item.itemCode && <p className="text-xs font-mono text-zinc-500 dark:text-[#6B7184] mt-0.5">Code: {item.itemCode}</p>}
                           </div>
 
                           {!item.inventory ? (
-                            <div className="text-sm font-medium text-zinc-500 dark:text-[#6B7184] bg-zinc-50 dark:bg-[#1D212C] p-4 rounded-lg border border-zinc-100 dark:border-[#2A2F3D]">
+                            <div className="text-sm font-medium text-zinc-500 dark:text-[#6B7184] bg-zinc-50 dark:bg-[#1D212C] p-4 rounded-none border border-zinc-100 dark:border-[#2A2F3D]">
                               Inventory information unavailable for this item.
                             </div>
                           ) : (
-                            <div className="grid grid-cols-2 md:grid-cols-4 gap-4 bg-zinc-50/50 dark:bg-[#1D212C] p-5 rounded-lg border border-zinc-200/60 dark:border-[#2A2F3D]">
+                            <div className="grid grid-cols-2 md:grid-cols-4 gap-4 bg-zinc-50/50 dark:bg-[#1D212C] p-3 rounded-none border border-zinc-200/60 dark:border-[#2A2F3D]">
                               <div className="flex flex-col gap-1 col-span-2">
-                                <span className="text-[8px] font-bold text-zinc-500 dark:text-[#6B7184] uppercase tracking-wider">Warehouse</span>
+                                <span className="text-[11px] font-bold text-zinc-500 dark:text-[#6B7184] uppercase tracking-wider">Warehouse</span>
                                 <span className="text-sm font-medium text-zinc-900 dark:text-[#E6E8EE]">{item.inventory.warehouseName || 'N/A'}</span>
-                                {item.inventory.warehouseId && <span className="text-[8px] font-mono text-zinc-400 dark:text-[#6B7184]">ID: {item.inventory.warehouseId}</span>}
+                                {item.inventory.warehouseId && <span className="text-[11px] font-mono text-zinc-400 dark:text-[#6B7184]">ID: {item.inventory.warehouseId}</span>}
                               </div>
                               <div className="flex flex-col gap-1 col-span-2">
-                                <span className="text-[8px] font-bold text-zinc-500 dark:text-[#6B7184] uppercase tracking-wider">Location</span>
+                                <span className="text-[11px] font-bold text-zinc-500 dark:text-[#6B7184] uppercase tracking-wider">Location</span>
                                 <span className="text-sm font-medium text-zinc-900 dark:text-[#E6E8EE]">{item.inventory.locationName || 'N/A'}</span>
-                                {item.inventory.locationId && <span className="text-[8px] font-mono text-zinc-400 dark:text-[#6B7184]">ID: {item.inventory.locationId}</span>}
+                                {item.inventory.locationId && <span className="text-[11px] font-mono text-zinc-400 dark:text-[#6B7184]">ID: {item.inventory.locationId}</span>}
                               </div>
                               <div className="flex flex-col gap-1">
-                                <span className="text-[8px] font-bold text-zinc-500 dark:text-[#6B7184] uppercase tracking-wider">Stock</span>
+                                <span className="text-[11px] font-bold text-zinc-500 dark:text-[#6B7184] uppercase tracking-wider">Stock</span>
                                 <span className="text-sm font-medium text-zinc-900 dark:text-[#E6E8EE]">{item.inventory.stockQuantity ?? 'N/A'}</span>
                               </div>
                               <div className="flex flex-col gap-1">
-                                <span className="text-[8px] font-bold text-zinc-500 dark:text-[#6B7184] uppercase tracking-wider">Reserved</span>
+                                <span className="text-[11px] font-bold text-zinc-500 dark:text-[#6B7184] uppercase tracking-wider">Reserved</span>
                                 <span className="text-sm font-medium text-zinc-900 dark:text-[#E6E8EE]">{item.inventory.reservedQuantity ?? 'N/A'}</span>
                               </div>
                               <div className="flex flex-col gap-1">
-                                <span className="text-[8px] font-bold text-zinc-500 dark:text-[#6B7184] uppercase tracking-wider">Available</span>
+                                <span className="text-[11px] font-bold text-zinc-500 dark:text-[#6B7184] uppercase tracking-wider">Available</span>
                                 <span className="text-sm font-medium text-zinc-900 dark:text-[#E6E8EE]">{item.inventory.availableQuantity ?? 'N/A'}</span>
                               </div>
                               <div className="flex flex-col gap-1">
-                                <span className="text-[8px] font-bold text-zinc-500 dark:text-[#6B7184] uppercase tracking-wider">Batch</span>
+                                <span className="text-[11px] font-bold text-zinc-500 dark:text-[#6B7184] uppercase tracking-wider">Batch</span>
                                 <span className="text-sm font-mono text-zinc-900 dark:text-[#E6E8EE]">{item.inventory.batchCode || 'N/A'}</span>
                               </div>
                               <div className="flex flex-col gap-1 col-span-4 mt-2 pt-3 border-t border-zinc-200/60 dark:border-[#2A2F3D]">
-                                <span className="text-[8px] font-bold text-zinc-500 dark:text-[#6B7184] uppercase tracking-wider">Inventory Fetch Status</span>
+                                <span className="text-[11px] font-bold text-zinc-500 dark:text-[#6B7184] uppercase tracking-wider">Inventory Fetch Status</span>
                                 <span className={`text-sm font-bold inline-flex items-center gap-1.5 ${item.inventory.inventoryFetchStatus === 'SUCCESS' ? 'text-emerald-600 dark:text-emerald-400' : item.inventory.inventoryFetchStatus === 'FAILED' ? 'text-rose-600 dark:text-rose-400' : 'text-zinc-600 dark:text-[#A0A6B5]'}`}>
                                   {item.inventory.inventoryFetchStatus === 'SUCCESS' && <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />}
                                   {item.inventory.inventoryFetchStatus === 'FAILED' && <span className="w-1.5 h-1.5 rounded-full bg-rose-500" />}
@@ -888,11 +888,11 @@ export default function SalesInvoiceDetails() {
 
             {/* ── DELIVERY TAB ── */}
             {activeTab === 'delivery' && (
-              <div className="bg-white dark:bg-[#161922] rounded-xl shadow-sm border border-zinc-200 dark:border-[#2A2F3D] overflow-hidden max-w-4xl animate-in fade-in">
+              <div className="bg-[var(--color-surface)] rounded-none border border-zinc-200 dark:border-[#2A2F3D] overflow-hidden max-w-4xl animate-in fade-in">
                 <div className="px-5 py-4 border-b border-zinc-100 dark:border-[#2A2F3D] bg-zinc-50/50 dark:bg-[#1D212C]">
                   <h3 className="text-xs font-bold text-zinc-800 dark:text-[#E6E8EE] uppercase tracking-wider">Dispatch & Delivery Details</h3>
                 </div>
-                <div className="p-6">
+                <div className="p-3">
                   <dl className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                     {[
                       ['Delivery Challan', deliveryInfo.challanNumber || deliveryInfo.deliveryChallan || '-'],
@@ -913,11 +913,11 @@ export default function SalesInvoiceDetails() {
 
             {/* ── APPROVAL WORKFLOW TAB ── */}
             {activeTab === 'approval' && (
-              <div className="bg-white dark:bg-[#161922] rounded-xl shadow-sm border border-zinc-200 dark:border-[#2A2F3D] overflow-hidden max-w-4xl animate-in fade-in">
+              <div className="bg-[var(--color-surface)] rounded-none border border-zinc-200 dark:border-[#2A2F3D] overflow-hidden max-w-4xl animate-in fade-in">
                 <div className="px-5 py-4 border-b border-zinc-100 dark:border-[#2A2F3D] bg-zinc-50/50 dark:bg-[#1D212C]">
                   <h3 className="text-xs font-bold text-zinc-800 dark:text-[#E6E8EE] uppercase tracking-wider">Approval Workflow</h3>
                 </div>
-                <div className="p-6">
+                <div className="p-3">
                   <dl className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                     <div className="flex flex-col gap-1">
                       <dt className="text-[10px] font-bold text-zinc-500 dark:text-[#6B7184] uppercase tracking-wider">Approval Status</dt>
@@ -942,7 +942,7 @@ export default function SalesInvoiceDetails() {
 
             {/* ── RELATED TRANSACTIONS TAB ── */}
             {activeTab === 'related' && (
-              <div className="space-y-6 max-w-4xl animate-in fade-in">
+              <div className="space-y-0 max-w-4xl animate-in fade-in">
                 <div className="flex space-x-2 border-b border-zinc-200 dark:border-[#2A2F3D] pb-2">
                   {['payments', 'creditNotes', 'debitNotes', 'journalEntries'].map(st => (
                     <button
@@ -954,7 +954,7 @@ export default function SalesInvoiceDetails() {
                     </button>
                   ))}
                 </div>
-                <div className="bg-white dark:bg-[#161922] rounded-xl shadow-sm border border-zinc-200 dark:border-[#2A2F3D] p-6">
+                <div className="bg-[var(--color-surface)] rounded-none border border-zinc-200 dark:border-[#2A2F3D] p-3">
                   {relatedSubTab === 'payments' && (isEmpty(paymentHistory) ? <EmptyState icon={<CreditCard size={36} />} title="No Payments" desc="No payments linked." /> : <p className="text-sm font-medium text-zinc-700 dark:text-[#A0A6B5]">{paymentHistory.length} payment(s) linked.</p>)}
                   {relatedSubTab === 'creditNotes' && <EmptyState icon={<FileText size={36} />} title="No Credit Notes" desc="No credit notes issued for this invoice." />}
                   {relatedSubTab === 'debitNotes' && <EmptyState icon={<FileText size={36} />} title="No Debit Notes" desc="No debit notes issued for this invoice." />}
@@ -965,7 +965,7 @@ export default function SalesInvoiceDetails() {
 
             {/* ── ATTACHMENTS TAB ── */}
             {activeTab === 'attachments' && (
-              <div className="bg-white dark:bg-[#161922] rounded-xl shadow-sm border border-zinc-200 dark:border-[#2A2F3D] p-6 max-w-4xl animate-in fade-in">
+              <div className="bg-[var(--color-surface)] rounded-none border border-zinc-200 dark:border-[#2A2F3D] p-3 max-w-4xl animate-in fade-in">
                 {isEmpty(attachments) ? (
                   <EmptyState icon={<Paperclip size={48} />} title="No Attachments" desc="No file attachments uploaded for this sales invoice." />
                 ) : (
@@ -983,11 +983,11 @@ export default function SalesInvoiceDetails() {
 
             {/* ── AUDIT LOG TAB ── */}
             {activeTab === 'audit' && (
-              <div className="bg-white dark:bg-[#161922] rounded-xl shadow-sm border border-zinc-200 dark:border-[#2A2F3D] overflow-hidden animate-in fade-in max-w-4xl">
+              <div className="bg-[var(--color-surface)] rounded-none border border-zinc-200 dark:border-[#2A2F3D] overflow-hidden animate-in fade-in max-w-4xl">
                 <div className="px-5 py-4 border-b border-zinc-100 dark:border-[#2A2F3D] bg-zinc-50/50 dark:bg-[#1D212C]">
                   <h3 className="text-xs font-bold text-zinc-800 dark:text-[#E6E8EE] uppercase tracking-wider">Audit Trail</h3>
                 </div>
-                <div className="p-6">
+                <div className="p-3">
                   <dl className="grid grid-cols-1 md:grid-cols-2 gap-8">
                     <div>
                       <dt className="text-[10px] font-bold text-zinc-500 dark:text-[#6B7184] uppercase tracking-wider mb-2">Created Information</dt>
@@ -1038,7 +1038,7 @@ export default function SalesInvoiceDetails() {
         title="Cancel E-Invoice IRN"
         onSave={handleConfirmCancelIrn}
       >
-        <div className="space-y-4">
+        <div className="space-y-0">
           <p className="text-sm text-zinc-600 dark:text-[#A0A6B5]">
             Cancel IRN <span className="font-mono font-semibold">{eInvoiceInfo?.irn}</span> with NIC IRP.
           </p>

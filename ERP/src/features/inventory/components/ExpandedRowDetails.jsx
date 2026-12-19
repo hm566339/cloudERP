@@ -42,7 +42,7 @@ const ExpandedRowDetails = ({ data, colSpan }) => {
         formattedValue = value ? 'Yes' : 'No';
         if (key.toLowerCase().includes('status') || key.toLowerCase().includes('active') || key.toLowerCase().includes('approved')) {
           const isPositive = value === true || String(value).toUpperCase() === 'ACTIVE' || String(value).toUpperCase() === 'APPROVED';
-          valueClass = `inline-flex items-center gap-1 px-2 py-0.5 rounded text-[8px] font-bold uppercase tracking-wider ${isPositive ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'
+          valueClass = `inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-bold uppercase tracking-wider ${isPositive ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'
             }`;
         }
       } else if (typeof value === 'string' && value.match(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}/)) {
@@ -54,7 +54,7 @@ const ExpandedRowDetails = ({ data, colSpan }) => {
         // Badge for string statuses
         const isPositive = value === 'ACTIVE' || value === 'APPROVED';
         const isNeutral = value === 'DRAFT' || value === 'SUBMITTED';
-        valueClass = `inline-flex items-center gap-1 px-2 py-0.5 rounded text-[8px] font-bold uppercase tracking-wider ${isPositive ? 'bg-emerald-100 text-emerald-700' :
+        valueClass = `inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-bold uppercase tracking-wider ${isPositive ? 'bg-emerald-100 text-emerald-700' :
           isNeutral ? 'bg-blue-100 text-blue-700' :
             'bg-rose-100 text-rose-700'
           }`;
@@ -75,11 +75,11 @@ const ExpandedRowDetails = ({ data, colSpan }) => {
   return (
     <tr>
       <td colSpan={colSpan || 100} className="p-0 border-b border-zinc-100 dark:border-[#2A2F3D] whitespace-normal">
-        <div className="bg-zinc-50/50 p-6 shadow-inner border-y border-zinc-100 animate-slide-down">
-          <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-6">
+        <div className="bg-zinc-50/50 p-3 shadow-inner border-y border-zinc-100 animate-slide-down">
+          <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-0">
             {displayItems.map((item, idx) => (
               <div key={idx} className="space-y-1 min-w-0">
-                <span className="text-[8px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5] truncate block">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5] truncate block">
                   {item.key}
                 </span>
                 <div className="min-w-0">

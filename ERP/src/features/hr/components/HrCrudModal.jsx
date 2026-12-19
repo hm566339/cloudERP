@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { MapPin, RotateCcw, Sparkles, Edit3, AlertCircle, X, ChevronDown, Search, RefreshCw } from 'lucide-react';
+import { MapPin, RotateCcw, Edit3, AlertCircle, X, ChevronDown, Search, RefreshCw } from 'lucide-react';
 import { Modal, FormField, Input, Select, Button, EntitySearchSelect } from '../../../components/common';
 import { useLazyPreviewHrCodeQuery } from '../../../api/hr';
 import { buildHrPayload, extractHrApiError } from './hrCrudUtils';
@@ -500,7 +500,7 @@ export default function HrCrudModal({
                       />
                       {isAuto && (
                         <span className="absolute right-2.5 top-1/2 -translate-y-1/2 inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 text-[10px] font-semibold pointer-events-none">
-                          <Sparkles size={10} /> Auto
+ Auto
                         </span>
                       )}
                     </div>

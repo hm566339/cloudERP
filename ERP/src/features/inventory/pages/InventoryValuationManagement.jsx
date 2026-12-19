@@ -445,7 +445,7 @@ export default function InventoryValuationManagement() {
       />
 
       {/* Main Content Area */}
-      <div className="flex-1 p-6 overflow-hidden flex flex-col min-w-0 min-h-0">
+ <div className="flex-1 overflow-hidden flex flex-col min-w-0 min-h-0">
         <DataTable
           selectable
           selectedRows={selectedRows}

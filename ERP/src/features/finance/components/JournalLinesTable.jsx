@@ -29,7 +29,7 @@ export default function JournalLinesTable({ lines, setLines, accounts }) {
   const isBalanced = totalDebit > 0 && Math.abs(totalDebit - totalCredit) < 0.01;
 
   return (
-    <div className="border border-zinc-200 dark:border-[#2A2F3D] rounded-lg overflow-hidden bg-white dark:bg-[#161922]">
+    <div className="border border-zinc-200 dark:border-[#2A2F3D] rounded-none overflow-hidden bg-white dark:bg-[#161922]">
       <div className="overflow-auto max-h-[35vh]">
         <table className="w-full text-left text-sm whitespace-nowrap border-collapse">
           <thead className="sticky top-0 z-10 shadow-sm">

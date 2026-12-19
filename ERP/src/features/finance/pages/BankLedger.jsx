@@ -195,7 +195,7 @@ export default function BankLedger() {
   };
 
   return (
-    <div className="space-y-6 max-w-[1600px] mx-auto pb-12 px-4 md:px-6 lg:px-8">
+    <div className="w-full space-y-3 p-3">
       
       {/* ─── PRINT-ONLY STATEMENT HEADER ───────────────────────────────── */}
       <div className="hidden print:block mb-8 p-4 border-b-2 border-zinc-300">
@@ -236,7 +236,7 @@ export default function BankLedger() {
       </div>
 
       {/* ─── 1. PAGE HEADER CARD ───────────────────────────────────────── */}
-      <div className="print:hidden bg-white dark:bg-[#161922] p-5 md:p-6 rounded-xl shadow-sm border border-zinc-200 dark:border-[#2A2F3D] flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4">
+      <div className="print:hidden bg-white dark:bg-[#161922] p-3 md:p-3 rounded-none border border-zinc-200 dark:border-[#2A2F3D] flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4">
         {/* Left: Back button & Bank details */}
         <div className="flex items-center gap-3 md:gap-4">
           <button 
@@ -352,7 +352,7 @@ export default function BankLedger() {
         <div className="space-y-6">
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             {[...Array(4)].map((_, i) => (
-              <div key={i} className="card p-5 bg-white dark:bg-[#161922] border-zinc-200 dark:border-[#2A2F3D] animate-pulse h-28 rounded-2xl">
+              <div key={i} className="card p-3 bg-white dark:bg-[#161922] border-zinc-200 dark:border-[#2A2F3D] animate-pulse h-28 rounded-none">
                 <div className="h-4 bg-zinc-200 dark:bg-[#222736] rounded w-1/2 mb-3"></div>
                 <div className="h-7 bg-zinc-200 dark:bg-[#222736] rounded w-3/4"></div>
               </div>
@@ -360,10 +360,10 @@ export default function BankLedger() {
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             {[...Array(3)].map((_, i) => (
-              <div key={i} className="bg-white dark:bg-[#161922] rounded-xl border border-zinc-200 dark:border-[#2A2F3D] p-4 animate-pulse h-14"></div>
+              <div key={i} className="bg-white dark:bg-[#161922] rounded-none border border-zinc-200 dark:border-[#2A2F3D] p-4 animate-pulse h-14"></div>
             ))}
           </div>
-          <div className="card p-8 shadow-sm bg-white dark:bg-[#161922] rounded-2xl border-zinc-200 dark:border-[#2A2F3D]">
+          <div className="card p-8 bg-white dark:bg-[#161922] rounded-none border-zinc-200 dark:border-[#2A2F3D]">
             <TableRowSkeleton columns={7} rows={6} />
           </div>
         </div>
@@ -376,7 +376,7 @@ export default function BankLedger() {
           {/* ─── 2. SUMMARY CARDS (4 Large Cards) ──────────────────────── */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
             {/* Opening Balance */}
-            <div className="bg-white dark:bg-[#161922] p-6 rounded-xl border border-zinc-200 dark:border-[#2A2F3D] shadow-sm flex flex-col justify-center">
+            <div className="bg-white dark:bg-[#161922] p-3 rounded-none border border-zinc-200 dark:border-[#2A2F3D] flex flex-col justify-center">
               <span className="text-xs font-semibold text-zinc-500 dark:text-zinc-400 mb-1.5 block">
                 Opening Balance
               </span>
@@ -386,7 +386,7 @@ export default function BankLedger() {
             </div>
             
             {/* Total Credits */}
-            <div className="bg-white dark:bg-[#161922] p-6 rounded-xl border border-zinc-200 dark:border-[#2A2F3D] shadow-sm flex flex-col justify-center">
+            <div className="bg-white dark:bg-[#161922] p-3 rounded-none border border-zinc-200 dark:border-[#2A2F3D] flex flex-col justify-center">
               <span className="text-xs font-semibold text-zinc-500 dark:text-zinc-400 mb-1.5 block">
                 Total Credits
               </span>
@@ -396,7 +396,7 @@ export default function BankLedger() {
             </div>
             
             {/* Total Debits */}
-            <div className="bg-white dark:bg-[#161922] p-6 rounded-xl border border-zinc-200 dark:border-[#2A2F3D] shadow-sm flex flex-col justify-center">
+            <div className="bg-white dark:bg-[#161922] p-3 rounded-none border border-zinc-200 dark:border-[#2A2F3D] flex flex-col justify-center">
               <span className="text-xs font-semibold text-zinc-500 dark:text-zinc-400 mb-1.5 block">
                 Total Debits
               </span>
@@ -406,7 +406,7 @@ export default function BankLedger() {
             </div>
             
             {/* Closing Balance */}
-            <div className="bg-white dark:bg-[#161922] p-6 rounded-xl border border-zinc-200 dark:border-[#2A2F3D] shadow-sm flex flex-col justify-center">
+            <div className="bg-white dark:bg-[#161922] p-3 rounded-none border border-zinc-200 dark:border-[#2A2F3D] flex flex-col justify-center">
               <span className="text-xs font-semibold text-zinc-500 dark:text-zinc-400 mb-1.5 block">
                 Closing Balance
               </span>
@@ -418,21 +418,21 @@ export default function BankLedger() {
 
           {/* ─── 3. SECONDARY STATISTICS (3 Compact Cards) ──────────────── */}
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-5 print:hidden">
-            <div className="bg-white dark:bg-[#161922] rounded-xl border border-zinc-200 dark:border-[#2A2F3D] px-5 py-4 flex justify-between items-center shadow-sm">
+            <div className="bg-white dark:bg-[#161922] rounded-none border border-zinc-200 dark:border-[#2A2F3D] px-5 py-4 flex justify-between items-center">
               <span className="text-xs md:text-sm font-semibold text-zinc-700 dark:text-zinc-300">Total Transactions</span>
               <span className="font-bold text-zinc-900 dark:text-zinc-100 font-mono text-sm">
                 {ledgerData.totalTransactions || 0}
               </span>
             </div>
             
-            <div className="bg-white dark:bg-[#161922] rounded-xl border border-zinc-200 dark:border-[#2A2F3D] px-5 py-4 flex justify-between items-center shadow-sm">
+            <div className="bg-white dark:bg-[#161922] rounded-none border border-zinc-200 dark:border-[#2A2F3D] px-5 py-4 flex justify-between items-center">
               <span className="text-xs md:text-sm font-semibold text-zinc-700 dark:text-zinc-300">Reconciled</span>
               <span className="font-bold text-emerald-600 dark:text-emerald-400 flex items-center gap-1.5 text-sm">
                 <CheckCircle size={14} className="text-emerald-500 dark:text-emerald-400" /> {ledgerData.reconciledTransactions || 0}
               </span>
             </div>
             
-            <div className="bg-white dark:bg-[#161922] rounded-xl border border-zinc-200 dark:border-[#2A2F3D] px-5 py-4 flex justify-between items-center shadow-sm">
+            <div className="bg-white dark:bg-[#161922] rounded-none border border-zinc-200 dark:border-[#2A2F3D] px-5 py-4 flex justify-between items-center">
               <span className="text-xs md:text-sm font-semibold text-zinc-700 dark:text-zinc-300">Unreconciled</span>
               <span className="font-bold text-rose-600 dark:text-rose-400 flex items-center gap-1.5 text-sm">
                 <XCircle size={14} className="text-rose-500 dark:text-rose-400" /> {ledgerData.unreconciledTransactions || 0}
@@ -441,7 +441,7 @@ export default function BankLedger() {
           </div>
 
           {/* ─── 4. FILTER TOOLBAR ────────────────────────────────────────── */}
-          <div className="bg-white dark:bg-[#161922] p-5 md:p-6 border border-zinc-200 dark:border-[#2A2F3D] rounded-xl shadow-sm print:hidden">
+          <div className="bg-white dark:bg-[#161922] p-3 md:p-3 border border-zinc-200 dark:border-[#2A2F3D] rounded-none print:hidden">
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-12 gap-4 lg:gap-5 items-end">
               
               {/* Search Details */}
@@ -531,7 +531,7 @@ export default function BankLedger() {
           </div>
 
           {/* ─── 5. LEDGER TABLE CARD ─────────────────────────────────────── */}
-          <div className="shadow-sm overflow-hidden border border-zinc-200 dark:border-[#2A2F3D] rounded-xl bg-white dark:bg-[#161922]">
+          <div className=" overflow-hidden border border-zinc-200 dark:border-[#2A2F3D] rounded-none bg-white dark:bg-[#161922]">
             <div className="overflow-x-auto">
               <table className="w-full text-left text-sm whitespace-nowrap">
                 <thead className="bg-zinc-50/90 dark:bg-[#1D212C]/90 border-b border-zinc-200 dark:border-[#2A2F3D] text-zinc-600 dark:text-zinc-400 uppercase tracking-wider text-[10px] font-bold sticky top-0 z-10">

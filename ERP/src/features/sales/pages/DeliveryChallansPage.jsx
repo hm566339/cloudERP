@@ -171,21 +171,21 @@ function DeliveryChallanOverview({ challan }) {
 
       {/* Addresses & Notes */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
-        <div className="bg-white dark:bg-[#161922] p-3 rounded-lg border border-zinc-200/80 dark:border-[#2A2F3D] shadow-2xs space-y-1">
+        <div className="bg-white dark:bg-[#161922] p-3 rounded-none border border-zinc-200/80 dark:border-[#2A2F3D] space-y-1">
           <span className="text-[10px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#6B7184] flex items-center gap-1">
             <MapPin size={11} /> Billing Address
           </span>
           <p className="text-zinc-700 dark:text-[#A0A6B5] leading-relaxed">{formatAddress(challan.billingAddressSnapshot)}</p>
         </div>
 
-        <div className="bg-white dark:bg-[#161922] p-3 rounded-lg border border-zinc-200/80 dark:border-[#2A2F3D] shadow-2xs space-y-1">
+        <div className="bg-white dark:bg-[#161922] p-3 rounded-none border border-zinc-200/80 dark:border-[#2A2F3D] space-y-1">
           <span className="text-[10px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#6B7184] flex items-center gap-1">
             <Truck size={11} /> Delivery Address
           </span>
           <p className="text-zinc-700 dark:text-[#A0A6B5] leading-relaxed">{formatAddress(challan.deliveryAddressSnapshot)}</p>
         </div>
 
-        <div className="bg-white dark:bg-[#161922] p-3 rounded-lg border border-zinc-200/80 dark:border-[#2A2F3D] shadow-2xs space-y-1">
+        <div className="bg-white dark:bg-[#161922] p-3 rounded-none border border-zinc-200/80 dark:border-[#2A2F3D] space-y-1">
           <span className="text-[10px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#6B7184] flex items-center gap-1">
             <FileText size={11} /> Notes
           </span>
@@ -194,7 +194,7 @@ function DeliveryChallanOverview({ challan }) {
       </div>
 
       {/* Line Items Table */}
-      <div className="bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-lg overflow-hidden shadow-2xs">
+      <div className="bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-none overflow-hidden">
         <div className="px-4 py-2.5 bg-zinc-50 dark:bg-[#1D212C] border-b border-zinc-200 dark:border-[#2A2F3D] flex items-center justify-between">
           <span className="text-[10px] font-bold text-zinc-700 dark:text-[#E6E8EE] uppercase tracking-wider flex items-center gap-1.5">
             <Package size={13} className="text-zinc-400 dark:text-[#6B7184]" />
@@ -667,7 +667,7 @@ export default function DeliveryChallansPage() {
       <ModuleTabs tabs={salesTabs} />
 
       {/* ── 2. MAIN CARD CONTAINER WITH GENERIC DATA TABLE ── */}
-      <div className="flex-1 p-6 overflow-hidden flex flex-col min-w-0 min-h-0">
+ <div className="flex-1 overflow-hidden flex flex-col min-w-0 min-h-0">
         <DataTable
           columns={columns}
           data={challans}

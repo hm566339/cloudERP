@@ -58,7 +58,7 @@ export default function GstReports() {
 
       <ModuleTabs tabs={gstTabs} />
 
-      <div className="p-6 space-y-6 flex-1">
+      <div className="p-0 space-y-0 flex-1">
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
         {reports.map((r, i) => (
           <div

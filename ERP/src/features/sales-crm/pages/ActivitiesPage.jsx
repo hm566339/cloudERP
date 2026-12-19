@@ -60,9 +60,9 @@ export default function ActivitiesPage() {
         }
       />
 
-      <div className="flex-1 p-6 overflow-y-auto flex flex-col gap-5 min-h-0">
+      <div className="flex-1 p-0 overflow-y-auto flex flex-col gap-0 min-h-0">
         {/* Filter toolbar */}
-        <div className="bg-white dark:bg-[#161922] p-4 rounded-xl border border-zinc-200 dark:border-[#2A2F3D] shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-3 shrink-0">
+        <div className="bg-white dark:bg-[#161922] p-4 rounded-none border border-zinc-200 dark:border-[#2A2F3D] flex flex-col sm:flex-row sm:items-center justify-between gap-3 shrink-0">
           <div className="flex flex-wrap items-center gap-3">
             <div className="flex items-center gap-2">
               <span className="text-[10px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5]">Activity Type</span>
@@ -107,7 +107,7 @@ export default function ActivitiesPage() {
           </button>
         </div>
 
-        <div className="bg-white dark:bg-[#161922] p-6 rounded-xl border border-zinc-200 dark:border-[#2A2F3D] shadow-sm flex-1">
+        <div className="bg-white dark:bg-[#161922] p-0 rounded-none border border-zinc-200 dark:border-[#2A2F3D] flex-1">
           {isLoading ? (
             <div className="p-12 text-center text-xs text-zinc-400">Loading activity timeline...</div>
           ) : activities.length === 0 ? (

@@ -10,7 +10,7 @@ export default function SalesInvoiceItemsTab({
   EmptyState
 }) {
   return (
-    <div className="bg-white dark:bg-[#161922] rounded-xl shadow-sm border border-zinc-200 dark:border-[#2A2F3D] overflow-hidden animate-in fade-in">
+    <div className="bg-white dark:bg-[#161922] rounded-none border border-zinc-200 dark:border-[#2A2F3D] overflow-hidden animate-in fade-in">
       {isEmpty(lineItems) ? (
         <EmptyState icon={<ShoppingCart size={48} />} title="No Line Items" desc="There are no line items recorded for this invoice." />
       ) : (
@@ -127,7 +127,7 @@ export default function SalesInvoiceItemsTab({
 
                               <div className="space-y-6">
                                 {/* Pricing & Tax */}
-                                <div className="bg-white dark:bg-[#161922] rounded-xl border border-zinc-200 dark:border-[#2A2F3D] shadow-sm overflow-hidden">
+                                <div className="bg-white dark:bg-[#161922] rounded-none border border-zinc-200 dark:border-[#2A2F3D] overflow-hidden">
                                   <div className="grid grid-cols-2 divide-x divide-zinc-100 dark:divide-[#2A2F3D]">
                                     {/* Pricing */}
                                     <div className="p-5 space-y-4">

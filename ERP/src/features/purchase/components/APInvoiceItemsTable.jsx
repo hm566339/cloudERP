@@ -20,7 +20,7 @@ export default function APInvoiceItemsTable({
   isEmpty,
 }) {
   return (
-    <div className="bg-white dark:bg-[#161922] rounded-xl shadow-sm border border-zinc-200 dark:border-[#2A2F3D] overflow-hidden animate-in fade-in">
+    <div className="bg-white dark:bg-[#161922] rounded-none border border-zinc-200 dark:border-[#2A2F3D] overflow-hidden animate-in fade-in">
       {isEmpty(items) ? (
         <EmptyState icon={<ShoppingCart size={48} />} title="No Purchase Items" desc="No items listed for this purchase invoice." />
       ) : (

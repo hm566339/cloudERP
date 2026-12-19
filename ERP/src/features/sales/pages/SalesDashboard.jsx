@@ -53,7 +53,7 @@ export default function SalesDashboard() {
  const getLeadsByStage = (stage) => leads.filter((l) => l.stage === stage)
 
  return (
- <div className="space-y-6 animate-fade-in">
+ <div className="space-y-0 animate-fade-in">
  <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
  <div>
  <h1 className="text-2xl font-bold text-zinc-900 dark:text-[#E6E8EE]">
@@ -77,7 +77,7 @@ export default function SalesDashboard() {
 
  {/* Stats row */}
  {(canViewModule('sales_analytics') || canViewModule('sales') || canViewModule('crm')) && (
- <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+ <div className="grid grid-cols-1 sm:grid-cols-3 gap-0">
  <div className="card dark:bg-[#161922] dark:border-[#2A2F3D] p-4">
  <span className="text-[11px] font-semibold text-zinc-500 dark:text-[#A0A6B5] uppercase tracking-wider block">
  Pipeline Volume
@@ -105,7 +105,7 @@ export default function SalesDashboard() {
 
  {/* Kanban Board */}
  {(canViewModule('sales_leads') || canViewModule('sales') || canViewModule('crm')) && (
- <div className="grid grid-cols-1 md:grid-cols-4 gap-4 items-start">
+ <div className="grid grid-cols-1 md:grid-cols-4 gap-0 items-start">
  {['New', 'Qualified', 'Proposal', 'Won'].map((stage) => {
  const items = getLeadsByStage(stage)
  return (

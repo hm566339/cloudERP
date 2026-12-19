@@ -399,7 +399,7 @@ export default function AutomationPage() {
       />
 
       {/* 3. Main Content Area (Matches Trial Balance layout & height) */}
-      <div className="flex-1 p-6 overflow-y-auto flex flex-col gap-5 min-h-0">
+      <div className="flex-1 p-0 overflow-y-auto flex flex-col gap-0 min-h-0">
         <div className="flex-1 flex flex-col min-h-[300px]">
           <div className="flex-1 min-h-[300px]">
             {activeTab === 'rules' && (

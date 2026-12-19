@@ -6,7 +6,6 @@ import {
   Filter,
   Layers,
   ArrowRight,
-  Sparkles,
   Info,
   RefreshCw
 } from 'lucide-react';
@@ -133,9 +132,9 @@ export default function AttributionPage() {
         description="Algorithmic credit distribution across customer acquisition and sales touchpoints"
       />
 
-      <div className="flex-1 p-6 overflow-auto flex flex-col space-y-4">
+      <div className="flex-1 p-0 overflow-auto flex flex-col space-y-0">
         {/* Model Selector Banner */}
-        <div className="p-4 bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-xl shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3 shrink-0">
+        <div className="p-4 bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-none flex flex-col sm:flex-row sm:items-center justify-between gap-3 shrink-0">
           <div className="flex items-center gap-2">
             <Layers size={16} className="text-primary" />
             <span className="text-xs font-semibold text-zinc-800 dark:text-[#E6E8EE]">Active Attribution Model:</span>
@@ -171,7 +170,7 @@ export default function AttributionPage() {
           </div>
 
           {/* Comparative Bar Chart */}
-          <div className="bg-white dark:bg-[#161922] p-5 rounded-xl border border-zinc-200 dark:border-[#2A2F3D] shadow-sm space-y-4 shrink-0">
+          <div className="bg-white dark:bg-[#161922] p-3 rounded-none border border-zinc-200 dark:border-[#2A2F3D] space-y-4 shrink-0">
             <h2 className="text-sm font-bold text-zinc-900 dark:text-white">Channel Revenue Comparison Across Models</h2>
             <div className="w-full h-64 min-w-0" style={{ minHeight: '260px' }}>
               <ResponsiveContainer width="100%" height={260} minWidth={0} minHeight={260}>
@@ -192,7 +191,7 @@ export default function AttributionPage() {
           </div>
 
           {/* Breakdown Table */}
-          <div className="flex-1 overflow-hidden flex flex-col min-w-0 min-h-0">
+ <div className="flex-1 overflow-hidden flex flex-col min-w-0 min-h-0">
             <DataTable
               permissionFeature="CRM"
               selectable

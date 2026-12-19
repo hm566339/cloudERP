@@ -554,7 +554,7 @@ export default function RoleList() {
       
       <ModuleTabs tabs={userTabs} activeKey="roles" />
 
-      <div className="flex-1 p-6 overflow-hidden flex flex-col min-w-0 min-h-0">
+ <div className="flex-1 overflow-hidden flex flex-col min-w-0 min-h-0">
         <DataTable
           permissionFeature="ROLE"
           selectable
@@ -777,7 +777,7 @@ export default function RoleList() {
             )
           })()}
 
-          <div className="w-full flex-1 overflow-y-auto min-h-0 bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-xl shadow-2xs">
+          <div className="w-full flex-1 overflow-y-auto min-h-0 bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-none">
              {isLoadingRoleDetails ? (
                <div className="flex flex-col gap-0 overflow-hidden">
                  {[...Array(3)].map((_, i) => (
@@ -794,7 +794,7 @@ export default function RoleList() {
                <div className="flex flex-col gap-0">
                  <div className="hidden md:flex items-center px-4 py-2.5 bg-zinc-50/80 dark:bg-[#1D212C] border-b border-zinc-200 dark:border-[#2A2F3D] text-[10px] font-bold text-zinc-500 dark:text-[#A0A6B5] uppercase tracking-wider sticky top-0 z-10">
                    <div className="w-[180px] shrink-0 pl-2">User</div>
-                   <div className="flex-1 px-6">Details</div>
+                   <div className="flex-1 px-0">Details</div>
                    <div className="w-28 shrink-0 text-center">Status</div>
                    <div className="w-24 shrink-0 text-center">Actions</div>
                  </div>
@@ -948,7 +948,7 @@ export default function RoleList() {
                   const allEnabled = enabledPerms === totalPerms && totalPerms > 0
 
                   return (
-                    <div key={moduleName} className="border border-zinc-200 dark:border-[#2A2F3D] rounded-xl overflow-hidden shadow-2xs bg-white dark:bg-[#161922]">
+                    <div key={moduleName} className="border border-zinc-200 dark:border-[#2A2F3D] rounded-none overflow-hidden bg-white dark:bg-[#161922]">
                       <div className="px-4 py-3 bg-zinc-50 dark:bg-[#1D212C] border-b border-zinc-200 dark:border-[#2A2F3D] flex items-center justify-between gap-3 sticky top-0 z-10">
                         <div className="flex items-center gap-2">
                           <Layers size={14} className="text-zinc-500 dark:text-[#A0A6B5]" />
@@ -1017,7 +1017,7 @@ export default function RoleList() {
                 })}
               </div>
             ) : (
-              <div className="border border-dashed border-zinc-200 dark:border-[#2A2F3D] rounded-xl p-8 text-center bg-white dark:bg-[#161922] flex flex-col items-center justify-center">
+              <div className="border border-dashed border-zinc-200 dark:border-[#2A2F3D] rounded-none p-8 text-center bg-white dark:bg-[#161922] flex flex-col items-center justify-center">
                 <Shield size={24} className="text-zinc-300 dark:text-[#6B7184] mb-2" />
                 <h3 className="text-xs font-bold text-zinc-700 dark:text-[#E6E8EE]">No permissions matched</h3>
               </div>

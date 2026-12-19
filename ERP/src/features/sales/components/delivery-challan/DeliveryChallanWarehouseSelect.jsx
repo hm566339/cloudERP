@@ -18,7 +18,7 @@ export default function DeliveryChallanWarehouseSelect({
   locations = [],
 }) {
   return (
-    <div className="bg-white dark:bg-[#161922] p-4 rounded-lg border border-zinc-200 dark:border-[#2A2F3D] shadow-sm">
+    <div className="bg-white dark:bg-[#161922] p-4 rounded-none border border-zinc-200 dark:border-[#2A2F3D]">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <label htmlFor="dc-warehouse-select" className="text-xs font-bold text-zinc-800 dark:text-[#E6E8EE] uppercase tracking-wider flex items-center gap-1.5">

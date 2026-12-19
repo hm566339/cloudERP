@@ -77,7 +77,7 @@ const CreditNoteOverview = ({ creditNote, onViewDetails }) => {
   const calculatedRemaining = Number(creditNote.remainingBalance ?? (Number(creditNote.amount || 0) - Number(creditNote.allocatedAmount || 0)));
 
   return (
-    <div className="p-5 bg-white dark:bg-[#161922] border border-zinc-100 dark:border-[#2A2F3D] rounded-xl shadow-sm m-4 mb-2 animate-in fade-in slide-in-from-top-2">
+    <div className="p-3 bg-white dark:bg-[#161922] border border-zinc-100 dark:border-[#2A2F3D] rounded-none m-4 mb-2 animate-in fade-in slide-in-from-top-2">
       {/* Header Pill & Title */}
       <div className="flex flex-wrap items-center justify-between gap-4 pb-4 mb-4 border-b border-zinc-100 dark:border-[#2A2F3D]">
         <div className="flex items-center gap-3">
@@ -805,7 +805,7 @@ export default function CreditNotes() {
       <ModuleTabs tabs={accountingTabs} />
 
       {/* Main Content Area */}
-      <div className="flex-1 p-6 overflow-hidden flex flex-col min-w-0 min-h-0">
+ <div className="flex-1 overflow-hidden flex flex-col min-w-0 min-h-0">
         <DataTable
           selectable
           rowKey="id"

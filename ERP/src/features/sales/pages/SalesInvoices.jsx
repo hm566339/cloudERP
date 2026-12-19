@@ -807,7 +807,7 @@ export default function SalesInvoices() {
           <ModuleTabs tabs={salesTabs} />
 
           {/* Main Container with Generic DataTable */}
-          <div className="flex-1 p-6 overflow-hidden flex flex-col min-w-0 min-h-0">
+ <div className="flex-1 overflow-hidden flex flex-col min-w-0 min-h-0">
             <DataTable
               permissionFeature="SALES_INVOICES"
               columns={columns}

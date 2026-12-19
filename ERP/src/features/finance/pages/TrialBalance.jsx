@@ -102,7 +102,7 @@ const AccountTransactionsOverview = ({ account, companyId, fromDate, toDate }) =
 
   return (
     <div className="p-4 bg-zinc-50/70 dark:bg-[#161922]/70 border-y border-zinc-200 dark:border-[#2A2F3D] animate-in fade-in duration-200" onClick={(e) => e.stopPropagation()}>
-      <div className="bg-white dark:bg-[#161922] rounded-xl border border-zinc-200 dark:border-[#2A2F3D] p-4 shadow-2xs space-y-3">
+      <div className="bg-white dark:bg-[#161922] rounded-none border border-zinc-200 dark:border-[#2A2F3D] p-4 space-y-3">
         <div className="flex items-center justify-between pb-2 border-b border-zinc-100 dark:border-[#2A2F3D]">
           <div className="flex items-center gap-2">
             <BookMarked size={16} className="text-zinc-600 dark:text-[#A0A6B5]" />
@@ -547,7 +547,7 @@ export default function TrialBalance() {
       <ModuleTabs tabs={accountingTabs} />
 
       {/* Main Content Area */}
-      <div className="flex-1 p-6 overflow-y-auto flex flex-col gap-5 min-h-0">
+      <div className="flex-1 p-0 overflow-y-auto flex flex-col gap-0 min-h-0">
         {/* Error Alert */}
         {error && (
           <div className="flex items-center gap-3 bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800/50 text-rose-700 dark:text-rose-400 px-4 py-3 rounded-xl text-sm font-medium">

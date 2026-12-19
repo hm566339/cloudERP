@@ -48,13 +48,13 @@ const HsnExpandableRow = ({ record, selectedCompany, generatedAt, reportingPerio
       </div>
 
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        <div className="bg-white dark:bg-card-dark p-3 rounded-lg border border-zinc-200 dark:border-border-dark">
+        <div className="bg-white dark:bg-card-dark p-3 rounded-none border border-zinc-200 dark:border-border-dark">
           <p className="text-[8px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-0.5">
             Unit (UQC)
           </p>
           <p className="font-bold text-zinc-900 dark:text-[#E6E8EE] text-sm">{record.uqc || '-'}</p>
         </div>
-        <div className="bg-white dark:bg-card-dark p-3 rounded-lg border border-zinc-200 dark:border-border-dark">
+        <div className="bg-white dark:bg-card-dark p-3 rounded-none border border-zinc-200 dark:border-border-dark">
           <p className="text-[8px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-0.5">
             Total Quantity
           </p>
@@ -62,7 +62,7 @@ const HsnExpandableRow = ({ record, selectedCompany, generatedAt, reportingPerio
             {Number(record.quantity || 0).toLocaleString()}
           </p>
         </div>
-        <div className="bg-white dark:bg-card-dark p-3 rounded-lg border border-zinc-200 dark:border-border-dark">
+        <div className="bg-white dark:bg-card-dark p-3 rounded-none border border-zinc-200 dark:border-border-dark">
           <p className="text-[8px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-0.5">
             Taxable Value
           </p>
@@ -70,7 +70,7 @@ const HsnExpandableRow = ({ record, selectedCompany, generatedAt, reportingPerio
             {currency} {formatCurrency(record.taxableValue ?? record.taxableAmount)}
           </p>
         </div>
-        <div className="bg-white dark:bg-card-dark p-3 rounded-lg border border-zinc-200 dark:border-border-dark">
+        <div className="bg-white dark:bg-card-dark p-3 rounded-none border border-zinc-200 dark:border-border-dark">
           <p className="text-[8px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-0.5">
             Total Tax
           </p>
@@ -80,7 +80,7 @@ const HsnExpandableRow = ({ record, selectedCompany, generatedAt, reportingPerio
         </div>
       </div>
 
-      <div className="bg-white dark:bg-card-dark p-3 rounded-lg border border-zinc-200 dark:border-border-dark">
+      <div className="bg-white dark:bg-card-dark p-3 rounded-none border border-zinc-200 dark:border-border-dark">
         <p className="text-[10px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-2">
           Tax Component Breakdown
         </p>
@@ -394,7 +394,7 @@ export default function HsnSummaryPage() {
       {/* Cross-report Navigation Tabs */}
       <ModuleTabs tabs={gstTabs} />
 
-      <div className="p-6 space-y-6 flex-1">
+      <div className="p-0 space-y-0 flex-1">
       {/* Error Banner */}
       {error && (
         <div className="bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-800/40 text-rose-700 dark:text-rose-300 p-6 rounded-xl flex flex-col items-center text-center">
@@ -552,7 +552,7 @@ export default function HsnSummaryPage() {
 
       {/* Table Section */}
       {!error && (
-        <div className="bg-white dark:bg-card-dark rounded-xl shadow-xs border border-zinc-200 dark:border-border-dark overflow-hidden">
+        <div className="bg-white dark:bg-card-dark rounded-none border border-zinc-200 dark:border-border-dark overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full table-fixed text-left text-xs min-w-[900px]">
               <thead className="bg-zinc-50 dark:bg-[#161922] sticky top-0 z-10 border-b border-zinc-200 dark:border-[#2A2F3D] text-zinc-600 dark:text-[#A0A6B5] font-semibold uppercase tracking-wider text-xs whitespace-nowrap">

@@ -421,7 +421,7 @@ import { confirmDialog } from '../../../../utils/confirmDialog';
 
   // Sub-row expanded drawer
   const renderExpandedRow = (item) => (
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-6 p-2 text-xs">
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-3 p-2 text-xs">
                   <div className="space-y-1">
                     <span className="font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">Trigger Rule</span>
                     <p className="font-semibold text-zinc-900 dark:text-zinc-100">{item.eventTrigger}</p>
@@ -451,7 +451,7 @@ import { confirmDialog } from '../../../../utils/confirmDialog';
   };
 
                         return (
-                        <div className="flex flex-col h-full bg-zinc-50/50 dark:bg-[#0F1117] min-w-0 min-h-0">
+                        <div className="flex flex-col h-full bg-[var(--color-surface)] min-w-0 min-h-0">
                           <PageHeader
                             title="Notifications"
                             description="Manage organization notification rules, channels, and event alert triggers"
@@ -467,7 +467,7 @@ import { confirmDialog } from '../../../../utils/confirmDialog';
                           </PageHeader>
 
                           {/* Main Content Area */}
-                          <div className="flex-1 p-6 overflow-hidden flex flex-col min-w-0 min-h-0">
+ <div className="flex-1 overflow-hidden flex flex-col min-w-0 min-h-0">
                             <DataTable
                               permissionFeature="NOTIFICATION_MANAGEMENT"
                               selectable

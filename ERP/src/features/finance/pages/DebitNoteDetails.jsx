@@ -20,7 +20,7 @@ import { useRoutePath } from "../../../hooks/useRoutePath";
 const fmt = (n) => (n ?? 0).toLocaleString('en-IN', { minimumFractionDigits: 2 });
 
 const EmptyState = ({ title, message, icon: Icon }) => (
-  <div className="flex flex-col items-center justify-center p-12 text-center bg-white dark:bg-[#161922] border border-zinc-100 dark:border-[#2A2F3D] rounded-xl shadow-sm h-full">
+  <div className="flex flex-col items-center justify-center p-12 text-center bg-[var(--color-surface)] border border-zinc-100 dark:border-[#2A2F3D] rounded-none h-full">
     <div className="w-16 h-16 bg-zinc-50 dark:bg-[#1D212C] rounded-full flex items-center justify-center mb-4">
       <Icon size={24} className="text-zinc-400 dark:text-zinc-500" />
     </div>
@@ -161,7 +161,7 @@ export default function DebitNoteDetails() {
   return (
     <div className="flex flex-col h-full bg-zinc-50/50 dark:bg-[#0F1117]">
       {/* Sticky Header */}
-      <div className="sticky top-0 z-20 flex flex-col md:flex-row md:items-center justify-between gap-4 p-6 bg-white dark:bg-[#161922] border-b border-zinc-200 dark:border-[#2A2F3D] shadow-sm">
+      <div className="sticky top-0 z-20 flex flex-col md:flex-row md:items-center justify-between gap-4 p-3 bg-white dark:bg-[#161922] border-b border-zinc-200 dark:border-[#2A2F3D] shadow-sm">
         <div className="flex items-center gap-4">
           <button
             onClick={() => navigate(-1)}
@@ -254,80 +254,80 @@ export default function DebitNoteDetails() {
       </div>
 
       {/* KPI Cards */}
-      <div className="p-6 pb-0">
+      <div className="p-3 pb-0">
         <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-7 gap-4">
-          <div className="bg-white dark:bg-[#161922] p-4 rounded-xl border border-zinc-200 dark:border-[#2A2F3D] shadow-sm flex flex-col justify-center">
-            <p className="text-[8px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Debit Note Amount</p>
+          <div className="bg-[var(--color-surface)] p-4 rounded-none border border-zinc-200 dark:border-[#2A2F3D] flex flex-col justify-center">
+            <p className="text-[11px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Debit Note Amount</p>
             <p className="text-lg font-bold text-zinc-900 dark:text-zinc-100">{curr} {fmt(totalAmount)}</p>
           </div>
-          <div className="bg-white dark:bg-[#161922] p-4 rounded-xl border border-zinc-200 dark:border-[#2A2F3D] shadow-sm flex flex-col justify-center">
-            <p className="text-[8px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Taxable Amount</p>
+          <div className="bg-[var(--color-surface)] p-4 rounded-none border border-zinc-200 dark:border-[#2A2F3D] flex flex-col justify-center">
+            <p className="text-[11px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Taxable Amount</p>
             <p className="text-lg font-bold text-zinc-900 dark:text-zinc-100">{curr} {fmt(taxableAmount)}</p>
           </div>
-          <div className="bg-white dark:bg-[#161922] p-4 rounded-xl border border-zinc-200 dark:border-[#2A2F3D] shadow-sm flex flex-col justify-center">
-            <p className="text-[8px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Total GST</p>
+          <div className="bg-[var(--color-surface)] p-4 rounded-none border border-zinc-200 dark:border-[#2A2F3D] flex flex-col justify-center">
+            <p className="text-[11px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Total GST</p>
             <p className="text-lg font-bold text-zinc-700 dark:text-zinc-300">{curr} {fmt(gstAmount)}</p>
           </div>
-          <div className="bg-white dark:bg-[#161922] p-4 rounded-xl border border-zinc-200 dark:border-[#2A2F3D] shadow-sm flex flex-col justify-center">
-            <p className="text-[8px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Total Adjusted</p>
+          <div className="bg-[var(--color-surface)] p-4 rounded-none border border-zinc-200 dark:border-[#2A2F3D] flex flex-col justify-center">
+            <p className="text-[11px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Total Adjusted</p>
             <p className="text-lg font-bold text-blue-600 dark:text-blue-400">{curr} {fmt(totalAdjustedAmount)}</p>
           </div>
-          <div className="bg-white dark:bg-[#161922] p-4 rounded-xl border border-zinc-200 dark:border-[#2A2F3D] shadow-sm flex flex-col justify-center">
-            <p className="text-[8px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Remaining Credit</p>
+          <div className="bg-[var(--color-surface)] p-4 rounded-none border border-zinc-200 dark:border-[#2A2F3D] flex flex-col justify-center">
+            <p className="text-[11px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Remaining Credit</p>
             <p className="text-lg font-bold text-emerald-600 dark:text-emerald-400">{curr} {fmt(remainingCredit)}</p>
           </div>
-          <div className="bg-white dark:bg-[#161922] p-4 rounded-xl border border-zinc-200 dark:border-[#2A2F3D] shadow-sm flex flex-col justify-center">
-            <p className="text-[8px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Allocations</p>
+          <div className="bg-[var(--color-surface)] p-4 rounded-none border border-zinc-200 dark:border-[#2A2F3D] flex flex-col justify-center">
+            <p className="text-[11px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Allocations</p>
             <p className="text-lg font-bold text-zinc-900 dark:text-zinc-100">{statistics.allocationCount ?? 0}</p>
           </div>
-          <div className="bg-white dark:bg-[#161922] p-4 rounded-xl border border-zinc-200 dark:border-[#2A2F3D] shadow-sm flex flex-col justify-center">
-            <p className="text-[8px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Journals</p>
+          <div className="bg-[var(--color-surface)] p-4 rounded-none border border-zinc-200 dark:border-[#2A2F3D] flex flex-col justify-center">
+            <p className="text-[11px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Journals</p>
             <p className="text-lg font-bold text-zinc-900 dark:text-zinc-100">{journalCount}</p>
           </div>
         </div>
       </div>
 
-      <div className="flex-1 p-6 flex flex-col lg:flex-row gap-6">
+      <div className="flex-1 p-0 flex flex-col lg:flex-row gap-0">
         {/* Left Sidebar (30%) */}
-        <div className="w-full lg:w-[30%] flex flex-col gap-6">
+        <div className="w-full lg:w-72 xl:w-80 shrink-0 space-y-0 lg:border-r lg:border-[var(--color-border)] bg-[var(--color-surface)]">
           
-          <div className="bg-white dark:bg-[#161922] rounded-xl border border-zinc-200 dark:border-[#2A2F3D] shadow-sm overflow-hidden">
+          <div className="bg-[var(--color-surface)] rounded-none border border-zinc-200 dark:border-[#2A2F3D] overflow-hidden">
             <div className="p-4 border-b border-zinc-100 dark:border-[#2A2F3D] bg-zinc-50/50 dark:bg-[#1D212C]">
               <h3 className="font-semibold text-zinc-800 dark:text-zinc-100 flex items-center gap-2">
                 <Info size={16} className="text-blue-500" /> Debit Note Summary
               </h3>
             </div>
-            <div className="p-4 space-y-4">
+            <div className="p-4 space-y-0">
               <div>
-                <p className="text-[8px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Debit Note No.</p>
+                <p className="text-[11px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Debit Note No.</p>
                 <p className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">{master.debitNoteNo || master.DebitNoteNo || '-'}</p>
               </div>
               <div>
-                <p className="text-[8px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Vendor</p>
+                <p className="text-[11px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Vendor</p>
                 <p className="text-sm font-medium text-zinc-800 dark:text-zinc-200">{Vendor.vendorName || Vendor.name || '-'}</p>
               </div>
               <div>
-                <p className="text-[8px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Invoice No.</p>
+                <p className="text-[11px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Invoice No.</p>
                 <p className="text-sm font-medium text-zinc-800 dark:text-zinc-200">{invoice.invoiceNumber || '-'}</p>
               </div>
               <div>
-                <p className="text-[8px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Date</p>
+                <p className="text-[11px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Date</p>
                 <p className="text-sm font-medium text-zinc-800 dark:text-zinc-200">{master.noteDate ? new Date(master.noteDate).toLocaleDateString() : '-'}</p>
               </div>
               <div>
-                <p className="text-[8px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Status</p>
+                <p className="text-[11px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Status</p>
                 <p className="text-sm font-medium text-zinc-800 dark:text-zinc-200">{master.status || '-'}</p>
               </div>
               <div>
-                <p className="text-[8px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Posting Status</p>
+                <p className="text-[11px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Posting Status</p>
                 <p className="text-sm font-medium text-zinc-800 dark:text-zinc-200">{master.postingStatus || 'UNPOSTED'}</p>
               </div>
               <div>
-                <p className="text-[8px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Reference No.</p>
+                <p className="text-[11px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Reference No.</p>
                 <p className="text-sm font-medium text-zinc-800 dark:text-zinc-200">{master.referenceNo || '-'}</p>
               </div>
               <div>
-                <p className="text-[8px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Reason</p>
+                <p className="text-[11px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Reason</p>
                 <p className="text-sm font-medium text-zinc-800 dark:text-zinc-200 bg-zinc-50 dark:bg-[#1D212C] p-2 rounded-md border border-zinc-100 dark:border-[#2A2F3D] whitespace-pre-wrap mt-1">
                   {master.reason || 'No reason provided.'}
                 </p>
@@ -335,7 +335,7 @@ export default function DebitNoteDetails() {
             </div>
           </div>
 
-          <div className="bg-white dark:bg-[#161922] rounded-xl border border-zinc-200 dark:border-[#2A2F3D] shadow-sm overflow-hidden">
+          <div className="bg-[var(--color-surface)] rounded-none border border-zinc-200 dark:border-[#2A2F3D] overflow-hidden">
             <div className="p-4 border-b border-zinc-100 dark:border-[#2A2F3D] bg-zinc-50/50 dark:bg-[#1D212C]">
               <h3 className="font-semibold text-zinc-800 dark:text-zinc-100 flex items-center gap-2">
                 <FileDigit size={16} className="text-amber-500" /> Quick Actions
@@ -362,7 +362,7 @@ export default function DebitNoteDetails() {
         </div>
 
         {/* Main Content (70%) */}
-        <div className="w-full lg:w-[70%] bg-white dark:bg-[#161922] rounded-xl border border-zinc-200 dark:border-[#2A2F3D] shadow-sm flex flex-col overflow-hidden min-h-[400px] lg:h-[calc(100vh-280px)]">
+        <div className="w-full lg:flex-1 min-w-0 space-y-0 bg-[var(--color-surface)] flex flex-col">
           {/* Scrollable Tabs Header */}
           <div className="bg-zinc-50/80 dark:bg-[#1D212C] p-1.5 border-b border-zinc-200 dark:border-[#2A2F3D] shadow-sm sticky top-0 z-10 overflow-x-auto no-scrollbar">
             <div className="flex overflow-x-auto no-scrollbar gap-1.5 pb-0.5 min-w-max">
@@ -386,71 +386,71 @@ export default function DebitNoteDetails() {
           </div>
 
           {/* Tab Content Area */}
-          <div className="flex-1 overflow-y-auto p-6 bg-white dark:bg-[#161922]">
+          <div className="flex-1 overflow-y-auto p-3 bg-white dark:bg-[#161922]">
             
             {activeTab === 'overview' && (
-              <div className="space-y-6 animate-in fade-in slide-in-from-bottom-2 duration-300">
+              <div className="space-y-0 animate-in fade-in slide-in-from-bottom-2 duration-300">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   
-                  <div className="border border-zinc-100 dark:border-[#2A2F3D] rounded-xl overflow-hidden shadow-sm">
+                  <div className="border border-zinc-100 dark:border-[#2A2F3D] rounded-none overflow-hidden shadow-sm">
                     <div className="bg-zinc-50/80 dark:bg-[#1D212C] px-4 py-3 border-b border-zinc-100 dark:border-[#2A2F3D] font-semibold text-zinc-800 dark:text-zinc-100 flex items-center gap-2 text-sm">
                       <FileText size={16} className="text-blue-500" /> Debit Note Information
                     </div>
                     <div className="p-4 grid grid-cols-2 gap-4">
                       <div>
-                        <p className="text-[8px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Debit Note No.</p>
+                        <p className="text-[11px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Debit Note No.</p>
                         <p className="text-sm font-medium text-zinc-900 dark:text-zinc-100">{master.debitNoteNo || master.DebitNoteNo || '-'}</p>
                       </div>
                       <div>
-                        <p className="text-[8px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Date</p>
+                        <p className="text-[11px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Date</p>
                         <p className="text-sm font-medium text-zinc-900 dark:text-zinc-100">{master.noteDate ? new Date(master.noteDate).toLocaleDateString() : '-'}</p>
                       </div>
                       <div>
-                        <p className="text-[8px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Status</p>
+                        <p className="text-[11px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Status</p>
                         <StatusBadge status={master.status} />
                       </div>
                       <div>
-                        <p className="text-[8px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Posting Status</p>
+                        <p className="text-[11px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Posting Status</p>
                         <StatusBadge status={master.postingStatus} />
                       </div>
                       <div>
-                        <p className="text-[8px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Reference No.</p>
+                        <p className="text-[11px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Reference No.</p>
                         <p className="text-sm font-medium text-zinc-900 dark:text-zinc-100">{master.referenceNo || '-'}</p>
                       </div>
                       <div className="col-span-2 mt-2">
-                        <p className="text-[8px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Reason</p>
+                        <p className="text-[11px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Reason</p>
                         <p className="text-sm text-zinc-700 dark:text-zinc-300 bg-zinc-50 dark:bg-[#1D212C] p-3 rounded-md border border-zinc-100 dark:border-[#2A2F3D]">{master.reason || 'None'}</p>
                       </div>
                     </div>
                   </div>
 
-                  <div className="border border-zinc-100 dark:border-[#2A2F3D] rounded-xl overflow-hidden shadow-sm">
+                  <div className="border border-zinc-100 dark:border-[#2A2F3D] rounded-none overflow-hidden shadow-sm">
                     <div className="bg-zinc-50/80 dark:bg-[#1D212C] px-4 py-3 border-b border-zinc-100 dark:border-[#2A2F3D] font-semibold text-zinc-800 dark:text-zinc-100 flex items-center gap-2 text-sm">
                       <Building2 size={16} className="text-[var(--color-primary)]" /> Vendor Information
                     </div>
                     <div className="p-4 grid grid-cols-2 gap-4">
                       <div className="col-span-2">
-                        <p className="text-[8px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Vendor Name</p>
+                        <p className="text-[11px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Vendor Name</p>
                         <p className="text-sm font-bold text-zinc-900 dark:text-zinc-100">{Vendor.vendorName || Vendor.name || '-'}</p>
                       </div>
                       <div>
-                        <p className="text-[8px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Vendor Code</p>
+                        <p className="text-[11px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Vendor Code</p>
                         <p className="text-sm font-medium text-zinc-900 dark:text-zinc-100">{Vendor.vendorCode || Vendor.code || 'N/A'}</p>
                       </div>
                       <div>
-                        <p className="text-[8px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">GSTIN</p>
+                        <p className="text-[11px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">GSTIN</p>
                         <p className="text-sm font-medium text-zinc-900 dark:text-zinc-100">{Vendor.gstin || 'N/A'}</p>
                       </div>
                       <div>
-                        <p className="text-[8px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">PAN</p>
+                        <p className="text-[11px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">PAN</p>
                         <p className="text-sm font-medium text-zinc-900 dark:text-zinc-100">{Vendor.pan || 'N/A'}</p>
                       </div>
                       <div>
-                        <p className="text-[8px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Email</p>
+                        <p className="text-[11px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Email</p>
                         <p className="text-sm font-medium text-zinc-900 dark:text-zinc-100">{Vendor.email || 'N/A'}</p>
                       </div>
                       <div className="col-span-2 mt-2">
-                        <p className="text-[8px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Billing Address</p>
+                        <p className="text-[11px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Billing Address</p>
                         <p className="text-sm text-zinc-700 dark:text-zinc-300 bg-zinc-50 dark:bg-[#1D212C] p-3 rounded-md border border-zinc-100 dark:border-[#2A2F3D]">{Vendor.address || Vendor.billingAddress || 'N/A'}</p>
                       </div>
                     </div>
@@ -465,25 +465,25 @@ export default function DebitNoteDetails() {
                 {!invoice.invoiceNumber ? (
                   <EmptyState title="No Linked Invoice" message="This Debit Note is not linked to a specific sales invoice." icon={FileText} />
                 ) : (
-                  <div className="border border-zinc-100 dark:border-[#2A2F3D] rounded-xl overflow-hidden shadow-sm">
+                  <div className="border border-zinc-100 dark:border-[#2A2F3D] rounded-none overflow-hidden shadow-sm">
                     <div className="bg-zinc-50/80 dark:bg-[#1D212C] px-4 py-3 border-b border-zinc-100 dark:border-[#2A2F3D] font-semibold text-zinc-800 dark:text-zinc-100 flex items-center gap-2 text-sm">
                       <FileText size={16} className="text-blue-500" /> Linked Invoice Details
                     </div>
-                    <div className="p-6 grid grid-cols-2 md:grid-cols-4 gap-6">
+                    <div className="p-3 grid grid-cols-2 md:grid-cols-4 gap-6">
                       <div>
-                        <p className="text-[8px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Invoice Number</p>
+                        <p className="text-[11px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Invoice Number</p>
                         <p className="text-sm font-bold text-blue-600 dark:text-blue-400 hover:underline cursor-pointer">{invoice.invoiceNumber}</p>
                       </div>
                       <div>
-                        <p className="text-[8px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Invoice Date</p>
+                        <p className="text-[11px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Invoice Date</p>
                         <p className="text-sm font-medium text-zinc-900 dark:text-zinc-100">{invoice.invoiceDate || 'N/A'}</p>
                       </div>
                       <div>
-                        <p className="text-[8px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Invoice Amount</p>
+                        <p className="text-[11px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Invoice Amount</p>
                         <p className="text-sm font-bold text-zinc-900 dark:text-zinc-100">{curr} {fmt(invoice.invoiceAmount)}</p>
                       </div>
                       <div>
-                        <p className="text-[8px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Outstanding</p>
+                        <p className="text-[11px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Outstanding</p>
                         <p className="text-sm font-bold text-rose-600 dark:text-rose-400">{curr} {fmt(invoice.outstandingAmount)}</p>
                       </div>
                     </div>
@@ -497,7 +497,7 @@ export default function DebitNoteDetails() {
                 {items.length === 0 ? (
                   <EmptyState title="No Line Items" message="There are no specific line items recorded for this Debit Note." icon={ShoppingCart} />
                 ) : (
-                  <div className="border border-zinc-200 dark:border-[#2A2F3D] rounded-xl overflow-x-auto min-w-0 max-w-full custom-scrollbar shadow-sm">
+                  <div className="border border-zinc-200 dark:border-[#2A2F3D] rounded-none overflow-x-auto min-w-0 max-w-full custom-scrollbar shadow-sm">
                     <table className="w-full min-w-[680px] text-left text-sm whitespace-nowrap" aria-label="Debit Note Items Table">
                       <thead className="bg-zinc-50 dark:bg-[#1D212C] border-b border-zinc-200 dark:border-[#2A2F3D] text-xs font-semibold text-zinc-600 dark:text-zinc-400 sticky top-0 z-10">
                         <tr>
@@ -531,28 +531,28 @@ export default function DebitNoteDetails() {
 
             {activeTab === 'tax' && (
               <div className="animate-in fade-in slide-in-from-bottom-2 duration-300">
-                <div className="grid grid-cols-2 md:grid-cols-3 gap-6">
-                  <div className="bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-xl p-6 shadow-sm text-center">
+                <div className="grid grid-cols-2 md:grid-cols-3 gap-0">
+                  <div className="bg-[var(--color-surface)] border border-zinc-200 dark:border-[#2A2F3D] rounded-none p-3 text-center">
                     <p className="text-xs font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-2">Taxable Amount</p>
                     <p className="text-2xl font-bold text-zinc-900 dark:text-zinc-100">{curr} {fmt(taxSummary.taxableAmount)}</p>
                   </div>
-                  <div className="bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-xl p-6 shadow-sm text-center">
+                  <div className="bg-[var(--color-surface)] border border-zinc-200 dark:border-[#2A2F3D] rounded-none p-3 text-center">
                     <p className="text-xs font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-2">CGST</p>
                     <p className="text-2xl font-bold text-blue-600 dark:text-blue-400">{curr} {fmt(taxSummary.cgstAmount || 0)}</p>
                   </div>
-                  <div className="bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-xl p-6 shadow-sm text-center">
+                  <div className="bg-[var(--color-surface)] border border-zinc-200 dark:border-[#2A2F3D] rounded-none p-3 text-center">
                     <p className="text-xs font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-2">SGST</p>
                     <p className="text-2xl font-bold text-[var(--color-primary)] dark:text-[var(--color-primary)]">{curr} {fmt(taxSummary.sgstAmount || 0)}</p>
                   </div>
-                  <div className="bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-xl p-6 shadow-sm text-center">
+                  <div className="bg-[var(--color-surface)] border border-zinc-200 dark:border-[#2A2F3D] rounded-none p-3 text-center">
                     <p className="text-xs font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-2">IGST</p>
                     <p className="text-2xl font-bold text-[var(--color-primary)] dark:text-[var(--color-primary)]">{curr} {fmt(taxSummary.igstAmount || 0)}</p>
                   </div>
-                  <div className="bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-xl p-6 shadow-sm text-center">
+                  <div className="bg-[var(--color-surface)] border border-zinc-200 dark:border-[#2A2F3D] rounded-none p-3 text-center">
                     <p className="text-xs font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-2">Cess</p>
                     <p className="text-2xl font-bold text-rose-600 dark:text-rose-400">{curr} {fmt(taxSummary.cessAmount || 0)}</p>
                   </div>
-                  <div className="bg-zinc-900 dark:bg-[#1D212C] border border-zinc-800 dark:border-[#2A2F3D] rounded-xl p-6 shadow-sm text-center">
+                  <div className="bg-zinc-900 dark:bg-[#1D212C] border border-zinc-800 dark:border-[#2A2F3D] rounded-none p-3 shadow-sm text-center">
                     <p className="text-xs font-bold text-zinc-400 uppercase tracking-wider mb-2">Total Tax</p>
                     <p className="text-2xl font-bold text-white">{curr} {fmt(taxSummary.totalGst)}</p>
                   </div>
@@ -562,17 +562,17 @@ export default function DebitNoteDetails() {
 
             {activeTab === 'ledger' && (
               <div className="animate-in fade-in slide-in-from-bottom-2 duration-300">
-                <div className="border border-zinc-100 dark:border-[#2A2F3D] rounded-xl overflow-hidden shadow-sm">
+                <div className="border border-zinc-100 dark:border-[#2A2F3D] rounded-none overflow-hidden shadow-sm">
                   <div className="bg-zinc-50/80 dark:bg-[#1D212C] px-4 py-3 border-b border-zinc-100 dark:border-[#2A2F3D] font-semibold text-zinc-800 dark:text-zinc-100 flex items-center gap-2 text-sm">
                     <Settings size={16} className="text-blue-500" /> Account Settings
                   </div>
-                  <div className="p-6 grid grid-cols-1 md:grid-cols-2 gap-6">
+                  <div className="p-3 grid grid-cols-1 md:grid-cols-2 gap-6">
                     <div>
-                      <p className="text-[8px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Receivable Account</p>
+                      <p className="text-[11px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Receivable Account</p>
                       <p className="text-sm font-semibold text-zinc-900 dark:text-zinc-100 bg-zinc-50 dark:bg-[#1D212C] p-3 rounded-lg border border-zinc-100 dark:border-[#2A2F3D] font-mono text-xs">{ledgerAccounts.receivableAccount || 'N/A'}</p>
                     </div>
                     <div>
-                      <p className="text-[8px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Revenue Adjustment Account</p>
+                      <p className="text-[11px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Revenue Adjustment Account</p>
                       <p className="text-sm font-semibold text-zinc-900 dark:text-zinc-100 bg-zinc-50 dark:bg-[#1D212C] p-3 rounded-lg border border-zinc-100 dark:border-[#2A2F3D] font-mono text-xs">{ledgerAccounts.revenueAdjustmentAccount || 'N/A'}</p>
                     </div>
                   </div>
@@ -585,14 +585,14 @@ export default function DebitNoteDetails() {
                 {!glPosting ? (
                   <EmptyState title="Not Posted to GL" message="This Debit Note has not been posted to the general ledger yet." icon={BookOpen} />
                 ) : (
-                  <div className="border border-zinc-100 dark:border-[#2A2F3D] rounded-xl overflow-hidden shadow-sm">
+                  <div className="border border-zinc-100 dark:border-[#2A2F3D] rounded-none overflow-hidden shadow-sm">
                     <div className="bg-zinc-50/80 dark:bg-[#1D212C] px-4 py-3 border-b border-zinc-100 dark:border-[#2A2F3D] font-semibold text-zinc-800 dark:text-zinc-100 flex items-center gap-2 text-sm justify-between">
                       <div className="flex items-center gap-2">
                         <BookOpen size={16} className="text-[var(--color-primary)]" /> GL Journal Entry
                       </div>
                       <span className="text-xs font-mono bg-white dark:bg-[#161922] text-zinc-900 dark:text-zinc-100 px-2 py-1 rounded border border-zinc-200 dark:border-[#2A2F3D]">Ref: {glPosting.journalId || 'N/A'}</span>
                     </div>
-                    <div className="p-6 text-center text-sm text-zinc-600 dark:text-zinc-400">
+                    <div className="p-3 text-center text-sm text-zinc-600 dark:text-zinc-400">
                       View Journal Entry details feature is coming soon.
                     </div>
                   </div>
@@ -605,14 +605,14 @@ export default function DebitNoteDetails() {
                 {Object.keys(ledgerImpact).length === 0 ? (
                   <EmptyState title="Ledger Impact" message="No ledger impact data available." icon={FileDigit} />
                 ) : (
-                  <div className="border border-zinc-100 dark:border-[#2A2F3D] rounded-xl overflow-hidden shadow-sm">
+                  <div className="border border-zinc-100 dark:border-[#2A2F3D] rounded-none overflow-hidden shadow-sm">
                     <div className="bg-zinc-50/80 dark:bg-[#1D212C] px-4 py-3 border-b border-zinc-100 dark:border-[#2A2F3D] font-semibold text-zinc-800 dark:text-zinc-100 flex items-center gap-2 text-sm">
                       <FileDigit size={16} className="text-[var(--color-primary)]" /> Ledger Impacts
                     </div>
                     <div className="p-4 grid grid-cols-1 md:grid-cols-2 gap-4">
                       {Object.entries(ledgerImpact).map(([key, value]) => (
-                        <div key={key} className="bg-white dark:bg-[#161922] border border-zinc-100 dark:border-[#2A2F3D] p-4 rounded-lg shadow-sm">
-                           <p className="text-[8px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">{key.replace(/([A-Z])/g, ' $1').trim()}</p>
+                        <div key={key} className="bg-[var(--color-surface)] border border-zinc-100 dark:border-[#2A2F3D] p-4 rounded-none">
+                           <p className="text-[11px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">{key.replace(/([A-Z])/g, ' $1').trim()}</p>
                            <p className="text-sm font-medium text-zinc-900 dark:text-zinc-100">{value}</p>
                         </div>
                       ))}
@@ -627,7 +627,7 @@ export default function DebitNoteDetails() {
                 {allocations.length === 0 ? (
                   <EmptyState title="No Allocations" message="This Debit Note has not been allocated to any invoices." icon={CheckSquare} />
                 ) : (
-                  <div className="border border-zinc-200 dark:border-[#2A2F3D] rounded-xl overflow-x-auto min-w-0 max-w-full custom-scrollbar shadow-sm">
+                  <div className="border border-zinc-200 dark:border-[#2A2F3D] rounded-none overflow-x-auto min-w-0 max-w-full custom-scrollbar shadow-sm">
                     <table className="w-full text-left text-sm whitespace-nowrap" aria-label="Debit Note Allocations Table">
                       <thead className="bg-zinc-50 dark:bg-[#1D212C] border-b border-zinc-200 dark:border-[#2A2F3D] text-xs font-semibold text-zinc-600 dark:text-zinc-400 sticky top-0 z-10">
                         <tr>
@@ -651,13 +651,13 @@ export default function DebitNoteDetails() {
 
             {activeTab === 'related' && (
               <div className="animate-in fade-in slide-in-from-bottom-2 duration-300 h-full">
-                 <div className="border border-zinc-100 dark:border-[#2A2F3D] rounded-xl overflow-hidden shadow-sm">
+                 <div className="border border-zinc-100 dark:border-[#2A2F3D] rounded-none overflow-hidden shadow-sm">
                   <div className="bg-zinc-50/80 dark:bg-[#1D212C] px-4 py-3 border-b border-zinc-100 dark:border-[#2A2F3D] font-semibold text-zinc-800 dark:text-zinc-100 flex items-center gap-2 text-sm">
                     <Network size={16} className="text-[var(--color-primary)]" /> Related Documents
                   </div>
                   <div className="p-4 flex gap-4 flex-wrap">
                     {relatedDocuments.apInvoiceId ? (
-                       <div className="bg-blue-50 dark:bg-blue-950/40 border border-blue-100 dark:border-blue-900/50 text-blue-700 dark:text-blue-300 px-4 py-3 rounded-lg text-sm font-medium flex items-center gap-2 cursor-pointer hover:bg-blue-100 dark:hover:bg-blue-900/60 transition-colors">
+                       <div className="bg-blue-50 dark:bg-blue-950/40 border border-blue-100 dark:border-blue-900/50 text-blue-700 dark:text-blue-300 px-4 py-3 rounded-none text-sm font-medium flex items-center gap-2 cursor-pointer hover:bg-blue-100 dark:hover:bg-blue-900/60 transition-colors">
                          <FileText size={16} /> Sales Invoice: <span className="font-mono text-xs">{relatedDocuments.apInvoiceId}</span>
                        </div>
                     ) : (
@@ -670,24 +670,24 @@ export default function DebitNoteDetails() {
 
             {activeTab === 'workflow' && (
               <div className="animate-in fade-in slide-in-from-bottom-2 duration-300 h-full">
-                 <div className="border border-zinc-100 dark:border-[#2A2F3D] rounded-xl overflow-hidden shadow-sm">
+                 <div className="border border-zinc-100 dark:border-[#2A2F3D] rounded-none overflow-hidden shadow-sm">
                   <div className="bg-zinc-50/80 dark:bg-[#1D212C] px-4 py-3 border-b border-zinc-100 dark:border-[#2A2F3D] font-semibold text-zinc-800 dark:text-zinc-100 flex items-center gap-2 text-sm">
                     <CheckSquare size={16} className="text-emerald-500" /> Approval Workflow
                   </div>
-                  <div className="p-6 grid grid-cols-2 md:grid-cols-4 gap-6">
+                  <div className="p-3 grid grid-cols-2 md:grid-cols-4 gap-6">
                     <div>
-                      <p className="text-[8px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Approval Status</p>
+                      <p className="text-[11px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Approval Status</p>
                       <StatusBadge status={workflow.approvalStatus} />
                     </div>
                     {workflow.approvedBy && (
                       <div>
-                        <p className="text-[8px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Approved By</p>
+                        <p className="text-[11px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Approved By</p>
                         <p className="text-sm font-medium text-zinc-900 dark:text-zinc-100">{workflow.approvedBy}</p>
                       </div>
                     )}
                     {workflow.approvedDate && (
                       <div>
-                        <p className="text-[8px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Approved Date</p>
+                        <p className="text-[11px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Approved Date</p>
                         <p className="text-sm font-medium text-zinc-900 dark:text-zinc-100">{new Date(workflow.approvedDate).toLocaleString()}</p>
                       </div>
                     )}
@@ -701,17 +701,17 @@ export default function DebitNoteDetails() {
                 {(!attachments.supportingDocuments || attachments.supportingDocuments.length === 0) && !attachments.DebitNotePdf ? (
                  <EmptyState title="No Attachments" message="There are no files attached to this Debit Note." icon={Paperclip} />
                 ) : (
-                 <div className="border border-zinc-100 dark:border-[#2A2F3D] rounded-xl overflow-hidden shadow-sm">
+                 <div className="border border-zinc-100 dark:border-[#2A2F3D] rounded-none overflow-hidden shadow-sm">
                     <div className="bg-zinc-50/80 dark:bg-[#1D212C] px-4 py-3 border-b border-zinc-100 dark:border-[#2A2F3D] font-semibold text-zinc-800 dark:text-zinc-100 flex items-center gap-2 text-sm">
                       <Paperclip size={16} className="text-zinc-500 dark:text-zinc-400" /> Attached Files
                     </div>
                     <div className="p-4 grid grid-cols-1 md:grid-cols-3 gap-4">
                       {attachments.DebitNotePdf && (
-                        <div className="bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] p-4 rounded-lg flex items-center gap-3">
+                        <div className="bg-[var(--color-surface)] border border-zinc-200 dark:border-[#2A2F3D] p-4 rounded-none flex items-center gap-3">
                            <FileText size={24} className="text-rose-500" />
                            <div className="flex-1 min-w-0">
                              <p className="text-sm font-medium text-zinc-900 dark:text-zinc-100 truncate">Debit Note PDF</p>
-                             <p className="text-[8px] text-zinc-500 dark:text-zinc-400">System Generated</p>
+                             <p className="text-[11px] text-zinc-500 dark:text-zinc-400">System Generated</p>
                            </div>
                            <button className="text-zinc-900 dark:text-zinc-100 hover:text-zinc-700 dark:hover:text-zinc-300">
                              <Download size={16} />
@@ -726,36 +726,36 @@ export default function DebitNoteDetails() {
 
             {activeTab === 'audit' && (
               <div className="animate-in fade-in slide-in-from-bottom-2 duration-300 h-full">
-                <div className="border border-zinc-100 dark:border-[#2A2F3D] rounded-xl overflow-hidden shadow-sm">
+                <div className="border border-zinc-100 dark:border-[#2A2F3D] rounded-none overflow-hidden shadow-sm">
                   <div className="bg-zinc-50/80 dark:bg-[#1D212C] px-4 py-3 border-b border-zinc-100 dark:border-[#2A2F3D] font-semibold text-zinc-800 dark:text-zinc-100 flex items-center gap-2 text-sm">
                     <History size={16} className="text-zinc-500 dark:text-zinc-400" /> Audit Log
                   </div>
-                  <div className="p-6 grid grid-cols-2 md:grid-cols-4 gap-6">
+                  <div className="p-3 grid grid-cols-2 md:grid-cols-4 gap-6">
                     <div>
-                      <p className="text-[8px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Created At</p>
+                      <p className="text-[11px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Created At</p>
                       <p className="text-sm font-medium text-zinc-900 dark:text-zinc-100">{audit.createdAt ? new Date(audit.createdAt).toLocaleString() : 'N/A'}</p>
                     </div>
                     <div>
-                      <p className="text-[8px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Created By</p>
+                      <p className="text-[11px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Created By</p>
                       <p className="text-sm font-medium text-zinc-900 dark:text-zinc-100 font-mono text-xs truncate" title={audit.createdBy}>{audit.createdBy || 'System'}</p>
                     </div>
                     <div>
-                      <p className="text-[8px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Updated At</p>
+                      <p className="text-[11px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Updated At</p>
                       <p className="text-sm font-medium text-zinc-900 dark:text-zinc-100">{audit.updatedAt ? new Date(audit.updatedAt).toLocaleString() : 'N/A'}</p>
                     </div>
                     <div>
-                      <p className="text-[8px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Updated By</p>
+                      <p className="text-[11px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Updated By</p>
                       <p className="text-sm font-medium text-zinc-900 dark:text-zinc-100 font-mono text-xs truncate" title={audit.updatedBy}>{audit.updatedBy || 'N/A'}</p>
                     </div>
                     {audit.approvedDate && (
                       <div>
-                        <p className="text-[8px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Approved Date</p>
+                        <p className="text-[11px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Approved Date</p>
                         <p className="text-sm font-medium text-zinc-900 dark:text-zinc-100">{new Date(audit.approvedDate).toLocaleString()}</p>
                       </div>
                     )}
                     {audit.postingTime && (
                       <div>
-                        <p className="text-[8px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Posted Date</p>
+                        <p className="text-[11px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Posted Date</p>
                         <p className="text-sm font-medium text-zinc-900 dark:text-zinc-100">{new Date(audit.postingTime).toLocaleString()}</p>
                       </div>
                     )}

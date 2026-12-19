@@ -101,7 +101,7 @@ export default function QuotationAcceptancePage() {
   if (isFetching) {
     return (
       <div className="min-h-screen bg-zinc-50 dark:bg-[#0B0D13] flex flex-col items-center justify-center p-4">
-        <div className="flex flex-col items-center gap-4 bg-white dark:bg-[#161922] p-8 rounded-2xl shadow-sm border border-zinc-200 dark:border-[#2A2F3D] max-w-sm w-full text-center">
+        <div className="flex flex-col items-center gap-4 bg-white dark:bg-[#161922] p-8 rounded-none border border-zinc-200 dark:border-[#2A2F3D] max-w-sm w-full text-center">
           <Loader2 className="w-10 h-10 text-blue-600 dark:text-[#4C8DFF] animate-spin" />
           <h3 className="text-base font-semibold text-zinc-900 dark:text-[#E6E8EE]">Loading Quotation</h3>
           <p className="text-xs text-zinc-500 dark:text-[#A0A6B5]">Verifying security token and retrieving quotation details...</p>
@@ -118,7 +118,7 @@ export default function QuotationAcceptancePage() {
 
     return (
       <div className="min-h-screen bg-zinc-50 dark:bg-[#0B0D13] flex flex-col items-center justify-center p-4">
-        <div className="bg-white dark:bg-[#161922] p-8 sm:p-10 rounded-2xl shadow-sm border border-zinc-200 dark:border-[#2A2F3D] max-w-md w-full text-center">
+        <div className="bg-white dark:bg-[#161922] p-8 sm:p-10 rounded-none border border-zinc-200 dark:border-[#2A2F3D] max-w-md w-full text-center">
           <div className="w-16 h-16 rounded-2xl mx-auto flex items-center justify-center mb-6 bg-rose-50 dark:bg-rose-500/10 border border-rose-100 dark:border-rose-500/20 text-rose-500">
             {isExpired ? <Clock className="w-8 h-8" /> : isRevoked ? <AlertTriangle className="w-8 h-8" /> : <FileQuestion className="w-8 h-8" />}
           </div>
@@ -161,7 +161,7 @@ export default function QuotationAcceptancePage() {
       </div>
 
       {/* Main Document Card */}
-      <div className="w-full max-w-4xl bg-white dark:bg-[#161922] rounded-2xl shadow-sm border border-zinc-200/80 dark:border-[#2A2F3D] overflow-hidden">
+      <div className="w-full max-w-4xl bg-white dark:bg-[#161922] rounded-none border border-zinc-200/80 dark:border-[#2A2F3D] overflow-hidden">
         {/* Status / Alert Banners */}
         {actionSuccessMessage && (
           <div className="p-4 bg-emerald-50 dark:bg-emerald-500/10 border-b border-emerald-100 dark:border-emerald-500/20 flex items-center gap-3 text-emerald-800 dark:text-emerald-300 text-sm font-medium">
@@ -440,7 +440,7 @@ export default function QuotationAcceptancePage() {
       {/* Acceptance Confirmation Modal */}
       {showAcceptModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-[2px] p-4 animate-fade-in">
-          <div className="bg-white dark:bg-[#161922] rounded-2xl max-w-sm w-full p-6 shadow-lg border border-zinc-200 dark:border-[#2A2F3D] text-center">
+          <div className="bg-white dark:bg-[#161922] rounded-none max-w-sm w-full p-3 shadow-lg border border-zinc-200 dark:border-[#2A2F3D] text-center">
             <div className="w-12 h-12 rounded-full bg-emerald-100 dark:bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 mx-auto flex items-center justify-center mb-4">
               <CheckCircle2 size={28} />
             </div>
@@ -471,7 +471,7 @@ export default function QuotationAcceptancePage() {
       {/* Rejection / Decline Modal */}
       {showRejectModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-[2px] p-4 animate-fade-in">
-          <div className="bg-white dark:bg-[#161922] rounded-2xl max-w-sm w-full p-6 shadow-lg border border-zinc-200 dark:border-[#2A2F3D] text-left">
+          <div className="bg-white dark:bg-[#161922] rounded-none max-w-sm w-full p-3 shadow-lg border border-zinc-200 dark:border-[#2A2F3D] text-left">
             <div className="w-10 h-10 rounded-full bg-rose-100 dark:bg-rose-500/20 text-rose-600 dark:text-rose-400 flex items-center justify-center mb-3">
               <X size={20} />
             </div>

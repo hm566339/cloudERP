@@ -12,12 +12,13 @@ import Modal from '../../../components/common/Modal';
 import AccountCategoryForm from '../components/AccountCategoryForm';
 import ErrorState from '../../../components/common/ErrorState';
 import { PageLoader } from '../../../components/common/SkeletonLoader';
-import KPICard from '../../../components/common/KPICard';
+import DetailsSummaryStrip from '../../../components/common/DetailsSummaryStrip';
 import EmptyState from '../../../components/common/EmptyState';
 import { useRoutePath } from '../../../hooks/useRoutePath';
 import EntityHeader from '../../../components/common/EntityHeader';
 import InfoCard, { InfoField } from '../../../components/common/InfoCard';
 import QuickActionsCard from '../../../components/common/QuickActionsCard';
+import DetailsTabs from '../../../components/common/DetailsTabs';
 
 export default function AccountCategoryDetails() {
   const { id } = useParams();
@@ -81,44 +82,41 @@ export default function AccountCategoryDetails() {
   const fmt = (n) => (n ?? 0).toLocaleString('en-IN', { minimumFractionDigits: 2 });
 
   const kpiStrip = (
-    <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-2 xl:gap-4 pb-6">
-      <KPICard
-        title="Net Balance"
-        value={`₹${fmt(Math.abs(category.netBalance || 0))}`}
-        valueClass={(category.netBalance || 0) < 0 ? 'text-red-600' : 'text-emerald-600'}
-        subtitle={(category.netBalance || 0) < 0 ? 'Credit (Cr)' : 'Debit (Dr)'}
-        icon={Activity}
-      />
-      <KPICard
-        title="Opening Bal."
-        value={`₹${fmt(Math.abs(category.openingBalance || 0))}`}
-        icon={Wallet}
-      />
-      <KPICard
-        title="Total Debit"
-        value={`₹${fmt(category.totalDebit || 0)}`}
-        valueClass="text-rose-700"
-        icon={ArrowLeft}
-      />
-      <KPICard
-        title="Total Credit"
-        value={`₹${fmt(category.totalCredit || 0)}`}
-        valueClass="text-emerald-700"
-        icon={Wallet}
-      />
-      <KPICard
-        title="Groups / Ledgers"
-        value={`${category.totalAccountGroups || 0} / ${category.totalLedgers || 0}`}
-        icon={FolderTree}
-      />
-      <KPICard
-        title="Active Ledgers"
-        value={category.activeLedgers || category.totalLedgers || '0'}
-        subtitle="Total"
-        valueClass="text-emerald-600"
-        icon={CheckCircle}
-      />
-    </div>
+    <DetailsSummaryStrip
+      className="border-x-0 border-b-0 lg:grid-cols-6"
+      items={[
+        {
+          label: 'Net Balance',
+          value: `₹${fmt(Math.abs(category.netBalance || 0))}`,
+          hint: (category.netBalance || 0) < 0 ? 'Credit (Cr)' : 'Debit (Dr)',
+          variant: (category.netBalance || 0) < 0 ? 'danger' : 'success',
+        },
+        {
+          label: 'Opening Bal.',
+          value: `₹${fmt(Math.abs(category.openingBalance || 0))}`,
+        },
+        {
+          label: 'Total Debit',
+          value: `₹${fmt(category.totalDebit || 0)}`,
+          variant: 'danger',
+        },
+        {
+          label: 'Total Credit',
+          value: `₹${fmt(category.totalCredit || 0)}`,
+          variant: 'success',
+        },
+        {
+          label: 'Groups / Ledgers',
+          value: `${category.totalAccountGroups || 0} / ${category.totalLedgers || 0}`,
+        },
+        {
+          label: 'Active Ledgers',
+          value: category.activeLedgers || category.totalLedgers || '0',
+          hint: 'Total',
+          variant: 'success',
+        },
+      ]}
+    />
   );
 
   const headerActions = [
@@ -175,7 +173,7 @@ export default function AccountCategoryDetails() {
   ];
 
   return (
-    <div className="animate-fade-in pb-12 bg-zinc-50/30 dark:bg-[#0F1117] min-h-screen">
+    <div className="animate-fade-in pb-0 bg-[var(--color-surface)] min-h-full flex flex-col">
       <EntityHeader
         onBack={() => navigate(buildPath('/accounts/masters/account-categories'))}
         title={category.name}
@@ -186,13 +184,13 @@ export default function AccountCategoryDetails() {
         sticky
       />
 
-      <div className="max-w-[1280px] mx-auto px-4 md:px-8 mt-6">
-        <div className="flex flex-col lg:flex-row gap-8">
+      <div className="w-full flex-1 flex flex-col">
+        <div className="flex flex-col lg:flex-row gap-0 flex-1">
           
           {/* LEFT SIDEBAR (30%) */}
-          <div className="w-full lg:w-[30%] space-y-5">
+          <div className="w-full lg:w-72 xl:w-80 shrink-0 space-y-0 lg:border-r lg:border-[var(--color-border)] bg-[var(--color-surface)]">
             <InfoCard title="Category Summary" icon={Layers} iconBg="bg-blue-50" iconColor="text-blue-600">
-              <div className="space-y-4">
+              <div className="space-y-0">
                 <InfoField label="Category Code" value={category.code} mono />
                 <InfoField label="Category Name" value={category.name} />
                 <InfoField label="Nature" value={category.nature} />
@@ -205,83 +203,64 @@ export default function AccountCategoryDetails() {
           </div>
 
           {/* RIGHT TABS AREA (70%) */}
-          <div className="w-full lg:w-[70%]">
-            <div className="bg-zinc-100/50 dark:bg-[#1D212C] p-1.5 rounded-lg border border-zinc-200/50 dark:border-[#2A2F3D] overflow-x-auto mb-6">
-              <div className="flex items-center min-w-max gap-1">
-                {TABS.map((tab) => (
-                  <button
-                    key={tab.id}
-                    onClick={() => setActiveTab(tab.id)}
-                    className={`flex items-center justify-center gap-2 px-2 py-2 text-xs xl:text-sm font-semibold rounded-md transition-colors outline-none ${
-                      activeTab === tab.id 
-                        ? 'bg-white dark:bg-[#161922] text-zinc-900 dark:text-zinc-100 shadow-[0_1px_3px_rgba(0,0,0,0.05)] border border-zinc-200/60 dark:border-[#2A2F3D]' 
-                        : 'text-zinc-500 dark:text-zinc-400 hover:text-zinc-800 dark:hover:text-zinc-200 hover:bg-zinc-100/80 dark:hover:bg-[#222736] border border-transparent'
-                    }`}
-                  >
-                    <tab.icon size={14} strokeWidth={activeTab === tab.id ? 2.5 : 2} className={activeTab === tab.id ? "text-zinc-900 dark:text-zinc-100" : "text-zinc-400 dark:text-zinc-500"} />
-                    <span className="truncate">{tab.label}</span>
-                  </button>
-                ))}
-              </div>
-            </div>
+          <div className="w-full lg:flex-1 min-w-0 space-y-0 bg-[var(--color-surface)] flex flex-col">
+            <DetailsTabs tabs={TABS} activeTab={activeTab} onChange={setActiveTab} />
 
-            <div className="min-h-[400px]">
+            <div className="flex-1">
               {/* OVERVIEW TAB */}
               {activeTab === 'overview' && (
-                <div className="animate-fade-in space-y-6">
+                <div className="animate-fade-in space-y-0">
                   
-                  <div className="bg-white dark:bg-[#161922] rounded-md shadow-sm border border-zinc-200 dark:border-[#2A2F3D] overflow-hidden">
-                    <div className="px-6 py-4 border-b border-zinc-100 dark:border-[#2A2F3D] bg-zinc-50 dark:bg-[#1D212C] flex items-center justify-between">
-                      <h3 className="text-sm font-bold text-zinc-800 dark:text-zinc-200 uppercase tracking-wider">Balance Summary</h3>
+                  <div className="bg-[var(--color-surface)] rounded-none border-b border-[var(--color-border)] overflow-hidden">
+                    <div className="px-3 py-2 border-b border-[var(--color-border)] bg-[var(--color-surface-2)] flex items-center justify-between">
+                      <h3 className="text-xs font-bold text-[var(--color-text-secondary)] uppercase tracking-wider">Balance Summary</h3>
                     </div>
-                    <div className="p-6 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
-                      <div className="p-5 bg-zinc-50 dark:bg-[#1D212C] rounded-md border border-zinc-100 dark:border-[#2A2F3D]">
-                        <p className="text-[10px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-2">Opening Balance</p>
-                        <p className="text-xl font-bold text-zinc-900 dark:text-zinc-100">₹{fmt(Math.abs(category.openingBalance || 0))}</p>
+                    <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 divide-y sm:divide-y-0 sm:divide-x divide-[var(--color-border)]">
+                      <div className="p-3">
+                        <p className="text-[11px] font-medium text-[var(--color-text-muted)] uppercase tracking-wider">Opening Balance</p>
+                        <p className="text-base font-bold tabular-nums text-[var(--color-text-primary)] mt-1">₹{fmt(Math.abs(category.openingBalance || 0))}</p>
                       </div>
-                      <div className="p-5 bg-zinc-50 dark:bg-[#1D212C] rounded-md border border-zinc-100 dark:border-[#2A2F3D]">
-                        <p className="text-[10px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-2">Total Debit</p>
-                        <p className="text-xl font-bold text-rose-600 dark:text-rose-400">₹{fmt(category.totalDebit || 0)}</p>
+                      <div className="p-3">
+                        <p className="text-[11px] font-medium text-[var(--color-text-muted)] uppercase tracking-wider">Total Debit</p>
+                        <p className="text-base font-bold tabular-nums text-rose-600 dark:text-rose-400 mt-1">₹{fmt(category.totalDebit || 0)}</p>
                       </div>
-                      <div className="p-5 bg-zinc-50 dark:bg-[#1D212C] rounded-md border border-zinc-100 dark:border-[#2A2F3D]">
-                        <p className="text-[10px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-2">Total Credit</p>
-                        <p className="text-xl font-bold text-emerald-600 dark:text-emerald-400">₹{fmt(category.totalCredit || 0)}</p>
+                      <div className="p-3">
+                        <p className="text-[11px] font-medium text-[var(--color-text-muted)] uppercase tracking-wider">Total Credit</p>
+                        <p className="text-base font-bold tabular-nums text-emerald-600 dark:text-emerald-400 mt-1">₹{fmt(category.totalCredit || 0)}</p>
                       </div>
-                      <div className="p-5 bg-zinc-50 dark:bg-[#1D212C] rounded-md border border-zinc-100 dark:border-[#2A2F3D] md:col-span-1">
-                        <p className="text-[10px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-2">Net Balance</p>
-                        <p className={`text-xl font-bold ${(category.netBalance || 0) < 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}`}>
+                      <div className="p-3">
+                        <p className="text-[11px] font-medium text-[var(--color-text-muted)] uppercase tracking-wider">Net Balance</p>
+                        <p className={`text-base font-bold tabular-nums mt-1 ${(category.netBalance || 0) < 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}`}>
                           ₹{fmt(Math.abs(category.netBalance || 0))}
                         </p>
                       </div>
-                      <div className="p-5 bg-zinc-50 dark:bg-[#1D212C] rounded-md border border-zinc-100 dark:border-[#2A2F3D] md:col-span-2">
-                        <p className="text-[10px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-2">Closing Balance</p>
-                        <p className="text-xl font-bold text-blue-600 dark:text-blue-400">₹{fmt(Math.abs(category.closingBalance || category.netBalance || 0))}</p>
+                      <div className="p-3">
+                        <p className="text-[11px] font-medium text-[var(--color-text-muted)] uppercase tracking-wider">Closing Balance</p>
+                        <p className="text-base font-bold tabular-nums text-sky-600 dark:text-sky-400 mt-1">₹{fmt(Math.abs(category.closingBalance || category.netBalance || 0))}</p>
                       </div>
                     </div>
                   </div>
 
-                  <div className="bg-white dark:bg-[#161922] rounded-md shadow-sm border border-zinc-200 dark:border-[#2A2F3D] overflow-hidden">
-                    <div className="px-6 py-4 border-b border-zinc-100 dark:border-[#2A2F3D] bg-zinc-50 dark:bg-[#1D212C] flex items-center justify-between">
-                      <h3 className="text-sm font-bold text-zinc-800 dark:text-zinc-200 uppercase tracking-wider">Category Elements</h3>
+                  <div className="bg-[var(--color-surface)] rounded-none border-b border-[var(--color-border)] overflow-hidden">
+                    <div className="px-3 py-2 border-b border-[var(--color-border)] bg-[var(--color-surface-2)] flex items-center justify-between">
+                      <h3 className="text-xs font-bold text-[var(--color-text-secondary)] uppercase tracking-wider">Category Elements</h3>
                     </div>
-                    <div className="p-6">
-                      <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
-                        <div className="p-5 border border-zinc-100 dark:border-[#2A2F3D] rounded-md bg-zinc-50 dark:bg-[#1D212C]">
-                          <p className="text-3xl font-bold text-zinc-900 dark:text-zinc-100">{category.totalAccountGroups || 0}</p>
-                          <p className="text-xs font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mt-2">Total Groups</p>
-                        </div>
-                        <div className="p-5 border border-zinc-100 dark:border-[#2A2F3D] rounded-md bg-zinc-50 dark:bg-[#1D212C]">
-                          <p className="text-3xl font-bold text-zinc-900 dark:text-zinc-100">{category.totalLedgers || 0}</p>
-                          <p className="text-xs font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mt-2">Total Ledgers</p>
-                        </div>
-                        <div className="p-5 border border-emerald-100 dark:border-emerald-800/60 rounded-md bg-emerald-50 dark:bg-emerald-950/30">
-                          <p className="text-3xl font-bold text-emerald-600 dark:text-emerald-400">{category.activeLedgers || 0}</p>
-                          <p className="text-xs font-bold text-emerald-600 dark:text-emerald-400 uppercase tracking-wider mt-2">Active Ledgers</p>
-                        </div>
-                        <div className="p-5 border border-rose-100 dark:border-rose-800/60 rounded-md bg-rose-50 dark:bg-rose-950/30">
-                          <p className="text-3xl font-bold text-rose-600 dark:text-rose-400">{category.inactiveLedgers || 0}</p>
-                          <p className="text-xs font-bold text-rose-600 dark:text-rose-400 uppercase tracking-wider mt-2">Inactive Ledgers</p>
-                        </div>
+                    <div className="grid grid-cols-2 md:grid-cols-4 divide-y md:divide-y-0 md:divide-x divide-[var(--color-border)]">
+                      <div className="p-3">
+                        <p className="text-[11px] font-medium text-[var(--color-text-muted)] uppercase tracking-wider">Total Groups</p>
+                        <p className="text-xl font-bold tabular-nums text-[var(--color-text-primary)] mt-1">{category.totalAccountGroups || 0}</p>
+                      </div>
+                      <div className="p-3">
+                        <p className="text-[11px] font-medium text-[var(--color-text-muted)] uppercase tracking-wider">Total Ledgers</p>
+                        <p className="text-xl font-bold tabular-nums text-[var(--color-text-primary)] mt-1">{category.totalLedgers || 0}</p>
+                      </div>
+                      <div className="p-3">
+                        <p className="text-[11px] font-medium text-emerald-600 dark:text-emerald-400 uppercase tracking-wider">Active Ledgers</p>
+                        <p className="text-xl font-bold tabular-nums text-emerald-600 dark:text-emerald-400 mt-1">{category.activeLedgers || 0}</p>
+                      </div>
+                      <div className="p-3">
+                        <p className="text-[11px] font-medium text-rose-600 dark:text-rose-400 uppercase tracking-wider">Inactive Ledgers</p>
+                        <p className="text-xl font-bold tabular-nums text-rose-600 dark:text-rose-400 mt-1">{category.inactiveLedgers || 0}</p>
                       </div>
                     </div>
                   </div>
@@ -291,8 +270,8 @@ export default function AccountCategoryDetails() {
 
               {/* ACCOUNT GROUPS TAB */}
               {activeTab === 'groups' && (
-                <div className="animate-fade-in bg-white dark:bg-[#161922] rounded-md shadow-sm border border-zinc-200 dark:border-[#2A2F3D] overflow-hidden">
-                  <div className="px-6 py-4 border-b border-zinc-100 dark:border-[#2A2F3D] flex items-center justify-between bg-zinc-50 dark:bg-[#1D212C]">
+                <div className="animate-fade-in bg-[var(--color-surface)] rounded-none border border-zinc-200 dark:border-[#2A2F3D] overflow-hidden">
+                  <div className="px-3 py-2 border-b border-zinc-100 dark:border-[#2A2F3D] flex items-center justify-between bg-zinc-50 dark:bg-[#1D212C]">
                     <h3 className="text-sm font-bold text-zinc-800 dark:text-zinc-200 uppercase tracking-wider">Account Groups</h3>
                     <span className="text-xs font-bold bg-zinc-200 dark:bg-[#2A2F3D] text-zinc-700 dark:text-zinc-300 px-2.5 py-1 rounded-md">{accountGroups.length || 0} Total</span>
                   </div>
@@ -344,8 +323,8 @@ export default function AccountCategoryDetails() {
 
               {/* LEDGER ACCOUNTS TAB */}
               {activeTab === 'ledgers' && (
-                <div className="animate-fade-in bg-white dark:bg-[#161922] rounded-md shadow-sm border border-zinc-200 dark:border-[#2A2F3D] overflow-hidden">
-                  <div className="px-6 py-4 border-b border-zinc-100 dark:border-[#2A2F3D] flex items-center justify-between bg-zinc-50 dark:bg-[#1D212C]">
+                <div className="animate-fade-in bg-[var(--color-surface)] rounded-none border border-zinc-200 dark:border-[#2A2F3D] overflow-hidden">
+                  <div className="px-3 py-2 border-b border-zinc-100 dark:border-[#2A2F3D] flex items-center justify-between bg-zinc-50 dark:bg-[#1D212C]">
                     <h3 className="text-sm font-bold text-zinc-800 dark:text-zinc-200 uppercase tracking-wider">Ledger Accounts</h3>
                     <span className="text-xs font-bold bg-zinc-200 dark:bg-[#2A2F3D] text-zinc-700 dark:text-zinc-300 px-2.5 py-1 rounded-md">{ledgerAccounts.length || 0} Total</span>
                   </div>
@@ -396,13 +375,13 @@ export default function AccountCategoryDetails() {
 
               {/* TRANSACTIONS TAB */}
               {activeTab === 'transactions' && (
-                <div className="animate-fade-in bg-white dark:bg-[#161922] rounded-md shadow-sm border border-zinc-200 dark:border-[#2A2F3D] overflow-hidden">
-                  <div className="px-6 py-4 border-b border-zinc-100 dark:border-[#2A2F3D] flex items-center justify-between bg-zinc-50 dark:bg-[#1D212C]">
+                <div className="animate-fade-in bg-[var(--color-surface)] rounded-none border border-zinc-200 dark:border-[#2A2F3D] overflow-hidden">
+                  <div className="px-3 py-2 border-b border-zinc-100 dark:border-[#2A2F3D] flex items-center justify-between bg-zinc-50 dark:bg-[#1D212C]">
                     <h3 className="text-sm font-bold text-zinc-800 dark:text-zinc-200 uppercase tracking-wider">Recent Transactions</h3>
                     <span className="text-xs font-bold bg-zinc-200 dark:bg-[#2A2F3D] text-zinc-700 dark:text-zinc-300 px-2.5 py-1 rounded-md">{recentTransactions.length || 0} Total</span>
                   </div>
                   {recentTransactions.length > 0 ? (
-                    <div className="p-6">
+                    <div className="p-3">
                       <div className="relative border-l-2 border-zinc-200 dark:border-[#2A2F3D] ml-4 space-y-8">
                         {recentTransactions.map((txn, idx) => (
                           <div key={idx} className="relative pl-6">
@@ -429,8 +408,8 @@ export default function AccountCategoryDetails() {
 
               {/* JOURNAL ENTRIES TAB */}
               {activeTab === 'journals' && (
-                <div className="animate-fade-in bg-white dark:bg-[#161922] rounded-md shadow-sm border border-zinc-200 dark:border-[#2A2F3D] overflow-hidden">
-                  <div className="px-6 py-4 border-b border-zinc-100 dark:border-[#2A2F3D] flex items-center justify-between bg-zinc-50 dark:bg-[#1D212C]">
+                <div className="animate-fade-in bg-[var(--color-surface)] rounded-none border border-zinc-200 dark:border-[#2A2F3D] overflow-hidden">
+                  <div className="px-3 py-2 border-b border-zinc-100 dark:border-[#2A2F3D] flex items-center justify-between bg-zinc-50 dark:bg-[#1D212C]">
                     <h3 className="text-sm font-bold text-zinc-800 dark:text-zinc-200 uppercase tracking-wider">Journal Entries</h3>
                     <span className="text-xs font-bold bg-zinc-200 dark:bg-[#2A2F3D] text-zinc-700 dark:text-zinc-300 px-2.5 py-1 rounded-md">{journalEntries.length || 0} Total</span>
                   </div>
@@ -467,10 +446,10 @@ export default function AccountCategoryDetails() {
 
               {/* HIERARCHY TAB */}
               {activeTab === 'hierarchy' && (
-                <div className="bg-white dark:bg-[#161922] rounded-md shadow-sm border border-zinc-200 dark:border-[#2A2F3D] p-8 animate-in fade-in overflow-x-auto">
+                <div className="bg-[var(--color-surface)] rounded-none border border-zinc-200 dark:border-[#2A2F3D] p-8 animate-in fade-in overflow-x-auto">
                   <div className="flex flex-col items-center max-w-lg mx-auto">
                     
-                    <div className="w-full text-center p-4 rounded-xl border-2 border-zinc-900 dark:border-zinc-400 bg-white dark:bg-[#1D212C] shadow-md relative">
+                    <div className="w-full text-center p-4 rounded-none border-2 border-zinc-900 dark:border-zinc-400 bg-white dark:bg-[#1D212C] shadow-md relative">
                       <div className="absolute -left-2 top-1/2 -translate-y-1/2 w-4 h-4 bg-zinc-900 dark:bg-zinc-400 rounded-full border-2 border-white dark:border-[#1D212C]"></div>
                       <p className="text-[10px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Category</p>
                       <p className="font-bold text-zinc-900 dark:text-zinc-100 text-xl">{category.name}</p>
@@ -486,7 +465,7 @@ export default function AccountCategoryDetails() {
                         </div>
                         <div className="flex gap-4 justify-center flex-wrap" style={{width: 'max-content'}}>
                           {hierarchy.groups.map(child => (
-                            <div key={child.id} className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40 w-40 text-center p-3 rounded-xl border border-zinc-200 dark:border-[#2A2F3D] bg-white dark:bg-[#1D212C] shadow-sm flex-shrink-0 cursor-pointer hover:border-zinc-400 dark:hover:border-zinc-500 hover:shadow-md transition-colors" onClick={() => navigate(buildPath(`/accounts/masters/account-groups/${child.id}`))} role="button" tabIndex={0} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); (() => navigate(buildPath(`/accounts/masters/account-groups/${child.id}`)))(e); } }}>
+                            <div key={child.id} className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40 w-40 text-center p-3 rounded-none border border-zinc-200 dark:border-[#2A2F3D] bg-white dark:bg-[#1D212C] shadow-sm flex-shrink-0 cursor-pointer hover:border-zinc-400 dark:hover:border-zinc-500 hover:shadow-md transition-colors" onClick={() => navigate(buildPath(`/accounts/masters/account-groups/${child.id}`))} role="button" tabIndex={0} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); (() => navigate(buildPath(`/accounts/masters/account-groups/${child.id}`)))(e); } }}>
                               <p className="font-bold text-zinc-900 dark:text-zinc-100 text-sm truncate" title={child.name}>{child.name}</p>
                               <p className="text-[10px] font-mono font-bold text-zinc-500 dark:text-zinc-400 mt-1">{child.code}</p>
                               <p className="text-[10px] text-zinc-400 dark:text-zinc-500 mt-2 font-semibold bg-zinc-100 dark:bg-[#222736] inline-block px-1.5 py-0.5 rounded-md">GROUP</p>
@@ -504,15 +483,15 @@ export default function AccountCategoryDetails() {
 
               {/* AUDIT LOG TAB */}
               {activeTab === 'audit' && (
-                <div className="animate-fade-in bg-white dark:bg-[#161922] rounded-md shadow-sm border border-zinc-200 dark:border-[#2A2F3D] overflow-hidden">
-                  <div className="px-6 py-4 border-b border-zinc-100 dark:border-[#2A2F3D] bg-zinc-50 dark:bg-[#1D212C] flex items-center justify-between">
+                <div className="animate-fade-in bg-[var(--color-surface)] rounded-none border border-zinc-200 dark:border-[#2A2F3D] overflow-hidden">
+                  <div className="px-3 py-2 border-b border-zinc-100 dark:border-[#2A2F3D] bg-zinc-50 dark:bg-[#1D212C] flex items-center justify-between">
                     <h3 className="text-sm font-bold text-zinc-800 dark:text-zinc-200 uppercase tracking-wider">Audit Trail</h3>
                   </div>
-                  <div className="p-6">
+                  <div className="p-3">
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-                       <div className="border border-zinc-200 dark:border-[#2A2F3D] rounded-md p-5 bg-zinc-50/50 dark:bg-[#1D212C]/50">
+                       <div className="border border-zinc-200 dark:border-[#2A2F3D] rounded-none p-3 bg-zinc-50/50 dark:bg-[#1D212C]/50">
                           <p className="text-[10px] font-bold uppercase tracking-wider text-zinc-400 dark:text-zinc-500 mb-4 flex items-center gap-2"><ArrowRightLeft size={14} /> Created Record</p>
-                          <div className="space-y-4">
+                          <div className="space-y-0">
                              <div>
                                <p className="text-xs text-zinc-500 dark:text-zinc-400 font-semibold mb-1">Created By</p>
                                <p className="text-sm font-mono font-bold text-zinc-900 dark:text-zinc-100 bg-white dark:bg-[#161922] inline-block px-2 py-1 rounded-md border border-zinc-200 dark:border-[#2A2F3D]">{category.createdBy || 'System'}</p>
@@ -523,9 +502,9 @@ export default function AccountCategoryDetails() {
                              </div>
                           </div>
                        </div>
-                       <div className="border border-zinc-200 dark:border-[#2A2F3D] rounded-md p-5 bg-zinc-50/50 dark:bg-[#1D212C]/50">
+                       <div className="border border-zinc-200 dark:border-[#2A2F3D] rounded-none p-3 bg-zinc-50/50 dark:bg-[#1D212C]/50">
                           <p className="text-[10px] font-bold uppercase tracking-wider text-zinc-400 dark:text-zinc-500 mb-4 flex items-center gap-2"><Edit2 size={14} /> Last Updated</p>
-                          <div className="space-y-4">
+                          <div className="space-y-0">
                              <div>
                                <p className="text-xs text-zinc-500 dark:text-zinc-400 font-semibold mb-1">Updated By</p>
                                <p className="text-sm font-mono font-bold text-zinc-900 dark:text-zinc-100 bg-white dark:bg-[#161922] inline-block px-2 py-1 rounded-md border border-zinc-200 dark:border-[#2A2F3D]">{category.updatedBy || 'System'}</p>

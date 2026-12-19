@@ -278,7 +278,7 @@ export default function AuditLogsPage({ moduleFilter } = {}) {
         </div>
       </div>
 
-      <div className="flex-1 p-6 overflow-hidden flex flex-col">
+      <div className="flex-1 p-0 overflow-hidden flex flex-col">
         
         {error && (
           <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg mb-4 text-sm">
@@ -286,7 +286,7 @@ export default function AuditLogsPage({ moduleFilter } = {}) {
           </div>
         )}
 
-        <div className="bg-white dark:bg-card-dark rounded-xl shadow-sm border border-zinc-200 dark:border-border-dark flex flex-col h-full overflow-hidden">
+        <div className="bg-white dark:bg-card-dark rounded-none border border-zinc-200 dark:border-border-dark flex flex-col h-full overflow-hidden">
           {/* Filters Bar */}
           <div className="p-4 border-b border-zinc-200 dark:border-border-dark bg-white dark:bg-card-dark space-y-3">
             <form onSubmit={(e) => { e.preventDefault(); fetchLogs(query, filters); }}>
@@ -573,7 +573,7 @@ export default function AuditLogsPage({ moduleFilter } = {}) {
               </button>
             </div>
             
-            <div className="px-6 py-6 space-y-6 flex-1">
+            <div className="px-0 py-0 space-y-0 flex-1">
               
               <div className="grid grid-cols-2 gap-4">
                 <div>

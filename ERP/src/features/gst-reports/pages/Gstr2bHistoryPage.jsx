@@ -109,7 +109,7 @@ export default function Gstr2bHistoryPage() {
       {/* Cross-report Navigation Tabs */}
       <ModuleTabs tabs={gstTabs} />
 
-      <div className="p-6 space-y-6 flex-1">
+      <div className="p-0 space-y-0 flex-1">
       {/* Error Alert */}
       {error && (
         <div className="bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-800/40 text-rose-700 dark:text-rose-300 p-4 rounded-xl flex items-start gap-3 shadow-xs">
@@ -119,7 +119,7 @@ export default function Gstr2bHistoryPage() {
       )}
 
       {/* Upload Callout Card */}
-      <div className="bg-white dark:bg-card-dark rounded-xl border border-zinc-200 dark:border-border-dark p-6 shadow-xs flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+      <div className="bg-white dark:bg-card-dark rounded-none border border-zinc-200 dark:border-border-dark p-3 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
         <div className="flex items-start gap-3.5">
           <div className="p-2.5 rounded-xl bg-primary/10 text-primary shrink-0 mt-0.5">
             <UploadCloud size={20} />
@@ -146,7 +146,7 @@ export default function Gstr2bHistoryPage() {
       </div>
 
       {/* Reconciliation Records Table */}
-      <div className="bg-white dark:bg-card-dark rounded-xl shadow-xs border border-zinc-200 dark:border-border-dark overflow-hidden">
+      <div className="bg-white dark:bg-card-dark rounded-none border border-zinc-200 dark:border-border-dark overflow-hidden">
         <div className="p-4 border-b border-zinc-200 dark:border-border-dark flex items-center justify-between">
           <div>
             <h3 className="text-xs font-bold text-zinc-900 dark:text-[#E6E8EE]">

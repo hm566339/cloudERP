@@ -69,7 +69,7 @@ const fmt = (n) => {
 
 const SupplierQuotationOverview = ({ quote: q }) => {
   return (
-    <div className="p-5 bg-white dark:bg-card-dark border border-zinc-100 dark:border-border-dark rounded-xl shadow-sm m-4 mb-2 animate-in fade-in slide-in-from-top-2 cursor-default" onClick={(e) => e.stopPropagation()}>
+    <div className="p-3 bg-white dark:bg-card-dark border border-zinc-100 dark:border-border-dark rounded-none m-4 mb-2 animate-in fade-in slide-in-from-top-2 cursor-default" onClick={(e) => e.stopPropagation()}>
       <div className="flex items-center justify-between mb-4 pb-4 border-b border-zinc-100 dark:border-[#2A2F3D]">
         <div className="flex items-center gap-3">
           <span className="font-mono text-xs font-bold px-2.5 py-1 bg-zinc-100 text-zinc-800 rounded border border-zinc-200">
@@ -135,7 +135,7 @@ const SupplierQuotationOverview = ({ quote: q }) => {
           <h4 className="text-xs font-bold uppercase tracking-wider text-zinc-500 mb-2 flex items-center gap-1.5">
             <Users size={13} /> Supplier Details
           </h4>
-          <div className="bg-white dark:bg-card-dark p-3 rounded-lg border border-zinc-200/60 dark:border-border-dark space-y-2 text-xs">
+          <div className="bg-white dark:bg-card-dark p-3 rounded-none border border-zinc-200/60 dark:border-border-dark space-y-2 text-xs">
             <div className="flex justify-between"><span className="text-zinc-500">Supplier:</span> <span className="font-semibold text-zinc-900">{q.vendorName || q.vendor?.name || '—'}</span></div>
             <div className="flex justify-between"><span className="text-zinc-500">Contact:</span> <span className="font-medium text-zinc-700">{q.vendor?.primaryContactName || q.vendor?.contactName || q.vendor?.email || '—'}</span></div>
             <div className="flex justify-between"><span className="text-zinc-500">Phone:</span> <span className="font-medium text-zinc-700">{q.vendor?.phone || q.vendor?.phoneNumber || '—'}</span></div>
@@ -525,7 +525,7 @@ export default function SupplierQuotations() {
       <ModuleTabs tabs={purchaseTabs} />
 
       {/* Main Content Area */}
-      <div className="flex-1 p-6 overflow-hidden flex flex-col min-h-0 min-w-0">
+ <div className="flex-1 overflow-hidden flex flex-col min-h-0 min-w-0">
         <DataTable
           selectable
           rowKey="id"

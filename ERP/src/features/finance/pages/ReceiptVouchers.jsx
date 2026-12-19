@@ -35,7 +35,7 @@ const formatStatusLabel = (status) => String(status || '')
 const ReceiptOverview = ({ receipt }) => {
   if (!receipt) return null;
   return (
-    <div className="p-5 flex flex-col bg-white dark:bg-[#161922] rounded-lg shadow-sm m-4 border border-zinc-100 dark:border-[#2A2F3D]">
+    <div className="p-3 flex flex-col bg-white dark:bg-[#161922] rounded-none m-4 border border-zinc-100 dark:border-[#2A2F3D]">
       <div className="flex justify-between items-start mb-4">
         <div>
           <h3 className="text-lg font-bold text-zinc-900 dark:text-[#E6E8EE]">{receipt.customerName || '-'}</h3>
@@ -536,7 +536,7 @@ return (
     <ModuleTabs tabs={salesTabs} />
 
     {/* Main Container with Generic DataTable */}
-    <div className="flex-1 p-6 overflow-hidden flex flex-col min-w-0 min-h-0">
+ <div className="flex-1 overflow-hidden flex flex-col min-w-0 min-h-0">
       <DataTable
         columns={columns}
         data={receipts}

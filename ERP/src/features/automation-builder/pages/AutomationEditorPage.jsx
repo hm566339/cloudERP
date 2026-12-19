@@ -13,7 +13,6 @@ import {
   AlertTriangle,
   Loader2,
   RotateCcw,
-  Sparkles,
   LayoutGrid,
   Shield,
   SlidersHorizontal,
@@ -836,7 +835,7 @@ export function AutomationEditorPage({ templateMode = false }) {
               className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 rounded-lg transition-colors"
               title="Verify Graph Connectivity and DAG Constraints"
             >
-              <Sparkles className="w-3.5 h-3.5 text-indigo-500" /> Validate
+              <CheckCircle2 className="w-3.5 h-3.5 text-[var(--color-primary)]" /> Validate
             </button>
 
             {templateMode ? (
@@ -1115,7 +1114,7 @@ export function AutomationEditorPage({ templateMode = false }) {
         {/* SystemAdmin Default Template Metadata Modal */}
         {templateMode && isTemplateMetaOpen && (
           <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs">
-            <div className="w-full max-w-lg bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-2xl shadow-sm overflow-hidden">
+            <div className="w-full max-w-lg bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-none overflow-hidden">
               <div className="px-5 py-4 border-b border-zinc-100 dark:border-[#2A2F3D] flex items-center justify-between">
                 <h3 className="text-sm font-bold text-zinc-900 dark:text-[#E6E8EE]">
                   Default Workflow Template Settings

@@ -94,7 +94,7 @@ export default function QuotationDetailsPage() {
   const canSubmit = quotation.status === 'DRAFT' || quotation.status === 'REJECTED';
 
   return (
-    <div className="flex flex-col h-full bg-zinc-50/50 dark:bg-[#0F1117] overflow-auto p-6 space-y-4">
+    <div className="flex flex-col h-full bg-zinc-50/50 dark:bg-[#0F1117] overflow-auto p-3 space-y-0">
       <div className="flex items-center gap-2">
         <button
           onClick={() => navigate(`${crmBase}/quotations`)}
@@ -106,7 +106,7 @@ export default function QuotationDetailsPage() {
       </div>
 
       {/* Header Banner */}
-      <div className="p-5 bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-xl shadow-sm space-y-4">
+      <div className="p-3 bg-[var(--color-surface)] border border-zinc-200 dark:border-[#2A2F3D] rounded-none space-y-0">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="space-y-1">
             <div className="flex items-center gap-3">
@@ -175,9 +175,9 @@ export default function QuotationDetailsPage() {
       </div>
 
       {/* Line Items Table */}
-      <div className="bg-white dark:bg-[#161922] p-5 rounded-xl border border-zinc-200 dark:border-[#2A2F3D] shadow-sm space-y-4">
+      <div className="bg-[var(--color-surface)] p-3 rounded-none border border-zinc-200 dark:border-[#2A2F3D] space-y-0">
         <h2 className="text-sm font-bold text-zinc-900 dark:text-white">Line Items & Taxes</h2>
-        <div className="border border-zinc-200 dark:border-[#2A2F3D] rounded-lg overflow-hidden">
+        <div className="border border-zinc-200 dark:border-[#2A2F3D] rounded-none overflow-hidden">
           <div className="erp-table-container">
           <table className="w-full text-left text-xs">
             <thead className="bg-zinc-100 dark:bg-[#1C202B] text-zinc-600 dark:text-[#A0A6B5] uppercase text-[10px]">

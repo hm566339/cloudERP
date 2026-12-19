@@ -16,6 +16,7 @@ import DataTable, { DataTableStatusBadge } from '../../../components/data-table'
 import ExportModal from '../../../components/common/ExportModal';
 import FeatureFormModal, { ACTION_COLOR_MAP } from '../components/FeatureFormModal';
 import PermissionGuard from '../../../components/common/PermissionGuard';
+import SettingsNavbar from '../../../components/settings/SettingsNavbar';
 
 const DEFAULT_COLUMNS = [
   'moduleName',
@@ -613,7 +614,8 @@ export default function FeatureList() {
   const currentActiveKey = isSecuritySettings ? 'feature-permissions' : 'portal-access';
 
   return (
-    <div className="flex flex-col h-full bg-zinc-50/50 dark:bg-[#0F1117] relative min-w-0 min-h-0">
+    <div className="flex flex-col h-full bg-[var(--color-surface)] relative min-w-0 min-h-0">
+      {isSecuritySettings && <SettingsNavbar activeTab="module_sso" />}
       <PageHeader
         title="Feature Permissions"
         description="Global system features and module permissions master catalog."
@@ -638,13 +640,13 @@ export default function FeatureList() {
       <ModuleTabs tabs={currentTabs} activeKey={currentActiveKey} />
 
       {/* Main Content Area */}
-      <div className="flex-1 p-6 overflow-hidden flex flex-col min-w-0 min-h-0">
-        <div className="mb-4 p-3 bg-gradient-to-r from-indigo-50/90 via-blue-50/60 to-transparent dark:from-indigo-950/40 dark:via-blue-950/20 dark:to-transparent border border-[var(--color-primary)]/40 dark:border-[var(--color-primary)]/40 rounded-xl flex items-center justify-between gap-3 text-xs text-indigo-950 dark:text-indigo-200">
+ <div className="flex-1 overflow-hidden flex flex-col min-w-0 min-h-0">
+        <div className="px-3 py-2 bg-[var(--color-surface-2)]/60 border-b border-[var(--color-border)] flex items-center justify-between gap-3 text-xs text-[var(--color-text-primary)]">
           <div className="flex items-center gap-2">
-            <Globe size={16} className="text-[var(--color-primary)] dark:text-[var(--color-primary)] shrink-0" />
+            <Globe size={14} className="text-[var(--color-primary)] shrink-0" />
             <span className="font-semibold">Global System Feature — Available to all organizations and companies</span>
           </div>
-          <span className="text-[11px] text-zinc-500 dark:text-[#A0A6B5] hidden md:inline">
+          <span className="text-[11px] text-[var(--color-text-muted)] hidden md:inline">
             Platform master data definition • Tenant isolation maintained through company roles
           </span>
         </div>

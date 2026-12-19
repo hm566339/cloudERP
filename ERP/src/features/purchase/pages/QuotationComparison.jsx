@@ -167,7 +167,7 @@ export default function QuotationComparison() {
 
       <div className="flex-1 overflow-y-auto">
         <div className="p-6 space-y-6">
-          <div className="bg-white dark:bg-[#161922] rounded-xl border border-zinc-200 dark:border-[#2A2F3D] shadow-sm p-6">
+          <div className="bg-white dark:bg-[#161922] rounded-none border border-zinc-200 dark:border-[#2A2F3D] p-3">
             <h3 className="text-sm font-bold text-zinc-900 uppercase tracking-wider mb-4 pb-2 border-b border-zinc-100 dark:border-[#2A2F3D]">RFQ Information</h3>
             <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
               <div>
@@ -190,7 +190,7 @@ export default function QuotationComparison() {
           </div>
 
           {error || (quotations.length === 0) ? (
-            <div className="bg-white dark:bg-[#161922] rounded-xl border border-zinc-200 dark:border-[#2A2F3D] shadow-sm p-12 text-center">
+            <div className="bg-white dark:bg-[#161922] rounded-none border border-zinc-200 dark:border-[#2A2F3D] p-12 text-center">
               <Scale className="mx-auto mb-3 text-zinc-300" size={32} />
               <p className="text-sm font-medium text-zinc-700">No supplier quotations are available for this RFQ.</p>
               <p className="text-xs text-zinc-400 mt-1">
@@ -199,7 +199,7 @@ export default function QuotationComparison() {
             </div>
           ) : (
             <>
-              <div className="bg-white dark:bg-[#161922] rounded-xl border border-zinc-200 dark:border-[#2A2F3D] shadow-sm overflow-hidden">
+              <div className="bg-white dark:bg-[#161922] rounded-none border border-zinc-200 dark:border-[#2A2F3D] overflow-hidden">
                 <div className="p-6 pb-4 flex items-center justify-between">
                   <h3 className="text-sm font-bold text-zinc-900 uppercase tracking-wider">Item Price Comparison</h3>
                   <span className="text-[10px] text-zinc-500">{quotations.length} quotation(s)</span>
@@ -291,7 +291,7 @@ export default function QuotationComparison() {
                 )}
               </div>
 
-              <div className="bg-white dark:bg-[#161922] rounded-xl border border-zinc-200 dark:border-[#2A2F3D] shadow-sm overflow-hidden">
+              <div className="bg-white dark:bg-[#161922] rounded-none border border-zinc-200 dark:border-[#2A2F3D] overflow-hidden">
                 <div className="p-6 pb-4">
                   <h3 className="text-sm font-bold text-zinc-900 uppercase tracking-wider">Supplier Quotations</h3>
                 </div>

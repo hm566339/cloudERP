@@ -42,7 +42,7 @@ export default function ApPaymentDetails() {
 
   if (error || !payment) {
     return (
-      <div className="p-8 text-center bg-white dark:bg-[#161922] rounded-xl shadow-sm border border-zinc-200 dark:border-[#2A2F3D] mt-4 mx-4">
+      <div className="p-8 text-center bg-[var(--color-surface)] rounded-none border border-zinc-200 dark:border-[#2A2F3D] mt-4 mx-4">
         <h2 className="text-xl font-bold text-zinc-900 dark:text-[#E6E8EE]">AP Payment not found</h2>
         <p className="text-zinc-500 dark:text-zinc-400 mt-2">{error?.message}</p>
         <button onClick={() => navigate(-1)} className="mt-4 px-4 py-2 bg-zinc-900 dark:bg-[#4C8DFF] text-white rounded-lg text-sm font-medium">
@@ -102,12 +102,12 @@ export default function ApPaymentDetails() {
   ];
 
   return (
-    <div className="p-6 max-w-7xl mx-auto space-y-6">
+    <div className="p-3 w-full space-y-0">
       
       {/* Header */}
-      <div className="bg-white dark:bg-[#161922] rounded-xl shadow-sm border border-zinc-200 dark:border-[#2A2F3D] overflow-hidden">
+      <div className="bg-[var(--color-surface)] rounded-none border border-zinc-200 dark:border-[#2A2F3D] overflow-hidden">
         <div className="h-2 bg-zinc-900 dark:bg-[#4C8DFF]" />
-        <div className="p-6 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+        <div className="p-3 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
           <div className="flex gap-4 items-center">
             <button onClick={() => navigate(-1)} className="p-2 bg-zinc-100 dark:bg-[#1D212C] text-zinc-600 dark:text-zinc-400 hover:bg-zinc-200 dark:hover:bg-[#222736] rounded-lg transition-colors">
               <ArrowLeft size={20} />
@@ -207,14 +207,14 @@ export default function ApPaymentDetails() {
         </div>
       </div>
 
-      <div className="space-y-6">
+      <div className="space-y-0">
         
         {/* OVERVIEW TAB */}
         {activeTab === 'overview' && (
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-0">
             
             {/* Financial Details */}
-            <div className="bg-white dark:bg-[#161922] rounded-xl shadow-sm border border-zinc-200 dark:border-[#2A2F3D] p-6 space-y-4">
+            <div className="bg-[var(--color-surface)] rounded-none border border-zinc-200 dark:border-[#2A2F3D] p-3 space-y-0">
               <h3 className="text-lg font-semibold text-zinc-900 dark:text-[#E6E8EE] border-b border-zinc-200 dark:border-[#2A2F3D] pb-2 flex items-center">
                 <CreditCard className="w-5 h-5 mr-2 text-green-600 dark:text-emerald-400" />
                 Financial Summary
@@ -240,7 +240,7 @@ export default function ApPaymentDetails() {
             </div>
 
             {/* Vendor & Bank Info */}
-            <div className="bg-white dark:bg-[#161922] rounded-xl shadow-sm border border-zinc-200 dark:border-[#2A2F3D] p-6 space-y-4">
+            <div className="bg-[var(--color-surface)] rounded-none border border-zinc-200 dark:border-[#2A2F3D] p-3 space-y-0">
               <h3 className="text-lg font-semibold text-zinc-900 dark:text-[#E6E8EE] border-b border-zinc-200 dark:border-[#2A2F3D] pb-2 flex items-center">
                 <Building2 className="w-5 h-5 mr-2 text-blue-600 dark:text-[#4C8DFF]" />
                 Payment Details
@@ -276,7 +276,7 @@ export default function ApPaymentDetails() {
             </div>
 
             {/* Reference Info */}
-            <div className="bg-white dark:bg-[#161922] rounded-xl shadow-sm border border-zinc-200 dark:border-[#2A2F3D] p-6 space-y-4">
+            <div className="bg-[var(--color-surface)] rounded-none border border-zinc-200 dark:border-[#2A2F3D] p-3 space-y-0">
               <h3 className="text-lg font-semibold text-zinc-900 dark:text-[#E6E8EE] border-b border-zinc-200 dark:border-[#2A2F3D] pb-2 flex items-center">
                 <FileText className="w-5 h-5 mr-2 text-[var(--color-primary)] dark:text-[var(--color-primary)]" />
                 References
@@ -306,7 +306,7 @@ export default function ApPaymentDetails() {
             </div>
 
             {/* Audit Info */}
-            <div className="bg-white dark:bg-[#161922] rounded-xl shadow-sm border border-zinc-200 dark:border-[#2A2F3D] p-6 space-y-4">
+            <div className="bg-[var(--color-surface)] rounded-none border border-zinc-200 dark:border-[#2A2F3D] p-3 space-y-0">
               <h3 className="text-lg font-semibold text-zinc-900 dark:text-[#E6E8EE] border-b border-zinc-200 dark:border-[#2A2F3D] pb-2 flex items-center">
                 <Activity className="w-5 h-5 mr-2 text-orange-600 dark:text-orange-400" />
                 Audit Information
@@ -337,7 +337,7 @@ export default function ApPaymentDetails() {
 
         {/* ALLOCATIONS TAB */}
         {activeTab === 'allocations' && (
-          <div className="bg-white dark:bg-[#161922] rounded-xl shadow-sm border border-zinc-200 dark:border-[#2A2F3D] overflow-hidden">
+          <div className="bg-[var(--color-surface)] rounded-none border border-zinc-200 dark:border-[#2A2F3D] overflow-hidden">
             <div className="p-4 border-b border-zinc-200 dark:border-[#2A2F3D] flex justify-between items-center bg-zinc-50 dark:bg-[#1D212C]">
               <h3 className="text-lg font-medium text-zinc-900 dark:text-[#E6E8EE]">Invoice Allocations</h3>
               <div className="text-sm">

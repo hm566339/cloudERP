@@ -9,9 +9,9 @@ export default function GstKpiCards({
 }) {
   if (isLoading) {
     return (
-      <div className={`grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 ${className}`}>
+      <div className={`grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-0 divide-y sm:divide-y-0 sm:divide-x divide-[var(--color-border)] border-b border-[var(--color-border)] bg-[var(--color-surface)] ${className}`}>
         {[1, 2, 3, 4, 5, 6].map((i) => (
-          <div key={i} className="bg-white dark:bg-card-dark p-3.5 rounded-xl border border-zinc-200 dark:border-border-dark shadow-2xs animate-pulse">
+          <div key={i} className="p-3 animate-pulse">
             <div className="h-2.5 bg-zinc-200 dark:bg-[#222736] rounded w-2/3 mb-2"></div>
             <div className="h-6 bg-zinc-200 dark:bg-[#222736] rounded w-5/6"></div>
           </div>
@@ -34,7 +34,7 @@ export default function GstKpiCards({
   };
 
   return (
-    <div className={`grid ${getColSpanClass(cards.length)} gap-3 ${className}`}>
+    <div className={`grid ${getColSpanClass(cards.length)} gap-0 divide-y sm:divide-y-0 sm:divide-x divide-[var(--color-border)] border-b border-[var(--color-border)] bg-[var(--color-surface)] ${className}`}>
       {cards.map((card, idx) => {
         const val = card.value ?? 0;
         const displayVal = card.isCurrency
@@ -46,7 +46,7 @@ export default function GstKpiCards({
         return (
           <div
             key={idx}
-            className="bg-white dark:bg-card-dark p-3.5 rounded-xl border border-zinc-200 dark:border-border-dark shadow-2xs flex flex-col justify-between hover:border-zinc-300 dark:hover:border-zinc-700 transition-colors"
+            className="p-3 flex flex-col justify-between"
           >
             <div className="flex items-center justify-between gap-1 mb-1">
               <span className="text-[10px] font-bold text-zinc-500 dark:text-[#A0A6B5] uppercase tracking-wider truncate">

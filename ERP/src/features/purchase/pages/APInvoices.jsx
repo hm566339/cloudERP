@@ -75,31 +75,31 @@ const PurchaseInvoiceOverview = ({ inv }) => {
       </div>
 
       <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-7 gap-4">
-        <div className="bg-white dark:bg-card-dark p-3 rounded-lg border border-zinc-200/70 dark:border-border-dark shadow-2xs">
+        <div className="bg-white dark:bg-card-dark p-3 rounded-none border border-zinc-200/70 dark:border-border-dark">
           <p className="text-[10px] font-bold uppercase tracking-wider text-zinc-400 dark:text-[#6B7184]">Grand Total</p>
           <p className="text-sm font-bold text-zinc-900 mt-1 font-mono">{curr} {fmt(inv.totalAmount ?? inv.grandTotal)}</p>
         </div>
-        <div className="bg-white dark:bg-card-dark p-3 rounded-lg border border-zinc-200/70 dark:border-border-dark shadow-2xs">
+        <div className="bg-white dark:bg-card-dark p-3 rounded-none border border-zinc-200/70 dark:border-border-dark">
           <p className="text-[10px] font-bold uppercase tracking-wider text-zinc-400 dark:text-[#6B7184]">Outstanding</p>
           <p className="text-sm font-bold text-rose-600 mt-1 font-mono">{curr} {fmt(inv.outstandingAmount ?? inv.outstanding)}</p>
         </div>
-        <div className="bg-white dark:bg-card-dark p-3 rounded-lg border border-zinc-200/70 dark:border-border-dark shadow-2xs">
+        <div className="bg-white dark:bg-card-dark p-3 rounded-none border border-zinc-200/70 dark:border-border-dark">
           <p className="text-[10px] font-bold uppercase tracking-wider text-zinc-400 dark:text-[#6B7184]">Payment %</p>
           <p className="text-sm font-bold text-emerald-600 mt-1">{inv.paymentPercentage ?? 0}%</p>
         </div>
-        <div className="bg-white dark:bg-card-dark p-3 rounded-lg border border-zinc-200/70 dark:border-border-dark shadow-2xs">
+        <div className="bg-white dark:bg-card-dark p-3 rounded-none border border-zinc-200/70 dark:border-border-dark">
           <p className="text-[10px] font-bold uppercase tracking-wider text-zinc-400 dark:text-[#6B7184]">Item Count</p>
           <p className="text-sm font-medium text-zinc-900 mt-1">{inv.itemCount || (inv.items?.length) || 0}</p>
         </div>
-        <div className="bg-white dark:bg-card-dark p-3 rounded-lg border border-zinc-200/70 dark:border-border-dark shadow-2xs">
+        <div className="bg-white dark:bg-card-dark p-3 rounded-none border border-zinc-200/70 dark:border-border-dark">
           <p className="text-[10px] font-bold uppercase tracking-wider text-zinc-400 dark:text-[#6B7184]">Days Outstanding</p>
           <p className="text-sm font-medium text-zinc-900 mt-1">{inv.daysOutstanding || 0} days</p>
         </div>
-        <div className="bg-white dark:bg-card-dark p-3 rounded-lg border border-zinc-200/70 dark:border-border-dark shadow-2xs">
+        <div className="bg-white dark:bg-card-dark p-3 rounded-none border border-zinc-200/70 dark:border-border-dark">
           <p className="text-[10px] font-bold uppercase tracking-wider text-zinc-400 dark:text-[#6B7184]">Days Overdue</p>
           <p className="text-sm font-medium text-zinc-900 mt-1">{inv.daysOverdue || 0} days</p>
         </div>
-        <div className="bg-white dark:bg-card-dark p-3 rounded-lg border border-zinc-200/70 dark:border-border-dark shadow-2xs">
+        <div className="bg-white dark:bg-card-dark p-3 rounded-none border border-zinc-200/70 dark:border-border-dark">
           <p className="text-[10px] font-bold uppercase tracking-wider text-zinc-400 dark:text-[#6B7184]">Currency</p>
           <p className="text-sm font-medium text-zinc-900 mt-1">{curr}</p>
         </div>
@@ -798,7 +798,7 @@ export default function APInvoices() {
       <ModuleTabs tabs={purchaseTabs} />
 
       {/* Main Content Area */}
-      <div className="flex-1 p-6 overflow-hidden flex flex-col min-h-0 min-w-0">
+ <div className="flex-1 overflow-hidden flex flex-col min-h-0 min-w-0">
         <DataTable
           selectable
           rowKey="id"

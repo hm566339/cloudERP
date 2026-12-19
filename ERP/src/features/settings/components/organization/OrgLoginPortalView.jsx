@@ -69,7 +69,7 @@ export default function OrgLoginPortalView({
     };
 
     return (
-            <div className="flex flex-col h-full bg-zinc-50/50 dark:bg-[#0F1117]">
+            <div className="flex flex-col h-full bg-[var(--color-surface)]">
               <PageHeader
                 title="Organization Login Portal"
                 description="Configure dedicated vanity sign-in URL, login styling, and portal identity"
@@ -96,10 +96,10 @@ export default function OrgLoginPortalView({
           </PageHeader>
 
             {/* Main Content Area */}
-            <div className="flex-1 p-6 overflow-y-auto space-y-6 w-full">
+            <div className="flex-1 p-0 overflow-y-auto space-y-0 w-full">
               <form onSubmit={handleSave} className="space-y-6">
                 {/* Card 1: Vanity URL & Status */}
-                <div className="bg-white dark:bg-[#161922] p-6 rounded-2xl border border-zinc-200 dark:border-[#2A2F3D] shadow-xs space-y-4">
+                <div className="bg-white dark:bg-[#161922] p-3 rounded-none border border-zinc-200 dark:border-[#2A2F3D] space-y-4">
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-3 border-b border-zinc-100 dark:border-zinc-800 gap-3">
                     <div>
                       <h3 className="text-sm font-bold text-zinc-900 dark:text-zinc-100 uppercase tracking-wider">
@@ -137,7 +137,7 @@ export default function OrgLoginPortalView({
                       </div>
 
                     {/* Card 2: Portal Appearance & Branding */}
-                    <div className="bg-white dark:bg-[#161922] p-6 rounded-2xl border border-zinc-200 dark:border-[#2A2F3D] shadow-xs space-y-4">
+                    <div className="bg-white dark:bg-[#161922] p-3 rounded-none border border-zinc-200 dark:border-[#2A2F3D] space-y-4">
                       <h3 className="text-sm font-bold text-zinc-900 dark:text-zinc-100 uppercase tracking-wider pb-3 border-b border-zinc-100 dark:border-zinc-800">
                         Branding & Login Page Content
                       </h3>
@@ -223,7 +223,7 @@ export default function OrgLoginPortalView({
                                         key={th.id}
                                         type="button"
                                         onClick={() => setLoginTheme(th.id)}
-                                        className={`p-3 rounded-xl border text-left flex items-center gap-2.5 transition-colors ${loginTheme === th.id
+                                        className={`p-3 rounded-md border text-left flex items-center gap-2.5 transition-colors ${loginTheme === th.id
                                             ? 'border-primary ring-2 ring-primary/20 bg-primary/5 font-semibold text-zinc-900 dark:text-zinc-100'
                                             : 'border-zinc-200 dark:border-zinc-700 hover:bg-zinc-50 dark:hover:bg-zinc-800 text-zinc-700 dark:text-zinc-300'
                                           }`}

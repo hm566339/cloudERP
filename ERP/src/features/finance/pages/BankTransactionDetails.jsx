@@ -167,7 +167,7 @@ export default function BankTransactionDetails() {
   };
 
   return (
-    <div className="animate-fade-in space-y-6 max-w-5xl mx-auto">
+    <div className="animate-fade-in space-y-0 w-full">
       <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
         <div className="flex items-center gap-4">
           <Link to={buildPath("/accounts/transactions/bank-transactions")} className="p-2 hover:bg-zinc-100 dark:hover:bg-[#222736] rounded-full transition-colors">
@@ -207,9 +207,9 @@ export default function BankTransactionDetails() {
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         {/* Transaction Summary Card */}
-        <div className="card p-6 bg-gradient-to-br from-blue-50 to-indigo-50 dark:from-[#1D212C] dark:to-[#161922] border-blue-100 dark:border-[#2A2F3D] md:col-span-2 flex flex-col md:flex-row justify-between items-center gap-6">
+        <div className="card p-4 bg-[var(--color-surface)] border border-[var(--color-border)] md:col-span-2 flex flex-col md:flex-row justify-between items-center gap-4">
           <div className="flex items-center gap-4">
-            <div className={`p-4 rounded-2xl ${
+            <div className={`p-4 rounded-lg ${
               record.debitAmount > 0 ? 'bg-rose-100 dark:bg-rose-950/50 text-rose-600 dark:text-rose-400' : 'bg-emerald-100 dark:bg-emerald-950/50 text-emerald-600 dark:text-emerald-400'
             }`}>
               <Building2 size={32} />
@@ -226,11 +226,11 @@ export default function BankTransactionDetails() {
           </div>
           
           <div className="flex gap-4">
-            <div className={`px-4 py-2 rounded-xl border flex flex-col items-center justify-center ${typeColors[record.transactionType] || 'bg-white dark:bg-[#1D212C] border-zinc-200 dark:border-[#2A2F3D]'}`}>
+            <div className={`px-4 py-2 rounded-none border flex flex-col items-center justify-center ${typeColors[record.transactionType] || 'bg-white dark:bg-[#1D212C] border-zinc-200 dark:border-[#2A2F3D]'}`}>
               <span className="text-xs uppercase tracking-wider opacity-70">Type</span>
               <span className="font-bold">{record.transactionType}</span>
             </div>
-            <div className={`px-4 py-2 rounded-xl border flex flex-col items-center justify-center ${
+            <div className={`px-4 py-2 rounded-none border flex flex-col items-center justify-center ${
               record.reconciled ? 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-900/50 text-emerald-700 dark:text-emerald-400' : 'bg-amber-50 dark:bg-amber-950/40 border-amber-200 dark:border-amber-900/50 text-amber-700 dark:text-amber-400'
             }`}>
               <span className="text-xs uppercase tracking-wider opacity-70">Status</span>
@@ -243,7 +243,7 @@ export default function BankTransactionDetails() {
         </div>
 
         {/* Bank Information */}
-        <div className="card p-6 space-y-4">
+        <div className="card p-3 space-y-0">
           <h3 className="text-lg font-semibold text-zinc-800 dark:text-zinc-200 flex items-center gap-2 border-b border-zinc-200 dark:border-[#2A2F3D] pb-2">
             <Building2 size={18} className="text-blue-600 dark:text-[#4C8DFF]" />
             Bank Information
@@ -273,7 +273,7 @@ export default function BankTransactionDetails() {
         </div>
 
         {/* Transaction Information */}
-        <div className="card p-6 space-y-4">
+        <div className="card p-3 space-y-0">
           <h3 className="text-lg font-semibold text-zinc-800 dark:text-zinc-200 flex items-center gap-2 border-b border-zinc-200 dark:border-[#2A2F3D] pb-2">
             <FileText size={18} className="text-blue-600 dark:text-[#4C8DFF]" />
             Transaction Details
@@ -317,7 +317,7 @@ export default function BankTransactionDetails() {
         </div>
 
         {/* GL & Ledger Information */}
-        <div className="card p-6 space-y-4">
+        <div className="card p-3 space-y-0">
           <h3 className="text-lg font-semibold text-zinc-800 dark:text-zinc-200 flex items-center gap-2 border-b border-zinc-200 dark:border-[#2A2F3D] pb-2">
             <BookOpen size={18} className="text-blue-600 dark:text-[#4C8DFF]" />
             GL & Ledger Information
@@ -345,7 +345,7 @@ export default function BankTransactionDetails() {
         </div>
 
         {/* Audit Information */}
-        <div className="card p-6 space-y-4">
+        <div className="card p-3 space-y-0">
           <h3 className="text-lg font-semibold text-zinc-800 dark:text-zinc-200 flex items-center gap-2 border-b border-zinc-200 dark:border-[#2A2F3D] pb-2">
             <Clock size={18} className="text-blue-600 dark:text-[#4C8DFF]" />
             Audit Information
@@ -511,7 +511,7 @@ export default function BankTransactionDetails() {
         maxWidth="max-w-md"
       >
         <form onSubmit={handleReverseSubmit} className="space-y-4">
-          <div className="bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-900/50 text-amber-800 dark:text-amber-300 p-3 rounded-lg text-sm flex gap-3 mb-4">
+          <div className="bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-900/50 text-amber-800 dark:text-amber-300 p-3 rounded-none text-sm flex gap-3 mb-4">
             <RotateCcw size={20} className="shrink-0 mt-0.5" />
             <p>Reversing a transaction creates a mirrored entry to cancel its effect. This action cannot be undone.</p>
           </div>

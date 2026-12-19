@@ -392,7 +392,7 @@ export default function AccountGroups() {
 
   // Sub-row drawer renderer
   const renderExpandedRow = (group) => (
-    <div className="p-4 bg-white dark:bg-[#161922] border border-zinc-100 dark:border-[#2A2F3D] rounded-lg shadow-2xs">
+    <div className="p-4 bg-white dark:bg-[#161922] border border-zinc-100 dark:border-[#2A2F3D] rounded-none">
       <div className="flex items-center justify-between mb-4 pb-3 border-b border-zinc-100 dark:border-[#2A2F3D]">
         <div>
           <h3 className="text-base font-bold text-zinc-900 dark:text-[#E6E8EE]">{group.name}</h3>
@@ -461,7 +461,7 @@ export default function AccountGroups() {
       </PageHeader>
 
       {/* Main Content Area */}
-      <div className="flex-1 p-6 overflow-hidden flex flex-col min-w-0 min-h-0">
+ <div className="flex-1 overflow-hidden flex flex-col min-w-0 min-h-0">
         {viewMode === 'TABLE' ? (
           <DataTable
             selectable
@@ -526,7 +526,7 @@ export default function AccountGroups() {
             emptyDescription="Try adjusting your search keywords or filter criteria to find account groups."
           />
         ) : (
-          <div className="bg-white dark:bg-[#161922] rounded-xl shadow-xs border border-zinc-200 dark:border-[#2A2F3D] flex flex-col h-full overflow-hidden min-w-0 min-h-0">
+          <div className="bg-white dark:bg-[#161922] rounded-none border border-zinc-200 dark:border-[#2A2F3D] flex flex-col h-full overflow-hidden min-w-0 min-h-0">
             <div className="p-4 border-b border-zinc-200 dark:border-[#2A2F3D] flex items-center justify-between bg-zinc-50/50 dark:bg-[#161922]">
               <div className="flex items-center gap-2">
                 <button

@@ -72,7 +72,7 @@ const JournalLineOverview = ({ line }) => {
     <div className="p-4 bg-zinc-50/60 dark:bg-[#161922]/60 border-y border-zinc-200 dark:border-[#2A2F3D] animate-in fade-in slide-in-from-top-1 duration-200" onClick={e => e.stopPropagation()}>
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         {/* Column 1: Voucher & Account */}
-        <div className="bg-white dark:bg-[#161922] p-4 rounded-xl border border-zinc-200 dark:border-[#2A2F3D] shadow-2xs space-y-3">
+        <div className="bg-white dark:bg-[#161922] p-4 rounded-none border border-zinc-200 dark:border-[#2A2F3D] space-y-3">
           <div className="flex items-center gap-2 pb-2 border-b border-zinc-100 dark:border-[#2A2F3D]">
             <BookOpen size={16} className="text-zinc-600 dark:text-[#A0A6B5]" />
             <h4 className="text-xs font-bold text-zinc-900 dark:text-[#E6E8EE] uppercase tracking-wider">Line Information</h4>
@@ -99,7 +99,7 @@ const JournalLineOverview = ({ line }) => {
         </div>
 
         {/* Column 2: Financial Amounts */}
-        <div className="bg-white dark:bg-[#161922] p-4 rounded-xl border border-zinc-200 dark:border-[#2A2F3D] shadow-2xs space-y-3">
+        <div className="bg-white dark:bg-[#161922] p-4 rounded-none border border-zinc-200 dark:border-[#2A2F3D] space-y-3">
           <div className="flex items-center gap-2 pb-2 border-b border-zinc-100 dark:border-[#2A2F3D]">
             <Coins size={16} className="text-zinc-600 dark:text-[#A0A6B5]" />
             <h4 className="text-xs font-bold text-zinc-900 dark:text-[#E6E8EE] uppercase tracking-wider">Financial Amounts</h4>
@@ -135,7 +135,7 @@ const JournalLineOverview = ({ line }) => {
         </div>
 
         {/* Column 3: Remarks & Audit */}
-        <div className="bg-white dark:bg-[#161922] p-4 rounded-xl border border-zinc-200 dark:border-[#2A2F3D] shadow-2xs space-y-3">
+        <div className="bg-white dark:bg-[#161922] p-4 rounded-none border border-zinc-200 dark:border-[#2A2F3D] space-y-3">
           <div className="flex items-center gap-2 pb-2 border-b border-zinc-100 dark:border-[#2A2F3D]">
             <FileText size={16} className="text-zinc-600 dark:text-[#A0A6B5]" />
             <h4 className="text-xs font-bold text-zinc-900 dark:text-[#E6E8EE] uppercase tracking-wider">Description & Metadata</h4>
@@ -592,7 +592,7 @@ export default function JournalLines() {
       <ModuleTabs tabs={accountingTabs} />
 
       {/* Main Content Area */}
-      <div className="flex-1 p-6 overflow-y-auto flex flex-col gap-5 min-h-0">
+      <div className="flex-1 p-0 overflow-y-auto flex flex-col gap-0 min-h-0">
         {/* Error Alert */}
         {error && (
           <div className="flex items-center gap-3 bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800/50 text-rose-700 dark:text-rose-400 px-4 py-3 rounded-xl text-sm font-medium">

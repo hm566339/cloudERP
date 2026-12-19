@@ -37,7 +37,7 @@ import { useRoutePath } from "../../../hooks/useRoutePath";
 // ------------------------------------------------------------
 
 const ReadOnlyField = ({ label, value, valueClass = "text-zinc-900 dark:text-zinc-100", icon: Icon }) => (
-  <div className="bg-zinc-50/70 dark:bg-[#1D212C] rounded-2xl p-4 border border-zinc-100 dark:border-[#2A2F3D]">
+  <div className="bg-zinc-50/70 dark:bg-[#1D212C] rounded-none p-4 border border-zinc-100 dark:border-[#2A2F3D]">
     <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.2em] text-zinc-400 dark:text-zinc-500 mb-1.5">
       {Icon && <Icon size={13} className="text-zinc-400 dark:text-zinc-500" />}
       {label}
@@ -47,7 +47,7 @@ const ReadOnlyField = ({ label, value, valueClass = "text-zinc-900 dark:text-zin
 );
 
 const SummaryCard = ({ label, value, valueClass, icon: Icon, subtitle }) => (
-  <div className="rounded-xl border border-zinc-200 dark:border-[#2A2F3D] bg-white dark:bg-[#161922] p-6 shadow-sm flex flex-col justify-between  transition-colors">
+  <div className="rounded-none border border-zinc-200 dark:border-[#2A2F3D] bg-[var(--color-surface)] p-3 flex flex-col justify-between  transition-colors">
     <div className="flex items-center justify-between text-[11px] font-bold uppercase tracking-[0.24em] text-zinc-400 dark:text-zinc-500">
       <span>{label}</span>
       {Icon && <Icon size={18} className="text-zinc-400 dark:text-zinc-500" />}
@@ -60,7 +60,7 @@ const SummaryCard = ({ label, value, valueClass, icon: Icon, subtitle }) => (
 );
 
 const DetailCard = ({ title, icon: Icon, children, className = "" }) => (
-  <div className={`rounded-xl border border-zinc-200 dark:border-[#2A2F3D] bg-white dark:bg-[#161922] p-6 shadow-sm h-full ${className}`}>
+  <div className={`rounded-none border border-zinc-200 dark:border-[#2A2F3D] bg-[var(--color-surface)] p-3 h-full ${className}`}>
     <div className="flex items-center gap-2.5 text-xs font-bold uppercase tracking-[0.22em] text-zinc-900 dark:text-zinc-100 mb-6 pb-4 border-b border-zinc-100 dark:border-[#2A2F3D]">
       {Icon && <Icon size={16} className="text-zinc-500 dark:text-zinc-400" />}
       <span>{title}</span>
@@ -88,10 +88,10 @@ const HealthBanner = ({ health }) => {
     : 'bg-rose-600 text-white';
 
   return (
-    <div className={`rounded-xl border p-6 shadow-sm ${bgClass}`}>
+    <div className={`rounded-none border p-3 shadow-sm ${bgClass}`}>
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div className="flex items-start gap-4">
-          <div className={`p-3 rounded-2xl ${badgeClass} shrink-0 mt-0.5`}>
+          <div className={`p-3 rounded-lg ${badgeClass} shrink-0 mt-0.5`}>
             {isHealthy ? <CheckCircle2 size={24} /> : <AlertTriangle size={24} />}
           </div>
           <div>
@@ -114,7 +114,7 @@ const HealthBanner = ({ health }) => {
 };
 
 const LoadingSkeleton = () => (
-  <div className="p-6 space-y-6 max-w-7xl mx-auto">
+  <div className="p-3 space-y-0 w-full">
     <div className="flex justify-between items-center">
       <div className="w-1/3 h-10 bg-zinc-200 dark:bg-[#1D212C] rounded-xl animate-pulse" />
       <div className="w-48 h-10 bg-zinc-200 dark:bg-[#1D212C] rounded-xl animate-pulse" />
@@ -123,7 +123,7 @@ const LoadingSkeleton = () => (
       {[...Array(5)].map((_, i) => <div key={i} className="h-32 bg-zinc-200 dark:bg-[#1D212C] rounded-xl animate-pulse" />)}
     </div>
     <div className="h-28 bg-zinc-200 dark:bg-[#1D212C] rounded-xl animate-pulse" />
-    <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+    <div className="grid grid-cols-1 lg:grid-cols-2 gap-0">
       <div className="h-64 bg-zinc-200 dark:bg-[#1D212C] rounded-xl animate-pulse" />
       <div className="h-64 bg-zinc-200 dark:bg-[#1D212C] rounded-xl animate-pulse" />
     </div>
@@ -209,7 +209,7 @@ export default function BudgetLineDetails() {
   const isFavorable = varianceType === 'FAVORABLE' || (budgetLine.varianceAmount || 0) >= 0;
 
   return (
-    <div className="min-h-full bg-zinc-50/60 dark:bg-[#0F1117] pb-12">
+    <div className="min-h-full bg-zinc-50/60 dark:bg-[#0F1117] pb-0">
       {/* Sticky Header */}
       <div className="sticky top-0 z-20 bg-white dark:bg-[#161922] border-b border-zinc-200 dark:border-[#2A2F3D] shadow-xs">
         <div className="mx-auto max-w-7xl px-6 py-5">
@@ -292,7 +292,7 @@ export default function BudgetLineDetails() {
                   <TabIcon size={14} />
                   <span>{tab.label}</span>
                   {tab.count !== undefined && (
-                    <span className={`px-2 py-0.5 text-[8px] rounded-full font-extrabold ${isActive ? 'bg-zinc-700 dark:bg-blue-800 text-white' : 'bg-zinc-200 dark:bg-[#2A2F3D] text-zinc-700 dark:text-zinc-300'}`}>
+                    <span className={`px-2 py-0.5 text-[11px] rounded-full font-extrabold ${isActive ? 'bg-zinc-700 dark:bg-blue-800 text-white' : 'bg-zinc-200 dark:bg-[#2A2F3D] text-zinc-700 dark:text-zinc-300'}`}>
                       {tab.count}
                     </span>
                   )}
@@ -303,7 +303,7 @@ export default function BudgetLineDetails() {
         </div>
       </div>
 
-      <div className="mx-auto max-w-7xl px-6 py-6 space-y-6">
+      <div className="mx-auto max-w-7xl px-6 py-6 space-y-0">
         {/* Top Key Metrics */}
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-5 gap-4">
           <SummaryCard
@@ -348,8 +348,8 @@ export default function BudgetLineDetails() {
 
         {/* TAB 1: OVERVIEW & DETAILS */}
         {activeTab === 'overview' && (
-          <div className="space-y-6">
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div className="space-y-0">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-0">
               <DetailCard title="Budget Line & Financials" icon={BookOpen}>
                 <ReadOnlyField label="Budget Line ID" value={budgetLine.id} icon={Layers} />
                 <ReadOnlyField label="Budget Header ID" value={budgetLine.budgetHeaderId} icon={FolderTree} />
@@ -375,7 +375,7 @@ export default function BudgetLineDetails() {
               </DetailCard>
             </div>
 
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-0">
               <DetailCard title="Budget Header Context" icon={FolderTree}>
                 <ReadOnlyField label="Header Name" value={budgetHeader.budgetName} />
                 <ReadOnlyField label="Header Code" value={budgetHeader.budgetCode} />
@@ -399,9 +399,9 @@ export default function BudgetLineDetails() {
 
         {/* TAB 2: MONTHLY TREND & ANALYTICS */}
         {activeTab === 'analytics' && (
-          <div className="space-y-6">
+          <div className="space-y-0">
             {/* Monthly Trend Visual Breakdown */}
-            <div className="rounded-xl border border-zinc-200 dark:border-[#2A2F3D] bg-white dark:bg-[#161922] p-6 shadow-sm">
+            <div className="rounded-none border border-zinc-200 dark:border-[#2A2F3D] bg-[var(--color-surface)] p-3">
               <div className="flex items-center justify-between mb-6 pb-4 border-b border-zinc-100 dark:border-[#2A2F3D]">
                 <div>
                   <h2 className="text-xs font-bold uppercase tracking-[0.22em] text-zinc-900 dark:text-zinc-100">Monthly Allocation & Utilization Trend</h2>
@@ -419,7 +419,7 @@ export default function BudgetLineDetails() {
                     const itemAlloc = m.allocated || 0;
                     const itemPct = itemAlloc > 0 ? (itemUtil / itemAlloc) * 100 : 0;
                     return (
-                      <div key={idx} className="rounded-2xl border border-zinc-100 dark:border-[#2A2F3D] bg-zinc-50/70 dark:bg-[#1D212C] p-4 space-y-3">
+                      <div key={idx} className="rounded-none border border-zinc-100 dark:border-[#2A2F3D] bg-zinc-50/70 dark:bg-[#1D212C] p-4 space-y-3">
                         <div className="flex items-center justify-between">
                           <span className="text-sm font-bold text-zinc-900 dark:text-zinc-100">{m.month}</span>
                           <span className="text-xs font-semibold text-zinc-500 dark:text-zinc-400">{itemPct.toFixed(1)}%</span>
@@ -442,7 +442,7 @@ export default function BudgetLineDetails() {
             </div>
 
             {/* Performance Summary & Expense Analytics */}
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-0">
               <DetailCard title="Performance Summary Metrics" icon={TrendingUp}>
                 <ReadOnlyField label="Allocated Amount" value={formatCurrency(performanceSummary.allocatedAmount)} />
                 <ReadOnlyField label="Utilized Amount" value={formatCurrency(performanceSummary.utilizedAmount)} valueClass="text-emerald-700 dark:text-emerald-400" />
@@ -466,9 +466,9 @@ export default function BudgetLineDetails() {
 
         {/* TAB 3: RELATED DOCS & TRANSACTIONS */}
         {activeTab === 'documents' && (
-          <div className="space-y-6">
+          <div className="space-y-0">
             {/* Related Documents Grid */}
-            <div className="rounded-xl border border-zinc-200 dark:border-[#2A2F3D] bg-white dark:bg-[#161922] p-6 shadow-sm">
+            <div className="rounded-none border border-zinc-200 dark:border-[#2A2F3D] bg-[var(--color-surface)] p-3">
               <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.22em] text-zinc-900 dark:text-zinc-100 mb-6 pb-4 border-b border-zinc-100 dark:border-[#2A2F3D]">
                 <FileText size={16} className="text-zinc-500 dark:text-zinc-400" />
                 <span>Related Document Counters</span>
@@ -482,7 +482,7 @@ export default function BudgetLineDetails() {
                   { label: 'Credit Notes', count: relatedDocuments.creditNotes ?? 0 },
                   { label: 'Debit Notes', count: relatedDocuments.debitNotes ?? 0 }
                 ].map((doc, idx) => (
-                  <div key={idx} className="rounded-2xl border border-zinc-100 dark:border-[#2A2F3D] bg-zinc-50/70 dark:bg-[#1D212C] p-4 text-center">
+                  <div key={idx} className="rounded-none border border-zinc-100 dark:border-[#2A2F3D] bg-zinc-50/70 dark:bg-[#1D212C] p-4 text-center">
                     <p className="text-2xl font-bold text-zinc-900 dark:text-zinc-100">{doc.count}</p>
                     <p className="text-[11px] font-semibold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mt-1">{doc.label}</p>
                   </div>
@@ -491,7 +491,7 @@ export default function BudgetLineDetails() {
             </div>
 
             {/* Transactions Table */}
-            <div className="rounded-xl border border-zinc-200 dark:border-[#2A2F3D] bg-white dark:bg-[#161922] shadow-sm overflow-hidden">
+            <div className="rounded-none border border-zinc-200 dark:border-[#2A2F3D] bg-[var(--color-surface)] overflow-hidden">
               <div className="px-6 py-5 bg-zinc-50/70 dark:bg-[#1D212C] border-b border-zinc-200 dark:border-[#2A2F3D] flex items-center justify-between">
                 <div>
                   <h2 className="text-xs font-bold uppercase tracking-[0.22em] text-zinc-900 dark:text-zinc-100">Budget Transactions</h2>
@@ -535,7 +535,7 @@ export default function BudgetLineDetails() {
             </div>
 
             {/* Attachments Section */}
-            <div className="rounded-xl border border-zinc-200 dark:border-[#2A2F3D] bg-white dark:bg-[#161922] p-6 shadow-sm">
+            <div className="rounded-none border border-zinc-200 dark:border-[#2A2F3D] bg-[var(--color-surface)] p-3">
               <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.22em] text-zinc-900 dark:text-zinc-100 mb-6 pb-4 border-b border-zinc-100 dark:border-[#2A2F3D]">
                 <Paperclip size={16} className="text-zinc-500 dark:text-zinc-400" />
                 <span>Attachments</span>
@@ -545,7 +545,7 @@ export default function BudgetLineDetails() {
               ) : (
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                   {attachments.map((att, i) => (
-                    <div key={i} className="flex items-center justify-between p-3 rounded-2xl border border-zinc-100 dark:border-[#2A2F3D] bg-zinc-50 dark:bg-[#1D212C]">
+                    <div key={i} className="flex items-center justify-between p-3 rounded-none border border-zinc-100 dark:border-[#2A2F3D] bg-zinc-50 dark:bg-[#1D212C]">
                       <div className="flex items-center gap-2 truncate">
                         <Paperclip size={14} className="text-zinc-400 dark:text-zinc-500 shrink-0" />
                         <span className="text-xs font-medium text-zinc-800 dark:text-zinc-200 truncate">{att.fileName || `Attachment ${i + 1}`}</span>
@@ -563,8 +563,8 @@ export default function BudgetLineDetails() {
 
         {/* TAB 4: APPROVAL & AUDIT */}
         {activeTab === 'approval' && (
-          <div className="space-y-6">
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div className="space-y-0">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-0">
               <DetailCard title="Approval Workflow Details" icon={UserCheck}>
                 <ReadOnlyField label="Approval Status" value={approval.approvalStatus || 'APPROVED'} valueClass="text-emerald-700 dark:text-emerald-400 font-bold" />
                 <ReadOnlyField label="Approval Level" value={approval.approvalLevel ?? 1} />

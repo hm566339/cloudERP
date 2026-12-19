@@ -13,7 +13,6 @@ import {
   Zap,
   Radio,
   Layers,
-  Sparkles,
   Lock,
   Trash2,
   Sliders,
@@ -628,9 +627,9 @@ export default function IntegrationsPage() {
       />
 
       {/* Main Content Area: Focused Clean Table & Pagination (Matches Trial Balance) */}
-      <div className="flex-1 p-6 overflow-y-auto flex flex-col gap-5 min-h-0">
+      <div className="flex-1 p-0 overflow-y-auto flex flex-col gap-0 min-h-0">
         {/* Active CRM Automation Pipeline Strip */}
-        <div className="bg-white dark:bg-[#161922] rounded-xl border border-zinc-200 dark:border-[#2A2F3D] shadow-2xs shrink-0">
+        <div className="bg-white dark:bg-[#161922] rounded-none border border-zinc-200 dark:border-[#2A2F3D] shrink-0">
           <div className="px-4 py-3 flex flex-wrap items-center justify-between gap-3">
             <button
               type="button"

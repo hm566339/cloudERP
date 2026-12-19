@@ -493,7 +493,7 @@ export default function CustomerManagement() {
             </PageHeader>
 
             {/* Main Content Area */}
-              <div className="flex-1 p-2.5 sm:p-4 md:p-6 overflow-hidden flex flex-col min-h-0 min-w-0">
+ <div className="flex-1 overflow-hidden flex flex-col min-h-0 min-w-0">
                 <DataTable
                   permissionFeature="CUSTOMERS"
                   selectable

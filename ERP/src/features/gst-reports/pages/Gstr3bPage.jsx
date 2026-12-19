@@ -17,10 +17,10 @@ import {
 } from '../components';
 
 const SectionBox = ({ title, children }) => (
-  <div className="space-y-2.5">
-    <div className="flex items-center gap-2 pb-1 border-b border-zinc-200 dark:border-border-dark">
+  <div className="space-y-0 bg-[var(--color-surface)]">
+    <div className="flex items-center gap-2 px-3 py-2 bg-[var(--color-surface-2)] border-b border-[var(--color-border)]">
       <div className="w-1.5 h-3.5 bg-primary rounded-full" />
-      <h3 className="text-xs font-bold text-zinc-900 dark:text-[#E6E8EE] uppercase tracking-wider">
+      <h3 className="text-xs font-bold text-[var(--color-text-secondary)] uppercase tracking-wider">
         {title}
       </h3>
     </div>
@@ -29,17 +29,17 @@ const SectionBox = ({ title, children }) => (
 );
 
 const TaxMetricsCard = ({ title, fields = [], currency }) => (
-  <div className="bg-white dark:bg-card-dark rounded-xl border border-zinc-200 dark:border-border-dark shadow-2xs p-4 flex flex-col justify-between hover:border-zinc-300 dark:hover:border-zinc-700 transition-colors">
-    <h4 className="text-xs font-bold text-zinc-800 dark:text-[#E6E8EE] pb-2 border-b border-zinc-100 dark:border-border-dark mb-3 truncate">
+  <div className="bg-[var(--color-surface)] p-3 flex flex-col">
+    <h4 className="text-xs font-bold text-[var(--color-text-primary)] pb-2 border-b border-[var(--color-border)] mb-2.5 truncate">
       {title}
     </h4>
-    <div className="grid grid-cols-2 gap-3 mt-auto">
+    <div className="grid grid-cols-2 gap-3">
       {fields.map((f, idx) => (
         <div key={idx} className="min-w-0">
-          <p className="text-[8px] font-bold text-zinc-400 dark:text-[#A0A6B5] uppercase truncate mb-0.5">
+          <p className="text-[10px] font-bold text-[var(--color-text-muted)] uppercase truncate mb-0.5">
             {f.label}
           </p>
-          <p className={`text-xs sm:text-sm font-bold font-mono truncate ${f.color || 'text-zinc-900 dark:text-[#E6E8EE]'}`}>
+          <p className={`text-xs sm:text-sm font-bold font-mono truncate ${f.color || 'text-[var(--color-text-primary)]'}`}>
             {currency} {formatCurrency(f.value || 0)}
           </p>
         </div>
@@ -230,7 +230,7 @@ export default function Gstr3bPage() {
 
       <ModuleTabs tabs={gstTabs} />
 
-      <div className="p-6 space-y-6 flex-1">
+      <div className="p-0 space-y-0 flex-1">
         {/* Period & Parameter Filters */}
         <GstPeriodFilter
           period={{ month: filters.month, year: filters.year }}
@@ -355,7 +355,7 @@ export default function Gstr3bPage() {
 
             {/* Section 1: Outward Taxable Supplies */}
             <SectionBox title="Section 3.1: Details of Outward Supplies & Inward Liable to Reverse Charge">
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-0 divide-y sm:divide-y-0 sm:divide-x divide-[var(--color-border)] border-b border-[var(--color-border)]">
                 <TaxMetricsCard
                   title="Outward Taxable Supplies"
                   currency={currency}
@@ -402,7 +402,7 @@ export default function Gstr3bPage() {
 
             {/* Section 2: Input Tax Credit (ITC) */}
             <SectionBox title="Section 4: Eligible Input Tax Credit (ITC)">
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-0 divide-y sm:divide-y-0 sm:divide-x divide-[var(--color-border)] border-b border-[var(--color-border)]">
                 <TaxMetricsCard
                   title="Inward Reverse Charge ITC"
                   currency={currency}
@@ -440,7 +440,7 @@ export default function Gstr3bPage() {
 
             {/* Section 3: Inward Non-GST & Imports */}
             <SectionBox title="Section 5: Inward Non-GST Supplies & Imports">
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-0 divide-y sm:divide-y-0 sm:divide-x divide-[var(--color-border)] border-b border-[var(--color-border)]">
                 <TaxMetricsCard
                   title="Non-GST Outward Supplies"
                   currency={currency}
@@ -470,7 +470,7 @@ export default function Gstr3bPage() {
             </SectionBox>
 
             {/* Bottom Summary Bar */}
-            <div className="bg-white dark:bg-card-dark rounded-xl border border-zinc-200 dark:border-border-dark p-5 shadow-xs flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+            <div className="bg-white dark:bg-card-dark rounded-none border border-zinc-200 dark:border-border-dark p-3 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
               <div className="flex flex-wrap items-center gap-6">
                 <div>
                   <p className="text-[10px] font-bold text-zinc-400 dark:text-[#A0A6B5] uppercase tracking-wider mb-0.5">

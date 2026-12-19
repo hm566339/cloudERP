@@ -261,24 +261,24 @@ const SessionRow = ({ session, isAdminView = false }) => {
 
 return (
   <div
-    className="w-full max-w-none px-6 sm:px-8 py-6 space-y-6 animate-fade-in pb-12"
+    className="w-full max-w-none p-0 space-y-0 animate-fade-in pb-0 bg-[var(--color-surface)] min-h-full flex flex-col"
     style={{ width: '100%', maxWidth: 'none' }}
   >
     {/* ── Page Header ── */}
-    <div className="space-y-1">
-      <h1 className="text-[22px] sm:text-[24px] font-bold text-zinc-900 dark:text-[#E6E8EE] tracking-tight">Session Management</h1>
-      <p className="text-[13px] text-zinc-500 dark:text-[#A0A6B5]">
+    <div className="px-3 py-2.5 border-b border-[var(--color-border)] bg-[var(--color-surface)] space-y-0.5">
+      <h1 className="text-lg font-bold text-[var(--color-text-primary)] tracking-tight">Session Management</h1>
+      <p className="text-xs text-[var(--color-text-muted)]">
         Monitor current live connections, device categories and trigger security audits
       </p>
     </div>
 
     {/* ── Main Two-Column Layout ── */}
-    <div className="grid grid-cols-1 xl:grid-cols-[minmax(0,1fr)_340px] 2xl:grid-cols-[minmax(0,1fr)_360px] gap-5 items-start">
+    <div className="flex-1 grid grid-cols-1 xl:grid-cols-[minmax(0,1fr)_340px] 2xl:grid-cols-[minmax(0,1fr)_360px] gap-0 divide-y xl:divide-y-0 xl:divide-x divide-[var(--color-border)]">
       {/* ── Left Column: My Sessions & Company Sessions ── */}
-      <div className="space-y-5 min-w-0">
+      <div className="space-y-0 min-w-0 divide-y divide-[var(--color-border)]">
         {/* My Sessions Card */}
-        <div className="bg-white dark:bg-[#161922] rounded-xl border border-zinc-200/90 dark:border-[#2A2F3D] shadow-2xs overflow-hidden">
-          <div className="px-5 py-3.5 border-b border-zinc-100 dark:border-[#2A2F3D] flex items-center justify-between bg-zinc-50/60 dark:bg-[#1D212C]">
+        <div className="bg-[var(--color-surface)] rounded-none overflow-hidden">
+          <div className="px-3 py-2 border-b border-[var(--color-border)] flex items-center justify-between bg-[var(--color-surface-2)]/60">
             <div className="flex items-center gap-2">
               <Shield className="text-[var(--color-primary)] dark:text-primary" size={17} />
               <h3 className="font-bold text-xs uppercase tracking-wider text-zinc-700 dark:text-[#E6E8EE]">My Sessions</h3>
@@ -324,7 +324,7 @@ return (
 
           {/* Company / Organization Sessions (For Admins) */ }
           {(isSuperAdmin || selectedCompany?.id || (isOrgAdmin && orgId)) && (
-          <div className="bg-white dark:bg-[#161922] rounded-xl border border-zinc-200/90 dark:border-[#2A2F3D] shadow-2xs overflow-hidden">
+          <div className="bg-white dark:bg-[#161922] rounded-none border border-zinc-200/90 dark:border-[#2A2F3D] overflow-hidden">
               <div className="px-5 py-3.5 border-b border-zinc-100 dark:border-[#2A2F3D] flex items-center justify-between bg-zinc-50/60 dark:bg-[#1D212C] flex-wrap gap-2">
                 <div className="flex items-center gap-2">
                   <Monitor className="text-[var(--color-primary)] dark:text-primary" size={17} />
@@ -426,7 +426,7 @@ return (
         {/* ── Right Column: Session Details & Danger Zone ── */}
         <div className="space-y-5 min-w-0">
           {/* Session Details Panel */}
-          <div className="bg-white dark:bg-[#161922] rounded-xl border border-zinc-200/90 dark:border-[#2A2F3D] shadow-2xs p-5 space-y-4">
+          <div className="bg-white dark:bg-[#161922] rounded-none border border-zinc-200/90 dark:border-[#2A2F3D] p-3 space-y-4">
             <h3 className="font-bold text-xs uppercase tracking-wider text-zinc-700 dark:text-[#E6E8EE] border-b border-zinc-100 dark:border-[#2A2F3D] pb-2.5">
               Session Details
             </h3>
@@ -503,7 +503,7 @@ return (
 
           {/* Danger Zone Panel */}
           {isSuperAdmin && (
-            <div className="bg-rose-50/40 dark:bg-rose-950/20 rounded-xl border border-rose-200/80 dark:border-rose-900/40 shadow-2xs p-5 space-y-3.5">
+            <div className="bg-rose-50/40 dark:bg-rose-950/20 rounded-none border-t border-rose-200/80 dark:border-rose-900/40 p-3 space-y-3">
               <div className="flex items-center gap-2 text-rose-800 dark:text-rose-400 border-b border-rose-200/60 dark:border-rose-900/40 pb-2.5">
                 <ShieldAlert size={17} className="text-rose-600 dark:text-rose-400 shrink-0" />
                 <h3 className="font-bold text-xs uppercase tracking-wider">Danger Zone</h3>

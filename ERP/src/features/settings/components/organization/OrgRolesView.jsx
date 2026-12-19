@@ -1061,7 +1061,7 @@ export default function OrgRolesView({ organization, companies = [] }) {
   // Render
   // ───────────────────────────────────────────────────────────────────────────
   return (
-    <div className="w-full flex-1 flex flex-col min-h-full bg-zinc-50/50 dark:bg-[#0F1117] relative">
+    <div className="w-full flex-1 flex flex-col min-h-full bg-[var(--color-surface)] relative">
       {/* ── Page Header ── */}
       <PageHeader
         title="Role Management"
@@ -1078,9 +1078,9 @@ export default function OrgRolesView({ organization, companies = [] }) {
       </PageHeader>
 
       {/* ── Main Two-Column Layout ── */}
-      <div className="w-full grid grid-cols-1 md:grid-cols-12 gap-6 p-6 items-start">
+      <div className="w-full grid grid-cols-1 md:grid-cols-12 gap-0 divide-y md:divide-y-0 md:divide-x divide-[var(--color-border)] items-start flex-1">
         {/* ── LEFT PANEL: Role Template List ── */}
-        <div className="md:col-span-4 lg:col-span-3 flex flex-col bg-white dark:bg-[#161922] rounded-xl border border-zinc-200/90 dark:border-[#2A2F3D] shadow-sm md:sticky md:top-6 self-start overflow-hidden">
+        <div className="md:col-span-4 lg:col-span-3 flex flex-col bg-white dark:bg-[#161922] rounded-none border border-zinc-200/90 dark:border-[#2A2F3D] md:sticky md:top-6 self-start overflow-hidden">
           <div className="p-4 border-b border-zinc-100 dark:border-[#2A2F3D] bg-zinc-50/50 dark:bg-[#1D212C]/60 shrink-0">
             <h3 className="font-semibold text-zinc-800 dark:text-zinc-200 mb-1">Roles</h3>
             <p className="text-xs text-zinc-500 dark:text-zinc-400 mb-4">
@@ -1185,7 +1185,7 @@ export default function OrgRolesView({ organization, companies = [] }) {
         </div>
 
         {/* ── RIGHT PANEL: Permissions Matrix & Role Details ── */}
-        <div className="md:col-span-8 lg:col-span-9 flex flex-col bg-white dark:bg-[#161922] rounded-xl border border-zinc-200/90 dark:border-[#2A2F3D] shadow-sm">
+        <div className="md:col-span-8 lg:col-span-9 flex flex-col bg-white dark:bg-[#161922] rounded-none border border-zinc-200/90 dark:border-[#2A2F3D]">
           {selectedRoleData ? (
             <>
               {/* Role Header */}
@@ -1953,7 +1953,7 @@ export default function OrgRolesView({ organization, companies = [] }) {
                 0;
 
               return (
-                <div className="p-3 rounded-lg border border-zinc-200 dark:border-[#2A2F3D] bg-white dark:bg-[#161922] text-xs space-y-2">
+                <div className="p-3 rounded-none border border-zinc-200 dark:border-[#2A2F3D] bg-white dark:bg-[#161922] text-xs space-y-2">
                   <div className="flex items-center justify-between font-semibold border-b border-zinc-100 dark:border-[#2A2F3D] pb-1.5">
                     <span>Impact Summary</span>
                     <div className="flex gap-2 text-[11px]">

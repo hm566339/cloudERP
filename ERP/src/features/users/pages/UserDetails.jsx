@@ -365,7 +365,7 @@ export default function UserDetails() {
   /* ── Error / not-found state ── */
   if (isError || !user) {
     return (
-      <div className="p-8 mt-12 max-w-lg mx-auto bg-white dark:bg-[#161922] rounded-xl border border-rose-200 dark:border-rose-900/60 shadow-sm text-center animate-fade-in">
+      <div className="p-8 mt-12 max-w-lg mx-auto bg-[var(--color-surface)] rounded-none border border-rose-200 dark:border-rose-900/60 text-center animate-fade-in">
         <div className="w-12 h-12 bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 rounded-lg flex items-center justify-center mx-auto mb-4">
           <AlertCircle size={24} />
         </div>
@@ -458,7 +458,7 @@ export default function UserDetails() {
     : (user.permissions?.length ? user.permissions : []);
 
   return (
-    <div className="flex-1 min-h-0 overflow-y-auto animate-fade-in pb-12 bg-zinc-50/30">
+    <div className="flex-1 min-h-0 overflow-y-auto animate-fade-in pb-0 bg-zinc-50/30">
       {/* ── EntityHeader (sticky, matching CustomerDetails) ── */}
       <EntityHeader
         onBack={() => navigate(-1)}
@@ -473,13 +473,13 @@ export default function UserDetails() {
       />
 
       {/* ── Page Body ── */}
-      <div className="max-w-[1280px] mx-auto px-4 md:px-8 mt-6">
-        <div className="flex flex-col lg:flex-row gap-8">
+      <div className="w-full">
+        <div className="flex flex-col lg:flex-row gap-0">
 
           {/* ══════════════════════════════════════════════════════════
              LEFT SIDEBAR (30%) — Information Card
           ══════════════════════════════════════════════════════════ */}
-          <div className="w-full lg:w-[30%] space-y-5">
+          <div className="w-full lg:w-72 xl:w-80 shrink-0 space-y-0 lg:border-r lg:border-[var(--color-border)] bg-[var(--color-surface)]">
             <InfoCard
               title="User Information"
               icon={User}
@@ -499,7 +499,7 @@ export default function UserDetails() {
             >
               {isEditingInfo ? (
                 /* Edit Mode */
-                <div className="space-y-4 animate-fade-in">
+                <div className="space-y-0 animate-fade-in">
                   <div>
                     <label className="text-[10px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5] mb-1 block">
                       Full Name
@@ -593,7 +593,7 @@ export default function UserDetails() {
                 </div>
               ) : (
                 /* View Mode */
-                <div className="space-y-4">
+                <div className="space-y-0">
                   <InfoField label="Full Name" value={user.fullName || '-'} />
                   <InfoField label="Username" value={user.username || '-'} mono />
                   <InfoField label="Employee ID" value={user.empId || '-'} mono highlight />
@@ -630,7 +630,7 @@ export default function UserDetails() {
                       <p className="text-[10px] font-bold uppercase tracking-wider text-zinc-400 dark:text-[#6B7184] mb-1.5">
                         Onboarding Notes
                       </p>
-                      <div className="bg-amber-50/70 border border-amber-200/80 rounded-lg p-3 text-xs text-zinc-700 leading-relaxed whitespace-pre-wrap">
+                      <div className="bg-amber-50/70 border border-amber-200/80 rounded-none p-3 text-xs text-zinc-700 leading-relaxed whitespace-pre-wrap">
                         {user.notes}
                       </div>
                     </div>
@@ -666,7 +666,7 @@ export default function UserDetails() {
           {/* ══════════════════════════════════════════════════════════
              RIGHT CONTENT (70%) — Roles, Portals, Sessions, Permissions
           ══════════════════════════════════════════════════════════ */}
-          <div className="w-full lg:w-[70%] space-y-6">
+          <div className="w-full lg:flex-1 min-w-0 space-y-0 bg-[var(--color-surface)] flex flex-col">
 
             {/* 1. System Roles */}
             <InfoCard
@@ -893,7 +893,7 @@ export default function UserDetails() {
             >
               {/* Subtle Loading indicator */}
               {isEffectiveLoading && !effectiveData && (
-                <div className="flex items-center justify-center py-6 text-zinc-400 gap-2 mb-4 bg-zinc-50 rounded-xl border border-zinc-100">
+                <div className="flex items-center justify-center py-6 text-zinc-400 gap-2 mb-4 bg-zinc-50 rounded-none border border-zinc-100">
                   <Loader2 size={16} className="animate-spin text-emerald-600" />
                   <span className="text-xs">Loading effective permissions from SSO...</span>
                 </div>
@@ -901,7 +901,7 @@ export default function UserDetails() {
 
               {/* Error Banner */}
               {effectiveError && (
-                <div className="p-3 mb-5 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-xs flex items-center justify-between">
+                <div className="p-3 mb-5 rounded-none bg-amber-50 border border-amber-200 text-amber-800 text-xs flex items-center justify-between">
                   <span>{effectiveError}</span>
                   <button
                     onClick={fetchEffectivePermissions}
@@ -957,7 +957,7 @@ export default function UserDetails() {
                     ))}
                   </div>
                 ) : (
-                  <div className="border border-dashed border-zinc-200 rounded-xl p-6 text-center bg-zinc-50/50">
+                  <div className="border border-dashed border-zinc-200 rounded-none p-3 text-center bg-zinc-50/50">
                     <Layers size={20} className="mx-auto mb-2 text-zinc-300" />
                     <p className="text-xs font-semibold text-zinc-600">No effective features found</p>
                     <p className="text-[11px] text-zinc-400 mt-0.5">Assign roles or grant direct features to see effective features here.</p>
@@ -977,7 +977,7 @@ export default function UserDetails() {
                 </div>
 
                 {effectivePermissions.length > 0 ? (
-                  <div className="overflow-x-auto rounded-xl border border-zinc-200 shadow-2xs">
+                  <div className="overflow-x-auto rounded-none border border-zinc-200 shadow-2xs">
                     <table className="w-full text-xs min-w-[560px]">
                       <thead>
                         <tr className="border-b border-zinc-200 bg-zinc-50/80">
@@ -1028,7 +1028,7 @@ export default function UserDetails() {
                     </table>
                   </div>
                 ) : (
-                  <div className="border border-dashed border-zinc-200 rounded-xl p-6 text-center bg-zinc-50/50">
+                  <div className="border border-dashed border-zinc-200 rounded-none p-3 text-center bg-zinc-50/50">
                     <Key size={20} className="mx-auto mb-2 text-zinc-300" />
                     <p className="text-xs font-semibold text-zinc-600">No effective action permissions found</p>
                     <p className="text-[11px] text-zinc-400 mt-0.5">Configure role permissions or grant direct permissions to see effective action permissions here.</p>

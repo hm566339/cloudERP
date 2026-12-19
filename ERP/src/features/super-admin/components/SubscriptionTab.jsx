@@ -12,7 +12,6 @@ import {
   FileText,
   DollarSign,
   Lock,
-  Sparkles,
 } from 'lucide-react';
 import {
   getAdminOrganizationSubscription,
@@ -76,7 +75,7 @@ export default function SubscriptionTab({ organizationId, org }) {
 
   if (loading) {
     return (
-      <div className="bg-white dark:bg-[#161922] rounded-2xl border border-zinc-200/90 dark:border-[#2A2F3D] shadow-2xs p-8 flex items-center justify-center">
+      <div className="bg-white dark:bg-[#161922] rounded-none border border-zinc-200/90 dark:border-[#2A2F3D] p-8 flex items-center justify-center">
         <div className="flex items-center gap-2.5 text-xs text-zinc-500 dark:text-[#A0A6B5] font-semibold">
           <RefreshCw size={16} className="animate-spin text-zinc-700 dark:text-[#E6E8EE]" />
           <span>Loading organization subscription & billing telemetry...</span>
@@ -117,7 +116,7 @@ export default function SubscriptionTab({ organizationId, org }) {
       </div>
 
       {/* ── Subscription Status Overview Card ── */}
-      <div className="bg-white dark:bg-[#161922] rounded-2xl border border-zinc-200/90 dark:border-[#2A2F3D] shadow-2xs p-6 space-y-6">
+      <div className="bg-white dark:bg-[#161922] rounded-none border border-zinc-200/90 dark:border-[#2A2F3D] p-3 space-y-6">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-zinc-100 dark:border-[#2A2F3D] pb-4">
           <div className="flex items-center gap-3.5">
             <div className="w-11 h-11 rounded-2xl bg-zinc-100 dark:bg-[#1D212C] border border-zinc-200/80 dark:border-[#2A2F3D] flex items-center justify-center text-zinc-800 dark:text-[#E6E8EE] shadow-2xs">
@@ -199,7 +198,7 @@ export default function SubscriptionTab({ organizationId, org }) {
       </div>
 
       {/* ── Payments & Transaction History ── */}
-      <div className="bg-white dark:bg-[#161922] rounded-2xl border border-zinc-200/90 dark:border-[#2A2F3D] shadow-2xs p-6 space-y-4">
+      <div className="bg-white dark:bg-[#161922] rounded-none border border-zinc-200/90 dark:border-[#2A2F3D] p-3 space-y-4">
         <div className="flex items-center justify-between border-b border-zinc-100 dark:border-[#2A2F3D] pb-3">
           <div className="flex items-center gap-2">
             <div className="w-7 h-7 rounded-lg bg-zinc-100 dark:bg-[#1D212C] text-zinc-700 dark:text-[#A0A6B5] flex items-center justify-center">
@@ -266,7 +265,7 @@ export default function SubscriptionTab({ organizationId, org }) {
       </div>
 
       {/* ── Generated Invoices ── */}
-      <div className="bg-white dark:bg-[#161922] rounded-2xl border border-zinc-200/90 dark:border-[#2A2F3D] shadow-2xs p-6 space-y-4">
+      <div className="bg-white dark:bg-[#161922] rounded-none border border-zinc-200/90 dark:border-[#2A2F3D] p-3 space-y-4">
         <div className="flex items-center justify-between border-b border-zinc-100 dark:border-[#2A2F3D] pb-3">
           <div className="flex items-center gap-2">
             <div className="w-7 h-7 rounded-lg bg-zinc-100 dark:bg-[#1D212C] text-zinc-700 dark:text-[#A0A6B5] flex items-center justify-center">

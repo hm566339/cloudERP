@@ -7,7 +7,6 @@ import {
   Layout,
   Check,
   RotateCcw,
-  Sparkles,
   Eye,
   ChevronRight,
   CreditCard,
@@ -474,10 +473,10 @@ export default function OrgAppearanceView({ organization }) {
       </PageHeader>
 
       {/* Main Content Area */}
-      <div className="flex-1 p-6 overflow-y-auto space-y-6 w-full animate-fade-in">
+      <div className="flex-1 p-0 overflow-y-auto space-y-0 w-full animate-fade-in">
 
       {/* ── Organization Theme Isolation Banner ── */}
-      <div className="p-4 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
+      <div className="p-4 rounded-none border border-[var(--color-border)] bg-[var(--color-surface)] flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
         <div className="flex items-center gap-3">
           <div className="w-9 h-9 rounded-lg bg-[var(--color-surface-2)] flex items-center justify-center text-[var(--color-primary)]">
             <Building2 size={18} />
@@ -1093,7 +1092,7 @@ export default function OrgAppearanceView({ organization }) {
                 </div>
 
                 {/* Preview Box */}
-                <div className="h-20 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] flex items-center justify-center p-2 relative">
+                <div className="h-20 rounded-none border border-[var(--color-border)] bg-[var(--color-surface)] flex items-center justify-center p-2 relative">
                   {draftBranding?.faviconUrl ? (
                     <div className="w-8 h-8 rounded border border-[var(--color-border)] p-1 bg-white shadow-2xs flex items-center justify-center">
                       <img
@@ -1205,7 +1204,7 @@ export default function OrgAppearanceView({ organization }) {
                         <label className="text-[10px] font-bold text-[var(--color-text-secondary)] uppercase tracking-wider block truncate">
                           {token.label}
                         </label>
-                        <div className="flex items-center gap-2 p-1.5 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)]">
+                        <div className="flex items-center gap-2 p-1.5 rounded-none border border-[var(--color-border)] bg-[var(--color-surface)]">
                           <input
                             type="color"
                             value={currentColor}
@@ -1230,7 +1229,7 @@ export default function OrgAppearanceView({ organization }) {
 
         {/* ── RIGHT COLUMN: Interactive Live Preview (5 cols on xl, sticky) ── */}
         <div className="xl:col-span-5 sticky top-20 space-y-4">
-          <div className="bg-[var(--color-surface)] p-5 rounded-2xl border border-[var(--color-border)] shadow-sm space-y-4">
+          <div className="bg-[var(--color-surface)] p-3 rounded-none border border-[var(--color-border)] space-y-4">
             <div className="flex items-center justify-between pb-3 border-b border-[var(--color-border)]">
               <div className="flex items-center gap-2">
                 <Eye size={16} className="text-[var(--color-primary)]" />
@@ -1489,7 +1488,6 @@ export default function OrgAppearanceView({ organization }) {
                   </>
                 ) : (
                   <>
-                    <Sparkles size={14} />
                     <span>{isSaving ? 'Applying...' : 'Apply Appearance Globally'}</span>
                   </>
                 )}

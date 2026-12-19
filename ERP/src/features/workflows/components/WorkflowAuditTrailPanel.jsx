@@ -7,7 +7,7 @@ import { workflowAuditApi } from '../services/workflowService';
 
 function InfoRow({ icon: Icon, label, value }) {
   return (
-    <div className="flex items-center justify-between rounded-xl border border-zinc-200 dark:border-[#2A2F3D] bg-white dark:bg-[#161922] p-3 shadow-sm">
+    <div className="flex items-center justify-between rounded-none border border-zinc-200 dark:border-[#2A2F3D] bg-white dark:bg-[#161922] p-3">
       <span className="flex items-center gap-2 text-xs font-semibold text-zinc-600 dark:text-[#A0A6B5]">
         <Icon size={14} className="text-zinc-700 dark:text-[#E6E8EE]" />
         {label}
@@ -66,7 +66,7 @@ export default function WorkflowAuditTrailPanel({ companyId, module, selectedId,
         </p>
       )}
       {entries.length > 0 && (
-        <div className="divide-y divide-zinc-100 dark:divide-[#2A2F3D] rounded-xl border border-zinc-200 dark:border-[#2A2F3D] bg-white dark:bg-[#161922] shadow-sm overflow-hidden">
+        <div className="divide-y divide-zinc-100 dark:divide-[#2A2F3D] rounded-none border border-zinc-200 dark:border-[#2A2F3D] bg-white dark:bg-[#161922] overflow-hidden">
           {entries.map((entry) => (
             <div key={entry.id || `${entry.performedAt}-${entry.actionType}`} className="flex items-start gap-3 p-3 hover:bg-zinc-50/50 dark:hover:bg-[#1D212C]/50 transition-colors">
               <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-zinc-900 dark:bg-blue-500" />

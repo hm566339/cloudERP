@@ -893,7 +893,7 @@ export default function PurchaseOrderCreate({ initialData }) {
 
           {/* 3. ORDER SUMMARY (pinned to bottom of right column) */}
           <div className="p-4 border-t border-zinc-200 dark:border-border-dark bg-zinc-50/40 dark:bg-transparent mt-auto flex-none">
-            <div className="bg-white dark:bg-card-dark p-3.5 rounded-xl border border-zinc-200 dark:border-border-dark shadow-2xs space-y-2.5">
+            <div className="bg-white dark:bg-card-dark p-3.5 rounded-none border border-zinc-200 dark:border-border-dark space-y-2.5">
               <div className="flex items-center justify-between pb-2 border-b border-zinc-100 dark:border-[#2A2F3D]">
                 <h3 className="text-xs font-bold text-zinc-800 dark:text-zinc-200 uppercase tracking-wider">ORDER SUMMARY</h3>
                 <span className="text-[10px] font-medium text-zinc-500 dark:text-zinc-400 bg-zinc-50 dark:bg-surface-dark border border-zinc-200 dark:border-border-dark px-2 py-0.5 rounded-full">
@@ -978,7 +978,7 @@ export default function PurchaseOrderCreate({ initialData }) {
       ═══════════════════════════════════════════════════════════════════ */}
       {showDiscardModal && (
         <div className="fixed inset-0 z-[120] flex items-center justify-center bg-black/40">
-          <div className="w-full max-w-sm bg-white dark:bg-card-dark rounded-xl shadow-sm border border-zinc-200 dark:border-border-dark p-6 animate-fade-in">
+          <div className="w-full max-w-sm bg-white dark:bg-card-dark rounded-none border border-zinc-200 dark:border-border-dark p-3 animate-fade-in">
             <h2 className="text-base font-semibold text-zinc-900">Discard unsaved changes?</h2>
             <p className="mt-2 text-sm text-zinc-500">
               Your changes will be lost if you leave without saving.

@@ -7,7 +7,7 @@ export default function AuditInformation({ createdAt, createdBy, updatedAt, upda
   if (!createdAt && !createdBy && !updatedAt && !updatedBy) return null;
 
   return (
-    <div className="bg-white dark:bg-[#161922] rounded-xl shadow-sm border border-zinc-200 dark:border-[#2A2F3D] overflow-hidden mb-6">
+    <div className="bg-white dark:bg-[#161922] rounded-none border border-zinc-200 dark:border-[#2A2F3D] overflow-hidden mb-6">
       <button 
         onClick={() => setIsExpanded(!isExpanded)}
         className="w-full px-5 py-4 border-b border-zinc-100 dark:border-[#2A2F3D] bg-zinc-50/50 dark:bg-[#1D212C] flex items-center justify-between hover:bg-zinc-50 dark:hover:bg-[#222736] transition-colors"

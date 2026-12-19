@@ -245,7 +245,7 @@ export default function ExpenseReportsTab({ companyId }) {
       {/* KPI Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {/* CARD 1 */}
-        <div className="p-4 bg-white dark:bg-[#161922] rounded-xl border border-zinc-200 dark:border-[#2A2F3D] shadow-xs relative overflow-hidden group hover:border-zinc-300 dark:hover:border-zinc-700 transition-colors">
+        <div className="p-4 bg-white dark:bg-[#161922] rounded-none border border-zinc-200 dark:border-[#2A2F3D] relative overflow-hidden group hover:border-zinc-300 dark:hover:border-zinc-700 transition-colors">
           <div className="absolute top-0 right-0 p-4 opacity-5 group-hover:opacity-10 transition-opacity">
             <IndianRupee size={48} />
           </div>
@@ -268,7 +268,7 @@ export default function ExpenseReportsTab({ companyId }) {
         </div>
 
         {/* CARD 2 */}
-        <div className="p-4 bg-white dark:bg-[#161922] rounded-xl border border-zinc-200 dark:border-[#2A2F3D] shadow-xs relative overflow-hidden group hover:border-zinc-300 dark:hover:border-zinc-700 transition-colors">
+        <div className="p-4 bg-white dark:bg-[#161922] rounded-none border border-zinc-200 dark:border-[#2A2F3D] relative overflow-hidden group hover:border-zinc-300 dark:hover:border-zinc-700 transition-colors">
           <div className="absolute top-0 right-0 p-4 opacity-5 group-hover:opacity-10 transition-opacity">
             <LayoutDashboard size={48} />
           </div>
@@ -289,7 +289,7 @@ export default function ExpenseReportsTab({ companyId }) {
         </div>
 
         {/* CARD 3 */}
-        <div className="p-4 bg-white dark:bg-[#161922] rounded-xl border border-zinc-200 dark:border-[#2A2F3D] shadow-xs relative overflow-hidden group hover:border-zinc-300 dark:hover:border-zinc-700 transition-colors">
+        <div className="p-4 bg-white dark:bg-[#161922] rounded-none border border-zinc-200 dark:border-[#2A2F3D] relative overflow-hidden group hover:border-zinc-300 dark:hover:border-zinc-700 transition-colors">
           <div className="absolute top-0 right-0 p-4 opacity-5 group-hover:opacity-10 transition-opacity">
             <RotateCcw size={48} />
           </div>
@@ -310,7 +310,7 @@ export default function ExpenseReportsTab({ companyId }) {
         </div>
 
         {/* CARD 4 */}
-        <div className="p-4 bg-white dark:bg-[#161922] rounded-xl border border-zinc-200 dark:border-[#2A2F3D] shadow-xs relative overflow-hidden group hover:border-zinc-300 dark:hover:border-zinc-700 transition-colors">
+        <div className="p-4 bg-white dark:bg-[#161922] rounded-none border border-zinc-200 dark:border-[#2A2F3D] relative overflow-hidden group hover:border-zinc-300 dark:hover:border-zinc-700 transition-colors">
            <div className="absolute top-0 right-0 p-4 opacity-5 group-hover:opacity-10 transition-opacity">
             <ShoppingCart size={48} />
           </div>
@@ -332,7 +332,7 @@ export default function ExpenseReportsTab({ companyId }) {
       </div>
 
       {/* Advanced Filter Bar */}
-      <div className="p-4 bg-white dark:bg-[#161922] rounded-xl border border-zinc-200 dark:border-[#2A2F3D] shadow-sm space-y-3">
+      <div className="p-4 bg-white dark:bg-[#161922] rounded-none border border-zinc-200 dark:border-[#2A2F3D] space-y-3">
         <div className="flex items-center justify-between">
           <h3 className="text-xs font-bold text-zinc-700 dark:text-[#E6E8EE] uppercase tracking-wider flex items-center gap-1.5">
             <BarChart3 size={14} className="text-zinc-500 dark:text-[#A0A6B5]" />
@@ -424,7 +424,7 @@ export default function ExpenseReportsTab({ companyId }) {
       </div>
 
       {/* Tabs */}
-      <div className="bg-white dark:bg-[#161922] rounded-xl border border-zinc-200 dark:border-[#2A2F3D] shadow-sm overflow-hidden flex flex-col">
+      <div className="bg-white dark:bg-[#161922] rounded-none border border-zinc-200 dark:border-[#2A2F3D] overflow-hidden flex flex-col">
         <div className="flex items-center overflow-x-auto border-b border-zinc-200 dark:border-[#2A2F3D] hide-scrollbar">
           <button
             onClick={() => { setActiveTab('staff-driver'); setPagination(p => ({...p, page: 0})); }}

@@ -22,7 +22,7 @@ export function ReimbursementApproveModal({ isOpen, onClose, reimbursement, onCo
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-zinc-950/60 backdrop-blur-[2px] p-4 animate-in fade-in duration-150">
-      <div className="bg-white dark:bg-[#161922] rounded-xl shadow-lg border border-zinc-200 dark:border-[#2A2F3D] w-full max-w-md overflow-hidden animate-in zoom-in-95 duration-200">
+      <div className="bg-white dark:bg-[#161922] rounded-none shadow-lg border border-zinc-200 dark:border-[#2A2F3D] w-full max-w-md overflow-hidden animate-in zoom-in-95 duration-200">
         <div className="flex items-center justify-between px-5 py-4 border-b border-zinc-200 dark:border-[#2A2F3D] bg-emerald-50/50 dark:bg-emerald-950/20">
           <div className="flex items-center gap-2.5">
             <div className="w-8 h-8 rounded-lg bg-emerald-600 text-white flex items-center justify-center">
@@ -115,7 +115,7 @@ export function ReimbursementRejectModal({ isOpen, onClose, reimbursement, onCon
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-zinc-950/60 backdrop-blur-[2px] p-4 animate-in fade-in duration-150">
-      <div className="bg-white dark:bg-[#161922] rounded-xl shadow-lg border border-zinc-200 dark:border-[#2A2F3D] w-full max-w-md overflow-hidden animate-in zoom-in-95 duration-200">
+      <div className="bg-white dark:bg-[#161922] rounded-none shadow-lg border border-zinc-200 dark:border-[#2A2F3D] w-full max-w-md overflow-hidden animate-in zoom-in-95 duration-200">
         <div className="flex items-center justify-between px-5 py-4 border-b border-zinc-200 dark:border-[#2A2F3D] bg-rose-50/50 dark:bg-rose-950/20">
           <div className="flex items-center gap-2.5">
             <div className="w-8 h-8 rounded-lg bg-rose-600 text-white flex items-center justify-center">
@@ -191,7 +191,7 @@ export function ReimbursementCancelModal({ isOpen, onClose, reimbursement, onCon
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-zinc-950/60 backdrop-blur-[2px] p-4 animate-in fade-in duration-150">
-      <div className="bg-white dark:bg-[#161922] rounded-xl shadow-lg border border-zinc-200 dark:border-[#2A2F3D] w-full max-w-sm overflow-hidden animate-in zoom-in-95 duration-200">
+      <div className="bg-white dark:bg-[#161922] rounded-none shadow-lg border border-zinc-200 dark:border-[#2A2F3D] w-full max-w-sm overflow-hidden animate-in zoom-in-95 duration-200">
         <div className="p-5 space-y-3 text-center">
           <div className="w-10 h-10 rounded-full bg-amber-100 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400 flex items-center justify-center mx-auto">
             <AlertTriangle size={20} />
@@ -231,7 +231,7 @@ export function ReimbursementDeleteModal({ isOpen, onClose, reimbursement, onCon
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-zinc-950/60 backdrop-blur-[2px] p-4 animate-in fade-in duration-150">
-      <div className="bg-white dark:bg-[#161922] rounded-xl shadow-lg border border-zinc-200 dark:border-[#2A2F3D] w-full max-w-sm overflow-hidden animate-in zoom-in-95 duration-200">
+      <div className="bg-white dark:bg-[#161922] rounded-none shadow-lg border border-zinc-200 dark:border-[#2A2F3D] w-full max-w-sm overflow-hidden animate-in zoom-in-95 duration-200">
         <div className="p-5 space-y-3 text-center">
           <div className="w-10 h-10 rounded-full bg-rose-100 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 flex items-center justify-center mx-auto">
             <Trash2 size={20} />

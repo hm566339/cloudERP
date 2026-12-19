@@ -7,7 +7,6 @@ import {
   TrendingUp,
   CheckCircle,
   ExternalLink,
-  Sparkles,
 } from 'lucide-react';
 import CrmTabCard from '../CrmTabCard';
 import { InfoField } from '../../../../../components/common/InfoCard';
@@ -51,7 +50,7 @@ export default function LeadConversionSection({ lead, companyId, onOpenConvert }
         <div className="p-6 rounded-xl bg-gradient-to-r from-blue-50 to-indigo-50 dark:from-[#1D212C] dark:to-[#161922] border border-blue-200/80 dark:border-[#2A2F3D] flex flex-col md:flex-row md:items-center justify-between gap-5 shadow-xs">
           <div className="space-y-1.5 max-w-xl">
             <div className="flex items-center gap-2">
-              <Sparkles size={16} className="text-primary" />
+              <ArrowRightLeft size={16} className="text-primary" />
               <h3 className="text-sm font-bold text-zinc-900 dark:text-[#E6E8EE]">
                 Ready to Convert this Qualified Prospect?
               </h3>

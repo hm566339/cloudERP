@@ -4,7 +4,6 @@ import {
   CheckCircle2,
   AlertCircle,
   Clock,
-  Sparkles,
   Building2,
   FileText,
   DollarSign,
@@ -35,9 +34,9 @@ export default function LeadOverviewSection({ lead, onEditInquiry }) {
   const progressBg = isHot ? 'bg-rose-500' : isWarm ? 'bg-amber-500' : 'bg-blue-500';
 
   return (
-    <div className="space-y-5 animate-fade-in">
+    <div className="space-y-0 animate-fade-in">
       {/* 1. Lead Score & Qualification Health */}
-      <div className="bg-white dark:bg-[#161922] p-6 rounded-xl border border-zinc-200 dark:border-[#2A2F3D] shadow-sm">
+      <div className="bg-[var(--color-surface)] p-3 rounded-none border border-zinc-200 dark:border-[#2A2F3D]">
         <div className="flex items-center justify-between mb-4">
           <h3 className="text-sm font-bold text-zinc-800 dark:text-[#E6E8EE] flex items-center gap-2">
             <Flame size={16} className={isHot ? 'text-rose-500' : 'text-amber-500'} />
@@ -139,12 +138,12 @@ export default function LeadOverviewSection({ lead, onEditInquiry }) {
           )
         }
       >
-        <div className="space-y-4">
+        <div className="space-y-0">
           <div>
             <p className="text-[10px] font-bold uppercase tracking-wider text-zinc-400 dark:text-[#6B7184] mb-1.5">
               Inquiry / Requirement Notes
             </p>
-            <div className="p-4 rounded-xl bg-zinc-50 dark:bg-[#1D212C] border border-zinc-200/70 dark:border-[#2A2F3D] text-sm text-zinc-700 dark:text-[#E6E8EE] whitespace-pre-wrap leading-relaxed font-sans">
+            <div className="p-4 rounded-none bg-zinc-50 dark:bg-[#1D212C] border border-zinc-200/70 dark:border-[#2A2F3D] text-sm text-zinc-700 dark:text-[#E6E8EE] whitespace-pre-wrap leading-relaxed font-sans">
               {lead.rawInquiryText ||
                 lead.notes ||
                 lead.inquiryDetails ||

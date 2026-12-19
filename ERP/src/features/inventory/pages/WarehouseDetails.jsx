@@ -11,6 +11,11 @@ import {
   WAREHOUSE_TYPES 
 } from '../../../api/inventory';
 import RequirePermission from '../../../components/common/RequirePermission';
+import DetailsPageHeader from '../../../components/common/DetailsPageHeader';
+import DetailsTabs from '../../../components/common/DetailsTabs';
+import DetailsSection from '../../../components/common/DetailsSection';
+import KeyValueGrid from '../../../components/common/KeyValueGrid';
+import PageContainer from '../../../components/layout/PageContainer';
 import WarehouseFormModal from '../components/WarehouseFormModal';
 import WarehouseLocationManagement from '../components/WarehouseLocationManagement';
 import { useAppDispatch } from '../../../app/hooks';
@@ -80,7 +85,7 @@ export default function WarehouseDetails() {
       : (error?.message || "Warehouse Not Found");
 
     return (
-      <div className="p-8 mt-6 max-w-lg mx-auto bg-white dark:bg-card-dark rounded-xl border border-rose-200 dark:border-rose-900/40 shadow-sm text-center animate-fade-in">
+      <div className="p-8 mt-6 max-w-lg mx-auto bg-white dark:bg-card-dark rounded-none border border-rose-200 dark:border-rose-900/40 shadow-sm text-center animate-fade-in">
         <div className="w-12 h-12 bg-rose-50 text-rose-600 rounded-lg flex items-center justify-center mx-auto mb-4">
           <AlertCircle size={24} />
         </div>
@@ -107,188 +112,84 @@ export default function WarehouseDetails() {
   ];
 
   return (
-    <div className="animate-fade-in pb-12 bg-zinc-50/30 min-h-screen">
-      {/* Sticky Header Section */}
-      <div className="sticky top-0 z-40 bg-white dark:bg-card-dark border-b border-zinc-200 dark:border-border-dark shadow-sm pt-4 pb-0 mb-6">
-        <div className="max-w-5xl mx-auto px-4 md:px-8">
-          <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-4">
-            
-            <div className="flex items-center gap-4">
-              <button 
-                onClick={() => navigate('..', { relative: 'path' })}
-                className="w-8 h-8 flex items-center justify-center rounded-lg hover:bg-zinc-100 text-zinc-500 transition-colors"
-              >
-                <ArrowLeft size={20} />
-              </button>
-              
-              <div className="flex items-center gap-4">
-                <div className="w-12 h-12 bg-blue-50 text-blue-600 rounded-xl flex items-center justify-center shrink-0 border border-blue-100">
-                  <WarehouseIcon size={24} />
-                </div>
-                <div>
-                  <div className="flex items-center gap-3">
-                    <h1 className="text-2xl font-bold text-zinc-900 tracking-tight">
-                      {warehouse.warehouseName}
-                    </h1>
-                    <span className={`px-2.5 py-0.5 rounded-md text-xs font-bold uppercase tracking-wider border ${
-                      warehouse.status === 'ACTIVE' ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 
-                      'bg-rose-50 text-rose-700 border-rose-200'
-                    }`}>
-                      {warehouse.status || 'ACTIVE'}
-                    </span>
-                  </div>
-                  <p className="text-sm font-mono text-zinc-500 mt-0.5">Code: {warehouse.warehouseCode}</p>
-                </div>
-              </div>
-            </div>
+    <div className="pb-0 bg-[var(--color-bg)] min-h-full">
+      <DetailsPageHeader
+        onBack={() => navigate('..', { relative: 'path' })}
+        title={warehouse.warehouseName}
+        badge={{ status: warehouse.status || 'ACTIVE' }}
+        metadata={[{ icon: WarehouseIcon, label: `Code: ${warehouse.warehouseCode || '-'}` }]}
+        actions={[
+          {
+            label: 'Edit',
+            icon: Edit2,
+            variant: 'primary',
+            onClick: () => setIsEditModalOpen(true),
+            permission: { module: 'INVENTORY', action: 'EDIT' },
+          },
+          {
+            label: 'Delete',
+            icon: Trash2,
+            variant: 'danger',
+            onClick: handleDelete,
+            permission: { module: 'INVENTORY', action: 'DELETE' },
+          },
+        ]}
+        bottomSlot={<DetailsTabs tabs={TABS} activeTab={activeTab} onChange={setActiveTab} />}
+      />
 
-            <div className="flex items-center gap-3 w-full md:w-auto">
-              <RequirePermission module="INVENTORY" action="EDIT">
-                <button 
-                  onClick={() => setIsEditModalOpen(true)}
-                  className="flex-1 md:flex-none flex items-center justify-center gap-2 px-4 py-2 bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] hover:bg-zinc-50 text-zinc-700 rounded-lg text-sm font-semibold transition-colors shadow-2xs"
-                >
-                  <Edit2 size={16} /> Edit
-                </button>
-              </RequirePermission>
-              
-              <RequirePermission module="INVENTORY" action="DELETE">
-                <button 
-                  onClick={handleDelete}
-                  className="flex items-center justify-center gap-2 px-3 py-2 bg-white dark:bg-card-dark border border-rose-200 dark:border-rose-900/40 hover:bg-rose-50 dark:hover:bg-rose-950/30 text-rose-600 dark:text-rose-400 rounded-lg text-sm font-semibold transition-colors shadow-2xs"
-                  title="Delete Warehouse"
-                >
-                  <Trash2 size={16} />
-                </button>
-              </RequirePermission>
-            </div>
-          </div>
-
-          {/* Navigation Tabs */}
-          <div className="flex overflow-x-auto hide-scrollbar">
-            {TABS.map((tab, index) => {
-              const Icon = tab.icon;
-              return (
-                <button
-                  key={tab.id}
-                  onClick={() => setActiveTab(tab.id)}
-                  className={`flex items-center gap-2 py-3 px-1 mr-8 border-b-2 font-medium text-sm transition-colors whitespace-nowrap ${
-                    activeTab === tab.id 
-                      ? 'border-primary text-primary' 
-                      : 'border-transparent text-zinc-500 hover:text-zinc-700 hover:border-zinc-300'
-                  }`}
-                >
-                  <Icon size={16} className={activeTab === tab.id ? 'text-primary' : 'text-zinc-400'} />
-                  {tab.label}
-                </button>
-              );
-            })}
-          </div>
-        </div>
-      </div>
-
-      <div className="max-w-5xl mx-auto px-4 md:px-8">
+      <PageContainer maxWidth="w-full">
         {activeTab === 'overview' && (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 animate-slide-up">
-            
-            {/* Basic Info Card */}
-            <div className="bg-white dark:bg-[#161922] rounded-xl border border-zinc-200 dark:border-[#2A2F3D] shadow-sm overflow-hidden">
-              <div className="p-4 border-b border-zinc-100 dark:border-[#2A2F3D] bg-zinc-50 dark:bg-[#1D212C]/50">
-                <h3 className="font-semibold text-zinc-800 flex items-center gap-2 text-sm">
-                  <WarehouseIcon size={16} className="text-zinc-400" /> Basic Information
-                </h3>
-              </div>
-              <div className="p-5">
-                <dl className="space-y-4">
-                  <div className="grid grid-cols-3 gap-4 border-b border-zinc-50 pb-4">
-                    <dt className="text-xs font-semibold text-zinc-500 uppercase tracking-wider">Type</dt>
-                    <dd className="col-span-2 text-sm font-medium text-zinc-900">{getTypeName(warehouse.warehouseType)}</dd>
-                  </div>
-                  <div className="grid grid-cols-3 gap-4 border-b border-zinc-50 pb-4">
-                    <dt className="text-xs font-semibold text-zinc-500 uppercase tracking-wider">Name</dt>
-                    <dd className="col-span-2 text-sm font-medium text-zinc-900">{warehouse.warehouseName}</dd>
-                  </div>
-                  <div className="grid grid-cols-3 gap-4">
-                    <dt className="text-xs font-semibold text-zinc-500 uppercase tracking-wider">Status</dt>
-                    <dd className="col-span-2 text-sm font-medium text-zinc-900">{warehouse.status || 'ACTIVE'}</dd>
-                  </div>
-                </dl>
-              </div>
-            </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <DetailsSection title="Basic Information" icon={WarehouseIcon}>
+              <KeyValueGrid
+                className="lg:grid-cols-2 xl:grid-cols-2"
+                items={[
+                  { label: 'Type', value: getTypeName(warehouse.warehouseType) },
+                  { label: 'Name', value: warehouse.warehouseName },
+                  { label: 'Status', value: warehouse.status || 'ACTIVE' },
+                ]}
+              />
+            </DetailsSection>
 
-            {/* Address Card */}
-            <div className="bg-white dark:bg-[#161922] rounded-xl border border-zinc-200 dark:border-[#2A2F3D] shadow-sm overflow-hidden">
-              <div className="p-4 border-b border-zinc-100 dark:border-[#2A2F3D] bg-zinc-50 dark:bg-[#1D212C]/50">
-                <h3 className="font-semibold text-zinc-800 flex items-center gap-2 text-sm">
-                  <MapPin size={16} className="text-zinc-400" /> Location Details
-                </h3>
-              </div>
-              <div className="p-5">
-                <dl className="space-y-4">
-                  <div className="grid grid-cols-3 gap-4 border-b border-zinc-50 pb-4">
-                    <dt className="text-xs font-semibold text-zinc-500 uppercase tracking-wider">Street</dt>
-                    <dd className="col-span-2 text-sm text-zinc-900">
-                      {warehouse.addressLine1}
-                      {warehouse.addressLine2 && <><br/>{warehouse.addressLine2}</>}
-                    </dd>
-                  </div>
-                  <div className="grid grid-cols-3 gap-4 border-b border-zinc-50 pb-4">
-                    <dt className="text-xs font-semibold text-zinc-500 uppercase tracking-wider">City/State</dt>
-                    <dd className="col-span-2 text-sm text-zinc-900">{warehouse.city}, {warehouse.state}</dd>
-                  </div>
-                  <div className="grid grid-cols-3 gap-4 border-b border-zinc-50 pb-4">
-                    <dt className="text-xs font-semibold text-zinc-500 uppercase tracking-wider">Country</dt>
-                    <dd className="col-span-2 text-sm text-zinc-900">{warehouse.country}</dd>
-                  </div>
-                  <div className="grid grid-cols-3 gap-4">
-                    <dt className="text-xs font-semibold text-zinc-500 uppercase tracking-wider">PIN/Zip</dt>
-                    <dd className="col-span-2 text-sm text-zinc-900">{warehouse.pinCode}</dd>
-                  </div>
-                </dl>
-              </div>
-            </div>
-
+            <DetailsSection title="Location Details" icon={MapPin}>
+              <KeyValueGrid
+                className="lg:grid-cols-2 xl:grid-cols-2"
+                items={[
+                  {
+                    label: 'Street',
+                    value: [warehouse.addressLine1, warehouse.addressLine2].filter(Boolean).join(', '),
+                    className: 'sm:col-span-2',
+                  },
+                  { label: 'City / State', value: [warehouse.city, warehouse.state].filter(Boolean).join(', ') },
+                  { label: 'Country', value: warehouse.country },
+                  { label: 'PIN / Zip', value: warehouse.pinCode, mono: true },
+                ]}
+              />
+            </DetailsSection>
           </div>
         )}
 
         {activeTab === 'locations' && (
-          <div className="animate-slide-up">
+          <div>
             <WarehouseLocationManagement warehouseId={id} />
           </div>
         )}
 
         {activeTab === 'audit' && (
-          <div className="bg-white dark:bg-[#161922] rounded-xl border border-zinc-200 dark:border-[#2A2F3D] shadow-sm overflow-hidden p-6 animate-slide-up">
-            <h3 className="font-semibold text-zinc-800 mb-6 text-sm">System Information</h3>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-              <div>
-                <p className="text-xs font-semibold text-zinc-500 uppercase tracking-wider mb-1">Created At</p>
-                <p className="text-sm text-zinc-900">{new Date(warehouse.createdAt).toLocaleString()}</p>
-              </div>
-              <div>
-                <p className="text-xs font-semibold text-zinc-500 uppercase tracking-wider mb-1">Created By</p>
-                <p className="text-sm font-mono text-zinc-600">{warehouse.createdBy || 'System'}</p>
-              </div>
-              <div>
-                <p className="text-xs font-semibold text-zinc-500 uppercase tracking-wider mb-1">Last Updated</p>
-                <p className="text-sm text-zinc-900">{new Date(warehouse.updatedAt).toLocaleString()}</p>
-              </div>
-              <div>
-                <p className="text-xs font-semibold text-zinc-500 uppercase tracking-wider mb-1">Last Updated By</p>
-                <p className="text-sm font-mono text-zinc-600">{warehouse.updatedBy || 'System'}</p>
-              </div>
-              <div>
-                <p className="text-xs font-semibold text-zinc-500 uppercase tracking-wider mb-1">Record ID</p>
-                <p className="text-sm font-mono text-zinc-600">{warehouse.id}</p>
-              </div>
-              <div>
-                <p className="text-xs font-semibold text-zinc-500 uppercase tracking-wider mb-1">Version</p>
-                <p className="text-sm text-zinc-900">{warehouse.version}</p>
-              </div>
-            </div>
-          </div>
+          <DetailsSection title="System Information" icon={FileText}>
+            <KeyValueGrid
+              items={[
+                { label: 'Created At', value: warehouse.createdAt ? new Date(warehouse.createdAt).toLocaleString() : '-' },
+                { label: 'Created By', value: warehouse.createdBy || 'System', mono: true },
+                { label: 'Last Updated', value: warehouse.updatedAt ? new Date(warehouse.updatedAt).toLocaleString() : '-' },
+                { label: 'Last Updated By', value: warehouse.updatedBy || 'System', mono: true },
+                { label: 'Record ID', value: warehouse.id, mono: true },
+                { label: 'Version', value: warehouse.version },
+              ]}
+            />
+          </DetailsSection>
         )}
-      </div>
+      </PageContainer>
 
       <WarehouseFormModal
         isOpen={isEditModalOpen}

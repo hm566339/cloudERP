@@ -74,8 +74,8 @@ export default function CrmDetailShell({
   /* ── 2. Error / Not-Found State ── */
   if (error || notFound) {
     return (
-      <div className="animate-fade-in pb-12 bg-[var(--color-bg)] min-h-screen pt-12">
-        <div className="p-8 max-w-lg mx-auto bg-[var(--color-surface)] rounded-xl border border-rose-200 dark:border-rose-800/40 shadow-sm text-center">
+      <div className="animate-fade-in pb-0 bg-[var(--color-bg)] min-h-screen pt-12">
+        <div className="p-8 max-w-lg mx-auto bg-[var(--color-surface)] rounded-none border border-rose-200 dark:border-rose-800/40 shadow-sm text-center">
           <div className="w-12 h-12 bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 rounded-lg flex items-center justify-center mx-auto mb-4">
             <AlertCircle size={24} />
           </div>
@@ -101,7 +101,7 @@ export default function CrmDetailShell({
 
   /* ── 3. Detail Page Layout ── */
   return (
-    <div className={`animate-fade-in pb-12 bg-[var(--color-bg)] min-h-screen ${className}`}>
+    <div className={`animate-fade-in pb-0 bg-[var(--color-bg)] min-h-screen ${className}`}>
       {/* Sticky Header with Identity + Actions + KPI Strip */}
       <EntityHeader
         onBack={handleBack}
@@ -114,15 +114,15 @@ export default function CrmDetailShell({
       />
 
       {/* Page Body Container */}
-      <div className="max-w-[1440px] mx-auto px-4 lg:px-6 mt-5">
-        <div className="flex flex-col lg:flex-row gap-6">
+      <div className="w-full px-4 lg:px-6 mt-5">
+        <div className="flex flex-col lg:flex-row gap-0">
           {/* Left Sidebar (30%) */}
-          <div className="w-full lg:w-[30%] space-y-5">
+          <div className="w-full lg:w-72 xl:w-80 shrink-0 space-y-0 lg:border-r lg:border-[var(--color-border)] bg-[var(--color-surface)]">
             {sidebar}
           </div>
 
           {/* Right Content Area (70%) */}
-          <div className="w-full lg:w-[70%] space-y-5">
+          <div className="w-full lg:flex-1 min-w-0 space-y-0 bg-[var(--color-surface)] flex flex-col">
             {/* Sticky Tab Navigation */}
             {tabs.length > 0 && (
               <CrmDetailTabs
@@ -133,7 +133,7 @@ export default function CrmDetailShell({
             )}
 
             {/* Tab Content Panels */}
-            <div className="min-h-[400px] space-y-5">
+            <div className="min-h-[400px] space-y-0">
               {children}
             </div>
           </div>

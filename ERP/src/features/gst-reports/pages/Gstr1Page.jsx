@@ -231,7 +231,7 @@ export default function Gstr1Page() {
 
       <ModuleTabs tabs={gstTabs} />
 
-      <div className="p-6 space-y-6 flex-1">
+      <div className="p-0 space-y-0 flex-1">
         {/* Period & Parameter Filters */}
         <GstPeriodFilter
           period={{ month: filters.month, year: filters.year }}
@@ -322,7 +322,7 @@ export default function Gstr1Page() {
         <GstKpiCards cards={summaryCards} currency={currency} isLoading={isLoading} />
 
         {/* Main Data Table */}
-        <div className="bg-white dark:bg-card-dark rounded-xl border border-zinc-200 dark:border-border-dark shadow-xs flex flex-col overflow-hidden">
+        <div className="bg-white dark:bg-card-dark rounded-none border border-zinc-200 dark:border-border-dark flex flex-col overflow-hidden">
           <div className="flex-1 overflow-x-auto custom-scrollbar">
             <table className="w-full text-left text-sm whitespace-nowrap" aria-label="GSTR-1 Records">
               <thead className="bg-zinc-50 dark:bg-[#161922] border-b border-zinc-200 dark:border-[#2A2F3D] text-zinc-600 dark:text-[#A0A6B5] font-semibold text-xs sticky top-0 z-20">

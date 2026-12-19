@@ -30,7 +30,7 @@ const VoucherOverview = ({ voucher }) => {
     ? Math.round(((voucher.totalAllocatedAmount || 0) / voucher.paymentAmount) * 100) 
     : 0;
   return (
-    <div className="p-5 bg-white dark:bg-card-dark border border-zinc-100 dark:border-border-dark rounded-xl shadow-sm m-4 mb-2 animate-in fade-in slide-in-from-top-2">
+    <div className="p-3 bg-white dark:bg-card-dark border border-zinc-100 dark:border-border-dark rounded-none m-4 mb-2 animate-in fade-in slide-in-from-top-2">
       <div className="flex items-center justify-between mb-4 pb-4 border-b border-zinc-100 dark:border-[#2A2F3D]">
         <div className="flex items-center gap-3">
           <span className="font-mono text-xs font-bold px-2.5 py-1 bg-zinc-100 text-zinc-800 rounded border border-zinc-200">
@@ -303,7 +303,7 @@ export default function PaymentVouchers() {
       <ModuleTabs tabs={purchaseTabs} />
 
       <div className="p-6 overflow-hidden">
-        <div className="bg-white dark:bg-card-dark rounded-xl shadow-sm border border-zinc-200 dark:border-border-dark overflow-hidden">
+        <div className="bg-white dark:bg-card-dark rounded-none border border-zinc-200 dark:border-border-dark overflow-hidden">
           {/* Filter Bar Section */}
           <div className="p-4 border-b border-zinc-200 dark:border-border-dark bg-white dark:bg-card-dark space-y-3">
             <form onSubmit={(e) => { e.preventDefault(); refetch(); }}>

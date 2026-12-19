@@ -403,7 +403,7 @@ const rowActions = useMemo(() => [
 
 // Expanded sub-row
 const renderExpandedRow = (perm) => (
-  <div className="grid grid-cols-2 md:grid-cols-4 gap-6 p-2 text-xs">
+  <div className="grid grid-cols-2 md:grid-cols-4 gap-3 p-2 text-xs">
     <div className="space-y-1">
       <span className="font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">Feature Code</span>
       <p className="font-mono text-zinc-800 dark:text-zinc-200">{perm.featureName || '-'}</p>
@@ -433,7 +433,7 @@ const handleResetFilters = () => {
 };
 
 return (
-  <div className="flex flex-col h-full bg-zinc-50/50 dark:bg-[#0F1117] min-w-0 min-h-0">
+  <div className="flex flex-col h-full bg-[var(--color-surface)] min-w-0 min-h-0">
     <PageHeader
       title="Permission Management"
       description="Central matrix of module, feature, and action access rights"
@@ -449,7 +449,7 @@ return (
     </PageHeader>
 
     {/* Main Content Area */}
-    <div className="flex-1 p-6 overflow-hidden flex flex-col min-w-0 min-h-0">
+ <div className="flex-1 overflow-hidden flex flex-col min-w-0 min-h-0">
       <DataTable
         permissionFeature="ROLE_PERMISSIONS"
         selectable

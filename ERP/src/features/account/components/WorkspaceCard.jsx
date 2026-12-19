@@ -15,7 +15,7 @@ export default function WorkspaceCard({ onClick, isOpen }) {
 
   if (loading && !company) {
     return (
-      <div className="flex items-center gap-3 p-2 rounded-xl bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D]/60 animate-pulse">
+      <div className="flex items-center gap-3 p-2 rounded-none bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D]/60 animate-pulse">
         <div className="w-9 h-9 rounded-lg bg-zinc-100 dark:bg-[#222736] shrink-0" />
         <div className="flex-1 space-y-1.5">
           <div className="h-3.5 w-24 bg-zinc-100 dark:bg-[#222736] rounded" />

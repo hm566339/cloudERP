@@ -160,7 +160,7 @@ export default function BudgetHeaderDetails() {
 
   if (isLoading) {
     return (
-      <div className="p-6 space-y-6 bg-zinc-50 dark:bg-[#0F1117] min-h-screen">
+      <div className="p-3 space-y-0 bg-zinc-50 dark:bg-[#0F1117] min-h-screen">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="space-y-3 w-full md:w-2/3">
             <div className="h-10 w-2/3 rounded-xl bg-zinc-100 dark:bg-[#1D212C] animate-pulse" />
@@ -180,13 +180,13 @@ export default function BudgetHeaderDetails() {
           <StatCardSkeleton />
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          <div className="bg-white dark:bg-[#161922] rounded-xl border border-zinc-200 dark:border-[#2A2F3D] p-6"><TableSkeleton rows={4} columns={1} /></div>
-          <div className="bg-white dark:bg-[#161922] rounded-xl border border-zinc-200 dark:border-[#2A2F3D] p-6"><TableSkeleton rows={4} columns={1} /></div>
-          <div className="bg-white dark:bg-[#161922] rounded-xl border border-zinc-200 dark:border-[#2A2F3D] p-6"><TableSkeleton rows={4} columns={1} /></div>
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-0">
+          <div className="bg-[var(--color-surface)] rounded-none border border-zinc-200 dark:border-[#2A2F3D] p-3"><TableSkeleton rows={4} columns={1} /></div>
+          <div className="bg-[var(--color-surface)] rounded-none border border-zinc-200 dark:border-[#2A2F3D] p-3"><TableSkeleton rows={4} columns={1} /></div>
+          <div className="bg-[var(--color-surface)] rounded-none border border-zinc-200 dark:border-[#2A2F3D] p-3"><TableSkeleton rows={4} columns={1} /></div>
         </div>
 
-        <div className="bg-white dark:bg-[#161922] rounded-xl border border-zinc-200 dark:border-[#2A2F3D] overflow-hidden"><TableSkeleton rows={5} columns={8} /></div>
+        <div className="bg-[var(--color-surface)] rounded-none border border-zinc-200 dark:border-[#2A2F3D] overflow-hidden"><TableSkeleton rows={5} columns={8} /></div>
       </div>
     );
   }
@@ -257,27 +257,27 @@ export default function BudgetHeaderDetails() {
 
       <PageContainer maxWidth="wide" className="space-y-6">
         <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-          <div className="rounded-xl border border-zinc-200 dark:border-[#2A2F3D] bg-white dark:bg-[#161922] p-5 sm:p-6 shadow-sm">
+          <div className="rounded-none border border-zinc-200 dark:border-[#2A2F3D] bg-[var(--color-surface)] p-3 sm:p-3">
             <p className="text-[10px] font-bold uppercase tracking-[0.24em] text-zinc-500 dark:text-zinc-400">Total Budget</p>
             <p className="mt-4 text-3xl font-semibold text-zinc-900 dark:text-zinc-100">{formatCurrency(metrics.totalBudget)}</p>
           </div>
-          <div className="rounded-xl border border-zinc-200 dark:border-[#2A2F3D] bg-white dark:bg-[#161922] p-5 sm:p-6 shadow-sm">
+          <div className="rounded-none border border-zinc-200 dark:border-[#2A2F3D] bg-[var(--color-surface)] p-3 sm:p-3">
             <p className="text-[10px] font-bold uppercase tracking-[0.24em] text-zinc-500 dark:text-zinc-400">Total Allocated</p>
             <p className="mt-4 text-2xl sm:text-3xl font-semibold text-zinc-900 dark:text-zinc-100">{formatCurrency(metrics.totalAllocated)}</p>
           </div>
-          <div className="rounded-xl border border-zinc-200 dark:border-[#2A2F3D] bg-white dark:bg-[#161922] p-5 sm:p-6 shadow-sm">
+          <div className="rounded-none border border-zinc-200 dark:border-[#2A2F3D] bg-[var(--color-surface)] p-3 sm:p-3">
             <p className="text-[10px] font-bold uppercase tracking-[0.24em] text-zinc-500 dark:text-zinc-400">Total Utilized</p>
             <p className="mt-4 text-2xl sm:text-3xl font-semibold text-emerald-700 dark:text-emerald-400">{formatCurrency(metrics.totalUtilized)}</p>
           </div>
-          <div className="rounded-xl border border-zinc-200 dark:border-[#2A2F3D] bg-white dark:bg-[#161922] p-5 sm:p-6 shadow-sm">
+          <div className="rounded-none border border-zinc-200 dark:border-[#2A2F3D] bg-[var(--color-surface)] p-3 sm:p-3">
             <p className="text-[10px] font-bold uppercase tracking-[0.24em] text-zinc-500 dark:text-zinc-400">Remaining Budget</p>
             <p className="mt-4 text-2xl sm:text-3xl font-semibold text-amber-700 dark:text-amber-400">{formatCurrency(effectiveRemaining)}</p>
           </div>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          <div className="space-y-6">
-            <div className="rounded-xl border border-zinc-200 dark:border-[#2A2F3D] bg-white dark:bg-[#161922] p-6 shadow-sm">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-0">
+          <div className="space-y-0">
+            <div className="rounded-none border border-zinc-200 dark:border-[#2A2F3D] bg-[var(--color-surface)] p-3">
               <h2 className="text-sm font-semibold uppercase tracking-[0.22em] text-zinc-900 dark:text-zinc-100">Basic Information</h2>
               <div className="mt-6 grid grid-cols-1 gap-4 text-sm text-zinc-700 dark:text-zinc-300 sm:grid-cols-2">
                 <div>
@@ -307,7 +307,7 @@ export default function BudgetHeaderDetails() {
               </div>
             </div>
 
-            <div className="rounded-xl border border-zinc-200 dark:border-[#2A2F3D] bg-white dark:bg-[#161922] p-6 shadow-sm">
+            <div className="rounded-none border border-zinc-200 dark:border-[#2A2F3D] bg-[var(--color-surface)] p-3">
               <div className="flex items-center justify-between">
                 <div>
                   <h2 className="text-sm font-semibold uppercase tracking-[0.22em] text-zinc-900 dark:text-zinc-100">Financial Summary</h2>
@@ -315,7 +315,7 @@ export default function BudgetHeaderDetails() {
                 </div>
                 <PieChart size={20} className="text-zinc-400" />
               </div>
-              <div className="mt-6 space-y-5">
+              <div className="mt-6 space-y-0">
                 <div className="space-y-2">
                   <div className="flex justify-between text-sm text-zinc-700 dark:text-zinc-300">
                     <span>Utilization %</span>
@@ -347,39 +347,39 @@ export default function BudgetHeaderDetails() {
             </div>
           </div>
 
-          <div className="xl:col-span-2 space-y-6">
+          <div className="xl:col-span-2 space-y-0">
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-              <div className="rounded-xl border border-zinc-200 dark:border-[#2A2F3D] bg-white dark:bg-[#161922] p-6 shadow-sm">
+              <div className="rounded-none border border-zinc-200 dark:border-[#2A2F3D] bg-[var(--color-surface)] p-3">
                 <p className="text-[11px] uppercase tracking-[0.24em] text-zinc-500 dark:text-zinc-400">Total Budget Lines</p>
                 <p className="mt-4 text-3xl font-semibold text-zinc-900 dark:text-zinc-100">{budgetLines.length}</p>
               </div>
-              <div className="rounded-xl border border-zinc-200 dark:border-[#2A2F3D] bg-white dark:bg-[#161922] p-6 shadow-sm">
+              <div className="rounded-none border border-zinc-200 dark:border-[#2A2F3D] bg-[var(--color-surface)] p-3">
                 <p className="text-[11px] uppercase tracking-[0.24em] text-zinc-500 dark:text-zinc-400">Highest Allocation</p>
                 <p className="mt-4 text-3xl font-semibold text-blue-700 dark:text-blue-400">{formatCurrency(metrics.highestAllocation)}</p>
               </div>
-              <div className="rounded-xl border border-zinc-200 dark:border-[#2A2F3D] bg-white dark:bg-[#161922] p-6 shadow-sm">
+              <div className="rounded-none border border-zinc-200 dark:border-[#2A2F3D] bg-[var(--color-surface)] p-3">
                 <p className="text-[11px] uppercase tracking-[0.24em] text-zinc-500 dark:text-zinc-400">Highest Utilization</p>
                 <p className="mt-4 text-3xl font-semibold text-emerald-700 dark:text-emerald-400">{formatPct(metrics.highestUtilization)}</p>
               </div>
-              <div className="rounded-xl border border-zinc-200 dark:border-[#2A2F3D] bg-white dark:bg-[#161922] p-6 shadow-sm">
+              <div className="rounded-none border border-zinc-200 dark:border-[#2A2F3D] bg-[var(--color-surface)] p-3">
                 <p className="text-[11px] uppercase tracking-[0.24em] text-zinc-500 dark:text-zinc-400">Average Utilization</p>
                 <p className="mt-4 text-3xl font-semibold text-zinc-900 dark:text-zinc-100">{formatPct(metrics.averageUtilization)}</p>
               </div>
-              <div className="rounded-xl border border-zinc-200 dark:border-[#2A2F3D] bg-white dark:bg-[#161922] p-6 shadow-sm">
+              <div className="rounded-none border border-zinc-200 dark:border-[#2A2F3D] bg-[var(--color-surface)] p-3">
                 <p className="text-[11px] uppercase tracking-[0.24em] text-zinc-500 dark:text-zinc-400">Total Variance</p>
                 <p className="mt-4 text-3xl font-semibold text-zinc-900 dark:text-zinc-100">{formatCurrency(metrics.totalVariance)}</p>
               </div>
-              <div className="rounded-xl border border-zinc-200 dark:border-[#2A2F3D] bg-white dark:bg-[#161922] p-6 shadow-sm">
+              <div className="rounded-none border border-zinc-200 dark:border-[#2A2F3D] bg-[var(--color-surface)] p-3">
                 <p className="text-[11px] uppercase tracking-[0.24em] text-zinc-500 dark:text-zinc-400">Positive Variance</p>
                 <p className="mt-4 text-3xl font-semibold text-emerald-700 dark:text-emerald-400">{formatCurrency(metrics.positiveVariance)}</p>
               </div>
-              <div className="rounded-xl border border-zinc-200 dark:border-[#2A2F3D] bg-white dark:bg-[#161922] p-6 shadow-sm">
+              <div className="rounded-none border border-zinc-200 dark:border-[#2A2F3D] bg-[var(--color-surface)] p-3">
                 <p className="text-[11px] uppercase tracking-[0.24em] text-zinc-500 dark:text-zinc-400">Negative Variance</p>
                 <p className="mt-4 text-3xl font-semibold text-red-700 dark:text-red-400">{formatCurrency(metrics.negativeVariance)}</p>
               </div>
             </div>
 
-            <div className="rounded-xl border border-zinc-200 dark:border-[#2A2F3D] bg-white dark:bg-[#161922] p-6 shadow-sm">
+            <div className="rounded-none border border-zinc-200 dark:border-[#2A2F3D] bg-[var(--color-surface)] p-3">
               <div className="flex flex-wrap items-center justify-between gap-4">
                 <div>
                   <h2 className="text-sm font-semibold uppercase tracking-[0.22em] text-zinc-900 dark:text-zinc-100">Budget Utilization Chart</h2>
@@ -390,7 +390,7 @@ export default function BudgetHeaderDetails() {
                 </span>
               </div>
 
-              <div className="mt-6 space-y-4">
+              <div className="mt-6 space-y-0">
                 {budgetLines.map((line) => {
                   const utilization = line.allocatedAmount > 0 ? ((line.utilizedAmount || 0) / line.allocatedAmount) * 100 : 0;
                   return (
@@ -408,7 +408,7 @@ export default function BudgetHeaderDetails() {
               </div>
             </div>
 
-            <div className="rounded-xl border border-zinc-200 dark:border-[#2A2F3D] bg-white dark:bg-[#161922] p-6 shadow-sm">
+            <div className="rounded-none border border-zinc-200 dark:border-[#2A2F3D] bg-[var(--color-surface)] p-3">
               <div className="flex items-center justify-between gap-4 mb-4">
                 <div>
                   <h2 className="text-sm font-semibold uppercase tracking-[0.22em] text-zinc-900 dark:text-zinc-100">Top Consuming Accounts</h2>
@@ -440,7 +440,7 @@ export default function BudgetHeaderDetails() {
               </div>
             </div>
 
-            <div className="rounded-xl border border-zinc-200 dark:border-[#2A2F3D] bg-white dark:bg-[#161922] p-6 shadow-sm">
+            <div className="rounded-none border border-zinc-200 dark:border-[#2A2F3D] bg-[var(--color-surface)] p-3">
               <div className="flex items-center justify-between gap-4 mb-4">
                 <div>
                   <h2 className="text-sm font-semibold uppercase tracking-[0.22em] text-zinc-900 dark:text-zinc-100">Variance Report</h2>
@@ -451,15 +451,15 @@ export default function BudgetHeaderDetails() {
                 </span>
               </div>
               {metrics.varianceAlertLines.length === 0 ? (
-                <div className="rounded-xl border border-emerald-100 dark:border-emerald-800/40 bg-emerald-50 dark:bg-emerald-950/30 p-5 text-sm text-emerald-700 dark:text-emerald-400">
+                <div className="rounded-none border border-emerald-100 dark:border-emerald-800/40 bg-emerald-50 dark:bg-emerald-950/30 p-3 text-sm text-emerald-700 dark:text-emerald-400">
                   No variance warnings found. Budget is operating within expected thresholds.
                 </div>
               ) : (
-                <div className="space-y-4">
+                <div className="space-y-0">
                   {metrics.varianceAlertLines.map((line) => {
                     const utilization = line.allocatedAmount > 0 ? ((line.utilizedAmount || 0) / line.allocatedAmount) * 100 : 0;
                     return (
-                      <div key={line.id || line.budgetLineId} className="rounded-xl border border-orange-100 dark:border-orange-900/50 bg-orange-50 dark:bg-orange-950/30 p-4">
+                      <div key={line.id || line.budgetLineId} className="rounded-none border border-orange-100 dark:border-orange-900/50 bg-orange-50 dark:bg-orange-950/30 p-4">
                         <div className="flex flex-wrap items-center justify-between gap-3">
                           <div>
                             <p className="font-semibold text-zinc-900 dark:text-zinc-100">{line.accountName || line.account?.accountName || 'Unknown account'}</p>
@@ -468,11 +468,11 @@ export default function BudgetHeaderDetails() {
                           <WarningBadge show />
                         </div>
                         <div className="mt-3 grid gap-3 sm:grid-cols-2 text-sm text-zinc-700 dark:text-zinc-300">
-                          <div className="rounded-2xl bg-white dark:bg-[#1D212C] p-3 border border-orange-100 dark:border-orange-900/40">
+                          <div className="rounded-none bg-white dark:bg-[#1D212C] p-3 border border-orange-100 dark:border-orange-900/40">
                             <p className="text-[11px] uppercase tracking-[0.18em] text-zinc-500 dark:text-zinc-400">Variance Amount</p>
                             <p className="mt-2 font-semibold text-zinc-900 dark:text-zinc-100">{formatCurrency(line.varianceAmount)}</p>
                           </div>
-                          <div className="rounded-2xl bg-white dark:bg-[#1D212C] p-3 border border-orange-100 dark:border-orange-900/40">
+                          <div className="rounded-none bg-white dark:bg-[#1D212C] p-3 border border-orange-100 dark:border-orange-900/40">
                             <p className="text-[11px] uppercase tracking-[0.18em] text-zinc-500 dark:text-zinc-400">Utilization</p>
                             <p className="mt-2 font-semibold text-zinc-900 dark:text-zinc-100">{formatPct(utilization)}</p>
                           </div>
@@ -486,7 +486,7 @@ export default function BudgetHeaderDetails() {
           </div>
         </div>
 
-        <div className="rounded-xl border border-zinc-200 dark:border-[#2A2F3D] bg-white dark:bg-[#161922] shadow-sm overflow-hidden">
+        <div className="rounded-none border border-zinc-200 dark:border-[#2A2F3D] bg-[var(--color-surface)] overflow-hidden">
           <div className="px-6 py-5 bg-zinc-50 dark:bg-[#1D212C] border-b border-zinc-200 dark:border-[#2A2F3D]">
             <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
               <div>
@@ -563,8 +563,8 @@ export default function BudgetHeaderDetails() {
                         {expandedLineId === lineId && (
                           <tr className="bg-zinc-50 dark:bg-[#0F1117]">
                             <td colSpan={10} className="px-4 py-5">
-                              <div className="grid grid-cols-1 gap-6 xl:grid-cols-4">
-                                <div className="rounded-xl border border-zinc-200 dark:border-[#2A2F3D] bg-white dark:bg-[#161922] p-5">
+                              <div className="grid grid-cols-1 gap-0 xl:grid-cols-4">
+                                <div className="rounded-none border border-zinc-200 dark:border-[#2A2F3D] bg-[var(--color-surface)] p-3">
                                   <div className="flex items-center gap-2 text-xs uppercase tracking-[0.18em] text-zinc-500 dark:text-zinc-400 mb-4"><Info size={14} />Account Information</div>
                                   <div className="space-y-3 text-sm text-zinc-700 dark:text-zinc-300">
                                     <div className="flex justify-between gap-4"><span className="text-zinc-500 dark:text-zinc-400">Account Code</span><span className="font-semibold text-zinc-900 dark:text-zinc-100">{line.accountCode || '-'}</span></div>
@@ -572,7 +572,7 @@ export default function BudgetHeaderDetails() {
                                     <div className="flex justify-between gap-4"><span className="text-zinc-500 dark:text-zinc-400">Department</span><span className="font-semibold text-zinc-900 dark:text-zinc-100">{line.departmentName || line.department?.departmentName || '-'}</span></div>
                                   </div>
                                 </div>
-                                <div className="rounded-xl border border-zinc-200 dark:border-[#2A2F3D] bg-white dark:bg-[#161922] p-5">
+                                <div className="rounded-none border border-zinc-200 dark:border-[#2A2F3D] bg-[var(--color-surface)] p-3">
                                   <div className="flex items-center gap-2 text-xs uppercase tracking-[0.18em] text-zinc-500 dark:text-zinc-400 mb-4"><BookOpen size={14} />Budget Details</div>
                                   <div className="space-y-3 text-sm text-zinc-700 dark:text-zinc-300">
                                     <div className="flex justify-between gap-4"><span className="text-zinc-500 dark:text-zinc-400">Allocated Amount</span><span className="font-semibold text-blue-700 dark:text-blue-400">{formatCurrency(line.allocatedAmount)}</span></div>
@@ -581,7 +581,7 @@ export default function BudgetHeaderDetails() {
                                     <div className="flex justify-between gap-4"><span className="text-zinc-500 dark:text-zinc-400">Remaining Amount</span><span className="font-semibold text-amber-700 dark:text-amber-400">{formatCurrency(line.remainingAmount)}</span></div>
                                   </div>
                                 </div>
-                                <div className="rounded-xl border border-zinc-200 dark:border-[#2A2F3D] bg-white dark:bg-[#161922] p-5">
+                                <div className="rounded-none border border-zinc-200 dark:border-[#2A2F3D] bg-[var(--color-surface)] p-3">
                                   <div className="flex items-center gap-2 text-xs uppercase tracking-[0.18em] text-zinc-500 dark:text-zinc-400 mb-4"><Activity size={14} />Variance Analysis</div>
                                   <div className="space-y-3 text-sm text-zinc-700 dark:text-zinc-300">
                                     <div className="flex justify-between gap-4"><span className="text-zinc-500 dark:text-zinc-400">Variance Amount</span><span className={`font-semibold ${line.varianceAmount > 0 ? 'text-emerald-700 dark:text-emerald-400' : line.varianceAmount < 0 ? 'text-red-700 dark:text-red-400' : 'text-zinc-900 dark:text-zinc-100'}`}>{formatCurrency(line.varianceAmount)}</span></div>
@@ -589,7 +589,7 @@ export default function BudgetHeaderDetails() {
                                     <div className="flex justify-between gap-4"><span className="text-zinc-500 dark:text-zinc-400">Variance Type</span><span className="font-semibold text-zinc-900 dark:text-zinc-100">{varianceType}</span></div>
                                   </div>
                                 </div>
-                                <div className="rounded-xl border border-zinc-200 dark:border-[#2A2F3D] bg-white dark:bg-[#161922] p-5">
+                                <div className="rounded-none border border-zinc-200 dark:border-[#2A2F3D] bg-[var(--color-surface)] p-3">
                                   <div className="flex items-center gap-2 text-xs uppercase tracking-[0.18em] text-zinc-500 dark:text-zinc-400 mb-4"><Clock size={14} />Timeline</div>
                                   <div className="space-y-3 text-sm text-zinc-700 dark:text-zinc-300">
                                     <div className="flex justify-between gap-4"><span className="text-zinc-500 dark:text-zinc-400">Created At</span><span className="font-semibold text-zinc-900 dark:text-zinc-100">{formatDate(line.createdAt)}</span></div>

@@ -24,7 +24,7 @@ import {
   CheckCircle,
 } from 'lucide-react';
 
-import KPICard from '../../../components/common/KPICard';
+import DetailsSummaryStrip from '../../../components/common/DetailsSummaryStrip';
 import InfoCard, { InfoField } from '../../../components/common/InfoCard';
 import QuickActionsCard from '../../../components/common/QuickActionsCard';
 import { useAppDispatch } from '../../../app/hooks';
@@ -294,52 +294,36 @@ export default function LeadDetailsPage() {
   /* ── KPI Card Strip (rendered inside EntityHeader's bottomSlot) ── */
   const pendingTasksCount = tasks.filter((t) => t.status !== 'COMPLETED' && !t.isCompleted).length;
   const kpiStrip = (
-    <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-2 xl:gap-4 pb-6">
-      <KPICard
-        title="Lead Score"
-        value={`${score}/100`}
-        valueClass={scoreClass}
-        subtitle={isHot ? 'High Intent' : isWarm ? 'Active Prospect' : 'Nurture Stage'}
-        icon={Flame}
-      />
-      <KPICard
-        title="Pipeline Stage"
-        value={lead.leadStage || 'RAW'}
-        valueClass="text-zinc-900 dark:text-[#E6E8EE]"
-        icon={TrendingUp}
-      />
-      <KPICard
-        title="Status"
-        value={lead.leadStatusName || lead.leadStatus?.statusName || 'New / Open'}
-        valueClass="text-emerald-600"
-        icon={CheckCircle}
-      />
-      <KPICard
-        title="Lead Source"
-        value={
-          lead.integrationDisplayName ||
-          lead.leadSourceName ||
-          lead.leadSource?.sourceName ||
-          lead.utmSource ||
-          'Direct / Inbound'
-        }
-        subtitle={lead.externalLeadId ? (lead.integrationProviderCode || 'External Ad / Portal') : 'Direct Inbound'}
-        icon={Share2}
-      />
-      <KPICard
-        title="Activities"
-        value={`${activities.length}`}
-        subtitle={`Total interactions`}
-        icon={Activity}
-      />
-      <KPICard
-        title="Pending Tasks"
-        value={`${pendingTasksCount}`}
-        valueClass={pendingTasksCount > 0 ? 'text-amber-600' : 'text-zinc-900 dark:text-[#E6E8EE]'}
-        subtitle={`Total tasks: ${tasks.length}`}
-        icon={CheckSquare}
-      />
-    </div>
+    <DetailsSummaryStrip
+      className="border-x-0 border-b-0 lg:grid-cols-6"
+      items={[
+        {
+          label: 'Lead Score',
+          value: `${score}/100`,
+          hint: isHot ? 'High Intent' : isWarm ? 'Active Prospect' : 'Nurture Stage',
+          variant: isHot ? 'danger' : isWarm ? 'warning' : 'default',
+        },
+        { label: 'Pipeline Stage', value: lead.leadStage || 'RAW' },
+        { label: 'Status', value: lead.leadStatusName || lead.leadStatus?.statusName || 'New / Open', variant: 'success' },
+        {
+          label: 'Lead Source',
+          value:
+            lead.integrationDisplayName ||
+            lead.leadSourceName ||
+            lead.leadSource?.sourceName ||
+            lead.utmSource ||
+            'Direct / Inbound',
+          hint: lead.externalLeadId ? (lead.integrationProviderCode || 'External Ad / Portal') : 'Direct Inbound',
+        },
+        { label: 'Activities', value: `${activities.length}`, hint: 'Total interactions' },
+        {
+          label: 'Pending Tasks',
+          value: `${pendingTasksCount}`,
+          hint: `Total tasks: ${tasks.length}`,
+          variant: pendingTasksCount > 0 ? 'warning' : 'default',
+        },
+      ]}
+    />
   );
 
   /* ── Quick Actions (Sidebar) ── */
@@ -389,7 +373,7 @@ export default function LeadDetailsPage() {
         iconBg="bg-blue-50"
         iconColor="text-blue-600"
       >
-        <div className="space-y-4">
+        <div className="space-y-0">
           <InfoField
             label="Full Name"
             value={`${lead.firstName || ''} ${lead.lastName || ''}`.trim() || lead.displayName}

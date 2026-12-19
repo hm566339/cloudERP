@@ -73,7 +73,7 @@ export default function HrEssPage() {
         }}
       />
 
-      <div className="flex-1 p-6 overflow-hidden flex flex-col min-h-0">
+ <div className="flex-1 overflow-hidden flex flex-col min-h-0">
         {activeTab === 'announcements' && (
           <HrResourceTab
             title="HR Announcements"

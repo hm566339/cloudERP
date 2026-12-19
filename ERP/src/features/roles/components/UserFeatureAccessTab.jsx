@@ -262,7 +262,7 @@ export default function FeatureAccessTab({ user, onRefresh }) {
             </div>
           </div>
           <p className="text-[11px] text-amber-800 dark:text-amber-400">Select exactly which features should be active. Unselected features will be revoked.</p>
-          <div className="max-h-44 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 gap-2 p-2 bg-white dark:bg-[#161922] rounded-lg border border-amber-200/80 dark:border-amber-900/40">
+          <div className="max-h-44 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 gap-2 p-2 bg-white dark:bg-[#161922] rounded-none border border-amber-200/80 dark:border-amber-900/40">
             {allFeatures.map((feat) => {
               const isChecked = syncSelectedCodes.includes(feat.code);
               return (

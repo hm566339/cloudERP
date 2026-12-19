@@ -424,7 +424,7 @@ return (
     </div>
 
     {/* Main View Area */}
-    <div className="flex-1 p-4 sm:p-5 overflow-hidden flex flex-col min-w-0 min-h-0">
+ <div className="flex-1 p-0 p-0 overflow-hidden flex flex-col min-w-0 min-h-0">
       {viewMode === 'kanban' ? (
         <div className="flex-1 overflow-x-auto overflow-y-hidden">
           <CrmKanbanBoard

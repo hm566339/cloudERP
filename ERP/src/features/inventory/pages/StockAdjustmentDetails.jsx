@@ -135,7 +135,7 @@ export default function StockAdjustmentDetails() {
   const isSaving = createMutation.isLoading || updateMutation.isLoading;
 
   return (
-    <div className="animate-fade-in pb-12">
+    <div className="animate-fade-in pb-0">
       {/* Header Bar */}
       <div className="flex items-center justify-between mb-6">
         <div className="flex items-center gap-4">
@@ -178,10 +178,10 @@ export default function StockAdjustmentDetails() {
       <div className="flex flex-col xl:flex-row gap-6">
         
         {/* Main Content Area */}
-        <div className="flex-1 space-y-6">
+        <div className="flex-1 space-y-0">
           
           {/* Header Card */}
-          <div className="card p-5">
+          <div className="card p-3">
             <h2 className="text-xs font-bold text-zinc-800 mb-4 flex items-center gap-2 border-b border-zinc-100 dark:border-[#2A2F3D] pb-3">
               <FileText size={16} className="text-zinc-400" /> General Information
             </h2>
@@ -402,8 +402,8 @@ export default function StockAdjustmentDetails() {
         </div>
 
         {/* Sidebar Status / Config */}
-        <div className="xl:w-80 space-y-6">
-          <div className="card p-5">
+        <div className="xl:w-80 space-y-0">
+          <div className="card p-3">
             <h3 className="text-xs font-bold text-zinc-400 uppercase tracking-wider mb-4">Document Status</h3>
             <select
                name="status"

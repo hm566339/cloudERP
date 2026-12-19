@@ -123,7 +123,7 @@ export default function ProvisionOrganization() {
   ];
 
   return (
-    <div className="w-full px-6 lg:px-8 py-6 space-y-5 animate-fade-in pb-16">
+    <div className="w-full p-3 sm:p-4 space-y-4 animate-fade-in">
 
       {/* ── Header & Breadcrumb ── */}
       <div>
@@ -154,7 +154,7 @@ export default function ProvisionOrganization() {
       </div>
 
       {/* ── Step Indicator ── */}
-      <div className="bg-white dark:bg-[#161922] rounded-xl border border-zinc-200/90 dark:border-[#2A2F3D] shadow-2xs p-4">
+      <div className="bg-white dark:bg-[#161922] rounded-none border border-zinc-200/90 dark:border-[#2A2F3D] p-4">
         <div className="flex items-center justify-between">
           {stepDefs.map((s, i) => {
             const stepNum = i + 1;
@@ -189,7 +189,7 @@ export default function ProvisionOrganization() {
       </div>
 
       {/* ── Step Content ── */}
-      <div className="bg-white dark:bg-[#161922] rounded-xl border border-zinc-200/90 dark:border-[#2A2F3D] shadow-2xs p-6">
+      <div className="bg-white dark:bg-[#161922] rounded-none border border-zinc-200/90 dark:border-[#2A2F3D] p-3">
 
         {/* Step 1: Organization Information */}
         {step === 1 && (

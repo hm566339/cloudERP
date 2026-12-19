@@ -8,7 +8,6 @@ import {
   Eye,
   EyeOff,
   Building2,
-  Sparkles,
   AlertCircle,
   User,
   Lock
@@ -452,7 +451,6 @@ export default function Login() {
               to="/try-free"
               className="w-full h-10 inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#FFFFFF] dark:bg-[#292E35] text-[#344454] dark:text-[#E5E7EB] text-xs font-semibold hover:bg-[#E2E7EC] dark:hover:bg-[#343A43] border border-[#CBD3DC] dark:border-[#343A43] transition-colors"
             >
-              <Sparkles size={13} className="text-[#34B68A]" />
               <span>Start Free Trial</span>
             </Link>
           </div>

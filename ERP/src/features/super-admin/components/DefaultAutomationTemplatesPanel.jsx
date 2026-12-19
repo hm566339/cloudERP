@@ -601,9 +601,9 @@ export default function DefaultAutomationTemplatesPanel() {
   };
 
   return (
-    <div className="flex-1 flex flex-col space-y-4">
+    <div className="flex-1 flex flex-col space-y-0 bg-[var(--color-surface)]">
       {/* Toolbar */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white dark:bg-[#161922] border border-zinc-200/80 dark:border-[#2A2F3D] rounded-2xl p-4">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-[var(--color-surface)] border-b border-[var(--color-border)] px-3 py-2.5">
         <div className="flex items-start gap-3">
           <div className="p-2 rounded-xl bg-[var(--color-primary-light)] dark:bg-[var(--color-primary-light)] text-[var(--color-primary)] dark:text-[var(--color-primary)] border border-[var(--color-primary)]/40 dark:border-[var(--color-primary)]/40 shrink-0">
             <Shield className="w-5 h-5" />
@@ -680,11 +680,11 @@ export default function DefaultAutomationTemplatesPanel() {
 
       {/* Templates Explorer / Folder Grid */}
       {loading ? (
-        <div className="flex-1 p-8 text-center text-xs text-zinc-500 dark:text-[#A0A6B5] bg-white dark:bg-[#161922] rounded-2xl border border-zinc-200/80 dark:border-[#2A2F3D]">
+        <div className="flex-1 p-8 text-center text-xs text-zinc-500 dark:text-[#A0A6B5] bg-white dark:bg-[#161922] rounded-none border border-zinc-200/80 dark:border-[#2A2F3D]">
           Loading SystemAdmin default workflow templates...
         </div>
       ) : effectiveFolders.length === 0 && templates.length === 0 ? (
-        <div className="flex-1 p-10 text-center bg-white dark:bg-[#161922] rounded-2xl border border-zinc-200/80 dark:border-[#2A2F3D]">
+        <div className="flex-1 p-10 text-center bg-white dark:bg-[#161922] rounded-none border border-zinc-200/80 dark:border-[#2A2F3D]">
           <AlertTriangle className="w-8 h-8 text-amber-500 mx-auto mb-2" />
           <p className="text-sm font-semibold text-zinc-800 dark:text-[#E6E8EE]">
             No global default automation templates configured yet
@@ -696,7 +696,7 @@ export default function DefaultAutomationTemplatesPanel() {
       ) : !openedFolder ? (
         <div
           aria-label="Default workflow folders explorer grid"
-          className="flex-1 flex flex-col bg-white dark:bg-[#161922] border border-zinc-200/80 dark:border-[#2A2F3D] rounded-2xl p-5"
+          className="flex-1 flex flex-col bg-[var(--color-surface)] rounded-none p-3"
         >
           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3">
             {visibleSubfolders.map((folderObj) => {
@@ -1037,7 +1037,7 @@ export default function DefaultAutomationTemplatesPanel() {
       {/* Create (Metadata -> Visual Canvas) / Edit Raw JSON Modal */}
       {isModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs">
-          <div className={`w-full ${editingTemplate ? 'max-w-2xl' : 'max-w-lg'} bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-2xl shadow-sm overflow-hidden flex flex-col max-h-[90vh]`}>
+          <div className={`w-full ${editingTemplate ? 'max-w-2xl' : 'max-w-lg'} bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-none overflow-hidden flex flex-col max-h-[90vh]`}>
             <div className="px-5 py-4 border-b border-zinc-100 dark:border-[#2A2F3D] flex items-center justify-between">
               <div>
                 <h3 className="text-sm font-bold text-zinc-900 dark:text-[#E6E8EE]">
@@ -1221,7 +1221,7 @@ export default function DefaultAutomationTemplatesPanel() {
       {/* Create / Rename / Move Folder Modal */}
       {folderModalMode && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs">
-          <div className="w-full max-w-md bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-2xl shadow-sm overflow-hidden">
+          <div className="w-full max-w-md bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-none overflow-hidden">
             <div className="px-5 py-4 border-b border-zinc-100 dark:border-[#2A2F3D] flex items-center justify-between">
               <div>
                 <h3 className="text-sm font-bold text-zinc-900 dark:text-white">

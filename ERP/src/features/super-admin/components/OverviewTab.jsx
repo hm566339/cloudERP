@@ -24,9 +24,9 @@ export default function OverviewTab({
   buildPath,
 }) {
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+    <div className="grid grid-cols-1 lg:grid-cols-12 gap-0 items-start">
       {/* Left Column: Organization Details Card (7 cols) */}
-      <div className="lg:col-span-7 bg-white dark:bg-[#161922] rounded-2xl border border-zinc-200/90 dark:border-[#2A2F3D] shadow-2xs p-6 space-y-6">
+      <div className="lg:col-span-7 bg-[var(--color-surface)] rounded-none border border-zinc-200/90 dark:border-[#2A2F3D] shadow-2xs p-3 space-y-0">
         <div className="flex items-center justify-between border-b border-zinc-100 dark:border-[#2A2F3D] pb-4">
           <div className="flex items-center gap-2.5">
             <div className="w-8 h-8 rounded-lg bg-blue-50 dark:bg-blue-950/40 text-blue-700 dark:text-blue-400 flex items-center justify-center border border-blue-100 dark:border-blue-800/40">
@@ -42,14 +42,14 @@ export default function OverviewTab({
         </div>
 
         {/* Categorized Profile Fields */}
-        <div className="space-y-4">
+        <div className="space-y-0">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <DetailItem label="Tenant Name" value={org?.name} />
             <DetailItem label="Tenant Slug / Code" value={org?.code} isMono />
 
             <div className="sm:col-span-2">
               <div className="text-[11px] font-bold text-zinc-500 dark:text-[#6B7184] uppercase tracking-wider mb-1">Tenant UUID</div>
-              <div className="flex items-center justify-between bg-zinc-50 dark:bg-[#1D212C] p-2.5 rounded-xl border border-zinc-200/80 dark:border-[#2A2F3D]">
+              <div className="flex items-center justify-between bg-zinc-50 dark:bg-[#1D212C] p-2.5 rounded-none border border-zinc-200/80 dark:border-[#2A2F3D]">
                 <span className="font-mono text-xs text-zinc-700 dark:text-[#E6E8EE] break-all">{organizationId}</span>
                 <button
                   type="button"
@@ -96,9 +96,9 @@ export default function OverviewTab({
       </div>
 
       {/* Right Column: Platform Architecture & Quick Actions (5 cols) */}
-      <div className="lg:col-span-5 space-y-6">
+      <div className="lg:col-span-5 space-y-0">
         {/* Tenant Architecture Telemetry Card */}
-        <div className="bg-white dark:bg-[#161922] rounded-2xl border border-zinc-200/90 dark:border-[#2A2F3D] shadow-2xs p-5 space-y-4">
+        <div className="bg-[var(--color-surface)] rounded-none border border-zinc-200/90 dark:border-[#2A2F3D] shadow-2xs p-3 space-y-0">
           <div className="flex items-center justify-between border-b border-zinc-100 dark:border-[#2A2F3D] pb-3">
             <div className="flex items-center gap-2">
               <div className="w-7 h-7 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 flex items-center justify-center border border-emerald-100 dark:border-emerald-800/40">
@@ -112,15 +112,15 @@ export default function OverviewTab({
           </div>
 
           <div className="space-y-2.5 text-xs">
-            <div className="p-3 bg-zinc-50/70 dark:bg-[#1D212C] rounded-xl border border-zinc-100 dark:border-[#2A2F3D] flex items-center justify-between">
+            <div className="p-3 bg-zinc-50/70 dark:bg-[#1D212C] rounded-none border border-zinc-100 dark:border-[#2A2F3D] flex items-center justify-between">
               <span className="text-zinc-600 dark:text-[#A0A6B5] font-medium">Database Isolation</span>
               <span className="font-semibold text-zinc-800 dark:text-[#E6E8EE]">PostgreSQL Schema Isolated</span>
             </div>
-            <div className="p-3 bg-zinc-50/70 dark:bg-[#1D212C] rounded-xl border border-zinc-100 dark:border-[#2A2F3D] flex items-center justify-between">
+            <div className="p-3 bg-zinc-50/70 dark:bg-[#1D212C] rounded-none border border-zinc-100 dark:border-[#2A2F3D] flex items-center justify-between">
               <span className="text-zinc-600 dark:text-[#A0A6B5] font-medium">Service Gateway</span>
               <span className="font-mono text-[11px] font-semibold text-emerald-700 dark:text-emerald-400">Port 8080 (Operational)</span>
             </div>
-            <div className="p-3 bg-zinc-50/70 dark:bg-[#1D212C] rounded-xl border border-zinc-100 dark:border-[#2A2F3D] flex items-center justify-between">
+            <div className="p-3 bg-zinc-50/70 dark:bg-[#1D212C] rounded-none border border-zinc-100 dark:border-[#2A2F3D] flex items-center justify-between">
               <span className="text-zinc-600 dark:text-[#A0A6B5] font-medium">SSO Authentication Mesh</span>
               <span className="font-semibold text-zinc-800 dark:text-[#E6E8EE]">JWT Bearer Enabled</span>
             </div>
@@ -128,7 +128,7 @@ export default function OverviewTab({
         </div>
 
         {/* Quick Tabs Navigation Card */}
-        <div className="bg-white dark:bg-[#161922] rounded-2xl border border-zinc-200/90 dark:border-[#2A2F3D] shadow-2xs p-5 space-y-3.5">
+        <div className="bg-[var(--color-surface)] rounded-none border border-zinc-200/90 dark:border-[#2A2F3D] shadow-2xs p-3 space-y-3.5">
           <div className="flex items-center justify-between border-b border-zinc-100 dark:border-[#2A2F3D] pb-3">
             <div className="flex items-center gap-2">
               <div className="w-7 h-7 rounded-lg bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-400 flex items-center justify-center border border-amber-100 dark:border-amber-800/40">

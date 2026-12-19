@@ -358,7 +358,7 @@ export default function AccountingPeriods() {
     const isOpen = period.status === 'OPEN';
     const isLocked = period.status === 'LOCKED';
     return (
-      <div className="p-4 bg-white dark:bg-[#161922] border border-zinc-100 dark:border-[#2A2F3D] rounded-lg shadow-2xs">
+      <div className="p-4 bg-white dark:bg-[#161922] border border-zinc-100 dark:border-[#2A2F3D] rounded-none">
         <div className="flex items-center justify-between mb-4 pb-3 border-b border-zinc-100 dark:border-[#2A2F3D]">
           <div>
             <h3 className="text-base font-bold text-zinc-900 dark:text-[#E6E8EE]">{period.periodName}</h3>
@@ -440,7 +440,7 @@ export default function AccountingPeriods() {
       </PageHeader>
 
       {/* Main Content Area */}
-      <div className="flex-1 p-6 overflow-hidden flex flex-col min-w-0 min-h-0">
+ <div className="flex-1 overflow-hidden flex flex-col min-w-0 min-h-0">
         <DataTable
           columns={columns}
           data={periods}

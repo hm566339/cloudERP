@@ -339,7 +339,7 @@ export default function OrgPortalAccessView({ organization, companies = [] }) {
 
     // Sub-row expanded drawer
     const renderExpandedRow = (mod) => (
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-6 p-2 text-xs">
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-3 p-2 text-xs">
         <div className="space-y-1">
           <span className="font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">Operating Company</span>
           <p className="font-semibold text-zinc-900 dark:text-zinc-100">{selectedCompany?.name || 'Company'}</p>
@@ -367,7 +367,7 @@ export default function OrgPortalAccessView({ organization, companies = [] }) {
     };
 
     return (
-              <div className="flex flex-col h-full bg-zinc-50/50 dark:bg-[#0F1117] min-w-0 min-h-0">
+              <div className="flex flex-col h-full bg-[var(--color-surface)] min-w-0 min-h-0">
                 <PageHeader
                   title="Portal & Module Access"
                   description="Manage company module entitlements, assigned roles, and user portal permissions"
@@ -409,10 +409,10 @@ export default function OrgPortalAccessView({ organization, companies = [] }) {
             </PageHeader>
 
                       {/* Main Content Area */}
-                      <div className="flex-1 p-6 overflow-hidden flex flex-col space-y-4 min-w-0 min-h-0">
+                      <div className="flex-1 p-0 overflow-hidden flex flex-col space-y-0 min-w-0 min-h-0">
                         {/* Company Selection Toolbar matching Customer Management */}
                         {companies.length > 0 && (
-                          <div className="bg-white dark:bg-[#161922] p-3 rounded-2xl border border-zinc-200 dark:border-[#2A2F3D] flex flex-wrap items-center justify-between gap-3 shadow-xs">
+                          <div className="bg-white dark:bg-[#161922] p-3 rounded-none border border-zinc-200 dark:border-[#2A2F3D] flex flex-wrap items-center justify-between gap-3">
                             <div className="flex items-center gap-2">
                               <Building2 size={16} className="text-zinc-500" />
                               <span className="text-xs font-bold uppercase tracking-wider text-zinc-600 dark:text-zinc-400">
@@ -450,7 +450,7 @@ export default function OrgPortalAccessView({ organization, companies = [] }) {
 
                             {/* View Mode Switching: Company Modules Table vs User Portal Access */}
                             {viewMode === 'modules' ? (
-                              <div className="flex-1 overflow-hidden flex flex-col min-w-0 min-h-0">
+ <div className="flex-1 overflow-hidden flex flex-col min-w-0 min-h-0">
                                 <DataTable
                                   permissionFeature="MODULE_MANAGEMENT"
                                   selectable

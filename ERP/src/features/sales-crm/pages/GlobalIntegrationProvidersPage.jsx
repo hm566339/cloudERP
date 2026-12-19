@@ -16,7 +16,6 @@ import {
   Layers,
   Sliders,
   Cable,
-  Sparkles,
   ToggleLeft,
   ToggleRight,
   Info,
@@ -295,7 +294,7 @@ if (!isSystemAdmin) {
         title="Global Integration Providers"
         description="SystemAdmin Layer 1 Configuration"
       />
-      <div className="mt-8 max-w-xl mx-auto p-6 rounded-2xl bg-white dark:bg-[#161922] border border-amber-200 dark:border-amber-900/50 text-center space-y-4 shadow-sm">
+      <div className="mt-8 max-w-xl mx-auto p-3 rounded-none bg-white dark:bg-[#161922] border border-amber-200 dark:border-amber-900/50 text-center space-y-4">
         <div className="w-12 h-12 rounded-full bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400 flex items-center justify-center mx-auto">
           <Lock className="w-6 h-6" />
         </div>
@@ -311,7 +310,7 @@ if (!isSystemAdmin) {
 }
 
 return (
-  <div className="flex flex-col h-full bg-zinc-50/50 dark:bg-[#0F1117] overflow-hidden">
+  <div className="flex flex-col h-full bg-[var(--color-surface)] overflow-hidden">
     <PageHeader
       title="Global Integration Providers"
       description="Layer 1: SystemAdmin configuration for OAuth credentials, API secrets, and marketplace webhooks"
@@ -323,13 +322,13 @@ return (
           className="btn-primary text-xs font-semibold flex items-center gap-1.5 px-3 py-1.5"
         >
           <Plus size={14} />
-          <span>+ Add Provider</span>
+          <span>Add Provider</span>
         </button>
         <button
           type="button"
           onClick={() => refetch()}
           disabled={isFetching}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-zinc-200 dark:border-[#2A2F3D] bg-white dark:bg-[#161922] text-xs font-semibold text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-[#1C202B] transition-colors disabled:opacity-50"
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md border border-[var(--color-border)] bg-[var(--color-surface)] text-xs font-semibold text-[var(--color-text-primary)] hover:bg-[var(--color-surface-2)] transition-colors disabled:opacity-50 cursor-pointer"
         >
           <RefreshCw className={`w-3.5 h-3.5 ${isFetching ? 'animate-spin' : ''}`} />
           <span>Refresh</span>
@@ -337,27 +336,27 @@ return (
       </div>
     </PageHeader>
 
-    <div className="flex-1 overflow-auto p-6 space-y-6">
+    <div className="flex-1 overflow-auto p-0 space-y-0">
       {/* Banner */}
-      <div className="p-4 rounded-xl bg-[var(--color-primary-light)]/60 dark:bg-[var(--color-primary-light)] border border-[var(--color-primary)]/40 dark:border-[var(--color-primary)]/40 flex items-start gap-3">
-        <div className="p-2 rounded-lg bg-[var(--color-primary-light)] text-[var(--color-primary)] dark:text-[var(--color-primary)] shrink-0 mt-0.5">
-          <Shield className="w-5 h-5" />
+      <div className="px-3 py-2.5 rounded-none bg-[var(--color-primary-light)]/40 border-b border-[var(--color-border)] flex items-start gap-2.5">
+        <div className="p-1.5 rounded-md bg-[var(--color-primary-light)] text-[var(--color-primary)] shrink-0 mt-0.5">
+          <Shield className="w-4 h-4" />
         </div>
-        <div className="space-y-1 text-xs">
-          <h3 className="font-bold text-zinc-900 dark:text-zinc-100 flex items-center gap-2">
+        <div className="space-y-0.5 text-xs">
+          <h3 className="font-semibold text-[var(--color-text-primary)] flex items-center gap-2">
             <span>Platform-Wide 2-Tier Architecture</span>
-            <span className="text-[10px] uppercase font-mono px-2 py-0.5 rounded bg-[var(--color-primary-light)] dark:bg-[var(--color-primary-light)] text-[var(--color-primary)] dark:text-[var(--color-primary)] font-bold">
+            <span className="text-[10px] uppercase font-mono px-1.5 py-0.5 rounded bg-[var(--color-primary-light)] text-[var(--color-primary)] font-semibold">
               ROLE_SYSTEM_ADMIN
             </span>
           </h3>
-          <p className="text-zinc-600 dark:text-zinc-400 leading-relaxed max-w-3xl">
+          <p className="text-[var(--color-text-secondary)] leading-relaxed max-w-3xl">
             Configure OAuth Client ID, Client Secret, and Redirect URIs once here in the database (AES-256 encrypted at rest). Authorized tenant users will only see a clean 1-click &quot;Continue with Facebook&quot; authorization button and will never be exposed to raw API secrets.
           </p>
         </div>
       </div>
 
       {/* Channel Selection Cards / Tabs */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-[var(--color-border)] border-b border-[var(--color-border)]">
           {
             mergedProviderList.map((item) => {
               const isSelected = item.code === activeCode;
@@ -369,36 +368,36 @@ return (
                   key={item.code}
                   type="button"
                   onClick={() => setActiveCode(item.code)}
-                  className={`relative p-4 rounded-xl text-left border transition-colors flex flex-col justify-between ${isSelected
-                    ? 'border-[var(--color-primary)]/40 bg-white dark:bg-[#161922] shadow-sm ring-2 ring-[var(--color-primary)]/25'
-                    : 'border-zinc-200 dark:border-[#2A2F3D] bg-white/70 dark:bg-[#161922]/70 hover:border-zinc-300 dark:hover:border-zinc-700'
+                  className={`relative p-3 rounded-none text-left transition-colors flex flex-col justify-between cursor-pointer ${isSelected
+                    ? 'bg-[var(--color-primary-light)]/20 border-b-2 border-b-[var(--color-primary)]'
+                    : 'bg-[var(--color-surface)] hover:bg-[var(--color-surface-2)]/50'
                     }`}
                 >
                   <div>
-                    <div className="flex items-center justify-between mb-2.5">
+                    <div className="flex items-center justify-between mb-2">
                       <IntegrationProviderLogo code={item.code} logoUrl={item.logoUrl} size="sm" />
                       <span
                         className={`inline-flex items-center gap-1 text-[11px] font-semibold ${isEnabledInDb
                           ? 'text-emerald-600 dark:text-emerald-400'
-                          : 'text-zinc-400 dark:text-zinc-500'
+                          : 'text-[var(--color-text-muted)]'
                           }`}
                       >
-                        <span className={`w-1.5 h-1.5 rounded-full ${isEnabledInDb ? 'bg-emerald-500 animate-pulse' : 'bg-zinc-400'}`} />
+                        <span className={`w-1.5 h-1.5 rounded-full ${isEnabledInDb ? 'bg-emerald-500' : 'bg-zinc-400'}`} />
                         {isEnabledInDb ? 'Enabled' : 'Disabled'}
                       </span>
                     </div>
-                    <h4 className="text-xs font-bold text-zinc-900 dark:text-white line-clamp-1">
+                    <h4 className="text-xs font-semibold text-[var(--color-text-primary)] line-clamp-1">
                       {item.name}
                     </h4>
-                    <p className="text-[11px] text-zinc-500 dark:text-zinc-400 mt-1 line-clamp-2">
+                    <p className="text-[11px] text-[var(--color-text-secondary)] mt-0.5 line-clamp-2">
                       {item.tagline}
                     </p>
                   </div>
 
-                  <div className="mt-3 pt-2.5 border-t border-zinc-100 dark:border-[#202533] flex items-center justify-between text-[11px]">
-                    <span className="font-mono text-[10px] text-zinc-400">{item.code}</span>
+                  <div className="mt-2.5 pt-2 border-t border-[var(--color-border)] flex items-center justify-between text-[11px]">
+                    <span className="font-mono text-[10px] text-[var(--color-text-muted)]">{item.code}</span>
                     {isSelected && (
-                      <span className="text-[var(--color-primary)] dark:text-[var(--color-primary)] font-bold text-[10px]">Active Tab</span>
+                      <span className="text-[var(--color-primary)] font-semibold text-[10px]">Active</span>
                     )}
                   </div>
                 </button>
@@ -408,46 +407,46 @@ return (
         </div>
 
       {/* Configuration Form Card */}
-      <div className="bg-white dark:bg-[#161922] rounded-2xl border border-zinc-200 dark:border-[#2A2F3D] shadow-sm overflow-hidden">
-        <div className="p-5 border-b border-zinc-200 dark:border-[#2A2F3D] flex items-center justify-between bg-zinc-50/50 dark:bg-[#1C202B]/40">
-          <div className="flex items-center gap-3">
+      <div className="bg-[var(--color-surface)] rounded-none overflow-hidden">
+        <div className="px-3 py-2.5 border-b border-[var(--color-border)] flex flex-wrap items-center justify-between gap-2 bg-[var(--color-surface-2)]/60">
+          <div className="flex items-center gap-2.5">
             <IntegrationProviderLogo code={activeCode} logoUrl={formData.logoUrl} size="md" />
             <div>
-              <h3 className="text-sm font-bold text-zinc-900 dark:text-white flex items-center gap-2">
+              <h3 className="text-sm font-semibold text-[var(--color-text-primary)] flex items-center gap-2">
                 <span>{activeMeta.name}</span>
-                <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-zinc-100 dark:bg-[#202533] text-zinc-600 dark:text-zinc-400 font-normal">
+                <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-[var(--color-surface)] border border-[var(--color-border)] text-[var(--color-text-secondary)] font-normal">
                   {activeCode}
                 </span>
               </h3>
-              <p className="text-xs text-zinc-500 dark:text-zinc-400">
+              <p className="text-xs text-[var(--color-text-secondary)]">
                 {activeMeta.description}
               </p>
             </div>
           </div>
 
           {/* Global Enable / Disable Toggle */}
-          <div className="flex items-center gap-2.5">
-            <span className="text-xs font-semibold text-zinc-700 dark:text-zinc-300">
+          <div className="flex items-center gap-2">
+            <span className="text-xs font-semibold text-[var(--color-text-secondary)]">
               Provider Status:
             </span>
             <button
               type="button"
               onClick={() => setFormData({ ...formData, isEnabled: !formData.isEnabled })}
-              className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none ${formData.isEnabled ? 'bg-emerald-500' : 'bg-zinc-300 dark:bg-zinc-700'
+              className={`relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none ${formData.isEnabled ? 'bg-emerald-500' : 'bg-zinc-300 dark:bg-zinc-700'
                 }`}
             >
               <span
-                className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out ${formData.isEnabled ? 'translate-x-5' : 'translate-x-0'
+                className={`pointer-events-none inline-block h-4 w-4 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out ${formData.isEnabled ? 'translate-x-4' : 'translate-x-0'
                   }`}
               />
             </button>
-            <span className={`text-xs font-bold ${formData.isEnabled ? 'text-emerald-600 dark:text-emerald-400' : 'text-zinc-400'}`}>
+            <span className={`text-xs font-semibold ${formData.isEnabled ? 'text-emerald-600 dark:text-emerald-400' : 'text-[var(--color-text-muted)]'}`}>
               {formData.isEnabled ? 'Enabled Globally' : 'Disabled'}
             </span>
           </div>
         </div>
 
-        <form onSubmit={handleSave} autoComplete="off" className="p-6 space-y-6">
+        <form onSubmit={handleSave} autoComplete="off" className="p-3 space-y-4">
           {successMsg && (
             <div className="p-3.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800 flex items-center gap-2.5 text-emerald-700 dark:text-emerald-400 text-xs">
               <CheckCircle2 className="w-4 h-4 shrink-0" />
@@ -522,10 +521,10 @@ return (
 
             {/* 1. OAUTH2 SPECIFIC SETTINGS */ }
               {formData.authType === 'OAUTH2' && (
-            <div className="p-5 rounded-xl border border-blue-200/80 dark:border-blue-900/50 bg-blue-50/30 dark:bg-blue-950/10 space-y-5">
-              <div className="flex items-center justify-between pb-3 border-b border-blue-200/60 dark:border-blue-900/40">
-                <div className="flex items-center gap-2 text-xs font-bold text-blue-900 dark:text-blue-300">
-                  <Key className="w-4 h-4 text-blue-600 dark:text-blue-400" />
+            <div className="pt-3 border-t border-[var(--color-border)] space-y-3">
+              <div className="flex items-center justify-between pb-2 border-b border-[var(--color-border)]">
+                <div className="flex items-center gap-2 text-xs font-semibold text-[var(--color-text-primary)]">
+                  <Key className="w-4 h-4 text-[var(--color-primary)]" />
                   <span>OAuth 2.0 Credentials &amp; Redirect Callback</span>
                 </div>
                 {hasSavedSecret && (

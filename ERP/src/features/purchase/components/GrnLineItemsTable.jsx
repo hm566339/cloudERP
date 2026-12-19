@@ -12,7 +12,7 @@ export default function GrnLineItemsTable({
   onItemChange,
 }) {
   return (
-    <div className="bg-white dark:bg-[#161922] rounded-xl border border-zinc-200 dark:border-[#2A2F3D]/80 p-4 shadow-2xs space-y-3">
+    <div className="bg-white dark:bg-[#161922] rounded-none border border-zinc-200 dark:border-[#2A2F3D]/80 p-4 space-y-3">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2.5 border-b border-zinc-100 dark:border-[#2A2F3D]">
         <div className="flex items-center gap-2">
           <Package size={14} className="text-zinc-400" />

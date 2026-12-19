@@ -180,12 +180,12 @@ export default function OrganizationDetails() {
 
   if (orgLoading) {
     return (
-      <div className="w-full px-5 lg:px-8 py-6 space-y-6">
-        <div className="animate-pulse space-y-4">
+      <div className="w-full p-3 space-y-0">
+        <div className="animate-pulse space-y-0">
           <div className="h-5 bg-zinc-200/60 rounded w-48" />
-          <div className="h-40 bg-zinc-100 rounded-2xl" />
+          <div className="h-40 bg-zinc-100 rounded-lg" />
           <div className="h-12 bg-zinc-100 rounded-xl" />
-          <div className="h-80 bg-zinc-100 rounded-2xl" />
+          <div className="h-80 bg-zinc-100 rounded-lg" />
         </div>
       </div>
     );
@@ -195,7 +195,7 @@ export default function OrganizationDetails() {
   const initial = org?.name?.charAt(0)?.toUpperCase() || 'O';
 
   return (
-    <div className="w-full px-5 lg:px-8 py-6 space-y-6 animate-fade-in pb-16">
+    <div className="w-full w-full px-4 sm:px-3 py-2 space-y-3 pb-0">
 
       {/* ── Breadcrumb & Top Bar ── */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -232,7 +232,7 @@ export default function OrganizationDetails() {
 
       {/* ── Error Banner (if any) ── */}
       {orgError && (
-        <div className="flex items-start gap-3 px-4 py-3 bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/60 rounded-xl text-xs text-amber-900 dark:text-amber-200 shadow-2xs">
+        <div className="flex items-start gap-3 px-4 py-3 bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/60 rounded-none text-xs text-amber-900 dark:text-amber-200 shadow-2xs">
           <AlertTriangle size={16} className="shrink-0 mt-0.5 text-amber-600 dark:text-amber-400" />
           <div>
             <span className="font-semibold block mb-0.5">Notice: Live multi-tenant API is synchronizing</span>
@@ -242,11 +242,11 @@ export default function OrganizationDetails() {
       )}
 
       {/* ── Executive Tenant Hero Card ── */}
-      <div className="bg-white dark:bg-[#161922] rounded-2xl border border-zinc-200/90 dark:border-[#2A2F3D] shadow-2xs p-6 space-y-6">
-        <div className="flex flex-col md:flex-row md:items-start justify-between gap-5">
+      <div className="bg-[var(--color-surface)] rounded-none border border-[var(--color-border)] p-4 space-y-0">
+        <div className="flex flex-col md:flex-row md:items-start justify-between gap-4">
           {/* Tenant Avatar & Metadata */}
-          <div className="flex items-start gap-4 sm:gap-5">
-            <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-blue-600 via-indigo-600 to-indigo-700 flex items-center justify-center text-white text-2xl font-bold shrink-0 shadow-sm border border-[var(--color-primary)]/40 dark:border-[var(--color-primary)]/40">
+          <div className="flex items-start gap-3.5">
+            <div className="w-12 h-12 rounded-lg bg-[var(--color-primary)] flex items-center justify-center text-white text-lg font-semibold shrink-0">
               {initial}
             </div>
 
@@ -385,7 +385,7 @@ export default function OrganizationDetails() {
           </button>
 
           {/* Card 3: Active Users */}
-          <div className="p-3.5 rounded-xl bg-zinc-50/70 dark:bg-[#1D212C] border border-zinc-200/70 dark:border-[#2A2F3D]">
+          <div className="p-3.5 rounded-none bg-zinc-50/70 dark:bg-[#1D212C] border border-zinc-200/70 dark:border-[#2A2F3D]">
             <div className="flex items-center justify-between mb-2">
               <span className="text-[10px] font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
                 Active Users
@@ -401,7 +401,7 @@ export default function OrganizationDetails() {
           </div>
 
           {/* Card 4: Plan */}
-          <div className="p-3.5 rounded-xl bg-zinc-50/70 dark:bg-[#1D212C] border border-zinc-200/70 dark:border-[#2A2F3D]">
+          <div className="p-3.5 rounded-none bg-zinc-50/70 dark:bg-[#1D212C] border border-zinc-200/70 dark:border-[#2A2F3D]">
             <div className="flex items-center justify-between mb-2">
               <span className="text-[10px] font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
                 Subscription Plan
@@ -419,7 +419,7 @@ export default function OrganizationDetails() {
       </div>
 
       {/* ── Modern Segmented Pill Tabs Navigation ── */}
-      <div className="bg-zinc-100/90 dark:bg-[#1D212C] p-1.5 rounded-2xl border border-zinc-200/80 dark:border-[#2A2F3D] overflow-x-auto shadow-2xs">
+      <div className="bg-[var(--color-surface)] p-1 rounded-none border border-[var(--color-border)] overflow-x-auto">
         <div className="flex items-center gap-1.5 min-w-max">
           {tabs.map((tab) => {
             const Icon = tab.icon;
@@ -455,7 +455,7 @@ export default function OrganizationDetails() {
       </div>
 
       {/* ── Tab Content Container ── */}
-      <div className="space-y-6">
+      <div className="space-y-0">
         {activeTab === 'overview' && (
           <OverviewTab
             org={org}

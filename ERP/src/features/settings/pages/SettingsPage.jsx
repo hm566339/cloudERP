@@ -155,21 +155,22 @@ export default function SettingsPage() {
       badge="GENERAL"
     >
       {isError && (
-        <div className="mb-6 p-4 bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-900/60 text-amber-800 dark:text-amber-400 rounded-xl flex items-center gap-3">
-          <Shield size={18} className="text-amber-600 dark:text-amber-400 shrink-0" />
+        <div className="px-3 py-2 bg-amber-50 dark:bg-amber-950/40 border-b border-amber-200 dark:border-amber-900/60 text-amber-800 dark:text-amber-400 flex items-center gap-2.5">
+          <Shield size={16} className="text-amber-600 dark:text-amber-400 shrink-0" />
           <p className="text-xs font-medium">Using cached workspace settings. Connect to backend to sync live data.</p>
         </div>
       )}
 
       {/* ── Organization Information ── */}
       <SettingsCard title="Organization Information" description="Basic identification details about your company.">
-        <div className="space-y-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
           <SettingsInput
             id="company-name"
             label="Company Name"
             value={companyName}
             onChange={(e) => setCompanyName(e.target.value)}
             placeholder="e.g. Acme Corporation"
+            className="mb-0"
           />
           <SettingsInput
             id="contact-email"
@@ -178,13 +179,14 @@ export default function SettingsPage() {
             value={contactEmail}
             onChange={(e) => setContactEmail(e.target.value)}
             placeholder="e.g. admin@acmecorp.com"
+            className="mb-0"
           />
         </div>
       </SettingsCard>
 
       {/* ── Localization & Formats ── */}
       <SettingsCard title="Localization & Formats" description="Set your default timezone, currency, and date formats.">
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
           <SettingsSelect
             id="default-currency"
             label="Default Currency"

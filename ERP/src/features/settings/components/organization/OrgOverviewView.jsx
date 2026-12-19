@@ -19,7 +19,6 @@ import {
   Layers,
   Key,
   Calendar,
-  Sparkles,
 } from 'lucide-react';
 import PageHeader from '../../../../components/common/PageHeader';
 
@@ -136,197 +135,194 @@ export default function OrgOverviewView({
     },
   ];
 
+  const cleanLoginUrl = loginUrl && !loginUrl.endsWith('/o//login') ? loginUrl : '';
+
   return (
-              <div className="flex flex-col h-full bg-zinc-50/50 dark:bg-[#0F1117]">
-                <PageHeader
-                  title="Overview"
-                  description="Organization summary, operational metrics, and workspace status"
-                >
-                  <div className="flex items-center gap-2">
-                    {orgCode && (
-            <span className="font-mono text-xs font-bold px-2.5 py-1 rounded-lg bg-zinc-100 dark:bg-zinc-800 text-zinc-800 dark:text-zinc-200 border border-zinc-200 dark:border-zinc-700">
+    <div className="flex flex-col flex-1 bg-[var(--color-surface)]">
+      <PageHeader
+        title="Overview"
+        description="Organization summary, operational metrics, and workspace status"
+      >
+        <div className="flex items-center gap-2">
+          {orgCode && (
+            <span className="font-mono text-xs font-semibold px-2 py-0.5 rounded bg-[var(--color-surface-2)] text-[var(--color-text-primary)] border border-[var(--color-border)]">
               {orgCode}
             </span>
-                  )}
-                  <span className="inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-900/50">
-                    <CheckCircle2 size={13} />
-                    <span>Active Subscription</span>
+          )}
+          <span className="inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1 rounded-md bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-900/50">
+            <CheckCircle2 size={13} />
+            <span>Active Subscription</span>
+          </span>
+        </div>
+      </PageHeader>
+
+      {/* Main Content Area */}
+      <div className="flex-1 flex flex-col">
+        {/* KPI Strip */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-0 divide-y sm:divide-y-0 sm:divide-x divide-[var(--color-border)] border-b border-[var(--color-border)] bg-[var(--color-surface)]">
+          {kpiCards.map((kpi) => {
+            const Icon = kpi.icon;
+            return (
+              <button
+                key={kpi.title}
+                type="button"
+                onClick={() => onNavigateSection && onNavigateSection(kpi.section)}
+                className="text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--color-primary)] p-3.5 hover:bg-[var(--color-surface-2)]/50 transition-colors cursor-pointer group"
+              >
+                <div className="flex items-center justify-between mb-2">
+                  <span className="text-[11px] font-semibold uppercase tracking-wider text-[var(--color-text-muted)]">
+                    {kpi.title}
                   </span>
-              </div>
-        </PageHeader>
+                  <div className={`p-1.5 rounded-md ${kpi.bgColor} ${kpi.color}`}>
+                    <Icon size={16} />
+                  </div>
+                </div>
+                <div className="text-xl font-bold text-[var(--color-text-primary)]">
+                  {kpi.value}
+                </div>
+                <div className="flex items-center justify-between mt-1 text-xs text-[var(--color-text-secondary)]">
+                  <span className="truncate">{kpi.subtitle}</span>
+                  <ArrowRight size={13} className="shrink-0 opacity-0 group-hover:opacity-100 transition-opacity text-[var(--color-primary)]" />
+                </div>
+              </button>
+            );
+          })}
+        </div>
 
-            {/* Main Content Area */}
-            <div className="flex-1 p-6 overflow-y-auto space-y-6">
-              {/* KPI Cards Grid */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                {kpiCards.map((kpi) => {
-                  const Icon = kpi.icon;
-                  return (
-                    <div
-                      key={kpi.title}
-                      onClick={() => onNavigateSection && onNavigateSection(kpi.section)}
-                      className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40 bg-white dark:bg-[#161922] p-5 rounded-2xl border border-zinc-200 dark:border-[#2A2F3D] shadow-xs hover:border-zinc-300 dark:hover:border-zinc-600 transition-colors cursor-pointer group"
-                     role="button" tabIndex={0} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); (() => onNavigateSection && onNavigateSection(kpi.section))(e); } }}>
-                      <div className="flex items-center justify-between mb-3">
-                        <span className="text-xs font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
-                          {kpi.title}
-                        </span>
-                        <div className={`p-2 rounded-xl ${kpi.bgColor} ${kpi.color}`}>
-                          <Icon size={18} />
-                        </div>
-                      </div>
-                      <div className="text-2xl font-bold text-zinc-900 dark:text-zinc-100">
-                        {kpi.value}
-                      </div>
-                      <div className="flex items-center justify-between mt-1 text-xs text-zinc-500 dark:text-zinc-400">
-                        <span>{kpi.subtitle}</span>
-                        <ArrowRight size={13} className="opacity-0 group-hover:opacity-100 transition-opacity text-primary" />
-                      </div>
-                    </div>
-                  );
-                })}
+        {/* 2-Column Split: Organization Information & Recent Activities */}
+        <div className="flex-1 grid grid-cols-1 lg:grid-cols-3 gap-0 divide-y lg:divide-y-0 lg:divide-x divide-[var(--color-border)]">
+          {/* Organization Details (2 Cols) */}
+          <div className="lg:col-span-2 bg-[var(--color-surface)] flex flex-col">
+            <div className="flex items-center justify-between px-3 py-2 border-b border-[var(--color-border)] bg-[var(--color-surface-2)]/60">
+              <div className="flex items-center gap-2">
+                <Building2 size={15} className="text-[var(--color-text-secondary)]" />
+                <h3 className="text-sm font-semibold text-[var(--color-text-primary)]">
+                  Organization Information
+                </h3>
               </div>
 
-                    {/* 2-Column Split: Organization Information & Recent Activities */}
-                    <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                      {/* Organization Details (2 Cols) */}
-                      <div className="lg:col-span-2 bg-white dark:bg-[#161922] p-6 rounded-2xl border border-zinc-200 dark:border-[#2A2F3D] shadow-xs space-y-5">
-                        <div className="flex items-center justify-between pb-4 border-b border-zinc-100 dark:border-zinc-800">
-                          <div className="flex items-center gap-3">
-                            <div className="p-2.5 rounded-xl bg-zinc-100 dark:bg-zinc-800 text-zinc-800 dark:text-zinc-200">
-                              <Building2 size={22} />
-                            </div>
-                            <div>
-                              <h3 className="text-base font-bold text-zinc-900 dark:text-zinc-100">
-                                Organization Information
-                              </h3>
-                              <p className="text-xs text-zinc-500 dark:text-zinc-400">
-                                Primary multi-company tenant entity metadata and identifiers
-                              </p>
-                            </div>
-                          </div>
-
-                          {onNavigateSection && (
-                            <button
-                              type="button"
-                              onClick={() => onNavigateSection('profile')}
-                              className="text-xs font-semibold text-primary hover:underline"
-                            >
-                              Edit Profile &rarr;
-                            </button>
-                          )}
-                        </div>
-
-                          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
-                            <div className="p-3 bg-zinc-50 dark:bg-zinc-900/60 rounded-xl space-y-1">
-                              <span className="font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider">
-                                Organization Name
-                              </span>
-                              <p className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">{orgName}</p>
-                            </div>
-
-                            <div className="p-3 bg-zinc-50 dark:bg-zinc-900/60 rounded-xl space-y-1">
-                              <span className="font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider">
-                                Organization Identifier
-                              </span>
-                              <div className="flex items-center justify-between">
-                                <p className="font-mono text-zinc-800 dark:text-zinc-200 truncate max-w-[180px]">
-                                  {orgId || '—'}
-                                </p>
-                                {orgId && (
-                                  <button
-                                    type="button"
-                                    onClick={handleCopyId}
-                                    className="text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100 p-1"
-                                    title="Copy ID"
-                                  >
-                                    {copiedId ? <Check size={13} className="text-emerald-600" /> : <Copy size={13} />}
-                                  </button>
-                                )}
-                              </div>
-                            </div>
-
-                            <div className="p-3 bg-zinc-50 dark:bg-zinc-900/60 rounded-xl space-y-1">
-                              <span className="font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider">
-                                Subscription Tier
-                              </span>
-                              <p className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
-                                {planName} {isTrial ? '(Trial Mode)' : '(Active)'}
-                              </p>
-                            </div>
-
-                            <div className="p-3 bg-zinc-50 dark:bg-zinc-900/60 rounded-xl space-y-1">
-                              <span className="font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider">
-                                Regional Defaults
-                              </span>
-                              <p className="text-zinc-800 dark:text-zinc-200 font-medium">
-                                {currency} &bull; {timezone}
-                              </p>
-                            </div>
-
-                            <div className="p-3 bg-zinc-50 dark:bg-zinc-900/60 rounded-xl space-y-1 md:col-span-2">
-                              <span className="font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider">
-                                Branded Login Portal URL
-                              </span>
-                              <div className="flex items-center justify-between">
-                                <a
-                                  href={loginUrl}
-                                  target="_blank"
-                                  rel="noreferrer"
-                                  className="font-mono text-xs text-primary hover:underline truncate max-w-[320px]"
-                                >
-                                  {loginUrl}
-                                </a>
-                                <button
-                                  type="button"
-                                  onClick={handleCopyUrl}
-                                  className="inline-flex items-center gap-1 px-2 py-1 bg-white dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 rounded text-xs text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100"
-                                >
-                                  {copiedUrl ? <Check size={12} className="text-emerald-600" /> : <Copy size={12} />}
-                                  <span>{copiedUrl ? 'Copied' : 'Copy'}</span>
-                                </button>
-                              </div>
-                            </div>
-                          </div>
-                        </div>
-
-                            {/* Recent Administrative Activities (1 Col) */}
-                            <div className="bg-white dark:bg-[#161922] p-6 rounded-2xl border border-zinc-200 dark:border-[#2A2F3D] shadow-xs space-y-4 flex flex-col">
-                              <div className="flex items-center justify-between pb-3 border-b border-zinc-100 dark:border-zinc-800">
-                                <div className="flex items-center gap-2">
-                                  <Activity size={18} className="text-zinc-600 dark:text-zinc-400" />
-                                  <h3 className="text-sm font-bold text-zinc-900 dark:text-zinc-100">
-                                    Recent Activities
-                                  </h3>
-                                </div>
-                                <span className="text-[11px] text-zinc-400">Live Audit</span>
-                              </div>
-
-                                        <div className="flex-1 space-y-3.5 overflow-y-auto">
-                                          {recentActivities.map((act) => (
-                <div
-                  key={act.id}
-                  className="p-3 rounded-xl bg-zinc-50 dark:bg-zinc-900/50 border border-zinc-100 dark:border-zinc-800 space-y-1 text-xs"
+              {onNavigateSection && (
+                <button
+                  type="button"
+                  onClick={() => onNavigateSection('profile')}
+                  className="text-xs font-semibold text-[var(--color-primary)] hover:underline cursor-pointer"
                 >
-                  <div className="flex items-center justify-between">
-                    <span className="font-semibold text-zinc-900 dark:text-zinc-100">
+                  Edit Profile &rarr;
+                </button>
+              )}
+            </div>
+
+            <div className="p-3 grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-3 text-xs">
+              <div>
+                <div className="text-[11px] font-medium text-[var(--color-text-muted)] uppercase tracking-wider mb-0.5">
+                  Organization Name
+                </div>
+                <div className="text-sm font-medium text-[var(--color-text-primary)]">{orgName}</div>
+              </div>
+
+              <div>
+                <div className="text-[11px] font-medium text-[var(--color-text-muted)] uppercase tracking-wider mb-0.5">
+                  Organization Identifier
+                </div>
+                <div className="flex items-center gap-2">
+                  <span className="font-mono text-xs text-[var(--color-text-primary)] truncate max-w-[220px]">
+                    {orgId || '—'}
+                  </span>
+                  {orgId && (
+                    <button
+                      type="button"
+                      onClick={handleCopyId}
+                      className="text-[var(--color-text-muted)] hover:text-[var(--color-text-primary)] p-0.5 cursor-pointer"
+                      title="Copy ID"
+                    >
+                      {copiedId ? <Check size={13} className="text-emerald-600" /> : <Copy size={13} />}
+                    </button>
+                  )}
+                </div>
+              </div>
+
+              <div>
+                <div className="text-[11px] font-medium text-[var(--color-text-muted)] uppercase tracking-wider mb-0.5">
+                  Subscription Tier
+                </div>
+                <div className="text-sm font-medium text-[var(--color-text-primary)]">
+                  {planName} {isTrial ? '(Trial Mode)' : '(Active)'}
+                </div>
+              </div>
+
+              <div>
+                <div className="text-[11px] font-medium text-[var(--color-text-muted)] uppercase tracking-wider mb-0.5">
+                  Regional Defaults
+                </div>
+                <div className="text-sm font-medium text-[var(--color-text-primary)]">
+                  {currency} &bull; {timezone}
+                </div>
+              </div>
+
+              <div className="sm:col-span-2 pt-2 border-t border-[var(--color-border)]">
+                <div className="text-[11px] font-medium text-[var(--color-text-muted)] uppercase tracking-wider mb-1">
+                  Branded Login Portal URL
+                </div>
+                {cleanLoginUrl ? (
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <a
+                      href={cleanLoginUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="font-mono text-xs text-[var(--color-primary)] hover:underline truncate max-w-full"
+                    >
+                      {cleanLoginUrl}
+                    </a>
+                    <button
+                      type="button"
+                      onClick={handleCopyUrl}
+                      className="inline-flex items-center gap-1 px-2 py-1 bg-[var(--color-surface)] border border-[var(--color-border)] rounded text-xs text-[var(--color-text-secondary)] hover:bg-[var(--color-surface-2)] cursor-pointer"
+                    >
+                      {copiedUrl ? <Check size={12} className="text-emerald-600" /> : <Copy size={12} />}
+                      <span>{copiedUrl ? 'Copied' : 'Copy'}</span>
+                    </button>
+                  </div>
+                ) : (
+                  <span className="text-xs text-[var(--color-text-muted)]">Not configured (organization code required)</span>
+                )}
+              </div>
+            </div>
+          </div>
+
+          {/* Recent Administrative Activities (1 Col) */}
+          <div className="bg-[var(--color-surface)] flex flex-col">
+            <div className="flex items-center justify-between px-3 py-2 border-b border-[var(--color-border)] bg-[var(--color-surface-2)]/60">
+              <div className="flex items-center gap-2">
+                <Activity size={15} className="text-[var(--color-text-secondary)]" />
+                <h3 className="text-sm font-semibold text-[var(--color-text-primary)]">
+                  Recent Activities
+                </h3>
+              </div>
+              <span className="text-[11px] text-[var(--color-text-muted)]">Live Audit</span>
+            </div>
+
+            <div className="flex-1 divide-y divide-[var(--color-border)] overflow-y-auto">
+              {recentActivities.map((act) => (
+                <div key={act.id} className="px-3 py-2.5 space-y-0.5 text-xs hover:bg-[var(--color-surface-2)]/40 transition-colors">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-semibold text-[var(--color-text-primary)]">
                       {act.action}
                     </span>
-                    <span className="text-[10px] text-zinc-400">{act.time}</span>
+                    <span className="text-[11px] text-[var(--color-text-muted)] shrink-0">{act.time}</span>
                   </div>
-                  <p className="text-zinc-600 dark:text-zinc-400 text-[11px]">
+                  <p className="text-[var(--color-text-secondary)] text-[11px]">
                     {act.detail}
                   </p>
-                  <div className="flex items-center justify-between pt-1 text-[10px] text-zinc-500">
+                  <div className="flex items-center justify-between pt-0.5 text-[11px] text-[var(--color-text-muted)]">
                     <span>By: {act.user}</span>
-                    <span className="text-emerald-600 font-medium">{act.status}</span>
+                    <span className="text-emerald-600 dark:text-emerald-400 font-medium">{act.status}</span>
                   </div>
                 </div>
               ))}
-                                      </div>
-                                    </div>
-                                  </div>
-                                </div>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
-                          );
+  );
 }

@@ -60,12 +60,12 @@ export default function ManufacturingDashboard() {
 
       <ModuleTabs tabs={manufacturingTabs} />
 
-      <div className="flex-1 p-4 lg:p-5 overflow-y-auto">
-        <div className="max-w-[1440px] mx-auto space-y-5">
+      <div className="flex-1 p-0 p-0 overflow-y-auto">
+ <div className="w-full space-y-0">
         {/* KPI Cards Row */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-0">
         {/* Active Orders */}
-        <div className="bg-[var(--color-surface)] rounded-xl border border-[var(--color-border)] p-4 flex items-center justify-between gap-3">
+        <div className="bg-[var(--color-surface)] rounded-none border border-[var(--color-border)] p-4 flex items-center justify-between gap-3">
           <div className="min-w-0">
             <span className="text-[11px] font-semibold uppercase tracking-wider text-[var(--color-text-muted)]">
               Active Orders
@@ -83,7 +83,7 @@ export default function ManufacturingDashboard() {
         </div>
 
         {/* Completed Orders */}
-        <div className="bg-[var(--color-surface)] rounded-xl border border-[var(--color-border)] p-4 flex items-center justify-between gap-3">
+        <div className="bg-[var(--color-surface)] rounded-none border border-[var(--color-border)] p-4 flex items-center justify-between gap-3">
           <div className="min-w-0">
             <span className="text-[11px] font-semibold uppercase tracking-wider text-[var(--color-text-muted)]">
               Completed Orders
@@ -101,7 +101,7 @@ export default function ManufacturingDashboard() {
         </div>
 
         {/* Real Production Yield Rate */}
-        <div className="bg-[var(--color-surface)] rounded-xl border border-[var(--color-border)] p-4 flex items-center justify-between gap-3">
+        <div className="bg-[var(--color-surface)] rounded-none border border-[var(--color-border)] p-4 flex items-center justify-between gap-3">
           <div className="min-w-0">
             <span className="text-[11px] font-semibold uppercase tracking-wider text-[var(--color-text-muted)]">
               Production Yield
@@ -119,7 +119,7 @@ export default function ManufacturingDashboard() {
         </div>
 
         {/* Recorded Scrap / Quality Waste */}
-        <div className="bg-white dark:bg-zinc-900 rounded-2xl border border-zinc-200 dark:border-zinc-800 p-5 shadow-2xs flex items-center justify-between">
+        <div className="bg-white dark:bg-zinc-900 rounded-none border border-zinc-200 dark:border-zinc-800 p-3 flex items-center justify-between">
           <div>
             <span className="text-[10px] font-bold uppercase tracking-wider text-zinc-400">
               Scrap & Discards
@@ -138,9 +138,9 @@ export default function ManufacturingDashboard() {
       </div>
 
       {/* Main Grid: Active Production Lines & Order Pipeline */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-0">
         {/* Active Lines */}
-        <div className="bg-white dark:bg-zinc-900 rounded-2xl border border-zinc-200 dark:border-zinc-800 p-5 shadow-2xs lg:col-span-2">
+        <div className="bg-white dark:bg-zinc-900 rounded-none border border-zinc-200 dark:border-zinc-800 p-3 lg:col-span-2">
           <div className="flex items-center justify-between mb-4">
             <h3 className="text-sm font-bold text-zinc-900 dark:text-white">
               Active Production Orders
@@ -152,13 +152,13 @@ export default function ManufacturingDashboard() {
 
           <div className="space-y-3">
             {isLoading && (
-              <div className="p-6 w-full"><TableSkeleton columns={4} rows={3} /></div>
+              <div className="p-0 w-full"><TableSkeleton columns={4} rows={3} /></div>
             )}
             {!isLoading && schedules.filter(s => {
               const st = (s.status || '').toUpperCase()
               return st === 'IN_PROGRESS' || st === 'IN PROGRESS' || st === 'RELEASED'
             }).length === 0 && (
-              <div className="py-12 text-center text-xs text-zinc-400 bg-zinc-50 dark:bg-zinc-800/40 rounded-xl border border-zinc-200/60 dark:border-zinc-800">
+              <div className="py-12 text-center text-xs text-zinc-400 bg-zinc-50 dark:bg-zinc-800/40 rounded-none border border-zinc-200/60 dark:border-zinc-800">
                 No active production lines running currently. Release a production order to begin.
               </div>
             )}
@@ -211,28 +211,28 @@ export default function ManufacturingDashboard() {
         </div>
 
         {/* Order Pipeline & Status Summary */}
-        <div className="bg-white dark:bg-zinc-900 rounded-2xl border border-zinc-200 dark:border-zinc-800 p-5 shadow-2xs space-y-4">
+        <div className="bg-white dark:bg-zinc-900 rounded-none border border-zinc-200 dark:border-zinc-800 p-3 space-y-4">
           <h3 className="text-sm font-bold text-zinc-900 dark:text-white">
             Manufacturing Status Breakdown
           </h3>
 
           <div className="space-y-3 text-xs">
-            <div className="flex items-center justify-between p-3 rounded-xl bg-zinc-50 dark:bg-zinc-800/50 border border-zinc-100 dark:border-zinc-800">
+            <div className="flex items-center justify-between p-3 rounded-none bg-zinc-50 dark:bg-zinc-800/50 border border-zinc-100 dark:border-zinc-800">
               <span className="font-semibold text-zinc-700 dark:text-zinc-300">Draft Orders</span>
               <span className="font-mono font-bold text-zinc-900 dark:text-white">{draftOrders}</span>
             </div>
 
-            <div className="flex items-center justify-between p-3 rounded-xl bg-blue-50/60 dark:bg-blue-950/30 border border-blue-100 dark:border-blue-900/40 text-blue-700 dark:text-blue-400">
+            <div className="flex items-center justify-between p-3 rounded-none bg-blue-50/60 dark:bg-blue-950/30 border border-blue-100 dark:border-blue-900/40 text-blue-700 dark:text-blue-400">
               <span className="font-semibold">In Progress / Released</span>
               <span className="font-mono font-bold">{activeOrders}</span>
             </div>
 
-            <div className="flex items-center justify-between p-3 rounded-xl bg-emerald-50/60 dark:bg-emerald-950/30 border border-emerald-100 dark:border-emerald-900/40 text-emerald-700 dark:text-emerald-400">
+            <div className="flex items-center justify-between p-3 rounded-none bg-emerald-50/60 dark:bg-emerald-950/30 border border-emerald-100 dark:border-emerald-900/40 text-emerald-700 dark:text-emerald-400">
               <span className="font-semibold">Completed Orders</span>
               <span className="font-mono font-bold">{completedOrders}</span>
             </div>
 
-            <div className="flex items-center justify-between p-3 rounded-xl bg-[var(--color-primary-light)]/60 dark:bg-[var(--color-primary-light)] border border-[var(--color-primary)]/40 dark:border-[var(--color-primary)]/40 text-[var(--color-primary)] dark:text-[var(--color-primary)]">
+            <div className="flex items-center justify-between p-3 rounded-none bg-[var(--color-primary-light)]/60 dark:bg-[var(--color-primary-light)] border border-[var(--color-primary)]/40 dark:border-[var(--color-primary)]/40 text-[var(--color-primary)] dark:text-[var(--color-primary)]">
               <span className="font-semibold">Total Planned Units</span>
               <span className="font-mono font-bold">{totalPlanned}</span>
             </div>

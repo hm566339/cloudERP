@@ -34,7 +34,7 @@ const ExpenseRequestOverview = ({ req, personNames = {}, onOpenModal }) => {
   const status = (req.status || 'DRAFT').toUpperCase();
 
   return (
-    <div className="p-5 bg-white dark:bg-[#161922] border border-zinc-200/80 dark:border-[#2A2F3D] rounded-xl shadow-2xs m-2 mb-3 animate-in fade-in slide-in-from-top-2 duration-150">
+    <div className="p-3 bg-white dark:bg-[#161922] border border-zinc-200/80 dark:border-[#2A2F3D] rounded-none m-0 animate-in fade-in slide-in-from-top-2 duration-150">
       {/* Top Header */}
       <div className="flex items-center justify-between mb-4 pb-4 border-b border-zinc-100 dark:border-[#2A2F3D]">
         <div className="flex items-center gap-3">

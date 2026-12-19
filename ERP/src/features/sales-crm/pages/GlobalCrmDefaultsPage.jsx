@@ -2,7 +2,6 @@ import React, { useState, useEffect } from 'react';
 import {
   Shield,
   Sliders,
-  Sparkles,
   Save,
   CheckCircle2,
   AlertCircle,
@@ -213,7 +212,7 @@ export default function GlobalCrmDefaultsPage() {
         <form onSubmit={handleSave} className="space-y-6">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {/* Operational Defaults */}
-            <div className="bg-white dark:bg-[#161922] p-5 rounded-xl border border-zinc-200 dark:border-[#2A2F3D] space-y-4">
+            <div className="bg-white dark:bg-[#161922] p-3 rounded-none border border-zinc-200 dark:border-[#2A2F3D] space-y-4">
               <h3 className="text-xs font-bold uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5] flex items-center gap-1.5">
                 <Sliders size={13} /> Default Operational Thresholds
               </h3>
@@ -306,7 +305,7 @@ export default function GlobalCrmDefaultsPage() {
             </div>
 
             {/* Business Hours & Working Days */}
-            <div className="bg-white dark:bg-[#161922] p-5 rounded-xl border border-zinc-200 dark:border-[#2A2F3D] space-y-4">
+            <div className="bg-white dark:bg-[#161922] p-3 rounded-none border border-zinc-200 dark:border-[#2A2F3D] space-y-4">
               <h3 className="text-xs font-bold uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5] flex items-center gap-1.5">
                 <Clock size={13} /> Default Business Hours & Calendar
               </h3>
@@ -357,7 +356,7 @@ export default function GlobalCrmDefaultsPage() {
           </div>
 
           {/* Default Round-Robin Sales Pool */}
-          <div className="bg-white dark:bg-[#161922] p-5 rounded-xl border border-zinc-200 dark:border-[#2A2F3D] space-y-3">
+          <div className="bg-white dark:bg-[#161922] p-3 rounded-none border border-zinc-200 dark:border-[#2A2F3D] space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h3 className="text-xs font-bold uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5] flex items-center gap-1.5">
                 <Users size={13} className="text-primary" /> Default Round-Robin Sales Pool
@@ -387,10 +386,10 @@ export default function GlobalCrmDefaultsPage() {
           </div>
 
           {/* Starter Automation Templates */}
-          <div className="bg-white dark:bg-[#161922] p-5 rounded-xl border border-zinc-200 dark:border-[#2A2F3D] space-y-4">
+          <div className="bg-white dark:bg-[#161922] p-3 rounded-none border border-zinc-200 dark:border-[#2A2F3D] space-y-4">
             <div>
               <h3 className="text-xs font-bold uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5] flex items-center gap-1.5">
-                <Sparkles size={13} className="text-amber-500" /> Starter Lead-Routing Rules
+ Starter Lead-Routing Rules
               </h3>
               <p className="text-xs text-zinc-500 dark:text-[#A0A6B5] mt-1">
                 Enabled lead-routing rules are provisioned idempotently per organization (follow-up tasks &amp; activities are managed in Workflow Automation Studio).

@@ -164,7 +164,7 @@ export default function CampaignsPage() {
         }
       />
 
-      <div className="flex-1 p-6 overflow-hidden flex flex-col space-y-4 min-w-0 min-h-0">
+      <div className="flex-1 p-0 overflow-hidden flex flex-col space-y-0 min-w-0 min-h-0">
         {/* KPI Summary Strip */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 shrink-0">
           <StatCard
@@ -191,7 +191,7 @@ export default function CampaignsPage() {
         </div>
 
         {/* DataTable Container */}
-        <div className="flex-1 overflow-hidden flex flex-col min-w-0 min-h-0">
+ <div className="flex-1 overflow-hidden flex flex-col min-w-0 min-h-0">
           <DataTable
             permissionFeature="CRM_CAMPAIGNS"
             selectable

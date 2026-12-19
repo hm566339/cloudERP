@@ -47,7 +47,7 @@ export default function WarehouseLocationDetailsModal({ isOpen, onClose, locatio
                 </div>
                 <div>
                   <p className="text-[10px] font-bold text-zinc-500 uppercase tracking-wider mb-1">Status</p>
-                  <span className={`inline-flex px-2 py-0.5 rounded text-[8px] font-bold uppercase tracking-wider border ${
+                  <span className={`inline-flex px-2 py-0.5 rounded text-[11px] font-bold uppercase tracking-wider border ${
                     location.isActive ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-rose-50 text-rose-700 border-rose-200'
                   }`}>
                     {location.isActive ? 'Active' : 'Inactive'}
@@ -62,7 +62,7 @@ export default function WarehouseLocationDetailsModal({ isOpen, onClose, locatio
                 </div>
                 <div>
                   <p className="text-[10px] font-bold text-zinc-500 uppercase tracking-wider mb-1">Type</p>
-                  <span className="inline-flex px-2 py-0.5 rounded text-[8px] font-bold uppercase tracking-wider bg-blue-50 text-blue-700 border border-blue-200">
+                  <span className="inline-flex px-2 py-0.5 rounded text-[11px] font-bold uppercase tracking-wider bg-blue-50 text-blue-700 border border-blue-200">
                     {location.locationType}
                   </span>
                 </div>

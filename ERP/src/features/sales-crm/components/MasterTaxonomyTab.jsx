@@ -244,7 +244,7 @@ export default function MasterTaxonomyTab({ companyId }) {
 
   if (isInitialLoading) {
     return (
-      <div className="bg-white dark:bg-[#161922] p-10 rounded-xl border border-zinc-200 dark:border-[#2A2F3D] text-center text-xs text-zinc-500">
+      <div className="bg-white dark:bg-[#161922] p-10 rounded-none border border-zinc-200 dark:border-[#2A2F3D] text-center text-xs text-zinc-500">
         Loading Master Taxonomy (Sources, Statuses &amp; Tags)...
       </div>
     );
@@ -283,7 +283,7 @@ export default function MasterTaxonomyTab({ companyId }) {
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* 1. Lead Sources Card */}
-        <div className="bg-white dark:bg-[#161922] p-5 rounded-xl border border-zinc-200 dark:border-[#2A2F3D] shadow-sm flex flex-col gap-4">
+        <div className="bg-white dark:bg-[#161922] p-3 rounded-none border border-zinc-200 dark:border-[#2A2F3D] flex flex-col gap-4">
           <div className="flex items-center justify-between">
             <div>
               <h2 className="text-sm font-bold text-zinc-900 dark:text-white flex items-center gap-1.5">
@@ -377,7 +377,7 @@ export default function MasterTaxonomyTab({ companyId }) {
         </div>
 
         {/* 2. Lead Statuses Card */}
-        <div className="bg-white dark:bg-[#161922] p-5 rounded-xl border border-zinc-200 dark:border-[#2A2F3D] shadow-sm flex flex-col gap-4">
+        <div className="bg-white dark:bg-[#161922] p-3 rounded-none border border-zinc-200 dark:border-[#2A2F3D] flex flex-col gap-4">
           <div>
             <h2 className="text-sm font-bold text-zinc-900 dark:text-white flex items-center gap-1.5">
               <GitBranch size={14} className="text-primary" />
@@ -527,7 +527,7 @@ export default function MasterTaxonomyTab({ companyId }) {
         </div>
 
         {/* 3. CRM Tags Card */}
-        <div className="bg-white dark:bg-[#161922] p-5 rounded-xl border border-zinc-200 dark:border-[#2A2F3D] shadow-sm flex flex-col gap-4">
+        <div className="bg-white dark:bg-[#161922] p-3 rounded-none border border-zinc-200 dark:border-[#2A2F3D] flex flex-col gap-4">
           <div>
             <h2 className="text-sm font-bold text-zinc-900 dark:text-white flex items-center gap-1.5">
               <Tag size={14} className="text-primary" />
