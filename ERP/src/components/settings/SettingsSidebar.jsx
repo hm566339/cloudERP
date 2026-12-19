@@ -4,8 +4,7 @@ import {
   X, 
   Search, 
   ChevronRight, 
-  Settings as SettingsIcon,
-  Sparkles
+  Settings as SettingsIcon
 } from 'lucide-react';
 import { SETTINGS_MENU_ITEMS } from './settingsConfig';
 
@@ -280,7 +279,6 @@ export function SettingsSidebar({
         <div className="p-3.5 border-t border-[var(--color-border)] bg-[var(--color-surface-2)]/60 shrink-0">
           <div className="flex items-center justify-between text-[11px] text-zinc-500 dark:text-zinc-400 px-1">
             <div className="flex items-center gap-1.5 text-zinc-400 dark:text-zinc-500">
-              <Sparkles size={13} className="text-zinc-400 dark:text-zinc-500" />
               <span>ERP System Admin v2.4</span>
             </div>
             <span className="text-[10px] font-medium text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/40 px-2 py-0.5 rounded-full border border-emerald-200/80 dark:border-emerald-800/80">

@@ -17,13 +17,13 @@ export default function DataTableShell({
   ...props
 }) {
   return (
-    <div className={`w-full space-y-4 ${className}`} {...props}>
+    <div className={`w-full space-y-0 ${className}`} {...props}>
       {toolbar && (
         <div className="w-full">
           {toolbar}
         </div>
       )}
-      <div className="w-full bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-lg overflow-hidden shadow-none">
+      <div className="w-full bg-[var(--color-surface)] border-x-0 border-y border-[var(--color-border)] rounded-none overflow-hidden shadow-none">
         <div className="overflow-x-auto w-full custom-scrollbar">
           {children}
         </div>

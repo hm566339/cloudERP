@@ -19,7 +19,7 @@ export default function PageContainer({
   const resolvedMaxWidth = maxWidth === 'wide' ? 'max-w-7xl 3xl:max-w-[1800px]' : maxWidth;
   return (
     <div
-      className={`w-full ${resolvedMaxWidth} mx-auto px-4 py-4 sm:px-6 sm:py-5 flex flex-col ${
+      className={`w-full ${resolvedMaxWidth} mx-auto flex flex-col ${
         fullHeight ? 'h-full min-h-0' : ''
       } ${className}`}
       {...props}

@@ -53,11 +53,11 @@ export default function EntityHeader({
 
   return (
     <div
-      className={`bg-[var(--color-surface)] border-b border-[var(--color-border)] pt-3.5 pb-0 ${stickyClass} ${className}`}
+      className={`bg-[var(--color-surface)] border-b border-[var(--color-border)] pt-2.5 pb-0 ${stickyClass} ${className}`}
     >
-      <div className="max-w-[1440px] mx-auto px-4 lg:px-6">
+      <div className="w-full px-3">
         {/* Top row: identity + actions */}
-        <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-3 mb-3.5">
+        <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-2 mb-2.5">
           {/* Left: back + title + metadata */}
           <div className="flex items-center gap-3 min-w-0">
             {onBack && (

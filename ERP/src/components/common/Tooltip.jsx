@@ -28,20 +28,24 @@ export default function Tooltip({
   const calculatePosition = useCallback(() => {
     if (!triggerRef.current) return;
     const rect = triggerRef.current.getBoundingClientRect();
-    
-    // Auto-detect vertical space: flip below if < 42px from top of viewport
-    const showBelow = rect.top < 42;
-    const triggerCenter = rect.left + rect.width / 2;
-    const viewportWidth = window.innerWidth;
-    const padding = 10;
+    const viewportWidth = document.documentElement.clientWidth || window.innerWidth;
+    const viewportHeight = document.documentElement.clientHeight || window.innerHeight;
+    const padding = 12;
 
+    const tooltipRect = tooltipRef.current?.getBoundingClientRect();
+    const tooltipHeight = tooltipRect?.height || 34;
+    const halfWidth = (tooltipRect?.width || 0) / 2;
+
+    // Flip below if insufficient space above, unless bottom also overflows and top has more room
+    const spaceAbove = rect.top;
+    const spaceBelow = viewportHeight - rect.bottom;
+    const showBelow = spaceAbove < tooltipHeight + 12 && spaceBelow >= spaceAbove;
+
+    const triggerCenter = rect.left + rect.width / 2;
     let left = triggerCenter;
     let arrowOffset = 0;
 
-    if (tooltipRef.current) {
-      const tooltipRect = tooltipRef.current.getBoundingClientRect();
-      const halfWidth = tooltipRect.width / 2;
-      
+    if (halfWidth > 0) {
       // Clamp horizontally within viewport
       if (left - halfWidth < padding) {
         const adjustedLeft = padding + halfWidth;
@@ -96,15 +100,15 @@ export default function Tooltip({
   if (!content) return children;
 
   return (
-    <div
+    <span
       ref={triggerRef}
       onMouseEnter={handleShow}
       onMouseLeave={handleHide}
       onFocus={handleShow}
       onBlur={handleHide}
       onClick={handleHide}
-      className={`focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40 relative inline-flex ${className}`}
-     role="button" tabIndex={0} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); handleHide(e); } }}>
+      className={`relative inline-flex ${className}`}
+    >
       {children}
       {isVisible && typeof document !== 'undefined' && createPortal(
         <div
@@ -117,9 +121,9 @@ export default function Tooltip({
             transform: coords.showBelow ? 'translate(-50%, 0)' : 'translate(-50%, -100%)',
             zIndex: 9999,
           }}
-          className="pointer-events-none transition-opacity duration-micro ease-enter whitespace-nowrap animate-fade-in"
+          className="pointer-events-none transition-opacity duration-micro ease-enter max-w-[260px] animate-fade-in"
         >
-          <div className="relative bg-[#111827] dark:bg-[#1D212C] text-white dark:text-[#E6E8EE] text-[11px] font-medium px-2.5 py-1 rounded shadow-lg tracking-normal leading-tight border border-transparent dark:border-[#2A2F3D]">
+          <div className="relative bg-[#111827] dark:bg-[#1D212C] text-white dark:text-[#E6E8EE] text-[11px] font-medium px-2.5 py-1 rounded shadow-lg tracking-normal leading-snug text-center whitespace-normal break-words border border-transparent dark:border-[#2A2F3D]">
             {content}
             {/* Arrow */}
             <span 
@@ -138,6 +142,6 @@ export default function Tooltip({
         </div>,
         document.body
       )}
-    </div>
+    </span>
   );
 }

@@ -5,7 +5,7 @@ import { SkeletonBox } from './SkeletonLoader';
 function AlertList({ alerts = [], loading = false, emptyMessage = 'No alerts at this time.' }) {
   if (loading) {
     return (
-      <div className="bg-[var(--color-surface)] rounded-xl border border-[var(--color-border)] divide-y divide-[var(--color-border)]">
+      <div className="bg-[var(--color-surface)] rounded-none divide-y divide-[var(--color-border)]">
         {Array.from({ length: 3 }).map((_, i) => (
           <div key={i} className="flex items-start gap-3 px-3.5 py-2.5 animate-pulse">
             <div className="w-5 h-5 rounded bg-[var(--color-surface-2)] shrink-0 mt-0.5" />
@@ -21,7 +21,7 @@ function AlertList({ alerts = [], loading = false, emptyMessage = 'No alerts at 
 
   if (!alerts || alerts.length === 0) {
     return (
-      <div className="bg-[var(--color-surface)] rounded-xl border border-[var(--color-border)] p-6 text-center flex flex-col items-center justify-center h-full min-h-[140px]">
+      <div className="bg-[var(--color-surface)] rounded-none p-6 text-center flex flex-col items-center justify-center h-full min-h-[140px]">
         <Bell className="mx-auto text-[var(--color-text-muted)] opacity-45 mb-2" size={26} />
         <p className="text-xs text-[var(--color-text-secondary)] font-medium">{emptyMessage}</p>
       </div>
@@ -43,7 +43,7 @@ function AlertList({ alerts = [], loading = false, emptyMessage = 'No alerts at 
   };
 
   return (
-    <div className="bg-[var(--color-surface)] rounded-xl border border-[var(--color-border)] divide-y divide-[var(--color-border)] overflow-hidden h-full">
+    <div className="bg-[var(--color-surface)] rounded-none divide-y divide-[var(--color-border)] overflow-hidden h-full">
       {alerts.map((alert, idx) => {
         const { text, icon: Icon } = getSeverityStyles(alert.severity);
         return (

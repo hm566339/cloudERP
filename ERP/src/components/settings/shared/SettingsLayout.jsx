@@ -18,7 +18,7 @@ export function SettingsLayout({
   className = '',
 }) {
   return (
-    <div className={`p-4 sm:p-6 w-full space-y-6 animate-fade-in ${className}`}>
+    <div className={`p-0 w-full min-h-full flex flex-col bg-[var(--color-surface)] space-y-0 animate-fade-in ${className}`}>
       {/* ── Reusable Settings Navigation Bar ── */}
       {showNavbar && (
         <div className="shrink-0">
@@ -28,23 +28,23 @@ export function SettingsLayout({
 
       {/* ── Optional Page Header when passed directly to Layout ── */}
       {title && (
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[var(--color-border)] pb-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 px-3 py-2.5 border-b border-[var(--color-border)] bg-[var(--color-surface)]">
           <div>
-            <div className="flex items-center gap-2.5">
-              <h1 className="text-xl md:text-2xl font-bold text-[var(--color-text-primary)] tracking-tight">{title}</h1>
+            <div className="flex items-center gap-2">
+              <h1 className="text-base sm:text-lg font-semibold text-[var(--color-text-primary)] tracking-tight">{title}</h1>
               {badge && (
-                <span className="px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider bg-[var(--color-surface-2)] text-[var(--color-text-primary)] rounded-md border border-[var(--color-border)]">
+                <span className="px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider bg-[var(--color-surface-2)] text-[var(--color-text-secondary)] rounded border border-[var(--color-border)]">
                   {badge}
                 </span>
               )}
             </div>
-            {description && <p className="text-[var(--color-text-secondary)] text-xs md:text-sm mt-1">{description}</p>}
+            {description && <p className="text-[var(--color-text-secondary)] text-xs mt-0.5">{description}</p>}
           </div>
         </div>
       )}
 
       {/* ── Main Settings Content (Children or Nested Route Outlet) ── */}
-      <div className="w-full">
+      <div className="w-full flex-1">
         {children || <Outlet />}
       </div>
     </div>

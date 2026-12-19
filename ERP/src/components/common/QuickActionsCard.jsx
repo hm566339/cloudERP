@@ -47,7 +47,7 @@ export default function QuickActionsCard({ title = 'Quick Actions', actions = []
 
   return (
     <div
-      className={`bg-[var(--color-surface)] rounded-xl border border-[var(--color-border)] overflow-hidden ${className}`}
+      className={`bg-[var(--color-surface)] rounded-none border border-[var(--color-border)] overflow-hidden ${className}`}
     >
       {/* Header */}
       <div className="px-4 py-2.5 border-b border-[var(--color-border)] bg-[var(--color-surface-2)]/50">

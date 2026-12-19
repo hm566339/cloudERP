@@ -48,7 +48,7 @@ function StatCard({
 
   if (loading) {
     return (
-      <div className="card p-4 border-l-[2.4px] border-l-[#D5D8CA] dark:border-l-[#2A2F3D] bg-[#F7F7F0] dark:bg-[#161922] border border-[#D5D8CA] dark:border-[#2A2F3D] rounded-xl">
+      <div className="card p-4 border-l-[2.4px] border-l-[#D5D8CA] dark:border-l-[#2A2F3D] bg-[#F7F7F0] dark:bg-[#161922] border border-[#D5D8CA] dark:border-[#2A2F3D] rounded-none">
         <div className="flex items-start justify-between mb-3">
           <SkeletonBox className="w-8 h-8 rounded-xl" />
           <SkeletonBox className="w-16 h-5 rounded-lg" />
@@ -75,7 +75,7 @@ function StatCard({
     return (
       <div
         className={`
-        card px-3 py-2.5 cursor-default min-w-0 bg-[var(--color-surface)] border border-[var(--color-border)] rounded-lg
+        card px-3 py-2.5 cursor-default min-w-0 bg-[var(--color-surface)] border border-[var(--color-border)] rounded-none
         border-l-[2.5px] ${styles.border}
         transition-colors duration-150 flex items-center gap-2.5
         `}
@@ -104,7 +104,7 @@ function StatCard({
   return (
     <div
       className={`
-      card p-3.5 cursor-default min-w-0 bg-[var(--color-surface)] border border-[var(--color-border)] rounded-xl
+      card p-3.5 cursor-default min-w-0 bg-[var(--color-surface)] border border-[var(--color-border)] rounded-none
       border-l-[2.5px] ${styles.border}
       transition-colors duration-150
       `}

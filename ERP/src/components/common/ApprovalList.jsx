@@ -5,7 +5,7 @@ import { SkeletonBox } from './SkeletonLoader';
 function ApprovalList({ approvals = [], loading = false, emptyMessage = 'No pending approvals.' }) {
   if (loading) {
     return (
-      <div className="bg-[var(--color-surface)] rounded-xl border border-[var(--color-border)] divide-y divide-[var(--color-border)]">
+      <div className="bg-[var(--color-surface)] rounded-none divide-y divide-[var(--color-border)]">
         {Array.from({ length: 3 }).map((_, i) => (
           <div key={i} className="flex items-center gap-3 px-3.5 py-2.5 animate-pulse">
             <div className="w-7 h-7 rounded-lg bg-[var(--color-surface-2)] shrink-0" />
@@ -21,7 +21,7 @@ function ApprovalList({ approvals = [], loading = false, emptyMessage = 'No pend
 
   if (!approvals || approvals.length === 0) {
     return (
-      <div className="bg-[var(--color-surface)] rounded-xl border border-[var(--color-border)] p-6 text-center flex flex-col items-center justify-center h-full min-h-[140px]">
+      <div className="bg-[var(--color-surface)] rounded-none p-6 text-center flex flex-col items-center justify-center h-full min-h-[140px]">
         <CheckCircle2 className="mx-auto text-[var(--color-text-muted)] opacity-45 mb-2" size={26} />
         <p className="text-xs text-[var(--color-text-secondary)] font-medium">{emptyMessage}</p>
       </div>
@@ -29,7 +29,7 @@ function ApprovalList({ approvals = [], loading = false, emptyMessage = 'No pend
   }
 
   return (
-    <ul className="bg-[var(--color-surface)] rounded-xl border border-[var(--color-border)] divide-y divide-[var(--color-border)] overflow-hidden h-full">
+    <ul className="bg-[var(--color-surface)] rounded-none divide-y divide-[var(--color-border)] overflow-hidden h-full">
       {approvals.map((item, idx) => (
         <li key={item.id || idx} className="flex items-center justify-between gap-3 px-3.5 py-2.5 hover:bg-[var(--color-surface-2)]/50 transition-colors">
           <div className="flex items-center gap-2.5 min-w-0">

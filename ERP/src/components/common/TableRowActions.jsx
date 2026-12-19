@@ -2,6 +2,7 @@ import React, { useState, useRef, useEffect, useLayoutEffect, useMemo } from 're
 import { createPortal } from 'react-dom';
 import { Eye, Edit, Trash2, MoreVertical } from 'lucide-react';
 import usePermission, { useCrudPermissions } from '../../hooks/usePermission';
+import Tooltip from './Tooltip';
 
 /**
  * TableRowActions (alias TableActions) — Shared permission-aware action button group for table rows.
@@ -80,10 +81,11 @@ export default function TableRowActions({
         topPosition = rect.top - menuHeight - 4;
       }
 
+      const viewportWidth = document.documentElement.clientWidth || window.innerWidth;
       setMenuCoords({
         top: topPosition,
-        // Align right edge of menu with right edge of button
-        left: rect.right - 160 // Assuming menu width is approx 160px
+        // Align right edge of menu with right edge of button, clamped inside viewport
+        left: Math.max(8, Math.min(rect.right - 160, viewportWidth - 168))
       });
     }
   }, [isOpen, extraActions.length]);
@@ -112,54 +114,42 @@ export default function TableRowActions({
   return (
     <div className={`flex items-center justify-end gap-1 opacity-70 hover:opacity-100 transition-opacity ${className}`}>
       {canShowView && (
-        <div className="relative group/tooltip">
+        <Tooltip content="View Details">
           <button
             type="button"
             onClick={(e) => { e.stopPropagation(); onView(); }}
             aria-label="View Details"
-            title="View Details"
-            className="p-1.5 text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900 rounded-lg transition-colors cursor-pointer"
+            className="p-1.5 text-[var(--color-text-secondary)] hover:bg-[var(--color-surface-2)] hover:text-[var(--color-text-primary)] rounded-lg transition-colors cursor-pointer"
           >
             <Eye size={size} />
           </button>
-          <div className="absolute bottom-full right-0 mb-1.5 hidden group-hover/tooltip:block px-2 py-0.5 bg-zinc-900 text-white text-[10px] font-medium rounded shadow-sm whitespace-nowrap z-[100] pointer-events-none">
-            View Details
-          </div>
-        </div>
+        </Tooltip>
       )}
 
       {canShowEdit && (
-        <div className="relative group/tooltip">
+        <Tooltip content="Edit">
           <button
             type="button"
             onClick={(e) => { e.stopPropagation(); onEdit(); }}
             aria-label="Edit"
-            title="Edit"
-            className="p-1.5 text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900 rounded-lg transition-colors cursor-pointer"
+            className="p-1.5 text-[var(--color-text-secondary)] hover:bg-[var(--color-surface-2)] hover:text-[var(--color-text-primary)] rounded-lg transition-colors cursor-pointer"
           >
             <Edit size={size} />
           </button>
-          <div className="absolute bottom-full right-0 mb-1.5 hidden group-hover/tooltip:block px-2 py-0.5 bg-zinc-900 text-white text-[10px] font-medium rounded shadow-sm whitespace-nowrap z-[100] pointer-events-none">
-            Edit
-          </div>
-        </div>
+        </Tooltip>
       )}
 
       {canShowDelete && (
-        <div className="relative group/tooltip">
+        <Tooltip content="Delete">
           <button
             type="button"
             onClick={(e) => { e.stopPropagation(); onDelete(); }}
             aria-label="Delete"
-            title="Delete"
-            className="p-1.5 text-rose-500 hover:bg-rose-50 hover:text-rose-700 rounded-lg transition-colors cursor-pointer"
+            className="p-1.5 text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/40 hover:text-rose-700 dark:hover:text-rose-400 rounded-lg transition-colors cursor-pointer"
           >
             <Trash2 size={size} />
           </button>
-          <div className="absolute bottom-full right-0 mb-1.5 hidden group-hover/tooltip:block px-2 py-0.5 bg-zinc-900 text-white text-[10px] font-medium rounded shadow-sm whitespace-nowrap z-[100] pointer-events-none">
-            Delete
-          </div>
-        </div>
+        </Tooltip>
       )}
 
       {visibleExtraActions.length > 0 && (

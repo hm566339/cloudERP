@@ -166,18 +166,18 @@ export function SettingsNavbar({
   return (
     <nav
       aria-label="Settings Navigation"
-      className={`w-full bg-[var(--color-surface)] border border-[var(--color-border)] rounded-2xl shadow-xs transition-colors overflow-hidden ${className}`}
+      className={`shrink-0 w-full bg-[var(--color-surface)] border-b border-[var(--color-border)] rounded-none transition-colors overflow-hidden ${className}`}
     >
       {/* ── Top Bar: Group Switcher & Active Section Summary ── */}
       {showGroupSwitcher && (
-        <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-2.5 border-b border-[var(--color-border)] bg-[var(--color-surface-2)]/60">
-          <div className="flex items-center gap-1.5 p-1 bg-[var(--color-surface)] rounded-xl border border-[var(--color-border)]">
+        <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 border-b border-[var(--color-border)] bg-[var(--color-surface-2)]/60">
+          <div className="flex items-center gap-1 p-0.5 bg-[var(--color-surface)] rounded-md border border-[var(--color-border)]">
             <button
               type="button"
               onClick={() => setSelectedGroup('general')}
-              className={`flex items-center gap-2 px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors cursor-pointer ${
+              className={`flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold rounded transition-colors cursor-pointer ${
                 selectedGroup === 'general'
-                  ? 'bg-[var(--color-primary)] text-white shadow-2xs'
+                  ? 'bg-[var(--color-primary)] text-white'
                   : 'text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] hover:bg-[var(--color-sidebar-hover-bg)]/50'
               }`}
             >
@@ -195,9 +195,9 @@ export function SettingsNavbar({
             <button
               type="button"
               onClick={() => setSelectedGroup('module')}
-              className={`flex items-center gap-2 px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors cursor-pointer ${
+              className={`flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold rounded transition-colors cursor-pointer ${
                 selectedGroup === 'module'
-                  ? 'bg-[var(--color-primary)] text-white shadow-2xs'
+                  ? 'bg-[var(--color-primary)] text-white'
                   : 'text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] hover:bg-[var(--color-sidebar-hover-bg)]/50'
               }`}
             >
@@ -215,9 +215,9 @@ export function SettingsNavbar({
             <button
               type="button"
               onClick={() => setSelectedGroup('all')}
-              className={`flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded-lg transition-colors cursor-pointer ${
+              className={`flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium rounded transition-colors cursor-pointer ${
                 selectedGroup === 'all'
-                  ? 'bg-[var(--color-primary)] text-white shadow-2xs font-semibold'
+                  ? 'bg-[var(--color-primary)] text-white font-semibold'
                   : 'text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] hover:bg-[var(--color-sidebar-hover-bg)]/50'
               }`}
             >
@@ -226,17 +226,17 @@ export function SettingsNavbar({
           </div>
 
           {/* Active section summary indicator */}
-          <div className="flex items-center gap-2 text-xs text-zinc-500 dark:text-[#A0A6B5]">
+          <div className="flex items-center gap-2 text-xs text-[var(--color-text-secondary)]">
             <span className="font-medium">Active:</span>
-            <span className="font-semibold text-[var(--color-text-primary)] bg-[var(--color-surface-2)] px-2.5 py-0.5 rounded-md border border-[var(--color-border)] shadow-2xs">
-              {activeItem?.label || 'General Settings'}
+            <span className="font-semibold text-[var(--color-text-primary)] bg-[var(--color-surface-2)] px-2 py-0.5 rounded border border-[var(--color-border)]">
+              {(controlledActiveTab ? [...generalItems, ...moduleItems].find((i) => i.id === controlledActiveTab)?.label : null) || activeItem?.label || 'General Settings'}
             </span>
           </div>
         </div>
       )}
 
       {/* ── Sub Navigation Tabs (Left-Aligned & Wrapping cleanly without left-edge clipping) ── */}
-      <div className="flex items-center justify-start px-3 py-2 gap-1.5 w-full">
+      <div className="flex items-center justify-start px-3 py-1.5 gap-1 w-full">
         {/* Scroll Left Button */}
         {canScrollLeft && (
           <button
@@ -256,7 +256,7 @@ export function SettingsNavbar({
           tabIndex={0}
           role="tablist"
           aria-orientation="horizontal"
-          className="flex-1 flex flex-wrap items-center justify-start gap-1.5 py-1 px-1 min-w-0"
+          className="flex-1 flex flex-nowrap items-center justify-start gap-1 py-0.5 overflow-x-auto no-scrollbar min-w-0"
         >
           {displayedItems.map((item, index) => {
             const Icon = item.icon;
@@ -273,24 +273,24 @@ export function SettingsNavbar({
                 tabIndex={0}
                 aria-selected={isItemActive}
                 aria-current={isItemActive ? 'page' : undefined}
-                title={item.description}
+                title={`${item.label}${item.description ? ` — ${item.description}` : ''}`}
                 onKeyDown={(e) => handleKeyDown(e, item.fullPath, index, displayedItems)}
                 onClick={() => onTabChange && onTabChange(item.id)}
-                className={`flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition-colors duration-150 cursor-pointer select-none outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)] shrink-0 ${
+                className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-xs font-semibold whitespace-nowrap transition-colors duration-150 cursor-pointer select-none outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)] shrink-0 ${
                   isItemActive
-                    ? 'bg-[var(--color-primary)] text-white shadow-xs border border-[var(--color-primary)]'
+                    ? 'bg-[var(--color-primary)] text-white border border-[var(--color-primary)]'
                     : 'text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] hover:bg-[var(--color-sidebar-hover-bg)]/60 border border-transparent'
                 }`}
               >
                 {Icon && (
                   <Icon
-                    size={15}
+                    size={14}
                     className={`shrink-0 transition-colors ${
                       isItemActive ? 'text-white' : 'text-[var(--color-text-secondary)]'
                     }`}
                   />
                 )}
-                <span>{item.label}</span>
+                <span>{item.shortLabel || item.label}</span>
                 {item.category === 'module' && (
                   <span
                     className={`text-[10px] uppercase tracking-wider px-1.5 py-0.2 rounded font-mono ${

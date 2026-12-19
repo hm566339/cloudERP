@@ -5,7 +5,7 @@ import { SkeletonBox } from './SkeletonLoader';
 function ActivityList({ activities = [], loading = false, emptyMessage = 'No recent activity.' }) {
   if (loading) {
     return (
-      <div className="bg-[var(--color-surface)] rounded-xl border border-[var(--color-border)] divide-y divide-[var(--color-border)]">
+      <div className="bg-[var(--color-surface)] rounded-none divide-y divide-[var(--color-border)]">
         {Array.from({ length: 4 }).map((_, i) => (
           <div key={i} className="flex items-start gap-3 px-3.5 py-2.5 animate-pulse">
             <div className="w-2 h-2 rounded-full bg-[var(--color-surface-2)] mt-2 shrink-0" />
@@ -21,7 +21,7 @@ function ActivityList({ activities = [], loading = false, emptyMessage = 'No rec
 
   if (!activities || activities.length === 0) {
     return (
-      <div className="bg-[var(--color-surface)] rounded-xl border border-[var(--color-border)] p-6 text-center flex flex-col items-center justify-center h-full min-h-[140px]">
+      <div className="bg-[var(--color-surface)] rounded-none p-6 text-center flex flex-col items-center justify-center h-full min-h-[140px]">
         <Activity className="mx-auto text-[var(--color-text-muted)] opacity-45 mb-2" size={26} />
         <p className="text-xs text-[var(--color-text-secondary)] font-medium">{emptyMessage}</p>
       </div>
@@ -29,7 +29,7 @@ function ActivityList({ activities = [], loading = false, emptyMessage = 'No rec
   }
 
   return (
-    <ul className="bg-[var(--color-surface)] rounded-xl border border-[var(--color-border)] divide-y divide-[var(--color-border)] overflow-hidden h-full">
+    <ul className="bg-[var(--color-surface)] rounded-none divide-y divide-[var(--color-border)] overflow-hidden h-full">
       {activities.map((activity, idx) => {
         const Icon = activity.icon || Activity;
         return (

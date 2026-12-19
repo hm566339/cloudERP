@@ -96,6 +96,14 @@ function ChartCard({
     return () => observer.disconnect();
   }, []);
 
+  const hasNonZeroData =
+    Array.isArray(data) &&
+    data.length > 0 &&
+    (dataKeys.length === 0 ||
+      data.some((row) =>
+        dataKeys.some((key) => Number(row?.[key] ?? 0) !== 0)
+      ));
+
   const renderChart = () => {
     if (loading) {
       return (
@@ -105,14 +113,6 @@ function ChartCard({
         </div>
       );
     }
-
-    const hasNonZeroData =
-      Array.isArray(data) &&
-      data.length > 0 &&
-      (dataKeys.length === 0 ||
-        data.some((row) =>
-          dataKeys.some((key) => Number(row?.[key] ?? 0) !== 0)
-        ));
 
     if (!hasNonZeroData) {
       return (
@@ -225,8 +225,8 @@ function ChartCard({
   };
 
   return (
-    <div className="bg-[var(--color-surface)] rounded-xl border border-[var(--color-border)] shadow-sm p-4 flex flex-col h-full min-w-0">
-      <div className="mb-3 flex items-center justify-between gap-2">
+    <div className="bg-[var(--color-surface)] rounded-none p-3 flex flex-col h-full min-w-0">
+      <div className="mb-2 flex items-center justify-between gap-2">
         <div>
           <h3 className="text-sm font-semibold text-[var(--color-text-primary)]">{title}</h3>
           {description && <p className="text-xs text-[var(--color-text-muted)] mt-0.5">{description}</p>}
@@ -234,10 +234,10 @@ function ChartCard({
       </div>
       <div 
         ref={containerRef}
-        style={{ height: `${height}px`, minHeight: `${height}px`, minWidth: 0 }} 
-        className="w-full relative overflow-hidden"
+        style={!loading && !hasNonZeroData ? undefined : { height: `${height}px`, minHeight: `${height}px`, minWidth: 0 }} 
+        className={`w-full relative overflow-hidden ${!loading && !hasNonZeroData ? 'h-24' : ''}`}
       >
-        {!loading && data && data.length > 0 && hasDimensions ? (
+        {!loading && hasNonZeroData && hasDimensions ? (
           <ResponsiveContainer width="100%" height={height} minWidth={0} minHeight={height}>
             {renderChart()}
           </ResponsiveContainer>

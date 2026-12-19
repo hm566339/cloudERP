@@ -46,11 +46,11 @@ export default function InfoCard({
 }) {
   return (
     <div
-      className={`bg-[var(--color-surface)] rounded-xl border border-[var(--color-border)] overflow-hidden ${className}`}
+      className={`bg-[var(--color-surface)] rounded-none border border-[var(--color-border)] overflow-hidden ${className}`}
     >
       {/* Card header */}
       {(title || Icon || action) && (
-        <div className="px-4 py-2.5 border-b border-[var(--color-border)] bg-[var(--color-surface-2)]/50 flex items-center justify-between gap-3">
+        <div className="px-3 min-h-[42px] py-1.5 border-b border-[var(--color-border)] bg-[var(--color-surface-2)]/50 flex items-center justify-between gap-3">
           <h3 className="font-semibold text-[var(--color-text-secondary)] text-xs uppercase tracking-wider">{title}</h3>
           {(Icon || action) && (
             <div className="flex items-center gap-2 shrink-0">
@@ -68,7 +68,7 @@ export default function InfoCard({
       )}
 
       {/* Card body */}
-      <div className={noPadding ? '' : `p-4 ${bodyClassName}`}>{children}</div>
+      <div className={noPadding ? '' : `p-3 ${bodyClassName}`}>{children}</div>
     </div>
   );
 }

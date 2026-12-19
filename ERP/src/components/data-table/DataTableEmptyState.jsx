@@ -13,7 +13,7 @@ export default function DataTableEmptyState({
 }) {
   return (
     <tr>
-      <td colSpan={colSpan} className="p-12 text-center">
+      <td colSpan={colSpan} className="py-6 px-4 text-center">
         <div className="flex flex-col items-center justify-center max-w-sm mx-auto">
           <div className="w-12 h-12 rounded-full bg-zinc-100 dark:bg-[#1D212C] flex items-center justify-center text-zinc-400 dark:text-[#A0A6B5] mb-3 border border-zinc-200 dark:border-[#2A2F3D]">
             <Inbox size={22} strokeWidth={1.5} />

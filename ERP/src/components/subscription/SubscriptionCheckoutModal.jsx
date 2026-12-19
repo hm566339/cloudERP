@@ -6,7 +6,6 @@ import {
   CheckCircle2,
   AlertTriangle,
   X,
-  Sparkles,
   Zap,
   Building2,
   Users,

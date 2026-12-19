@@ -6,7 +6,6 @@ import {
   AlertTriangle,
   Info,
   Building2,
-  Sparkles,
   HelpCircle,
   CheckCircle2,
 } from 'lucide-react';
@@ -618,7 +617,6 @@ export default function PlanFormModal({
             <div className="space-y-4">
               <div className="flex items-center justify-between pb-2 border-b border-zinc-200/60 dark:border-[#2A2F3D]">
                 <span className="text-xs font-extrabold text-zinc-400 dark:text-[#6B7184] uppercase tracking-wider flex items-center gap-1.5">
-                  <Sparkles size={12} className="text-zinc-600 dark:text-[#A0A6B5]" />
                   <span>LIVE PREVIEW</span>
                 </span>
                 <span className="text-[10px] font-semibold text-zinc-400 dark:text-[#A0A6B5] bg-white dark:bg-[#161922] px-2 py-0.5 rounded-full border border-zinc-200 dark:border-[#2A2F3D]">
