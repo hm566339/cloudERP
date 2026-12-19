@@ -49,6 +49,7 @@ function SidebarNavItem({ item, location, level = 0, onLinkClick }) {
         isItemOrChildActive(item, currentPath) ||
         currentPath === item.path ||
         (item.path !== '/super-admin/dashboard' && item.path !== '/' && item.path !== '/owner/dashboard' && item.path !== '/dashboard' && item.path !== '/owner/settings' && item.path !== '/settings/organization' && item.id !== 'mfg-dash' &&
+          !(isWorkflowApprovals && isApprovalsRoute) &&
           currentPath.startsWith(item.path + '/'))
         || (isSalesMenu && isSalesRoute)
         || (isPurchaseMenu && isPurchaseRoute)

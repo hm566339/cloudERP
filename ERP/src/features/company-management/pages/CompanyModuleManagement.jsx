@@ -107,7 +107,7 @@ export default function CompanyModuleManagement() {
   };
 
   return (
-    <div className="p-6 max-w-7xl mx-auto space-y-6">
+    <div className="w-full p-3 space-y-3">
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div>
           <h1 className="text-2xl font-bold text-zinc-900 dark:text-[#E6E8EE] tracking-tight">Company Modules</h1>
@@ -122,7 +122,7 @@ export default function CompanyModuleManagement() {
         </button>
       </div>
 
-      <div className="flex items-center gap-4 bg-white dark:bg-[#161922] p-4 rounded-xl border border-zinc-200 dark:border-[#2A2F3D] shadow-sm">
+      <div className="flex items-center gap-4 bg-white dark:bg-[#161922] p-4 rounded-none border border-zinc-200 dark:border-[#2A2F3D]">
         <div className="flex items-center gap-2 text-sm font-medium text-zinc-600 dark:text-[#A0A6B5]">
           <Filter size={16} />
           Status:
@@ -139,7 +139,7 @@ export default function CompanyModuleManagement() {
       </div>
 
       {loading ? (
-        <div className="bg-white dark:bg-[#161922] rounded-xl border border-zinc-200 dark:border-[#2A2F3D] p-6">
+        <div className="bg-white dark:bg-[#161922] rounded-none border border-zinc-200 dark:border-[#2A2F3D] p-3">
           <SkeletonLoader count={5} height={40} />
         </div>
       ) : (

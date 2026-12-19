@@ -22,7 +22,7 @@ export default function SuperAdminOrgsSection({
   setOrgPageSize,
 }) {
   return (
-          <div className="bg-white dark:bg-[#161922] rounded-2xl border border-zinc-200/90 dark:border-[#2A2F3D] shadow-2xs overflow-hidden">
+          <div className="bg-white dark:bg-[#161922] rounded-none border border-zinc-200/90 dark:border-[#2A2F3D] overflow-hidden">
             {/* Header with Title and Search/Filters */}
             <div className="p-5 border-b border-zinc-100 dark:border-[#2A2F3D] bg-white dark:bg-[#161922] space-y-3.5">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">

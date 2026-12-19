@@ -14,6 +14,7 @@ import { getAllPermissions } from '../../api/sso/permission';
 import PageHeader from '../../components/common/PageHeader';
 import ModuleTabs, { userTabs } from '../../components/module-tabs';
 import Modal from '../../components/common/Modal';
+import SettingsNavbar from '../../components/settings/SettingsNavbar';
 
 const ACTIONS = [
   { label: 'Read', value: 'READ' },
@@ -433,7 +434,8 @@ export default function RolePermissionsSettings() {
   const selectedRoleData = roles.find(r => r.id === selectedRoleId);
 
   return (
-    <div className="flex flex-col h-full bg-[#E8E9DF] dark:bg-[#0F1117] relative">
+    <div className="flex flex-col h-full bg-[var(--color-surface)] relative">
+      <SettingsNavbar activeTab="users_permissions" />
       <PageHeader
         title="Role & Permissions"
         description="Configure module access and actions for each organizational role"
@@ -449,10 +451,10 @@ export default function RolePermissionsSettings() {
       
       <ModuleTabs tabs={userTabs} activeKey="role-permissions" />
 
-      <div className="flex-1 overflow-hidden grid grid-cols-1 md:grid-cols-12 gap-6 p-6">
+      <div className="flex-1 overflow-hidden grid grid-cols-1 md:grid-cols-12 gap-0 p-0">
         
         {/* LEFT PANEL: Role List */}
-        <div className="md:col-span-4 lg:col-span-3 flex flex-col bg-white dark:bg-[#161922] rounded-xl border border-zinc-200/90 dark:border-[#2A2F3D] shadow-sm overflow-hidden">
+        <div className="md:col-span-4 lg:col-span-3 flex flex-col bg-white dark:bg-[#161922] rounded-none border border-zinc-200/90 dark:border-[#2A2F3D] overflow-hidden">
           <div className="p-4 border-b border-zinc-100 dark:border-[#2A2F3D] bg-zinc-50/50 dark:bg-[#1D212C]/60">
             <h3 className="font-semibold text-zinc-800 dark:text-zinc-200 mb-1">Roles</h3>
             <p className="text-xs text-zinc-500 dark:text-zinc-400 mb-4">Select a role to view and manage permissions</p>
@@ -510,7 +512,7 @@ export default function RolePermissionsSettings() {
         </div>
 
         {/* RIGHT PANEL: Permissions Matrix */}
-        <div className="md:col-span-8 lg:col-span-9 flex flex-col bg-white dark:bg-[#161922] rounded-xl border border-zinc-200/90 dark:border-[#2A2F3D] shadow-sm overflow-hidden">
+        <div className="md:col-span-8 lg:col-span-9 flex flex-col bg-white dark:bg-[#161922] rounded-none border border-zinc-200/90 dark:border-[#2A2F3D] overflow-hidden">
           {selectedRoleData ? (
             <>
               {/* Role Header */}

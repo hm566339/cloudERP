@@ -114,27 +114,31 @@ export default function GeneralSettings() {
       badge="GENERAL"
     >
       <SettingsCard title="Organization Information" description="Basic details about your company.">
-        <SettingsInput
-          id="company-name"
-          label="Company Name"
-          value={companyName}
-          onChange={(e) => setCompanyName(e.target.value)}
-          placeholder="e.g. Acme Corporation"
-          disabled={isFetching || isUpdating}
-        />
-        <SettingsInput
-          id="contact-email"
-          label="Contact Email"
-          type="email"
-          value={contactEmail}
-          onChange={(e) => setContactEmail(e.target.value)}
-          placeholder="e.g. admin@acmecorp.com"
-          disabled={isFetching || isUpdating}
-        />
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <SettingsInput
+            id="company-name"
+            label="Company Name"
+            value={companyName}
+            onChange={(e) => setCompanyName(e.target.value)}
+            placeholder="e.g. Acme Corporation"
+            disabled={isFetching || isUpdating}
+            className="mb-0"
+          />
+          <SettingsInput
+            id="contact-email"
+            label="Contact Email"
+            type="email"
+            value={contactEmail}
+            onChange={(e) => setContactEmail(e.target.value)}
+            placeholder="e.g. admin@acmecorp.com"
+            disabled={isFetching || isUpdating}
+            className="mb-0"
+          />
+        </div>
       </SettingsCard>
 
       <SettingsCard title="Localization & Formats" description="Set your default timezone, currency, and date formats.">
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
           <SettingsSelect
             id="default-currency"
             label="Default Currency"

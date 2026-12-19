@@ -4,7 +4,7 @@ import { Outlet, Link, useNavigate, useLocation, useParams } from 'react-router-
 import {
   LayoutDashboard, Building2, PieChart,
   LogOut, Menu, X, ChevronDown, ChevronRight, User, Bell,
-  ArrowLeftRight, BadgeCheck, Settings, Clock, AlertTriangle, ShieldAlert, Sparkles, CreditCard, ShieldCheck, MessageSquare, Keyboard
+  ArrowLeftRight, BadgeCheck, Settings, Clock, AlertTriangle, ShieldAlert, CreditCard, ShieldCheck, MessageSquare, Keyboard
 } from 'lucide-react'
 import { useAppDispatch, useAppSelector } from '../app/hooks'
 import { clearSelectedCompany, setSelectedCompany } from '../features/company-management/companySlice'
@@ -434,7 +434,6 @@ export default function AccountantLayout() {
                   title="Subscription Active"
                   className="hidden md:inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-700 dark:text-zinc-300 border border-zinc-200/80 dark:border-zinc-700/80 transition-colors shrink-0"
                 >
-                  <Sparkles size={11} className="text-[var(--color-primary)] dark:text-[var(--color-primary)]" />
                   <span>Active</span>
                 </Link>
               )}

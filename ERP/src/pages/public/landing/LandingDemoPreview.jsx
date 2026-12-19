@@ -15,7 +15,6 @@ import {
   Pause,
   Play,
   RotateCcw,
-  Sparkles,
   Layers,
   Building2,
   Activity,

@@ -20,7 +20,7 @@ export default function SuperAdminTelemetrySidebar({
         <div className="lg:col-span-4 space-y-6">
 
           {/* 1. Live System Health Card */}
-          <div className="bg-white dark:bg-[#161922] rounded-2xl border border-zinc-200/90 dark:border-[#2A2F3D] shadow-2xs p-5 space-y-4">
+          <div className="bg-white dark:bg-[#161922] rounded-none border border-zinc-200/90 dark:border-[#2A2F3D] p-3 space-y-4">
             <div className="flex items-center justify-between border-b border-zinc-100 dark:border-[#2A2F3D] pb-3.5">
               <div className="flex items-center gap-2">
                 <div className="w-7 h-7 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 flex items-center justify-center border border-emerald-100 dark:border-emerald-800/40">
@@ -126,7 +126,7 @@ export default function SuperAdminTelemetrySidebar({
           </div>
 
           {/* 2. Platform Quick Actions */}
-          <div className="bg-white dark:bg-[#161922] rounded-2xl border border-zinc-200/90 dark:border-[#2A2F3D] shadow-2xs p-5 space-y-3.5">
+          <div className="bg-white dark:bg-[#161922] rounded-none border border-zinc-200/90 dark:border-[#2A2F3D] p-3 space-y-3.5">
             <div className="flex items-center justify-between border-b border-zinc-100 dark:border-[#2A2F3D] pb-3">
               <div className="flex items-center gap-2">
                 <div className="w-7 h-7 rounded-lg bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-400 flex items-center justify-center border border-amber-100 dark:border-amber-800/40">

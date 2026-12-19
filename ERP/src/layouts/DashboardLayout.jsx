@@ -1,5 +1,4 @@
 import React from 'react'
-import AppFooter from '../components/common/AppFooter'
 
 /**
  * Reusable enterprise DashboardLayout shell.
@@ -41,7 +40,7 @@ export default function DashboardLayout({
                                         <div className="flex-1 flex flex-col min-w-0">
                                             {children}
                                         </div>
-                                        {!hideFooter && (footer || <AppFooter />)}
+                                        {!hideFooter && footer}
                                     </div>
                                 </main>
                             </div>

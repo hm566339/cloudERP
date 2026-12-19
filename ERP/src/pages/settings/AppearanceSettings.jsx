@@ -9,7 +9,6 @@ import {
   Sliders,
   Check,
   RotateCcw,
-  Sparkles,
   Layers,
   Table as TableIcon,
   Eye,
@@ -409,15 +408,15 @@ export default function AppearanceSettings() {
   return (
     <SettingsLayout activeTab="appearance_themes">
       {/* ── Breadcrumb Navigation ── */}
-      <div className="flex items-center gap-2 text-xs text-[var(--color-text-secondary)] font-medium mb-3">
-        <span className="flex items-center gap-1.5 font-bold text-[var(--color-text-primary)]">
+      <div className="flex items-center gap-2 px-3 py-2 border-b border-[var(--color-border)] bg-[var(--color-surface-2)]/40 text-xs text-[var(--color-text-secondary)] font-medium">
+        <span className="flex items-center gap-1.5 font-semibold text-[var(--color-text-primary)]">
           <Building2 size={13} className="text-[var(--color-primary)]" />
           <span>{activeOrg?.displayName || activeOrg?.legalName || 'System Company'}</span>
         </span>
         <ChevronRight size={13} className="text-[var(--color-text-muted)]" />
         <span>Settings</span>
         <ChevronRight size={13} className="text-[var(--color-text-muted)]" />
-        <span className="px-2 py-0.5 rounded-md bg-[var(--color-surface-2)] text-[var(--color-text-primary)] font-bold border border-[var(--color-border)] shadow-2xs">
+        <span className="px-2 py-0.5 rounded bg-[var(--color-surface)] text-[var(--color-text-primary)] font-semibold border border-[var(--color-border)]">
           Appearance
         </span>
       </div>
@@ -432,7 +431,7 @@ export default function AppearanceSettings() {
             <button
               type="button"
               onClick={handleReset}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] hover:bg-[var(--color-surface-2)] text-xs font-semibold text-[var(--color-text-secondary)] transition-colors shadow-2xs"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md border border-[var(--color-border)] bg-[var(--color-surface)] hover:bg-[var(--color-surface-2)] text-xs font-semibold text-[var(--color-text-secondary)] transition-colors cursor-pointer"
             >
               <RotateCcw size={13} />
               <span>Reset to Defaults</span>
@@ -441,6 +440,7 @@ export default function AppearanceSettings() {
               onClick={handleApplyAll}
               isSaving={isSaving}
               isSuccess={saveSuccess}
+              inline
               label="Apply Changes"
             />
           </div>
@@ -449,7 +449,7 @@ export default function AppearanceSettings() {
 
       {/* ── Organization Theme Isolation Banner ── */}
       {activeOrg && (
-        <div className="p-4 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
+        <div className="px-3 py-2.5 rounded-none border-b border-[var(--color-border)] bg-[var(--color-surface)] flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div className="flex items-center gap-3">
             <div className="w-9 h-9 rounded-lg bg-[var(--color-surface-2)] flex items-center justify-center text-[var(--color-primary)]">
               <Building2 size={18} />
@@ -932,7 +932,7 @@ export default function AppearanceSettings() {
                 </div>
 
                 {/* Preview Box */}
-                <div className="h-20 rounded-lg border border-[var(--color-border)] bg-white flex items-center justify-center p-2 relative overflow-hidden">
+                <div className="h-20 rounded-none border border-[var(--color-border)] bg-white flex items-center justify-center p-2 relative overflow-hidden">
                   {draftBranding?.lightLogoUrl ? (
                     <img
                       src={draftBranding.lightLogoUrl}
@@ -1058,7 +1058,7 @@ export default function AppearanceSettings() {
                 </div>
 
                 {/* Preview Box */}
-                <div className="h-20 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] flex items-center justify-center p-2 relative">
+                <div className="h-20 rounded-none border border-[var(--color-border)] bg-[var(--color-surface)] flex items-center justify-center p-2 relative">
                   {draftBranding?.faviconUrl ? (
                     <div className="w-8 h-8 rounded border border-[var(--color-border)] p-1 bg-white shadow-2xs flex items-center justify-center">
                       <img
@@ -1170,7 +1170,7 @@ export default function AppearanceSettings() {
                         <label className="text-[10px] font-bold text-[var(--color-text-secondary)] uppercase tracking-wider block truncate">
                           {token.label}
                         </label>
-                        <div className="flex items-center gap-2 p-1.5 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)]">
+                        <div className="flex items-center gap-2 p-1.5 rounded-none border border-[var(--color-border)] bg-[var(--color-surface)]">
                           <input
                             type="color"
                             value={currentColor}
@@ -1195,7 +1195,7 @@ export default function AppearanceSettings() {
 
         {/* ── RIGHT COLUMN: Interactive Live Preview (5 cols on xl, sticky) ── */}
         <div className="xl:col-span-5 sticky top-20 space-y-4">
-          <div className="bg-[var(--color-surface)] p-5 rounded-2xl border border-[var(--color-border)] shadow-sm space-y-4">
+          <div className="bg-[var(--color-surface)] p-5 rounded-none border border-[var(--color-border)] space-y-4">
             <div className="flex items-center justify-between pb-3 border-b border-[var(--color-border)]">
               <div className="flex items-center gap-2">
                 <Eye size={16} className="text-[var(--color-primary)]" />
@@ -1454,7 +1454,6 @@ export default function AppearanceSettings() {
                   </>
                 ) : (
                   <>
-                    <Sparkles size={14} />
                     <span>{isSaving ? 'Applying...' : 'Apply Appearance Globally'}</span>
                   </>
                 )}

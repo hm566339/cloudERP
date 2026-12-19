@@ -1,6 +1,6 @@
 import React, { useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
-import { Building2, Search, ShieldCheck, ChevronRight, LogOut, Loader2, Sparkles, Shield, Zap } from 'lucide-react'
+import { Building2, Search, ShieldCheck, ChevronRight, LogOut, Loader2, Shield, Zap } from 'lucide-react'
 import { useAppDispatch, useAppSelector } from '../../../app/hooks'
 import { setSelectedCompany } from '../../company-management/companySlice'
 import { useGetCompaniesQuery } from '../../../api/sso'

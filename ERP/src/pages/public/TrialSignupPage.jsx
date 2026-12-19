@@ -16,7 +16,6 @@ import {
   ShieldCheck,
   AlertCircle,
   Loader2,
-  Sparkles,
   ChevronDown,
   ChevronUp,
   Coins,
@@ -373,7 +372,7 @@ export default function TrialSignupPage() {
                 <div className="flex items-center justify-between pb-3 border-b border-[#CBD3DC] dark:border-[#343A43] text-xs">
                   <span className="text-[#475768] dark:text-[#9CA3AF] font-medium">Trial Plan Status</span>
                   <span className="inline-flex items-center gap-1 font-bold text-[#227D5E] dark:text-[#34B68A] bg-[#34B68A]/15 px-2.5 py-0.5 rounded-md uppercase text-[10px] tracking-wide">
-                    <Sparkles size={11} /> {signupSuccessData?.subscription?.status || 'TRIALING'}
+ {signupSuccessData?.subscription?.status || 'TRIALING'}
                   </span>
                 </div>
 

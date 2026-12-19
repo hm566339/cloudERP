@@ -9,7 +9,7 @@ import {
   FileText, CreditCard, BarChart3, Briefcase, Calendar, ClipboardList,
   Boxes, Warehouse, ArrowLeftRight, Tag, TrendingUp, UserPlus, Clock,
   BadgeCheck, Truck, ClipboardCheck, Cog, ScrollText, Search, Key, Target,
-  Network, FolderTree, PieChart, BookOpen, PackageOpen, Sparkles, AlertTriangle, ShieldAlert,
+  Network, FolderTree, PieChart, BookOpen, PackageOpen, AlertTriangle, ShieldAlert,
   CheckCircle2, MessageSquare, Keyboard
 } from 'lucide-react'
 import { useAppDispatch, useAppSelector } from '../app/hooks'
@@ -24,7 +24,7 @@ import { useGetCompanyModulesQuery } from '../api/sso'
 import { MODULE_DEFINITIONS, getAccessibleModuleKeys, getFirstAccessibleDashboardPath, normalizeModuleKey, getPermissionModuleKeys } from '../utils/moduleAccess'
 import { isOwnerUser as checkIsOwnerUser } from '../utils/moduleNormalization'
 import MarkLogo from '../components/common/MarkLogo'
-import AppFooter from '../components/common/AppFooter'
+
 import NotificationBell from '../components/common/NotificationBell'
 import { useChatNavigation } from '../features/chat/hooks/useChatNavigation'
 import { performSafeAutoCheckOut } from '../api/hr/hr.api'
@@ -705,7 +705,7 @@ export default function CompanyLayout() {
             </ErrorBoundary>
           </div>
           {!isFullHeightPage && (
-            <AppFooter />
+            null
           )}
         </div>
       </main>

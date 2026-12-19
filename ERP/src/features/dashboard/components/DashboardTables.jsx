@@ -6,7 +6,7 @@ export function RoleTable({ roles = {} }) {
   const total = roles.total || 0;
 
   return (
-    <div className="card overflow-hidden flex flex-col bg-[var(--color-surface)] dark:bg-[#161922] border border-[var(--color-border)] dark:border-[#2A2F3D] rounded-xl shadow-sm">
+    <div className="card overflow-hidden flex flex-col bg-[var(--color-surface)] dark:bg-[#161922] border border-[var(--color-border)] dark:border-[#2A2F3D] rounded-none">
       <div className="p-5 border-b border-[var(--color-border)] dark:border-[#2A2F3D] bg-[var(--color-surface-2)]/50 dark:bg-[#1D212C] flex justify-between items-center">
         <h3 className="font-bold text-[var(--color-text-primary)] dark:text-[#E6E8EE]">Role Distribution</h3>
         <span className="text-xs font-semibold text-zinc-500 dark:text-[#A0A6B5] bg-white dark:bg-[#1D212C] px-2 py-1 rounded-md border border-zinc-200 dark:border-[#2A2F3D] shadow-sm">{total} Total Roles</span>
@@ -53,7 +53,7 @@ export function PortalAccessTable({ portalAccess = {} }) {
   const total = portalAccess.total || 0;
 
   return (
-    <div className="card overflow-hidden flex flex-col bg-[var(--color-surface)] dark:bg-[#161922] border border-[var(--color-border)] dark:border-[#2A2F3D] rounded-xl shadow-sm">
+    <div className="card overflow-hidden flex flex-col bg-[var(--color-surface)] dark:bg-[#161922] border border-[var(--color-border)] dark:border-[#2A2F3D] rounded-none">
       <div className="p-5 border-b border-[var(--color-border)] dark:border-[#2A2F3D] bg-[var(--color-surface-2)]/50 dark:bg-[#1D212C] flex justify-between items-center">
         <h3 className="font-bold text-[var(--color-text-primary)] dark:text-[#E6E8EE]">Portal Access Distribution</h3>
         <span className="text-xs font-semibold text-zinc-500 dark:text-[#A0A6B5] bg-white dark:bg-[#1D212C] px-2 py-1 rounded-md border border-zinc-200 dark:border-[#2A2F3D] shadow-sm">{total} Total Accesses</span>

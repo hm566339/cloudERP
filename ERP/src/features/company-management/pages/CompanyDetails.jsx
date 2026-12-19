@@ -378,7 +378,7 @@ export default function CompanyDetails() {
   }));
 
   return (
-    <div className="w-full max-w-none px-6 sm:px-8 py-6 space-y-6 animate-fade-in pb-12">
+    <div className="w-full max-w-none p-0 space-y-0 animate-fade-in pb-0">
       {/* Header Area */}
       <div className="flex flex-col gap-4">
         {/* Back Link */}
@@ -474,13 +474,13 @@ export default function CompanyDetails() {
       </div>
 
       {/* Main Content Grid: Left 30-35%, Right 65-70% */}
-      <div className="grid grid-cols-1 xl:grid-cols-[minmax(320px,0.85fr)_minmax(0,1.75fr)] gap-5 items-start">
+      <div className="grid grid-cols-1 xl:grid-cols-[minmax(320px,0.85fr)_minmax(0,1.75fr)] gap-0 items-start">
         
         {/* Left Column - Core Info Cards */}
-        <div className="space-y-5 min-w-0">
+        <div className="space-y-0 min-w-0">
           
           {/* Company Info */}
-          <div className="bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-xl p-5 shadow-xs">
+          <div className="bg-[var(--color-surface)] border border-zinc-200 dark:border-[#2A2F3D] rounded-none p-3">
             <div className="flex items-center gap-2 mb-3.5 pb-2 border-b border-zinc-100 dark:border-[#2A2F3D]">
               <Info size={15} className="text-zinc-500 dark:text-[#A0A6B5]" />
               <h2 className="text-xs font-bold text-zinc-800 dark:text-[#E6E8EE] uppercase tracking-wider">Company Information</h2>
@@ -504,7 +504,7 @@ export default function CompanyDetails() {
           </div>
 
           {/* Contact Details */}
-          <div className="bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-xl p-5 shadow-xs">
+          <div className="bg-[var(--color-surface)] border border-zinc-200 dark:border-[#2A2F3D] rounded-none p-3">
             <div className="flex items-center gap-2 mb-3.5 pb-2 border-b border-zinc-100 dark:border-[#2A2F3D]">
               <Phone size={15} className="text-zinc-500 dark:text-[#A0A6B5]" />
               <h2 className="text-xs font-bold text-zinc-800 dark:text-[#E6E8EE] uppercase tracking-wider">Contact Details</h2>
@@ -542,7 +542,7 @@ export default function CompanyDetails() {
           </div>
 
           {/* Address Details */}
-          <div className="bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-xl p-5 shadow-xs">
+          <div className="bg-[var(--color-surface)] border border-zinc-200 dark:border-[#2A2F3D] rounded-none p-3">
             <div className="flex items-center gap-2 mb-3.5 pb-2 border-b border-zinc-100 dark:border-[#2A2F3D]">
               <MapPin size={15} className="text-zinc-500 dark:text-[#A0A6B5]" />
               <h2 className="text-xs font-bold text-zinc-800 dark:text-[#E6E8EE] uppercase tracking-wider">Location Details</h2>
@@ -575,10 +575,10 @@ export default function CompanyDetails() {
         </div>
 
         {/* Right Column - Legal Records & Assigned Modules */}
-        <div className="space-y-5 min-w-0">
+        <div className="space-y-0 min-w-0">
           
           {/* Legal & Tax Records */}
-          <div className="bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-xl p-5 shadow-xs">
+          <div className="bg-[var(--color-surface)] border border-zinc-200 dark:border-[#2A2F3D] rounded-none p-3">
             <div className="flex items-center gap-2 mb-3.5 pb-2 border-b border-zinc-100 dark:border-[#2A2F3D]">
               <Shield size={15} className="text-zinc-500 dark:text-[#A0A6B5]" />
               <h2 className="text-xs font-bold text-zinc-800 dark:text-[#E6E8EE] uppercase tracking-wider">Legal & Tax Records</h2>
@@ -608,7 +608,7 @@ export default function CompanyDetails() {
           </div>
 
           {/* Assigned Modules Table */}
-          <div className="bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-xl p-5 shadow-xs">
+          <div className="bg-[var(--color-surface)] border border-zinc-200 dark:border-[#2A2F3D] rounded-none p-3">
             <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 mb-4 pb-2 border-b border-zinc-100 dark:border-[#2A2F3D]">
               <div className="flex items-center gap-2">
                 <Layers size={16} className="text-zinc-600 dark:text-[#A0A6B5]" />
@@ -622,7 +622,7 @@ export default function CompanyDetails() {
               </button>
             </div>
 
-            <div className="w-full overflow-hidden border border-zinc-200 dark:border-[#2A2F3D] rounded-lg bg-white dark:bg-[#161922]">
+            <div className="w-full overflow-hidden border border-zinc-200 dark:border-[#2A2F3D] rounded-none bg-[var(--color-surface)]">
               <div className="erp-table-container">
               <table className="w-full table-fixed text-left text-xs divide-y divide-zinc-200 dark:divide-[#2A2F3D]">
                 <colgroup>

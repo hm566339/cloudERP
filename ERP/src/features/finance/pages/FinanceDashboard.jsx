@@ -27,7 +27,7 @@ const CHART_DATA_KEYS = ['value'];
 const FINANCIAL_POSITION_COLORS = ['#059669', '#E11D48', '#0284C7'];
 const EMPTY_ARRAY = [];
 
-function FinanceDashboard() {
+function FinanceDashboard({ embedded = false }) {
   const { buildPath } = useRoutePath();
   const currentUser = useAppSelector(selectCurrentUser);
   const selectedCompany = useAppSelector((state) => state.company.selectedCompany);
@@ -102,36 +102,52 @@ function FinanceDashboard() {
     { title: 'Chart of Accounts', path: buildPath('accounts/masters/coa'), icon: LayoutGrid },
   ], [buildPath]);
 
-  if (loading && !data) return <div className="p-6"><FinanceDashboardSkeleton /></div>;
+  if (loading && !data) return <div className="p-0"><FinanceDashboardSkeleton /></div>;
   if (error && !data) return <ErrorState message={error} onRetry={fetchDashboard} />;
   if (!data) return null;
 
   return (
-    <div className="flex flex-col h-full bg-[var(--color-bg)]">
-      <PageHeader
-        title="Finance Dashboard"
-        description={`${selectedCompany?.name || 'Company'} • ${roleLabel} overview`}
-        icon={LayoutGrid}
-      >
-        <button
-          onClick={fetchDashboard}
-          disabled={loading}
-          className="btn-secondary flex items-center gap-1.5 text-xs h-8 px-3"
+    <div className={embedded ? 'flex flex-col' : 'flex flex-col h-full bg-[var(--color-bg)]'}>
+      {!embedded && (
+        <PageHeader
+          title="Finance Dashboard"
+          description={`${selectedCompany?.name || 'Company'} • ${roleLabel} overview`}
+          icon={LayoutGrid}
         >
-          <RefreshCw size={13} className={loading ? 'animate-spin' : ''} />
-          Refresh
-        </button>
-      </PageHeader>
+          <button
+            type="button"
+            onClick={fetchDashboard}
+            disabled={loading}
+            className="btn-secondary flex items-center gap-1.5 text-xs h-8 px-3"
+          >
+            <RefreshCw size={13} className={loading ? 'animate-spin' : ''} />
+            Refresh
+          </button>
+        </PageHeader>
+      )}
 
-      <div className="flex-1 p-4 lg:p-5 overflow-auto">
-        <div className="max-w-[1440px] mx-auto space-y-5">
+      <div className={embedded ? '' : 'flex-1 p-0 p-0 overflow-auto'}>
+ <div className="w-full space-y-0">
         {/* Section 1: Key Metrics */}
         <DashboardSection 
           title="Key Metrics" 
           icon={Activity} 
           description="Financial performance and health summary."
+          action={
+            embedded ? (
+              <button
+                type="button"
+                onClick={fetchDashboard}
+                disabled={loading}
+                className="btn-secondary flex items-center gap-1.5 text-xs h-7 px-2.5"
+              >
+                <RefreshCw size={12} className={loading ? 'animate-spin' : ''} />
+                Refresh
+              </button>
+            ) : null
+          }
         >
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-0">
             <StatCard
               title="Cash Balance"
               value={<span className="tabular-nums">{formatCurrency(data.cashBalance)}</span>}
@@ -156,12 +172,6 @@ function FinanceDashboard() {
               icon={Calendar}
               variant="default"
             />
-            
-            {/* Mocked/Empty Metrics as per instructions */}
-            <StatCard title="Revenue" value="No Data" icon={DollarSign} variant="default" subtitle="Data unavailable" compact />
-            <StatCard title="Expenses" value="No Data" icon={FileText} variant="default" subtitle="Data unavailable" compact />
-            <StatCard title="Sales Invoices" value="No Data" icon={FileText} variant="default" subtitle="Data unavailable" compact />
-            <StatCard title="Pending Approvals" value="No Data" icon={Clock} variant="default" subtitle="Data unavailable" compact />
           </div>
         </DashboardSection>
 
@@ -170,42 +180,20 @@ function FinanceDashboard() {
           title="Analytics & Trends" 
           icon={PieChart}
           description="Visualized financial insights."
+          className="border-b border-[var(--color-border)]"
         >
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <ChartCard 
-              title="Financial Position" 
-              type="bar"
-              data={chartData} 
-              dataKeys={CHART_DATA_KEYS} 
-              colors={FINANCIAL_POSITION_COLORS} 
-              height={180}
-            />
-            <ChartCard 
-              title="Revenue Trend" 
-              description="Data missing from API"
-              type="area"
-              data={EMPTY_ARRAY} 
-              height={180}
-            />
-            <ChartCard 
-              title="Cash Flow" 
-              description="Data missing from API"
-              type="line"
-              data={EMPTY_ARRAY} 
-              height={180}
-            />
-            <ChartCard 
-              title="Receivable Aging" 
-              description="Data missing from API"
-              type="bar"
-              data={EMPTY_ARRAY} 
-              height={180}
-            />
-          </div>
+          <ChartCard 
+            title="Financial Position" 
+            type="bar"
+            data={chartData} 
+            dataKeys={CHART_DATA_KEYS} 
+            colors={FINANCIAL_POSITION_COLORS} 
+            height={210}
+          />
         </DashboardSection>
 
         {/* Section 3: Approvals, Alerts, Activity */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-0 divide-y lg:divide-y-0 lg:divide-x divide-[var(--color-border)] border-b border-[var(--color-border)]">
           <DashboardSection title="Pending Approvals" icon={CheckCircle2} className="mb-0">
             <ApprovalList approvals={EMPTY_ARRAY} />
           </DashboardSection>
@@ -229,7 +217,7 @@ function FinanceDashboard() {
         </DashboardSection>
 
         {/* Compact Account & Security Strip */}
-        <div className="bg-[var(--color-surface)] rounded-xl border border-[var(--color-border)] px-4 py-3 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+        <div className="bg-[var(--color-surface)] rounded-none border border-[var(--color-border)] px-4 py-3 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
             <div className="w-9 h-9 rounded-full bg-[var(--color-primary)]/10 border border-[var(--color-primary)]/20 flex items-center justify-center text-[var(--color-primary)] shrink-0">
               <User size={16} />

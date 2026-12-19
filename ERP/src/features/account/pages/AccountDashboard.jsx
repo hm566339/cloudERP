@@ -198,6 +198,8 @@ function AccountDashboard() {
   const [isLoadingApprovals, setIsLoadingApprovals] = useState(false);
   const [isLoadingAlerts, setIsLoadingAlerts] = useState(false);
   const [isLoadingActivities, setIsLoadingActivities] = useState(false);
+  const [dashboardError, setDashboardError] = useState(null);
+  const [chartRange, setChartRange] = useState('ALL');
   const [refreshKey, setRefreshKey] = useState(0);
 
   // ── Token Handling (OAuth callback) ──
@@ -229,6 +231,7 @@ function AccountDashboard() {
     if (canApprove) setIsLoadingApprovals(true);
     setIsLoadingAlerts(true);
     setIsLoadingActivities(true);
+    setDashboardError(null);
 
     try {
       const res = await dashboardApi.getDashboard(params);
@@ -241,6 +244,7 @@ function AccountDashboard() {
       setActivities(data.activities || []);
       setNavigation(data.navigation || []);
     } catch (err) {
+      setDashboardError(err?.message || 'Unable to load dashboard data.');
       setCards([]);
       setCharts([]);
       setQuickActions([]);
@@ -286,6 +290,33 @@ function AccountDashboard() {
     }));
   }, [navigation, buildPath]);
 
+  const groupedNavigation = useMemo(() => {
+    const groups = {
+      finance: { label: 'Finance & Accounting', items: [] },
+      operations: { label: 'Sales & Purchases', items: [] },
+      admin: { label: 'Administration & Audit', items: [] },
+      other: { label: 'Other Modules', items: [] },
+    };
+    for (const item of mappedNavigation) {
+      const t = (item.title || '').toLowerCase();
+      if (t.includes('sales') || t.includes('purchase') || t.includes('customer') || t.includes('vendor')) {
+        groups.operations.items.push(item);
+      } else if (t.includes('setting') || t.includes('user') || t.includes('audit') || t.includes('role')) {
+        groups.admin.items.push(item);
+      } else if (t.includes('revenue') || t.includes('expense') || t.includes('journal') || t.includes('ledger') || t.includes('trial') || t.includes('account')) {
+        groups.finance.items.push(item);
+      } else {
+        groups.other.items.push(item);
+      }
+    }
+    return Object.values(groups).filter((g) => g.items.length > 0);
+  }, [mappedNavigation]);
+
+  const reportingDateLabel = useMemo(
+    () => new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }),
+    []
+  );
+
   const mappedActivities = useMemo(() => {
     return activities.map(act => ({
       id: act.id,
@@ -323,7 +354,11 @@ function AccountDashboard() {
         description={`${selectedCompany?.name || 'Company'} • ${roleLabel} overview`}
         icon={LayoutGrid}
       >
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 flex-wrap">
+          <span className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 text-[11px] font-medium text-[var(--color-text-secondary)] bg-[var(--color-surface-2)] border border-[var(--color-border)] rounded-md tabular-nums">
+            <Clock size={12} className="text-[var(--color-text-muted)]" />
+            As of {reportingDateLabel}
+          </span>
           <button
             type="button"
             onClick={handleRefresh}
@@ -345,8 +380,23 @@ function AccountDashboard() {
         </div>
       </PageHeader>
 
-      <div className="flex-1 overflow-auto p-4 lg:p-5">
-        <div className="max-w-[1440px] mx-auto space-y-5">
+      <div className="flex-1 overflow-auto p-0 bg-[var(--color-surface)]">
+        <div className="w-full space-y-0">
+        {dashboardError && (
+          <div className="px-3 py-2.5 bg-red-50 dark:bg-red-950/30 border-b border-red-200 dark:border-red-900/50 flex items-center justify-between gap-3">
+            <div className="flex items-center gap-2 text-xs font-medium text-red-700 dark:text-red-300">
+              <AlertCircle size={14} className="shrink-0" />
+              <span>{dashboardError}</span>
+            </div>
+            <button
+              type="button"
+              onClick={handleRefresh}
+              className="text-xs font-semibold text-red-700 dark:text-red-300 underline hover:no-underline shrink-0 cursor-pointer"
+            >
+              Retry
+            </button>
+          </div>
+        )}
         {/* ────────── Dashboard Cards (KPIs) ────────── */}
         {companyId ? (
           <>
@@ -356,7 +406,7 @@ function AccountDashboard() {
               description="Real-time financial indicators."
             >
               {isLoadingCards ? (
-                <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+                <div className="grid grid-cols-2 lg:grid-cols-4 gap-0 border-b border-[var(--color-border)]">
                   {Array.from({ length: 4 }).map((_, i) => (
                     <StatCard key={i} loading={true} />
                   ))}
@@ -386,17 +436,17 @@ function AccountDashboard() {
                   const liquidityCards = enriched.filter((c) => c.meta.group === 'liquidity');
                   const operationCards = enriched.filter((c) => c.meta.group === 'operations');
 
-                  const renderStructuredPanel = (title, items) => (
-                    <div className="bg-[var(--color-surface)] rounded-xl border border-[var(--color-border)] overflow-hidden">
-                      <div className="px-4 py-2.5 border-b border-[var(--color-border)] bg-[var(--color-surface-2)]/50 flex items-center justify-between">
-                        <h3 className="text-xs font-semibold uppercase tracking-wider text-[var(--color-text-secondary)]">
+                  const renderCompactStrip = (title, items, colsClass) => (
+                    <div className="bg-[var(--color-surface)] border-b border-[var(--color-border)]">
+                      <div className="px-3 py-1.5 border-b border-[var(--color-border)] bg-[var(--color-surface-2)]/40 flex items-center justify-between">
+                        <span className="text-[11px] font-semibold uppercase tracking-wider text-[var(--color-text-secondary)]">
                           {title}
-                        </h3>
-                        <span className="text-[11px] font-medium text-[var(--color-text-muted)]">
+                        </span>
+                        <span className="text-[11px] text-[var(--color-text-muted)] tabular-nums">
                           {items.length} metrics
                         </span>
                       </div>
-                      <div className="p-2.5 grid grid-cols-2 sm:grid-cols-3 gap-2">
+                      <div className={`grid ${colsClass} gap-0 divide-y sm:divide-y-0 sm:divide-x divide-[var(--color-border)]`}>
                         {items.map(({ card, idx, variant, formattedValue }) => {
                           const Icon = getIconForWidget(card);
                           const accentClass =
@@ -413,9 +463,9 @@ function AccountDashboard() {
                           return (
                             <div
                               key={card.id || idx}
-                              className="rounded-lg border border-[var(--color-border)]/70 bg-[var(--color-bg)]/40 px-3 py-2 flex items-center gap-2.5 min-w-0 hover:bg-[var(--color-surface-2)]/60 transition-colors"
+                              className="px-3 py-2.5 flex items-center gap-2.5 min-w-0 hover:bg-[var(--color-surface-2)]/40 transition-colors"
                             >
-                              <div className={`w-7 h-7 rounded-md bg-[var(--color-surface)] border border-[var(--color-border)]/60 flex items-center justify-center shrink-0 ${accentClass}`}>
+                              <div className={`w-7 h-7 rounded-md bg-[var(--color-surface-2)] border border-[var(--color-border)]/60 flex items-center justify-center shrink-0 ${accentClass}`}>
                                 <Icon size={14} />
                               </div>
                               <div className="min-w-0">
@@ -434,9 +484,9 @@ function AccountDashboard() {
                   );
 
                   return (
-                    <div className="space-y-3.5">
+                    <div className="space-y-0">
                       {primaryCards.length > 0 && (
-                        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+                        <div className="grid grid-cols-2 lg:grid-cols-4 gap-0">
                           {primaryCards.map(({ card, idx, variant, trend, trendDir, formattedValue }) => (
                             <StatCard
                               key={card.id || idx}
@@ -451,17 +501,24 @@ function AccountDashboard() {
                         </div>
                       )}
 
-                      {(liquidityCards.length > 0 || operationCards.length > 0) && (
-                        <div className={`grid grid-cols-1 ${liquidityCards.length > 0 && operationCards.length > 0 ? 'lg:grid-cols-2' : ''} gap-3.5`}>
-                          {liquidityCards.length > 0 && renderStructuredPanel('Cash, Banking & Tax', liquidityCards)}
-                          {operationCards.length > 0 && renderStructuredPanel('Operations & Controls', operationCards)}
-                        </div>
-                      )}
+                      {liquidityCards.length > 0 &&
+                        renderCompactStrip(
+                          'Cash, Banking & Tax',
+                          liquidityCards,
+                          'grid-cols-2 sm:grid-cols-3 lg:grid-cols-5'
+                        )}
+
+                      {operationCards.length > 0 &&
+                        renderCompactStrip(
+                          'Operations & Controls',
+                          operationCards,
+                          'grid-cols-2 sm:grid-cols-4 lg:grid-cols-7'
+                        )}
                     </div>
                   );
                 })()
               ) : (
-                <div className="bg-[var(--color-surface)] rounded-xl border border-[var(--color-border)] shadow-sm p-8 text-center flex flex-col items-center justify-center">
+                <div className="bg-[var(--color-surface)] rounded-none border border-[var(--color-border)] p-8 text-center flex flex-col items-center justify-center">
                   <BarChart3 className="mx-auto text-[var(--color-text-muted)] opacity-50 mb-2" size={32} />
                   <p className="text-sm text-[var(--color-text-secondary)] font-medium">No metric cards available for your role.</p>
                 </div>
@@ -475,12 +532,12 @@ function AccountDashboard() {
                 icon={PieChart}
                 description="Visualized financial insights."
               >
-                <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-                  <div className="h-[210px] bg-[var(--color-surface)] border border-[var(--color-border)] rounded-xl p-5 animate-pulse flex flex-col justify-between">
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-0 divide-y lg:divide-y-0 lg:divide-x divide-[var(--color-border)] border-b border-[var(--color-border)]">
+                  <div className="h-[210px] bg-[var(--color-surface)] border border-[var(--color-border)] rounded-none p-3 animate-pulse flex flex-col justify-between">
                     <div className="h-4 bg-[var(--color-surface-2)] rounded w-1/3" />
                     <div className="h-32 bg-[var(--color-surface-2)]/60 rounded-lg" />
                   </div>
-                  <div className="h-[210px] bg-[var(--color-surface)] border border-[var(--color-border)] rounded-xl p-5 animate-pulse flex flex-col justify-between">
+                  <div className="h-[210px] bg-[var(--color-surface)] border border-[var(--color-border)] rounded-none p-3 animate-pulse flex flex-col justify-between">
                     <div className="h-4 bg-[var(--color-surface-2)] rounded w-1/3" />
                     <div className="h-32 bg-[var(--color-surface-2)]/60 rounded-lg" />
                   </div>
@@ -491,8 +548,43 @@ function AccountDashboard() {
                 title="Analytics & Trends"
                 icon={PieChart}
                 description="Visualized financial insights."
+                action={
+                  <div className="inline-flex items-center border border-[var(--color-border)] bg-[var(--color-surface)] rounded-md overflow-hidden" role="group" aria-label="Chart timeframe">
+                    {[
+                      { id: 'ALL', label: 'All' },
+                      { id: '7D', label: '7D' },
+                      { id: '30D', label: '30D' },
+                      { id: '90D', label: '90D' },
+                    ].map((opt) => (
+                      <button
+                        key={opt.id}
+                        type="button"
+                        onClick={() => setChartRange(opt.id)}
+                        className={`px-2.5 py-1 text-[11px] font-semibold transition-colors cursor-pointer ${
+                          chartRange === opt.id
+                            ? 'bg-[var(--color-primary)] text-white'
+                            : 'text-[var(--color-text-secondary)] hover:bg-[var(--color-surface-2)]'
+                        }`}
+                      >
+                        {opt.label}
+                      </button>
+                    ))}
+                  </div>
+                }
               >
                 {(() => {
+                  const filterChartData = (rows) => {
+                    if (!Array.isArray(rows) || chartRange === 'ALL') return Array.isArray(rows) ? rows : [];
+                    const days = chartRange === '7D' ? 7 : chartRange === '30D' ? 30 : 90;
+                    const cutoff = Date.now() - days * 24 * 60 * 60 * 1000;
+                    const hasParseableDates = rows.some((r) => /^\d{4}-\d{2}-\d{2}/.test(String(r?.label || '')));
+                    if (!hasParseableDates) return rows;
+                    return rows.filter((r) => {
+                      const ts = Date.parse(String(r?.label || ''));
+                      return Number.isNaN(ts) || ts >= cutoff;
+                    });
+                  };
+
                   const getChartConfig = (chart) => {
                     const titleLower = (chart.title || chart.id || '').toLowerCase();
                     const chartType =
@@ -520,33 +612,35 @@ function AccountDashboard() {
                     return t.includes('aging') || t.includes('cash');
                   });
 
-                  const renderChartItem = (chart, idx) => {
+                  const renderChartItem = (chart, idx, compactEmpty = false) => {
                     const { chartType, chartColors } = getChartConfig(chart);
+                    const filteredData = filterChartData(chart.data);
+                    const hasData = filteredData.some((r) => Number(r?.value ?? 0) !== 0);
                     return (
                       <div key={chart.id || idx} className="min-w-0">
                         <ChartCard
                           title={chart.title}
                           type={chartType}
-                          data={Array.isArray(chart.data) ? chart.data : []}
+                          data={filteredData}
                           dataKeys={CHART_DATA_KEYS}
                           xAxisKey="label"
                           colors={chartColors}
-                          height={180}
+                          height={compactEmpty && !hasData ? 128 : 176}
                         />
                       </div>
                     );
                   };
 
                   return (
-                    <div className="space-y-4">
+                    <div className="space-y-0">
                       {trendCharts.length > 0 && (
-                        <div className={`grid grid-cols-1 ${trendCharts.length >= 2 ? 'lg:grid-cols-2' : ''} gap-4`}>
-                          {trendCharts.map(renderChartItem)}
+                        <div className={`grid grid-cols-1 ${trendCharts.length >= 2 ? 'lg:grid-cols-2' : ''} gap-0 divide-y lg:divide-y-0 lg:divide-x divide-[var(--color-border)] border-b border-[var(--color-border)]`}>
+                          {trendCharts.map((c, i) => renderChartItem(c, i, false))}
                         </div>
                       )}
                       {comparisonCharts.length > 0 && (
-                        <div className={`grid grid-cols-1 ${comparisonCharts.length === 2 ? 'md:grid-cols-2' : comparisonCharts.length >= 3 ? 'md:grid-cols-2 xl:grid-cols-3' : ''} gap-4`}>
-                          {comparisonCharts.map(renderChartItem)}
+                        <div className={`grid grid-cols-1 ${comparisonCharts.length === 2 ? 'md:grid-cols-2' : comparisonCharts.length >= 3 ? 'md:grid-cols-2 xl:grid-cols-3' : ''} gap-0 divide-y md:divide-y-0 md:divide-x divide-[var(--color-border)] border-b border-[var(--color-border)]`}>
+                          {comparisonCharts.map((c, i) => renderChartItem(c, i, true))}
                         </div>
                       )}
                     </div>
@@ -568,20 +662,40 @@ function AccountDashboard() {
                     : 'lg:grid-cols-1';
 
               return (
-                <div className={`grid grid-cols-1 ${gridCols} gap-4`}>
+                <div className={`grid grid-cols-1 ${gridCols} gap-0 divide-y lg:divide-y-0 lg:divide-x divide-[var(--color-border)] border-b border-[var(--color-border)]`}>
                   {showApprovals && (
-                    <DashboardSection title="Pending Approvals" icon={CheckCircle2} className="mb-0">
+                    <DashboardSection
+                      title={`Pending Approvals${mappedApprovals.length > 0 ? ` (${mappedApprovals.length})` : ''}`}
+                      icon={CheckCircle2}
+                      className="mb-0"
+                      action={
+                        <Link
+                          to={buildPath('/accounts/transactions/journal')}
+                          className="text-[11px] font-semibold text-[var(--color-primary)] hover:underline inline-flex items-center gap-0.5"
+                        >
+                          Review <ChevronRight size={12} />
+                        </Link>
+                      }
+                    >
                       <ApprovalList approvals={mappedApprovals} loading={isLoadingApprovals} />
                     </DashboardSection>
                   )}
 
                   {showAlerts && (
-                    <DashboardSection title="Alerts" icon={Bell} className="mb-0">
+                    <DashboardSection
+                      title={`Alerts${mappedAlerts.length > 0 ? ` (${mappedAlerts.length})` : ''}`}
+                      icon={Bell}
+                      className="mb-0"
+                    >
                       <AlertList alerts={mappedAlerts} loading={isLoadingAlerts} />
                     </DashboardSection>
                   )}
 
-                  <DashboardSection title="Recent Activity" icon={Activity} className="mb-0">
+                  <DashboardSection
+                    title={`Recent Activity${mappedActivities.length > 0 ? ` (${mappedActivities.length})` : ''}`}
+                    icon={Activity}
+                    className="mb-0"
+                  >
                     <ActivityList activities={mappedActivities} loading={isLoadingActivities} />
                   </DashboardSection>
                 </div>
@@ -589,18 +703,29 @@ function AccountDashboard() {
             })()}
 
             {/* ────────── Module Navigation ────────── */}
-            {navigation.length > 0 && (
+            {groupedNavigation.length > 0 && (
               <DashboardSection
                 title="Module Navigation"
                 icon={Navigation}
-                description="Quick access to key areas."
+                description="Quick access to key areas grouped by workflow."
               >
-                <NavigationCard items={mappedNavigation} />
+                <div className="divide-y divide-[var(--color-border)]">
+                  {groupedNavigation.map((group) => (
+                    <div key={group.label}>
+                      <div className="px-3 py-1.5 bg-[var(--color-surface-2)]/40 border-b border-[var(--color-border)]">
+                        <span className="text-[10px] font-semibold uppercase tracking-wider text-[var(--color-text-muted)]">
+                          {group.label}
+                        </span>
+                      </div>
+                      <NavigationCard items={group.items} />
+                    </div>
+                  ))}
+                </div>
               </DashboardSection>
             )}
           </>
         ) : (
-          <div className="bg-[var(--color-surface)] rounded-xl border border-[var(--color-border)] shadow-sm p-12 text-center">
+          <div className="bg-[var(--color-surface)] rounded-none border border-[var(--color-border)] p-12 text-center">
             <Building2 className="mx-auto h-12 w-12 text-[var(--color-text-muted)] opacity-50 mb-4" />
             <h3 className="text-base font-bold text-[var(--color-text-primary)]">No company selected</h3>
             <p className="text-sm text-[var(--color-text-secondary)] mt-1">Please select a company to view its accounting dashboard.</p>
@@ -608,7 +733,7 @@ function AccountDashboard() {
         )}
 
         {/* Compact Account & Security Strip */}
-        <div className="bg-[var(--color-surface)] rounded-xl border border-[var(--color-border)] px-4 py-3 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+        <div className="bg-[var(--color-surface)] rounded-none border border-[var(--color-border)] px-4 py-3 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
             <div className="w-9 h-9 rounded-full bg-[var(--color-primary)]/10 border border-[var(--color-primary)]/20 flex items-center justify-center text-[var(--color-primary)] shrink-0">
               <User size={16} />

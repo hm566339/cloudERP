@@ -120,34 +120,34 @@ export default function Dashboard() {
   }, [allowedModules, activeModule])
 
   return (
-    <div className="w-full px-6 lg:px-8 py-6 space-y-6 animate-fade-in pb-12">
+    <div className="w-full min-h-full flex flex-col bg-[var(--color-surface)] space-y-0 animate-fade-in">
       {/* ── Page Header ── */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 px-3 py-2.5 border-b border-[var(--color-border)] bg-[var(--color-surface)]">
         <div>
-          <h1 className="text-2xl font-bold text-zinc-900 dark:text-[#E6E8EE] tracking-tight flex items-center gap-2.5">
-            <Building2 size={24} className="text-zinc-800 dark:text-[#E6E8EE]" />
-            <span>{!isAdmin ? 'Welcome back, ' + (currentUser?.name || 'User') : (selectedCompany?.name || 'Company Dashboard')}</span>
+          <h1 className="text-base sm:text-lg font-semibold text-[var(--color-text-primary)] tracking-tight flex items-center gap-2">
+            <Building2 size={18} className="text-[var(--color-primary)] shrink-0" />
+            <span>{!isAdmin ? `Welcome back, ${currentUser?.fullName || currentUser?.name || currentUser?.username || 'User'}` : (selectedCompany?.name || 'Company Dashboard')}</span>
           </h1>
-          <p className="text-sm text-zinc-500 dark:text-[#A0A6B5] mt-1">
+          <p className="text-xs text-[var(--color-text-secondary)] mt-0.5">
             {!isAdmin ? 'Access your assigned modules and daily tasks.' : 'Performance analytics & operations summary'}
           </p>
         </div>
-        <div className="flex items-center gap-2.5 self-start sm:self-auto shrink-0">
+        <div className="flex items-center gap-2 self-start sm:self-auto shrink-0">
           {isSuperAdmin && (
-            <Link 
-              to={buildPath('/super-admin/dashboard')} 
-              className="h-9 px-3.5 text-xs font-semibold text-zinc-700 dark:text-[#E6E8EE] hover:text-zinc-900 dark:hover:text-white bg-white dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] rounded-lg hover:bg-zinc-50 dark:hover:bg-[#222736] transition-colors flex items-center gap-2 shadow-2xs"
+            <Link
+              to={buildPath('/super-admin/dashboard')}
+              className="h-8 px-3 text-xs font-semibold text-[var(--color-text-primary)] bg-[var(--color-surface)] border border-[var(--color-border)] rounded-md hover:bg-[var(--color-surface-2)] transition-colors flex items-center gap-1.5"
             >
-              <ShieldCheck size={15} className="text-zinc-500 dark:text-[#A0A6B5]" />
+              <ShieldCheck size={14} className="text-[var(--color-text-secondary)]" />
               <span>Global Admin</span>
             </Link>
           )}
           {isAdmin && (
-            <Link 
-              to={buildPath('accounts/dashboard')} 
-              className="h-9 px-3.5 text-xs font-semibold text-zinc-700 dark:text-[#E6E8EE] hover:text-zinc-900 dark:hover:text-white bg-white dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] rounded-lg hover:bg-zinc-50 dark:hover:bg-[#222736] transition-colors flex items-center gap-2 shadow-2xs"
+            <Link
+              to={buildPath('accounts/dashboard')}
+              className="h-8 px-3 text-xs font-semibold text-[var(--color-text-primary)] bg-[var(--color-surface)] border border-[var(--color-border)] rounded-md hover:bg-[var(--color-surface-2)] transition-colors flex items-center gap-1.5"
             >
-              <IndianRupee size={15} className="text-zinc-500 dark:text-[#A0A6B5]" />
+              <IndianRupee size={14} className="text-[var(--color-text-secondary)]" />
               <span>Finance Center</span>
             </Link>
           )}
@@ -155,17 +155,18 @@ export default function Dashboard() {
       </div>
 
       {!isAdmin ? (
-        <div className="space-y-6">
+        <div className="space-y-0">
           {allowedModules.length > 1 && (
-            <div className="border-b border-zinc-200 dark:border-[#2A2F3D] mb-6">
-              <nav className="flex gap-6 -mb-px overflow-x-auto">
+            <div className="border-b border-[var(--color-border)] bg-[var(--color-surface)]">
+              <nav className="flex gap-5 px-4 pt-2 -mb-px overflow-x-auto no-scrollbar">
                 {allowedModules.map((mod) => (
                   <button
                     key={mod.id}
+                    type="button"
                     onClick={() => setActiveModule(mod.id)}
-                    className={`pb-3 text-xs font-bold uppercase tracking-wider border-b-2 transition-colors whitespace-nowrap ${activeModule === mod.id
-                      ? 'border-primary dark:border-[#4C8DFF] text-primary dark:text-[#4C8DFF]'
-                      : 'border-transparent text-zinc-400 dark:text-[#6B7184] hover:text-zinc-600 dark:hover:text-[#E6E8EE]'
+                    className={`pb-2.5 text-xs font-semibold uppercase tracking-wider border-b-2 transition-colors whitespace-nowrap shrink-0 ${activeModule === mod.id
+                      ? 'border-[var(--color-primary)] text-[var(--color-primary)]'
+                      : 'border-transparent text-[var(--color-text-muted)] hover:text-[var(--color-text-primary)]'
                       }`}
                   >
                     {mod.name}
@@ -175,8 +176,8 @@ export default function Dashboard() {
             </div>
           )}
 
-          <div className="mt-4">
-            {activeModule === 'finance' && <FinanceDashboard />}
+          <div>
+            {activeModule === 'finance' && <FinanceDashboard embedded />}
             {activeModule === 'hr' && <HRDashboard />}
             {activeModule === 'inventory' && <InventoryDashboard />}
             {(activeModule === 'sales' || activeModule === 'crm') && <SalesDashboard />}
@@ -185,7 +186,7 @@ export default function Dashboard() {
           </div>
 
           {allowedModules.length === 0 && (
-            <div className="bg-white dark:bg-[#161922] rounded-xl border border-dashed border-zinc-300 dark:border-[#2A2F3D] p-12 text-center flex flex-col items-center justify-center">
+            <div className="bg-white dark:bg-[#161922] rounded-none border border-dashed border-zinc-300 dark:border-[#2A2F3D] p-12 text-center flex flex-col items-center justify-center">
               <ShieldCheck size={48} className="text-zinc-300 dark:text-[#6B7184] mb-4" />
               <h3 className="text-base font-bold text-zinc-800 dark:text-[#E6E8EE]">No Modules Assigned</h3>
               <p className="text-xs text-zinc-500 dark:text-[#A0A6B5] mt-2 max-w-sm">You currently do not have access to any modules. Please contact your company administrator to assign permissions to your account.</p>
@@ -193,118 +194,135 @@ export default function Dashboard() {
           )}
         </div>
       ) : (
-        <div className="space-y-6">
+        <div className="space-y-0 flex-1 flex flex-col">
           {/* ── 4 Stat Cards ── */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-0 divide-y sm:divide-y-0 sm:divide-x divide-[var(--color-border)] border-b border-[var(--color-border)] bg-[var(--color-surface)]">
             {/* Total Users */}
-            <div className="bg-white dark:bg-[#161922] rounded-xl border border-zinc-200/90 dark:border-[#2A2F3D] shadow-2xs p-4 sm:p-5 transition-colors hover:border-zinc-300 dark:hover:border-[#3A4154]">
-              <div className="flex items-center justify-between gap-2 mb-3">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5]">Total Users</span>
-                <div className="w-8 h-8 rounded-lg bg-[var(--color-primary-light)] dark:bg-[var(--color-primary-light)] flex items-center justify-center text-[var(--color-primary)] dark:text-[var(--color-primary)] shrink-0">
-                  <Users size={16} />
+            <div className="p-3.5 flex flex-col justify-between">
+              <div className="flex items-center justify-between gap-2 mb-2">
+                <span className="text-[11px] font-semibold uppercase tracking-wider text-[var(--color-text-muted)]">Total Users</span>
+                <div className="w-7 h-7 rounded-md bg-[var(--color-primary-light)] flex items-center justify-center text-[var(--color-primary)] shrink-0">
+                  <Users size={15} />
                 </div>
               </div>
-              <p className="text-2xl font-bold text-zinc-900 dark:text-[#E6E8EE] tracking-tight">{coData?.users?.total ?? 0}</p>
-              <div className="mt-2.5 flex items-center gap-1.5 text-[10px] font-semibold text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200/60 dark:border-emerald-900/60 px-2 py-0.5 rounded-full w-fit">
-                <CheckCircle2 size={11} />
+              <p className="text-xl font-bold text-[var(--color-text-primary)] tracking-tight">{coData?.users?.total ?? 0}</p>
+              <div className="mt-1.5 flex items-center gap-1 text-[11px] font-medium text-emerald-600 dark:text-emerald-400">
+                <CheckCircle2 size={12} />
                 <span>{coData?.users?.active ?? 0} Active accounts</span>
               </div>
             </div>
 
             {/* Active Sessions */}
-            <div className="bg-white dark:bg-[#161922] rounded-xl border border-zinc-200/90 dark:border-[#2A2F3D] shadow-2xs p-4 sm:p-5 transition-colors hover:border-zinc-300 dark:hover:border-[#3A4154]">
-              <div className="flex items-center justify-between gap-2 mb-3">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5]">Active Sessions</span>
-                <div className="w-8 h-8 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 flex items-center justify-center text-emerald-600 dark:text-emerald-400 shrink-0">
-                  <Activity size={16} />
+            <div className="p-3.5 flex flex-col justify-between">
+              <div className="flex items-center justify-between gap-2 mb-2">
+                <span className="text-[11px] font-semibold uppercase tracking-wider text-[var(--color-text-muted)]">Active Sessions</span>
+                <div className="w-7 h-7 rounded-md bg-emerald-50 dark:bg-emerald-950/40 flex items-center justify-center text-emerald-600 dark:text-emerald-400 shrink-0">
+                  <Activity size={15} />
                 </div>
               </div>
-              <p className="text-2xl font-bold text-zinc-900 dark:text-[#E6E8EE] tracking-tight">{coData?.sessions?.active ?? 0}</p>
-              <div className="mt-2.5 flex items-center gap-1.5 text-[10px] font-semibold text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200/60 dark:border-emerald-900/60 px-2 py-0.5 rounded-full w-fit">
-                <ArrowUpRight size={11} />
-                <span>Live Currently online</span>
+              <p className="text-xl font-bold text-[var(--color-text-primary)] tracking-tight">{coData?.sessions?.active ?? 0}</p>
+              <div className="mt-1.5 flex items-center gap-1 text-[11px] font-medium text-emerald-600 dark:text-emerald-400">
+                <ArrowUpRight size={12} />
+                <span>Live currently online</span>
               </div>
             </div>
 
             {/* Assigned Roles */}
-            <div className="bg-white dark:bg-[#161922] rounded-xl border border-zinc-200/90 dark:border-[#2A2F3D] shadow-2xs p-4 sm:p-5 transition-colors hover:border-zinc-300 dark:hover:border-[#3A4154]">
-              <div className="flex items-center justify-between gap-2 mb-3">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5]">Assigned Roles</span>
-                <div className="w-8 h-8 rounded-lg bg-[var(--color-primary-light)] dark:bg-[var(--color-primary-light)] flex items-center justify-center text-[var(--color-primary)] dark:text-[var(--color-primary)] shrink-0">
-                  <UserCheck size={16} />
+            <div className="p-3.5 flex flex-col justify-between">
+              <div className="flex items-center justify-between gap-2 mb-2">
+                <span className="text-[11px] font-semibold uppercase tracking-wider text-[var(--color-text-muted)]">Assigned Roles</span>
+                <div className="w-7 h-7 rounded-md bg-[var(--color-primary-light)] flex items-center justify-center text-[var(--color-primary)] shrink-0">
+                  <UserCheck size={15} />
                 </div>
               </div>
-              <p className="text-2xl font-bold text-zinc-900 dark:text-[#E6E8EE] tracking-tight">{coData?.roles?.total ?? 0}</p>
-              <div className="mt-2.5 flex items-center gap-1.5 text-[10px] font-semibold text-zinc-600 dark:text-[#A0A6B5] bg-zinc-100 dark:bg-[#1D212C] border border-zinc-200/60 dark:border-[#2A2F3D] px-2 py-0.5 rounded-full w-fit">
-                <span>Total configured roles</span>
-              </div>
+              <p className="text-xl font-bold text-[var(--color-text-primary)] tracking-tight">{coData?.roles?.total ?? 0}</p>
+              <p className="mt-1.5 text-[11px] text-[var(--color-text-muted)]">
+                Total configured roles
+              </p>
             </div>
 
             {/* Active Modules */}
-            <div className="bg-white dark:bg-[#161922] rounded-xl border border-zinc-200/90 dark:border-[#2A2F3D] shadow-2xs p-4 sm:p-5 transition-colors hover:border-zinc-300 dark:hover:border-[#3A4154]">
-              <div className="flex items-center justify-between gap-2 mb-3">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5]">Active Modules</span>
-                <div className="w-8 h-8 rounded-lg bg-blue-50 dark:bg-blue-950/40 flex items-center justify-center text-blue-600 dark:text-blue-400 shrink-0">
-                  <Layers size={16} />
+            <div className="p-3.5 flex flex-col justify-between">
+              <div className="flex items-center justify-between gap-2 mb-2">
+                <span className="text-[11px] font-semibold uppercase tracking-wider text-[var(--color-text-muted)]">Active Modules</span>
+                <div className="w-7 h-7 rounded-md bg-blue-50 dark:bg-blue-950/40 flex items-center justify-center text-blue-600 dark:text-blue-400 shrink-0">
+                  <Layers size={15} />
                 </div>
               </div>
-              <p className="text-2xl font-bold text-zinc-900 dark:text-[#E6E8EE] tracking-tight">{coData?.modules?.active ?? 0}</p>
-              <div className="mt-2.5 flex items-center gap-1.5 text-[10px] font-semibold text-zinc-600 dark:text-[#A0A6B5] bg-zinc-100 dark:bg-[#1D212C] border border-zinc-200/60 dark:border-[#2A2F3D] px-2 py-0.5 rounded-full w-fit">
-                <span>Out of {coData?.modules?.total ?? 0} provisioned</span>
-              </div>
+              <p className="text-xl font-bold text-[var(--color-text-primary)] tracking-tight">{coData?.modules?.active ?? 0}</p>
+              <p className="mt-1.5 text-[11px] text-[var(--color-text-muted)]">
+                Out of {coData?.modules?.total ?? 0} provisioned
+              </p>
             </div>
           </div>
 
           {/* ── Available Modules Section ── */}
-          <div className="space-y-3">
-            <div>
-              <h3 className="text-base font-bold text-zinc-900 dark:text-[#E6E8EE] tracking-tight">Available Modules</h3>
-              <p className="text-xs text-zinc-500 dark:text-[#A0A6B5] mt-0.5">Select a module to access its dashboard and capabilities.</p>
+          <div className="border-b border-[var(--color-border)] bg-[var(--color-surface)]">
+            <div className="px-3 py-2 border-b border-[var(--color-border)] bg-[var(--color-surface-2)]/60 flex items-center justify-between gap-2">
+              <div>
+                <h3 className="text-sm font-semibold text-[var(--color-text-primary)] tracking-tight">Available Modules</h3>
+                <p className="text-[11px] text-[var(--color-text-secondary)]">Select a module to access its dashboard and capabilities.</p>
+              </div>
             </div>
-            
-            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-7 gap-3 sm:gap-3.5">
+
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
               {Array.from(new Set([
                 'dashboard',
                 ...allModules.map(m => m.id).filter(id => id !== 'crm'),
-                ...accessibleModuleKeys.map(k => (k === 'account' || k === 'accounting') ? 'finance' : k)
+                ...accessibleModuleKeys.map(k => {
+                  const lower = String(k || '').toLowerCase();
+                  if (lower === 'account' || lower === 'accounting') return 'finance';
+                  if (lower === 'sales-crm' || lower === 'sales_crm' || lower === 'crm') return 'sales';
+                  return lower;
+                })
               ])).map((modKey) => {
                 const knownMod = allModules.find(m => m.id === modKey);
+                const fallbackLabels = {
+                  dashboard: 'Company Dashboard',
+                  sso: 'SSO & Admin',
+                  workflow: 'Workflows',
+                  communication: 'Communication',
+                };
                 const config = knownMod || {
-                  name: modKey === 'dashboard' ? 'Company Dashboard' : (modKey?.charAt(0)?.toUpperCase() + modKey?.slice(1) || ''),
+                  name: fallbackLabels[modKey] || (modKey?.charAt(0)?.toUpperCase() + modKey?.slice(1) || ''),
                   icon: Layers,
-                  color: 'text-zinc-500 dark:text-[#A0A6B5]',
-                  bg: 'bg-zinc-50 dark:bg-[#1D212C]',
-                  path: modKey === 'dashboard' ? buildPath('company-dashboard') : buildPath('dashboard')
+                  color: 'text-[var(--color-text-secondary)]',
+                  bg: 'bg-[var(--color-surface-2)]',
+                  path: modKey === 'dashboard' ? buildPath('company-dashboard') : (modKey === 'sso' ? buildPath('admin') : (modKey === 'workflow' ? buildPath('workflows') : (modKey === 'communication' ? buildPath('communication') : buildPath('dashboard'))))
                 };
                 const Icon = config.icon;
                 const isCurrentPage = modKey === 'dashboard';
                 const isActive = isCurrentPage || accessibleModuleKeys.includes(modKey) ||
-                  (modKey === 'finance' && (accessibleModuleKeys.includes('account') || accessibleModuleKeys.includes('accounting')));
+                  (modKey === 'finance' && (accessibleModuleKeys.includes('account') || accessibleModuleKeys.includes('accounting'))) ||
+                  (modKey === 'sales' && (accessibleModuleKeys.includes('sales-crm') || accessibleModuleKeys.includes('crm')));
 
                 const cardInner = (
-                  <>
-                    <div className={`w-10 h-10 ${config.bg} rounded-xl flex items-center justify-center mb-2.5 transition-colors shadow-2xs`}>
-                      <Icon className={config.color} size={18} strokeWidth={1.75} />
+                  <div className="flex items-center justify-between gap-2.5 w-full min-w-0">
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <div className={`w-8 h-8 ${config.bg} rounded-md flex items-center justify-center shrink-0`}>
+                        <Icon className={config.color} size={16} strokeWidth={1.75} />
+                      </div>
+                      <div className="min-w-0">
+                        <div className={`text-xs font-semibold truncate ${isActive ? 'text-[var(--color-text-primary)]' : 'text-[var(--color-text-muted)]'}`}>
+                          {config.name}
+                        </div>
+                        <div className={`text-[10px] font-medium flex items-center gap-1 mt-0.5 ${
+                          isActive ? 'text-emerald-600 dark:text-emerald-400' : 'text-[var(--color-text-muted)]'
+                        }`}>
+                          {isActive ? <><CheckCircle2 size={10} /> Active</> : <><Lock size={10} /> Locked</>}
+                        </div>
+                      </div>
                     </div>
-                    <span className={`text-xs font-semibold text-center leading-snug line-clamp-2 ${isActive ? 'text-zinc-800 dark:text-[#E6E8EE]' : 'text-zinc-400 dark:text-[#6B7184]'}`}>
-                      {config.name}
-                    </span>
-                    <div className={`mt-2.5 flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-full ${
-                      isActive
-                        ? 'text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200/60 dark:border-emerald-900/60'
-                        : 'text-zinc-500 dark:text-[#A0A6B5] bg-zinc-100 dark:bg-[#1D212C] border border-zinc-200/60 dark:border-[#2A2F3D]'
-                    }`}>
-                      {isActive ? <><CheckCircle2 size={10} /> Active</> : <><Lock size={10} /> Locked</>}
-                    </div>
-                  </>
+                    {isActive && <ArrowRight size={13} className="text-[var(--color-text-muted)] group-hover:text-[var(--color-primary)] shrink-0 transition-colors" />}
+                  </div>
                 );
 
-                const cardCls = `flex flex-col items-center justify-center p-4 bg-white dark:bg-[#161922] rounded-xl border transition-colors ${
-                  isCurrentPage 
-                    ? 'border-[var(--color-primary)]/40 dark:border-[var(--color-primary)]/40 ring-2 ring-[var(--color-primary)]/25 dark:ring-[var(--color-primary)]/25 shadow-2xs' 
-                    : isActive 
-                    ? 'border-zinc-200/90 dark:border-[#2A2F3D] shadow-2xs hover:border-zinc-300 dark:hover:border-[#3A4154] hover:shadow-sm cursor-pointer' 
-                    : 'border-zinc-200/60 dark:border-[#2A2F3D] bg-zinc-50/60 dark:bg-[#1D212C]/40 opacity-65 grayscale cursor-not-allowed'
+                const cardCls = `group flex items-center p-3 border-r border-b border-[var(--color-border)] transition-colors ${
+                  isCurrentPage
+                    ? 'bg-[var(--color-primary-light)]/40'
+                    : isActive
+                    ? 'bg-[var(--color-surface)] hover:bg-[var(--color-surface-2)]/60 cursor-pointer'
+                    : 'bg-[var(--color-surface-2)]/30 opacity-60 cursor-not-allowed'
                 }`;
 
                 if (isActive && config.path) {
@@ -325,56 +343,54 @@ export default function Dashboard() {
           </div>
 
           {/* ── Business Metrics Overview ── */}
-          <div className="space-y-3">
-            <div>
-              <h3 className="text-base font-bold text-zinc-900 dark:text-[#E6E8EE] tracking-tight">Business Metrics Overview</h3>
-              <p className="text-xs text-zinc-500 dark:text-[#A0A6B5] mt-0.5">Financial performance and inventory health summary.</p>
+          <div className="border-b border-[var(--color-border)] bg-[var(--color-surface)]">
+            <div className="px-3 py-2 border-b border-[var(--color-border)] bg-[var(--color-surface-2)]/60">
+              <h3 className="text-sm font-semibold text-[var(--color-text-primary)] tracking-tight">Business Metrics Overview</h3>
+              <p className="text-[11px] text-[var(--color-text-secondary)]">Financial performance and inventory health summary.</p>
             </div>
-            
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-0 divide-y lg:divide-y-0 lg:divide-x divide-[var(--color-border)]">
               {/* Financial Snapshot */}
-              <div className="bg-white dark:bg-[#161922] rounded-xl border border-zinc-200/90 dark:border-[#2A2F3D] shadow-2xs p-5 flex flex-col justify-between">
-                <div className="flex items-center gap-2 mb-4 text-zinc-900 dark:text-[#E6E8EE]">
-                  <div className="w-7 h-7 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
-                    <Banknote size={16} />
-                  </div>
-                  <h4 className="text-sm font-bold tracking-tight">Financial Snapshot</h4>
+              <div className="bg-[var(--color-surface)] flex flex-col">
+                <div className="flex items-center gap-2 px-3 py-2 border-b border-[var(--color-border)]">
+                  <Banknote size={15} className="text-emerald-600 dark:text-emerald-400 shrink-0" />
+                  <h4 className="text-xs font-semibold uppercase tracking-wider text-[var(--color-text-secondary)]">Financial Snapshot</h4>
                 </div>
-                
-                <div className="grid grid-cols-2 gap-3.5">
-                  <div className="p-3.5 bg-zinc-50/80 dark:bg-[#1D212C] rounded-xl border border-zinc-200/80 dark:border-[#2A2F3D]">
-                    <p className="text-[10px] font-bold text-zinc-500 dark:text-[#A0A6B5] uppercase tracking-wider mb-1">Cash Balance</p>
-                    <p className="text-xl font-bold text-zinc-900 dark:text-[#E6E8EE] tracking-tight">
+
+                <div className="grid grid-cols-2 divide-x divide-y divide-[var(--color-border)] flex-1">
+                  <div className="p-3">
+                    <p className="text-[11px] font-medium text-[var(--color-text-muted)] uppercase tracking-wider mb-0.5">Cash Balance</p>
+                    <p className="text-lg font-bold text-[var(--color-text-primary)] tracking-tight">
                       {financeLoading ? '...' : formatCurrency(financeData?.cashBalance)}
                     </p>
                   </div>
 
-                  <div className="p-3.5 bg-zinc-50/80 dark:bg-[#1D212C] rounded-xl border border-zinc-200/80 dark:border-[#2A2F3D]">
-                    <p className="text-[10px] font-bold text-zinc-500 dark:text-[#A0A6B5] uppercase tracking-wider mb-1">Runway</p>
-                    <p className="text-xl font-bold text-zinc-900 dark:text-[#E6E8EE] tracking-tight">
+                  <div className="p-3">
+                    <p className="text-[11px] font-medium text-[var(--color-text-muted)] uppercase tracking-wider mb-0.5">Runway</p>
+                    <p className="text-lg font-bold text-[var(--color-text-primary)] tracking-tight">
                       {financeLoading ? '...' : `${(financeData?.monthsOfCash || 0).toFixed(1)} Mo`}
                     </p>
                   </div>
 
-                  <div className="p-3.5 bg-blue-50/60 dark:bg-blue-950/30 rounded-xl border border-blue-100 dark:border-blue-900/50">
-                    <p className="text-[10px] font-bold text-blue-600 dark:text-blue-400 uppercase tracking-wider mb-1">Receivables</p>
-                    <p className="text-xl font-bold text-blue-900 dark:text-[#E6E8EE] tracking-tight">
+                  <div className="p-3">
+                    <p className="text-[11px] font-medium text-blue-600 dark:text-blue-400 uppercase tracking-wider mb-0.5">Receivables</p>
+                    <p className="text-lg font-bold text-[var(--color-text-primary)] tracking-tight">
                       {financeLoading ? '...' : formatCurrency(financeData?.totalReceivables)}
                     </p>
                     {financeData?.overdueReceivables > 0 && (
-                      <p className="text-[10px] font-semibold text-rose-600 dark:text-rose-400 mt-1.5 flex items-center gap-1">
+                      <p className="text-[10px] font-semibold text-rose-600 dark:text-rose-400 mt-1 flex items-center gap-1">
                         <AlertTriangle size={11} /> {formatCurrency(financeData.overdueReceivables)} overdue
                       </p>
                     )}
                   </div>
 
-                  <div className="p-3.5 bg-orange-50/60 dark:bg-orange-950/30 rounded-xl border border-orange-100 dark:border-orange-900/50">
-                    <p className="text-[10px] font-bold text-orange-600 dark:text-orange-400 uppercase tracking-wider mb-1">Payables</p>
-                    <p className="text-xl font-bold text-orange-900 dark:text-[#E6E8EE] tracking-tight">
+                  <div className="p-3">
+                    <p className="text-[11px] font-medium text-amber-600 dark:text-amber-400 uppercase tracking-wider mb-0.5">Payables</p>
+                    <p className="text-lg font-bold text-[var(--color-text-primary)] tracking-tight">
                       {financeLoading ? '...' : formatCurrency(financeData?.totalPayables)}
                     </p>
                     {financeData?.overduePayables > 0 && (
-                      <p className="text-[10px] font-semibold text-rose-600 dark:text-rose-400 mt-1.5 flex items-center gap-1">
+                      <p className="text-[10px] font-semibold text-rose-600 dark:text-rose-400 mt-1 flex items-center gap-1">
                         <AlertTriangle size={11} /> {formatCurrency(financeData.overduePayables)} overdue
                       </p>
                     )}
@@ -383,47 +399,43 @@ export default function Dashboard() {
               </div>
 
               {/* Inventory Snapshot */}
-              <div className="bg-white dark:bg-[#161922] rounded-xl border border-zinc-200/90 dark:border-[#2A2F3D] shadow-2xs p-5 flex flex-col justify-between">
-                <div className="flex items-center gap-2 mb-4 text-zinc-900 dark:text-[#E6E8EE]">
-                  <div className="w-7 h-7 rounded-lg bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
-                    <Package size={16} />
-                  </div>
-                  <h4 className="text-sm font-bold tracking-tight">Inventory Snapshot</h4>
+              <div className="bg-[var(--color-surface)] flex flex-col">
+                <div className="flex items-center gap-2 px-3 py-2 border-b border-[var(--color-border)]">
+                  <Package size={15} className="text-amber-600 dark:text-amber-400 shrink-0" />
+                  <h4 className="text-xs font-semibold uppercase tracking-wider text-[var(--color-text-secondary)]">Inventory Snapshot</h4>
                 </div>
 
-                <div className="grid grid-cols-2 gap-3.5">
-                  <div className="col-span-2 flex items-center justify-between p-3.5 bg-zinc-50/80 dark:bg-[#1D212C] rounded-xl border border-zinc-200/80 dark:border-[#2A2F3D]">
+                <div className="grid grid-cols-2 divide-x divide-y divide-[var(--color-border)] flex-1">
+                  <div className="col-span-2 flex items-center justify-between p-3">
                     <div>
-                      <p className="text-[10px] font-bold text-zinc-500 dark:text-[#A0A6B5] uppercase tracking-wider mb-1">Total Items</p>
-                      <p className="text-2xl font-bold text-zinc-900 dark:text-[#E6E8EE] tracking-tight">
+                      <p className="text-[11px] font-medium text-[var(--color-text-muted)] uppercase tracking-wider mb-0.5">Total Items</p>
+                      <p className="text-lg font-bold text-[var(--color-text-primary)] tracking-tight">
                         {inventoryLoading ? '...' : totalItemsVal}
                       </p>
                     </div>
-                    <div className="w-10 h-10 bg-white dark:bg-[#161922] rounded-lg flex items-center justify-center border border-zinc-200 dark:border-[#2A2F3D] shadow-2xs">
-                      <Boxes size={20} className="text-zinc-400 dark:text-[#6B7184]" />
-                    </div>
+                    <Boxes size={18} className="text-[var(--color-text-muted)]" />
                   </div>
-                  
-                  <div className="p-3.5 bg-amber-50/60 dark:bg-amber-950/30 rounded-xl border border-amber-100 dark:border-amber-900/50">
-                    <p className="text-[10px] font-bold text-amber-800 dark:text-amber-300 uppercase tracking-wider mb-1 flex items-center gap-1">
-                      <AlertTriangle size={12} className="text-amber-600 dark:text-amber-400" />
+
+                  <div className="p-3">
+                    <p className="text-[11px] font-medium text-amber-600 dark:text-amber-400 uppercase tracking-wider mb-0.5 flex items-center gap-1">
+                      <AlertTriangle size={11} />
                       <span>Low Stock</span>
                     </p>
-                    <p className="text-xl font-bold text-amber-950 dark:text-[#E6E8EE] tracking-tight">
+                    <p className="text-lg font-bold text-[var(--color-text-primary)] tracking-tight">
                       {inventoryLoading ? '...' : lowStockVal}
                     </p>
-                    <p className="text-[10px] text-amber-700 dark:text-amber-400 font-medium mt-1">Needs restock</p>
+                    <p className="text-[10px] text-[var(--color-text-muted)] mt-0.5">Needs restock</p>
                   </div>
-                  
-                  <div className="p-3.5 bg-rose-50/60 dark:bg-rose-950/30 rounded-xl border border-rose-100 dark:border-rose-900/50">
-                    <p className="text-[10px] font-bold text-rose-800 dark:text-rose-300 uppercase tracking-wider mb-1 flex items-center gap-1">
-                      <TrendingDown size={12} className="text-rose-600 dark:text-rose-400" />
+
+                  <div className="p-3">
+                    <p className="text-[11px] font-medium text-rose-600 dark:text-rose-400 uppercase tracking-wider mb-0.5 flex items-center gap-1">
+                      <TrendingDown size={11} />
                       <span>Out of Stock</span>
                     </p>
-                    <p className="text-xl font-bold text-rose-950 dark:text-[#E6E8EE] tracking-tight">
+                    <p className="text-lg font-bold text-[var(--color-text-primary)] tracking-tight">
                       {inventoryLoading ? '...' : outOfStockVal}
                     </p>
-                    <p className="text-[10px] text-rose-700 dark:text-rose-400 font-medium mt-1">Zero quantity</p>
+                    <p className="text-[10px] text-[var(--color-text-muted)] mt-0.5">Zero quantity</p>
                   </div>
                 </div>
               </div>
@@ -431,69 +443,62 @@ export default function Dashboard() {
           </div>
 
           {/* ── Lower Section: Roles & Assignments + Organization Profile ── */}
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+          <div className="flex-1 grid grid-cols-1 lg:grid-cols-2 gap-0 divide-y lg:divide-y-0 lg:divide-x divide-[var(--color-border)] bg-[var(--color-surface)]">
             {/* Roles & Assignments */}
-            <div className="bg-white dark:bg-[#161922] rounded-xl border border-zinc-200/90 dark:border-[#2A2F3D] shadow-2xs flex flex-col overflow-hidden">
-              <div className="p-4 sm:p-5 border-b border-zinc-100 dark:border-[#2A2F3D] flex items-center justify-between">
+            <div className="flex flex-col overflow-hidden">
+              <div className="px-3 py-2 border-b border-[var(--color-border)] bg-[var(--color-surface-2)]/60 flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                  <div className="w-7 h-7 rounded-lg bg-[var(--color-primary-light)] dark:bg-[var(--color-primary-light)] text-[var(--color-primary)] dark:text-[var(--color-primary)] flex items-center justify-center shrink-0">
-                    <Briefcase size={15} />
-                  </div>
-                  <h3 className="text-sm font-bold text-zinc-900 dark:text-[#E6E8EE] tracking-tight">Roles & Assignments</h3>
+                  <Briefcase size={15} className="text-[var(--color-primary)]" />
+                  <h3 className="text-sm font-semibold text-[var(--color-text-primary)] tracking-tight">Roles & Assignments</h3>
                 </div>
-                <span className="px-2.5 py-1 text-[10px] font-semibold rounded-full bg-[var(--color-primary-light)] dark:bg-[var(--color-primary-light)] text-[var(--color-primary)] dark:text-[var(--color-primary)] border border-[var(--color-primary)]/40 dark:border-[var(--color-primary)]/40">
+                <span className="px-2 py-0.5 text-[11px] font-semibold rounded bg-[var(--color-primary-light)] text-[var(--color-primary)] border border-[var(--color-primary)]/30">
                   {coData?.roles?.total ?? 0} Total Roles
                 </span>
               </div>
-              <div className="p-0 flex-1 flex flex-col justify-center">
+              <div className="p-0 flex-1 flex flex-col">
                 {coData?.roles?.items?.length > 0 ? (
-                  <ul className="divide-y divide-zinc-100 dark:divide-[#2A2F3D] max-h-[220px] overflow-y-auto">
+                  <ul className="divide-y divide-[var(--color-border)] max-h-[240px] overflow-y-auto">
                     {coData.roles.items.map((role, idx) => (
-                      <li key={idx} className="flex items-center justify-between px-5 py-3 hover:bg-zinc-50/80 dark:hover:bg-[#222736] transition-colors">
-                        <div className="flex items-center gap-3">
-                          <span className="text-xs font-semibold text-zinc-800 dark:text-[#E6E8EE] font-mono">{role.roleName}</span>
-                        </div>
-                        <span className="text-xs font-medium text-zinc-500 dark:text-[#A0A6B5] bg-zinc-100 dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] px-2 py-0.5 rounded-md">
+                      <li key={idx} className="flex items-center justify-between px-3 py-2 hover:bg-[var(--color-surface-2)]/50 transition-colors">
+                        <span className="text-xs font-semibold text-[var(--color-text-primary)] font-mono">{role.roleName}</span>
+                        <span className="text-xs font-medium text-[var(--color-text-secondary)] bg-[var(--color-surface-2)] border border-[var(--color-border)] px-2 py-0.5 rounded">
                           {role.assignedUsers} Users
                         </span>
                       </li>
                     ))}
                   </ul>
                 ) : (
-                  <div className="p-8 text-center text-xs text-zinc-500 dark:text-[#A0A6B5]">No roles configured yet.</div>
+                  <div className="p-6 text-center text-xs text-[var(--color-text-muted)]">No roles configured yet.</div>
                 )}
               </div>
             </div>
 
             {/* Organization Profile */}
-            <div className="bg-white dark:bg-[#161922] rounded-xl border border-zinc-200/90 dark:border-[#2A2F3D] shadow-2xs p-5 flex flex-col justify-between">
-              <div>
-                <div className="flex items-center gap-2 mb-3">
-                  <div className="w-7 h-7 rounded-lg bg-[var(--color-primary-light)] dark:bg-[var(--color-primary-light)] text-[var(--color-primary)] dark:text-[var(--color-primary)] flex items-center justify-center shrink-0">
-                    <Building2 size={15} />
-                  </div>
-                  <h3 className="text-sm font-bold text-zinc-900 dark:text-[#E6E8EE] tracking-tight">Organization Profile</h3>
-                </div>
-                <p className="text-xs text-zinc-500 dark:text-[#A0A6B5] mb-4 leading-relaxed">
-                  This overview dashboard provides a centralized view of your enterprise ecosystem.
-                  Use the module portals above to access specific applications, configure roles, or manage users across the organization.
-                </p>
+            <div className="flex flex-col">
+              <div className="px-3 py-2 border-b border-[var(--color-border)] bg-[var(--color-surface-2)]/60 flex items-center gap-2">
+                <Building2 size={15} className="text-[var(--color-primary)]" />
+                <h3 className="text-sm font-semibold text-[var(--color-text-primary)] tracking-tight">Organization Profile</h3>
               </div>
+              <div className="p-3 space-y-2.5 flex-1">
+                <p className="text-xs text-[var(--color-text-secondary)] leading-relaxed">
+                  Centralized view of your enterprise workspace. Use the module portals above to access applications, configure roles, or manage users.
+                </p>
 
-              <div className="space-y-2.5">
-                <div className="flex items-center justify-between p-2.5 bg-zinc-50/80 dark:bg-[#1D212C] rounded-lg border border-zinc-200/80 dark:border-[#2A2F3D]">
-                  <span className="text-xs font-medium text-zinc-600 dark:text-[#A0A6B5]">Primary Domain</span>
-                  <span className="text-xs font-semibold text-zinc-900 dark:text-[#E6E8EE]">{selectedCompany?.domain || 'N/A'}</span>
-                </div>
-                <div className="flex items-center justify-between p-2.5 bg-zinc-50/80 dark:bg-[#1D212C] rounded-lg border border-zinc-200/80 dark:border-[#2A2F3D]">
-                  <span className="text-xs font-medium text-zinc-600 dark:text-[#A0A6B5]">Company Code</span>
-                  <span className="text-xs font-bold font-mono text-[var(--color-primary)] dark:text-[#4C8DFF]">{selectedCompany?.code || 'N/A'}</span>
-                </div>
-                <div className="flex items-center justify-between p-2.5 bg-zinc-50/80 dark:bg-[#1D212C] rounded-lg border border-zinc-200/80 dark:border-[#2A2F3D]">
-                  <span className="text-xs font-medium text-zinc-600 dark:text-[#A0A6B5]">Global ID</span>
-                  <span className="text-[11px] font-mono text-zinc-400 dark:text-[#6B7184] truncate max-w-[200px]" title={selectedCompany?.id}>
-                    {selectedCompany?.id || 'N/A'}
-                  </span>
+                <div className="divide-y divide-[var(--color-border)] border-t border-[var(--color-border)]">
+                  <div className="flex items-center justify-between py-2">
+                    <span className="text-xs font-medium text-[var(--color-text-secondary)]">Primary Domain</span>
+                    <span className="text-xs font-semibold text-[var(--color-text-primary)]">{selectedCompany?.domain || 'N/A'}</span>
+                  </div>
+                  <div className="flex items-center justify-between py-2">
+                    <span className="text-xs font-medium text-[var(--color-text-secondary)]">Company Code</span>
+                    <span className="text-xs font-bold font-mono text-[var(--color-primary)]">{selectedCompany?.code || 'N/A'}</span>
+                  </div>
+                  <div className="flex items-center justify-between py-2">
+                    <span className="text-xs font-medium text-[var(--color-text-secondary)]">Global ID</span>
+                    <span className="text-[11px] font-mono text-[var(--color-text-muted)] truncate max-w-[220px]" title={selectedCompany?.id}>
+                      {selectedCompany?.id || 'N/A'}
+                    </span>
+                  </div>
                 </div>
               </div>
             </div>

@@ -18,7 +18,6 @@ import {
   Boxes,
   Database,
   ArrowRightLeft,
-  Sparkles,
   ClipboardList,
   Factory,
   Store,

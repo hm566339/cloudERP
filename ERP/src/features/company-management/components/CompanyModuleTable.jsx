@@ -10,7 +10,7 @@ export default function CompanyModuleTable({
   onToggleStatus 
 }) {
   return (
-    <div className="overflow-x-auto bg-white dark:bg-[#161922] rounded-xl shadow-sm border border-zinc-200 dark:border-[#2A2F3D]">
+    <div className="overflow-x-auto bg-white dark:bg-[#161922] rounded-none border border-zinc-200 dark:border-[#2A2F3D]">
       <table className="w-full text-left text-sm text-zinc-600 dark:text-[#A0A6B5]">
         <thead className="text-xs text-zinc-500 dark:text-[#A0A6B5] bg-zinc-50 dark:bg-[#1D212C] border-b border-zinc-200 dark:border-[#2A2F3D] uppercase">
           <tr>

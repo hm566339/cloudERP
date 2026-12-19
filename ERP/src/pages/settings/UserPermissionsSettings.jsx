@@ -258,7 +258,7 @@ export default function UserPermissionsSettings() {
       
       <ModuleTabs tabs={userTabs} activeKey="user-permissions" />
 
-      <div className="flex-1 p-6 overflow-hidden flex flex-col min-w-0 min-h-0">
+      <div className="flex-1 p-0 overflow-hidden flex flex-col min-w-0 min-h-0">
         <div className="flex border-b border-zinc-200 dark:border-[#2A2F3D] mb-4 shrink-0">
           <button
             className={`px-4 py-3 text-sm font-medium border-b-2 transition-colors ${

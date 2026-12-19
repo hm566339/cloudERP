@@ -21,7 +21,6 @@ import {
   ChevronRight,
   Lock,
   ArrowUpRight,
-  Sparkles,
   ExternalLink,
   Check,
 } from 'lucide-react';
@@ -96,9 +95,9 @@ const MODULE_CATALOG_DETAILED = {
     shortName: 'Workflows',
     description: 'Multi-stage business process approvals, SLA monitoring, routing rules, and document lifecycle triggers.',
     icon: Workflow,
-    color: 'text-[#2E3D28] dark:text-[#8FA87B]',
-    bgColor: 'bg-[#DCE2CF]/40 dark:bg-[#202922]',
-    borderColor: 'hover:border-[#A9B887] dark:hover:border-[#3E5242]',
+    color: 'text-[var(--color-primary)]',
+    bgColor: 'bg-[var(--color-primary-light)]/70',
+    borderColor: 'hover:border-[var(--color-primary)]/40',
     path: (companyId) => (companyId ? `/company/${companyId}/workflows` : '/workflows'),
   },
   SSO: {
@@ -353,37 +352,36 @@ function OwnerDashboardContent() {
   }, [availableModuleLaunchers.length]);
 
   return (
-    <div className="w-full flex-1 flex flex-col min-w-0 bg-transparent">
-      {/* ── Main Content Container: Full available viewport width without artificial narrow bounds ── */}
-      <div className="w-full max-w-[1920px] mx-auto px-4 sm:px-6 lg:px-8 2xl:px-10 pt-4 sm:pt-6 pb-12 sm:pb-16 space-y-6 min-w-0">
+    <div className="w-full flex-1 flex flex-col min-w-0 bg-[var(--color-surface)]">
+      <div className="w-full min-w-0">
 
         {/* ── 1. Compact Page Header ── */}
-        <section className="bg-[#F7F7F0] dark:bg-[#161922] p-5 sm:p-6 rounded-2xl border border-[#D5D8CA] dark:border-[#2A2F3D] shadow-2xs flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-          <div>
-            <div className="flex items-center gap-2 text-xs font-bold text-[#485942] dark:text-[#A0A6B5] uppercase tracking-wider mb-1">
-              <ShieldCheck size={14} className="text-emerald-600 dark:text-emerald-400" />
+        <section className="bg-[var(--color-surface)] px-4 py-3 border-b border-[var(--color-border)] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div className="min-w-0">
+            <div className="flex items-center gap-1.5 text-[11px] font-semibold text-[var(--color-text-muted)] uppercase tracking-wider mb-0.5">
+              <ShieldCheck size={13} className="text-[var(--color-primary)] shrink-0" />
               <span>Owner Workspace</span>
               {orgCode && (
                 <>
-                  <span className="text-[#D5D8CA] dark:text-[#6B7184]">•</span>
-                  <span className="font-mono text-[#2E3D28] dark:text-[#E6E8EE] font-bold">{orgCode}</span>
+                  <span className="text-[var(--color-border)]">•</span>
+                  <span className="font-mono text-[var(--color-text-primary)] font-semibold">{orgCode}</span>
                 </>
               )}
             </div>
-            <h1 className="text-2xl font-display font-bold text-[#2E3D28] dark:text-[#E6E8EE] tracking-tight">
+            <h1 className="text-lg font-semibold text-[var(--color-text-primary)] tracking-tight">
               Owner Dashboard
             </h1>
-            <p className="text-xs sm:text-sm text-[#485942] dark:text-[#A0A6B5] mt-1">
+            <p className="text-xs text-[var(--color-text-muted)] mt-0.5">
               Organization overview, company access and business module management.
             </p>
           </div>
 
-          <div className="flex items-center gap-2.5 shrink-0">
+          <div className="flex items-center gap-2 shrink-0">
             <Link
               to="/subscription"
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-[#D5D8CA] dark:border-[#2A2F3D] bg-white dark:bg-[#1D212C] hover:bg-[#EDEEE4] dark:hover:bg-[#222736] text-[#2E3D28] dark:text-[#E6E8EE] text-xs font-semibold shadow-2xs transition-colors"
+              className="inline-flex items-center gap-1.5 h-8 px-3 rounded-md border border-[var(--color-border)] bg-[var(--color-surface)] hover:bg-[var(--color-surface-2)] text-[var(--color-text-primary)] text-xs font-medium transition-colors"
             >
-              <CreditCard size={14} className="text-[#485942] dark:text-[#A0A6B5]" />
+              <CreditCard size={13} className="text-[var(--color-text-muted)]" />
               <span>Manage Plan</span>
             </Link>
             <button
@@ -391,152 +389,144 @@ function OwnerDashboardContent() {
               onClick={fetchDashboardData}
               disabled={isLoading}
               title="Refresh metrics"
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-[#D5D8CA] dark:border-[#2A2F3D] bg-white dark:bg-[#1D212C] hover:bg-[#EDEEE4] dark:hover:bg-[#222736] text-[#2E3D28] dark:text-[#E6E8EE] text-xs font-semibold shadow-2xs transition-colors"
+              className="inline-flex items-center gap-1.5 h-8 px-3 rounded-md border border-[var(--color-border)] bg-[var(--color-surface)] hover:bg-[var(--color-surface-2)] text-[var(--color-text-primary)] text-xs font-medium transition-colors disabled:opacity-60"
             >
-              <RefreshCw size={13} className={`text-[#485942] dark:text-[#A0A6B5] ${isLoading ? 'animate-spin' : ''}`} />
+              <RefreshCw size={13} className={`text-[var(--color-text-muted)] ${isLoading ? 'animate-spin' : ''}`} />
               <span>Refresh</span>
             </button>
           </div>
         </section>
 
         {fetchError && (
-          <div className="flex items-center justify-between p-3.5 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-900/60 text-xs text-amber-800 dark:text-amber-200">
+          <div className="flex items-center justify-between px-4 py-2.5 bg-amber-500/10 border-b border-amber-500/25 text-xs text-amber-700 dark:text-amber-300">
             <span>Failed to refresh live organization data: {fetchError}</span>
             <button
               type="button"
               onClick={fetchDashboardData}
-              className="font-semibold underline ml-2 hover:text-amber-950 dark:hover:text-amber-100"
+              className="font-semibold underline ml-2 hover:opacity-80"
             >
               Retry
             </button>
           </div>
         )}
 
-        {/* ── 2. Summary KPI Cards Row (Compact, balanced, and modern enterprise cards) ── */}
-        <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        {/* ── 2. Summary KPI Strip ── */}
+        <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-[var(--color-border)] border-b border-[var(--color-border)] bg-[var(--color-surface)]">
 
-          {/* Card 1: Total Companies */}
+          {/* KPI 1: Total Companies */}
           <Link
             to="/owner/companies"
-            className="bg-[#F7F7F0] dark:bg-[#161922] p-4 rounded-xl border border-[#D5D8CA] dark:border-[#2A2F3D] shadow-2xs hover:border-[#BEC2B0] dark:hover:border-[#3A4154] hover:shadow-xs transition-colors relative flex flex-col justify-between group"
+            className="px-4 py-3 hover:bg-[var(--color-surface-2)]/50 transition-colors flex flex-col justify-between group"
           >
-            <div>
-              <div className="flex items-center justify-between mb-2">
-                <span className="text-[11px] font-semibold text-[#485942] dark:text-[#A0A6B5] uppercase tracking-wider group-hover:text-[#2E3D28] dark:group-hover:text-white transition-colors">
-                  Total Companies
-                </span>
-                <div className="w-7 h-7 rounded-lg bg-[var(--color-primary-light)]/80 dark:bg-[var(--color-primary-light)] text-[var(--color-primary)] dark:text-[var(--color-primary)] border border-[var(--color-primary)]/40 dark:border-[var(--color-primary)]/40 flex items-center justify-center shrink-0">
-                  <Building2 size={15} />
-                </div>
+            <div className="flex items-center justify-between gap-2 mb-1.5">
+              <span className="text-[11px] font-semibold text-[var(--color-text-muted)] uppercase tracking-wider group-hover:text-[var(--color-text-primary)] transition-colors">
+                Total Companies
+              </span>
+              <div className="w-6 h-6 rounded bg-[var(--color-primary-light)]/70 text-[var(--color-primary)] flex items-center justify-center shrink-0">
+                <Building2 size={13} />
               </div>
-              <p className="text-2xl font-bold text-[#2E3D28] dark:text-[#E6E8EE] tracking-tight leading-none">
-                {effectiveCompanies.length}
-              </p>
             </div>
-            <div className="pt-2.5 mt-2.5 border-t border-[#D5D8CA]/60 dark:border-[#2A2F3D] flex items-center justify-between gap-1.5 text-[11px]">
-              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 border border-emerald-100 dark:border-emerald-900/60 font-medium">
+            <p className="text-xl font-bold text-[var(--color-text-primary)] tracking-tight leading-none tabular-nums">
+              {effectiveCompanies.length}
+            </p>
+            <div className="mt-2.5 flex items-center justify-between gap-1.5 text-[11px]">
+              <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 font-medium">
                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
                 <span>{effectiveCompanies.length > 0 ? `${effectiveCompanies.length} Active` : '0 Active'}</span>
               </span>
-              <span className="inline-flex items-center gap-1 text-[10px] text-[#485942] dark:text-[#A0A6B5] font-medium group-hover:underline">
+              <span className="inline-flex items-center gap-1 text-[11px] text-[var(--color-text-muted)] font-medium group-hover:text-[var(--color-primary)] group-hover:underline">
                 <span>View all</span>
                 <ArrowRight size={11} />
               </span>
             </div>
           </Link>
 
-          {/* Card 2: Active Modules */}
+          {/* KPI 2: Active Modules */}
           <Link
             to="/subscription"
-            className="bg-[#F7F7F0] dark:bg-[#161922] p-4 rounded-xl border border-[#D5D8CA] dark:border-[#2A2F3D] shadow-2xs hover:border-[#BEC2B0] dark:hover:border-[#3A4154] hover:shadow-xs transition-colors relative flex flex-col justify-between group"
+            className="px-4 py-3 hover:bg-[var(--color-surface-2)]/50 transition-colors flex flex-col justify-between group"
           >
-            <div>
-              <div className="flex items-center justify-between mb-2">
-                <span className="text-[11px] font-semibold text-[#485942] dark:text-[#A0A6B5] uppercase tracking-wider group-hover:text-[#2E3D28] dark:group-hover:text-white transition-colors">
-                  Active Modules
-                </span>
-                <div className="w-7 h-7 rounded-lg bg-emerald-50/80 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 border border-emerald-100/60 dark:border-emerald-900/60 flex items-center justify-center shrink-0">
-                  <Layers size={15} />
-                </div>
-              </div>
-              <div className="flex items-baseline gap-1">
-                <span className="text-2xl font-bold text-[#2E3D28] dark:text-[#E6E8EE] tracking-tight leading-none">
-                  {entitledCount}
-                </span>
-                <span className="text-xs font-normal text-[#7A8A6E] dark:text-[#6B7184]">
-                  / {availableModuleLaunchers.length}
-                </span>
+            <div className="flex items-center justify-between gap-2 mb-1.5">
+              <span className="text-[11px] font-semibold text-[var(--color-text-muted)] uppercase tracking-wider group-hover:text-[var(--color-text-primary)] transition-colors">
+                Active Modules
+              </span>
+              <div className="w-6 h-6 rounded bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
+                <Layers size={13} />
               </div>
             </div>
-            <div className="pt-2.5 mt-2.5 border-t border-[#D5D8CA]/60 dark:border-[#2A2F3D] flex items-center justify-between gap-1.5 text-[11px]">
-              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 border border-emerald-100 dark:border-emerald-900/60 font-medium">
+            <div className="flex items-baseline gap-1">
+              <span className="text-xl font-bold text-[var(--color-text-primary)] tracking-tight leading-none tabular-nums">
+                {entitledCount}
+              </span>
+              <span className="text-xs font-normal text-[var(--color-text-muted)] tabular-nums">
+                / {availableModuleLaunchers.length}
+              </span>
+            </div>
+            <div className="mt-2.5 flex items-center justify-between gap-1.5 text-[11px]">
+              <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 font-medium">
                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
                 <span>{entitledCount} Provisioned</span>
               </span>
-              <span className="inline-flex items-center gap-1 text-[10px] text-[#485942] dark:text-[#A0A6B5] font-medium group-hover:underline">
+              <span className="inline-flex items-center gap-1 text-[11px] text-[var(--color-text-muted)] font-medium group-hover:text-[var(--color-primary)] group-hover:underline">
                 <span>Manage</span>
                 <ArrowRight size={11} />
               </span>
             </div>
           </Link>
 
-          {/* Card 3: Subscription Status */}
+          {/* KPI 3: Subscription Status */}
           <Link
             to="/subscription"
-            className="bg-[#F7F7F0] dark:bg-[#161922] p-4 rounded-xl border border-[#D5D8CA] dark:border-[#2A2F3D] shadow-2xs hover:border-[#BEC2B0] dark:hover:border-[#3A4154] hover:shadow-xs transition-colors relative flex flex-col justify-between group"
+            className="px-4 py-3 hover:bg-[var(--color-surface-2)]/50 transition-colors flex flex-col justify-between group"
           >
-            <div>
-              <div className="flex items-center justify-between mb-2">
-                <span className="text-[11px] font-semibold text-[#485942] dark:text-[#A0A6B5] uppercase tracking-wider group-hover:text-[#2E3D28] dark:group-hover:text-white transition-colors">
-                  Subscription
-                </span>
-                <div className="w-7 h-7 rounded-lg bg-sky-50/80 dark:bg-sky-950/40 text-sky-600 dark:text-sky-400 border border-sky-100/60 dark:border-sky-900/60 flex items-center justify-center shrink-0">
-                  <CreditCard size={15} />
-                </div>
+            <div className="flex items-center justify-between gap-2 mb-1.5">
+              <span className="text-[11px] font-semibold text-[var(--color-text-muted)] uppercase tracking-wider group-hover:text-[var(--color-text-primary)] transition-colors">
+                Subscription
+              </span>
+              <div className="w-6 h-6 rounded bg-sky-500/10 text-sky-600 dark:text-sky-400 flex items-center justify-center shrink-0">
+                <CreditCard size={13} />
               </div>
-              <p className="text-xl sm:text-2xl font-bold text-[#2E3D28] dark:text-[#E6E8EE] tracking-tight leading-none truncate capitalize" title={planDisplay}>
-                {planDisplay}
-              </p>
             </div>
-            <div className="pt-2.5 mt-2.5 border-t border-[#D5D8CA]/60 dark:border-[#2A2F3D] flex items-center justify-between gap-1.5 text-[11px]">
-              <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md font-medium text-[11px] ${isTrial
-                ? 'bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-400 border border-amber-200/70 dark:border-amber-900/60'
-                : 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 border border-emerald-100 dark:border-emerald-900/60'
+            <p className="text-lg font-bold text-[var(--color-text-primary)] tracking-tight leading-none truncate capitalize" title={planDisplay}>
+              {planDisplay}
+            </p>
+            <div className="mt-2.5 flex items-center justify-between gap-1.5 text-[11px]">
+              <span className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded font-medium ${isTrial
+                ? 'bg-amber-500/10 text-amber-700 dark:text-amber-400'
+                : 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400'
                 }`}>
                 <Clock size={11} />
                 <span>{daysRemaining !== null ? `${daysRemaining} days left` : 'Active'}</span>
               </span>
-              <span className="inline-flex items-center gap-1 text-[10px] text-[#485942] dark:text-[#A0A6B5] font-medium group-hover:underline">
+              <span className="inline-flex items-center gap-1 text-[11px] text-[var(--color-text-muted)] font-medium group-hover:text-[var(--color-primary)] group-hover:underline">
                 <span>Details</span>
                 <ArrowRight size={11} />
               </span>
             </div>
           </Link>
 
-          {/* Card 4: Organization Owner Profile */}
+          {/* KPI 4: Organization Owner Profile */}
           <Link
             to="/profile"
-            className="bg-[#F7F7F0] dark:bg-[#161922] p-4 rounded-xl border border-[#D5D8CA] dark:border-[#2A2F3D] shadow-2xs hover:border-[#BEC2B0] dark:hover:border-[#3A4154] hover:shadow-xs transition-colors relative flex flex-col justify-between group"
+            className="px-4 py-3 hover:bg-[var(--color-surface-2)]/50 transition-colors flex flex-col justify-between group"
           >
-            <div>
-              <div className="flex items-center justify-between mb-2">
-                <span className="text-[11px] font-semibold text-[#485942] dark:text-[#A0A6B5] uppercase tracking-wider group-hover:text-[#2E3D28] dark:group-hover:text-white transition-colors">
-                  Owner Profile
-                </span>
-                <div className="w-7 h-7 rounded-lg bg-[#DCE2CF]/60 dark:bg-[#202922] text-[#2E3D28] dark:text-[#8FA87B] border border-[#D5D8CA] dark:border-[#2E3D31] flex items-center justify-center shrink-0">
-                  <ShieldCheck size={15} />
-                </div>
+            <div className="flex items-center justify-between gap-2 mb-1.5">
+              <span className="text-[11px] font-semibold text-[var(--color-text-muted)] uppercase tracking-wider group-hover:text-[var(--color-text-primary)] transition-colors">
+                Owner Profile
+              </span>
+              <div className="w-6 h-6 rounded bg-[var(--color-surface-2)] text-[var(--color-text-secondary)] flex items-center justify-center shrink-0">
+                <ShieldCheck size={13} />
               </div>
-              <p className="text-xl sm:text-2xl font-bold text-[#2E3D28] dark:text-[#E6E8EE] tracking-tight leading-none truncate" title={ownerName}>
-                {ownerName}
-              </p>
             </div>
-            <div className="pt-2.5 mt-2.5 border-t border-[#D5D8CA]/60 dark:border-[#2A2F3D] flex items-center justify-between gap-1.5 text-[11px]">
-              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[#DCE2CF]/60 dark:bg-[#202922] text-[#2E3D28] dark:text-[#8FA87B] border border-[#D5D8CA] dark:border-[#2E3D31] font-medium">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#2E3D28] dark:bg-[#8FA87B]"></span>
+            <p className="text-lg font-bold text-[var(--color-text-primary)] tracking-tight leading-none truncate" title={ownerName}>
+              {ownerName}
+            </p>
+            <div className="mt-2.5 flex items-center justify-between gap-1.5 text-[11px]">
+              <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-[var(--color-surface-2)] text-[var(--color-text-secondary)] font-medium">
+                <span className="w-1.5 h-1.5 rounded-full bg-[var(--color-primary)]"></span>
                 <span>Verified</span>
               </span>
-              <span className="inline-flex items-center gap-1 text-[10px] text-[#485942] dark:text-[#A0A6B5] font-medium group-hover:underline">
+              <span className="inline-flex items-center gap-1 text-[11px] text-[var(--color-text-muted)] font-medium group-hover:text-[var(--color-primary)] group-hover:underline">
                 <span>View Profile</span>
                 <ArrowRight size={11} />
               </span>
@@ -544,93 +534,93 @@ function OwnerDashboardContent() {
           </Link>
         </section>
 
-        {/* ── 3. Organization Overview Section (Balanced responsive grid without text overlap) ── */}
-        <section className="bg-[#F7F7F0] dark:bg-[#161922] rounded-2xl border border-[#D5D8CA] dark:border-[#2A2F3D] shadow-2xs overflow-hidden">
-          <div className="px-5 py-4 border-b border-[#D5D8CA] dark:border-[#2A2F3D] flex items-center justify-between">
+        {/* ── 3. Organization Overview Section ── */}
+        <section className="bg-[var(--color-surface)] border-b border-[var(--color-border)] overflow-hidden">
+          <div className="px-4 py-2.5 border-b border-[var(--color-border)] bg-[var(--color-surface-2)]/50 flex items-center justify-between">
             <div>
-              <h2 className="text-sm font-bold text-[#2E3D28] dark:text-[#E6E8EE] tracking-tight">Organization Overview</h2>
-              <p className="text-[11px] text-[#485942] dark:text-[#A0A6B5] mt-0.5">Core organization identity, tenant parameters and billing currency</p>
+              <h2 className="text-sm font-semibold text-[var(--color-text-primary)] tracking-tight">Organization Overview</h2>
+              <p className="text-xs text-[var(--color-text-muted)] mt-0.5">Core organization identity, tenant parameters and billing currency</p>
             </div>
-            <span className="text-[10px] font-semibold text-[#485942] dark:text-[#A0A6B5] bg-[#EDEEE4] dark:bg-[#1D212C] px-2.5 py-0.5 rounded-md border border-[#D5D8CA] dark:border-[#2A2F3D] uppercase tracking-wider">
+            <span className="text-[11px] font-semibold text-[var(--color-text-secondary)] bg-[var(--color-surface)] px-2 py-0.5 rounded border border-[var(--color-border)] uppercase tracking-wider">
               Organization
             </span>
           </div>
 
-          <div className="p-5 grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-6 gap-4 sm:gap-6">
-            <div className="space-y-1">
-              <span className="text-[10px] font-bold text-[#485942] dark:text-[#6B7184] uppercase tracking-wider">Organization Name</span>
-              <p className="text-xs font-bold text-[#2E3D28] dark:text-[#E6E8EE] truncate" title={orgName}>{orgName}</p>
+          <div className="px-4 py-3 grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-6 gap-4">
+            <div className="space-y-0.5 min-w-0">
+              <span className="text-[11px] font-semibold text-[var(--color-text-muted)] uppercase tracking-wider block">Organization Name</span>
+              <p className="text-xs font-semibold text-[var(--color-text-primary)] truncate" title={orgName}>{orgName}</p>
             </div>
-            <div className="space-y-1">
-              <span className="text-[10px] font-bold text-[#485942] dark:text-[#6B7184] uppercase tracking-wider">Organization Code</span>
-              <p className="text-xs font-mono font-bold text-[#2E3D28] dark:text-[#E6E8EE]">{orgCode || 'ORG'}</p>
+            <div className="space-y-0.5 min-w-0">
+              <span className="text-[11px] font-semibold text-[var(--color-text-muted)] uppercase tracking-wider block">Organization Code</span>
+              <p className="text-xs font-mono font-semibold text-[var(--color-text-primary)] truncate">{orgCode || 'ORG'}</p>
             </div>
-            <div className="space-y-1">
-              <span className="text-[10px] font-bold text-[#485942] dark:text-[#6B7184] uppercase tracking-wider">Base Currency</span>
-              <p className="text-xs font-mono font-bold text-[#2E3D28] dark:text-[#E6E8EE]">{orgCurrency}</p>
+            <div className="space-y-0.5 min-w-0">
+              <span className="text-[11px] font-semibold text-[var(--color-text-muted)] uppercase tracking-wider block">Base Currency</span>
+              <p className="text-xs font-mono font-semibold text-[var(--color-text-primary)]">{orgCurrency}</p>
             </div>
-            <div className="space-y-1">
-              <span className="text-[10px] font-bold text-[#485942] dark:text-[#6B7184] uppercase tracking-wider">Organization Status</span>
+            <div className="space-y-0.5 min-w-0">
+              <span className="text-[11px] font-semibold text-[var(--color-text-muted)] uppercase tracking-wider block">Organization Status</span>
               <div>
-                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 border border-emerald-100 dark:border-emerald-900/60">
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-medium bg-emerald-500/10 text-emerald-700 dark:text-emerald-400">
                   <span className="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
                   <span className="capitalize">{orgStatus.toLowerCase()}</span>
                 </span>
               </div>
             </div>
-            <div className="space-y-1">
-              <span className="text-[10px] font-bold text-[#485942] dark:text-[#6B7184] uppercase tracking-wider">Primary Company</span>
-              <p className="text-xs font-bold text-[#2E3D28] dark:text-[#E6E8EE] truncate" title={activeCompanyName}>{activeCompanyName}</p>
+            <div className="space-y-0.5 min-w-0">
+              <span className="text-[11px] font-semibold text-[var(--color-text-muted)] uppercase tracking-wider block">Primary Company</span>
+              <p className="text-xs font-semibold text-[var(--color-text-primary)] truncate" title={activeCompanyName}>{activeCompanyName}</p>
             </div>
-            <div className="space-y-1">
-              <span className="text-[10px] font-bold text-[#485942] dark:text-[#6B7184] uppercase tracking-wider">Registered Workspaces</span>
-              <p className="text-xs font-bold text-[#2E3D28] dark:text-[#E6E8EE]">{effectiveCompanies.length} {effectiveCompanies.length === 1 ? 'Workspace' : 'Workspaces'}</p>
+            <div className="space-y-0.5 min-w-0">
+              <span className="text-[11px] font-semibold text-[var(--color-text-muted)] uppercase tracking-wider block">Registered Workspaces</span>
+              <p className="text-xs font-semibold text-[var(--color-text-primary)] tabular-nums">{effectiveCompanies.length} {effectiveCompanies.length === 1 ? 'Workspace' : 'Workspaces'}</p>
             </div>
           </div>
         </section>
 
-        {/* ── 4. Business Modules (Balanced responsive grid with aligned buttons and wrapping descriptions) ── */}
-        <section className="space-y-3.5">
-          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1">
+        {/* ── 4. Business Modules ── */}
+        <section className="bg-[var(--color-surface)] border-b border-[var(--color-border)]">
+          <div className="px-4 py-2.5 border-b border-[var(--color-border)] bg-[var(--color-surface-2)]/50 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
             <div>
-              <h2 className="text-base font-display font-bold text-[#2E3D28] dark:text-[#E6E8EE] tracking-tight">
+              <h2 className="text-sm font-semibold text-[var(--color-text-primary)] tracking-tight">
                 Business Modules
               </h2>
-              <p className="text-xs text-[#485942] dark:text-[#A0A6B5] mt-0.5">
+              <p className="text-xs text-[var(--color-text-muted)] mt-0.5">
                 Manage and access business applications provisioned for your organization.
               </p>
             </div>
-            <span className="self-start sm:self-auto text-[11px] font-bold text-[#2E3D28] dark:text-[#A0A6B5] bg-[#F7F7F0] dark:bg-[#1D212C] px-2.5 py-1 rounded-lg border border-[#D5D8CA] dark:border-[#2A2F3D] shadow-2xs">
+            <span className="self-start sm:self-auto text-[11px] font-semibold text-[var(--color-text-secondary)] bg-[var(--color-surface)] px-2.5 py-1 rounded border border-[var(--color-border)] tabular-nums">
               {entitledCount} of {availableModuleLaunchers.length} Active
             </span>
           </div>
 
-          <div className={`grid ${moduleGridColsClass} gap-5`}>
+          <div className={`grid ${moduleGridColsClass} gap-px bg-[var(--color-border)]`}>
             {availableModuleLaunchers.map((mod) => {
               const Icon = mod.icon;
               return (
                 <div
                   key={mod.id}
-                  className={`bg-[#F7F7F0] dark:bg-[#161922] rounded-2xl p-5 border border-[#D5D8CA] dark:border-[#2A2F3D] flex flex-col justify-between transition-colors duration-200 shadow-2xs hover:shadow-md min-h-[240px] ${mod.isEntitled
-                    ? mod.borderColor
-                    : 'opacity-80 hover:opacity-100 bg-[#EDEEE4]/50 dark:bg-[#1D212C]/40'
+                  className={`bg-[var(--color-surface)] p-4 flex flex-col justify-between transition-colors ${mod.isEntitled
+                    ? 'hover:bg-[var(--color-surface-2)]/30'
+                    : 'opacity-80 hover:opacity-100 bg-[var(--color-surface-2)]/30'
                     }`}
                 >
                   <div className="flex-1 flex flex-col">
-                    {/* Top Row: Icon container + Status badge */}
-                    <div className="flex items-center justify-between mb-3.5">
-                      <div className={`w-11 h-11 rounded-xl ${mod.bgColor} ${mod.color} flex items-center justify-center shadow-2xs shrink-0`}>
-                        <Icon size={20} />
+                    {/* Top Row: Icon + Status badge */}
+                    <div className="flex items-center justify-between mb-3">
+                      <div className={`w-9 h-9 rounded-lg ${mod.bgColor} ${mod.color} flex items-center justify-center shrink-0`}>
+                        <Icon size={18} />
                       </div>
 
                       {mod.isEntitled ? (
-                        <span className="inline-flex items-center gap-1.5 text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 border border-emerald-200/80 dark:border-emerald-900/60 shrink-0">
-                          <CheckCircle2 size={12} className="text-emerald-600 dark:text-emerald-400" />
+                        <span className="inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 shrink-0">
+                          <CheckCircle2 size={11} />
                           <span>Active</span>
                         </span>
                       ) : (
-                        <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#485942] dark:text-[#A0A6B5] bg-[#EDEEE4] dark:bg-[#1D212C] px-2.5 py-0.5 rounded-full border border-[#D5D8CA] dark:border-[#2A2F3D] shrink-0">
-                          <Lock size={11} className="text-[#7A8A6E] dark:text-[#6B7184]" />
+                        <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[var(--color-text-muted)] bg-[var(--color-surface-2)] px-2 py-0.5 rounded border border-[var(--color-border)] shrink-0">
+                          <Lock size={11} />
                           <span>Not Provisioned</span>
                         </span>
                       )}
@@ -638,21 +628,21 @@ function OwnerDashboardContent() {
 
                     {/* Title & Description */}
                     <div className="flex-1 flex flex-col justify-start">
-                      <h3 className="text-sm font-bold text-[#2E3D28] dark:text-[#E6E8EE] tracking-tight leading-snug">
+                      <h3 className="text-sm font-semibold text-[var(--color-text-primary)] tracking-tight leading-snug">
                         {mod.name}
                       </h3>
-                      <p className="text-xs text-[#485942] dark:text-[#A0A6B5] font-normal leading-relaxed mt-1.5 line-clamp-3" title={mod.description}>
+                      <p className="text-xs text-[var(--color-text-muted)] leading-relaxed mt-1 line-clamp-2" title={mod.description}>
                         {mod.description}
                       </p>
                     </div>
                   </div>
 
-                  {/* Bottom Action Button - ALWAYS anchored at bottom */}
-                  <div className="pt-4 mt-4 border-t border-[#D5D8CA] dark:border-[#2A2F3D] shrink-0">
+                  {/* Bottom Action Button */}
+                  <div className="pt-3 mt-3 border-t border-[var(--color-border)] shrink-0">
                     {mod.isEntitled ? (
                       <Link
                         to={mod.path}
-                        className="w-full h-9 inline-flex items-center justify-center gap-1.5 rounded-xl text-xs font-bold transition-colors shadow-2xs bg-[#2E3D28] hover:bg-[#3C4E34] active:bg-[#243320] focus:ring-2 focus:ring-[#2E3D28]/15 dark:bg-[#4C8DFF] dark:hover:bg-[#6AA1FF] text-white"
+                        className="w-full h-8 inline-flex items-center justify-center gap-1.5 rounded-md text-xs font-semibold transition-colors bg-[var(--color-primary)] hover:opacity-90 text-white"
                       >
                         <span>Open {mod.shortName || mod.name}</span>
                         <ArrowRight size={13} />
@@ -660,9 +650,9 @@ function OwnerDashboardContent() {
                     ) : (
                       <Link
                         to="/subscription"
-                        className="w-full h-9 inline-flex items-center justify-center gap-1.5 rounded-xl text-xs font-semibold bg-white dark:bg-[#1D212C] text-[#485942] dark:text-[#A0A6B5] hover:bg-[#EDEEE4] dark:hover:bg-[#222736] border border-[#D5D8CA] dark:border-[#2A2F3D] transition-colors"
+                        className="w-full h-8 inline-flex items-center justify-center gap-1.5 rounded-md text-xs font-medium bg-[var(--color-surface)] text-[var(--color-text-secondary)] hover:bg-[var(--color-surface-2)] border border-[var(--color-border)] transition-colors"
                       >
-                        <Lock size={12} className="text-[#7A8A6E] dark:text-[#6B7184]" />
+                        <Lock size={12} />
                         <span>Upgrade to Enable</span>
                       </Link>
                     )}
@@ -674,21 +664,21 @@ function OwnerDashboardContent() {
         </section>
 
         {/* ── 5. Company Management Section ("Your Companies") ── */}
-        <section className="bg-[#F7F7F0] dark:bg-[#161922] rounded-2xl border border-[#D5D8CA] dark:border-[#2A2F3D] shadow-2xs overflow-hidden">
-          <div className="p-5 border-b border-[#D5D8CA] dark:border-[#2A2F3D] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <section className="bg-[var(--color-surface)] border-b border-[var(--color-border)] overflow-hidden">
+          <div className="px-4 py-2.5 border-b border-[var(--color-border)] bg-[var(--color-surface-2)]/50 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div>
-              <h2 className="text-base font-display font-bold text-[#2E3D28] dark:text-[#E6E8EE] tracking-tight">
+              <h2 className="text-sm font-semibold text-[var(--color-text-primary)] tracking-tight">
                 Your Companies
               </h2>
-              <p className="text-xs text-[#485942] dark:text-[#A0A6B5] mt-0.5">
+              <p className="text-xs text-[var(--color-text-muted)] mt-0.5">
                 Overview of all registered companies and workspaces under {orgName}.
               </p>
             </div>
 
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2 shrink-0">
               <Link
                 to="/owner/companies"
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-[#D5D8CA] dark:border-[#2A2F3D] bg-white dark:bg-[#1D212C] hover:bg-[#EDEEE4] dark:hover:bg-[#222736] text-xs font-semibold text-[#2E3D28] dark:text-[#E6E8EE] transition-colors shadow-2xs"
+                className="inline-flex items-center gap-1 h-8 px-3 rounded-md border border-[var(--color-border)] bg-[var(--color-surface)] hover:bg-[var(--color-surface-2)] text-xs font-medium text-[var(--color-text-primary)] transition-colors"
               >
                 <span>Company Directory</span>
                 <ChevronRight size={13} />
@@ -697,9 +687,9 @@ function OwnerDashboardContent() {
           </div>
 
           {/* Mobile Card List (below md: 768px) */}
-          <div className="md:hidden divide-y divide-[#D5D8CA] dark:divide-[#2A2F3D]">
+          <div className="md:hidden divide-y divide-[var(--color-border)]">
             {effectiveCompanies.length === 0 ? (
-              <div className="py-8 text-center text-xs text-zinc-400 dark:text-[#6B7184]">
+              <div className="py-8 text-center text-xs text-[var(--color-text-muted)]">
                 No companies found. Create a company to get started.
               </div>
             ) : (
@@ -707,35 +697,33 @@ function OwnerDashboardContent() {
                 const isCurrent =
                   comp.id === activeCompanyId || comp.code === activeCompanyCode;
                 return (
-                  <div key={comp.id || comp.code} className="p-4 space-y-3">
-                    {/* Top Row: Icon, Name/LegalName, Status */}
+                  <div key={comp.id || comp.code} className="p-4 space-y-2.5">
                     <div className="flex items-start justify-between gap-2.5">
                       <div className="flex items-center gap-2.5 min-w-0">
-                        <div className="w-8 h-8 rounded-lg bg-[#EDEEE4] dark:bg-[#1D212C] flex items-center justify-center text-[#2E3D28] dark:text-[#A0A6B5] border border-[#D5D8CA] dark:border-transparent shrink-0">
+                        <div className="w-8 h-8 rounded bg-[var(--color-surface-2)] flex items-center justify-center text-[var(--color-text-secondary)] border border-[var(--color-border)] shrink-0">
                           <Building2 size={15} />
                         </div>
                         <div className="min-w-0">
                           <Link
                             to={`/company/${comp.id}/dashboard`}
                             onClick={() => handleSelectCompany(comp)}
-                            className="font-bold text-sm text-[#2E3D28] dark:text-[#E6E8EE] hover:text-[#3C4E34] dark:hover:text-[#4C8DFF] transition-colors truncate block"
+                            className="font-semibold text-sm text-[var(--color-text-primary)] hover:text-[var(--color-primary)] transition-colors truncate block"
                           >
                             {comp.name || comp.legalName}
                           </Link>
                           {comp.legalName && comp.legalName !== comp.name && (
-                            <div className="text-[10px] text-[#485942] dark:text-[#6B7184] truncate">{comp.legalName}</div>
+                            <div className="text-[11px] text-[var(--color-text-muted)] truncate">{comp.legalName}</div>
                           )}
                         </div>
                       </div>
 
-                      {/* Status & Current Active Badges */}
                       <div className="flex flex-col items-end gap-1 shrink-0">
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 border border-emerald-100 dark:border-emerald-900/60">
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-medium bg-emerald-500/10 text-emerald-700 dark:text-emerald-400">
                           <span className="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
                           <span>Active</span>
                         </span>
                         {isCurrent && (
-                          <span className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/40 px-1.5 py-0.2 rounded border border-emerald-200/60 dark:border-emerald-900/60">
+                          <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-700 dark:text-emerald-400 bg-emerald-500/10 px-1.5 py-0.5 rounded">
                             <Check size={10} />
                             <span>Current</span>
                           </span>
@@ -743,35 +731,33 @@ function OwnerDashboardContent() {
                       </div>
                     </div>
 
-                    {/* Meta Row: Code, Currency */}
-                    <div className="flex items-center gap-4 text-xs text-[#485942] dark:text-[#A0A6B5] bg-[#EDEEE4]/50 dark:bg-[#1D212C]/60 p-2.5 rounded-xl border border-[#D5D8CA]/60 dark:border-[#2A2F3D]/60">
+                    <div className="flex items-center gap-4 text-xs text-[var(--color-text-secondary)] bg-[var(--color-surface-2)]/50 px-3 py-2 border border-[var(--color-border)]">
                       <div className="flex items-center gap-1.5">
-                        <span className="text-[10px] font-bold uppercase tracking-wider text-[#7A8A6E] dark:text-[#6B7184]">Code:</span>
-                        <span className="font-mono font-bold text-[#2E3D28] dark:text-[#E6E8EE] text-[11px] bg-[#EDEEE4] dark:bg-[#1D212C] px-1.5 py-0.5 rounded border border-[#D5D8CA] dark:border-transparent">
+                        <span className="text-[11px] font-semibold uppercase tracking-wider text-[var(--color-text-muted)]">Code:</span>
+                        <span className="font-mono font-semibold text-[var(--color-text-primary)] text-[11px]">
                           {comp.code || '—'}
                         </span>
                       </div>
                       <div className="flex items-center gap-1.5">
-                        <span className="text-[10px] font-bold uppercase tracking-wider text-[#7A8A6E] dark:text-[#6B7184]">Currency:</span>
-                        <span className="font-mono font-medium text-[#2E3D28] dark:text-[#E6E8EE]">
+                        <span className="text-[11px] font-semibold uppercase tracking-wider text-[var(--color-text-muted)]">Currency:</span>
+                        <span className="font-mono font-medium text-[var(--color-text-primary)]">
                           {comp.currency || orgCurrency}
                         </span>
                       </div>
                     </div>
 
-                    {/* Action Buttons */}
                     <div className="flex items-center gap-2 pt-0.5">
                       <Link
                         to={`/company/${comp.id}/dashboard`}
                         onClick={() => handleSelectCompany(comp)}
-                        className="flex-1 h-8 inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#2E3D28] hover:bg-[#3C4E34] active:bg-[#243320] text-white dark:bg-[#4C8DFF] dark:hover:bg-[#6AA1FF] text-xs font-semibold transition-colors shadow-2xs"
+                        className="flex-1 h-8 inline-flex items-center justify-center gap-1.5 rounded-md bg-[var(--color-primary)] hover:opacity-90 text-white text-xs font-semibold transition-colors"
                       >
                         <span>Open Workspace</span>
                         <ArrowRight size={12} />
                       </Link>
                       <Link
                         to={`/company/${comp.id}/settings`}
-                        className="h-8 px-3 inline-flex items-center justify-center gap-1 rounded-xl border border-[#D5D8CA] dark:border-[#2A2F3D] bg-white dark:bg-[#1D212C] text-[#2E3D28] dark:text-[#E6E8EE] text-xs font-semibold hover:bg-[#EDEEE4] dark:hover:bg-[#222736] transition-colors"
+                        className="h-8 px-3 inline-flex items-center justify-center gap-1 rounded-md border border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text-primary)] text-xs font-medium hover:bg-[var(--color-surface-2)] transition-colors"
                       >
                         <span>Manage</span>
                       </Link>
@@ -783,22 +769,22 @@ function OwnerDashboardContent() {
           </div>
 
           {/* Desktop Table View (md and up: 768px+) */}
-          <div className="hidden md:block overflow-x-auto">
+          <div className="hidden md:block erp-table-container overflow-x-auto">
             <table className="w-full text-left text-xs min-w-full">
-              <thead className="bg-[var(--color-table-header)] border-b border-[var(--color-border)] text-[var(--color-text-primary)] font-bold uppercase tracking-wider text-[10px]">
+              <thead className="bg-[var(--color-surface-2)] border-b border-[var(--color-border)] text-[var(--color-text-muted)] font-semibold uppercase tracking-wider text-[11px]">
                 <tr>
-                  <th className="py-3 px-5">Company</th>
-                  <th className="py-3 px-5">Code</th>
-                  <th className="py-3 px-5">Currency</th>
-                  <th className="py-3 px-5">Status</th>
-                  <th className="py-3 px-5">Workspace Context</th>
-                  <th className="py-3 px-5 text-right">Actions</th>
+                  <th className="py-2 px-4">Company</th>
+                  <th className="py-2 px-4">Code</th>
+                  <th className="py-2 px-4">Currency</th>
+                  <th className="py-2 px-4">Status</th>
+                  <th className="py-2 px-4">Workspace Context</th>
+                  <th className="py-2 px-4 text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#D5D8CA] dark:divide-[#2A2F3D]">
+              <tbody className="divide-y divide-[var(--color-border)]">
                 {effectiveCompanies.length === 0 ? (
                   <tr>
-                    <td colSpan={6} className="py-8 text-center text-zinc-400 dark:text-[#6B7184]">
+                    <td colSpan={6} className="py-8 text-center text-[var(--color-text-muted)]">
                       No companies found. Create a company to get started.
                     </td>
                   </tr>
@@ -807,78 +793,72 @@ function OwnerDashboardContent() {
                     const isCurrent =
                       comp.id === activeCompanyId || comp.code === activeCompanyCode;
                     return (
-                      <tr key={comp.id || comp.code} className="hover:bg-[#EDEEE4] dark:hover:bg-[#222736]/60 transition-colors">
-                        {/* Company Name */}
-                        <td className="py-3.5 px-5 font-bold text-[#2E3D28] dark:text-[#E6E8EE]">
+                      <tr key={comp.id || comp.code} className="hover:bg-[var(--color-surface-2)]/60 transition-colors">
+                        <td className="py-2.5 px-4 font-semibold text-[var(--color-text-primary)]">
                           <div className="flex items-center gap-2.5">
-                            <div className="w-7 h-7 rounded-lg bg-[#EDEEE4] dark:bg-[#1D212C] flex items-center justify-center text-[#2E3D28] dark:text-[#A0A6B5] border border-[#D5D8CA] dark:border-transparent shrink-0">
+                            <div className="w-7 h-7 rounded bg-[var(--color-surface-2)] flex items-center justify-center text-[var(--color-text-secondary)] border border-[var(--color-border)] shrink-0">
                               <Building2 size={14} />
                             </div>
                             <div>
                               <Link
                                 to={`/company/${comp.id}/dashboard`}
                                 onClick={() => handleSelectCompany(comp)}
-                                className="font-bold text-[#2E3D28] dark:text-[#E6E8EE] hover:text-[#3C4E34] dark:hover:text-[#4C8DFF] transition-colors"
+                                className="font-semibold text-[var(--color-text-primary)] hover:text-[var(--color-primary)] transition-colors"
                               >
                                 {comp.name || comp.legalName}
                               </Link>
                               {comp.legalName && comp.legalName !== comp.name && (
-                                <div className="text-[10px] text-[#485942] dark:text-[#6B7184] font-normal">{comp.legalName}</div>
+                                <div className="text-[11px] text-[var(--color-text-muted)] font-normal">{comp.legalName}</div>
                               )}
                             </div>
                           </div>
                         </td>
 
-                        {/* Code */}
-                        <td className="py-3.5 px-5">
+                        <td className="py-2.5 px-4">
                           <Link
                             to={`/company/${comp.id}/dashboard`}
                             onClick={() => handleSelectCompany(comp)}
-                            className="font-mono text-[#2E3D28] dark:text-[#E6E8EE] font-bold uppercase text-[11px] bg-[#EDEEE4] dark:bg-[#1D212C] hover:bg-[#DCE2CF] dark:hover:bg-[#222736] border border-[#D5D8CA] dark:border-transparent px-2 py-0.5 rounded transition-colors inline-block"
+                            className="font-mono text-[var(--color-text-primary)] font-semibold uppercase text-[11px] bg-[var(--color-surface-2)] hover:bg-[var(--color-border)]/40 border border-[var(--color-border)] px-2 py-0.5 rounded transition-colors inline-block"
                           >
                             {comp.code || '—'}
                           </Link>
                         </td>
 
-                        {/* Currency */}
-                        <td className="py-3.5 px-5 font-mono text-[#485942] dark:text-[#A0A6B5] font-medium">
+                        <td className="py-2.5 px-4 font-mono text-[var(--color-text-secondary)] font-medium">
                           {comp.currency || orgCurrency}
                         </td>
 
-                        {/* Status */}
-                        <td className="py-3.5 px-5">
-                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 border border-emerald-100 dark:border-emerald-900/60">
+                        <td className="py-2.5 px-4">
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-medium bg-emerald-500/10 text-emerald-700 dark:text-emerald-400">
                             <span className="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
                             <span>Active</span>
                           </span>
                         </td>
 
-                        {/* Workspace Context */}
-                        <td className="py-3.5 px-5 font-medium">
+                        <td className="py-2.5 px-4 font-medium">
                           {isCurrent ? (
-                            <span className="inline-flex items-center gap-1 text-xs font-bold text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/40 px-2 py-0.5 rounded-md border border-emerald-200/60 dark:border-emerald-900/60">
-                              <Check size={11} className="text-emerald-600 dark:text-emerald-400" />
+                            <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-700 dark:text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded">
+                              <Check size={11} />
                               <span>Current Active</span>
                             </span>
                           ) : (
-                            <span className="text-[#485942] dark:text-[#6B7184] text-[11px]">Secondary</span>
+                            <span className="text-[var(--color-text-muted)] text-[11px]">Secondary</span>
                           )}
                         </td>
 
-                        {/* Actions */}
-                        <td className="py-3.5 px-5 text-right">
+                        <td className="py-2.5 px-4 text-right">
                           <div className="inline-flex items-center gap-1.5 justify-end">
                             <Link
                               to={`/company/${comp.id}/dashboard`}
                               onClick={() => handleSelectCompany(comp)}
-                              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#2E3D28] hover:bg-[#3C4E34] active:bg-[#243320] text-white dark:bg-[#4C8DFF] dark:hover:bg-[#6AA1FF] text-[11px] font-semibold transition-colors shadow-2xs focus:ring-2 focus:ring-[#2E3D28]/15"
+                              className="inline-flex items-center gap-1 h-7 px-2.5 rounded-md bg-[var(--color-primary)] hover:opacity-90 text-white text-[11px] font-semibold transition-colors"
                             >
                               <span>Open Workspace</span>
                               <ArrowRight size={11} />
                             </Link>
                             <Link
                               to={`/company/${comp.id}/settings`}
-                              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-[#D5D8CA] dark:border-[#2A2F3D] bg-white dark:bg-[#1D212C] text-[#2E3D28] dark:text-[#E6E8EE] text-[11px] font-semibold hover:bg-[#EDEEE4] dark:hover:bg-[#222736] transition-colors"
+                              className="inline-flex items-center gap-1 h-7 px-2.5 rounded-md border border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text-primary)] text-[11px] font-medium hover:bg-[var(--color-surface-2)] transition-colors"
                             >
                               <span>Manage</span>
                             </Link>
@@ -893,24 +873,23 @@ function OwnerDashboardContent() {
           </div>
         </section>
 
-        {/* ── 6. Subscription Section (Compact enterprise license card) ── */}
-        <section className="bg-[#F7F7F0] dark:bg-[#161922] rounded-2xl border border-[#D5D8CA] dark:border-[#2A2F3D] p-5 sm:p-6 shadow-2xs flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-          <div className="flex items-start sm:items-center gap-3.5">
-            <div className="w-11 h-11 rounded-xl bg-sky-50 dark:bg-sky-950/40 text-sky-600 dark:text-sky-400 flex items-center justify-center shrink-0">
-              <CreditCard size={20} />
+        {/* ── 6. Subscription Section ── */}
+        <section className="bg-[var(--color-surface)] border-b border-[var(--color-border)] px-4 py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div className="flex items-start sm:items-center gap-3">
+            <div className="w-9 h-9 rounded-lg bg-sky-500/10 text-sky-600 dark:text-sky-400 flex items-center justify-center shrink-0">
+              <CreditCard size={18} />
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h3 className="text-sm font-bold text-[#2E3D28] dark:text-[#E6E8EE]">
+                <h3 className="text-sm font-semibold text-[var(--color-text-primary)]">
                   {planDisplay}
                 </h3>
-                <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold ${isTrial ? 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 border border-emerald-100 dark:border-emerald-900/60' : 'bg-blue-50 dark:bg-blue-950/40 text-blue-700 dark:text-blue-400 border border-blue-100 dark:border-blue-900/60'
-                  }`}>
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-medium ${isTrial ? 'bg-amber-500/10 text-amber-700 dark:text-amber-400' : 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400'}`}>
+                  <span className={`w-1.5 h-1.5 rounded-full ${isTrial ? 'bg-amber-500' : 'bg-emerald-500'}`}></span>
                   <span>{isTrial ? 'Trial Active' : 'Subscribed'}</span>
                 </span>
               </div>
-              <p className="text-xs text-[#485942] dark:text-[#A0A6B5] mt-0.5">
+              <p className="text-xs text-[var(--color-text-muted)] mt-0.5">
                 {daysRemaining !== null
                   ? `${daysRemaining} days remaining in trial period. Access all enterprise modules with complete administrative control.`
                   : 'Active subscription tier with full organization privileges and workspace management.'}
@@ -921,7 +900,7 @@ function OwnerDashboardContent() {
           <div className="shrink-0">
             <Link
               to="/subscription"
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#2E3D28] hover:bg-[#3C4E34] active:bg-[#243320] dark:bg-[#4C8DFF] dark:hover:bg-[#6AA1FF] text-white text-xs font-semibold transition-colors shadow-2xs focus:ring-2 focus:ring-[#2E3D28]/15"
+              className="inline-flex items-center gap-1.5 h-8 px-3.5 rounded-md bg-[var(--color-primary)] hover:opacity-90 text-white text-xs font-semibold transition-colors"
             >
               <span>Manage Plan</span>
               <ArrowRight size={13} />

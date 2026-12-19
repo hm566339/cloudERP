@@ -2,7 +2,7 @@ import React, { useState, useMemo } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import {
   Building2, Globe, Users, ShieldCheck, CreditCard,
-  ArrowRight, Sparkles, Clock, CheckCircle2,
+  ArrowRight, Clock, CheckCircle2,
   ChevronDown, Check, Calculator, Boxes, ShoppingCart,
   Briefcase, LogOut, ChevronRight
 } from 'lucide-react';

@@ -436,7 +436,7 @@ export default function SuperAdminDashboard() {
         </Link>
 
         {/* Metric 3: Members & Users */}
-        <div className="bg-white dark:bg-[#161922] rounded-2xl p-5 border border-zinc-200/80 dark:border-[#2A2F3D] shadow-2xs flex flex-col justify-between">
+        <div className="bg-white dark:bg-[#161922] rounded-none p-3 border border-zinc-200/80 dark:border-[#2A2F3D] flex flex-col justify-between">
           <div>
             <div className="flex items-center justify-between mb-3">
               <span className="text-[11px] font-bold text-zinc-500 dark:text-[#A0A6B5] uppercase tracking-wider">

@@ -4,7 +4,6 @@ import {
   ArrowRight,
   CheckCircle2,
   ShieldCheck,
-  Sparkles,
   Building2,
   Calculator,
   Target,
@@ -182,7 +181,6 @@ export default function LandingHero({ children, onSelectModule }) {
                 to="/try-free"
                 className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 h-12 rounded-xl bg-[#344454] hover:bg-[#283542] dark:bg-[#34B68A] dark:hover:bg-[#2CA17A] text-white dark:text-[#17191D] text-sm font-semibold transition-colors duration-150 group shadow-sm"
               >
-                <Sparkles size={16} className="text-[#17191D]" />
                 <span>Start 30-Day Free Trial</span>
                 <ArrowRight size={16} className="group-hover:translate-x-1 transition-transform" />
               </Link>

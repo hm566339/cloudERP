@@ -1,5 +1,5 @@
 import React, { useState, useMemo, useRef, useCallback, useEffect } from 'react';
-import { Check, ArrowRight, Layers, Sparkles, LayoutGrid, ChevronRight } from 'lucide-react';
+import { Check, ArrowRight, Layers, LayoutGrid, ChevronRight } from 'lucide-react';
 import { ERP_MODULES, MODULE_CATEGORIES } from './landingData';
 import { Link } from 'react-router-dom';
 import RevealOnScroll from './RevealOnScroll';
@@ -275,7 +275,7 @@ export default function LandingModules({ selectedModuleId: controlledModuleId, o
           <div className="mt-10 p-6 sm:p-7 rounded-2xl bg-[#F6F8FA] dark:bg-[#22262C] border border-[#CBD3DC] dark:border-[#343A43] flex flex-col sm:flex-row items-center justify-between gap-4 text-center sm:text-left shadow-xs dark:shadow-none">
             <div>
               <h4 className="text-base font-bold text-[#344454] dark:text-white flex items-center justify-center sm:justify-start gap-2">
-                <Sparkles size={16} className="text-[#8B9BB4] dark:text-[#34B68A]" />
+                <LayoutGrid size={16} className="text-[#8B9BB4] dark:text-[#34B68A]" />
                 <span>All 11 Core Modules Are Included in Your 30-Day Free Trial</span>
               </h4>
               <p className="text-xs sm:text-sm text-[#475768] dark:text-[#8B9BB4] mt-0.5">

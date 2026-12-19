@@ -4,7 +4,6 @@ import {
   CreditCard,
   Building2,
   Clock,
-  Sparkles,
   ShieldCheck,
   AlertTriangle,
   ShieldAlert,
@@ -346,7 +345,7 @@ const availableCompaniesCount = maxAllowedCompanies !== null
 const isAtCompanyLimit = maxAllowedCompanies !== null && createdCompaniesCount >= maxAllowedCompanies;
 
 return (
-  <div className="w-full px-6 lg:px-8 py-6 space-y-6 animate-fade-in pb-12">
+  <div className="w-full p-3 sm:p-4 space-y-4 animate-fade-in">
 
     {/* ── 1. Page Header with Breadcrumbs ── */}
     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-3 border-b border-zinc-200/70 dark:border-[#2A2F3D]">
@@ -392,7 +391,6 @@ return (
             }`}
           title={!canBuy ? buyDisabledReason : 'Upgrade Plan'}
         >
-          <Sparkles size={13} className="text-amber-300" />
           <span>Upgrade Plan</span>
           <ArrowRight size={13} />
         </button>
@@ -927,7 +925,7 @@ return (
                       </span>
                     ) : isPopular ? (
                       <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-bold uppercase tracking-wider bg-[#2E3D28] text-white dark:bg-[#4C8DFF] dark:text-white">
-                        <Sparkles size={10} className="text-amber-300" /> Recommended
+ Recommended
                       </span>
                     ) : p.isTrial ? (
                       <span className="text-[11px] font-bold px-2 py-0.5 rounded-md bg-blue-50 text-blue-700 border border-blue-100 dark:bg-blue-950/40 dark:text-blue-400 dark:border-blue-800/50 uppercase">
