@@ -224,7 +224,16 @@ export default function ChartOfAccounts() {
       label: 'Account Name',
       sortable: true,
       render: (val, row) => (
-        <span className="font-semibold text-zinc-900 dark:text-[#E6E8EE]">{row.accountName || '-'}</span>
+        <button
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation();
+            navigate(buildPath(`/accounts/masters/ledgers/${row.id}`));
+          }}
+          className="font-semibold text-zinc-900 dark:text-[#E6E8EE] hover:text-[var(--color-primary)] hover:underline text-left cursor-pointer"
+        >
+          {row.accountName || '-'}
+        </button>
       )
     },
     {
@@ -473,7 +482,6 @@ export default function ChartOfAccounts() {
           rowKey="id"
           loading={isLoading}
           isRefreshing={isFetching}
-          onRowClick={(row) => navigate(buildPath(`/accounts/masters/ledgers/${row.id}`))}
 
           // Search
           searchable

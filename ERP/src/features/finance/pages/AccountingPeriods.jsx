@@ -199,7 +199,16 @@ export default function AccountingPeriods() {
       label: 'Period Name',
       sortable: true,
       render: (val, row) => (
-        <span className="font-semibold text-zinc-900 dark:text-[#E6E8EE]">{row.periodName || '-'}</span>
+        <button
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation();
+            navigate(buildPath(`/accounts/organization/accounting-periods/${row.id || row.accountingPeriodId}`));
+          }}
+          className="font-semibold text-zinc-900 dark:text-[#E6E8EE] hover:text-[var(--color-primary)] hover:underline text-left cursor-pointer"
+        >
+          {row.periodName || '-'}
+        </button>
       )
     },
     {
@@ -450,7 +459,6 @@ export default function AccountingPeriods() {
           selectable
           selectedRows={selectedRows}
           onSelectionChange={setSelectedRows}
-          onRowClick={(row) => navigate(buildPath(`/accounts/organization/accounting-periods/${row.id || row.accountingPeriodId}`))}
 
           // Search
           searchable

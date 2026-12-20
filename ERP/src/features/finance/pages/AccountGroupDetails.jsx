@@ -112,7 +112,7 @@ export default function AccountGroupDetails() {
   ];
 
   return (
-    <div className="min-h-full pb-0 bg-[var(--color-bg)]">
+    <div className="flex-1 flex flex-col min-h-full pb-0 bg-[var(--color-surface)]">
       <DetailsPageHeader
         onBack={() => navigate(buildPath('/accounts/masters/account-groups'))}
         title={group.name}
@@ -122,12 +122,12 @@ export default function AccountGroupDetails() {
         bottomSlot={<DetailsTabs tabs={TABS} activeTab={activeTab} onChange={setActiveTab} />}
       />
 
-      <PageContainer maxWidth="w-full" className="gap-0">
+      <PageContainer maxWidth="w-full" className="gap-0 flex-1">
         <DetailsSummaryStrip items={summaryItems} />
 
         {/* OVERVIEW TAB */}
         {activeTab === 'overview' && (
-          <DetailsSection title="Group & Hierarchy Profile" icon={Layers}>
+          <DetailsSection title="Group & Hierarchy Profile" icon={Layers} className="flex-1">
             <KeyValueGrid
               items={[
                 { label: 'Group Code', value: group.code, mono: true },
@@ -154,6 +154,7 @@ export default function AccountGroupDetails() {
           <DetailsSection
             title="Ledger Accounts"
             icon={Wallet}
+            className="flex-1"
             noPadding={Boolean(group.ledgerAccounts?.length)}
             action={
               <span className="text-xs font-semibold text-[var(--color-text-muted)]">
@@ -217,6 +218,7 @@ export default function AccountGroupDetails() {
           <DetailsSection
             title="Child Groups"
             icon={FolderTree}
+            className="flex-1"
             noPadding={Boolean(group.childGroups?.length)}
             action={
               <span className="text-xs font-semibold text-[var(--color-text-muted)]">
@@ -270,6 +272,7 @@ export default function AccountGroupDetails() {
           <DetailsSection
             title="Recent Transactions"
             icon={Activity}
+            className="flex-1"
             action={
               <span className="text-xs font-semibold text-[var(--color-text-muted)]">
                 {group.transactions?.length || 0} Total
@@ -322,6 +325,7 @@ export default function AccountGroupDetails() {
           <DetailsSection
             title="Journal Entries"
             icon={FileText}
+            className="flex-1"
             noPadding={Boolean(group.journalEntries?.length)}
             action={
               <span className="text-xs font-semibold text-[var(--color-text-muted)]">
@@ -364,7 +368,7 @@ export default function AccountGroupDetails() {
 
         {/* HIERARCHY TAB */}
         {activeTab === 'hierarchy' && (
-          <DetailsSection title="Group Hierarchy" icon={Network}>
+          <DetailsSection title="Group Hierarchy" icon={Network} className="flex-1">
             <div className="flex flex-col items-center max-w-lg mx-auto py-2">
               {group.parentGroupName && (
                 <>
@@ -426,7 +430,7 @@ export default function AccountGroupDetails() {
 
         {/* AUDIT LOG TAB */}
         {activeTab === 'audit' && (
-          <DetailsSection title="Audit Trail" icon={ArrowRightLeft}>
+          <DetailsSection title="Audit Trail" icon={ArrowRightLeft} className="flex-1">
             <KeyValueGrid
               items={[
                 { label: 'Created By', value: group.createdBy || 'System', mono: true },

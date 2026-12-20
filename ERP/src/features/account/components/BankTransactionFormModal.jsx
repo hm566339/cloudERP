@@ -20,6 +20,18 @@ const TRANSACTION_TYPES = [
   'OTHER'
 ];
 
+const getAccountsList = (response) => {
+  if (Array.isArray(response)) return response;
+  if (Array.isArray(response?.data)) return response.data;
+  if (Array.isArray(response?.data?.content)) return response.data.content;
+  if (Array.isArray(response?.data?.records)) return response.data.records;
+  if (Array.isArray(response?.data?.bankAccounts)) return response.data.bankAccounts;
+  if (Array.isArray(response?.bankAccounts)) return response.bankAccounts;
+  if (Array.isArray(response?.content)) return response.content;
+  if (Array.isArray(response?.records)) return response.records;
+  return [];
+};
+
 export default function BankTransactionFormModal({ isOpen, onClose, editingRecord, onSuccess }) {
   const dispatch = useAppDispatch();
   const isEditing = !!editingRecord?.id;
@@ -30,7 +42,7 @@ export default function BankTransactionFormModal({ isOpen, onClose, editingRecor
 
   // Fetch bank accounts for the dropdown
   const { data: bankAccountsResponse } = useGetBankAccountsQuery({ pageSize: 100 }, { skip: !isOpen });
-  const bankAccounts = bankAccountsResponse?.data || [];
+  const bankAccounts = useMemo(() => getAccountsList(bankAccountsResponse), [bankAccountsResponse]);
 
   const initialData = useMemo(() => {
     if (!editingRecord) return { transactionDate: new Date().toISOString().split('T')[0] };
@@ -53,7 +65,7 @@ export default function BankTransactionFormModal({ isOpen, onClose, editingRecor
             required: true,
             options: bankAccounts.map((acc) => ({
               value: acc.id,
-              label: `${acc.bankName} - ${acc.accountNumber}`
+              label: [acc.bankName, acc.accountNumber].filter(Boolean).join(' - ') || acc.accountName || acc.name || acc.id
             }))
           },
           { key: 'transactionDate', label: 'Transaction Date', type: 'date', required: true },

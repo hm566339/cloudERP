@@ -276,7 +276,16 @@ export default function AccountGroups() {
       label: 'Group Name',
       sortable: true,
       render: (val, row) => (
-        <span className="font-semibold text-zinc-900 dark:text-[#E6E8EE]">{row.name || '-'}</span>
+        <button
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation();
+            navigate(buildPath(`/accounts/masters/account-groups/${row.id}`));
+          }}
+          className="font-semibold text-zinc-900 dark:text-[#E6E8EE] hover:text-[var(--color-primary)] hover:underline text-left cursor-pointer"
+        >
+          {row.name || '-'}
+        </button>
       )
     },
     {
@@ -472,7 +481,6 @@ export default function AccountGroups() {
             rowKey="id"
             loading={isLoading}
             isRefreshing={isFetching}
-            onRowClick={(row) => navigate(buildPath(`/accounts/masters/account-groups/${row.id}`))}
 
             // Search
             searchable

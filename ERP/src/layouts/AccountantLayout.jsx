@@ -44,12 +44,15 @@ export default function AccountantLayout() {
   const navigate = useNavigate()
   const location = useLocation()
   const { companyId } = useParams()
+  const isWorkflowSettingsPage = location.pathname.includes('/settings/workflow');
   const isFullHeightPage = location.pathname.includes('create-from-order') ||
     location.pathname.includes('/users') ||
     location.pathname.includes('/roles') ||
     location.pathname.includes('/portal-access') ||
-    location.pathname.includes('/workflows') ||
-    location.pathname.includes('/workflow') ||
+    (!isWorkflowSettingsPage && (
+      location.pathname.includes('/workflows') ||
+      location.pathname.includes('/workflow')
+    )) ||
     location.pathname.includes('/chat');
 
   const reduxUser = useAppSelector((s) => s.auth?.user ?? null)

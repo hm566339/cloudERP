@@ -58,12 +58,15 @@ export default function CompanyLayout() {
   const dispatch = useAppDispatch()
   const navigate = useNavigate()
   const location = useLocation()
+  const isWorkflowSettingsPage = location.pathname.includes('/settings/workflow');
   const isFullHeightPage = location.pathname.includes('create-from-order') ||
     location.pathname.endsWith('/users') ||
     location.pathname.includes('/roles') ||
     location.pathname.includes('/portal-access') ||
-    location.pathname.includes('/workflows') ||
-    location.pathname.includes('/workflow') ||
+    (!isWorkflowSettingsPage && (
+      location.pathname.includes('/workflows') ||
+      location.pathname.includes('/workflow')
+    )) ||
     location.pathname.includes('/chat');
   const { companyId } = useParams()
 

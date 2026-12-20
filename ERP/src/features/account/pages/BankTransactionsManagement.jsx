@@ -41,6 +41,18 @@ const getTransactionsList = (response) => {
   return [];
 };
 
+const getAccountsList = (response) => {
+  if (Array.isArray(response)) return response;
+  if (Array.isArray(response?.data)) return response.data;
+  if (Array.isArray(response?.data?.content)) return response.data.content;
+  if (Array.isArray(response?.data?.records)) return response.data.records;
+  if (Array.isArray(response?.data?.bankAccounts)) return response.data.bankAccounts;
+  if (Array.isArray(response?.bankAccounts)) return response.bankAccounts;
+  if (Array.isArray(response?.content)) return response.content;
+  if (Array.isArray(response?.records)) return response.records;
+  return [];
+};
+
 const getPageInfo = (response) => {
   if (Array.isArray(response)) return response._pageInfo || {};
   return response?.pagination || response?.data?.pagination || response?.data?._pageInfo || response?._pageInfo || response || {};
@@ -95,7 +107,7 @@ export default function BankTransactionsManagement() {
   });
 
   const { data: accountsResponse } = useApiQuery(bankAccountsApi.getBankAccounts, { pageSize: 100 });
-  const accounts = useMemo(() => getTransactionsList(accountsResponse), [accountsResponse]);
+  const accounts = useMemo(() => getAccountsList(accountsResponse), [accountsResponse]);
 
   const transactions = useMemo(() => getTransactionsList(responseData), [responseData]);
   const pageInfo = useMemo(() => getPageInfo(responseData), [responseData]);

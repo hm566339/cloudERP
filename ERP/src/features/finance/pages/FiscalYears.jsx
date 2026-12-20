@@ -285,10 +285,17 @@ export default function FiscalYears() {
       label: 'Fiscal Year',
       sortable: true,
       render: (val, row) => (
-        <span className="font-semibold text-zinc-900 dark:text-[#E6E8EE] flex items-center gap-1.5">
+        <button
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation();
+            navigate(buildPath(`/accounts/organization/financial-years/${row.id}`));
+          }}
+          className="font-semibold text-zinc-900 dark:text-[#E6E8EE] hover:text-[var(--color-primary)] hover:underline flex items-center gap-1.5 text-left cursor-pointer"
+        >
           <Calendar size={13} className="text-zinc-400 dark:text-[#6B7184]" />
           {row.fiscalYear || '-'}
-        </span>
+        </button>
       )
     },
     {
@@ -474,7 +481,6 @@ export default function FiscalYears() {
           selectable
           selectedRows={selectedRows}
           onSelectionChange={setSelectedRows}
-          onRowClick={(row) => navigate(buildPath(`/accounts/organization/financial-years/${row.id}`))}
 
           // Search
           searchable
