@@ -817,7 +817,7 @@ export default function IntegrationsPage() {
           setSyncModalError(null);
         }}
         integration={syncTarget}
-        isSyncing={Boolean(syncTarget && syncingId === syncTarget.id)}
+        isSyncing={Boolean(syncTarget && syncingId && syncingId === (syncTarget.id || syncTarget.integrationId))}
         apiError={syncModalError}
         onConfirmSync={handleManualSync}
       />
