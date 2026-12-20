@@ -1615,8 +1615,9 @@ public class TwoTierIntegrationServiceImpl implements TwoTierIntegrationService 
 
             String body = response != null ? response.body() : null;
             if (body == null || body.isBlank()) {
-                throw new TradeIndiaSyncException(200, false, attemptsMade,
-                        "TradeIndia Pull API returned an empty response body. Verify User ID, Profile ID, and API Key.");
+                log.warn("TradeIndia Pull API returned an empty response body for day [{}] (integration [{}]); continuing to next day.",
+                        dayStr, entity.getId());
+                continue;
             }
 
             totalCount += ingestTradeIndiaResponseBody(body, entity, tenantId, sourceId, poolId, autoQualify);
