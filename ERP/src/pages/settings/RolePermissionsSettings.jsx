@@ -14,6 +14,7 @@ import { getAllPermissions } from '../../api/sso/permission';
 import PageHeader from '../../components/common/PageHeader';
 import ModuleTabs, { userTabs } from '../../components/module-tabs';
 import Modal from '../../components/common/Modal';
+import SettingsNavbar from '../../components/settings/SettingsNavbar';
 
 const ACTIONS = [
   { label: 'Read', value: 'READ' },
@@ -48,7 +49,7 @@ const PermissionCheckbox = ({ checked, indeterminate, disabled, onChange }) => {
         ref={ref}
         checked={checked}
         onChange={(e) => onChange(e.target.checked)}
-        className="w-4 h-4 text-emerald-600 dark:text-emerald-500 border-zinc-300 dark:border-zinc-700 dark:bg-zinc-800 rounded focus:ring-emerald-500 cursor-pointer transition-all"
+        className="w-4 h-4 text-emerald-600 dark:text-emerald-500 border-zinc-300 dark:border-zinc-700 dark:bg-zinc-800 rounded focus:ring-emerald-500 cursor-pointer transition-colors"
       />
     </div>
   );
@@ -433,7 +434,8 @@ export default function RolePermissionsSettings() {
   const selectedRoleData = roles.find(r => r.id === selectedRoleId);
 
   return (
-    <div className="flex flex-col h-full bg-[#E8E9DF] dark:bg-[#0F1117] relative">
+    <div className="flex flex-col h-full bg-[var(--color-surface)] relative">
+      <SettingsNavbar activeTab="users_permissions" />
       <PageHeader
         title="Role & Permissions"
         description="Configure module access and actions for each organizational role"
@@ -449,10 +451,10 @@ export default function RolePermissionsSettings() {
       
       <ModuleTabs tabs={userTabs} activeKey="role-permissions" />
 
-      <div className="flex-1 overflow-hidden grid grid-cols-1 md:grid-cols-12 gap-6 p-6">
+      <div className="flex-1 overflow-hidden grid grid-cols-1 md:grid-cols-12 gap-0 p-0">
         
         {/* LEFT PANEL: Role List */}
-        <div className="md:col-span-4 lg:col-span-3 flex flex-col bg-white dark:bg-[#161922] rounded-xl border border-zinc-200/90 dark:border-[#2A2F3D] shadow-sm overflow-hidden">
+        <div className="md:col-span-4 lg:col-span-3 flex flex-col bg-white dark:bg-[#161922] rounded-none border border-zinc-200/90 dark:border-[#2A2F3D] overflow-hidden">
           <div className="p-4 border-b border-zinc-100 dark:border-[#2A2F3D] bg-zinc-50/50 dark:bg-[#1D212C]/60">
             <h3 className="font-semibold text-zinc-800 dark:text-zinc-200 mb-1">Roles</h3>
             <p className="text-xs text-zinc-500 dark:text-zinc-400 mb-4">Select a role to view and manage permissions</p>
@@ -477,7 +479,7 @@ export default function RolePermissionsSettings() {
                 <button
                   key={role.id}
                   onClick={() => setSelectedRoleId(role.id)}
-                  className={`w-full text-left p-3 rounded-lg border transition-all ${
+                  className={`w-full text-left p-3 rounded-lg border transition-colors ${
                     selectedRoleId === role.id 
                       ? 'bg-blue-50/50 dark:bg-blue-500/15 border-blue-200 dark:border-blue-500/40 ring-1 ring-blue-500/10' 
                       : 'bg-white dark:bg-[#161922] border-zinc-100 dark:border-[#2A2F3D] hover:border-zinc-300 dark:hover:border-zinc-600 hover:bg-zinc-50 dark:hover:bg-[#1D212C]'
@@ -510,7 +512,7 @@ export default function RolePermissionsSettings() {
         </div>
 
         {/* RIGHT PANEL: Permissions Matrix */}
-        <div className="md:col-span-8 lg:col-span-9 flex flex-col bg-white dark:bg-[#161922] rounded-xl border border-zinc-200/90 dark:border-[#2A2F3D] shadow-sm overflow-hidden">
+        <div className="md:col-span-8 lg:col-span-9 flex flex-col bg-white dark:bg-[#161922] rounded-none border border-zinc-200/90 dark:border-[#2A2F3D] overflow-hidden">
           {selectedRoleData ? (
             <>
               {/* Role Header */}
@@ -566,6 +568,7 @@ export default function RolePermissionsSettings() {
                 {isLoadingMatrix ? (
                   <div className="p-12 flex justify-center text-zinc-400"><Loader2 className="animate-spin w-8 h-8" /></div>
                 ) : (
+                  <div className="erp-table-container">
                   <table className="w-full text-left border-collapse min-w-[1200px]" aria-label="Role Permissions Matrix">
                     <thead className="sticky top-0 bg-zinc-50 dark:bg-[#1D212C] z-20 border-b border-zinc-200 dark:border-[#2A2F3D]">
                       <tr>
@@ -673,13 +676,14 @@ export default function RolePermissionsSettings() {
                       })}
                     </tbody>
                   </table>
+                  </div>
                 )}
               </div>
               
               {/* Footer Actions */}
               <div className="p-5 border-t border-zinc-200 dark:border-[#2A2F3D] bg-zinc-50/80 dark:bg-[#1D212C]/80 flex justify-end gap-3 mt-auto shrink-0">
                 <button 
-                  className="px-4 py-2 text-sm font-semibold text-zinc-600 dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-zinc-100 bg-white dark:bg-[#161922] border border-zinc-300 dark:border-[#2A2F3D] rounded-lg shadow-sm hover:bg-zinc-50 dark:hover:bg-[#1D212C] transition-all"
+                  className="px-4 py-2 text-sm font-semibold text-zinc-600 dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-zinc-100 bg-white dark:bg-[#161922] border border-zinc-300 dark:border-[#2A2F3D] rounded-lg shadow-sm hover:bg-zinc-50 dark:hover:bg-[#1D212C] transition-colors"
                 >
                   Cancel
                 </button>

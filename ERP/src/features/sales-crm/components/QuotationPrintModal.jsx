@@ -53,6 +53,7 @@ export default function QuotationPrintModal({
 
           {/* Items Table */}
           <div className="border border-zinc-200 dark:border-[#2A2F3D] rounded-lg overflow-hidden">
+            <div className="erp-table-container">
             <table className="w-full text-left">
               <thead className="bg-zinc-100 dark:bg-[#1C202B] text-zinc-600 dark:text-[#A0A6B5] text-[10px] uppercase">
                 <tr>
@@ -79,6 +80,7 @@ export default function QuotationPrintModal({
                 ))}
               </tbody>
             </table>
+            </div>
           </div>
 
           {/* Totals */}

@@ -317,7 +317,7 @@ export default function SearchAccount({
           onFocus={() => setIsOpen(true)}
           onKeyDown={handleKeyDown}
           placeholder={effectivePlaceholder}
-          className="w-full h-9 pl-9 pr-14 bg-zinc-100/80 hover:bg-zinc-100 focus:bg-white dark:bg-[#1D212C] dark:hover:bg-[#1D212C] dark:focus:bg-[#1D212C] border border-zinc-200 focus:border-zinc-300 dark:border-[#2A2F3D] dark:focus:border-[#4C8DFF] rounded-xl text-[11px] font-medium text-zinc-800 dark:text-[#E6E8EE] placeholder-zinc-400 dark:placeholder-[#6B7184] focus:outline-none focus:ring-2 focus:ring-zinc-900/5 dark:focus:ring-[#4C8DFF]/20 transition-all shadow-2xs"
+          className="w-full h-9 pl-9 pr-14 bg-zinc-100/80 hover:bg-zinc-100 focus:bg-white dark:bg-[#1D212C] dark:hover:bg-[#1D212C] dark:focus:bg-[#1D212C] border border-zinc-200 focus:border-zinc-300 dark:border-[#2A2F3D] dark:focus:border-[#4C8DFF] rounded-xl text-[11px] font-medium text-zinc-800 dark:text-[#E6E8EE] placeholder-zinc-400 dark:placeholder-[#6B7184] focus:outline-none focus:ring-2 focus:ring-zinc-900/5 dark:focus:ring-[#4C8DFF]/20 transition-colors shadow-2xs"
         />
 
         <div className="absolute right-2.5 flex items-center gap-1.5 pointer-events-auto">
@@ -335,7 +335,7 @@ export default function SearchAccount({
               <X size={13} />
             </button>
           ) : (
-            <kbd className="hidden sm:inline-flex items-center px-1.5 py-0.5 text-[9px] font-semibold text-zinc-400 dark:text-[#A0A6B5] bg-zinc-200/60 dark:bg-[#161922] rounded border border-zinc-300/40 dark:border-[#2A2F3D]">
+            <kbd className="hidden sm:inline-flex items-center px-1.5 py-0.5 text-[10px] font-semibold text-zinc-400 dark:text-[#A0A6B5] bg-zinc-200/60 dark:bg-[#161922] rounded border border-zinc-300/40 dark:border-[#2A2F3D]">
               ⌘K
             </kbd>
           )}
@@ -389,7 +389,7 @@ export default function SearchAccount({
                             <span className="text-xs font-bold text-zinc-900 dark:text-[#E6E8EE] truncate">
                               {item.title}
                             </span>
-                            <span className="px-1.5 py-0.2 rounded text-[8.5px] font-semibold bg-zinc-100 dark:bg-[#1D212C] text-zinc-600 dark:text-[#A0A6B5] border border-zinc-200 dark:border-[#2A2F3D] uppercase shrink-0">
+                            <span className="px-1.5 py-0.2 rounded text-[10px] font-semibold bg-zinc-100 dark:bg-[#1D212C] text-zinc-600 dark:text-[#A0A6B5] border border-zinc-200 dark:border-[#2A2F3D] uppercase shrink-0">
                               {item.category}
                             </span>
                           </div>
@@ -437,7 +437,7 @@ export default function SearchAccount({
                             {acc.groupName || acc.groupCode || 'Account Group'}
                           </span>
                           {acc.accountType && (
-                            <span className="px-1.5 py-0.2 rounded text-[8.5px] font-semibold bg-zinc-100 dark:bg-[#1D212C] text-zinc-600 dark:text-[#A0A6B5] border border-zinc-200 dark:border-[#2A2F3D] uppercase">
+                            <span className="px-1.5 py-0.2 rounded text-[10px] font-semibold bg-zinc-100 dark:bg-[#1D212C] text-zinc-600 dark:text-[#A0A6B5] border border-zinc-200 dark:border-[#2A2F3D] uppercase">
                               {acc.accountType}
                             </span>
                           )}

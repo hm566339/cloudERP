@@ -8,21 +8,21 @@ const ACTION_ICONS = {
   APPROVE: { icon: CheckCircle2, color: 'text-emerald-500 bg-emerald-50 border-emerald-200' },
   REJECT: { icon: XCircle, color: 'text-red-500 bg-red-50 border-red-200' },
   RETURN: { icon: RotateCcw, color: 'text-amber-500 bg-amber-50 border-amber-200' },
-  DELEGATE: { icon: User, color: 'text-indigo-500 bg-indigo-50 border-indigo-200' },
+  DELEGATE: { icon: User, color: 'text-[var(--color-primary)] bg-[var(--color-primary-light)] border-[var(--color-primary)]/40' },
   CANCEL: { icon: XCircle, color: 'text-zinc-500 bg-zinc-50 border-zinc-200' },
 };
 
 export default function WorkflowTimeline({ auditTrail = [] }) {
   if (!auditTrail || auditTrail.length === 0) {
     return (
-      <div className="bg-white dark:bg-[#161922] rounded-xl border border-zinc-200 dark:border-[#2A2F3D] p-6 text-center text-xs text-zinc-400">
+      <div className="bg-white dark:bg-[#161922] rounded-none border border-zinc-200 dark:border-[#2A2F3D] p-3 text-center text-xs text-zinc-400">
         No workflow actions recorded in audit trail yet.
       </div>
     );
   }
 
   return (
-    <div className="bg-white dark:bg-[#161922] rounded-xl border border-zinc-200 dark:border-[#2A2F3D] p-4 sm:p-5 shadow-sm">
+    <div className="bg-white dark:bg-[#161922] rounded-none border border-zinc-200 dark:border-[#2A2F3D] p-4 sm:p-3">
       <div className="mb-4 pb-3 border-b border-zinc-100 dark:border-[#2A2F3D] flex items-center justify-between">
         <div>
           <h3 className="text-sm font-bold text-zinc-900">Immutable Audit Trail</h3>

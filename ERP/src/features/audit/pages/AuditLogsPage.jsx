@@ -26,13 +26,13 @@ const getActionBadge = (action) => {
     'UPDATE': 'bg-blue-50 text-blue-700',
     'DELETE': 'bg-red-50 text-red-700',
     'RESTORE': 'bg-teal-50 text-teal-700',
-    'APPROVE': 'bg-indigo-50 text-indigo-700',
-    'POST': 'bg-purple-50 text-purple-700',
+    'APPROVE': 'bg-[var(--color-primary-light)] text-[var(--color-primary)]',
+    'POST': 'bg-[var(--color-primary-light)] text-[var(--color-primary)]',
     'CANCEL': 'bg-orange-50 text-orange-700',
     'AUTO_APPROVED': 'bg-zinc-100 text-zinc-700',
   };
   const style = styles[action] || 'bg-zinc-100 text-zinc-700';
-  return <span className={`px-2 py-0.5 inline-flex items-center text-[8.8px] font-bold uppercase tracking-wide rounded-full ${style}`}>{action}</span>;
+  return <span className={`px-2 py-0.5 inline-flex items-center text-[10px] font-bold uppercase tracking-wide rounded-full ${style}`}>{action}</span>;
 };
 
 // A simple syntax highlighted JSON viewer
@@ -251,9 +251,9 @@ export default function AuditLogsPage({ moduleFilter } = {}) {
   const activeAdvancedFilterCount = ['performedBy', 'ipAddress'].filter(k => filters[k] !== '' && filters[k] !== null && filters[k] !== undefined).length;
 
   // Style tokens matching Customer Management
-  const label = 'mb-1 block text-[8.8px] font-bold text-zinc-500 uppercase tracking-wider';
-  const fieldCls = `w-full h-9 px-3 bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-lg text-[10.4px] text-zinc-800 placeholder-zinc-400 focus:border-zinc-400 focus:ring-1 focus:ring-zinc-900/10 outline-none transition-all`;
-  const resetBtn = 'h-9 px-3 text-[10.4px] font-semibold text-zinc-600 hover:text-zinc-900 bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-lg hover:bg-zinc-50 transition-all flex items-center gap-1.5 active:scale-95';
+  const label = 'mb-1 block text-[10px] font-bold text-zinc-500 uppercase tracking-wider';
+  const fieldCls = `w-full h-9 px-3 bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-lg text-xs text-zinc-800 placeholder-zinc-400 focus:border-zinc-400 focus:ring-1 focus:ring-zinc-900/10 outline-none transition-colors`;
+  const resetBtn = 'h-9 px-3 text-xs font-semibold text-zinc-600 hover:text-zinc-900 bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-lg hover:bg-zinc-50 transition-colors flex items-center gap-1.5 active:scale-95';
 
   return (
     <div className="flex flex-col h-full bg-zinc-50/50 dark:bg-[#0F1117] dark:bg-[#0F1117]">
@@ -269,7 +269,7 @@ export default function AuditLogsPage({ moduleFilter } = {}) {
         <div className="flex items-center gap-3">
           <button
             onClick={() => setIsExportModalOpen(true)}
-            className="flex items-center gap-2 px-3.5 py-2 text-xs font-semibold text-zinc-700 hover:text-zinc-900 bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-lg hover:bg-zinc-50 transition-all active:scale-95 shadow-2xs"
+            className="flex items-center gap-2 px-3.5 py-2 text-xs font-semibold text-zinc-700 hover:text-zinc-900 bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-lg hover:bg-zinc-50 transition-colors active:scale-95 shadow-2xs"
             title="Export CSV"
           >
             <Download size={14} />
@@ -278,7 +278,7 @@ export default function AuditLogsPage({ moduleFilter } = {}) {
         </div>
       </div>
 
-      <div className="flex-1 p-6 overflow-hidden flex flex-col">
+      <div className="flex-1 p-0 overflow-hidden flex flex-col">
         
         {error && (
           <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg mb-4 text-sm">
@@ -286,7 +286,7 @@ export default function AuditLogsPage({ moduleFilter } = {}) {
           </div>
         )}
 
-        <div className="bg-white dark:bg-card-dark rounded-xl shadow-sm border border-zinc-200 dark:border-border-dark flex flex-col h-full overflow-hidden">
+        <div className="bg-white dark:bg-card-dark rounded-none border border-zinc-200 dark:border-border-dark flex flex-col h-full overflow-hidden">
           {/* Filters Bar */}
           <div className="p-4 border-b border-zinc-200 dark:border-border-dark bg-white dark:bg-card-dark space-y-3">
             <form onSubmit={(e) => { e.preventDefault(); fetchLogs(query, filters); }}>
@@ -297,12 +297,12 @@ export default function AuditLogsPage({ moduleFilter } = {}) {
                   {/* Search Module */}
                   <div>
                     <div className="flex items-center justify-between mb-1">
-                      <label className="text-[8.8px] font-bold text-zinc-500 uppercase tracking-wider">Module</label>
+                      <label className="text-[10px] font-bold text-zinc-500 uppercase tracking-wider">Module</label>
                       {modulesError && (
                         <button
                           type="button"
                           onClick={loadModules}
-                          className="text-[9px] text-indigo-600 hover:text-indigo-800 font-medium underline cursor-pointer"
+                          className="text-[10px] text-[var(--color-primary)] hover:text-[var(--color-primary)] font-medium underline cursor-pointer"
                         >
                           Retry
                         </button>
@@ -335,7 +335,7 @@ export default function AuditLogsPage({ moduleFilter } = {}) {
                           <button
                             type="button"
                             onClick={loadModules}
-                            className="text-xs text-indigo-600 hover:text-indigo-800 font-medium underline"
+                            className="text-xs text-[var(--color-primary)] hover:text-[var(--color-primary)] font-medium underline"
                           >
                             Retry loading modules
                           </button>
@@ -421,7 +421,7 @@ export default function AuditLogsPage({ moduleFilter } = {}) {
                   <button
                     type="button"
                     onClick={() => setShowAdvancedFilters(!showAdvancedFilters)}
-                    className={`h-9 px-3 text-[10.4px] font-semibold rounded-lg border transition-all flex items-center gap-1.5 active:scale-95 ${showAdvancedFilters || activeAdvancedFilterCount > 0
+                    className={`h-9 px-3 text-xs font-semibold rounded-lg border transition-colors flex items-center gap-1.5 active:scale-95 ${showAdvancedFilters || activeAdvancedFilterCount > 0
                       ? 'bg-zinc-100 border-zinc-300 text-zinc-900 shadow-sm'
                       : 'bg-white dark:bg-surface-dark border-zinc-200 dark:border-border-dark text-zinc-700 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-hover-dark/40'
                       }`}
@@ -429,7 +429,7 @@ export default function AuditLogsPage({ moduleFilter } = {}) {
                     <SlidersHorizontal size={14} />
                     <span>Advanced Filters</span>
                     {activeAdvancedFilterCount > 0 && (
-                      <span className="w-5 h-5 rounded-full bg-zinc-900 text-white text-[8.8px] flex items-center justify-center font-bold ml-0.5">
+                      <span className="w-5 h-5 rounded-full bg-zinc-900 text-white text-[10px] flex items-center justify-center font-bold ml-0.5">
                         {activeAdvancedFilterCount}
                       </span>
                     )}
@@ -439,7 +439,7 @@ export default function AuditLogsPage({ moduleFilter } = {}) {
                   <button
                     type="button"
                     onClick={() => fetchLogs(query, filters)}
-                    className="h-9 w-9 text-zinc-500 hover:text-zinc-800 bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-lg hover:bg-zinc-50 flex items-center justify-center transition-all active:scale-95"
+                    className="h-9 w-9 text-zinc-500 hover:text-zinc-800 bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-lg hover:bg-zinc-50 flex items-center justify-center transition-colors active:scale-95"
                     title="Refresh List"
                   >
                     <RefreshCw size={14} className={loading ? 'animate-spin' : ''} />
@@ -453,7 +453,7 @@ export default function AuditLogsPage({ moduleFilter } = {}) {
               <div className="pt-3 border-t border-zinc-100 animate-in fade-in slide-in-from-top-2 duration-200">
                 <div className="bg-zinc-50/70 p-4 rounded-xl border border-zinc-200/80 space-y-4">
                   <div className="flex items-center justify-between">
-                    <span className="text-[9.6px] font-bold text-zinc-700 uppercase tracking-wider flex items-center gap-1.5">
+                    <span className="text-[11px] font-bold text-zinc-700 uppercase tracking-wider flex items-center gap-1.5">
                       <Filter size={13} className="text-zinc-500" />
                       EXTENDED SEARCH & FILTER OPTIONS
                     </span>
@@ -469,25 +469,25 @@ export default function AuditLogsPage({ moduleFilter } = {}) {
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
                     <div>
-                      <label className="text-[8.8px] font-semibold text-zinc-600 mb-1 block">User / Performed By</label>
+                      <label className="text-[10px] font-semibold text-zinc-600 mb-1 block">User / Performed By</label>
                       <input
                         type="text"
                         name="performedBy"
                         value={filters.performedBy}
                         onChange={handleFilterChange}
                         placeholder="User ID..."
-                        className="w-full h-8 px-2.5 bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-md text-[10.4px] text-zinc-800 focus:border-zinc-400 outline-none"
+                        className="w-full h-8 px-2.5 bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-md text-xs text-zinc-800 focus:border-zinc-400 outline-none"
                       />
                     </div>
                     <div>
-                      <label className="text-[8.8px] font-semibold text-zinc-600 mb-1 block">IP Address</label>
+                      <label className="text-[10px] font-semibold text-zinc-600 mb-1 block">IP Address</label>
                       <input
                         type="text"
                         name="ipAddress"
                         value={filters.ipAddress}
                         onChange={handleFilterChange}
                         placeholder="Search IP..."
-                        className="w-full h-8 px-2.5 bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-md text-[10.4px] text-zinc-800 focus:border-zinc-400 outline-none"
+                        className="w-full h-8 px-2.5 bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-md text-xs text-zinc-800 focus:border-zinc-400 outline-none"
                       />
                     </div>
                   </div>
@@ -528,7 +528,7 @@ export default function AuditLogsPage({ moduleFilter } = {}) {
                         <div className="flex items-center justify-end">
                           <button
                             onClick={() => openDrawer(row)}
-                            className="text-indigo-600 hover:text-indigo-900 flex items-center text-xs font-medium"
+                            className="text-[var(--color-primary)] hover:text-indigo-900 flex items-center text-xs font-medium"
                             title="View details"
                           >
                             <Eye className="w-4 h-4 mr-1" /> View
@@ -573,7 +573,7 @@ export default function AuditLogsPage({ moduleFilter } = {}) {
               </button>
             </div>
             
-            <div className="px-6 py-6 space-y-6 flex-1">
+            <div className="px-0 py-0 space-y-0 flex-1">
               
               <div className="grid grid-cols-2 gap-4">
                 <div>
@@ -642,7 +642,7 @@ export default function AuditLogsPage({ moduleFilter } = {}) {
       
       {/* Drawer Overlay */}
       {isDrawerOpen && (
-        <div className="fixed inset-0 bg-zinc-500 bg-opacity-10 transition-opacity z-40" onClick={closeDrawer} />
+        <div aria-hidden="true" className="fixed inset-0 bg-zinc-500 bg-opacity-10 transition-opacity z-40" onClick={closeDrawer} />
       )}
       
       <ExportModal

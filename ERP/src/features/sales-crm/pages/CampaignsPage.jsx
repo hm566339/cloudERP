@@ -146,7 +146,7 @@ export default function CampaignsPage() {
   const { campaigns: campPerms } = useCrmPermissions();
 
   return (
-    <div className="flex flex-col h-full bg-zinc-50/50 dark:bg-[#0F1117]">
+    <div className="flex flex-col h-full bg-zinc-50/50 dark:bg-[#0F1117] min-w-0 min-h-0">
       <IntegrationsCampaignsHeader
         activeTab="campaigns"
         title="Marketing Campaigns & Spend"
@@ -164,7 +164,7 @@ export default function CampaignsPage() {
         }
       />
 
-      <div className="flex-1 p-6 overflow-hidden flex flex-col space-y-4">
+      <div className="flex-1 p-0 overflow-hidden flex flex-col space-y-0 min-w-0 min-h-0">
         {/* KPI Summary Strip */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 shrink-0">
           <StatCard
@@ -191,7 +191,7 @@ export default function CampaignsPage() {
         </div>
 
         {/* DataTable Container */}
-        <div className="flex-1 overflow-hidden flex flex-col">
+ <div className="flex-1 overflow-hidden flex flex-col min-w-0 min-h-0">
           <DataTable
             permissionFeature="CRM_CAMPAIGNS"
             selectable

@@ -13,7 +13,6 @@ import {
   Zap,
   Radio,
   Layers,
-  Sparkles,
   Lock,
   Trash2,
   Sliders,
@@ -585,7 +584,7 @@ export default function IntegrationsPage() {
   ], [canManageIntegrations]);
 
   return (
-    <div className="flex flex-col h-full bg-zinc-50/50 dark:bg-[#0F1117]">
+    <div className="flex flex-col h-full bg-zinc-50/50 dark:bg-[#0F1117] min-w-0 min-h-0">
       <IntegrationsCampaignsHeader
         activeTab="integrations"
         title="Marketplace & Webhook Integrations"
@@ -599,7 +598,7 @@ export default function IntegrationsPage() {
                 onClick={() => navigate('/sales-crm/settings/providers')}
                 className="btn-secondary flex items-center gap-1.5 text-xs font-semibold h-8 px-3 rounded-lg border border-zinc-200 dark:border-[#2A2F3D] hover:bg-zinc-50 dark:hover:bg-[#1D212C] transition-colors"
               >
-                <Shield className="w-3.5 h-3.5 text-indigo-500" />
+                <Shield className="w-3.5 h-3.5 text-[var(--color-primary)]" />
                 <span>Global Provider Defaults (SystemAdmin)</span>
               </button>
             )}
@@ -628,9 +627,9 @@ export default function IntegrationsPage() {
       />
 
       {/* Main Content Area: Focused Clean Table & Pagination (Matches Trial Balance) */}
-      <div className="flex-1 p-6 overflow-y-auto flex flex-col gap-5 min-h-0">
+      <div className="flex-1 p-0 overflow-y-auto flex flex-col gap-0 min-h-0">
         {/* Active CRM Automation Pipeline Strip */}
-        <div className="bg-white dark:bg-[#161922] rounded-xl border border-zinc-200 dark:border-[#2A2F3D] shadow-2xs shrink-0">
+        <div className="bg-white dark:bg-[#161922] rounded-none border border-zinc-200 dark:border-[#2A2F3D] shrink-0">
           <div className="px-4 py-3 flex flex-wrap items-center justify-between gap-3">
             <button
               type="button"
@@ -675,7 +674,7 @@ export default function IntegrationsPage() {
                   <button
                     type="button"
                     onClick={() => navigate(`/company/${companyId}/sales-crm/settings`)}
-                    className="text-[11px] font-semibold text-indigo-600 dark:text-indigo-400 hover:underline cursor-pointer"
+                    className="text-[11px] font-semibold text-[var(--color-primary)] dark:text-[var(--color-primary)] hover:underline cursor-pointer"
                   >
                     Global Defaults
                   </button>

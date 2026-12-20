@@ -46,7 +46,7 @@ export function NodeCatalogSidebar({ onAddNode, isOpen, onToggle }) {
     return (
       <button
         onClick={onToggle}
-        className="absolute top-4 left-4 z-10 p-2.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl shadow-md hover:bg-slate-50 dark:hover:bg-slate-850 text-slate-600 dark:text-slate-300 transition-all"
+        className="absolute top-4 left-4 z-10 p-2.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl shadow-md hover:bg-slate-50 dark:hover:bg-slate-850 text-slate-600 dark:text-slate-300 transition-colors"
         title="Open Node Catalog"
       >
         <PanelLeftOpen className="w-5 h-5" />
@@ -152,7 +152,7 @@ function NodeCard({ node, onDragStart, onAdd }) {
     <div
       draggable
       onDragStart={(e) => onDragStart(e, node.type)}
-      className="group flex items-center justify-between p-2.5 bg-white dark:bg-slate-850 border border-slate-200/80 dark:border-slate-800 rounded-xl hover:border-indigo-400 dark:hover:border-indigo-500 shadow-xs hover:shadow-sm cursor-grab active:cursor-grabbing transition-all"
+      className="group flex items-center justify-between p-2.5 bg-white dark:bg-slate-850 border border-slate-200/80 dark:border-slate-800 rounded-xl hover:border-indigo-400 dark:hover:border-indigo-500 shadow-xs hover:shadow-sm cursor-grab active:cursor-grabbing transition-colors"
     >
       <div className="flex items-center gap-2.5 min-w-0">
         <GripVertical className="w-3.5 h-3.5 text-slate-300 dark:text-slate-600 group-hover:text-slate-400 shrink-0" />

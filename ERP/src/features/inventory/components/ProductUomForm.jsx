@@ -50,7 +50,7 @@ export default function ProductUomForm({
       <div className="flex-1 overflow-y-auto px-4 py-5 space-y-5">
         {/* Name Field */}
         <div>
-          <label className="text-[9.6px] font-bold text-zinc-700 mb-1.5 block">
+          <label className="text-[11px] font-bold text-zinc-700 mb-1.5 block">
             Unit Name <span className="text-rose-500">*</span>
           </label>
           <input
@@ -59,7 +59,7 @@ export default function ProductUomForm({
             value={formData.name}
             onChange={handleChange}
             placeholder="e.g. Kilograms, Pieces"
-            className={`w-full h-9 px-3 rounded-md border dark:border-border-dark text-[10.4px] bg-white dark:bg-surface-dark text-zinc-900 dark:text-zinc-100 transition-all outline-none focus:ring-2 focus:ring-primary/20 ${
+            className={`w-full h-9 px-3 rounded-md border dark:border-border-dark text-xs bg-white dark:bg-surface-dark text-zinc-900 dark:text-zinc-100 transition-colors outline-none focus:ring-2 focus:ring-primary/20 ${
               errors.name ? 'border-rose-300 focus:border-rose-500' : 'border-zinc-200 focus:border-primary'
             }`}
             autoFocus
@@ -73,7 +73,7 @@ export default function ProductUomForm({
 
         {/* Decimal Places Field */}
         <div>
-          <label className="text-[9.6px] font-bold text-zinc-700 mb-1.5 block">
+          <label className="text-[11px] font-bold text-zinc-700 mb-1.5 block">
             Decimal Places <span className="text-rose-500">*</span>
           </label>
           <input
@@ -83,11 +83,11 @@ export default function ProductUomForm({
             onChange={handleChange}
             min={0}
             max={6}
-            className={`w-full h-9 px-3 rounded-md border dark:border-border-dark text-[10.4px] bg-white dark:bg-surface-dark text-zinc-900 dark:text-zinc-100 transition-all outline-none focus:ring-2 focus:ring-primary/20 ${
+            className={`w-full h-9 px-3 rounded-md border dark:border-border-dark text-xs bg-white dark:bg-surface-dark text-zinc-900 dark:text-zinc-100 transition-colors outline-none focus:ring-2 focus:ring-primary/20 ${
               errors.decimalPlaces ? 'border-rose-300 focus:border-rose-500' : 'border-zinc-200 focus:border-primary'
             }`}
           />
-          <p className="text-[8.8px] text-zinc-500 mt-1">Number of decimal places allowed (e.g. 2 for 1.50 Kg).</p>
+          <p className="text-[10px] text-zinc-500 mt-1">Number of decimal places allowed (e.g. 2 for 1.50 Kg).</p>
           {errors.decimalPlaces && (
             <p className="text-xs text-rose-500 mt-1.5 flex items-center gap-1 font-medium">
               <AlertCircle size={12} /> {errors.decimalPlaces}
@@ -105,7 +105,7 @@ export default function ProductUomForm({
               onChange={handleChange}
               className="w-4 h-4 rounded border-zinc-300 text-primary focus:ring-primary/30"
             />
-            <span className="text-[10.4px] font-semibold text-zinc-700">Active</span>
+            <span className="text-xs font-semibold text-zinc-700">Active</span>
           </label>
         </div>
       </div>
@@ -115,14 +115,14 @@ export default function ProductUomForm({
           type="button"
           onClick={onCancel}
           disabled={isLoading}
-          className="px-4 py-2 text-[10.4px] font-semibold text-zinc-600 bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-md hover:bg-zinc-50 hover:text-zinc-900 transition-colors disabled:opacity-50"
+          className="px-4 py-2 text-xs font-semibold text-zinc-600 bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-md hover:bg-zinc-50 hover:text-zinc-900 transition-colors disabled:opacity-50"
         >
           Cancel
         </button>
         <button
           type="submit"
           disabled={isLoading}
-          className="px-4 py-2 text-[10.4px] font-semibold text-white bg-zinc-900 border border-transparent rounded-md hover:bg-zinc-800 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
+          className="px-4 py-2 text-xs font-semibold text-white bg-zinc-900 border border-transparent rounded-md hover:bg-zinc-800 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
         >
           {isLoading ? (
             <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />

@@ -214,7 +214,7 @@ export default function CreateChannelModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs">
-          <div className="bg-white dark:bg-[#161922] w-full max-w-md rounded-xl border border-zinc-200 dark:border-[#2A2F3D] shadow-xl overflow-hidden animate-in fade-in zoom-in-95 duration-150 flex flex-col max-h-[90vh]">
+          <div className="bg-white dark:bg-[#161922] w-full max-w-md rounded-xl border border-zinc-200 dark:border-[#2A2F3D] shadow-sm overflow-hidden animate-in fade-in zoom-in-95 duration-150 flex flex-col max-h-[90vh]">
             {/* Header */}
             <div className="flex items-center justify-between px-5 py-3.5 border-b border-zinc-100 dark:border-[#2A2F3D] shrink-0">
               <div>
@@ -297,7 +297,7 @@ export default function CreateChannelModal({
                         {selectedUsers.length > 0 && (
                           <span
                             className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${isMultiUser
-                                ? 'bg-indigo-50 text-indigo-600 dark:bg-indigo-950/40 dark:text-indigo-400'
+                                ? 'bg-[var(--color-primary-light)] text-[var(--color-primary)] dark:bg-[var(--color-primary-light)] dark:text-[var(--color-primary)]'
                                 : 'bg-blue-50 text-[#4C8DFF] dark:bg-blue-950/40 dark:text-blue-400'
                               }`}
                           >
@@ -367,11 +367,11 @@ export default function CreateChannelModal({
                               <div
                                 key={uId}
                                 onClick={() => handleToggleUser(user)}
-                                className={`flex items-center justify-between p-2 rounded-md transition-colors cursor-pointer select-none ${isSelected
+                                className={`focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40 flex items-center justify-between p-2 rounded-md transition-colors cursor-pointer select-none ${isSelected
                                     ? 'bg-blue-50/80 dark:bg-blue-950/30 text-zinc-900 dark:text-white'
                                     : 'hover:bg-zinc-50 dark:hover:bg-zinc-800/50 text-zinc-700 dark:text-zinc-300'
                                   }`}
-                              >
+                               role="button" tabIndex={0} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); (() => handleToggleUser(user))(e); } }}>
                                 <div className="flex items-center gap-2 min-w-0">
                                   <div className="w-6 h-6 rounded-full bg-zinc-200 dark:bg-zinc-700 text-zinc-700 dark:text-zinc-300 flex items-center justify-center text-[10px] font-bold shrink-0">
                                     {uName.charAt(0).toUpperCase()}

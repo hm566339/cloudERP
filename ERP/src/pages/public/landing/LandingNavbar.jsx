@@ -115,7 +115,7 @@ export default function LandingNavbar({ isAuthenticated, onOpenSignIn }) {
       <div className="fixed top-0 left-0 right-0 z-40 w-full">
         {/* Top Utility Ticker Bar */}
         <div
-          className={`relative bg-[#17191D] text-[#E5E7EB] text-[11px] px-8 sm:px-10 font-medium border-b border-[#343A43] flex items-center justify-center gap-2.5 transition-all duration-300 overflow-hidden ${showAnnouncement ? 'max-h-10 py-1.5 opacity-100' : 'max-h-0 py-0 opacity-0 pointer-events-none border-b-0'
+          className={`relative bg-[#17191D] text-[#E5E7EB] text-[11px] px-8 sm:px-10 font-medium border-b border-[#343A43] flex items-center justify-center gap-2.5 transition-colors duration-300 overflow-hidden ${showAnnouncement ? 'max-h-10 py-1.5 opacity-100' : 'max-h-0 py-0 opacity-0 pointer-events-none border-b-0'
             }`}
         >
           <span className="font-mono text-[10px] uppercase tracking-widest text-[#34B68A] font-bold shrink-0">
@@ -144,9 +144,9 @@ export default function LandingNavbar({ isAuthenticated, onOpenSignIn }) {
 
         {/* Main Architectural Command Bar */}
         <header
-          className={`relative w-full transition-all duration-300 border-b ${isScrolled
-              ? 'bg-[#F6F8FA]/95 dark:bg-[#17191D]/95 backdrop-blur-xl border-[#CBD3DC] dark:border-[#343A43] shadow-[0_8px_28px_-12px_rgba(15,23,42,0.12)] dark:shadow-[0_10px_30px_-10px_rgba(0,0,0,0.6)]'
-              : 'bg-[#F6F8FA]/80 dark:bg-[#17191D]/80 backdrop-blur-md border-[#CBD3DC]/75 dark:border-[#343A43]/70'
+          className={`relative w-full transition-colors duration-300 border-b ${isScrolled
+              ? 'bg-[#F6F8FA]/95 dark:bg-[#17191D]/95 border-[#CBD3DC] dark:border-[#343A43] shadow-[0_8px_28px_-12px_rgba(15,23,42,0.12)] dark:shadow-[0_10px_30px_-10px_rgba(0,0,0,0.6)]'
+              : 'bg-[#F6F8FA]/80 dark:bg-[#17191D]/80 border-[#CBD3DC]/75 dark:border-[#343A43]/70'
             }`}
         >
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-6">
@@ -158,7 +158,7 @@ export default function LandingNavbar({ isAuthenticated, onOpenSignIn }) {
                 className="h-8 w-auto object-contain transition-transform duration-200 group-hover:scale-[1.03]"
               />
               <div className="flex items-center gap-2.5">
-                <span className="font-display font-black text-sm sm:text-[15px] text-[#344454] dark:text-[#E5E7EB] tracking-tight leading-none">
+                <span className="font-display font-bold text-sm sm:text-[15px] text-[#344454] dark:text-[#E5E7EB] tracking-tight leading-none">
                   MARK2 ERP
                 </span>
                 <span className="hidden sm:inline-block h-4 w-px bg-[#CBD3DC] dark:bg-[#343A43]" />
@@ -243,7 +243,7 @@ export default function LandingNavbar({ isAuthenticated, onOpenSignIn }) {
 
                   <Link
                     to="/try-free"
-                    className="inline-flex items-center gap-1.5 px-4 h-9 rounded-lg bg-[#344454] dark:bg-[#34B68A] hover:bg-[#283542] dark:hover:bg-[#2CA17A] text-white dark:text-[#17191D] text-xs font-bold tracking-tight transition-all duration-150 shadow-xs group"
+                    className="inline-flex items-center gap-1.5 px-4 h-9 rounded-lg bg-[#344454] dark:bg-[#34B68A] hover:bg-[#283542] dark:hover:bg-[#2CA17A] text-white dark:text-[#17191D] text-xs font-bold tracking-tight transition-colors duration-150 shadow-xs group"
                   >
                     <span>Start Free Trial</span>
                     <ArrowUpRight size={14} className="text-[#34B68A] dark:text-[#17191D] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
@@ -286,12 +286,12 @@ export default function LandingNavbar({ isAuthenticated, onOpenSignIn }) {
 
           {/* Mobile Drawer */}
           {mobileMenuOpen && (
-            <div
+            <div aria-hidden="true"
               className="lg:hidden fixed inset-x-0 top-full mt-0 bottom-0 h-screen bg-black/60 backdrop-blur-sm z-40"
               onClick={() => setMobileMenuOpen(false)}
             >
               <div
-                className="bg-[#F6F8FA] dark:bg-[#17191D] border-b border-[#CBD3DC] dark:border-[#343A43] px-5 pt-4 pb-8 space-y-4 shadow-2xl text-[#344454] dark:text-white"
+                className="bg-[#F6F8FA] dark:bg-[#17191D] border-b border-[#CBD3DC] dark:border-[#343A43] px-5 pt-4 pb-8 space-y-4 shadow-sm text-[#344454] dark:text-white"
                 onClick={(e) => e.stopPropagation()}
               >
                 <div className="space-y-1">

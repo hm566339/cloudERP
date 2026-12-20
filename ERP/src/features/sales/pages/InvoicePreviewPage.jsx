@@ -93,7 +93,7 @@ export default function InvoicePreviewPage() {
   if (isLoading) {
     return (
       <div className="flex flex-col items-center justify-center h-full bg-zinc-50 dark:bg-[#0F1117] min-h-screen">
-        <Loader2 className="animate-spin text-indigo-600 dark:text-[#4C8DFF] mb-4" size={48} />
+        <Loader2 className="animate-spin text-[var(--color-primary)] dark:text-[#4C8DFF] mb-4" size={48} />
         <h2 className="text-lg font-semibold text-zinc-700 dark:text-[#A0A6B5]">Loading Order Details...</h2>
       </div>
     );
@@ -141,25 +141,25 @@ export default function InvoicePreviewPage() {
           <div className="flex flex-wrap items-center gap-3 flex-1 xl:justify-end">
             <div className="flex items-center gap-1.5">
               <label className="text-[8px] font-semibold text-zinc-700 dark:text-[#A0A6B5] whitespace-nowrap">Invoice No.</label>
-              <div className="input-field w-24 h-7 text-[8.8px] text-zinc-400 dark:text-[#6B7184] bg-zinc-50 dark:bg-[#1D212C] flex items-center cursor-not-allowed border border-zinc-200 dark:border-[#2A2F3D] rounded px-2 select-none">
+              <div className="input-field w-24 h-7 text-[10px] text-zinc-400 dark:text-[#6B7184] bg-zinc-50 dark:bg-[#1D212C] flex items-center cursor-not-allowed border border-zinc-200 dark:border-[#2A2F3D] rounded px-2 select-none">
                 Auto-generated
               </div>
             </div>
             <div className="flex items-center gap-1.5">
               <label className="text-[8px] font-semibold text-zinc-700 dark:text-[#A0A6B5] whitespace-nowrap">Date *</label>
-              <div className="input-field w-28 h-7 text-[8.8px] text-zinc-700 dark:text-[#E6E8EE] bg-zinc-50 dark:bg-[#1D212C] flex items-center border border-zinc-200 dark:border-[#2A2F3D] rounded px-2">
+              <div className="input-field w-28 h-7 text-[10px] text-zinc-700 dark:text-[#E6E8EE] bg-zinc-50 dark:bg-[#1D212C] flex items-center border border-zinc-200 dark:border-[#2A2F3D] rounded px-2">
                 {fmtDate(new Date())}
               </div>
             </div>
             <div className="flex items-center gap-1.5">
               <label className="text-[8px] font-semibold text-zinc-700 dark:text-[#A0A6B5] whitespace-nowrap">Due Date *</label>
-              <div className="input-field w-28 h-7 text-[8.8px] text-zinc-700 dark:text-[#E6E8EE] bg-zinc-50 dark:bg-[#1D212C] flex items-center border border-zinc-200 dark:border-[#2A2F3D] rounded px-2">
+              <div className="input-field w-28 h-7 text-[10px] text-zinc-700 dark:text-[#E6E8EE] bg-zinc-50 dark:bg-[#1D212C] flex items-center border border-zinc-200 dark:border-[#2A2F3D] rounded px-2">
                 {fmtDate(order.dueDate || new Date())}
               </div>
             </div>
             <div className="flex items-center gap-1.5">
               <label className="text-[8px] font-semibold text-zinc-700 dark:text-[#A0A6B5] whitespace-nowrap">Currency *</label>
-              <div className="input-field w-16 h-7 text-[8.8px] text-zinc-700 dark:text-[#E6E8EE] bg-zinc-50 dark:bg-[#1D212C] flex items-center border border-zinc-200 dark:border-[#2A2F3D] rounded px-2">
+              <div className="input-field w-16 h-7 text-[10px] text-zinc-700 dark:text-[#E6E8EE] bg-zinc-50 dark:bg-[#1D212C] flex items-center border border-zinc-200 dark:border-[#2A2F3D] rounded px-2">
                 {currency}
               </div>
             </div>
@@ -184,26 +184,26 @@ export default function InvoicePreviewPage() {
         <div className="w-full lg:w-[256px] flex-none p-2 bg-zinc-50/40 dark:bg-[#161922]/50 overflow-y-auto overflow-x-hidden flex flex-col gap-2">
           
           {/* 1. CUSTOMER DETAILS */}
-          <div className="flex-none border border-zinc-200 dark:border-[#2A2F3D] rounded-lg p-2.5 bg-white dark:bg-[#161922] shadow-2xs space-y-1.5">
+          <div className="flex-none border border-zinc-200 dark:border-[#2A2F3D] rounded-none p-2.5 bg-white dark:bg-[#161922] space-y-1.5">
             <div className="flex items-center justify-between pb-1 border-b border-zinc-100 dark:border-[#2A2F3D]">
               <h3 className="text-[8px] font-bold text-zinc-800 dark:text-[#E6E8EE] uppercase tracking-wider">Customer Details</h3>
             </div>
             <div className="space-y-2 pt-1">
               <div>
                 <label className="text-[8px] font-semibold text-zinc-700 dark:text-[#A0A6B5] block mb-1">Customer *</label>
-                <div className="input-field w-full min-h-[25.6px] text-[8.8px] text-zinc-700 dark:text-[#E6E8EE] bg-zinc-50 dark:bg-[#1D212C] flex items-center border border-zinc-200 dark:border-[#2A2F3D] rounded px-2 font-medium">
+                <div className="input-field w-full min-h-[25.6px] text-[10px] text-zinc-700 dark:text-[#E6E8EE] bg-zinc-50 dark:bg-[#1D212C] flex items-center border border-zinc-200 dark:border-[#2A2F3D] rounded px-2 font-medium">
                   {order.customer?.name || order.customerName || order.customerId}
                 </div>
               </div>
               <div>
                 <label className="text-[8px] font-semibold text-zinc-700 dark:text-[#A0A6B5] block mb-1">Delivery Address</label>
-                <div className="input-field w-full min-h-[38.4px] text-[8.8px] text-zinc-700 dark:text-[#E6E8EE] bg-zinc-50 dark:bg-[#1D212C] flex items-start border border-zinc-200 dark:border-[#2A2F3D] rounded px-2 py-1.5 whitespace-pre-wrap">
+                <div className="input-field w-full min-h-[38.4px] text-[10px] text-zinc-700 dark:text-[#E6E8EE] bg-zinc-50 dark:bg-[#1D212C] flex items-start border border-zinc-200 dark:border-[#2A2F3D] rounded px-2 py-1.5 whitespace-pre-wrap">
                   {getFormattedAddress(order.addresses?.delivery) || getFormattedAddress(order.addresses?.billing) || getFormattedAddress(order.customer?.deliveryAddress) || order.shippingAddress || order.deliveryAddressSnapshot || '—'}
                 </div>
               </div>
               <div>
                 <label className="text-[8px] font-semibold text-zinc-700 dark:text-[#A0A6B5] block mb-1">Place of Supply *</label>
-                <div className="input-field w-full h-8 text-[8.8px] text-zinc-700 dark:text-[#E6E8EE] bg-zinc-50 dark:bg-[#1D212C] flex items-center border border-zinc-200 dark:border-[#2A2F3D] rounded px-2">
+                <div className="input-field w-full h-8 text-[10px] text-zinc-700 dark:text-[#E6E8EE] bg-zinc-50 dark:bg-[#1D212C] flex items-center border border-zinc-200 dark:border-[#2A2F3D] rounded px-2">
                   {order.placeOfSupply || order.placeOfSupplyStateCode || order.addresses?.delivery?.state || order.addresses?.billing?.state || '—'}
                 </div>
               </div>
@@ -211,20 +211,20 @@ export default function InvoicePreviewPage() {
           </div>
 
           {/* 2. INVOICE TERMS */}
-          <div className="flex-none border border-zinc-200 dark:border-[#2A2F3D] rounded-lg p-2.5 bg-white dark:bg-[#161922] shadow-2xs space-y-1.5">
+          <div className="flex-none border border-zinc-200 dark:border-[#2A2F3D] rounded-none p-2.5 bg-white dark:bg-[#161922] space-y-1.5">
             <div className="flex items-center justify-between pb-1 border-b border-zinc-100 dark:border-[#2A2F3D]">
               <h3 className="text-[8px] font-bold text-zinc-800 dark:text-[#E6E8EE] uppercase tracking-wider">Invoice Terms</h3>
             </div>
             <div className="grid grid-cols-1 gap-2 pt-1">
               <div>
                 <label className="text-[8px] font-semibold text-zinc-700 dark:text-[#A0A6B5] block mb-1 truncate">Payment Terms</label>
-                <div className="input-field w-full min-h-[25.6px] text-[8.8px] text-zinc-700 dark:text-[#E6E8EE] bg-zinc-50 dark:bg-[#1D212C] flex items-center border border-zinc-200 dark:border-[#2A2F3D] rounded px-2">
+                <div className="input-field w-full min-h-[25.6px] text-[10px] text-zinc-700 dark:text-[#E6E8EE] bg-zinc-50 dark:bg-[#1D212C] flex items-center border border-zinc-200 dark:border-[#2A2F3D] rounded px-2">
                   {order.commercial?.paymentTerms || order.paymentTerms || '—'}
                 </div>
               </div>
               <div>
                 <label className="text-[8px] font-semibold text-zinc-700 dark:text-[#A0A6B5] block mb-1 truncate">Delivery Terms</label>
-                <div className="input-field w-full min-h-[25.6px] text-[8.8px] text-zinc-700 dark:text-[#E6E8EE] bg-zinc-50 dark:bg-[#1D212C] flex items-center border border-zinc-200 dark:border-[#2A2F3D] rounded px-2">
+                <div className="input-field w-full min-h-[25.6px] text-[10px] text-zinc-700 dark:text-[#E6E8EE] bg-zinc-50 dark:bg-[#1D212C] flex items-center border border-zinc-200 dark:border-[#2A2F3D] rounded px-2">
                   {order.commercial?.deliveryTerms || order.deliveryTerms || '—'}
                 </div>
               </div>
@@ -232,20 +232,20 @@ export default function InvoicePreviewPage() {
           </div>
 
           {/* 3. NOTES */}
-          <div className="flex-none border border-zinc-200 dark:border-[#2A2F3D] rounded-lg p-2.5 bg-white dark:bg-[#161922] shadow-2xs space-y-1.5 mb-2">
+          <div className="flex-none border border-zinc-200 dark:border-[#2A2F3D] rounded-none p-2.5 bg-white dark:bg-[#161922] space-y-1.5 mb-2">
             <div className="flex items-center justify-between pb-1 border-b border-zinc-100 dark:border-[#2A2F3D]">
               <h3 className="text-[8px] font-bold text-zinc-800 dark:text-[#E6E8EE] uppercase tracking-wider">Notes & Conditions</h3>
             </div>
             <div className="space-y-2 pt-1">
               <div>
-                <label className="text-[7.2px] font-semibold text-zinc-600 dark:text-[#A0A6B5] block mb-0.5">Notes</label>
-                <div className="input-field w-full min-h-[38.4px] text-[8.8px] text-zinc-700 dark:text-[#E6E8EE] bg-zinc-50 dark:bg-[#1D212C] flex items-start border border-zinc-200 dark:border-[#2A2F3D] rounded px-2 py-1.5 whitespace-pre-wrap">
+                <label className="text-[10px] font-semibold text-zinc-600 dark:text-[#A0A6B5] block mb-0.5">Notes</label>
+                <div className="input-field w-full min-h-[38.4px] text-[10px] text-zinc-700 dark:text-[#E6E8EE] bg-zinc-50 dark:bg-[#1D212C] flex items-start border border-zinc-200 dark:border-[#2A2F3D] rounded px-2 py-1.5 whitespace-pre-wrap">
                   {order.commercial?.notes || order.notes || '—'}
                 </div>
               </div>
               <div>
-                <label className="text-[7.2px] font-semibold text-zinc-600 dark:text-[#A0A6B5] block mb-0.5">Terms & Conditions</label>
-                <div className="input-field w-full min-h-[51.2px] text-[8.8px] text-zinc-700 dark:text-[#E6E8EE] bg-zinc-50 dark:bg-[#1D212C] flex items-start border border-zinc-200 dark:border-[#2A2F3D] rounded px-2 py-1.5 whitespace-pre-wrap">
+                <label className="text-[10px] font-semibold text-zinc-600 dark:text-[#A0A6B5] block mb-0.5">Terms & Conditions</label>
+                <div className="input-field w-full min-h-[51.2px] text-[10px] text-zinc-700 dark:text-[#E6E8EE] bg-zinc-50 dark:bg-[#1D212C] flex items-start border border-zinc-200 dark:border-[#2A2F3D] rounded px-2 py-1.5 whitespace-pre-wrap">
                   {order.commercial?.termsAndConditions || order.commercial?.terms || order.termsAndConditions || '—'}
                 </div>
               </div>
@@ -260,7 +260,7 @@ export default function InvoicePreviewPage() {
           <div className="px-4 py-2.5 bg-zinc-50/80 dark:bg-[#161922] border-b border-zinc-200 dark:border-[#2A2F3D] flex justify-between items-center flex-none sticky top-0 z-20">
             <div className="flex items-center gap-2">
               <h3 className="text-xs font-bold text-zinc-800 dark:text-[#E6E8EE] uppercase tracking-wider">Items</h3>
-              <span className="text-[8.8px] font-medium text-zinc-500 dark:text-[#A0A6B5] bg-white dark:bg-[#1D212C] px-2 py-0.5 rounded-full border border-zinc-200 dark:border-[#2A2F3D]">
+              <span className="text-[10px] font-medium text-zinc-500 dark:text-[#A0A6B5] bg-white dark:bg-[#1D212C] px-2 py-0.5 rounded-full border border-zinc-200 dark:border-[#2A2F3D]">
                 {order.items?.length || 0} {(order.items?.length === 1) ? 'item' : 'items'}
               </span>
             </div>
@@ -385,44 +385,44 @@ export default function InvoicePreviewPage() {
           
           {/* 4. Right-Side Bottom: INVOICE SUMMARY */}
           <div className="p-4 border-t border-zinc-200 dark:border-[#2A2F3D] bg-zinc-50/40 dark:bg-[#161922]/50 mt-auto flex-none">
-            <div className="bg-white dark:bg-[#161922] p-3.5 rounded-xl border border-zinc-200 dark:border-[#2A2F3D] flex flex-col justify-between shadow-2xs space-y-2.5">
+            <div className="bg-white dark:bg-[#161922] p-3.5 rounded-none border border-zinc-200 dark:border-[#2A2F3D] flex flex-col justify-between space-y-2.5">
               <div className="flex items-center justify-between pb-2 border-b border-zinc-100 dark:border-[#2A2F3D]">
                 <h3 className="text-xs font-bold text-zinc-800 dark:text-[#E6E8EE] uppercase tracking-wider">Invoice Summary</h3>
               </div>
               
               <div className="space-y-2">
-                <div className="flex justify-between items-center text-[9.6px]">
+                <div className="flex justify-between items-center text-[11px]">
                   <span className="text-zinc-600 dark:text-[#A0A6B5] font-medium">Sub Total</span>
                   <span className="font-semibold text-zinc-800 dark:text-[#E6E8EE]">{fmtCurr(order.amounts?.subtotal ?? order.subtotal ?? order.subTotal)}</span>
                 </div>
                 
-                <div className="flex justify-between items-center text-[9.6px]">
+                <div className="flex justify-between items-center text-[11px]">
                   <span className="text-zinc-600 dark:text-[#A0A6B5] font-medium">Freight Charges</span>
                   <div className="flex items-center gap-1.5">
                     <span className="text-xs text-zinc-500 dark:text-[#6B7184] font-medium">₹</span>
-                    <div className="input-field w-24 h-8 text-right font-semibold text-zinc-800 dark:text-[#E6E8EE] text-[9.6px] bg-zinc-50 dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] flex items-center justify-end px-2">
+                    <div className="input-field w-24 h-8 text-right font-semibold text-zinc-800 dark:text-[#E6E8EE] text-[11px] bg-zinc-50 dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] flex items-center justify-end px-2">
                       {order.amounts?.freight != null ? fmt(order.amounts.freight) : (order.freightCharges || '0.00')}
                     </div>
                   </div>
                 </div>
 
-                <div className="flex justify-between items-center text-[9.6px]">
+                <div className="flex justify-between items-center text-[11px]">
                   <span className="text-zinc-600 dark:text-[#A0A6B5] font-medium">Other Charges</span>
                   <div className="flex items-center gap-1.5">
                     <span className="text-xs text-zinc-500 dark:text-[#6B7184] font-medium">₹</span>
-                    <div className="input-field w-24 h-8 text-right font-semibold text-zinc-800 dark:text-[#E6E8EE] text-[9.6px] bg-zinc-50 dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] flex items-center justify-end px-2">
+                    <div className="input-field w-24 h-8 text-right font-semibold text-zinc-800 dark:text-[#E6E8EE] text-[11px] bg-zinc-50 dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] flex items-center justify-end px-2">
                       {order.amounts?.otherCharges != null ? fmt(order.amounts.otherCharges) : (order.otherCharges || '0.00')}
                     </div>
                   </div>
                 </div>
 
-                <div className="flex justify-between items-center text-[9.6px]">
+                <div className="flex justify-between items-center text-[11px]">
                   <span className="text-zinc-600 dark:text-[#A0A6B5] font-medium">Tax Amount</span>
                   <span className="text-zinc-800 dark:text-[#E6E8EE] font-semibold">{fmtCurr(order.amounts?.tax ?? order.taxAmount ?? order.totalTaxAmount)}</span>
                 </div>
 
                 {(order.amounts?.roundOff !== 0 && order.roundOff !== 0) && (
-                  <div className="flex justify-between items-center text-[9.6px]">
+                  <div className="flex justify-between items-center text-[11px]">
                     <span className="text-zinc-600 dark:text-[#A0A6B5] font-medium">Round Off</span>
                     <span className="text-zinc-700 dark:text-[#E6E8EE] font-medium">{fmtCurr(order.amounts?.roundOff ?? order.roundOff)}</span>
                   </div>
@@ -430,7 +430,7 @@ export default function InvoicePreviewPage() {
 
                 <div className="pt-2.5 border-t border-zinc-200 dark:border-[#2A2F3D] flex justify-between items-center">
                   <span className="text-sm font-bold text-zinc-900 dark:text-[#E6E8EE]">Grand Total</span>
-                  <span className="text-base font-black text-indigo-600 dark:text-[#4C8DFF]">{fmtCurr(order.amounts?.total ?? order.totalAmount ?? order.grandTotal)}</span>
+                  <span className="text-base font-bold text-[var(--color-primary)] dark:text-[#4C8DFF]">{fmtCurr(order.amounts?.total ?? order.totalAmount ?? order.grandTotal)}</span>
                 </div>
               </div>
             </div>
@@ -443,11 +443,11 @@ export default function InvoicePreviewPage() {
       <div className="flex justify-between items-center p-3 border-t border-zinc-200 dark:border-[#2A2F3D] bg-zinc-100 dark:bg-[#161922] flex-none">
         <div className="flex items-center gap-6 px-2">
           <label className="flex items-center gap-2 cursor-not-allowed group opacity-50">
-            <input type="checkbox" disabled className="w-4 h-4 rounded border-zinc-300 dark:border-[#2A2F3D] text-indigo-600 cursor-not-allowed" />
+            <input type="checkbox" disabled className="w-4 h-4 rounded border-zinc-300 dark:border-[#2A2F3D] text-[var(--color-primary)] cursor-not-allowed" />
             <span className="text-xs font-medium text-zinc-600 dark:text-[#A0A6B5]">Download PDF</span>
           </label>
           <label className="flex items-center gap-2 cursor-not-allowed group opacity-50">
-            <input type="checkbox" disabled className="w-4 h-4 rounded border-zinc-300 dark:border-[#2A2F3D] text-indigo-600 cursor-not-allowed" />
+            <input type="checkbox" disabled className="w-4 h-4 rounded border-zinc-300 dark:border-[#2A2F3D] text-[var(--color-primary)] cursor-not-allowed" />
             <span className="text-xs font-medium text-zinc-600 dark:text-[#A0A6B5]">Send Email</span>
           </label>
           <button type="button" disabled className="flex items-center gap-1.5 text-xs font-semibold text-zinc-400 dark:text-[#6B7184] cursor-not-allowed opacity-50">

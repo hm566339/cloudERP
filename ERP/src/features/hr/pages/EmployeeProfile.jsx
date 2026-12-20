@@ -4,6 +4,9 @@ import { UserCheck, ArrowLeft, User, Phone, FileText, History } from 'lucide-rea
 import PageHeader from '../../../components/common/PageHeader';
 import ModuleTabs from '../../../components/module-tabs';
 import { Button } from '../../../components/common';
+import DetailsSection from '../../../components/common/DetailsSection';
+import KeyValueGrid from '../../../components/common/KeyValueGrid';
+import PageContainer from '../../../components/layout/PageContainer';
 import HrResourceTab from '../components/HrResourceTab';
 import HrStatusBadge from '../components/HrStatusBadge';
 import useHrPermissions from '../hooks/useHrPermissions';
@@ -33,7 +36,7 @@ export default function EmployeeProfile() {
   const employee = empRes?.data || empRes;
 
   return (
-    <div className="flex flex-col h-full bg-[var(--color-bg-base)] dark:bg-[var(--color-bg-base)] animate-in fade-in">
+    <div className="flex flex-col min-h-full bg-[var(--color-bg)]">
       <PageHeader
         title={employee?.fullName ? `Employee: ${employee.fullName}` : 'Employee Profiles & Records'}
         description="View masked statutory details and manage personal profiles, emergency contacts, documents, and employment history."
@@ -47,16 +50,20 @@ export default function EmployeeProfile() {
 
       <ModuleTabs tabs={SUB_TABS} module="HR" activeTab={activeTab} onTabChange={setActiveTab} />
 
-      <div className="flex-1 p-6 overflow-hidden flex flex-col gap-4 min-h-0">
+      <PageContainer maxWidth="w-full" className="gap-0">
         {employee && (
-          <div className="rounded-xl border border-zinc-200 dark:border-[#2A2F3D] bg-white dark:bg-[#161922] p-4 grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
-            <div><span className="text-zinc-500 block">Employee Code</span><span className="font-mono font-bold">{employee.employeeCode}</span></div>
-            <div><span className="text-zinc-500 block">Work Email</span><span className="font-semibold">{employee.workEmail || '-'}</span></div>
-            <div><span className="text-zinc-500 block">PAN (Masked)</span><span className="font-mono">{employee.panMasked || '-'}</span></div>
-            <div><span className="text-zinc-500 block">Bank A/C (Masked)</span><span className="font-mono">{employee.bankAccountMasked || '-'}</span></div>
-            <div><span className="text-zinc-500 block">Status</span><HrStatusBadge status={employee.status || 'ACTIVE'} /></div>
-            <div><span className="text-zinc-500 block">Joining Date</span><span>{employee.joiningDate || '-'}</span></div>
-          </div>
+          <DetailsSection title="Employee Summary" icon={UserCheck}>
+            <KeyValueGrid
+              items={[
+                { label: 'Employee Code', value: employee.employeeCode, mono: true },
+                { label: 'Work Email', value: employee.workEmail },
+                { label: 'PAN (Masked)', value: employee.panMasked, mono: true },
+                { label: 'Bank A/C (Masked)', value: employee.bankAccountMasked, mono: true },
+                { label: 'Status', value: <HrStatusBadge status={employee.status || 'ACTIVE'} /> },
+                { label: 'Joining Date', value: employee.joiningDate },
+              ]}
+            />
+          </DetailsSection>
         )}
 
         {activeTab === 'profiles' && (
@@ -187,7 +194,7 @@ export default function EmployeeProfile() {
             ]}
           />
         )}
-      </div>
+      </PageContainer>
     </div>
   );
 }

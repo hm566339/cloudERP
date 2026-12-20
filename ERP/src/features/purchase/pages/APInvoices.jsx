@@ -75,31 +75,31 @@ const PurchaseInvoiceOverview = ({ inv }) => {
       </div>
 
       <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-7 gap-4">
-        <div className="bg-white dark:bg-card-dark p-3 rounded-lg border border-zinc-200/70 dark:border-border-dark shadow-2xs">
+        <div className="bg-white dark:bg-card-dark p-3 rounded-none border border-zinc-200/70 dark:border-border-dark">
           <p className="text-[10px] font-bold uppercase tracking-wider text-zinc-400 dark:text-[#6B7184]">Grand Total</p>
           <p className="text-sm font-bold text-zinc-900 mt-1 font-mono">{curr} {fmt(inv.totalAmount ?? inv.grandTotal)}</p>
         </div>
-        <div className="bg-white dark:bg-card-dark p-3 rounded-lg border border-zinc-200/70 dark:border-border-dark shadow-2xs">
+        <div className="bg-white dark:bg-card-dark p-3 rounded-none border border-zinc-200/70 dark:border-border-dark">
           <p className="text-[10px] font-bold uppercase tracking-wider text-zinc-400 dark:text-[#6B7184]">Outstanding</p>
           <p className="text-sm font-bold text-rose-600 mt-1 font-mono">{curr} {fmt(inv.outstandingAmount ?? inv.outstanding)}</p>
         </div>
-        <div className="bg-white dark:bg-card-dark p-3 rounded-lg border border-zinc-200/70 dark:border-border-dark shadow-2xs">
+        <div className="bg-white dark:bg-card-dark p-3 rounded-none border border-zinc-200/70 dark:border-border-dark">
           <p className="text-[10px] font-bold uppercase tracking-wider text-zinc-400 dark:text-[#6B7184]">Payment %</p>
           <p className="text-sm font-bold text-emerald-600 mt-1">{inv.paymentPercentage ?? 0}%</p>
         </div>
-        <div className="bg-white dark:bg-card-dark p-3 rounded-lg border border-zinc-200/70 dark:border-border-dark shadow-2xs">
+        <div className="bg-white dark:bg-card-dark p-3 rounded-none border border-zinc-200/70 dark:border-border-dark">
           <p className="text-[10px] font-bold uppercase tracking-wider text-zinc-400 dark:text-[#6B7184]">Item Count</p>
           <p className="text-sm font-medium text-zinc-900 mt-1">{inv.itemCount || (inv.items?.length) || 0}</p>
         </div>
-        <div className="bg-white dark:bg-card-dark p-3 rounded-lg border border-zinc-200/70 dark:border-border-dark shadow-2xs">
+        <div className="bg-white dark:bg-card-dark p-3 rounded-none border border-zinc-200/70 dark:border-border-dark">
           <p className="text-[10px] font-bold uppercase tracking-wider text-zinc-400 dark:text-[#6B7184]">Days Outstanding</p>
           <p className="text-sm font-medium text-zinc-900 mt-1">{inv.daysOutstanding || 0} days</p>
         </div>
-        <div className="bg-white dark:bg-card-dark p-3 rounded-lg border border-zinc-200/70 dark:border-border-dark shadow-2xs">
+        <div className="bg-white dark:bg-card-dark p-3 rounded-none border border-zinc-200/70 dark:border-border-dark">
           <p className="text-[10px] font-bold uppercase tracking-wider text-zinc-400 dark:text-[#6B7184]">Days Overdue</p>
           <p className="text-sm font-medium text-zinc-900 mt-1">{inv.daysOverdue || 0} days</p>
         </div>
-        <div className="bg-white dark:bg-card-dark p-3 rounded-lg border border-zinc-200/70 dark:border-border-dark shadow-2xs">
+        <div className="bg-white dark:bg-card-dark p-3 rounded-none border border-zinc-200/70 dark:border-border-dark">
           <p className="text-[10px] font-bold uppercase tracking-wider text-zinc-400 dark:text-[#6B7184]">Currency</p>
           <p className="text-sm font-medium text-zinc-900 mt-1">{curr}</p>
         </div>
@@ -365,7 +365,7 @@ export default function APInvoices() {
       'aria-label': 'View Details',
       icon: <Eye size={14} />,
       onClick: () => navigate(buildPath(`/accounts/purchases/invoices/${inv.id}`)),
-      className: 'text-zinc-600 hover:text-indigo-600'
+      className: 'text-zinc-600 hover:text-[var(--color-primary)]'
     });
 
     if ((inv.status === 'DRAFT' || inv.status === 'PENDING_APPROVAL') && canUpdate) {
@@ -419,9 +419,9 @@ export default function APInvoices() {
         label: 'Post to GL',
         tooltip: 'Post to GL',
         'aria-label': 'Post to GL',
-        icon: <ArrowRightCircle size={14} className="text-purple-600" />,
+        icon: <ArrowRightCircle size={14} className="text-[var(--color-primary)]" />,
         onClick: () => handleAction('Post', postMutation, inv.id, 'Are you sure you want to post this invoice to the General Ledger?'),
-        className: 'text-purple-600 hover:text-purple-700'
+        className: 'text-[var(--color-primary)] hover:text-[var(--color-primary)]'
       });
     }
 
@@ -467,9 +467,9 @@ export default function APInvoices() {
         label: 'View Vendor Ledger',
         tooltip: 'View Vendor Ledger',
         'aria-label': 'View Vendor Ledger',
-        icon: <BookOpen size={14} className="text-indigo-600" />,
+        icon: <BookOpen size={14} className="text-[var(--color-primary)]" />,
         onClick: () => navigate(buildPath(`/accounts/ledger/vendor/${inv.vendorId}`)),
-        className: 'text-indigo-600 hover:text-indigo-700'
+        className: 'text-[var(--color-primary)] hover:text-[var(--color-primary)]'
       });
     }
 
@@ -542,15 +542,15 @@ export default function APInvoices() {
       render: (val, row) => (
         <div className="flex items-center gap-2">
           <FileText size={14} className="text-zinc-400 shrink-0" />
-          <span
+          <button type="button"
             onClick={(e) => {
               e.stopPropagation();
               navigate(buildPath(`/accounts/purchases/invoices/${row.id}`));
             }}
-            className="font-mono text-xs font-semibold text-primary hover:underline cursor-pointer"
+            className="text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40 font-mono text-xs font-semibold text-primary hover:underline cursor-pointer"
           >
             {row.invoiceNo || row.invoiceNumber || '-'}
-          </span>
+          </button>
           {row.audit && <AuditLogHover audit={row.audit} />}
         </div>
       )
@@ -777,7 +777,7 @@ export default function APInvoices() {
   }), [filters]);
 
   return (
-    <div className="flex-1 flex flex-col min-h-[calc(100vh-6.5rem)] h-full bg-zinc-50/50 dark:bg-[#0F1117]">
+    <div className="flex-1 flex flex-col min-h-[calc(100vh-6.5rem)] h-full bg-zinc-50/50 dark:bg-[#0F1117] min-w-0 min-h-0">
       {/* Top Header */}
       <PageHeader
         title="Purchase Invoices"
@@ -798,7 +798,7 @@ export default function APInvoices() {
       <ModuleTabs tabs={purchaseTabs} />
 
       {/* Main Content Area */}
-      <div className="flex-1 p-6 overflow-hidden flex flex-col min-h-0">
+ <div className="flex-1 overflow-hidden flex flex-col min-h-0 min-w-0">
         <DataTable
           selectable
           rowKey="id"

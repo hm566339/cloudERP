@@ -297,7 +297,7 @@ export default function WarehouseManagement() {
       permission: { module: 'WAREHOUSES', action: 'UPDATE' },
       onClick: (row) => handleEdit(row),
       tooltip: 'Edit',
-      className: 'hover:text-indigo-600 hover:bg-indigo-50'
+      className: 'hover:text-[var(--color-primary)] hover:bg-[var(--color-primary-light)]'
     },
     {
       key: 'delete',
@@ -346,7 +346,7 @@ export default function WarehouseManagement() {
   );
 
   return (
-    <div className="flex flex-col h-full bg-zinc-50/50 dark:bg-[#0F1117]">
+    <div className="flex flex-col h-full bg-zinc-50/50 dark:bg-[#0F1117] min-w-0 min-h-0">
       <PageHeader
         title="Warehouse Management"
         description="Manage physical storage locations, capacities, and types"
@@ -360,7 +360,7 @@ export default function WarehouseManagement() {
         </RequirePermission>
       </PageHeader>
 
-      <div className="flex-1 p-6 overflow-hidden flex flex-col">
+ <div className="flex-1 overflow-hidden flex flex-col min-w-0 min-h-0">
         <DataTable
           selectable
           selectedRows={selectedRows}

@@ -11,14 +11,15 @@ import React from 'react';
  */
 export default function PageContainer({
   children,
-  maxWidth = 'w-full', // 'max-w-7xl' | 'w-full' | 'max-w-5xl' | 'max-w-6xl'
+  maxWidth = 'w-full', // 'max-w-7xl' | 'wide' | 'w-full' | 'max-w-5xl' | 'max-w-6xl'
   className = '',
   fullHeight = false,
   ...props
 }) {
+  const resolvedMaxWidth = maxWidth === 'wide' ? 'max-w-7xl 3xl:max-w-[1800px]' : maxWidth;
   return (
     <div
-      className={`w-full ${maxWidth} mx-auto px-4 py-4 sm:px-6 sm:py-5 flex flex-col ${
+      className={`w-full ${resolvedMaxWidth} mx-auto flex flex-col ${
         fullHeight ? 'h-full min-h-0' : ''
       } ${className}`}
       {...props}

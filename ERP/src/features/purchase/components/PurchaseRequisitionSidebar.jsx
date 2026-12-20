@@ -17,8 +17,8 @@ export default function PurchaseRequisitionSidebar({
   const cardTitle = 'text-[8px] font-bold text-zinc-800 dark:text-[#E6E8EE] uppercase tracking-wider';
   const label = 'text-[8px] font-semibold text-zinc-700 dark:text-[#A0A6B5] block mb-1';
   const field = (hasErr = false) =>
-    `input-field w-full h-8 text-[8.8px] text-zinc-700 dark:text-[#E6E8EE] bg-white dark:bg-[#1D212C] dark:border-[#2A2F3D] ${hasErr ? 'border-rose-300' : ''}`;
-  const errText = 'text-[7.2px] text-rose-600 dark:text-rose-400 mt-0.5 font-medium';
+    `input-field w-full h-8 text-[10px] text-zinc-700 dark:text-[#E6E8EE] bg-white dark:bg-[#1D212C] dark:border-[#2A2F3D] ${hasErr ? 'border-rose-300' : ''}`;
+  const errText = 'text-[10px] text-rose-600 dark:text-rose-400 mt-0.5 font-medium';
 
   return (
     <div className="w-full lg:w-[300px] xl:w-[320px] flex-none p-2.5 sm:p-3 bg-zinc-50/40 dark:bg-[#0F1117] overflow-y-auto overflow-x-hidden sm:grid sm:grid-cols-2 lg:flex lg:flex-col gap-2.5 sm:gap-3">
@@ -151,11 +151,11 @@ export default function PurchaseRequisitionSidebar({
           <h3 className={cardTitle}>Request Details</h3>
         </div>
         <div className="space-y-2">
-          <div className="flex justify-between items-center text-[9.6px]">
+          <div className="flex justify-between items-center text-[11px]">
             <span className="text-zinc-600 dark:text-[#A0A6B5] font-medium">Total Items</span>
             <span className="font-semibold text-zinc-800 dark:text-[#E6E8EE]">{items.length}</span>
           </div>
-          <div className="flex justify-between items-center text-[9.6px]">
+          <div className="flex justify-between items-center text-[11px]">
             <span className="text-zinc-600 dark:text-[#A0A6B5] font-medium">Pending Approval</span>
             <span className="font-semibold text-zinc-800 dark:text-[#E6E8EE]">0</span>
           </div>

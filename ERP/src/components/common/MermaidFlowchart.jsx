@@ -290,14 +290,14 @@ export default function MermaidFlowchart({ code }) {
   return (
     <div className="my-3 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] overflow-hidden shadow-2xs">
       <div className="flex items-center justify-between px-3 py-1.5 bg-[var(--color-surface-2)] border-b border-[var(--color-border)]">
-        <span className="inline-flex items-center gap-1.5 text-[10.5px] font-semibold text-[var(--color-text-secondary)]">
+        <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--color-text-secondary)]">
           <GitBranch size={12} className="text-[var(--color-primary)]" />
           Flowchart ({layout.direction === 'LR' ? 'Left to Right' : 'Top to Bottom'})
         </span>
         <button
           type="button"
           onClick={() => setShowSource((v) => !v)}
-          className="inline-flex items-center gap-1 text-[10.5px] font-medium text-[var(--color-text-muted)] hover:text-[var(--color-text-primary)]"
+          className="inline-flex items-center gap-1 text-xs font-medium text-[var(--color-text-muted)] hover:text-[var(--color-text-primary)]"
         >
           <Code2 size={11} />
           {showSource ? 'Diagram' : 'Code'}

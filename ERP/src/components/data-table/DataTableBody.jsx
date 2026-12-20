@@ -131,7 +131,7 @@ export default function DataTableBody({
     return (
       <div className={`flex-1 min-h-0 min-w-0 flex flex-col ${tableClassName}`}>
         {/* ── DESKTOP & TABLET TABLE (>= 640px, EXACT ORIGINAL PRESERVED) ── */}
-        <div className="hidden sm:block flex-1 overflow-auto min-h-0 min-w-0 custom-scrollbar touch-scroll">
+        <div className="hidden sm:block flex-1 overflow-auto min-h-0 min-w-0 custom-scrollbar">
           <table className="w-full text-left text-sm whitespace-nowrap" aria-label="Data table">
             <thead className="bg-[var(--color-table-header)] dark:bg-[#161922] border-b border-[var(--color-border)] dark:border-[#2A2F3D] text-[var(--color-text-primary)] dark:text-[#A0A6B5] font-semibold sticky top-0 z-20">
               <tr>
@@ -363,24 +363,27 @@ export default function DataTableBody({
                         <div
                           key={key}
                           onClick={onRowClick ? (e) => onRowClick(row, index, e) : undefined}
-                          className={`p-3.5 rounded-xl border bg-white dark:bg-[#161922] shadow-2xs space-y-2.5 transition-all ${onRowClick ? 'cursor-pointer active:scale-[0.99]' : ''
+                          className={`focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40 p-3.5 rounded-xl border bg-white dark:bg-[#161922] shadow-2xs space-y-2.5 transition-colors ${onRowClick ? 'cursor-pointer active:scale-[0.99]' : ''
                             } ${isSelected
                               ? 'border-primary dark:border-[#4C8DFF] ring-2 ring-primary/20 dark:ring-[#4C8DFF]/20 bg-primary/[0.02] dark:bg-[#4C8DFF]/[0.03]'
                               : 'border-zinc-200/80 dark:border-[#2A2F3D] hover:border-zinc-300 dark:hover:border-[#3A4154]'
                             }`}
-                        >
+                         role="button" tabIndex={0} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onRowClick ? (e) => onRowClick(row, index, e) : undefined(e); } }}>
                               {/* 1. Card Top Bar: Selection Checkbox, Index Badge, Code Badge, Status Badge & 3-Dot Action Menu */}
                               <div className="flex items-center justify-between gap-2 border-b border-zinc-100 dark:border-[#2A2F3D]/60 pb-2">
                                 <div className="flex items-center gap-1.5 min-w-0 flex-1">
                                   {/* Checkbox with generous touch area */}
                                   {selectable && (
                                     <div
-                                      className="p-1 -m-1 flex items-center justify-center shrink-0 cursor-pointer"
+                                      className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40 p-1 -m-1 flex items-center justify-center shrink-0 cursor-pointer"
                                       onClick={(e) => {
                                         e.stopPropagation();
                                         onSelectRow && onSelectRow(key, row, e);
                                       }}
-                                    >
+                                     role="button" tabIndex={0} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); ((e) => {
+                                        e.stopPropagation();
+                                        onSelectRow && onSelectRow(key, row, e);
+                                      })(e); } }}>
                                       <input
                                         type="checkbox"
                                         checked={Boolean(isSelected)}
@@ -450,7 +453,7 @@ export default function DataTableBody({
 
                                       return (
                                         <div key={colKey} className="space-y-0.5 min-w-0">
-                                          <span className="text-[9.5px] uppercase font-bold text-zinc-400 dark:text-[#6B7184] tracking-wider block truncate">
+                                          <span className="text-[11px] uppercase font-bold text-zinc-400 dark:text-[#6B7184] tracking-wider block truncate">
                                             {col.label || col.header || colKey}
                                           </span>
                                             <div className="text-zinc-800 dark:text-[#E6E8EE] font-medium text-xs">

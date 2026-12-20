@@ -151,7 +151,16 @@ export default function AccountCategories() {
       label: 'Category Name',
       sortable: true,
       render: (val, row) => (
-        <span className="font-semibold text-zinc-900 dark:text-[#E6E8EE]">{row.name || '-'}</span>
+        <button
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation();
+            navigate(buildPath(`/accounts/masters/account-categories/${row.id}`));
+          }}
+          className="font-semibold text-zinc-900 dark:text-[#E6E8EE] hover:text-[var(--color-primary)] hover:underline text-left cursor-pointer"
+        >
+          {row.name || '-'}
+        </button>
       )
     },
     {
@@ -254,7 +263,7 @@ export default function AccountCategories() {
       icon: Edit,
       onClick: (row) => handleOpenFormModal(row),
       tooltip: 'Edit',
-      className: 'hover:text-indigo-600 dark:hover:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-indigo-500/10'
+      className: 'hover:text-[var(--color-primary)] dark:hover:text-[var(--color-primary)] hover:bg-[var(--color-primary-light)] dark:hover:bg-[var(--color-primary-light)]'
     },
     {
       key: 'delete',
@@ -268,7 +277,7 @@ export default function AccountCategories() {
 
   // Sub-row drawer renderer
   const renderExpandedRow = (category) => (
-    <div className="p-4 bg-white dark:bg-[#161922] border border-zinc-100 dark:border-[#2A2F3D] rounded-lg shadow-2xs">
+    <div className="p-4 bg-white dark:bg-[#161922] border border-zinc-100 dark:border-[#2A2F3D] rounded-none">
       <div className="flex items-center justify-between mb-4 pb-3 border-b border-zinc-100 dark:border-[#2A2F3D]">
         <div>
           <h3 className="text-base font-bold text-zinc-900 dark:text-[#E6E8EE]">{category.name}</h3>
@@ -319,7 +328,7 @@ export default function AccountCategories() {
   );
 
   return (
-    <div className="flex flex-col h-full bg-zinc-50/50 dark:bg-[#0F1117]">
+    <div className="flex flex-col h-full bg-zinc-50/50 dark:bg-[#0F1117] min-w-0 min-h-0">
       <PageHeader
         title="Account Categories"
         description="Manage account categories"
@@ -334,7 +343,7 @@ export default function AccountCategories() {
       </PageHeader>
 
       {/* Main Content Area */}
-      <div className="flex-1 p-6 overflow-hidden flex flex-col">
+ <div className="flex-1 overflow-hidden flex flex-col min-w-0 min-h-0">
         <DataTable
           selectable
           selectedRows={selectedRows}
@@ -344,7 +353,6 @@ export default function AccountCategories() {
           rowKey="id"
           loading={isLoading}
           isRefreshing={isFetching}
-          onRowClick={(row) => navigate(buildPath(`/accounts/masters/account-categories/${row.id}`))}
 
           // Search
           searchable

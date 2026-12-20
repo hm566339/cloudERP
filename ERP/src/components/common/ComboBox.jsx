@@ -14,7 +14,7 @@ export default function ComboBox({
   required = false,
   onSearchChange,
   serverSideSearch = false,
-  inputClassName = "w-full h-9 pl-8 pr-8 bg-white dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] rounded-lg text-[10.4px] text-zinc-800 dark:text-[#E6E8EE] placeholder-zinc-400 dark:placeholder-[#6B7184] focus:border-zinc-400 dark:focus:border-[#4C8DFF] focus:ring-1 focus:ring-zinc-900/10 dark:focus:ring-[#4C8DFF]/20 outline-none transition-all"
+  inputClassName = "w-full h-9 pl-8 pr-8 bg-white dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] rounded-lg text-xs text-zinc-800 dark:text-[#E6E8EE] placeholder-zinc-400 dark:placeholder-[#6B7184] focus:border-zinc-400 dark:focus:border-[#4C8DFF] focus:ring-1 focus:ring-zinc-900/10 dark:focus:ring-[#4C8DFF]/20 outline-none transition-colors"
 }) {
   const [isFocused, setIsFocused] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
@@ -93,7 +93,7 @@ export default function ComboBox({
   return (
     <div className={`relative group ${isFocused ? 'z-50' : 'z-10'}`} ref={containerRef}>
       {label && (
-        <label className="text-[8.8px] font-bold text-zinc-500 dark:text-[#A0A6B5] uppercase tracking-wider mb-1 block">
+        <label className="text-[10px] font-bold text-zinc-500 dark:text-[#A0A6B5] uppercase tracking-wider mb-1 block">
           {label} {required && '*'}
         </label>
       )}
@@ -144,8 +144,7 @@ export default function ComboBox({
           <div className="py-1">
             {filteredOptions.length === 0 && !showCreateOption && (
               <div className="py-6 text-center text-sm text-zinc-500 dark:text-[#6B7184]">
-                <p className="text-base mb-1">😕</p>
-                No options found
+                                No options found
               </div>
             )}
             {filteredOptions.map((option) => (
@@ -157,11 +156,11 @@ export default function ComboBox({
                 className={`w-full flex items-center gap-3 px-3 py-2 hover:bg-zinc-50 dark:hover:bg-[#222736] text-left transition-colors ${value === option.value ? 'bg-blue-50/50 dark:bg-[#4C8DFF]/15' : ''}`}
               >
                 <div className="min-w-0 flex-1">
-                  <div className={`text-[10.4px] truncate ${value === option.value ? 'font-semibold text-blue-700 dark:text-[#4C8DFF]' : 'text-zinc-900 dark:text-[#E6E8EE] font-medium'}`}>
+                  <div className={`text-xs truncate ${value === option.value ? 'font-semibold text-blue-700 dark:text-[#4C8DFF]' : 'text-zinc-900 dark:text-[#E6E8EE] font-medium'}`}>
                     {option.label}
                   </div>
                   {option.subLabel && (
-                    <div className="text-[8.8px] text-zinc-500 dark:text-[#A0A6B5] truncate mt-0.5">
+                    <div className="text-[10px] text-zinc-500 dark:text-[#A0A6B5] truncate mt-0.5">
                       {option.subLabel}
                     </div>
                   )}
@@ -181,11 +180,11 @@ export default function ComboBox({
                 >
                   <Plus size={16} className="text-zinc-600 dark:text-[#A0A6B5] mt-0.5 shrink-0" />
                   <div className="min-w-0 flex-1">
-                    <div className="font-semibold text-zinc-900 dark:text-[#E6E8EE] text-[10.4px] truncate">
+                    <div className="font-semibold text-zinc-900 dark:text-[#E6E8EE] text-xs truncate">
                       {searchTerm ? (createTitle ? createTitle(searchTerm) : `Create "${searchTerm}"`) : (createSubtext || 'Create new')}
                     </div>
                     {searchTerm && createSubtext && (
-                      <div className="text-[8.8px] text-zinc-500 dark:text-[#A0A6B5] mt-0.5 truncate">
+                      <div className="text-[10px] text-zinc-500 dark:text-[#A0A6B5] mt-0.5 truncate">
                         {createSubtext}
                       </div>
                     )}

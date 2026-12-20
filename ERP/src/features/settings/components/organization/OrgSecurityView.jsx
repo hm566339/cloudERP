@@ -117,7 +117,7 @@ export default function OrgSecurityView({
   };
 
   return (
-          <div className="flex flex-col h-full bg-zinc-50/50 dark:bg-[#0F1117]">
+          <div className="flex flex-col h-full bg-[var(--color-surface)]">
             <PageHeader
               title="Security & Authentication"
               description="Configure organization password policies, session lifetimes, and two-factor authentication"
@@ -144,13 +144,13 @@ export default function OrgSecurityView({
         </PageHeader>
 
                   {/* Main Content Area */}
-                  <div className="flex-1 p-6 overflow-y-auto space-y-6 w-full">
+                  <div className="flex-1 p-0 overflow-y-auto space-y-0 w-full">
                     <form onSubmit={handleSubmit} className="space-y-6">
                       {/* Policy 1: Two-Factor Authentication Card */}
-                      <div className="bg-white dark:bg-[#161922] p-6 rounded-2xl border border-zinc-200 dark:border-[#2A2F3D] shadow-xs space-y-4">
+                      <div className="bg-white dark:bg-[#161922] p-3 rounded-none border border-zinc-200 dark:border-[#2A2F3D] space-y-4">
                         <div className="flex items-center justify-between">
                           <div className="flex items-center gap-3">
-                            <div className="p-2.5 rounded-xl bg-blue-50 dark:bg-blue-950/40 text-blue-600">
+                            <div className="p-2 rounded-md bg-blue-50 dark:bg-blue-950/40 text-blue-600">
                               <ShieldCheck size={22} />
                             </div>
                             <div>
@@ -170,13 +170,13 @@ export default function OrgSecurityView({
                               onChange={(e) => setTwoFactorRequired(e.target.checked)}
                               className="sr-only peer"
                             />
-                            <div className="w-11 h-6 bg-zinc-200 peer-focus:outline-none rounded-full peer dark:bg-zinc-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-zinc-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary"></div>
+                            <div className="w-11 h-6 bg-zinc-200 peer-focus:outline-none rounded-full peer dark:bg-zinc-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-zinc-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-colors peer-checked:bg-primary"></div>
                           </label>
                         </div>
           </div>
 
                       {/* Policy 2: Password Policy Card */}
-                      <div className="bg-white dark:bg-[#161922] p-6 rounded-2xl border border-zinc-200 dark:border-[#2A2F3D] shadow-xs space-y-4">
+                      <div className="bg-white dark:bg-[#161922] p-3 rounded-none border border-zinc-200 dark:border-[#2A2F3D] space-y-4">
                         <h3 className="text-sm font-bold text-zinc-900 dark:text-zinc-100 uppercase tracking-wider pb-3 border-b border-zinc-100 dark:border-zinc-800">
                           Password Policy & Complexity
                         </h3>
@@ -253,7 +253,7 @@ export default function OrgSecurityView({
                       </div>
 
                       {/* Policy 3: Session & Lockout Card */}
-                      <div className="bg-white dark:bg-[#161922] p-6 rounded-2xl border border-zinc-200 dark:border-[#2A2F3D] shadow-xs space-y-4">
+                      <div className="bg-white dark:bg-[#161922] p-3 rounded-none border border-zinc-200 dark:border-[#2A2F3D] space-y-4">
                         <h3 className="text-sm font-bold text-zinc-900 dark:text-zinc-100 uppercase tracking-wider pb-3 border-b border-zinc-100 dark:border-zinc-800">
                           Session Lifetime & Account Lockout
                         </h3>
@@ -323,7 +323,7 @@ export default function OrgSecurityView({
                   </div>
 
                       {/* Active Sessions List */}
-                      <div className="bg-white dark:bg-[#161922] p-6 rounded-2xl border border-zinc-200 dark:border-[#2A2F3D] shadow-xs space-y-4">
+                      <div className="bg-white dark:bg-[#161922] p-3 rounded-none border border-zinc-200 dark:border-[#2A2F3D] space-y-4">
                         <div className="flex items-center justify-between pb-3 border-b border-zinc-100 dark:border-zinc-800">
                           <div className="flex items-center gap-2">
                               <Activity size={18} className="text-zinc-600 dark:text-zinc-400" />
@@ -338,7 +338,7 @@ export default function OrgSecurityView({
                             {activeSessions.map((sess) => (
                               <div
                                 key={sess.id}
-                                className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 rounded-xl bg-zinc-50 dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800 text-xs"
+                                className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-2.5 rounded-md bg-[var(--color-surface-2)]/60 border border-[var(--color-border)] text-xs"
                               >
                                 <div className="space-y-0.5">
                                   <div className="flex items-center gap-2">

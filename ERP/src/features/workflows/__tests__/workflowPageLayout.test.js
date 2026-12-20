@@ -146,4 +146,27 @@ describe('Workflow & Approvals Full Page Scrolling & Layout Constraint Verificat
       'ApprovalRequestsPage must have h-full overflow-y-auto'
     );
   });
+
+  it('8. Workflow settings routes (/settings/workflow) are excluded from isFullHeightPage so they scroll normally', () => {
+    const ownerLayoutContent = fs.readFileSync(
+      path.resolve(process.cwd(), 'src/layouts/OwnerLayout.jsx'),
+      'utf8'
+    );
+
+    for (const [name, content] of [
+      ['CompanyLayout', companyLayoutContent],
+      ['AccountantLayout', accountantLayoutContent],
+      ['OwnerLayout', ownerLayoutContent],
+    ]) {
+      assert.ok(
+        content.includes("location.pathname.includes('/settings/workflow')"),
+        `${name} must exclude /settings/workflow from isFullHeightPage`
+      );
+      assert.match(
+        content,
+        /!isWorkflowSettingsPage\s*&&\s*\(/,
+        `${name} must guard workflow isFullHeightPage check with !isWorkflowSettingsPage`
+      );
+    }
+  });
 });

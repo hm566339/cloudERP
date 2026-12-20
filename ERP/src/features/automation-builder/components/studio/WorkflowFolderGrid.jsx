@@ -72,7 +72,7 @@ export function WorkflowFolderGrid({
     return (
       <section
         aria-label={`${openedFolder} folder contents`}
-        className="flex-1 flex flex-col bg-white/80 dark:bg-[#161922]/70 border border-zinc-200 dark:border-[#2A2F3D] rounded-xl overflow-hidden"
+        className="flex-1 flex flex-col bg-[var(--color-surface)] rounded-none overflow-hidden"
       >
         {/* Explorer Breadcrumb Header */}
         <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 bg-zinc-50/90 dark:bg-[#1D212C]/90 border-b border-zinc-200 dark:border-[#2A2F3D]">
@@ -155,7 +155,7 @@ export function WorkflowFolderGrid({
             )}
           </div>
         ) : (
-          <div className="p-4 grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+          <div className="p-3 grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
             {folderWorkflows.map((wf) => (
               <WorkflowTemplateCard
                 key={wf.id}
@@ -178,9 +178,9 @@ export function WorkflowFolderGrid({
   return (
     <div
       aria-label="Workflow folders explorer grid"
-      className="flex-1 flex flex-col bg-white/70 dark:bg-[#161922]/60 border border-zinc-200 dark:border-[#2A2F3D] rounded-xl p-5"
+      className="flex-1 flex flex-col bg-[var(--color-surface)] rounded-none p-0"
     >
-      <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3">
+      <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-0">
         {folderGroups.map(({ folder, workflows }) => {
           const canDelete = Boolean(onDeleteFolder) && isDeletableCustomFolder(folder);
           const count = workflows.length;
@@ -197,7 +197,7 @@ export function WorkflowFolderGrid({
                 }
               }}
               aria-label={`Open ${folder} folder (${count} ${count === 1 ? 'workflow' : 'workflows'})`}
-              className="group relative flex flex-col items-center p-4 rounded-xl border border-transparent hover:border-zinc-200 dark:hover:border-[#2A2F3D] hover:bg-zinc-50/90 dark:hover:bg-[#1D212C] hover:shadow-xs transition-all cursor-pointer select-none focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)]/30"
+              className="group relative flex flex-col items-center p-4 rounded-none border-r border-b border-[var(--color-border)] bg-[var(--color-surface)] hover:bg-[var(--color-surface-2)]/60 transition-colors cursor-pointer select-none focus:outline-none focus:ring-2 focus:ring-inset focus:ring-[var(--color-primary)]/30"
             >
               {canDelete && (
                 <button

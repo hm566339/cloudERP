@@ -219,7 +219,16 @@ export default function CustomerManagement() {
       label: 'Customer Name',
       sortable: true,
       render: (val, row) => (
-        <span className="font-semibold text-zinc-900">{row.customerName || '-'}</span>
+        <button
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation();
+            navigate(buildPath(`/accounts/masters/customers/${row.id}`));
+          }}
+          className="font-semibold text-zinc-900 dark:text-[#E6E8EE] hover:text-[var(--color-primary)] hover:underline text-left cursor-pointer"
+        >
+          {row.customerName || '-'}
+        </button>
       )
     },
     {
@@ -387,7 +396,7 @@ export default function CustomerManagement() {
       permission: { module: 'CUSTOMERS', action: 'UPDATE' },
       onClick: (row) => handleEdit(row),
       tooltip: 'Edit',
-      className: 'hover:text-indigo-600 hover:bg-indigo-50'
+      className: 'hover:text-[var(--color-primary)] hover:bg-[var(--color-primary-light)]'
     },
     {
       key: 'delete',
@@ -479,7 +488,7 @@ export default function CustomerManagement() {
   };
 
           return (
-          <div className="flex flex-col h-full bg-zinc-50/50 dark:bg-[#0F1117]">
+          <div className="flex flex-col h-full bg-zinc-50/50 dark:bg-[#0F1117] min-w-0 min-h-0">
             <PageHeader
               title="Customer Management"
               description="Manage customer accounts, balances, and profiles"
@@ -493,7 +502,7 @@ export default function CustomerManagement() {
             </PageHeader>
 
             {/* Main Content Area */}
-              <div className="flex-1 p-2.5 sm:p-4 md:p-6 overflow-hidden flex flex-col min-h-0">
+ <div className="flex-1 overflow-hidden flex flex-col min-h-0 min-w-0">
                 <DataTable
                   permissionFeature="CUSTOMERS"
                   selectable

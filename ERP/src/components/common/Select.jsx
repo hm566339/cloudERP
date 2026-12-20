@@ -51,7 +51,7 @@ const Select = React.forwardRef(function Select(
           onChange={onChange}
           disabled={disabled}
           style={{ backgroundImage: 'none', ...props.style }}
-          className={`w-full appearance-none [background-image:none] bg-none bg-white dark:bg-[#1D212C] rounded-lg border font-medium text-zinc-900 dark:text-[#E6E8EE] transition-all duration-150 outline-none cursor-pointer disabled:bg-zinc-50 dark:disabled:bg-[#161922] disabled:text-zinc-400 dark:disabled:text-[#6B7184] disabled:cursor-not-allowed ${
+          className={`w-full appearance-none [background-image:none] bg-none bg-white dark:bg-[#1D212C] rounded-lg border font-medium text-zinc-900 dark:text-[#E6E8EE] transition-colors duration-150 outline-none cursor-pointer disabled:bg-zinc-50 dark:disabled:bg-[#161922] disabled:text-zinc-400 dark:disabled:text-[#6B7184] disabled:cursor-not-allowed ${
             error
               ? 'border-rose-400 dark:border-[#F0616D] focus:border-rose-500 dark:focus:border-[#F0616D] focus:ring-2 focus:ring-rose-500/10 dark:focus:ring-[#F0616D]/20'
               : 'border-zinc-200 dark:border-[#2A2F3D] hover:border-zinc-300 dark:hover:border-[#3A4154] focus:border-zinc-400 dark:focus:border-[#4C8DFF] focus:ring-2 focus:ring-zinc-900/5 dark:focus:ring-[#4C8DFF]/20'

@@ -56,7 +56,7 @@ export default function LeadAttributionSection({ lead }) {
 
           <div className="p-4 rounded-xl bg-zinc-50 dark:bg-[#1D212C] border border-zinc-200/70 dark:border-[#2A2F3D] space-y-2">
             <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5]">
-              <Megaphone size={14} className="text-purple-600" />
+              <Megaphone size={14} className="text-[var(--color-primary)]" />
               Marketing Campaign
             </div>
             <p className="text-base font-bold text-zinc-900 dark:text-[#E6E8EE]">
@@ -131,7 +131,7 @@ export default function LeadAttributionSection({ lead }) {
 
           {/* Channel-Specific Opt-Outs */}
           <div className="pt-2">
-            <p className="text-[8.5px] font-bold uppercase tracking-wider text-zinc-400 dark:text-[#6B7184] mb-3">
+            <p className="text-[10px] font-bold uppercase tracking-wider text-zinc-400 dark:text-[#6B7184] mb-3">
               Channel Opt-Out Preferences
             </p>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">

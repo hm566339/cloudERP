@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
+import { useLocation } from 'react-router-dom';
 import { Plus, AlertCircle, Key } from 'lucide-react';
 import { useAppDispatch } from '../../../app/hooks';
 import { addAlert } from '../../notifications/notificationSlice';
@@ -10,9 +11,12 @@ import ModuleTabs, { securityTabs } from '../../../components/module-tabs';
 import DataTable from '../../../components/data-table/DataTable';
 import DataTableStatusBadge from '../../../components/data-table/DataTableStatusBadge';
 import PermissionGuard from '../../../components/common/PermissionGuard';
+import SettingsNavbar from '../../../components/settings/SettingsNavbar';
 
 export default function PermissionList() {
   const dispatch = useAppDispatch();
+  const location = useLocation();
+  const isSecuritySettings = location.pathname.includes('/settings/security');
 
   const [permissions, setPermissions] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -122,7 +126,7 @@ export default function PermissionList() {
       label: 'Action',
       sortable: true,
       render: (val, row) => (
-        <span className="text-xs font-bold text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded border border-indigo-100">
+        <span className="text-xs font-bold text-[var(--color-primary)] bg-[var(--color-primary-light)] px-2 py-0.5 rounded border border-[var(--color-primary)]/40">
           {row.action}
         </span>
       )
@@ -190,7 +194,8 @@ export default function PermissionList() {
   };
 
   return (
-    <div className="flex flex-col h-full bg-zinc-50/50 dark:bg-[#0F1117] relative">
+    <div className="flex flex-col h-full bg-[var(--color-surface)] relative min-w-0 min-h-0">
+      {isSecuritySettings && <SettingsNavbar activeTab="module_sso" />}
       <PageHeader
         title="User Permissions"
         description="Manage permission definitions and action-level access controls."
@@ -208,7 +213,7 @@ export default function PermissionList() {
       
       <ModuleTabs tabs={securityTabs} activeKey="user-permissions" />
 
-      <div className="flex-1 p-6 overflow-hidden flex flex-col">
+ <div className="flex-1 overflow-hidden flex flex-col min-w-0 min-h-0">
         <DataTable
           permissionFeature="PERMISSION"
           showIndex

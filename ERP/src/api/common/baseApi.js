@@ -275,6 +275,7 @@ const axiosBaseQuery =
           params: safeParams,
           headers,
           responseType,
+          _skipGlobal5xxAlert: true,
         });
 
         let finalData = result.data;

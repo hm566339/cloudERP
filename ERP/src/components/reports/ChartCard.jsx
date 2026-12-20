@@ -96,6 +96,14 @@ function ChartCard({
     return () => observer.disconnect();
   }, []);
 
+  const hasNonZeroData =
+    Array.isArray(data) &&
+    data.length > 0 &&
+    (dataKeys.length === 0 ||
+      data.some((row) =>
+        dataKeys.some((key) => Number(row?.[key] ?? 0) !== 0)
+      ));
+
   const renderChart = () => {
     if (loading) {
       return (
@@ -106,29 +114,36 @@ function ChartCard({
       );
     }
 
-    if (!data || data.length === 0) {
+    if (!hasNonZeroData) {
       return (
-        <div className="h-full flex flex-col items-center justify-center text-zinc-400">
-          <BarChart3 size={32} className="opacity-50 mb-2" />
-          <p className="text-sm font-medium">No data available for chart</p>
+        <div className="h-full flex flex-col items-center justify-center text-[var(--color-text-muted)]">
+          <BarChart3 size={28} className="opacity-45 mb-2" />
+          <p className="text-xs font-medium">No activity recorded yet</p>
         </div>
       );
     }
 
     const commonProps = {
       data,
-      margin: { top: 10, right: 10, left: -20, bottom: 0 }
+      margin: { top: 10, right: 12, left: 0, bottom: 0 }
     };
 
     const tooltipStyle = {
-      backgroundColor: 'var(--color-surface-elevated, #F7F7F0)',
-      borderColor: 'var(--color-border, #D5D8CA)',
-      color: 'var(--color-text-primary, #2E3D28)',
+      backgroundColor: 'var(--color-surface-elevated, var(--color-surface))',
+      borderColor: 'var(--color-border)',
+      color: 'var(--color-text-primary)',
       borderRadius: '8px',
-      boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)',
+      fontSize: '12px',
+      boxShadow: '0 4px 12px -2px rgb(0 0 0 / 0.12)',
     };
-    const axisTick = { fontSize: 12, fill: 'var(--color-text-secondary, #485942)' };
-    const gridStroke = 'var(--color-border, #D5D8CA)';
+    const axisTick = { fontSize: 11, fill: 'var(--color-text-muted)' };
+    const gridStroke = 'var(--color-border)';
+    const formatYAxis = (v) => {
+      if (typeof v !== 'number') return v;
+      if (Math.abs(v) >= 100000) return `${(v / 100000).toFixed(1)}L`;
+      if (Math.abs(v) >= 1000) return `${(v / 1000).toFixed(1)}k`;
+      return v;
+    };
 
     switch (type) {
       case 'area':
@@ -143,16 +158,19 @@ function ChartCard({
               ))}
             </defs>
             <CartesianGrid strokeDasharray="3 3" vertical={false} stroke={gridStroke} />
-            <XAxis dataKey={xAxisKey} tick={axisTick} stroke={gridStroke} />
-            <YAxis tick={axisTick} stroke={gridStroke} />
+            <XAxis dataKey={xAxisKey} tick={axisTick} stroke={gridStroke} tickLine={false} />
+            <YAxis tick={axisTick} stroke={gridStroke} tickLine={false} axisLine={false} width={44} tickFormatter={formatYAxis} />
             <Tooltip contentStyle={tooltipStyle} />
-            <Legend wrapperStyle={{ color: 'var(--color-text-secondary, #485942)' }} />
+            {dataKeys.length > 1 && <Legend wrapperStyle={{ color: 'var(--color-text-secondary)', fontSize: '12px' }} />}
             {dataKeys.map((key, i) => (
               <Area 
                 key={key} 
                 type="monotone" 
                 dataKey={key} 
                 stroke={colors[i % colors.length]} 
+                strokeWidth={2}
+                dot={{ r: 3, fill: colors[i % colors.length], strokeWidth: 0 }}
+                activeDot={{ r: 5 }}
                 fillOpacity={1} 
                 fill={`url(#color-${key})`} 
                 isAnimationActive={false}
@@ -164,10 +182,10 @@ function ChartCard({
         return (
           <LineChart {...commonProps}>
             <CartesianGrid strokeDasharray="3 3" vertical={false} stroke={gridStroke} />
-            <XAxis dataKey={xAxisKey} tick={axisTick} stroke={gridStroke} />
-            <YAxis tick={axisTick} stroke={gridStroke} />
+            <XAxis dataKey={xAxisKey} tick={axisTick} stroke={gridStroke} tickLine={false} />
+            <YAxis tick={axisTick} stroke={gridStroke} tickLine={false} axisLine={false} width={44} tickFormatter={formatYAxis} />
             <Tooltip contentStyle={tooltipStyle} />
-            <Legend wrapperStyle={{ color: 'var(--color-text-secondary, #485942)' }} />
+            {dataKeys.length > 1 && <Legend wrapperStyle={{ color: 'var(--color-text-secondary)', fontSize: '12px' }} />}
             {dataKeys.map((key, i) => (
               <Line 
                 key={key} 
@@ -187,16 +205,17 @@ function ChartCard({
         return (
           <BarChart {...commonProps}>
             <CartesianGrid strokeDasharray="3 3" vertical={false} stroke={gridStroke} />
-            <XAxis dataKey={xAxisKey} tick={axisTick} stroke={gridStroke} />
-            <YAxis tick={axisTick} stroke={gridStroke} />
-            <Tooltip cursor={{ fill: 'transparent' }} contentStyle={tooltipStyle} />
-            <Legend wrapperStyle={{ color: 'var(--color-text-secondary, #485942)' }} />
+            <XAxis dataKey={xAxisKey} tick={axisTick} stroke={gridStroke} tickLine={false} />
+            <YAxis tick={axisTick} stroke={gridStroke} tickLine={false} axisLine={false} width={44} tickFormatter={formatYAxis} />
+            <Tooltip cursor={{ fill: 'var(--color-surface-2)', opacity: 0.5 }} contentStyle={tooltipStyle} />
+            {dataKeys.length > 1 && <Legend wrapperStyle={{ color: 'var(--color-text-secondary)', fontSize: '12px' }} />}
             {dataKeys.map((key, i) => (
               <Bar 
                 key={key} 
                 dataKey={key} 
                 fill={colors[i % colors.length]} 
-                radius={[4, 4, 0, 0]} 
+                radius={[6, 6, 0, 0]} 
+                maxBarSize={44}
                 isAnimationActive={false}
               />
             ))}
@@ -206,17 +225,19 @@ function ChartCard({
   };
 
   return (
-    <div className="bg-[#F7F7F0] dark:bg-[#161922] rounded-xl border border-[#D5D8CA] dark:border-[#2A2F3D] shadow-sm p-4 flex flex-col h-full min-w-0">
-      <div className="mb-3">
-        <h3 className="text-sm font-bold text-[#2E3D28] dark:text-[#E6E8EE]">{title}</h3>
-        {description && <p className="text-xs text-[#485942] dark:text-[#A0A6B5] mt-1">{description}</p>}
+    <div className="bg-[var(--color-surface)] rounded-none p-3 flex flex-col h-full min-w-0">
+      <div className="mb-2 flex items-center justify-between gap-2">
+        <div>
+          <h3 className="text-sm font-semibold text-[var(--color-text-primary)]">{title}</h3>
+          {description && <p className="text-xs text-[var(--color-text-muted)] mt-0.5">{description}</p>}
+        </div>
       </div>
       <div 
         ref={containerRef}
-        style={{ height: `${height}px`, minHeight: `${height}px`, minWidth: 0 }} 
-        className="w-full relative overflow-hidden"
+        style={!loading && !hasNonZeroData ? undefined : { height: `${height}px`, minHeight: `${height}px`, minWidth: 0 }} 
+        className={`w-full relative overflow-hidden ${!loading && !hasNonZeroData ? 'h-24' : ''}`}
       >
-        {!loading && data && data.length > 0 && hasDimensions ? (
+        {!loading && hasNonZeroData && hasDimensions ? (
           <ResponsiveContainer width="100%" height={height} minWidth={0} minHeight={height}>
             {renderChart()}
           </ResponsiveContainer>

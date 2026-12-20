@@ -266,7 +266,7 @@ export default function NotificationBell({ companyId: propCompanyId }) {
       case 'QUOTATION':
         return <FileText className="w-3.5 h-3.5 text-emerald-600" />;
       case 'WORKFLOW':
-        return <Zap className="w-3.5 h-3.5 text-purple-500" />;
+        return <Zap className="w-3.5 h-3.5 text-[var(--color-primary)]" />;
       case 'SYSTEM':
       default:
         return <Bell className="w-3.5 h-3.5 text-amber-500" />;
@@ -360,12 +360,12 @@ export default function NotificationBell({ companyId: propCompanyId }) {
                   <div
                     key={notif.id}
                     onClick={() => handleNotificationClick(notif)}
-                    className={`p-3 flex items-start gap-3 transition-colors cursor-pointer select-none ${
+                    className={`focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40 p-3 flex items-start gap-3 transition-colors cursor-pointer select-none ${
                       isUnread
                         ? 'bg-blue-50/40 dark:bg-blue-950/20 hover:bg-blue-50/70 dark:hover:bg-blue-950/30'
                         : 'hover:bg-zinc-50 dark:hover:bg-zinc-800/40 bg-white dark:bg-[#161922]'
                     }`}
-                  >
+                   role="button" tabIndex={0} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); (() => handleNotificationClick(notif))(e); } }}>
                     {/* Type Icon */}
                     <div className="w-7 h-7 rounded-lg bg-zinc-100 dark:bg-zinc-800 flex items-center justify-center shrink-0 mt-0.5">
                       {getNotificationIcon(notif.type)}

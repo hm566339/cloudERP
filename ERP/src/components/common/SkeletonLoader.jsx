@@ -211,7 +211,7 @@ export function PageLoader({ message = 'Loading…', className = '' }) {
 
       {/* Clean Modern Message & Progress */}
       <div className="flex flex-col items-center gap-2">
-        <div className="flex items-center gap-1.5 text-[11.5px] font-semibold text-zinc-700 dark:text-[#E6E8EE] tracking-wider uppercase font-sans">
+        <div className="flex items-center gap-1.5 text-xs font-semibold text-zinc-700 dark:text-[#E6E8EE] tracking-wider uppercase font-sans">
           <span>{cleanMessage}</span>
           <span className="flex gap-1" aria-hidden="true">
             <span className="w-1 h-1 bg-sky-500 rounded-full animate-bounce" style={{ animationDelay: '0ms' }} />

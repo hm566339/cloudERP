@@ -39,20 +39,20 @@ export default function GstPeriodFilter({
   };
 
   return (
-    <div className={`bg-white dark:bg-card-dark rounded-xl border border-zinc-200 dark:border-border-dark shadow-xs p-4 space-y-3 ${className}`}>
+    <div className={`bg-white dark:bg-card-dark rounded-none border border-zinc-200 dark:border-border-dark p-4 space-y-3 ${className}`}>
       <form onSubmit={handleSubmit}>
         <div className="flex flex-wrap items-end justify-between gap-3">
           {/* Left Grid: Month, Year, GSTIN */}
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3 flex-1 items-end min-w-[280px]">
             {/* Return Month */}
             <div>
-              <label className="text-[8.8px] font-bold text-zinc-500 dark:text-[#A0A6B5] uppercase tracking-wider mb-1 block">
+              <label className="text-[10px] font-bold text-zinc-500 dark:text-[#A0A6B5] uppercase tracking-wider mb-1 block">
                 Return Month
               </label>
               <CustomSelect
                 value={period?.month || 1}
                 onChange={(e) => onPeriodChange && onPeriodChange({ ...period, month: Number(e.target.value) })}
-                className="w-full h-9 px-3 bg-white dark:bg-surface-dark border border-zinc-200 dark:border-border-dark rounded-lg text-[10.4px] font-medium text-zinc-800 dark:text-[#E6E8EE] focus:border-primary dark:focus:border-primary/60 outline-none transition-all cursor-pointer"
+                className="w-full h-9 px-3 bg-white dark:bg-surface-dark border border-zinc-200 dark:border-border-dark rounded-lg text-xs font-medium text-zinc-800 dark:text-[#E6E8EE] focus:border-primary dark:focus:border-primary/60 outline-none transition-colors cursor-pointer"
               >
                 {MONTHS.map((m, idx) => (
                   <option key={m} value={idx + 1}>{m}</option>
@@ -62,13 +62,13 @@ export default function GstPeriodFilter({
 
             {/* Return Year */}
             <div>
-              <label className="text-[8.8px] font-bold text-zinc-500 dark:text-[#A0A6B5] uppercase tracking-wider mb-1 block">
+              <label className="text-[10px] font-bold text-zinc-500 dark:text-[#A0A6B5] uppercase tracking-wider mb-1 block">
                 Return Year
               </label>
               <CustomSelect
                 value={period?.year || currentYear}
                 onChange={(e) => onPeriodChange && onPeriodChange({ ...period, year: Number(e.target.value) })}
-                className="w-full h-9 px-3 bg-white dark:bg-surface-dark border border-zinc-200 dark:border-border-dark rounded-lg text-[10.4px] font-medium text-zinc-800 dark:text-[#E6E8EE] focus:border-primary dark:focus:border-primary/60 outline-none transition-all cursor-pointer"
+                className="w-full h-9 px-3 bg-white dark:bg-surface-dark border border-zinc-200 dark:border-border-dark rounded-lg text-xs font-medium text-zinc-800 dark:text-[#E6E8EE] focus:border-primary dark:focus:border-primary/60 outline-none transition-colors cursor-pointer"
               >
                 {years.map((y) => (
                   <option key={y} value={y}>{y}</option>
@@ -79,7 +79,7 @@ export default function GstPeriodFilter({
             {/* GSTIN (Optional) */}
             {showGstin && (
               <div>
-                <label className="text-[8.8px] font-bold text-zinc-500 dark:text-[#A0A6B5] uppercase tracking-wider mb-1 block">
+                <label className="text-[10px] font-bold text-zinc-500 dark:text-[#A0A6B5] uppercase tracking-wider mb-1 block">
                   GSTIN (Optional)
                 </label>
                 <input
@@ -88,7 +88,7 @@ export default function GstPeriodFilter({
                   onChange={(e) => onGstinChange && onGstinChange(e.target.value)}
                   placeholder="e.g. 27AABCU9603R1ZM"
                   maxLength={15}
-                  className="w-full h-9 px-3 bg-white dark:bg-surface-dark border border-zinc-200 dark:border-border-dark rounded-lg text-[10.4px] text-zinc-800 dark:text-[#E6E8EE] placeholder-zinc-400 dark:placeholder-zinc-500 focus:border-primary dark:focus:border-primary/60 outline-none transition-all"
+                  className="w-full h-9 px-3 bg-white dark:bg-surface-dark border border-zinc-200 dark:border-border-dark rounded-lg text-xs text-zinc-800 dark:text-[#E6E8EE] placeholder-zinc-400 dark:placeholder-zinc-500 focus:border-primary dark:focus:border-primary/60 outline-none transition-colors"
                 />
               </div>
             )}
@@ -99,7 +99,7 @@ export default function GstPeriodFilter({
             <button
               type="submit"
               disabled={isLoading}
-              className="btn-primary h-9 px-4 text-[10.4px] font-semibold flex items-center gap-1.5 shadow-2xs active:scale-95 disabled:opacity-50"
+              className="btn-primary h-9 px-4 text-xs font-semibold flex items-center gap-1.5 shadow-2xs active:scale-95 disabled:opacity-50"
             >
               {isLoading ? <RefreshCw size={14} className="animate-spin" /> : <Search size={14} />}
               <span>{isLoading ? 'Loading…' : searchButtonText}</span>
@@ -109,7 +109,7 @@ export default function GstPeriodFilter({
               <button
                 type="button"
                 onClick={onReset}
-                className="btn-secondary h-9 px-3 text-[10.4px] font-semibold bg-white dark:bg-surface-dark border border-zinc-200 dark:border-border-dark text-zinc-700 dark:text-[#E6E8EE] hover:bg-zinc-50 dark:hover:bg-hover-dark/40 rounded-lg transition-all flex items-center gap-1.5 active:scale-95 shadow-2xs"
+                className="btn-secondary h-9 px-3 text-xs font-semibold bg-white dark:bg-surface-dark border border-zinc-200 dark:border-border-dark text-zinc-700 dark:text-[#E6E8EE] hover:bg-zinc-50 dark:hover:bg-hover-dark/40 rounded-lg transition-colors flex items-center gap-1.5 active:scale-95 shadow-2xs"
                 title="Reset Filters"
               >
                 <RotateCcw size={14} />
@@ -121,7 +121,7 @@ export default function GstPeriodFilter({
               <button
                 type="button"
                 onClick={onToggleAdvanced}
-                className={`h-9 px-3 text-[10.4px] font-semibold rounded-lg border transition-all flex items-center gap-1.5 active:scale-95 ${
+                className={`h-9 px-3 text-xs font-semibold rounded-lg border transition-colors flex items-center gap-1.5 active:scale-95 ${
                   showAdvanced || advancedCount > 0
                     ? 'bg-zinc-100 border-zinc-300 text-zinc-900 shadow-xs dark:bg-hover-dark dark:border-primary/50 dark:text-[#E6E8EE]'
                     : 'bg-white dark:bg-surface-dark border-zinc-200 dark:border-border-dark text-zinc-700 dark:text-[#A0A6B5] hover:bg-zinc-50 dark:hover:bg-hover-dark/40 shadow-2xs'
@@ -130,7 +130,7 @@ export default function GstPeriodFilter({
                 <Filter size={14} />
                 <span>Advanced</span>
                 {advancedCount > 0 && (
-                  <span className="w-4 h-4 rounded-full bg-zinc-900 text-white dark:bg-primary text-[8.8px] flex items-center justify-center font-bold ml-0.5">
+                  <span className="w-4 h-4 rounded-full bg-zinc-900 text-white dark:bg-primary text-[10px] flex items-center justify-center font-bold ml-0.5">
                     {advancedCount}
                   </span>
                 )}
@@ -145,7 +145,7 @@ export default function GstPeriodFilter({
           <div className="pt-3 mt-3 border-t border-zinc-100 dark:border-border-dark animate-fade-in">
             <div className="bg-zinc-50/70 dark:bg-surface-dark/60 p-4 rounded-xl border border-zinc-200/80 dark:border-border-dark space-y-3">
               <div className="flex items-center justify-between">
-                <span className="text-[9.6px] font-bold text-zinc-700 dark:text-zinc-200 uppercase tracking-wider flex items-center gap-1.5">
+                <span className="text-[11px] font-bold text-zinc-700 dark:text-zinc-200 uppercase tracking-wider flex items-center gap-1.5">
                   <Filter size={13} className="text-zinc-500 dark:text-zinc-400" />
                   Additional Filter Parameters
                 </span>

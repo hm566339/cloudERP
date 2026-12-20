@@ -118,8 +118,8 @@ export function AutomationExecutionDetailPage() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 p-6 md:p-8 text-slate-900 dark:text-slate-100">
-      <div className="max-w-6xl mx-auto space-y-6">
+    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 p-3 md:p-8 text-slate-900 dark:text-slate-100">
+      <div className="w-full space-y-0">
         {/* Back navigation & actions */}
         <div className="flex items-center justify-between gap-4">
           <button
@@ -160,7 +160,7 @@ export function AutomationExecutionDetailPage() {
         </div>
 
         {error && (
-          <div className="p-4 rounded-xl bg-rose-500/10 border border-rose-500/20 text-rose-600 dark:text-rose-400 text-sm flex items-center justify-between">
+          <div className="p-4 rounded-none bg-rose-500/10 border border-rose-500/20 text-rose-600 dark:text-rose-400 text-sm flex items-center justify-between">
             <span>{error}</span>
             <button onClick={fetchData} className="text-xs font-semibold underline hover:no-underline">
               Retry
@@ -170,13 +170,13 @@ export function AutomationExecutionDetailPage() {
 
         {loading && !execution ? (
           <div className="p-16 text-center text-slate-500 dark:text-slate-400">
-            <RefreshCw className="w-6 h-6 animate-spin mx-auto mb-2 text-indigo-500" />
+            <RefreshCw className="w-6 h-6 animate-spin mx-auto mb-2 text-[var(--color-primary)]" />
             <p className="text-sm">Loading execution trace...</p>
           </div>
         ) : execution ? (
           <>
             {/* Execution Overview Card */}
-            <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 shadow-sm space-y-4">
+            <div className="bg-[var(--color-surface)] rounded-none border border-[var(--color-border)] p-4 space-y-3">
               <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-slate-100 dark:border-slate-800">
                 <div>
                   <div className="flex items-center gap-2 mb-1">
@@ -227,7 +227,7 @@ export function AutomationExecutionDetailPage() {
               </div>
 
               {execution.errorMessage && (
-                <div className="p-3.5 rounded-xl bg-rose-500/10 border border-rose-500/20 text-rose-600 dark:text-rose-400 text-xs font-mono">
+                <div className="p-3.5 rounded-none bg-rose-500/10 border border-rose-500/20 text-rose-600 dark:text-rose-400 text-xs font-mono">
                   <strong>Execution Error:</strong> {execution.errorMessage}
                 </div>
               )}
@@ -239,7 +239,7 @@ export function AutomationExecutionDetailPage() {
                 onClick={() => setActiveTab('steps')}
                 className={`px-4 py-2 text-sm font-semibold border-b-2 transition-colors ${
                   activeTab === 'steps'
-                    ? 'border-indigo-600 text-indigo-600 dark:text-indigo-400'
+                    ? 'border-[var(--color-primary)] text-[var(--color-primary)]'
                     : 'border-transparent text-slate-500 hover:text-slate-800 dark:hover:text-slate-200'
                 }`}
               >
@@ -249,7 +249,7 @@ export function AutomationExecutionDetailPage() {
                 onClick={() => setActiveTab('raw')}
                 className={`px-4 py-2 text-sm font-semibold border-b-2 transition-colors ${
                   activeTab === 'raw'
-                    ? 'border-indigo-600 text-indigo-600 dark:text-indigo-400'
+                    ? 'border-[var(--color-primary)] text-[var(--color-primary)]'
                     : 'border-transparent text-slate-500 hover:text-slate-800 dark:hover:text-slate-200'
                 }`}
               >
@@ -259,9 +259,9 @@ export function AutomationExecutionDetailPage() {
 
             {/* Tab: Steps Trace */}
             {activeTab === 'steps' && (
-              <div className="space-y-4">
+              <div className="space-y-0">
                 {steps.length === 0 ? (
-                  <div className="text-center py-12 bg-white dark:bg-slate-900 rounded-xl border border-dashed border-slate-200 dark:border-slate-800">
+                  <div className="text-center py-12 bg-[var(--color-surface)] rounded-none border border-dashed border-slate-200 dark:border-slate-800">
                     <p className="text-sm text-slate-500 dark:text-slate-400">No individual step traces recorded.</p>
                   </div>
                 ) : (
@@ -274,12 +274,12 @@ export function AutomationExecutionDetailPage() {
                     return (
                       <div
                         key={stepKey}
-                        className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-sm transition-all"
+                        className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-sm transition-colors"
                       >
                         <div
                           onClick={() => toggleStep(stepKey)}
-                          className="p-4 flex items-center justify-between cursor-pointer hover:bg-slate-50/75 dark:hover:bg-slate-800/40 select-none"
-                        >
+                          className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40 p-4 flex items-center justify-between cursor-pointer hover:bg-slate-50/75 dark:hover:bg-slate-800/40 select-none"
+                         role="button" tabIndex={0} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); (() => toggleStep(stepKey))(e); } }}>
                           <div className="flex items-center gap-3">
                             <span className="flex items-center justify-center w-6 h-6 rounded-full text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
                               {idx + 1}
@@ -296,7 +296,7 @@ export function AutomationExecutionDetailPage() {
                                 <span className="font-semibold text-sm text-slate-900 dark:text-white">
                                   {step.nodeName || step.nodeId || `Node ${idx + 1}`}
                                 </span>
-                                <span className="text-xs font-mono px-2 py-0.5 rounded bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400">
+                                <span className="text-xs font-mono px-2 py-0.5 rounded bg-[var(--color-primary)]/10 text-[var(--color-primary)]">
                                   {step.nodeType || 'step'}
                                 </span>
                               </div>
@@ -317,9 +317,9 @@ export function AutomationExecutionDetailPage() {
 
                         {/* Collapsible Step Body */}
                         {isExpanded && (
-                          <div className="p-4 bg-slate-50/50 dark:bg-slate-950/40 border-t border-slate-100 dark:border-slate-800 space-y-4">
+                          <div className="p-4 bg-slate-50/50 dark:bg-slate-950/40 border-t border-slate-100 dark:border-slate-800 space-y-0">
                             {step.errorMessage && (
-                              <div className="p-3 rounded-lg bg-rose-500/10 border border-rose-500/20 text-rose-600 dark:text-rose-400 text-xs font-mono">
+                              <div className="p-3 rounded-none bg-rose-500/10 border border-rose-500/20 text-rose-600 dark:text-rose-400 text-xs font-mono">
                                 <strong>Error:</strong> {step.errorMessage}
                               </div>
                             )}
@@ -333,7 +333,7 @@ export function AutomationExecutionDetailPage() {
                                   </span>
                                   <button
                                     onClick={() => copyToClipboard(JSON.stringify(step.inputData || {}, null, 2))}
-                                    className="text-xs text-indigo-600 dark:text-indigo-400 hover:underline inline-flex items-center gap-1"
+                                    className="text-xs text-[var(--color-primary)] hover:underline inline-flex items-center gap-1"
                                   >
                                     <Copy className="w-3 h-3" /> Copy
                                   </button>
@@ -351,7 +351,7 @@ export function AutomationExecutionDetailPage() {
                                   </span>
                                   <button
                                     onClick={() => copyToClipboard(JSON.stringify(step.outputData || {}, null, 2))}
-                                    className="text-xs text-indigo-600 dark:text-indigo-400 hover:underline inline-flex items-center gap-1"
+                                    className="text-xs text-[var(--color-primary)] hover:underline inline-flex items-center gap-1"
                                   >
                                     <Copy className="w-3 h-3" /> Copy
                                   </button>
@@ -372,14 +372,14 @@ export function AutomationExecutionDetailPage() {
 
             {/* Tab: Raw JSON */}
             {activeTab === 'raw' && (
-              <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-4 shadow-sm space-y-2">
+              <div className="bg-[var(--color-surface)] rounded-none border border-slate-200 dark:border-slate-800 p-4 space-y-2">
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">
                     Full Execution Snapshot
                   </span>
                   <button
                     onClick={() => copyToClipboard(JSON.stringify(execution, null, 2))}
-                    className="text-xs text-indigo-600 dark:text-indigo-400 hover:underline inline-flex items-center gap-1"
+                    className="text-xs text-[var(--color-primary)] hover:underline inline-flex items-center gap-1"
                   >
                     <Copy className="w-3 h-3" /> Copy JSON
                   </button>

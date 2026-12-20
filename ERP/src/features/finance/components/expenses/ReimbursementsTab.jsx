@@ -341,16 +341,16 @@ export default function ReimbursementsTab({
           <div className="flex items-center gap-2">
             <CreditCard size={14} className="text-zinc-400 dark:text-zinc-500 shrink-0" />
             <div className="flex flex-col">
-              <span
+              <button type="button"
                 onClick={(e) => {
                   e.stopPropagation();
                   onViewDetails && onViewDetails(row);
                 }}
-                className="font-mono text-xs font-semibold text-primary hover:underline cursor-pointer"
+                className="text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40 font-mono text-xs font-semibold text-primary hover:underline cursor-pointer"
                 title="Click to view details modal"
               >
                 {rmbNo}
-              </span>
+              </button>
               {claimNo && claimNo !== rmbNo && (
                 <span className="text-[10px] text-zinc-400 dark:text-zinc-500 font-mono" title={`Expense Claim: ${claimNo}`}>
                   {claimNo}
@@ -368,16 +368,16 @@ export default function ReimbursementsTab({
           <div className="flex items-center gap-2">
             <CreditCard size={14} className="text-zinc-400 dark:text-zinc-500 shrink-0" />
             <div className="flex flex-col">
-              <span
+              <button type="button"
                 onClick={(e) => {
                   e.stopPropagation();
                   onViewDetails && onViewDetails(row);
                 }}
-                className="font-mono text-xs font-semibold text-primary hover:underline cursor-pointer"
+                className="text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40 font-mono text-xs font-semibold text-primary hover:underline cursor-pointer"
                 title="Click to view details modal"
               >
                 {rmbNo}
-              </span>
+              </button>
               {claimNo && claimNo !== rmbNo && (
                 <span className="text-[10px] text-zinc-400 dark:text-zinc-500 font-mono" title={`Expense Claim: ${claimNo}`}>
                   {claimNo}
@@ -507,7 +507,7 @@ export default function ReimbursementsTab({
         const s = (row.status || 'DRAFT').toUpperCase();
         return (
           <span
-            className={`px-2 py-0.5 text-[9px] font-bold rounded uppercase tracking-wide border ${
+            className={`px-2 py-0.5 text-[10px] font-bold rounded uppercase tracking-wide border ${
               STATUS_BADGE[s] || STATUS_BADGE.DRAFT
             }`}
           >
@@ -520,7 +520,7 @@ export default function ReimbursementsTab({
         return (
           <div className="text-center">
             <span
-              className={`px-2 py-0.5 text-[9px] font-bold rounded uppercase tracking-wide border ${
+              className={`px-2 py-0.5 text-[10px] font-bold rounded uppercase tracking-wide border ${
                 STATUS_BADGE[s] || STATUS_BADGE.DRAFT
               }`}
             >
@@ -685,11 +685,11 @@ export default function ReimbursementsTab({
         label: isExpanded ? 'Collapse' : 'View',
         tooltip: isExpanded ? 'Collapse Details' : 'View Details',
         'aria-label': isExpanded ? 'Collapse Details' : 'View Details',
-        icon: <Eye size={14} className={isExpanded ? 'text-indigo-600' : ''} />,
+        icon: <Eye size={14} className={isExpanded ? 'text-[var(--color-primary)]' : ''} />,
         onClick: () => {
           setExpandedRowId(prev => prev === row.id ? null : row.id);
         },
-        className: isExpanded ? 'text-indigo-600 dark:text-indigo-400 bg-indigo-50/80 dark:bg-indigo-950/40 rounded' : 'text-zinc-600 dark:text-zinc-400 hover:text-indigo-600 dark:hover:text-indigo-400',
+        className: isExpanded ? 'text-[var(--color-primary)] dark:text-[var(--color-primary)] bg-[var(--color-primary-light)]/80 dark:bg-[var(--color-primary-light)] rounded' : 'text-zinc-600 dark:text-zinc-400 hover:text-[var(--color-primary)] dark:hover:text-[var(--color-primary)]',
       },
       ...(row.audit ? [
         {

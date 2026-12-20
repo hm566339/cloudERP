@@ -133,7 +133,7 @@ export default function BankAccountForm({ isOpen, onClose, initialData, onSubmit
 
   return createPortal(
     <div className="fixed inset-0 z-[110] flex items-center justify-center p-4 sm:p-6 bg-zinc-950/60 backdrop-blur-sm">
-      <div className="w-full max-w-2xl max-h-full overflow-hidden animate-slide-up flex flex-col bg-white dark:bg-[#161922] rounded-2xl shadow-xl border border-zinc-200 dark:border-[#2A2F3D]">
+      <div className="w-full max-w-2xl max-h-full overflow-hidden animate-slide-up flex flex-col bg-white dark:bg-[#161922] rounded-2xl shadow-sm border border-zinc-200 dark:border-[#2A2F3D]">
         {/* Modal Header */}
         <div className="flex justify-between items-center p-4 border-b border-zinc-100 dark:border-[#2A2F3D] sticky top-0 bg-white dark:bg-[#161922] z-10">
           <h2 className="text-lg font-bold text-zinc-800 dark:text-[#E6E8EE]">{isEditing ? 'Edit Bank Account' : 'Create Bank Account'}</h2>
@@ -262,7 +262,7 @@ export default function BankAccountForm({ isOpen, onClose, initialData, onSubmit
             
             {isEditing && initialData?.glAccountCode && (
               <div className="md:col-span-2 mt-2 p-3 bg-zinc-50 dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] rounded-lg">
-                <p className="text-[8.8px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Generated GL Account</p>
+                <p className="text-[10px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Generated GL Account</p>
                 <p className="text-sm font-medium text-zinc-900 dark:text-[#E6E8EE]">
                   {initialData.glAccountCode} - {initialData.glAccountName}
                 </p>

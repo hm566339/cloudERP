@@ -140,7 +140,7 @@ export default function OwnerTopHeader({
   }, [activeCompanyId, logoutApi, dispatch, navigate]);
 
   return (
-    <header className="h-[56px] flex-none bg-[var(--color-surface)]/90 backdrop-blur-md border-b border-[var(--color-border)] px-3 sm:px-6 sticky top-0 z-50 shadow-[0_4px_20px_-10px_rgba(0,0,0,0.05)] flex items-center justify-between gap-2 sm:gap-4">
+    <header className="h-[56px] flex-none bg-[var(--color-surface)]/90 border-b border-[var(--color-border)] px-3 sm:px-6 sticky top-0 z-50 shadow-[0_4px_20px_-10px_rgba(0,0,0,0.05)] flex items-center justify-between gap-2 sm:gap-4">
       {/* ── Left: Hamburger + Collapse Toggle + Breadcrumbs ── */}
       <div className="flex items-center gap-2 sm:gap-3 min-w-0">
         {/* Mobile Hamburger Button */}
@@ -167,7 +167,7 @@ export default function OwnerTopHeader({
         )}
 
         {/* Breadcrumb Navigation */}
-        <nav className="flex items-center gap-1.5 sm:gap-2 text-[10.4px] text-zinc-500 dark:text-[#A0A6B5] font-medium min-w-0">
+        <nav className="flex items-center gap-1.5 sm:gap-2 text-xs text-zinc-500 dark:text-[#A0A6B5] font-medium min-w-0">
           <Link
             to="/owner/dashboard"
             className="hover:text-primary transition-colors flex items-center gap-1.5 bg-[var(--color-surface-2)] px-2 sm:px-2.5 py-1 rounded-md border border-[var(--color-border)] shadow-sm shrink-0"
@@ -194,7 +194,7 @@ export default function OwnerTopHeader({
             onChange={(e) => setSearchQuery(e.target.value)}
             onKeyDown={handleSearchKeyDown}
             placeholder="Search modules, companies, settings..."
-            className="w-full pl-9 pr-3 py-1.5 text-xs bg-white dark:bg-[#1D212C] border border-[var(--color-border)] rounded-xl placeholder:text-[var(--color-text-muted)] text-[var(--color-text-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)]/20 focus:border-[var(--color-primary)] dark:focus:bg-[#1D212C] transition-all shadow-xs"
+            className="w-full pl-9 pr-3 py-1.5 text-xs bg-white dark:bg-[#1D212C] border border-[var(--color-border)] rounded-xl placeholder:text-[var(--color-text-muted)] text-[var(--color-text-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)]/20 focus:border-[var(--color-primary)] dark:focus:bg-[#1D212C] transition-colors shadow-xs"
           />
         </div>
       </div>
@@ -206,7 +206,7 @@ export default function OwnerTopHeader({
           <Link
             to="/subscription"
             title="View Subscription Details"
-            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10.5px] font-semibold bg-emerald-50 dark:bg-[#34C38F]/15 hover:bg-emerald-100 dark:hover:bg-[#34C38F]/25 text-emerald-700 dark:text-[#34C38F] border border-emerald-200/80 dark:border-[#34C38F]/30 transition-colors shrink-0 shadow-sm"
+            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 dark:bg-[#34C38F]/15 hover:bg-emerald-100 dark:hover:bg-[#34C38F]/25 text-emerald-700 dark:text-[#34C38F] border border-emerald-200/80 dark:border-[#34C38F]/30 transition-colors shrink-0 shadow-sm"
           >
             <Clock size={12} className="text-emerald-600 dark:text-[#34C38F]" />
             <span className="hidden sm:inline">Trial • {daysRemaining !== null ? `${daysRemaining} days left` : 'Active'}</span>
@@ -217,7 +217,7 @@ export default function OwnerTopHeader({
           <Link
             to="/subscription"
             title="Trial Expired • Read-Only Mode"
-            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10.5px] font-semibold bg-amber-50 dark:bg-[#F5B544]/15 hover:bg-amber-100 dark:hover:bg-[#F5B544]/25 text-amber-800 dark:text-[#F5B544] border border-amber-200 dark:border-[#F5B544]/30 transition-colors shrink-0 shadow-sm"
+            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-50 dark:bg-[#F5B544]/15 hover:bg-amber-100 dark:hover:bg-[#F5B544]/25 text-amber-800 dark:text-[#F5B544] border border-amber-200 dark:border-[#F5B544]/30 transition-colors shrink-0 shadow-sm"
           >
             <AlertTriangle size={12} className="text-amber-600 dark:text-[#F5B544]" />
             <span className="hidden sm:inline">Trial Expired • Read-Only</span>
@@ -228,7 +228,7 @@ export default function OwnerTopHeader({
           <Link
             to="/subscription"
             title="Subscription Active — All Modules Enabled"
-            className="hidden md:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10.5px] font-semibold bg-emerald-50 dark:bg-[#34C38F]/15 hover:bg-emerald-100 dark:hover:bg-[#34C38F]/25 text-emerald-700 dark:text-[#34C38F] border border-emerald-200/80 dark:border-[#34C38F]/30 transition-all shrink-0 shadow-sm"
+            className="hidden md:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 dark:bg-[#34C38F]/15 hover:bg-emerald-100 dark:hover:bg-[#34C38F]/25 text-emerald-700 dark:text-[#34C38F] border border-emerald-200/80 dark:border-[#34C38F]/30 transition-colors shrink-0 shadow-sm"
           >
             <CheckCircle2 size={12} className="text-emerald-600 dark:text-[#34C38F]" />
             <span>Active Plan</span>
@@ -266,7 +266,7 @@ export default function OwnerTopHeader({
                   aria-hidden="true"
                 />
                 <div className="absolute right-0 top-full mt-1.5 w-60 bg-[var(--color-surface)] border border-[var(--color-border)] rounded-2xl shadow-xl dark:shadow-2xl py-2 z-50 animate-slide-up origin-top-right">
-                  <div className="px-3 py-1.5 border-b border-[var(--color-border)] text-[9.5px] font-bold text-[var(--color-text-secondary)] uppercase tracking-wider">
+                  <div className="px-3 py-1.5 border-b border-[var(--color-border)] text-[11px] font-bold text-[var(--color-text-secondary)] uppercase tracking-wider">
                     Switch Workspace
                   </div>
                   <div className="max-h-56 overflow-y-auto py-1">
@@ -354,14 +354,14 @@ export default function OwnerTopHeader({
           aria-label="User menu"
           aria-expanded={profileDropdownOpen}
           onClick={() => setProfileDropdownOpen(!profileDropdownOpen)}
-          className="flex items-center gap-2.5 px-2 py-1.5 hover:bg-zinc-50 dark:hover:bg-[#222736] rounded-xl transition-all duration-200 border border-transparent hover:border-zinc-200 dark:hover:border-[#2A2F3D] hover:shadow-xs group"
+          className="flex items-center gap-2.5 px-2 py-1.5 hover:bg-zinc-50 dark:hover:bg-[#222736] rounded-xl transition-colors duration-200 border border-transparent hover:border-zinc-200 dark:hover:border-[#2A2F3D] hover:shadow-xs group"
         >
-          <div className="w-8 h-8 rounded-xl bg-[var(--color-primary)] text-white font-bold flex items-center justify-center text-[10.5px] shadow-xs group-hover:shadow transition-all">
+          <div className="w-8 h-8 rounded-xl bg-[var(--color-primary)] text-white font-bold flex items-center justify-center text-xs shadow-xs group-hover:shadow transition-colors">
             {ownerName.charAt(0).toUpperCase()}
           </div>
           <div className="hidden md:block text-left">
             <p className="text-[11px] font-bold text-[var(--color-text-primary)] leading-none truncate max-w-[120px]">{ownerName}</p>
-            <p className="text-[8.5px] font-semibold text-zinc-400 dark:text-[#6B7184] uppercase tracking-wide mt-0.5">Owner</p>
+            <p className="text-[10px] font-semibold text-zinc-400 dark:text-[#6B7184] uppercase tracking-wide mt-0.5">Owner</p>
           </div>
           <ChevronDown size={14} className="text-zinc-400 dark:text-[#6B7184] hidden md:block ml-0.5 group-hover:text-zinc-600 dark:group-hover:text-[#E6E8EE] transition-colors" />
         </button>
@@ -373,16 +373,16 @@ export default function OwnerTopHeader({
               onClick={() => setProfileDropdownOpen(false)}
               aria-hidden="true"
             />
-            <div className="absolute right-0 top-[110%] w-72 max-w-[calc(100vw-1.5rem)] bg-[var(--color-surface)] backdrop-blur-xl border border-[var(--color-border)] rounded-2xl shadow-[0_10px_40px_-10px_rgba(0,0,0,0.1)] dark:shadow-2xl py-2 z-40 animate-slide-up origin-top-right">
+            <div className="absolute right-0 top-[110%] w-72 max-w-[calc(100vw-1.5rem)] bg-[var(--color-surface)] border border-[var(--color-border)] rounded-2xl shadow-[0_10px_40px_-10px_rgba(0,0,0,0.1)] dark:shadow-2xl py-2 z-40 animate-slide-up origin-top-right">
               {/* User Info Header */}
               <div className="px-4 py-3.5 border-b border-[var(--color-border)] mb-2 bg-[var(--color-surface-2)] mx-2 rounded-xl space-y-1">
                 <p className="text-sm font-bold text-[var(--color-text-primary)] truncate">{ownerName}</p>
                 <div className="flex items-center gap-1.5">
-                  <span className="text-[9px] font-bold text-emerald-700 dark:text-[#34C38F] bg-emerald-50 dark:bg-[#34C38F]/15 px-1.5 py-0.5 rounded border border-emerald-100 dark:border-[#34C38F]/30">
+                  <span className="text-[10px] font-bold text-emerald-700 dark:text-[#34C38F] bg-emerald-50 dark:bg-[#34C38F]/15 px-1.5 py-0.5 rounded border border-emerald-100 dark:border-[#34C38F]/30">
                     Owner
                   </span>
                   {orgCode && (
-                    <span className="text-[9.5px] font-mono text-zinc-500 dark:text-[#A0A6B5] font-bold uppercase">
+                    <span className="text-[11px] font-mono text-zinc-500 dark:text-[#A0A6B5] font-bold uppercase">
                       {orgCode}
                     </span>
                   )}
@@ -393,15 +393,15 @@ export default function OwnerTopHeader({
               {/* Quick Organization Summary */}
               <div className="px-4 py-2 mx-2 rounded-xl bg-[var(--color-surface-2)] border border-[var(--color-border)] space-y-1.5 mb-2 text-[10px]">
                 <div className="flex items-center justify-between">
-                  <span className="font-semibold text-[#485942] dark:text-[#6B7184] uppercase text-[9px]">Organization</span>
+                  <span className="font-semibold text-[#485942] dark:text-[#6B7184] uppercase text-[10px]">Organization</span>
                   <span className="font-medium text-[#2E3D28] dark:text-[#E6E8EE] truncate max-w-[120px]">{orgName}</span>
                 </div>
                 <div className="flex items-center justify-between">
-                  <span className="font-semibold text-[#485942] dark:text-[#6B7184] uppercase text-[9px]">Currency</span>
+                  <span className="font-semibold text-[#485942] dark:text-[#6B7184] uppercase text-[10px]">Currency</span>
                   <span className="font-mono font-medium text-[#2E3D28] dark:text-[#E6E8EE]">{organization?.currency || 'INR'}</span>
                 </div>
                 <div className="flex items-center justify-between">
-                  <span className="font-semibold text-[#485942] dark:text-[#6B7184] uppercase text-[9px]">Status</span>
+                  <span className="font-semibold text-[#485942] dark:text-[#6B7184] uppercase text-[10px]">Status</span>
                   <span className="inline-flex items-center gap-1 font-semibold text-emerald-700 dark:text-[#34C38F] bg-emerald-50 dark:bg-[#34C38F]/15 px-1.5 py-0.2 rounded">
                     <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 dark:bg-[#34C38F]"></span>
                     Active

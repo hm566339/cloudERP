@@ -41,20 +41,20 @@ const HsnExpandableRow = ({ record, selectedCompany, generatedAt, reportingPerio
           <p className="text-[8px] text-zinc-500 dark:text-zinc-400 font-bold uppercase tracking-wider">
             Period: {reportingPeriod || '-'}
           </p>
-          <p className="text-[9px] text-zinc-400 dark:text-zinc-500 mt-0.5">
+          <p className="text-[10px] text-zinc-400 dark:text-zinc-500 mt-0.5">
             Generated: {generatedAt || '-'}
           </p>
         </div>
       </div>
 
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        <div className="bg-white dark:bg-card-dark p-3 rounded-lg border border-zinc-200 dark:border-border-dark">
+        <div className="bg-white dark:bg-card-dark p-3 rounded-none border border-zinc-200 dark:border-border-dark">
           <p className="text-[8px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-0.5">
             Unit (UQC)
           </p>
           <p className="font-bold text-zinc-900 dark:text-[#E6E8EE] text-sm">{record.uqc || '-'}</p>
         </div>
-        <div className="bg-white dark:bg-card-dark p-3 rounded-lg border border-zinc-200 dark:border-border-dark">
+        <div className="bg-white dark:bg-card-dark p-3 rounded-none border border-zinc-200 dark:border-border-dark">
           <p className="text-[8px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-0.5">
             Total Quantity
           </p>
@@ -62,7 +62,7 @@ const HsnExpandableRow = ({ record, selectedCompany, generatedAt, reportingPerio
             {Number(record.quantity || 0).toLocaleString()}
           </p>
         </div>
-        <div className="bg-white dark:bg-card-dark p-3 rounded-lg border border-zinc-200 dark:border-border-dark">
+        <div className="bg-white dark:bg-card-dark p-3 rounded-none border border-zinc-200 dark:border-border-dark">
           <p className="text-[8px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-0.5">
             Taxable Value
           </p>
@@ -70,7 +70,7 @@ const HsnExpandableRow = ({ record, selectedCompany, generatedAt, reportingPerio
             {currency} {formatCurrency(record.taxableValue ?? record.taxableAmount)}
           </p>
         </div>
-        <div className="bg-white dark:bg-card-dark p-3 rounded-lg border border-zinc-200 dark:border-border-dark">
+        <div className="bg-white dark:bg-card-dark p-3 rounded-none border border-zinc-200 dark:border-border-dark">
           <p className="text-[8px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-0.5">
             Total Tax
           </p>
@@ -80,8 +80,8 @@ const HsnExpandableRow = ({ record, selectedCompany, generatedAt, reportingPerio
         </div>
       </div>
 
-      <div className="bg-white dark:bg-card-dark p-3 rounded-lg border border-zinc-200 dark:border-border-dark">
-        <p className="text-[8.5px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-2">
+      <div className="bg-white dark:bg-card-dark p-3 rounded-none border border-zinc-200 dark:border-border-dark">
+        <p className="text-[10px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-2">
           Tax Component Breakdown
         </p>
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
@@ -394,7 +394,7 @@ export default function HsnSummaryPage() {
       {/* Cross-report Navigation Tabs */}
       <ModuleTabs tabs={gstTabs} />
 
-      <div className="p-6 space-y-6 flex-1">
+      <div className="p-0 space-y-0 flex-1">
       {/* Error Banner */}
       {error && (
         <div className="bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-800/40 text-rose-700 dark:text-rose-300 p-6 rounded-xl flex flex-col items-center text-center">
@@ -426,58 +426,58 @@ export default function HsnSummaryPage() {
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-3 pt-1">
             {isSystemAdmin && (
               <div>
-                <label className="text-[8.8px] font-semibold text-zinc-600 dark:text-zinc-400 mb-1 block">
+                <label className="text-[10px] font-semibold text-zinc-600 dark:text-zinc-400 mb-1 block">
                   Company ID
                 </label>
                 <input
                   type="text"
                   value={filters.companyId}
                   onChange={(e) => handleFilterChange('companyId', e.target.value)}
-                  className="w-full h-9 px-3 bg-white dark:bg-surface-dark border border-zinc-200 dark:border-border-dark rounded-lg text-xs font-medium text-zinc-800 dark:text-[#E6E8EE] focus:border-primary outline-none transition-all"
+                  className="w-full h-9 px-3 bg-white dark:bg-surface-dark border border-zinc-200 dark:border-border-dark rounded-lg text-xs font-medium text-zinc-800 dark:text-[#E6E8EE] focus:border-primary outline-none transition-colors"
                 />
               </div>
             )}
             <div>
-              <label className="text-[8.8px] font-semibold text-zinc-600 dark:text-zinc-400 mb-1 block">
+              <label className="text-[10px] font-semibold text-zinc-600 dark:text-zinc-400 mb-1 block">
                 Branch ID
               </label>
               <input
                 type="text"
                 value={filters.branchId}
                 onChange={(e) => handleFilterChange('branchId', e.target.value)}
-                className="w-full h-9 px-3 bg-white dark:bg-surface-dark border border-zinc-200 dark:border-border-dark rounded-lg text-xs font-medium text-zinc-800 dark:text-[#E6E8EE] focus:border-primary outline-none transition-all"
+                className="w-full h-9 px-3 bg-white dark:bg-surface-dark border border-zinc-200 dark:border-border-dark rounded-lg text-xs font-medium text-zinc-800 dark:text-[#E6E8EE] focus:border-primary outline-none transition-colors"
               />
             </div>
             <div>
-              <label className="text-[8.8px] font-semibold text-zinc-600 dark:text-zinc-400 mb-1 block">
+              <label className="text-[10px] font-semibold text-zinc-600 dark:text-zinc-400 mb-1 block">
                 GST Registration ID
               </label>
               <input
                 type="text"
                 value={filters.gstRegistrationId}
                 onChange={(e) => handleFilterChange('gstRegistrationId', e.target.value)}
-                className="w-full h-9 px-3 bg-white dark:bg-surface-dark border border-zinc-200 dark:border-border-dark rounded-lg text-xs font-medium text-zinc-800 dark:text-[#E6E8EE] focus:border-primary outline-none transition-all"
+                className="w-full h-9 px-3 bg-white dark:bg-surface-dark border border-zinc-200 dark:border-border-dark rounded-lg text-xs font-medium text-zinc-800 dark:text-[#E6E8EE] focus:border-primary outline-none transition-colors"
               />
             </div>
             <div>
-              <label className="text-[8.8px] font-semibold text-zinc-600 dark:text-zinc-400 mb-1 block">
+              <label className="text-[10px] font-semibold text-zinc-600 dark:text-zinc-400 mb-1 block">
                 Financial Year ID
               </label>
               <input
                 type="text"
                 value={filters.financialYearId}
                 onChange={(e) => handleFilterChange('financialYearId', e.target.value)}
-                className="w-full h-9 px-3 bg-white dark:bg-surface-dark border border-zinc-200 dark:border-border-dark rounded-lg text-xs font-medium text-zinc-800 dark:text-[#E6E8EE] focus:border-primary outline-none transition-all"
+                className="w-full h-9 px-3 bg-white dark:bg-surface-dark border border-zinc-200 dark:border-border-dark rounded-lg text-xs font-medium text-zinc-800 dark:text-[#E6E8EE] focus:border-primary outline-none transition-colors"
               />
             </div>
             <div>
-              <label className="text-[8.8px] font-semibold text-zinc-600 dark:text-zinc-400 mb-1 block">
+              <label className="text-[10px] font-semibold text-zinc-600 dark:text-zinc-400 mb-1 block">
                 Invoice Type
               </label>
               <CustomSelect
                 value={filters.invoiceType}
                 onChange={(e) => handleFilterChange('invoiceType', e.target.value)}
-                className="w-full h-8 px-2.5 bg-white dark:bg-card-dark border border-zinc-200 dark:border-border-dark rounded-md text-[10.4px] text-zinc-800 dark:text-[#E6E8EE] focus:border-primary outline-none cursor-pointer"
+                className="w-full h-8 px-2.5 bg-white dark:bg-card-dark border border-zinc-200 dark:border-border-dark rounded-md text-xs text-zinc-800 dark:text-[#E6E8EE] focus:border-primary outline-none cursor-pointer"
               >
                 <option value="ALL">All Types</option>
                 <option value="B2B">B2B (Business to Business)</option>
@@ -485,7 +485,7 @@ export default function HsnSummaryPage() {
               </CustomSelect>
             </div>
             <div>
-              <label className="text-[8.8px] font-semibold text-zinc-600 dark:text-zinc-400 mb-1 block">
+              <label className="text-[10px] font-semibold text-zinc-600 dark:text-zinc-400 mb-1 block">
                 State Code
               </label>
               <input
@@ -494,11 +494,11 @@ export default function HsnSummaryPage() {
                 onChange={(e) => handleFilterChange('stateCode', e.target.value)}
                 placeholder="e.g. 27"
                 maxLength={2}
-                className="w-full h-9 px-3 bg-white dark:bg-surface-dark border border-zinc-200 dark:border-border-dark rounded-lg text-xs font-medium text-zinc-800 dark:text-[#E6E8EE] focus:border-primary outline-none transition-all"
+                className="w-full h-9 px-3 bg-white dark:bg-surface-dark border border-zinc-200 dark:border-border-dark rounded-lg text-xs font-medium text-zinc-800 dark:text-[#E6E8EE] focus:border-primary outline-none transition-colors"
               />
             </div>
             <div>
-              <label className="text-[8.8px] font-semibold text-zinc-600 dark:text-zinc-400 mb-1 block">
+              <label className="text-[10px] font-semibold text-zinc-600 dark:text-zinc-400 mb-1 block">
                 GST Rate (%)
               </label>
               <input
@@ -506,11 +506,11 @@ export default function HsnSummaryPage() {
                 value={filters.gstRate}
                 onChange={(e) => handleFilterChange('gstRate', e.target.value)}
                 placeholder="e.g. 18"
-                className="w-full h-9 px-3 bg-white dark:bg-surface-dark border border-zinc-200 dark:border-border-dark rounded-lg text-xs font-medium text-zinc-800 dark:text-[#E6E8EE] focus:border-primary outline-none transition-all"
+                className="w-full h-9 px-3 bg-white dark:bg-surface-dark border border-zinc-200 dark:border-border-dark rounded-lg text-xs font-medium text-zinc-800 dark:text-[#E6E8EE] focus:border-primary outline-none transition-colors"
               />
             </div>
             <div>
-              <label className="text-[8.8px] font-semibold text-zinc-600 dark:text-zinc-400 mb-1 block">
+              <label className="text-[10px] font-semibold text-zinc-600 dark:text-zinc-400 mb-1 block">
                 HSN/SAC Code
               </label>
               <input
@@ -518,29 +518,29 @@ export default function HsnSummaryPage() {
                 value={filters.hsn}
                 onChange={(e) => handleFilterChange('hsn', e.target.value)}
                 placeholder="e.g. 998311"
-                className="w-full h-9 px-3 bg-white dark:bg-surface-dark border border-zinc-200 dark:border-border-dark rounded-lg text-xs font-medium text-zinc-800 dark:text-[#E6E8EE] focus:border-primary outline-none transition-all"
+                className="w-full h-9 px-3 bg-white dark:bg-surface-dark border border-zinc-200 dark:border-border-dark rounded-lg text-xs font-medium text-zinc-800 dark:text-[#E6E8EE] focus:border-primary outline-none transition-colors"
               />
             </div>
             <div>
-              <label className="text-[8.8px] font-semibold text-zinc-600 dark:text-zinc-400 mb-1 block">
+              <label className="text-[10px] font-semibold text-zinc-600 dark:text-zinc-400 mb-1 block">
                 Customer ID
               </label>
               <input
                 type="text"
                 value={filters.customerId}
                 onChange={(e) => handleFilterChange('customerId', e.target.value)}
-                className="w-full h-9 px-3 bg-white dark:bg-surface-dark border border-zinc-200 dark:border-border-dark rounded-lg text-xs font-medium text-zinc-800 dark:text-[#E6E8EE] focus:border-primary outline-none transition-all"
+                className="w-full h-9 px-3 bg-white dark:bg-surface-dark border border-zinc-200 dark:border-border-dark rounded-lg text-xs font-medium text-zinc-800 dark:text-[#E6E8EE] focus:border-primary outline-none transition-colors"
               />
             </div>
             <div>
-              <label className="text-[8.8px] font-semibold text-zinc-600 dark:text-zinc-400 mb-1 block">
+              <label className="text-[10px] font-semibold text-zinc-600 dark:text-zinc-400 mb-1 block">
                 Vendor ID
               </label>
               <input
                 type="text"
                 value={filters.vendorId}
                 onChange={(e) => handleFilterChange('vendorId', e.target.value)}
-                className="w-full h-9 px-3 bg-white dark:bg-surface-dark border border-zinc-200 dark:border-border-dark rounded-lg text-xs font-medium text-zinc-800 dark:text-[#E6E8EE] focus:border-primary outline-none transition-all"
+                className="w-full h-9 px-3 bg-white dark:bg-surface-dark border border-zinc-200 dark:border-border-dark rounded-lg text-xs font-medium text-zinc-800 dark:text-[#E6E8EE] focus:border-primary outline-none transition-colors"
               />
             </div>
           </div>
@@ -552,9 +552,9 @@ export default function HsnSummaryPage() {
 
       {/* Table Section */}
       {!error && (
-        <div className="bg-white dark:bg-card-dark rounded-xl shadow-xs border border-zinc-200 dark:border-border-dark overflow-hidden">
+        <div className="bg-white dark:bg-card-dark rounded-none border border-zinc-200 dark:border-border-dark overflow-hidden">
           <div className="overflow-x-auto">
-            <table className="w-full table-fixed text-left text-[10.4px] min-w-[900px]">
+            <table className="w-full table-fixed text-left text-xs min-w-[900px]">
               <thead className="bg-zinc-50 dark:bg-[#161922] sticky top-0 z-10 border-b border-zinc-200 dark:border-[#2A2F3D] text-zinc-600 dark:text-[#A0A6B5] font-semibold uppercase tracking-wider text-xs whitespace-nowrap">
                 <tr>
                   <th className="p-3.5 w-12 text-center">#</th>
@@ -673,13 +673,13 @@ export default function HsnSummaryPage() {
                           <td className="p-3.5 align-middle font-semibold text-zinc-900 dark:text-[#E6E8EE] group-hover:text-primary transition-colors truncate whitespace-nowrap">
                             {record.hsnCode || '-'}
                           </td>
-                          <td className="p-3.5 align-middle text-[10.4px] text-zinc-700 dark:text-zinc-300 truncate whitespace-nowrap">
+                          <td className="p-3.5 align-middle text-xs text-zinc-700 dark:text-zinc-300 truncate whitespace-nowrap">
                             {record.description || '-'}
                           </td>
-                          <td className="p-3.5 align-middle text-[10.4px] text-zinc-600 dark:text-zinc-400 truncate whitespace-nowrap">
+                          <td className="p-3.5 align-middle text-xs text-zinc-600 dark:text-zinc-400 truncate whitespace-nowrap">
                             {record.uqc || '-'}
                           </td>
-                          <td className="p-3.5 align-middle text-[10.4px] text-zinc-700 dark:text-zinc-300 text-right font-medium whitespace-nowrap">
+                          <td className="p-3.5 align-middle text-xs text-zinc-700 dark:text-zinc-300 text-right font-medium whitespace-nowrap">
                             {Number(record.quantity || 0).toLocaleString()}
                           </td>
                           <td className="p-3.5 align-middle text-right whitespace-nowrap">

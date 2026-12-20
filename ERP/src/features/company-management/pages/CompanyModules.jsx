@@ -13,14 +13,14 @@ const MODULES_MAP = {
   'account': { name: 'Finance & Accounts', icon: Banknote, color: 'text-emerald-600', bg: 'bg-emerald-50', path: 'accounts/dashboard' },
   'crm': { name: 'Sales & CRM', icon: Users, color: 'text-blue-600', bg: 'bg-blue-50', path: 'sales' },
   'inventory': { name: 'Inventory Management', icon: Box, color: 'text-amber-600', bg: 'bg-amber-50', path: 'inventory' },
-  'sales': { name: 'Sales & CRM', icon: ShoppingCart, color: 'text-indigo-600', bg: 'bg-indigo-50', path: 'sales' },
+  'sales': { name: 'Sales & CRM', icon: ShoppingCart, color: 'text-[var(--color-primary)]', bg: 'bg-[var(--color-primary-light)]', path: 'sales' },
   'purchase': { name: 'Purchase Management', icon: Briefcase, color: 'text-rose-600', bg: 'bg-rose-50', path: 'purchases' },
   'purchases': { name: 'Purchase Management', icon: Briefcase, color: 'text-rose-600', bg: 'bg-rose-50', path: 'purchases' },
-  'hr': { name: 'HR & Employees', icon: Building2, color: 'text-purple-600', bg: 'bg-purple-50', path: 'hr' },
+  'hr': { name: 'HR & Employees', icon: Building2, color: 'text-[var(--color-primary)]', bg: 'bg-[var(--color-primary-light)]', path: 'hr' },
   'manufacturing': { name: 'Manufacturing', icon: Factory, color: 'text-orange-600', bg: 'bg-orange-50', path: 'manufacturing' },
-  'admin': { name: 'SSO & Administration', icon: ShieldCheck, color: 'text-indigo-600', bg: 'bg-indigo-50', path: 'admin' },
-  'sso': { name: 'SSO & Administration', icon: ShieldCheck, color: 'text-indigo-600', bg: 'bg-indigo-50', path: 'admin' },
-  'dashboard': { name: 'Company Dashboard', icon: Layers, color: 'text-indigo-600', bg: 'bg-indigo-50', path: 'company-dashboard' }
+  'admin': { name: 'SSO & Administration', icon: ShieldCheck, color: 'text-[var(--color-primary)]', bg: 'bg-[var(--color-primary-light)]', path: 'admin' },
+  'sso': { name: 'SSO & Administration', icon: ShieldCheck, color: 'text-[var(--color-primary)]', bg: 'bg-[var(--color-primary-light)]', path: 'admin' },
+  'dashboard': { name: 'Company Dashboard', icon: Layers, color: 'text-[var(--color-primary)]', bg: 'bg-[var(--color-primary-light)]', path: 'company-dashboard' }
 };
 
 export default function CompanyModules() {
@@ -47,8 +47,8 @@ export default function CompanyModules() {
       name: 'Company Dashboard',
       technicalKey: 'dashboard',
       icon: Layers,
-      color: 'text-indigo-600',
-      bg: 'bg-indigo-50',
+      color: 'text-[var(--color-primary)]',
+      bg: 'bg-[var(--color-primary-light)]',
       path: 'company-dashboard',
       active: true
     }];
@@ -123,7 +123,7 @@ export default function CompanyModules() {
 
       {/* Modules Grid */}
       {displayModules.length === 0 ? (
-        <div className="p-12 text-center border-2 border-dashed border-zinc-200 dark:border-[#2A2F3D] rounded-2xl bg-white/50 dark:bg-[#161922]/50 backdrop-blur-sm">
+        <div className="p-12 text-center border-2 border-dashed border-zinc-200 dark:border-[#2A2F3D] rounded-2xl bg-white/50 dark:bg-[#161922]/50">
           <Layers className="mx-auto text-zinc-300 dark:text-[#6B7184] mb-4" size={32} />
           <p className="text-base font-bold text-zinc-700 dark:text-[#E6E8EE]">No modules available</p>
           <p className="text-sm text-zinc-500 dark:text-[#A0A6B5] mt-1 max-w-sm mx-auto">This tenant does not have any modules assigned yet, or they have been disabled.</p>
@@ -152,7 +152,7 @@ export default function CompanyModules() {
                     handleModuleClick(mod.path, mod.active);
                   }
                 }}
-                className={`w-full min-h-[170px] p-5 bg-white dark:bg-[#161922] rounded-xl border flex flex-col items-center justify-between text-center transition-all duration-200 ease-out select-none group ${mod.active
+                className={`w-full min-h-[170px] p-5 bg-white dark:bg-[#161922] rounded-xl border flex flex-col items-center justify-between text-center transition-colors duration-200 ease-out select-none group ${mod.active
                     ? 'border-zinc-200 dark:border-[#2A2F3D] hover:border-zinc-300 dark:hover:border-[#4C8DFF]/40 hover:shadow-md hover:-translate-y-0.5 dark:hover:bg-[#1D212C] cursor-pointer'
                     : 'border-zinc-200/60 dark:border-[#2A2F3D]/60 bg-zinc-50/40 dark:bg-[#161922]/40 opacity-65 grayscale cursor-not-allowed'
                   }`}

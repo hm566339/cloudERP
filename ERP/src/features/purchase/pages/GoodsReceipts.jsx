@@ -78,7 +78,7 @@ const GoodsReceiptOverview = ({ grn, warehouseMap, navigate, location, buildPath
     <div className="bg-zinc-50/70 p-6 rounded-xl border border-zinc-200/80">
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Receipt Information */}
-        <div className="space-y-3 bg-white dark:bg-card-dark p-4 rounded-xl border border-zinc-200/70 dark:border-border-dark shadow-xs">
+        <div className="space-y-3 bg-white dark:bg-card-dark p-4 rounded-none border border-zinc-200/70 dark:border-border-dark">
           <h4 className="text-[11px] font-bold text-zinc-700 uppercase tracking-wider flex items-center gap-1.5 border-b border-zinc-100 dark:border-[#2A2F3D] pb-2">
             <Truck size={14} className="text-zinc-500" />
             Receipt Details
@@ -122,7 +122,7 @@ const GoodsReceiptOverview = ({ grn, warehouseMap, navigate, location, buildPath
         </div>
 
         {/* Vendor & Location */}
-        <div className="space-y-3 bg-white dark:bg-card-dark p-4 rounded-xl border border-zinc-200/70 dark:border-border-dark shadow-xs">
+        <div className="space-y-3 bg-white dark:bg-card-dark p-4 rounded-none border border-zinc-200/70 dark:border-border-dark">
           <h4 className="text-[11px] font-bold text-zinc-700 uppercase tracking-wider flex items-center gap-1.5 border-b border-zinc-100 dark:border-[#2A2F3D] pb-2">
             <Package size={14} className="text-zinc-500" />
             Vendor & Logistics
@@ -152,7 +152,7 @@ const GoodsReceiptOverview = ({ grn, warehouseMap, navigate, location, buildPath
         </div>
 
         {/* Action Highlights */}
-        <div className="space-y-3 bg-white dark:bg-card-dark p-4 rounded-xl border border-zinc-200/70 dark:border-border-dark shadow-xs flex flex-col justify-between">
+        <div className="space-y-3 bg-white dark:bg-card-dark p-4 rounded-none border border-zinc-200/70 dark:border-border-dark flex flex-col justify-between">
           <div>
             <h4 className="text-[11px] font-bold text-zinc-700 uppercase tracking-wider flex items-center gap-1.5 border-b border-zinc-100 dark:border-[#2A2F3D] pb-2">
               <Receipt size={14} className="text-zinc-500" />
@@ -390,7 +390,7 @@ export default function GoodsReceipts() {
       'aria-label': 'View Details',
       icon: <Eye size={14} />,
       onClick: () => setSelectedGrn(grn),
-      className: 'text-zinc-600 hover:text-indigo-600'
+      className: 'text-zinc-600 hover:text-[var(--color-primary)]'
     });
 
     if (!hasInvoice) {
@@ -445,15 +445,15 @@ export default function GoodsReceipts() {
       render: (val, row) => (
         <div className="flex items-center gap-2">
           <Truck size={14} className="text-zinc-400 shrink-0" />
-          <span
+          <button type="button"
             onClick={(e) => {
               e.stopPropagation();
               setSelectedGrn(row);
             }}
-            className="font-mono text-xs font-semibold text-primary hover:underline cursor-pointer"
+            className="text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40 font-mono text-xs font-semibold text-primary hover:underline cursor-pointer"
           >
             {row.grnNumber || '—'}
-          </span>
+          </button>
           {row.audit && <AuditLogHover audit={row.audit} />}
         </div>
       )
@@ -480,15 +480,15 @@ export default function GoodsReceipts() {
         if (!poNum) return <span className="text-zinc-400">—</span>;
         if (poId) {
           return (
-            <span
+            <button type="button"
               onClick={(e) => {
                 e.stopPropagation();
                 navigate(buildPath(`${getPoBasePath(location.pathname)}/${poId}`));
               }}
-              className="font-mono text-xs font-semibold text-primary hover:underline cursor-pointer"
+              className="text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40 font-mono text-xs font-semibold text-primary hover:underline cursor-pointer"
             >
               {poNum}
-            </span>
+            </button>
           );
         }
         return <span className="font-mono text-xs font-semibold text-zinc-700">{poNum}</span>;
@@ -607,7 +607,7 @@ export default function GoodsReceipts() {
   }), [filters]);
 
   return (
-    <div className="flex-1 flex flex-col min-h-[calc(100vh-6.5rem)] h-full bg-zinc-50/50 dark:bg-[#0F1117]">
+    <div className="flex-1 flex flex-col min-h-[calc(100vh-6.5rem)] h-full bg-zinc-50/50 dark:bg-[#0F1117] min-w-0 min-h-0">
       {/* Top Header */}
       <PageHeader
         title="Goods Receipts"
@@ -629,7 +629,7 @@ export default function GoodsReceipts() {
       <ModuleTabs tabs={purchaseTabs} />
 
       {/* Main Content Area */}
-      <div className="flex-1 p-6 overflow-hidden flex flex-col min-h-0">
+ <div className="flex-1 overflow-hidden flex flex-col min-h-0 min-w-0">
         <DataTable
           selectable
           rowKey="id"
@@ -716,7 +716,7 @@ export default function GoodsReceipts() {
       {/* VIEW DETAILS MODAL */}
       {selectedGrn && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm animate-in fade-in duration-150">
-          <div className="bg-white dark:bg-card-dark rounded-xl shadow-2xl max-w-3xl w-full p-5 space-y-4 max-h-[85vh] flex flex-col border border-zinc-200 dark:border-border-dark">
+          <div className="bg-white dark:bg-card-dark rounded-none max-w-3xl w-full p-3 space-y-4 max-h-[85vh] flex flex-col border border-zinc-200 dark:border-border-dark">
             <div className="flex justify-between items-center border-b border-zinc-200 pb-3">
               <div>
                 <h2 className="text-base font-bold text-zinc-900 flex items-center gap-2">
@@ -771,6 +771,7 @@ export default function GoodsReceipts() {
                   Receipt Items
                 </h4>
                 <div className="border border-zinc-200 rounded-lg overflow-hidden">
+                  <div className="erp-table-container">
                   <table className="w-full text-xs">
                     <thead>
                       <tr className="bg-zinc-100/80 border-b border-zinc-200 text-zinc-600 font-semibold">
@@ -801,6 +802,7 @@ export default function GoodsReceipts() {
                       )}
                     </tbody>
                   </table>
+                  </div>
                 </div>
               </div>
 
@@ -856,7 +858,7 @@ export default function GoodsReceipts() {
       {/* REVERSAL MODAL */}
       {isReverseModalOpen && grnToReverse && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm animate-in fade-in duration-150">
-          <div className="bg-white dark:bg-card-dark rounded-xl shadow-2xl max-w-md w-full p-5 space-y-4 border border-zinc-200 dark:border-border-dark">
+          <div className="bg-white dark:bg-card-dark rounded-none max-w-md w-full p-3 space-y-4 border border-zinc-200 dark:border-border-dark">
             <div className="flex items-center gap-2 text-amber-600">
               <AlertCircle size={22} />
               <h3 className="font-bold text-base text-zinc-900">Reverse Goods Receipt</h3>
@@ -867,7 +869,7 @@ export default function GoodsReceipts() {
             <div>
               <label className="text-xs font-bold text-zinc-700 block mb-1">Reason for Reversal *</label>
               <textarea
-                className="w-full px-3 py-2 bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-lg text-xs text-zinc-800 placeholder-zinc-400 focus:border-amber-500 focus:ring-1 focus:ring-amber-500 outline-none transition-all resize-none h-20"
+                className="w-full px-3 py-2 bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-lg text-xs text-zinc-800 placeholder-zinc-400 focus:border-amber-500 focus:ring-1 focus:ring-amber-500 outline-none transition-colors resize-none h-20"
                 value={reversalReason}
                 onChange={(e) => setReversalReason(e.target.value)}
                 placeholder="e.g. Wrong delivery batch, quality inspection rejection, damaged in transit..."

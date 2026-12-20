@@ -15,9 +15,9 @@ export default function SourceQuotationCard({ quotation, sourceQuotationId, sour
   const curr = quotation?.currency || 'INR';
 
   return (
-    <div className="bg-white dark:bg-[#161922] rounded-xl shadow-sm border border-zinc-200 dark:border-[#2A2F3D] overflow-hidden mb-6">
+    <div className="bg-white dark:bg-[#161922] rounded-none border border-zinc-200 dark:border-[#2A2F3D] overflow-hidden mb-6">
       <div className="px-5 py-4 border-b border-zinc-100 dark:border-[#2A2F3D] bg-zinc-50/50 dark:bg-[#1D212C] flex items-center justify-between">
-        <h3 className="text-[10.4px] font-bold text-zinc-800 dark:text-[#E6E8EE] uppercase tracking-wider flex items-center gap-2">
+        <h3 className="text-xs font-bold text-zinc-800 dark:text-[#E6E8EE] uppercase tracking-wider flex items-center gap-2">
           <FileText size={16} className="text-zinc-600 dark:text-[#6B7184]" />
           Source Quotation
         </h3>
@@ -35,12 +35,12 @@ export default function SourceQuotationCard({ quotation, sourceQuotationId, sour
           <div>
             <p className="text-xs font-medium text-zinc-500 dark:text-[#6B7184] mb-1">Quotation No.</p>
             {quoteId ? (
-              <span 
-                className="font-mono text-sm font-semibold text-zinc-900 dark:text-[#E6E8EE] cursor-pointer hover:underline"
+              <button type="button" 
+                className="text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40 font-mono text-sm font-semibold text-zinc-900 dark:text-[#E6E8EE] cursor-pointer hover:underline"
                 onClick={() => navigate(`/accounts/transactions/quotations/${quoteId}`)}
               >
                 {quoteNumber}
-              </span>
+              </button>
             ) : (
               <span className="font-mono text-sm font-semibold text-zinc-900 dark:text-[#E6E8EE]">{quoteNumber}</span>
             )}

@@ -1,5 +1,6 @@
 /**
- * Centralized API Service
+ * @deprecated Legacy Centralized API Service.
+ * Prefer `apiClient` (`../api/common/client`) and `baseApi` (`../api/common/baseApi`) for new integrations.
  * Handles common API operations, health checks, and provides consistent error handling
  */
 

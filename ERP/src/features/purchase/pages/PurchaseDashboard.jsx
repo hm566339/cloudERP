@@ -60,134 +60,147 @@ export default function PurchaseDashboard() {
  )
  }
 
- return (
- <div className="space-y-6 animate-fade-in">
- <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
- <div>
- <h1 className="text-2xl font-bold text-zinc-900 dark:text-[#E6E8EE]">
- Purchase & Procurement
- </h1>
- <p className="text-xs text-zinc-500 dark:text-[#A0A6B5] font-medium">
- Manage supply vendors, handle purchase request workflows, track quotations and process supplier bills
- </p>
- </div>
+  return (
+    <div className="min-h-full flex flex-col bg-[var(--color-surface)] animate-fade-in">
+      <div className="px-3 py-2.5 border-b border-[var(--color-border)] bg-[var(--color-surface)] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div>
+          <h1 className="text-lg font-bold text-[var(--color-text-primary)] tracking-tight">
+            Purchase &amp; Procurement
+          </h1>
+          <p className="text-xs text-[var(--color-text-muted)] mt-0.5">
+            Manage supply vendors, handle purchase request workflows, track quotations and process supplier bills
+          </p>
+        </div>
 
- {canCreate() && (
- <button
- onClick={() => setShowAddVendor(true)}
- className="btn-primary"
- >
- <Plus size={16} />
- Register Supplier
- </button>
- )}
- </div>
+        {canCreate() && (
+          <button
+            type="button"
+            onClick={() => setShowAddVendor(true)}
+            className="btn-primary shrink-0"
+          >
+            <Plus size={15} />
+            Register Supplier
+          </button>
+        )}
+      </div>
 
- <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
- {/* Vendor directory */}
- {(canViewModule('pur_vendors') || canViewModule('purchases') || canViewModule('vendors')) && (
- <div className="card dark:bg-[#161922] dark:border-[#2A2F3D] p-4 lg:col-span-2 space-y-4">
- <h3 className="text-xs font-bold text-zinc-500 dark:text-[#A0A6B5] uppercase tracking-wider">
- Registered Vendor Directory
- </h3>
+      <div className="flex-1 grid grid-cols-1 lg:grid-cols-3 gap-0 divide-y lg:divide-y-0 lg:divide-x divide-[var(--color-border)]">
+        {/* Vendor directory */}
+        {(canViewModule('pur_vendors') || canViewModule('purchases') || canViewModule('vendors')) && (
+          <div className="lg:col-span-2 flex flex-col bg-[var(--color-surface)]">
+            <div className="px-3 py-2 border-b border-[var(--color-border)] bg-[var(--color-surface-2)]/60 flex items-center justify-between">
+              <h3 className="text-xs font-bold text-[var(--color-text-secondary)] uppercase tracking-wider">
+                Registered Vendor Directory
+              </h3>
+              <span className="text-[11px] text-[var(--color-text-muted)] tabular-nums">
+                {vendors.length} vendors
+              </span>
+            </div>
 
- <div className="overflow-x-auto">
- <table className="w-full text-left border-collapse text-sm">
- <thead>
- <tr className="text-[8px] font-bold uppercase tracking-wider text-zinc-400 dark:text-[#6B7184] border-b border-zinc-200 dark:border-[#2A2F3D] pb-3">
-                <th className="w-12 text-center">S.No.</th>
- <th className="pb-3 pr-4">Vendor Name</th>
- <th className="pb-3 px-4">Contact</th>
- <th className="pb-3 px-4">Supply Category</th>
- <th className="pb-3 px-4 text-center">Status</th>
- </tr>
- </thead>
- <tbody className="divide-y divide-zinc-100 dark:divide-[#2A2F3D] text-zinc-700 dark:text-[#E6E8EE] staggered-list">
- {vendors.map((v, index) => (
- <tr key={v.id} className="hover:bg-zinc-50/50 dark:hover:bg-[#222736]">
-                    <td className="text-center font-medium text-zinc-500 dark:text-[#A0A6B5]">{index + 1}</td>
- <td className="py-4 font-semibold text-zinc-900 dark:text-[#E6E8EE] flex items-center gap-2">
- <Store size={14} className="text-zinc-400 dark:text-[#6B7184]" />
- {v.name}
- </td>
- <td className="py-4 px-4 text-zinc-500 dark:text-[#A0A6B5] font-medium">
- {v.contact}
- </td>
- <td className="py-4 px-4 text-xs font-mono text-zinc-700 dark:text-[#E6E8EE]">
- {v.category}
- </td>
- <td className="py-4 px-4 text-center">
- <span className={`badge font-bold text-[8px] ${v.active ? 'badge-success ' : 'bg-zinc-100 dark:bg-[#1D212C] text-zinc-500 dark:text-[#A0A6B5]'}`}>
- {v.active ? 'Active Supplier' : 'Suspended'}
- </span>
- </td>
- </tr>
- ))}
- </tbody>
- </table>
- </div>
- </div>
- )}
+            <div className="overflow-x-auto flex-1">
+              <table className="w-full text-left border-collapse text-sm">
+                <thead>
+                  <tr className="text-[11px] font-bold uppercase tracking-wider text-[var(--color-text-muted)] border-b border-[var(--color-border)] bg-[var(--color-surface-2)]/30">
+                    <th className="w-12 py-2.5 px-3 text-center">S.No.</th>
+                    <th className="py-2.5 px-3">Vendor Name</th>
+                    <th className="py-2.5 px-3">Contact</th>
+                    <th className="py-2.5 px-3">Supply Category</th>
+                    <th className="py-2.5 px-3 text-center">Status</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[var(--color-border)] text-[var(--color-text-primary)]">
+                  {vendors.map((v, index) => (
+                    <tr key={v.id} className="hover:bg-[var(--color-surface-2)]/40 transition-colors">
+                      <td className="py-2.5 px-3 text-center font-medium text-[var(--color-text-muted)] tabular-nums">{index + 1}</td>
+                      <td className="py-2.5 px-3 font-semibold flex items-center gap-2">
+                        <Store size={14} className="text-[var(--color-text-muted)] shrink-0" />
+                        {v.name}
+                      </td>
+                      <td className="py-2.5 px-3 text-[var(--color-text-secondary)] font-medium">
+                        {v.contact}
+                      </td>
+                      <td className="py-2.5 px-3 text-xs font-mono text-[var(--color-text-secondary)]">
+                        {v.category}
+                      </td>
+                      <td className="py-2.5 px-3 text-center">
+                        <span className={`badge font-semibold text-[11px] ${v.active ? 'badge-success' : 'bg-zinc-100 dark:bg-[#1D212C] text-zinc-500 dark:text-[#A0A6B5]'}`}>
+                          {v.active ? 'Active Supplier' : 'Suspended'}
+                        </span>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        )}
 
- {/* Purchase Request Approval Panel */}
- {(canViewModule('pur_approve') || canViewModule('purchases') || canViewModule('pur_requests')) && (
- <div className="card dark:bg-[#161922] dark:border-[#2A2F3D] p-4 space-y-4 lg:col-span-1">
- <h3 className="text-xs font-bold text-zinc-500 dark:text-[#A0A6B5] uppercase tracking-wider">
- Requisition Approvals Workflow
- </h3>
+        {/* Purchase Request Approval Panel */}
+        {(canViewModule('pur_approve') || canViewModule('purchases') || canViewModule('pur_requests')) && (
+          <div className="lg:col-span-1 flex flex-col bg-[var(--color-surface)]">
+            <div className="px-3 py-2 border-b border-[var(--color-border)] bg-[var(--color-surface-2)]/60 flex items-center justify-between">
+              <h3 className="text-xs font-bold text-[var(--color-text-secondary)] uppercase tracking-wider">
+                Requisition Approvals Workflow
+              </h3>
+              <span className="text-[11px] text-[var(--color-text-muted)] tabular-nums">
+                {requests.length} requests
+              </span>
+            </div>
 
- <div className="space-y-3">
- {requests.map((req) => {
- const isPending = req.status === 'pending'
- return (
- <div
- key={req.id}
- className="p-4 bg-zinc-50 dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] rounded-2xl space-y-3"
- >
- <div className="flex justify-between items-start">
- <div>
- <span className="font-mono text-xs font-bold text-primary">{req.id}</span>
- <p className="text-xs font-bold text-zinc-800 dark:text-[#E6E8EE] mt-0.5">{req.item}</p>
- <p className="text-[8px] text-zinc-500 dark:text-[#A0A6B5]">Created by: {req.creator}</p>
- </div>
- <span className={`badge text-[7.2px] font-bold capitalize ${
- req.status === 'approved' ? 'badge-success ' : req.status === 'rejected' ? 'badge-danger' : 'badge-warning '
- }`}>
- {req.status}
- </span>
- </div>
+            <div className="divide-y divide-[var(--color-border)]">
+              {requests.map((req) => {
+                const isPending = req.status === 'pending';
+                return (
+                  <div
+                    key={req.id}
+                    className="p-3 hover:bg-[var(--color-surface-2)]/30 transition-colors space-y-2"
+                  >
+                    <div className="flex justify-between items-start gap-2">
+                      <div className="min-w-0">
+                        <span className="font-mono text-xs font-bold text-[var(--color-primary)]">{req.id}</span>
+                        <p className="text-xs font-semibold text-[var(--color-text-primary)] mt-0.5">{req.item}</p>
+                        <p className="text-[11px] text-[var(--color-text-muted)] mt-0.5">Created by: {req.creator}</p>
+                      </div>
+                      <span className={`badge text-[10px] font-bold capitalize shrink-0 ${
+                        req.status === 'approved' ? 'badge-success' : req.status === 'rejected' ? 'badge-danger' : 'badge-warning'
+                      }`}>
+                        {req.status}
+                      </span>
+                    </div>
 
- <div className="flex justify-between items-center pt-2 border-t border-zinc-100 dark:border-[#2A2F3D]">
- <span className="text-xs font-bold text-zinc-700 dark:text-[#E6E8EE]">
- Value: ${req.total.toLocaleString()}
- </span>
+                    <div className="flex justify-between items-center pt-1.5 border-t border-[var(--color-border)]/60">
+                      <span className="text-xs font-bold text-[var(--color-text-primary)] tabular-nums">
+                        Value: ${req.total.toLocaleString()}
+                      </span>
 
- {isPending && (
- <div className="flex gap-2">
- <button
- onClick={() => handleRequestApproval(req.id, true)}
- className="p-1 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 rounded transition-colors"
- title="Approve purchase request"
- >
- <CheckCircle size={16} />
- </button>
- <button
- onClick={() => handleRequestApproval(req.id, false)}
- className="p-1 hover:bg-rose-50 dark:hover:bg-rose-950/40 text-rose-600 dark:text-rose-400 rounded transition-colors"
- title="Reject purchase request"
- >
- <XCircle size={16} />
- </button>
- </div>
- )}
- </div>
- </div>
- )
- })}
- </div>
- </div>
- )}
- </div>
+                      {isPending && (
+                        <div className="flex gap-1.5">
+                          <button
+                            type="button"
+                            onClick={() => handleRequestApproval(req.id, true)}
+                            className="p-1 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 rounded transition-colors"
+                            title="Approve purchase request"
+                          >
+                            <CheckCircle size={16} />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleRequestApproval(req.id, false)}
+                            className="p-1 hover:bg-rose-50 dark:hover:bg-rose-950/40 text-rose-600 dark:text-rose-400 rounded transition-colors"
+                            title="Reject purchase request"
+                          >
+                            <XCircle size={16} />
+                          </button>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        )}
+      </div>
 
  {/* Register Vendor Modal */}
  {showAddVendor && (

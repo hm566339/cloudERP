@@ -256,7 +256,7 @@ export default function BomPage() {
   };
 
   return (
-    <div className="flex flex-col h-full bg-[var(--color-bg-base)] dark:bg-[var(--color-bg-base)] animate-in fade-in">
+    <div className="flex flex-col h-full bg-[var(--color-bg-base)] dark:bg-[var(--color-bg-base)] animate-in fade-in min-w-0 min-h-0">
       <PageHeader
         title="Bills of Materials (BOM)"
         description="Manage multi-level engineering recipes, component line items, and production revisions"
@@ -277,7 +277,7 @@ export default function BomPage() {
 
       <ModuleTabs tabs={manufacturingTabs} />
 
-      <div className="flex-1 p-6 overflow-hidden flex flex-col">
+ <div className="flex-1 overflow-hidden flex flex-col min-w-0 min-h-0">
         <DataTable
           permissionFeature="MANUFACTURING"
           selectable

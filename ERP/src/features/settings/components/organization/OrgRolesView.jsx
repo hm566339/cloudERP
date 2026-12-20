@@ -97,7 +97,7 @@ const PermissionCheckbox = ({ checked, indeterminate, disabled, onChange, title 
         ref={ref}
         checked={Boolean(checked)}
         onChange={(e) => onChange(e.target.checked)}
-        className="w-4 h-4 text-emerald-600 dark:text-emerald-500 border-zinc-300 dark:border-zinc-700 dark:bg-zinc-800 rounded focus:ring-emerald-500 cursor-pointer transition-all"
+        className="w-4 h-4 text-emerald-600 dark:text-emerald-500 border-zinc-300 dark:border-zinc-700 dark:bg-zinc-800 rounded focus:ring-emerald-500 cursor-pointer transition-colors"
       />
     </div>
   );
@@ -1061,7 +1061,7 @@ export default function OrgRolesView({ organization, companies = [] }) {
   // Render
   // ───────────────────────────────────────────────────────────────────────────
   return (
-    <div className="w-full flex-1 flex flex-col min-h-full bg-zinc-50/50 dark:bg-[#0F1117] relative">
+    <div className="w-full flex-1 flex flex-col min-h-full bg-[var(--color-surface)] relative">
       {/* ── Page Header ── */}
       <PageHeader
         title="Role Management"
@@ -1078,9 +1078,9 @@ export default function OrgRolesView({ organization, companies = [] }) {
       </PageHeader>
 
       {/* ── Main Two-Column Layout ── */}
-      <div className="w-full grid grid-cols-1 md:grid-cols-12 gap-6 p-6 items-start">
+      <div className="w-full grid grid-cols-1 md:grid-cols-12 gap-0 divide-y md:divide-y-0 md:divide-x divide-[var(--color-border)] items-start flex-1">
         {/* ── LEFT PANEL: Role Template List ── */}
-        <div className="md:col-span-4 lg:col-span-3 flex flex-col bg-white dark:bg-[#161922] rounded-xl border border-zinc-200/90 dark:border-[#2A2F3D] shadow-sm md:sticky md:top-6 self-start overflow-hidden">
+        <div className="md:col-span-4 lg:col-span-3 flex flex-col bg-white dark:bg-[#161922] rounded-none border border-zinc-200/90 dark:border-[#2A2F3D] md:sticky md:top-6 self-start overflow-hidden">
           <div className="p-4 border-b border-zinc-100 dark:border-[#2A2F3D] bg-zinc-50/50 dark:bg-[#1D212C]/60 shrink-0">
             <h3 className="font-semibold text-zinc-800 dark:text-zinc-200 mb-1">Roles</h3>
             <p className="text-xs text-zinc-500 dark:text-zinc-400 mb-4">
@@ -1130,7 +1130,7 @@ export default function OrgRolesView({ organization, companies = [] }) {
                       }
                       setSelectedRoleId(role.id);
                     }}
-                    className={`w-full text-left p-3 rounded-lg border transition-all ${isSelected
+                    className={`w-full text-left p-3 rounded-lg border transition-colors ${isSelected
                         ? 'bg-blue-50/50 dark:bg-blue-500/15 border-blue-200 dark:border-blue-500/40 ring-1 ring-blue-500/10'
                         : 'bg-white dark:bg-[#161922] border-zinc-100 dark:border-[#2A2F3D] hover:border-zinc-300 dark:hover:border-zinc-600 hover:bg-zinc-50 dark:hover:bg-[#1D212C]'
                       }`}
@@ -1185,7 +1185,7 @@ export default function OrgRolesView({ organization, companies = [] }) {
         </div>
 
         {/* ── RIGHT PANEL: Permissions Matrix & Role Details ── */}
-        <div className="md:col-span-8 lg:col-span-9 flex flex-col bg-white dark:bg-[#161922] rounded-xl border border-zinc-200/90 dark:border-[#2A2F3D] shadow-sm">
+        <div className="md:col-span-8 lg:col-span-9 flex flex-col bg-white dark:bg-[#161922] rounded-none border border-zinc-200/90 dark:border-[#2A2F3D]">
           {selectedRoleData ? (
             <>
               {/* Role Header */}
@@ -1203,7 +1203,7 @@ export default function OrgRolesView({ organization, companies = [] }) {
                           Inactive
                         </span>
                       )}
-                      <span className="px-2 py-0.5 rounded text-xs font-medium bg-indigo-50 dark:bg-indigo-500/15 text-indigo-700 dark:text-indigo-400 border border-indigo-200/50 dark:border-indigo-500/30">
+                      <span className="px-2 py-0.5 rounded text-xs font-medium bg-[var(--color-primary-light)] dark:bg-[var(--color-primary-light)] text-[var(--color-primary)] dark:text-[var(--color-primary)] border border-[var(--color-primary)]/40 dark:border-[var(--color-primary)]/40">
                         {selectedRoleData.isSystem ? 'System Role' : 'Custom Role'}
                       </span>
                     </div>
@@ -1287,6 +1287,7 @@ export default function OrgRolesView({ organization, companies = [] }) {
                     <Loader2 className="animate-spin w-8 h-8" />
                   </div>
                 ) : (
+                  <div className="erp-table-container">
                   <table className="w-full text-left border-collapse min-w-[1200px]" aria-label="Role Permissions Matrix">
                     <thead className="sticky top-0 bg-zinc-50 dark:bg-[#1D212C] z-20 border-b border-zinc-200 dark:border-[#2A2F3D]">
                       <tr>
@@ -1472,6 +1473,7 @@ export default function OrgRolesView({ organization, companies = [] }) {
                         }))}
                     </tbody>
                   </table>
+                  </div>
                 )}
               </div>
 
@@ -1520,7 +1522,7 @@ export default function OrgRolesView({ organization, companies = [] }) {
                     onClick={() => handlePageChange(safePage - 1)}
                     disabled={safePage <= 1}
                     aria-label="Previous page"
-                    className="h-8 min-w-[32px] px-2 flex items-center justify-center rounded-lg border border-zinc-200 dark:border-[#2A2F3D] bg-white dark:bg-[#1D212C] text-zinc-600 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-[#222736] hover:border-zinc-300 dark:hover:border-zinc-600 disabled:opacity-40 disabled:cursor-not-allowed transition-all shadow-2xs active:scale-95"
+                    className="h-8 min-w-[32px] px-2 flex items-center justify-center rounded-lg border border-zinc-200 dark:border-[#2A2F3D] bg-white dark:bg-[#1D212C] text-zinc-600 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-[#222736] hover:border-zinc-300 dark:hover:border-zinc-600 disabled:opacity-40 disabled:cursor-not-allowed transition-colors shadow-2xs active:scale-95"
                   >
                     <ChevronLeft size={14} />
                   </button>
@@ -1538,7 +1540,7 @@ export default function OrgRolesView({ organization, companies = [] }) {
                         key={p}
                         type="button"
                         onClick={() => handlePageChange(p)}
-                        className={`h-8 min-w-[32px] px-2.5 flex items-center justify-center rounded-lg text-xs transition-all shadow-2xs active:scale-95 ${p === safePage
+                        className={`h-8 min-w-[32px] px-2.5 flex items-center justify-center rounded-lg text-xs transition-colors shadow-2xs active:scale-95 ${p === safePage
                             ? 'font-bold bg-[#1E3A8A] text-white border border-[#1E3A8A] shadow-xs cursor-default'
                             : 'font-semibold bg-white dark:bg-[#1D212C] text-zinc-700 dark:text-zinc-300 border border-zinc-200 dark:border-[#2A2F3D] hover:bg-zinc-50 dark:hover:bg-[#222736] hover:border-zinc-300 dark:hover:border-zinc-600'
                           }`}
@@ -1553,7 +1555,7 @@ export default function OrgRolesView({ organization, companies = [] }) {
                     onClick={() => handlePageChange(safePage + 1)}
                     disabled={safePage >= totalPages}
                     aria-label="Next page"
-                    className="h-8 min-w-[32px] px-2 flex items-center justify-center rounded-lg border border-zinc-200 dark:border-[#2A2F3D] bg-white dark:bg-[#1D212C] text-zinc-600 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-[#222736] hover:border-zinc-300 dark:hover:border-zinc-600 disabled:opacity-40 disabled:cursor-not-allowed transition-all shadow-2xs active:scale-95"
+                    className="h-8 min-w-[32px] px-2 flex items-center justify-center rounded-lg border border-zinc-200 dark:border-[#2A2F3D] bg-white dark:bg-[#1D212C] text-zinc-600 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-[#222736] hover:border-zinc-300 dark:hover:border-zinc-600 disabled:opacity-40 disabled:cursor-not-allowed transition-colors shadow-2xs active:scale-95"
                   >
                     <ChevronRight size={14} />
                   </button>
@@ -1580,7 +1582,7 @@ export default function OrgRolesView({ organization, companies = [] }) {
                     type="button"
                     onClick={handleCancel}
                     disabled={!isDirty || isSaving}
-                    className="px-3.5 py-1.5 text-xs font-semibold text-zinc-600 dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-zinc-100 bg-white dark:bg-[#161922] border border-zinc-300 dark:border-[#2A2F3D] rounded-lg shadow-2xs hover:bg-zinc-50 dark:hover:bg-[#1D212C] transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                    className="px-3.5 py-1.5 text-xs font-semibold text-zinc-600 dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-zinc-100 bg-white dark:bg-[#161922] border border-zinc-300 dark:border-[#2A2F3D] rounded-lg shadow-2xs hover:bg-zinc-50 dark:hover:bg-[#1D212C] transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     Cancel
                   </button>
@@ -1951,7 +1953,7 @@ export default function OrgRolesView({ organization, companies = [] }) {
                 0;
 
               return (
-                <div className="p-3 rounded-lg border border-zinc-200 dark:border-[#2A2F3D] bg-white dark:bg-[#161922] text-xs space-y-2">
+                <div className="p-3 rounded-none border border-zinc-200 dark:border-[#2A2F3D] bg-white dark:bg-[#161922] text-xs space-y-2">
                   <div className="flex items-center justify-between font-semibold border-b border-zinc-100 dark:border-[#2A2F3D] pb-1.5">
                     <span>Impact Summary</span>
                     <div className="flex gap-2 text-[11px]">

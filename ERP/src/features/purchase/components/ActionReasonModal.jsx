@@ -12,7 +12,7 @@ export default function ActionReasonModal({ isOpen, onClose, onSubmit, actionTyp
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-zinc-900/50 dark:bg-black/70 backdrop-blur-sm animate-in fade-in duration-200">
-      <div className="bg-white dark:bg-[#161922] rounded-xl shadow-xl w-full max-w-md overflow-hidden flex flex-col border border-transparent dark:border-[#2A2F3D]">
+      <div className="bg-white dark:bg-[#161922] rounded-xl shadow-sm w-full max-w-md overflow-hidden flex flex-col border border-transparent dark:border-[#2A2F3D]">
         <div className="flex items-center justify-between p-5 border-b border-zinc-200 dark:border-[#2A2F3D] bg-zinc-50/50 dark:bg-[#1D212C]">
           <h2 className="text-lg font-bold text-zinc-900 dark:text-[#E6E8EE] leading-tight">{actionType} Purchase Order</h2>
           <button
@@ -40,7 +40,7 @@ export default function ActionReasonModal({ isOpen, onClose, onSubmit, actionTyp
               onChange={(e) => setReason(e.target.value)}
               placeholder={`Enter ${actionType?.toLowerCase()} reason`}
               rows={4}
-              className="w-full px-3 py-2 bg-white dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] rounded-lg text-xs text-zinc-800 dark:text-[#E6E8EE] placeholder-zinc-400 dark:placeholder-[#6B7184] focus:border-rose-500 focus:ring-1 focus:ring-rose-500 outline-none transition-all resize-none disabled:opacity-60 disabled:bg-zinc-50 dark:disabled:bg-[#161922]"
+              className="w-full px-3 py-2 bg-white dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] rounded-lg text-xs text-zinc-800 dark:text-[#E6E8EE] placeholder-zinc-400 dark:placeholder-[#6B7184] focus:border-rose-500 focus:ring-1 focus:ring-rose-500 outline-none transition-colors resize-none disabled:opacity-60 disabled:bg-zinc-50 dark:disabled:bg-[#161922]"
             />
           </form>
         </div>

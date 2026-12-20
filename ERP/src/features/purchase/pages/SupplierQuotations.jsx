@@ -36,7 +36,7 @@ const renderStatusBadge = (status) => {
   const s = status.toString().toUpperCase();
   if (s === 'ACCEPTED' || s === 'AWARDED') return <span className="px-2.5 py-1 text-xs font-semibold rounded-md border bg-emerald-50 text-emerald-700 border-emerald-200">{s}</span>;
   if (s === 'SUBMITTED' || s === 'SENT') return <span className="px-2.5 py-1 text-xs font-semibold rounded-md border bg-blue-50 text-blue-700 border-blue-200">{s}</span>;
-  if (s === 'SHORTLISTED') return <span className="px-2.5 py-1 text-xs font-semibold rounded-md border bg-violet-50 text-violet-700 border-violet-200">SHORTLISTED</span>;
+  if (s === 'SHORTLISTED') return <span className="px-2.5 py-1 text-xs font-semibold rounded-md border bg-[var(--color-primary-light)] text-[var(--color-primary)] border-[var(--color-primary)]/40">SHORTLISTED</span>;
   if (s === 'REJECTED' || s === 'CANCELLED') return <span className="px-2.5 py-1 text-xs font-semibold rounded-md border bg-red-50 text-red-700 border-red-200">{s}</span>;
   if (s === 'CLOSED') return <span className="px-2.5 py-1 text-xs font-semibold rounded-md border bg-zinc-100 text-zinc-600 border-zinc-200">CLOSED</span>;
   if (s === 'DRAFT') return <span className="px-2.5 py-1 text-xs font-semibold rounded-md border bg-amber-50 text-amber-700 border-amber-200">DRAFT</span>;
@@ -69,7 +69,7 @@ const fmt = (n) => {
 
 const SupplierQuotationOverview = ({ quote: q }) => {
   return (
-    <div className="p-5 bg-white dark:bg-card-dark border border-zinc-100 dark:border-border-dark rounded-xl shadow-sm m-4 mb-2 animate-in fade-in slide-in-from-top-2 cursor-default" onClick={(e) => e.stopPropagation()}>
+    <div className="p-3 bg-white dark:bg-card-dark border border-zinc-100 dark:border-border-dark rounded-none m-4 mb-2 animate-in fade-in slide-in-from-top-2 cursor-default" onClick={(e) => e.stopPropagation()}>
       <div className="flex items-center justify-between mb-4 pb-4 border-b border-zinc-100 dark:border-[#2A2F3D]">
         <div className="flex items-center gap-3">
           <span className="font-mono text-xs font-bold px-2.5 py-1 bg-zinc-100 text-zinc-800 rounded border border-zinc-200">
@@ -135,7 +135,7 @@ const SupplierQuotationOverview = ({ quote: q }) => {
           <h4 className="text-xs font-bold uppercase tracking-wider text-zinc-500 mb-2 flex items-center gap-1.5">
             <Users size={13} /> Supplier Details
           </h4>
-          <div className="bg-white dark:bg-card-dark p-3 rounded-lg border border-zinc-200/60 dark:border-border-dark space-y-2 text-xs">
+          <div className="bg-white dark:bg-card-dark p-3 rounded-none border border-zinc-200/60 dark:border-border-dark space-y-2 text-xs">
             <div className="flex justify-between"><span className="text-zinc-500">Supplier:</span> <span className="font-semibold text-zinc-900">{q.vendorName || q.vendor?.name || '—'}</span></div>
             <div className="flex justify-between"><span className="text-zinc-500">Contact:</span> <span className="font-medium text-zinc-700">{q.vendor?.primaryContactName || q.vendor?.contactName || q.vendor?.email || '—'}</span></div>
             <div className="flex justify-between"><span className="text-zinc-500">Phone:</span> <span className="font-medium text-zinc-700">{q.vendor?.phone || q.vendor?.phoneNumber || '—'}</span></div>
@@ -452,7 +452,7 @@ export default function SupplierQuotations() {
       'aria-label': 'View Details',
       icon: <Eye size={14} />,
       onClick: () => navigate(buildPath(`/accounts/transactions/supplier-quotations/${q.id}`)),
-      className: 'text-zinc-600 hover:text-indigo-600'
+      className: 'text-zinc-600 hover:text-[var(--color-primary)]'
     },
     ...(canEditRow(q) ? [
       {
@@ -473,7 +473,7 @@ export default function SupplierQuotations() {
         'aria-label': 'Compare Quotations',
         icon: <ArrowLeftRight size={14} />,
         onClick: () => navigate(buildPath(`/accounts/transactions/supplier-quotations/compare/${q.rfqId}`)),
-        className: 'text-zinc-600 hover:text-indigo-600'
+        className: 'text-zinc-600 hover:text-[var(--color-primary)]'
       }
     ] : []),
     ...(canAwardRow(q) ? [
@@ -503,7 +503,7 @@ export default function SupplierQuotations() {
   ];
 
   return (
-    <div className="flex-1 flex flex-col min-h-[calc(100vh-6.5rem)] h-full bg-zinc-50/50 dark:bg-[#0F1117]">
+    <div className="flex-1 flex flex-col min-h-[calc(100vh-6.5rem)] h-full bg-zinc-50/50 dark:bg-[#0F1117] min-w-0 min-h-0">
       {/* Top Header */}
       <PageHeader
         title="Supplier Quotes"
@@ -525,7 +525,7 @@ export default function SupplierQuotations() {
       <ModuleTabs tabs={purchaseTabs} />
 
       {/* Main Content Area */}
-      <div className="flex-1 p-6 overflow-hidden flex flex-col min-h-0">
+ <div className="flex-1 overflow-hidden flex flex-col min-h-0 min-w-0">
         <DataTable
           selectable
           rowKey="id"

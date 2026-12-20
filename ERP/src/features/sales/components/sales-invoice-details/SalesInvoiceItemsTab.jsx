@@ -10,7 +10,7 @@ export default function SalesInvoiceItemsTab({
   EmptyState
 }) {
   return (
-    <div className="bg-white dark:bg-[#161922] rounded-xl shadow-sm border border-zinc-200 dark:border-[#2A2F3D] overflow-hidden animate-in fade-in">
+    <div className="bg-white dark:bg-[#161922] rounded-none border border-zinc-200 dark:border-[#2A2F3D] overflow-hidden animate-in fade-in">
       {isEmpty(lineItems) ? (
         <EmptyState icon={<ShoppingCart size={48} />} title="No Line Items" desc="There are no line items recorded for this invoice." />
       ) : (
@@ -75,31 +75,31 @@ export default function SalesInvoiceItemsTab({
                                   <h4 className="text-[8px] font-bold text-zinc-400 dark:text-[#6B7184] uppercase tracking-widest border-b border-zinc-200 dark:border-[#2A2F3D] pb-2">Item Details</h4>
                                   <dl className="grid grid-cols-2 gap-y-3 gap-x-4">
                                     <div className="col-span-2">
-                                      <dt className="text-[8.8px] font-bold text-zinc-500 dark:text-[#6B7184] uppercase tracking-wider mb-1">Item Name</dt>
+                                      <dt className="text-[10px] font-bold text-zinc-500 dark:text-[#6B7184] uppercase tracking-wider mb-1">Item Name</dt>
                                       <dd className="text-sm font-medium text-zinc-900 dark:text-[#E6E8EE]">{item.itemName || item.name || '-'}</dd>
                                     </div>
                                     <div>
-                                      <dt className="text-[8.8px] font-bold text-zinc-500 dark:text-[#6B7184] uppercase tracking-wider mb-1">Item ID</dt>
+                                      <dt className="text-[10px] font-bold text-zinc-500 dark:text-[#6B7184] uppercase tracking-wider mb-1">Item ID</dt>
                                       <dd className="text-xs font-mono text-zinc-700 dark:text-[#A0A6B5]">{item.itemId || 'N/A'}</dd>
                                     </div>
                                     <div>
-                                      <dt className="text-[8.8px] font-bold text-zinc-500 dark:text-[#6B7184] uppercase tracking-wider mb-1">Item Code</dt>
+                                      <dt className="text-[10px] font-bold text-zinc-500 dark:text-[#6B7184] uppercase tracking-wider mb-1">Item Code</dt>
                                       <dd className="text-sm font-mono font-medium text-zinc-900 dark:text-[#E6E8EE]">{item.itemCode || item.code || 'N/A'}</dd>
                                     </div>
                                     <div>
-                                      <dt className="text-[8.8px] font-bold text-zinc-500 dark:text-[#6B7184] uppercase tracking-wider mb-1">SKU</dt>
+                                      <dt className="text-[10px] font-bold text-zinc-500 dark:text-[#6B7184] uppercase tracking-wider mb-1">SKU</dt>
                                       <dd className="text-sm font-mono text-zinc-700 dark:text-[#A0A6B5]">{item.sku || 'N/A'}</dd>
                                     </div>
                                     <div>
-                                      <dt className="text-[8.8px] font-bold text-zinc-500 dark:text-[#6B7184] uppercase tracking-wider mb-1">HSN/SAC</dt>
+                                      <dt className="text-[10px] font-bold text-zinc-500 dark:text-[#6B7184] uppercase tracking-wider mb-1">HSN/SAC</dt>
                                       <dd className="text-sm font-mono text-zinc-700 dark:text-[#A0A6B5]">{item.hsnCode || item.hsnSac || 'N/A'}</dd>
                                     </div>
                                     <div className="col-span-2">
-                                      <dt className="text-[8.8px] font-bold text-zinc-500 dark:text-[#6B7184] uppercase tracking-wider mb-1">Description</dt>
+                                      <dt className="text-[10px] font-bold text-zinc-500 dark:text-[#6B7184] uppercase tracking-wider mb-1">Description</dt>
                                       <dd className="text-sm text-zinc-700 dark:text-[#A0A6B5]">{item.description || 'N/A'}</dd>
                                     </div>
                                     <div>
-                                      <dt className="text-[8.8px] font-bold text-zinc-500 dark:text-[#6B7184] uppercase tracking-wider mb-1">GST Slab</dt>
+                                      <dt className="text-[10px] font-bold text-zinc-500 dark:text-[#6B7184] uppercase tracking-wider mb-1">GST Slab</dt>
                                       <dd className="text-sm font-medium text-zinc-900 dark:text-[#E6E8EE]">{item.gstSlab || `${item.gstRate || 0}%`}</dd>
                                     </div>
                                   </dl>
@@ -110,15 +110,15 @@ export default function SalesInvoiceItemsTab({
                                   <h4 className="text-[8px] font-bold text-zinc-400 dark:text-[#6B7184] uppercase tracking-widest border-b border-zinc-200 dark:border-[#2A2F3D] pb-2">Additional Information</h4>
                                   <dl className="grid grid-cols-2 gap-y-3 gap-x-4">
                                     <div>
-                                      <dt className="text-[8.8px] font-bold text-zinc-500 dark:text-[#6B7184] uppercase tracking-wider mb-1">Expiry Date</dt>
+                                      <dt className="text-[10px] font-bold text-zinc-500 dark:text-[#6B7184] uppercase tracking-wider mb-1">Expiry Date</dt>
                                       <dd className="text-sm text-zinc-700 dark:text-[#A0A6B5]">{item.expiryDate || 'N/A'}</dd>
                                     </div>
                                     <div>
-                                      <dt className="text-[8.8px] font-bold text-zinc-500 dark:text-[#6B7184] uppercase tracking-wider mb-1">Cost Center</dt>
+                                      <dt className="text-[10px] font-bold text-zinc-500 dark:text-[#6B7184] uppercase tracking-wider mb-1">Cost Center</dt>
                                       <dd className="text-sm text-zinc-700 dark:text-[#A0A6B5]">{item.costCenter || 'N/A'}</dd>
                                     </div>
                                     <div className="col-span-2">
-                                      <dt className="text-[8.8px] font-bold text-zinc-500 dark:text-[#6B7184] uppercase tracking-wider mb-1">Line Remarks</dt>
+                                      <dt className="text-[10px] font-bold text-zinc-500 dark:text-[#6B7184] uppercase tracking-wider mb-1">Line Remarks</dt>
                                       <dd className="text-sm text-zinc-700 dark:text-[#A0A6B5]">{item.lineRemarks || item.remarks || 'N/A'}</dd>
                                     </div>
                                   </dl>
@@ -127,7 +127,7 @@ export default function SalesInvoiceItemsTab({
 
                               <div className="space-y-6">
                                 {/* Pricing & Tax */}
-                                <div className="bg-white dark:bg-[#161922] rounded-xl border border-zinc-200 dark:border-[#2A2F3D] shadow-sm overflow-hidden">
+                                <div className="bg-white dark:bg-[#161922] rounded-none border border-zinc-200 dark:border-[#2A2F3D] overflow-hidden">
                                   <div className="grid grid-cols-2 divide-x divide-zinc-100 dark:divide-[#2A2F3D]">
                                     {/* Pricing */}
                                     <div className="p-5 space-y-4">
@@ -181,14 +181,14 @@ export default function SalesInvoiceItemsTab({
                                   </div>
                                   <div className="bg-zinc-900 dark:bg-[#1D212C] p-4 flex justify-between items-center text-white dark:border-t dark:border-[#2A2F3D]">
                                     <span className="text-xs font-bold uppercase tracking-widest">Total Amount</span>
-                                    <span className="text-lg font-mono font-black text-emerald-400">₹{fmt(item.totalAmount)}</span>
+                                    <span className="text-lg font-mono font-bold text-emerald-400">₹{fmt(item.totalAmount)}</span>
                                   </div>
                                 </div>
 
                                 {/* Inventory Card */}
                                 <div className="bg-amber-50/30 dark:bg-amber-950/20 rounded-xl border border-amber-200 dark:border-amber-900/30 shadow-sm overflow-hidden relative">
                                   <div className="absolute top-0 right-0 p-3">
-                                    <div className={`px-2 py-1 text-[7.2px] font-black uppercase tracking-widest rounded shadow-sm border ${!invData ? 'bg-zinc-100 dark:bg-[#1D212C] text-zinc-500 dark:text-[#6B7184] border-zinc-200 dark:border-[#2A2F3D]' :
+                                    <div className={`px-2 py-1 text-[10px] font-bold uppercase tracking-widest rounded shadow-sm border ${!invData ? 'bg-zinc-100 dark:bg-[#1D212C] text-zinc-500 dark:text-[#6B7184] border-zinc-200 dark:border-[#2A2F3D]' :
                                         invData.inventoryFetchStatus === 'SUCCESS' ? 'bg-emerald-100 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 border-emerald-200 dark:border-emerald-800' :
                                           invData.inventoryFetchStatus === 'FAILED' ? 'bg-rose-100 dark:bg-rose-950/40 text-rose-700 dark:text-rose-400 border-rose-200 dark:border-rose-800' :
                                             'bg-zinc-100 dark:bg-[#1D212C] text-zinc-600 dark:text-[#A0A6B5] border-zinc-200 dark:border-[#2A2F3D]'
@@ -197,7 +197,7 @@ export default function SalesInvoiceItemsTab({
                                     </div>
                                   </div>
                                   <div className="px-5 py-4 border-b border-amber-200/50 dark:border-amber-900/30 bg-amber-50/50 dark:bg-amber-950/30">
-                                    <h4 className="text-[8.8px] font-bold text-amber-900 dark:text-[#F5B544] uppercase tracking-widest flex items-center gap-2">
+                                    <h4 className="text-[10px] font-bold text-amber-900 dark:text-[#F5B544] uppercase tracking-widest flex items-center gap-2">
                                       <Package size={14} className="text-amber-600 dark:text-[#F5B544]" /> Inventory Information
                                     </h4>
                                   </div>

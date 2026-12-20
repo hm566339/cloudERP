@@ -94,27 +94,27 @@ const getStatusBadge = (status) => {
   const s = status ? status.toString().toUpperCase() : 'POSTED';
   if (s === 'POSTED' || s === 'APPROVED' || s === 'PAID') {
     return (
-      <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[9px] font-bold tracking-wide uppercase bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800/50">
+      <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold tracking-wide uppercase bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800/50">
         {status || 'POSTED'}
       </span>
     );
   }
   if (s === 'DRAFT' || s === 'PENDING') {
     return (
-      <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[9px] font-bold tracking-wide uppercase bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-400 border border-amber-200 dark:border-amber-800/50">
+      <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold tracking-wide uppercase bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-400 border border-amber-200 dark:border-amber-800/50">
         {status}
       </span>
     );
   }
   if (s === 'CANCELLED' || s === 'REJECTED') {
     return (
-      <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[9px] font-bold tracking-wide uppercase bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-400 border border-rose-200 dark:border-rose-800/50">
+      <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold tracking-wide uppercase bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-400 border border-rose-200 dark:border-rose-800/50">
         {status}
       </span>
     );
   }
   return (
-    <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[9px] font-bold tracking-wide uppercase bg-blue-50 dark:bg-blue-950/40 text-blue-700 dark:text-blue-400 border border-blue-200 dark:border-blue-800/50">
+    <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold tracking-wide uppercase bg-blue-50 dark:bg-blue-950/40 text-blue-700 dark:text-blue-400 border border-blue-200 dark:border-blue-800/50">
       {status}
     </span>
   );
@@ -128,27 +128,27 @@ const getCategoryBadge = (category) => {
   const lower = cat.toLowerCase();
   if (lower.includes('operating')) {
     return (
-      <span className="inline-flex items-center px-2 py-0.5 rounded text-[8.5px] font-bold uppercase tracking-wider bg-blue-50 dark:bg-blue-950/40 text-blue-700 dark:text-blue-400 border border-blue-200 dark:border-blue-800/50">
+      <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-blue-50 dark:bg-blue-950/40 text-blue-700 dark:text-blue-400 border border-blue-200 dark:border-blue-800/50">
         {cat}
       </span>
     );
   }
   if (lower.includes('investing')) {
     return (
-      <span className="inline-flex items-center px-2 py-0.5 rounded text-[8.5px] font-bold uppercase tracking-wider bg-purple-50 dark:bg-purple-950/40 text-purple-700 dark:text-purple-300 border border-purple-200 dark:border-purple-800/50">
+      <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-[var(--color-primary-light)] dark:bg-[var(--color-primary-light)] text-[var(--color-primary)] dark:text-[var(--color-primary)] border border-[var(--color-primary)]/40 dark:border-[var(--color-primary)]/40">
         {cat}
       </span>
     );
   }
   if (lower.includes('financing')) {
     return (
-      <span className="inline-flex items-center px-2 py-0.5 rounded text-[8.5px] font-bold uppercase tracking-wider bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800/50">
+      <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800/50">
         {cat}
       </span>
     );
   }
   return (
-    <span className="inline-flex items-center px-2 py-0.5 rounded text-[8.5px] font-bold uppercase tracking-wider bg-zinc-100 dark:bg-[#1D212C] text-zinc-600 dark:text-[#A0A6B5] border border-zinc-200 dark:border-[#2A2F3D]">
+    <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-zinc-100 dark:bg-[#1D212C] text-zinc-600 dark:text-[#A0A6B5] border border-zinc-200 dark:border-[#2A2F3D]">
       {cat}
     </span>
   );
@@ -586,7 +586,7 @@ export default function CashFlow() {
       <ModuleTabs tabs={accountingTabs} />
 
       {/* Main Content Container with natural scrolling */}
-      <div className="flex-1 p-4 sm:p-6 flex flex-col gap-5 max-w-[1700px] w-full mx-auto">
+      <div className="flex-1 p-0 p-0 flex flex-col gap-0 w-full">
         {/* Error Alert */}
         {error && (
           <div className="flex items-center gap-3 bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800/50 text-rose-700 dark:text-rose-400 px-4 py-3 rounded-xl text-sm font-medium shadow-2xs">
@@ -596,7 +596,7 @@ export default function CashFlow() {
         )}
 
         {/* 3. Reporting Entity & Audit Metadata Panel (Compact & Responsive) */}
-        <div className="bg-white dark:bg-[#161922] rounded-xl border border-zinc-200 dark:border-[#2A2F3D] p-3.5 sm:p-4 shadow-2xs">
+        <div className="bg-white dark:bg-[#161922] rounded-none border border-zinc-200 dark:border-[#2A2F3D] p-3.5 sm:p-4">
           <div className="flex flex-wrap items-center justify-between gap-3 pb-2.5 mb-3 border-b border-zinc-100 dark:border-[#2A2F3D]">
             <div className="flex items-center gap-2">
               <Building2 size={15} className="text-[#4F8CFF]" />
@@ -605,7 +605,7 @@ export default function CashFlow() {
               </h3>
             </div>
             <div className="flex items-center gap-2">
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[9px] font-bold uppercase tracking-wider bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800/50">
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800/50">
                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
                 Live Statement
               </span>
@@ -614,13 +614,13 @@ export default function CashFlow() {
 
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 text-xs">
             <div>
-              <span className="text-zinc-400 dark:text-[#6B7184] block text-[9px] uppercase font-semibold">Company Name</span>
+              <span className="text-zinc-400 dark:text-[#6B7184] block text-[10px] uppercase font-semibold">Company Name</span>
               <span className="font-bold text-zinc-900 dark:text-[#E6E8EE] truncate block text-sm" title={summary.companyName || selectedCompany?.name}>
                 {summary.companyName || selectedCompany?.name || 'Enterprise Co.'}
               </span>
             </div>
             <div>
-              <span className="text-zinc-400 dark:text-[#6B7184] block text-[9px] uppercase font-semibold">Base Currency</span>
+              <span className="text-zinc-400 dark:text-[#6B7184] block text-[10px] uppercase font-semibold">Base Currency</span>
               <div className="mt-0.5">
                 <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-extrabold uppercase tracking-wider bg-blue-50 dark:bg-blue-950/40 text-blue-700 dark:text-blue-400 border border-blue-200 dark:border-blue-800/50">
                   {baseCurrency}
@@ -628,25 +628,25 @@ export default function CashFlow() {
               </div>
             </div>
             <div>
-              <span className="text-zinc-400 dark:text-[#6B7184] block text-[9px] uppercase font-semibold">Start Date</span>
+              <span className="text-zinc-400 dark:text-[#6B7184] block text-[10px] uppercase font-semibold">Start Date</span>
               <span className="font-medium text-zinc-800 dark:text-zinc-200 font-mono text-xs block">
                 {formatDate(summary.startDate || filters.fromDate)}
               </span>
             </div>
             <div>
-              <span className="text-zinc-400 dark:text-[#6B7184] block text-[9px] uppercase font-semibold">End Date</span>
+              <span className="text-zinc-400 dark:text-[#6B7184] block text-[10px] uppercase font-semibold">End Date</span>
               <span className="font-medium text-zinc-800 dark:text-zinc-200 font-mono text-xs block">
                 {formatDate(summary.endDate || filters.toDate)}
               </span>
             </div>
             <div>
-              <span className="text-zinc-400 dark:text-[#6B7184] block text-[9px] uppercase font-semibold">Generated At</span>
+              <span className="text-zinc-400 dark:text-[#6B7184] block text-[10px] uppercase font-semibold">Generated At</span>
               <span className="font-medium text-zinc-600 dark:text-zinc-400 font-mono text-xs block">
                 {summary.reportGeneratedAt ? formatDate(summary.reportGeneratedAt) : formatDate(new Date().toISOString())}
               </span>
             </div>
             <div>
-              <span className="text-zinc-400 dark:text-[#6B7184] block text-[9px] uppercase font-semibold">Generated By</span>
+              <span className="text-zinc-400 dark:text-[#6B7184] block text-[10px] uppercase font-semibold">Generated By</span>
               <span className="font-medium text-zinc-800 dark:text-zinc-200 truncate block text-xs">
                 {summary.generatedBy || 'System'}
               </span>
@@ -655,19 +655,17 @@ export default function CashFlow() {
         </div>
 
         {/* 4. Cash Flow Summary Cards (Primary 4 Cards) */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-0 divide-y sm:divide-y-0 sm:divide-x divide-[var(--color-border)] border-b border-[var(--color-border)] bg-[var(--color-surface)]">
           {/* Card 1: Opening Cash Balance */}
-          <div className="bg-white dark:bg-[#161922] p-4 rounded-xl border border-zinc-200 dark:border-[#2A2F3D] shadow-2xs flex flex-col justify-between hover:border-zinc-300 dark:hover:border-[#3A4154] transition-all">
-            <div className="flex items-center justify-between gap-2 mb-1.5">
-              <span className="text-[9.5px] font-bold text-zinc-500 dark:text-[#A0A6B5] uppercase tracking-wider">
+          <div className="p-3 flex flex-col justify-between">
+            <div className="flex items-center justify-between gap-2 mb-1">
+              <span className="text-[11px] font-bold text-zinc-500 dark:text-[#A0A6B5] uppercase tracking-wider">
                 Opening Cash Balance
               </span>
-              <div className="w-7 h-7 rounded-lg bg-blue-50 dark:bg-[#1D212C] text-[#4F8CFF] flex items-center justify-center shrink-0 border border-blue-100 dark:border-[#2A2F3D]">
-                <Landmark size={14} />
-              </div>
+              <Landmark size={14} className="text-[#4F8CFF] shrink-0" />
             </div>
-            <div className="my-1">
-              <span className="text-xl sm:text-2xl font-extrabold text-[#4F8CFF] tabular-nums font-mono block truncate">
+            <div className="my-0.5">
+              <span className="text-lg sm:text-xl font-extrabold text-[#4F8CFF] tabular-nums font-mono block truncate">
                 {formatMoney(openingCash, baseCurrency)}
               </span>
             </div>
@@ -677,17 +675,15 @@ export default function CashFlow() {
           </div>
 
           {/* Card 2: Cash Inflow */}
-          <div className="bg-white dark:bg-[#161922] p-4 rounded-xl border border-zinc-200 dark:border-[#2A2F3D] shadow-2xs flex flex-col justify-between hover:border-zinc-300 dark:hover:border-[#3A4154] transition-all">
-            <div className="flex items-center justify-between gap-2 mb-1.5">
-              <span className="text-[9.5px] font-bold text-zinc-500 dark:text-[#A0A6B5] uppercase tracking-wider">
+          <div className="p-3 flex flex-col justify-between">
+            <div className="flex items-center justify-between gap-2 mb-1">
+              <span className="text-[11px] font-bold text-zinc-500 dark:text-[#A0A6B5] uppercase tracking-wider">
                 Total Cash Inflow
               </span>
-              <div className="w-7 h-7 rounded-lg bg-emerald-50 dark:bg-[#1D212C] text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0 border border-emerald-100 dark:border-[#2A2F3D]">
-                <TrendingUp size={14} />
-              </div>
+              <TrendingUp size={14} className="text-emerald-600 dark:text-emerald-400 shrink-0" />
             </div>
-            <div className="my-1">
-              <span className="text-xl sm:text-2xl font-extrabold text-emerald-600 dark:text-emerald-400 tabular-nums font-mono block truncate">
+            <div className="my-0.5">
+              <span className="text-lg sm:text-xl font-extrabold text-emerald-600 dark:text-emerald-400 tabular-nums font-mono block truncate">
                 {formatMoney(totalInflow, baseCurrency)}
               </span>
             </div>
@@ -697,17 +693,15 @@ export default function CashFlow() {
           </div>
 
           {/* Card 3: Cash Outflow */}
-          <div className="bg-white dark:bg-[#161922] p-4 rounded-xl border border-zinc-200 dark:border-[#2A2F3D] shadow-2xs flex flex-col justify-between hover:border-zinc-300 dark:hover:border-[#3A4154] transition-all">
-            <div className="flex items-center justify-between gap-2 mb-1.5">
-              <span className="text-[9.5px] font-bold text-zinc-500 dark:text-[#A0A6B5] uppercase tracking-wider">
+          <div className="p-3 flex flex-col justify-between">
+            <div className="flex items-center justify-between gap-2 mb-1">
+              <span className="text-[11px] font-bold text-zinc-500 dark:text-[#A0A6B5] uppercase tracking-wider">
                 Total Cash Outflow
               </span>
-              <div className="w-7 h-7 rounded-lg bg-rose-50 dark:bg-[#1D212C] text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0 border border-rose-100 dark:border-[#2A2F3D]">
-                <TrendingDown size={14} />
-              </div>
+              <TrendingDown size={14} className="text-rose-600 dark:text-rose-400 shrink-0" />
             </div>
-            <div className="my-1">
-              <span className="text-xl sm:text-2xl font-extrabold text-rose-600 dark:text-rose-400 tabular-nums font-mono block truncate">
+            <div className="my-0.5">
+              <span className="text-lg sm:text-xl font-extrabold text-rose-600 dark:text-rose-400 tabular-nums font-mono block truncate">
                 {formatMoney(totalOutflow, baseCurrency)}
               </span>
             </div>
@@ -717,17 +711,15 @@ export default function CashFlow() {
           </div>
 
           {/* Card 4: Closing Cash Balance */}
-          <div className="bg-white dark:bg-[#161922] p-4 rounded-xl border border-zinc-200 dark:border-[#2A2F3D] shadow-2xs flex flex-col justify-between hover:border-zinc-300 dark:hover:border-[#3A4154] transition-all">
-            <div className="flex items-center justify-between gap-2 mb-1.5">
-              <span className="text-[9.5px] font-bold text-zinc-500 dark:text-[#A0A6B5] uppercase tracking-wider">
+          <div className="p-3 flex flex-col justify-between">
+            <div className="flex items-center justify-between gap-2 mb-1">
+              <span className="text-[11px] font-bold text-zinc-500 dark:text-[#A0A6B5] uppercase tracking-wider">
                 Closing Cash Balance
               </span>
-              <div className="w-7 h-7 rounded-lg bg-blue-50 dark:bg-[#1D212C] text-[#4F8CFF] flex items-center justify-center shrink-0 border border-blue-100 dark:border-[#2A2F3D]">
-                <Wallet size={14} />
-              </div>
+              <Wallet size={14} className="text-[#4F8CFF] shrink-0" />
             </div>
-            <div className="my-1">
-              <span className="text-xl sm:text-2xl font-extrabold text-[#4F8CFF] tabular-nums font-mono block truncate">
+            <div className="my-0.5">
+              <span className="text-lg sm:text-xl font-extrabold text-[#4F8CFF] tabular-nums font-mono block truncate">
                 {formatMoney(closingCash, baseCurrency)}
               </span>
             </div>
@@ -738,9 +730,9 @@ export default function CashFlow() {
         </div>
 
         {/* 5. Secondary KPI Cards (Row 2 - 8 Metrics) */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 xl:grid-cols-8 gap-2.5">
-          <div className="bg-white dark:bg-[#161922] p-3 rounded-lg border border-zinc-200 dark:border-[#2A2F3D] shadow-2xs">
-            <span className="text-[9px] font-bold text-zinc-400 dark:text-[#6B7184] uppercase tracking-wider block truncate">
+        <div className="grid grid-cols-2 sm:grid-cols-4 xl:grid-cols-8 gap-0 divide-y sm:divide-y-0 sm:divide-x divide-[var(--color-border)] border-b border-[var(--color-border)] bg-[var(--color-surface)]">
+          <div className="p-2.5">
+            <span className="text-[10px] font-bold text-zinc-400 dark:text-[#6B7184] uppercase tracking-wider block truncate">
               Net Operating
             </span>
             <span className={`text-xs sm:text-sm font-bold truncate block tabular-nums font-mono mt-0.5 ${Number(netOperating) >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}`}>
@@ -748,8 +740,8 @@ export default function CashFlow() {
             </span>
           </div>
 
-          <div className="bg-white dark:bg-[#161922] p-3 rounded-lg border border-zinc-200 dark:border-[#2A2F3D] shadow-2xs">
-            <span className="text-[9px] font-bold text-zinc-400 dark:text-[#6B7184] uppercase tracking-wider block truncate">
+          <div className="p-2.5">
+            <span className="text-[10px] font-bold text-zinc-400 dark:text-[#6B7184] uppercase tracking-wider block truncate">
               Net Investing
             </span>
             <span className={`text-xs sm:text-sm font-bold truncate block tabular-nums font-mono mt-0.5 ${Number(netInvesting) >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}`}>
@@ -757,8 +749,8 @@ export default function CashFlow() {
             </span>
           </div>
 
-          <div className="bg-white dark:bg-[#161922] p-3 rounded-lg border border-zinc-200 dark:border-[#2A2F3D] shadow-2xs">
-            <span className="text-[9px] font-bold text-zinc-400 dark:text-[#6B7184] uppercase tracking-wider block truncate">
+          <div className="p-2.5">
+            <span className="text-[10px] font-bold text-zinc-400 dark:text-[#6B7184] uppercase tracking-wider block truncate">
               Net Financing
             </span>
             <span className={`text-xs sm:text-sm font-bold truncate block tabular-nums font-mono mt-0.5 ${Number(netFinancing) >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}`}>
@@ -766,8 +758,8 @@ export default function CashFlow() {
             </span>
           </div>
 
-          <div className="bg-white dark:bg-[#161922] p-3 rounded-lg border border-zinc-200 dark:border-[#2A2F3D] shadow-2xs">
-            <span className="text-[9px] font-bold text-zinc-400 dark:text-[#6B7184] uppercase tracking-wider block truncate">
+          <div className="p-2.5">
+            <span className="text-[10px] font-bold text-zinc-400 dark:text-[#6B7184] uppercase tracking-wider block truncate">
               Net Cash Flow
             </span>
             <span className={`text-xs sm:text-sm font-bold truncate block tabular-nums font-mono mt-0.5 ${Number(netCash) >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}`}>
@@ -775,8 +767,8 @@ export default function CashFlow() {
             </span>
           </div>
 
-          <div className="bg-white dark:bg-[#161922] p-3 rounded-lg border border-zinc-200 dark:border-[#2A2F3D] shadow-2xs">
-            <span className="text-[9px] font-bold text-zinc-400 dark:text-[#6B7184] uppercase tracking-wider block truncate">
+          <div className="p-2.5">
+            <span className="text-[10px] font-bold text-zinc-400 dark:text-[#6B7184] uppercase tracking-wider block truncate">
               Transactions
             </span>
             <span className="text-xs sm:text-sm font-bold text-zinc-800 dark:text-[#E6E8EE] truncate block tabular-nums mt-0.5">
@@ -784,8 +776,8 @@ export default function CashFlow() {
             </span>
           </div>
 
-          <div className="bg-white dark:bg-[#161922] p-3 rounded-lg border border-zinc-200 dark:border-[#2A2F3D] shadow-2xs">
-            <span className="text-[9px] font-bold text-zinc-400 dark:text-[#6B7184] uppercase tracking-wider block truncate">
+          <div className="p-2.5">
+            <span className="text-[10px] font-bold text-zinc-400 dark:text-[#6B7184] uppercase tracking-wider block truncate">
               Prev Net Cash
             </span>
             <span className="text-xs sm:text-sm font-bold text-zinc-600 dark:text-zinc-400 truncate block tabular-nums font-mono mt-0.5">
@@ -793,8 +785,8 @@ export default function CashFlow() {
             </span>
           </div>
 
-          <div className="bg-white dark:bg-[#161922] p-3 rounded-lg border border-zinc-200 dark:border-[#2A2F3D] shadow-2xs">
-            <span className="text-[9px] font-bold text-zinc-400 dark:text-[#6B7184] uppercase tracking-wider block truncate">
+          <div className="p-2.5">
+            <span className="text-[10px] font-bold text-zinc-400 dark:text-[#6B7184] uppercase tracking-wider block truncate">
               Variance Amt
             </span>
             <span className={`text-xs sm:text-sm font-bold truncate block tabular-nums font-mono mt-0.5 ${Number(varianceAmt) >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}`}>
@@ -802,8 +794,8 @@ export default function CashFlow() {
             </span>
           </div>
 
-          <div className="bg-white dark:bg-[#161922] p-3 rounded-lg border border-zinc-200 dark:border-[#2A2F3D] shadow-2xs">
-            <span className="text-[9px] font-bold text-zinc-400 dark:text-[#6B7184] uppercase tracking-wider block truncate">
+          <div className="p-2.5">
+            <span className="text-[10px] font-bold text-zinc-400 dark:text-[#6B7184] uppercase tracking-wider block truncate">
               Variance %
             </span>
             <span className={`text-xs sm:text-sm font-bold truncate block tabular-nums mt-0.5 ${Number(variancePct) >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}`}>
@@ -813,7 +805,7 @@ export default function CashFlow() {
         </div>
 
         {/* 6. Main Unified Report Card Container */}
-        <div className="bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-xl shadow-2xs overflow-hidden flex flex-col">
+        <div className="bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-none overflow-hidden flex flex-col">
           {/* Section Navigation Tabs & Filter Bar Header */}
           <div className="border-b border-zinc-200 dark:border-[#2A2F3D] bg-zinc-50/70 dark:bg-[#141720] px-4 pt-3 flex flex-wrap items-center justify-between gap-3">
             {/* View Sub-Tabs */}
@@ -821,7 +813,7 @@ export default function CashFlow() {
               <button
                 type="button"
                 onClick={() => setActiveTab('all')}
-                className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-all flex items-center gap-1.5 whitespace-nowrap ${
+                className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors flex items-center gap-1.5 whitespace-nowrap ${
                   activeTab === 'all'
                     ? 'bg-white dark:bg-[#1D212C] text-zinc-900 dark:text-[#E6E8EE] shadow-2xs border border-zinc-200 dark:border-[#2A2F3D]'
                     : 'text-zinc-500 dark:text-[#A0A6B5] hover:text-zinc-800 dark:hover:text-[#E6E8EE]'
@@ -833,7 +825,7 @@ export default function CashFlow() {
               <button
                 type="button"
                 onClick={() => setActiveTab('accounts')}
-                className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-all flex items-center gap-1.5 whitespace-nowrap ${
+                className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors flex items-center gap-1.5 whitespace-nowrap ${
                   activeTab === 'accounts'
                     ? 'bg-white dark:bg-[#1D212C] text-zinc-900 dark:text-[#E6E8EE] shadow-2xs border border-zinc-200 dark:border-[#2A2F3D]'
                     : 'text-zinc-500 dark:text-[#A0A6B5] hover:text-zinc-800 dark:hover:text-[#E6E8EE]'
@@ -841,7 +833,7 @@ export default function CashFlow() {
               >
                 <Landmark size={13} />
                 <span>Bank &amp; Cash Accounts</span>
-                <span className="px-1.5 py-0.2 rounded-full text-[9px] bg-blue-100 text-blue-800 dark:bg-blue-950/60 dark:text-blue-400 font-bold">
+                <span className="px-1.5 py-0.2 rounded-full text-[10px] bg-blue-100 text-blue-800 dark:bg-blue-950/60 dark:text-blue-400 font-bold">
                   {bankAccounts.length + cashAccounts.length}
                 </span>
               </button>
@@ -849,7 +841,7 @@ export default function CashFlow() {
               <button
                 type="button"
                 onClick={() => setActiveTab('activities')}
-                className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-all flex items-center gap-1.5 whitespace-nowrap ${
+                className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors flex items-center gap-1.5 whitespace-nowrap ${
                   activeTab === 'activities'
                     ? 'bg-white dark:bg-[#1D212C] text-zinc-900 dark:text-[#E6E8EE] shadow-2xs border border-zinc-200 dark:border-[#2A2F3D]'
                     : 'text-zinc-500 dark:text-[#A0A6B5] hover:text-zinc-800 dark:hover:text-[#E6E8EE]'
@@ -862,7 +854,7 @@ export default function CashFlow() {
               <button
                 type="button"
                 onClick={() => setActiveTab('transactions')}
-                className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-all flex items-center gap-1.5 whitespace-nowrap ${
+                className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors flex items-center gap-1.5 whitespace-nowrap ${
                   activeTab === 'transactions'
                     ? 'bg-white dark:bg-[#1D212C] text-zinc-900 dark:text-[#E6E8EE] shadow-2xs border border-zinc-200 dark:border-[#2A2F3D]'
                     : 'text-zinc-500 dark:text-[#A0A6B5] hover:text-zinc-800 dark:hover:text-[#E6E8EE]'
@@ -870,7 +862,7 @@ export default function CashFlow() {
               >
                 <FileText size={13} />
                 <span>Transactions Table</span>
-                <span className="px-1.5 py-0.2 rounded-full text-[9px] bg-zinc-200 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300 font-bold">
+                <span className="px-1.5 py-0.2 rounded-full text-[10px] bg-zinc-200 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300 font-bold">
                   {filteredTransactions.length}
                 </span>
               </button>
@@ -878,7 +870,7 @@ export default function CashFlow() {
               <button
                 type="button"
                 onClick={() => setActiveTab('documents')}
-                className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-all flex items-center gap-1.5 whitespace-nowrap ${
+                className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors flex items-center gap-1.5 whitespace-nowrap ${
                   activeTab === 'documents'
                     ? 'bg-white dark:bg-[#1D212C] text-zinc-900 dark:text-[#E6E8EE] shadow-2xs border border-zinc-200 dark:border-[#2A2F3D]'
                     : 'text-zinc-500 dark:text-[#A0A6B5] hover:text-zinc-800 dark:hover:text-[#E6E8EE]'
@@ -894,7 +886,7 @@ export default function CashFlow() {
               <button
                 type="button"
                 onClick={() => handleExport('excel')}
-                className="h-8 px-2.5 text-[10.5px] font-semibold text-zinc-600 dark:text-[#A0A6B5] hover:text-zinc-900 dark:hover:text-[#E6E8EE] bg-white dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] rounded-lg hover:bg-zinc-50 dark:hover:bg-[#222736] transition-all flex items-center gap-1 shadow-2xs"
+                className="h-8 px-2.5 text-xs font-semibold text-zinc-600 dark:text-[#A0A6B5] hover:text-zinc-900 dark:hover:text-[#E6E8EE] bg-white dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] rounded-lg hover:bg-zinc-50 dark:hover:bg-[#222736] transition-colors flex items-center gap-1 shadow-2xs"
                 title="Download Excel Spreadsheet"
               >
                 <FileSpreadsheet size={13} className="text-emerald-600 dark:text-emerald-400" />
@@ -904,7 +896,7 @@ export default function CashFlow() {
               <button
                 type="button"
                 onClick={() => handleExport('pdf')}
-                className="h-8 px-2.5 text-[10.5px] font-semibold text-zinc-600 dark:text-[#A0A6B5] hover:text-zinc-900 dark:hover:text-[#E6E8EE] bg-white dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] rounded-lg hover:bg-zinc-50 dark:hover:bg-[#222736] transition-all flex items-center gap-1 shadow-2xs"
+                className="h-8 px-2.5 text-xs font-semibold text-zinc-600 dark:text-[#A0A6B5] hover:text-zinc-900 dark:hover:text-[#E6E8EE] bg-white dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] rounded-lg hover:bg-zinc-50 dark:hover:bg-[#222736] transition-colors flex items-center gap-1 shadow-2xs"
                 title="Download PDF Document"
               >
                 <FileText size={13} className="text-rose-600 dark:text-rose-400" />
@@ -915,14 +907,14 @@ export default function CashFlow() {
                 allColumns={ALL_COLUMNS.map((c) => ({ id: c.key, label: c.label }))}
                 visibleColumns={visibleColumns}
                 setVisibleColumns={setVisibleColumns}
-                buttonClassName="h-8 px-2.5 text-[10.5px] font-semibold text-zinc-600 dark:text-[#A0A6B5] hover:text-zinc-900 dark:hover:text-[#E6E8EE] bg-white dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] rounded-lg hover:bg-zinc-50 dark:hover:bg-[#222736] transition-all flex items-center gap-1 shadow-2xs"
+                buttonClassName="h-8 px-2.5 text-xs font-semibold text-zinc-600 dark:text-[#A0A6B5] hover:text-zinc-900 dark:hover:text-[#E6E8EE] bg-white dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] rounded-lg hover:bg-zinc-50 dark:hover:bg-[#222736] transition-colors flex items-center gap-1 shadow-2xs"
               />
 
               <button
                 type="button"
                 onClick={() => fetchReport()}
                 disabled={loading}
-                className="h-8 px-2.5 text-[10.5px] font-semibold text-zinc-600 dark:text-[#A0A6B5] hover:text-zinc-900 dark:hover:text-[#E6E8EE] bg-white dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] rounded-lg hover:bg-zinc-50 dark:hover:bg-[#222736] transition-all flex items-center gap-1 shadow-2xs"
+                className="h-8 px-2.5 text-xs font-semibold text-zinc-600 dark:text-[#A0A6B5] hover:text-zinc-900 dark:hover:text-[#E6E8EE] bg-white dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] rounded-lg hover:bg-zinc-50 dark:hover:bg-[#222736] transition-colors flex items-center gap-1 shadow-2xs"
                 title="Refresh Statement Data"
               >
                 <RefreshCw size={13} className={loading ? 'animate-spin text-[#4F8CFF]' : ''} />
@@ -936,7 +928,7 @@ export default function CashFlow() {
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-3 items-end">
               {/* 1. Live Search */}
               <div>
-                <label className="text-[8.8px] font-bold text-zinc-500 dark:text-[#A0A6B5] uppercase tracking-wider mb-1 block">
+                <label className="text-[10px] font-bold text-zinc-500 dark:text-[#A0A6B5] uppercase tracking-wider mb-1 block">
                   Search
                 </label>
                 <div className="relative">
@@ -946,7 +938,7 @@ export default function CashFlow() {
                     placeholder="Search account, code, ref..."
                     value={filters.search}
                     onChange={(e) => handleFilterChange('search', e.target.value)}
-                    className="w-full h-9 pl-9 pr-8 bg-white dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] rounded-lg text-xs text-zinc-800 dark:text-[#E6E8EE] placeholder-zinc-400 dark:placeholder-[#6B7184] focus:border-zinc-400 dark:focus:border-[#4C8DFF] outline-none transition-all"
+                    className="w-full h-9 pl-9 pr-8 bg-white dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] rounded-lg text-xs text-zinc-800 dark:text-[#E6E8EE] placeholder-zinc-400 dark:placeholder-[#6B7184] focus:border-zinc-400 dark:focus:border-[#4C8DFF] outline-none transition-colors"
                   />
                   {filters.search && (
                     <button
@@ -962,13 +954,13 @@ export default function CashFlow() {
 
               {/* 2. Fiscal Year */}
               <div>
-                <label className="text-[8.8px] font-bold text-zinc-500 dark:text-[#A0A6B5] uppercase tracking-wider mb-1 block">
+                <label className="text-[10px] font-bold text-zinc-500 dark:text-[#A0A6B5] uppercase tracking-wider mb-1 block">
                   Fiscal Year
                 </label>
                 <select
                   value={filters.fiscalYearId}
                   onChange={(e) => handleFilterChange('fiscalYearId', e.target.value)}
-                  className="w-full h-9 px-3 bg-white dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] rounded-lg text-xs text-zinc-800 dark:text-[#E6E8EE] focus:border-zinc-400 dark:focus:border-[#4C8DFF] outline-none transition-all cursor-pointer"
+                  className="w-full h-9 px-3 bg-white dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] rounded-lg text-xs text-zinc-800 dark:text-[#E6E8EE] focus:border-zinc-400 dark:focus:border-[#4C8DFF] outline-none transition-colors cursor-pointer"
                 >
                   {fiscalYearOptions.map((opt) => (
                     <option key={opt.value} value={opt.value} className="bg-white dark:bg-[#1D212C] text-zinc-900 dark:text-[#E6E8EE]">
@@ -980,40 +972,40 @@ export default function CashFlow() {
 
               {/* 3. Date From */}
               <div>
-                <label className="text-[8.8px] font-bold text-zinc-500 dark:text-[#A0A6B5] uppercase tracking-wider mb-1 block">
+                <label className="text-[10px] font-bold text-zinc-500 dark:text-[#A0A6B5] uppercase tracking-wider mb-1 block">
                   Date From
                 </label>
                 <input
                   type="date"
                   value={filters.fromDate}
                   onChange={(e) => handleFilterChange('fromDate', e.target.value)}
-                  className="w-full h-9 px-3 bg-white dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] rounded-lg text-xs text-zinc-800 dark:text-[#E6E8EE] focus:border-zinc-400 dark:focus:border-[#4C8DFF] outline-none transition-all"
+                  className="w-full h-9 px-3 bg-white dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] rounded-lg text-xs text-zinc-800 dark:text-[#E6E8EE] focus:border-zinc-400 dark:focus:border-[#4C8DFF] outline-none transition-colors"
                 />
               </div>
 
               {/* 4. Date To */}
               <div>
-                <label className="text-[8.8px] font-bold text-zinc-500 dark:text-[#A0A6B5] uppercase tracking-wider mb-1 block">
+                <label className="text-[10px] font-bold text-zinc-500 dark:text-[#A0A6B5] uppercase tracking-wider mb-1 block">
                   Date To
                 </label>
                 <input
                   type="date"
                   value={filters.toDate}
                   onChange={(e) => handleFilterChange('toDate', e.target.value)}
-                  className="w-full h-9 px-3 bg-white dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] rounded-lg text-xs text-zinc-800 dark:text-[#E6E8EE] focus:border-zinc-400 dark:focus:border-[#4C8DFF] outline-none transition-all"
+                  className="w-full h-9 px-3 bg-white dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] rounded-lg text-xs text-zinc-800 dark:text-[#E6E8EE] focus:border-zinc-400 dark:focus:border-[#4C8DFF] outline-none transition-colors"
                 />
               </div>
 
               {/* 5. Cash Flow Type + Advanced / Reset */}
               <div className="flex items-center gap-2">
                 <div className="flex-1">
-                  <label className="text-[8.8px] font-bold text-zinc-500 dark:text-[#A0A6B5] uppercase tracking-wider mb-1 block">
+                  <label className="text-[10px] font-bold text-zinc-500 dark:text-[#A0A6B5] uppercase tracking-wider mb-1 block">
                     Cash Flow Type
                   </label>
                   <select
                     value={filters.cashFlowType}
                     onChange={(e) => handleFilterChange('cashFlowType', e.target.value)}
-                    className="w-full h-9 px-3 bg-white dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] rounded-lg text-xs text-zinc-800 dark:text-[#E6E8EE] focus:border-zinc-400 dark:focus:border-[#4C8DFF] outline-none transition-all cursor-pointer"
+                    className="w-full h-9 px-3 bg-white dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] rounded-lg text-xs text-zinc-800 dark:text-[#E6E8EE] focus:border-zinc-400 dark:focus:border-[#4C8DFF] outline-none transition-colors cursor-pointer"
                   >
                     <option value="">All Cash Flow Types</option>
                     <option value="OPERATING">Operating Activities</option>
@@ -1026,7 +1018,7 @@ export default function CashFlow() {
                   <button
                     type="button"
                     onClick={() => setIsAdvancedFiltersOpen((prev) => !prev)}
-                    className={`h-9 px-2.5 text-[10.5px] font-semibold rounded-lg border transition-all flex items-center gap-1 ${
+                    className={`h-9 px-2.5 text-xs font-semibold rounded-lg border transition-colors flex items-center gap-1 ${
                       isAdvancedFiltersOpen || activeAdvancedCount > 0
                         ? 'bg-blue-50 border-blue-300 text-blue-700 dark:bg-[#1D212C] dark:border-[#4F8CFF] dark:text-[#4F8CFF]'
                         : 'bg-white dark:bg-[#1D212C] border-zinc-200 dark:border-[#2A2F3D] text-zinc-600 dark:text-[#A0A6B5]'
@@ -1035,7 +1027,7 @@ export default function CashFlow() {
                   >
                     <Filter size={13} />
                     {activeAdvancedCount > 0 && (
-                      <span className="w-4 h-4 rounded-full bg-[#4F8CFF] text-white text-[9px] font-bold flex items-center justify-center">
+                      <span className="w-4 h-4 rounded-full bg-[#4F8CFF] text-white text-[10px] font-bold flex items-center justify-center">
                         {activeAdvancedCount}
                       </span>
                     )}
@@ -1044,7 +1036,7 @@ export default function CashFlow() {
                   <button
                     type="button"
                     onClick={handleResetFilters}
-                    className="h-9 px-2.5 text-[10.5px] font-semibold rounded-lg bg-white dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] text-zinc-500 hover:text-zinc-900 dark:hover:text-[#E6E8EE] transition-all flex items-center gap-1"
+                    className="h-9 px-2.5 text-xs font-semibold rounded-lg bg-white dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] text-zinc-500 hover:text-zinc-900 dark:hover:text-[#E6E8EE] transition-colors flex items-center gap-1"
                     title="Reset All Filters"
                   >
                     <RotateCcw size={13} />
@@ -1056,12 +1048,12 @@ export default function CashFlow() {
             {/* Collapsible Advanced Filters Drawer */}
             {isAdvancedFiltersOpen && (
               <div className="pt-3 border-t border-zinc-100 dark:border-[#2A2F3D] animate-in fade-in duration-150">
-                <span className="text-[9.5px] font-bold text-zinc-500 dark:text-[#A0A6B5] uppercase tracking-wider block mb-2">
+                <span className="text-[11px] font-bold text-zinc-500 dark:text-[#A0A6B5] uppercase tracking-wider block mb-2">
                   Organizational &amp; Allocation Filters
                 </span>
                 <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
                   <div>
-                    <label className="text-[8.8px] font-semibold text-zinc-600 dark:text-[#A0A6B5] mb-1 block">
+                    <label className="text-[10px] font-semibold text-zinc-600 dark:text-[#A0A6B5] mb-1 block">
                       Branch ID
                     </label>
                     <input
@@ -1073,7 +1065,7 @@ export default function CashFlow() {
                     />
                   </div>
                   <div>
-                    <label className="text-[8.8px] font-semibold text-zinc-600 dark:text-[#A0A6B5] mb-1 block">
+                    <label className="text-[10px] font-semibold text-zinc-600 dark:text-[#A0A6B5] mb-1 block">
                       Department ID
                     </label>
                     <input
@@ -1234,7 +1226,7 @@ export default function CashFlow() {
                 <div className="p-4 space-y-3">
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-bold text-zinc-800 dark:text-[#E6E8EE] uppercase tracking-wider flex items-center gap-1.5">
-                      <span className="w-2 h-2 rounded-full bg-purple-500" />
+                      <span className="w-2 h-2 rounded-full bg-[var(--color-primary)]" />
                       Investing Activities
                     </span>
                     <span className={`text-xs font-bold tabular-nums font-mono ${Number(investingActivities.netCashFlow) >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}`}>
@@ -1467,7 +1459,7 @@ export default function CashFlow() {
                             <button
                               type="button"
                               onClick={handleResetFilters}
-                              className="mt-2 h-8 px-3 text-xs font-semibold rounded-lg bg-zinc-900 dark:bg-[#4C8DFF] text-white hover:bg-zinc-800 dark:hover:bg-[#6AA1FF] transition-all shadow-2xs"
+                              className="mt-2 h-8 px-3 text-xs font-semibold rounded-lg bg-zinc-900 dark:bg-[#4C8DFF] text-white hover:bg-zinc-800 dark:hover:bg-[#6AA1FF] transition-colors shadow-2xs"
                             >
                               Reset Filters
                             </button>
@@ -1691,7 +1683,7 @@ export default function CashFlow() {
                 {/* Audit Status */}
                 <div className="bg-zinc-50 dark:bg-[#141720] p-3 rounded-lg border border-zinc-100 dark:border-[#2A2F3D]">
                   <div className="flex items-center gap-2 mb-1.5 text-zinc-800 dark:text-[#E6E8EE] font-semibold">
-                    <ShieldCheck size={14} className="text-purple-600" />
+                    <ShieldCheck size={14} className="text-[var(--color-primary)]" />
                     <span>Audit Status</span>
                   </div>
                   <span className="text-xs text-zinc-500 dark:text-zinc-400">

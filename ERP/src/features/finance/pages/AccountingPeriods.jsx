@@ -199,7 +199,16 @@ export default function AccountingPeriods() {
       label: 'Period Name',
       sortable: true,
       render: (val, row) => (
-        <span className="font-semibold text-zinc-900 dark:text-[#E6E8EE]">{row.periodName || '-'}</span>
+        <button
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation();
+            navigate(buildPath(`/accounts/organization/accounting-periods/${row.id || row.accountingPeriodId}`));
+          }}
+          className="font-semibold text-zinc-900 dark:text-[#E6E8EE] hover:text-[var(--color-primary)] hover:underline text-left cursor-pointer"
+        >
+          {row.periodName || '-'}
+        </button>
       )
     },
     {
@@ -340,7 +349,7 @@ export default function AccountingPeriods() {
       permission: { module: 'ACCOUNTING_PERIODS', action: 'UPDATE' },
       onClick: (row) => handleEdit(row),
       tooltip: 'Edit',
-      className: 'hover:text-indigo-600 hover:bg-indigo-50'
+      className: 'hover:text-[var(--color-primary)] hover:bg-[var(--color-primary-light)]'
     },
     {
       key: 'delete',
@@ -358,7 +367,7 @@ export default function AccountingPeriods() {
     const isOpen = period.status === 'OPEN';
     const isLocked = period.status === 'LOCKED';
     return (
-      <div className="p-4 bg-white dark:bg-[#161922] border border-zinc-100 dark:border-[#2A2F3D] rounded-lg shadow-2xs">
+      <div className="p-4 bg-white dark:bg-[#161922] border border-zinc-100 dark:border-[#2A2F3D] rounded-none">
         <div className="flex items-center justify-between mb-4 pb-3 border-b border-zinc-100 dark:border-[#2A2F3D]">
           <div>
             <h3 className="text-base font-bold text-zinc-900 dark:text-[#E6E8EE]">{period.periodName}</h3>
@@ -417,7 +426,7 @@ export default function AccountingPeriods() {
   };
 
   return (
-    <div className="flex flex-col h-full bg-zinc-50/50 dark:bg-[#0F1117]">
+    <div className="flex flex-col h-full bg-zinc-50/50 dark:bg-[#0F1117] min-w-0 min-h-0">
       <PageHeader
         title="Accounting Periods"
         description="Manage accounting periods"
@@ -427,7 +436,7 @@ export default function AccountingPeriods() {
         <RequirePermission module="ACCOUNTING_PERIODS" action="CREATE">
           <button
             onClick={() => setIsPresetModalOpen(true)}
-            className="flex items-center gap-2 px-3.5 py-2 text-xs font-semibold text-zinc-700 dark:text-[#A0A6B5] hover:text-zinc-900 dark:hover:text-[#E6E8EE] bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-lg hover:bg-zinc-50 dark:hover:bg-[#222736] transition-all active:scale-95 shadow-2xs"
+            className="flex items-center gap-2 px-3.5 py-2 text-xs font-semibold text-zinc-700 dark:text-[#A0A6B5] hover:text-zinc-900 dark:hover:text-[#E6E8EE] bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-lg hover:bg-zinc-50 dark:hover:bg-[#222736] transition-colors active:scale-95 shadow-2xs"
           >
             <Layers size={14} />
             <span>Generate Presets</span>
@@ -440,7 +449,7 @@ export default function AccountingPeriods() {
       </PageHeader>
 
       {/* Main Content Area */}
-      <div className="flex-1 p-6 overflow-hidden flex flex-col">
+ <div className="flex-1 overflow-hidden flex flex-col min-w-0 min-h-0">
         <DataTable
           columns={columns}
           data={periods}
@@ -450,7 +459,6 @@ export default function AccountingPeriods() {
           selectable
           selectedRows={selectedRows}
           onSelectionChange={setSelectedRows}
-          onRowClick={(row) => navigate(buildPath(`/accounts/organization/accounting-periods/${row.id || row.accountingPeriodId}`))}
 
           // Search
           searchable

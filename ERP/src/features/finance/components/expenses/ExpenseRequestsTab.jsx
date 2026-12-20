@@ -34,7 +34,7 @@ const ExpenseRequestOverview = ({ req, personNames = {}, onOpenModal }) => {
   const status = (req.status || 'DRAFT').toUpperCase();
 
   return (
-    <div className="p-5 bg-white dark:bg-[#161922] border border-zinc-200/80 dark:border-[#2A2F3D] rounded-xl shadow-2xs m-2 mb-3 animate-in fade-in slide-in-from-top-2 duration-150">
+    <div className="p-3 bg-white dark:bg-[#161922] border border-zinc-200/80 dark:border-[#2A2F3D] rounded-none m-0 animate-in fade-in slide-in-from-top-2 duration-150">
       {/* Top Header */}
       <div className="flex items-center justify-between mb-4 pb-4 border-b border-zinc-100 dark:border-[#2A2F3D]">
         <div className="flex items-center gap-3">
@@ -272,32 +272,32 @@ export default function ExpenseRequestsTab({
       render: (val, row) => (
         <div className="flex items-center gap-2">
           <ClipboardList size={14} className="text-zinc-400 shrink-0" />
-          <span
+          <button type="button"
             onClick={(e) => {
               e.stopPropagation();
               onViewDetails && onViewDetails(row);
             }}
-            className="font-mono text-xs font-semibold text-primary hover:underline cursor-pointer"
+            className="text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40 font-mono text-xs font-semibold text-primary hover:underline cursor-pointer"
             title="Click to view complete details"
           >
             {row.requestNumber || '—'}
-          </span>
+          </button>
           {row.audit && <AuditLogHover audit={row.audit} />}
         </div>
       ),
       cell: (row) => (
         <div className="flex items-center gap-2">
           <ClipboardList size={14} className="text-zinc-400 shrink-0" />
-          <span
+          <button type="button"
             onClick={(e) => {
               e.stopPropagation();
               onViewDetails && onViewDetails(row);
             }}
-            className="font-mono text-xs font-semibold text-primary hover:underline cursor-pointer"
+            className="text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40 font-mono text-xs font-semibold text-primary hover:underline cursor-pointer"
             title="Click to view complete details"
           >
             {row.requestNumber || '—'}
-          </span>
+          </button>
           {row.audit && <AuditLogHover audit={row.audit} />}
         </div>
       )
@@ -342,9 +342,9 @@ export default function ExpenseRequestsTab({
       header: 'ROLE',
       render: (val, row) => (
         <span
-          className={`px-2 py-0.5 rounded text-[8.8px] font-semibold border inline-block ${
+          className={`px-2 py-0.5 rounded text-[10px] font-semibold border inline-block ${
             row.roleType === 'DRIVER'
-              ? 'bg-purple-50 dark:bg-purple-950/40 text-purple-700 dark:text-purple-400 border-purple-200 dark:border-purple-800'
+              ? 'bg-[var(--color-primary-light)] dark:bg-[var(--color-primary-light)] text-[var(--color-primary)] dark:text-[var(--color-primary)] border-[var(--color-primary)]/40 dark:border-[var(--color-primary)]/40'
               : 'bg-blue-50 dark:bg-blue-950/40 text-blue-700 dark:text-[#4C8DFF] border-blue-200 dark:border-blue-800'
           }`}
         >
@@ -353,9 +353,9 @@ export default function ExpenseRequestsTab({
       ),
       cell: (row) => (
         <span
-          className={`px-2 py-0.5 rounded text-[8.8px] font-semibold border inline-block ${
+          className={`px-2 py-0.5 rounded text-[10px] font-semibold border inline-block ${
             row.roleType === 'DRIVER'
-              ? 'bg-purple-50 dark:bg-purple-950/40 text-purple-700 dark:text-purple-400 border-purple-200 dark:border-purple-800'
+              ? 'bg-[var(--color-primary-light)] dark:bg-[var(--color-primary-light)] text-[var(--color-primary)] dark:text-[var(--color-primary)] border-[var(--color-primary)]/40 dark:border-[var(--color-primary)]/40'
               : 'bg-blue-50 dark:bg-blue-950/40 text-blue-700 dark:text-[#4C8DFF] border-blue-200 dark:border-blue-800'
           }`}
         >
@@ -369,12 +369,12 @@ export default function ExpenseRequestsTab({
       label: 'CATEGORY',
       header: 'CATEGORY',
       render: (val, row) => (
-        <span className="px-2 py-0.5 text-[8.8px] font-medium bg-zinc-100 dark:bg-[#1D212C] text-zinc-700 dark:text-zinc-300 border border-zinc-200 dark:border-[#2A2F3D] rounded">
+        <span className="px-2 py-0.5 text-[10px] font-medium bg-zinc-100 dark:bg-[#1D212C] text-zinc-700 dark:text-zinc-300 border border-zinc-200 dark:border-[#2A2F3D] rounded">
           {row.categoryName || 'General'}
         </span>
       ),
       cell: (row) => (
-        <span className="px-2 py-0.5 text-[8.8px] font-medium bg-zinc-100 dark:bg-[#1D212C] text-zinc-700 dark:text-zinc-300 border border-zinc-200 dark:border-[#2A2F3D] rounded">
+        <span className="px-2 py-0.5 text-[10px] font-medium bg-zinc-100 dark:bg-[#1D212C] text-zinc-700 dark:text-zinc-300 border border-zinc-200 dark:border-[#2A2F3D] rounded">
           {row.categoryName || 'General'}
         </span>
       )
@@ -669,11 +669,11 @@ export default function ExpenseRequestsTab({
         label: isExpanded ? 'Collapse' : 'View',
         tooltip: isExpanded ? 'Collapse Details' : 'View Details',
         'aria-label': isExpanded ? 'Collapse Details' : 'View Details',
-        icon: <Eye size={14} className={isExpanded ? 'text-indigo-600' : ''} />,
+        icon: <Eye size={14} className={isExpanded ? 'text-[var(--color-primary)]' : ''} />,
         onClick: () => {
           setExpandedRowId(prev => prev === req.id ? null : req.id);
         },
-        className: isExpanded ? 'text-indigo-600 bg-indigo-50/80 rounded' : 'text-zinc-600 hover:text-indigo-600',
+        className: isExpanded ? 'text-[var(--color-primary)] bg-[var(--color-primary-light)]/80 rounded' : 'text-zinc-600 hover:text-[var(--color-primary)]',
       },
       ...(req.audit ? [
         {

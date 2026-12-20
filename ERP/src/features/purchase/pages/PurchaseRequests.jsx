@@ -455,9 +455,9 @@ export default function PurchaseRequests() {
         label: isExpanded ? 'Collapse' : 'View',
         tooltip: isExpanded ? 'Collapse Details' : 'View Details',
         'aria-label': isExpanded ? 'Collapse Details' : 'View Details',
-        icon: <Eye size={14} className={isExpanded ? 'text-indigo-600' : ''} />,
+        icon: <Eye size={14} className={isExpanded ? 'text-[var(--color-primary)]' : ''} />,
         onClick: () => setExpandedRowId(prev => prev === pr.id ? null : pr.id),
-        className: isExpanded ? 'text-indigo-600 bg-indigo-50/80 rounded' : 'text-zinc-600 hover:text-indigo-600',
+        className: isExpanded ? 'text-[var(--color-primary)] bg-[var(--color-primary-light)]/80 rounded' : 'text-zinc-600 hover:text-[var(--color-primary)]',
       },
       ...(pr.audit ? [
         {
@@ -473,7 +473,7 @@ export default function PurchaseRequests() {
           'aria-label': 'Create RFQ',
           icon: <FileSearch size={14} />,
           onClick: () => setSelectedPrForRfq(pr),
-          className: 'text-zinc-600 hover:text-purple-600',
+          className: 'text-zinc-600 hover:text-[var(--color-primary)]',
         }
       ] : []),
       ...(canUpdate && (status === 'DRAFT' || status === 'REJECTED') ? [
@@ -769,7 +769,7 @@ export default function PurchaseRequests() {
   }), [filters]);
 
   return (
-    <div className="flex flex-col h-full bg-zinc-50/50 dark:bg-[#0F1117] animate-in fade-in">
+    <div className="flex flex-col h-full bg-zinc-50/50 dark:bg-[#0F1117] animate-in fade-in min-w-0 min-h-0">
       {/* Top Header */}
       <PageHeader
         title="Purchase Requisitions"
@@ -790,7 +790,7 @@ export default function PurchaseRequests() {
       <ModuleTabs tabs={purchaseTabs} />
 
       {/* Main Content Area */}
-      <div className="flex-1 p-6 overflow-hidden flex flex-col">
+ <div className="flex-1 overflow-hidden flex flex-col min-w-0 min-h-0">
         <DataTable
           selectable
           rowKey="id"
@@ -879,7 +879,7 @@ export default function PurchaseRequests() {
         title="Reject Purchase Requisition"
         maxWidth="max-w-md"
       >
-        <label className="block text-[10.4px] font-bold text-zinc-700 mb-1">
+        <label className="block text-xs font-bold text-zinc-700 mb-1">
           Rejection Reason <span className="text-rose-500">*</span>
         </label>
         <textarea
@@ -887,7 +887,7 @@ export default function PurchaseRequests() {
           onChange={(e) => setRejectReason(e.target.value)}
           placeholder="Enter rejection reason..."
           rows={4}
-          className="w-full px-3 py-2 bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-lg text-[10.4px] text-zinc-800 focus:border-zinc-400 focus:ring-1 focus:ring-zinc-900/10 outline-none transition-all resize-none"
+          className="w-full px-3 py-2 bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-lg text-xs text-zinc-800 focus:border-zinc-400 focus:ring-1 focus:ring-zinc-900/10 outline-none transition-colors resize-none"
         />
         <div className="flex justify-end gap-3 mt-4">
           <button

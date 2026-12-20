@@ -28,7 +28,7 @@ export default function CustomerCommunication() {
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
           <h1 className="page-title">
-            <MessageSquare className="text-indigo-500" />
+            <MessageSquare className="text-[var(--color-primary)]" />
             Customer Communication
           </h1>
           <p className="text-xs text-zinc-500 dark:text-[#6B7184]">Unified inbox for client emails, call logs, and meeting notes.</p>
@@ -63,8 +63,8 @@ export default function CustomerCommunication() {
                 <div 
                   key={c.id} 
                   onClick={() => setSelectedCustomerId(c.id)}
-                  className={`p-4 border-b border-zinc-100 dark:border-[#2A2F3D] cursor-pointer transition-colors ${selectedCustomerId === c.id ? 'bg-indigo-50/50 dark:bg-indigo-950/20 border-l-4 border-l-indigo-500' : 'hover:bg-zinc-50 dark:hover:bg-[#222736]'}`}
-                >
+                  className={`focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40 p-4 border-b border-zinc-100 dark:border-[#2A2F3D] cursor-pointer transition-colors ${selectedCustomerId === c.id ? 'bg-[var(--color-primary-light)]/50 dark:bg-[var(--color-primary-light)] border-l-4 border-l-indigo-500' : 'hover:bg-zinc-50 dark:hover:bg-[#222736]'}`}
+                 role="button" tabIndex={0} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); (() => setSelectedCustomerId(c.id))(e); } }}>
                   <div className="flex justify-between items-start mb-1">
                     <h3 className="text-sm font-semibold text-zinc-700 dark:text-[#E6E8EE] truncate pr-2">{c.name}</h3>
                     <span className="text-[8px] text-zinc-400 dark:text-[#6B7184] shrink-0 whitespace-nowrap">
@@ -113,7 +113,7 @@ export default function CustomerCommunication() {
                   </p>
                 </div>
                 <div className="flex gap-2">
-                  <button className="p-2 text-zinc-400 dark:text-[#A0A6B5] hover:text-indigo-600 dark:hover:text-[#4C8DFF] btn-secondary tooltip" title="Log Call">
+                  <button className="p-2 text-zinc-400 dark:text-[#A0A6B5] hover:text-[var(--color-primary)] dark:hover:text-[#4C8DFF] btn-secondary tooltip" title="Log Call">
                     <Phone size={16} />
                   </button>
                   <button className="p-2 text-zinc-400 dark:text-[#A0A6B5] hover:text-amber-600 dark:hover:text-[#F5B544] btn-secondary tooltip" title="Schedule Meeting">

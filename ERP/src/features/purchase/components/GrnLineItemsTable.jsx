@@ -12,7 +12,7 @@ export default function GrnLineItemsTable({
   onItemChange,
 }) {
   return (
-    <div className="bg-white dark:bg-[#161922] rounded-xl border border-zinc-200 dark:border-[#2A2F3D]/80 p-4 shadow-2xs space-y-3">
+    <div className="bg-white dark:bg-[#161922] rounded-none border border-zinc-200 dark:border-[#2A2F3D]/80 p-4 space-y-3">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2.5 border-b border-zinc-100 dark:border-[#2A2F3D]">
         <div className="flex items-center gap-2">
           <Package size={14} className="text-zinc-400" />
@@ -89,11 +89,11 @@ export default function GrnLineItemsTable({
 
                     {/* Item */}
                     <td className="py-2 px-2">
-                      <p className="font-semibold text-zinc-800 text-[11.5px] leading-tight line-clamp-2" title={row.itemName}>
+                      <p className="font-semibold text-zinc-800 text-xs leading-tight line-clamp-2" title={row.itemName}>
                         {row.itemName}
                       </p>
                       {row.itemCode && (
-                        <span className="font-mono text-[9px] text-zinc-400">
+                        <span className="font-mono text-[10px] text-zinc-400">
                           {row.itemCode}
                         </span>
                       )}
@@ -128,7 +128,7 @@ export default function GrnLineItemsTable({
                         onChange={(e) => onItemChange(idx, 'receivedQuantity', e.target.value)}
                         title={rcvdErr}
                       />
-                      {rcvdErr && <p className="text-[8.5px] text-rose-500 text-right leading-none mt-0.5 truncate">{rcvdErr}</p>}
+                      {rcvdErr && <p className="text-[10px] text-rose-500 text-right leading-none mt-0.5 truncate">{rcvdErr}</p>}
                     </td>
 
                     {/* Accepted Qty */}
@@ -145,7 +145,7 @@ export default function GrnLineItemsTable({
                         onChange={(e) => onItemChange(idx, 'acceptedQuantity', e.target.value)}
                         title={acceptedErr}
                       />
-                      {acceptedErr && <p className="text-[8.5px] text-rose-500 text-right leading-none mt-0.5 truncate">{acceptedErr}</p>}
+                      {acceptedErr && <p className="text-[10px] text-rose-500 text-right leading-none mt-0.5 truncate">{acceptedErr}</p>}
                     </td>
 
                     {/* Rejected Qty */}
@@ -162,11 +162,11 @@ export default function GrnLineItemsTable({
                         onChange={(e) => onItemChange(idx, 'rejectedQuantity', e.target.value)}
                         title={rejectedErr}
                       />
-                      {rejectedErr && <p className="text-[8.5px] text-rose-500 text-right leading-none mt-0.5 truncate">{rejectedErr}</p>}
+                      {rejectedErr && <p className="text-[10px] text-rose-500 text-right leading-none mt-0.5 truncate">{rejectedErr}</p>}
                     </td>
 
                     {/* Unit */}
-                    <td className="py-2 px-1 text-center font-mono text-[10.5px] text-zinc-500">
+                    <td className="py-2 px-1 text-center font-mono text-xs text-zinc-500">
                       <span className="px-1 py-0.5 rounded bg-zinc-100 border border-zinc-200/60">
                         {row.unit || 'PCS'}
                       </span>

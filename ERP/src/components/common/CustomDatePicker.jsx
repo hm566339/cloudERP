@@ -196,7 +196,7 @@ export default function CustomDatePicker({
         ref={buttonRef}
         type="button"
         onClick={() => setIsOpen((prev) => !prev)}
-        className={`w-full bg-white dark:bg-[#1D212C] border rounded-lg text-left flex items-center justify-between transition-all cursor-pointer font-mono ${
+        className={`w-full bg-white dark:bg-[#1D212C] border rounded-lg text-left flex items-center justify-between transition-colors cursor-pointer font-mono ${
           compact ? 'h-8 px-2 text-[11px]' : 'h-8 px-2.5 text-xs'
         } ${
           hasError
@@ -222,7 +222,7 @@ export default function CustomDatePicker({
             width: '264px',
             zIndex: 99999,
           }}
-          className="bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-2xl shadow-2xl p-3 flex flex-col select-none animate-in fade-in zoom-in-95 duration-100 ring-1 ring-black/5 dark:ring-white/5"
+          className="bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-2xl shadow-sm p-3 flex flex-col select-none animate-in fade-in zoom-in-95 duration-100 ring-1 ring-black/5 dark:ring-white/5"
         >
           {/* Header navigation */}
           <div className="flex items-center justify-between pb-2 mb-1.5 border-b border-zinc-100 dark:border-[#2A2F3D]">
@@ -297,7 +297,7 @@ export default function CustomDatePicker({
             <button
               type="button"
               onClick={handleSelectToday}
-              className="text-[11px] font-bold text-primary dark:text-[#4C8DFF] hover:underline transition-all"
+              className="text-[11px] font-bold text-primary dark:text-[#4C8DFF] hover:underline transition-colors"
             >
               Today
             </button>

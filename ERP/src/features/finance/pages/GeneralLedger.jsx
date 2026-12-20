@@ -104,52 +104,52 @@ const TransactionOverview = ({ transaction, reportData }) => {
     <div className="p-4 bg-zinc-50/60 dark:bg-[#161922]/60 border-y border-zinc-200 dark:border-[#2A2F3D] animate-in fade-in slide-in-from-top-1 duration-200" onClick={e => e.stopPropagation()}>
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         {/* Column 1: Transaction Information */}
-        <div className="bg-white dark:bg-[#161922] p-4 rounded-xl border border-zinc-200 dark:border-[#2A2F3D] shadow-2xs space-y-3">
+        <div className="bg-white dark:bg-[#161922] p-4 rounded-none border border-zinc-200 dark:border-[#2A2F3D] space-y-3">
           <div className="flex items-center gap-2 pb-2 border-b border-zinc-100 dark:border-[#2A2F3D]">
             <BookMarked size={16} className="text-zinc-600 dark:text-[#A0A6B5]" />
             <h4 className="text-xs font-bold text-zinc-900 dark:text-[#E6E8EE] uppercase tracking-wider">Transaction Info</h4>
           </div>
           <div className="grid grid-cols-2 gap-3 text-xs">
             <div>
-              <span className="text-zinc-400 dark:text-[#6B7184] block text-[9px] uppercase font-semibold">Voucher No</span>
+              <span className="text-zinc-400 dark:text-[#6B7184] block text-[10px] uppercase font-semibold">Voucher No</span>
               <span className="font-semibold text-zinc-900 dark:text-[#E6E8EE]">{transaction.voucherNumber || '—'}</span>
             </div>
             <div>
-              <span className="text-zinc-400 dark:text-[#6B7184] block text-[9px] uppercase font-semibold">Date</span>
+              <span className="text-zinc-400 dark:text-[#6B7184] block text-[10px] uppercase font-semibold">Date</span>
               <span className="font-semibold text-zinc-900 dark:text-[#E6E8EE]">{formatLedgerDate(transaction.voucherDate)}</span>
             </div>
             <div>
-              <span className="text-zinc-400 dark:text-[#6B7184] block text-[9px] uppercase font-semibold">Voucher Type</span>
+              <span className="text-zinc-400 dark:text-[#6B7184] block text-[10px] uppercase font-semibold">Voucher Type</span>
               <span className="font-medium text-zinc-800 dark:text-[#E6E8EE]">{voucherTypeDisplay}</span>
             </div>
             <div>
-              <span className="text-zinc-400 dark:text-[#6B7184] block text-[9px] uppercase font-semibold">Ref / UTR</span>
+              <span className="text-zinc-400 dark:text-[#6B7184] block text-[10px] uppercase font-semibold">Ref / UTR</span>
               <span className="font-mono text-zinc-800 dark:text-[#E6E8EE]">{transaction.referenceNo || '—'}</span>
             </div>
           </div>
         </div>
 
         {/* Column 2: Financial Summary */}
-        <div className="bg-white dark:bg-[#161922] p-4 rounded-xl border border-zinc-200 dark:border-[#2A2F3D] shadow-2xs space-y-3">
+        <div className="bg-white dark:bg-[#161922] p-4 rounded-none border border-zinc-200 dark:border-[#2A2F3D] space-y-3">
           <div className="flex items-center gap-2 pb-2 border-b border-zinc-100 dark:border-[#2A2F3D]">
             <Coins size={16} className="text-zinc-600 dark:text-[#A0A6B5]" />
             <h4 className="text-xs font-bold text-zinc-900 dark:text-[#E6E8EE] uppercase tracking-wider">Financial Impact</h4>
           </div>
           <div className="grid grid-cols-2 gap-3 text-xs">
             <div>
-              <span className="text-zinc-400 dark:text-[#6B7184] block text-[9px] uppercase font-semibold">Account</span>
+              <span className="text-zinc-400 dark:text-[#6B7184] block text-[10px] uppercase font-semibold">Account</span>
               <span className="font-semibold text-zinc-900 dark:text-[#E6E8EE] truncate block">{reportData?.accountName || transaction.accountName || '—'}</span>
             </div>
             <div>
-              <span className="text-zinc-400 dark:text-[#6B7184] block text-[9px] uppercase font-semibold">Status</span>
+              <span className="text-zinc-400 dark:text-[#6B7184] block text-[10px] uppercase font-semibold">Status</span>
               <div className="mt-0.5">{getStatusBadge(transaction.status)}</div>
             </div>
             <div>
-              <span className="text-zinc-400 dark:text-[#6B7184] block text-[9px] uppercase font-semibold">Debit (DR)</span>
+              <span className="text-zinc-400 dark:text-[#6B7184] block text-[10px] uppercase font-semibold">Debit (DR)</span>
               <span className="font-bold text-emerald-600 dark:text-emerald-400">{debitNum > 0 ? formatINR(debitNum) : '—'}</span>
             </div>
             <div>
-              <span className="text-zinc-400 dark:text-[#6B7184] block text-[9px] uppercase font-semibold">Credit (CR)</span>
+              <span className="text-zinc-400 dark:text-[#6B7184] block text-[10px] uppercase font-semibold">Credit (CR)</span>
               <span className="font-bold text-rose-600 dark:text-rose-400">{creditNum > 0 ? formatINR(creditNum) : '—'}</span>
             </div>
             <div className="col-span-2 pt-2 border-t border-zinc-100 dark:border-[#2A2F3D] flex items-center justify-between">
@@ -162,7 +162,7 @@ const TransactionOverview = ({ transaction, reportData }) => {
         </div>
 
         {/* Column 3: Remarks & Metadata */}
-        <div className="bg-white dark:bg-[#161922] p-4 rounded-xl border border-zinc-200 dark:border-[#2A2F3D] shadow-2xs space-y-3">
+        <div className="bg-white dark:bg-[#161922] p-4 rounded-none border border-zinc-200 dark:border-[#2A2F3D] space-y-3">
           <div className="flex items-center gap-2 pb-2 border-b border-zinc-100 dark:border-[#2A2F3D]">
             <FileText size={16} className="text-zinc-600 dark:text-[#A0A6B5]" />
             <h4 className="text-xs font-bold text-zinc-900 dark:text-[#E6E8EE] uppercase tracking-wider">Narration & Metadata</h4>
@@ -170,23 +170,23 @@ const TransactionOverview = ({ transaction, reportData }) => {
           <div className="space-y-2 text-xs">
             {transaction.narration && (
               <div>
-                <span className="text-zinc-400 dark:text-[#6B7184] block text-[9px] uppercase font-semibold">Narration</span>
+                <span className="text-zinc-400 dark:text-[#6B7184] block text-[10px] uppercase font-semibold">Narration</span>
                 <p className="text-zinc-800 dark:text-[#E6E8EE] text-[11px] leading-relaxed">{transaction.narration}</p>
               </div>
             )}
             {transaction.description && (
               <div>
-                <span className="text-zinc-400 dark:text-[#6B7184] block text-[9px] uppercase font-semibold">Description</span>
+                <span className="text-zinc-400 dark:text-[#6B7184] block text-[10px] uppercase font-semibold">Description</span>
                 <p className="text-zinc-800 dark:text-[#E6E8EE] text-[11px] leading-relaxed">{transaction.description}</p>
               </div>
             )}
             <div className="grid grid-cols-2 gap-2 pt-2 border-t border-zinc-100 dark:border-[#2A2F3D]">
               <div>
-                <span className="text-zinc-400 dark:text-[#6B7184] block text-[9px] uppercase font-semibold">Created By</span>
+                <span className="text-zinc-400 dark:text-[#6B7184] block text-[10px] uppercase font-semibold">Created By</span>
                 <span className="text-zinc-700 dark:text-[#A0A6B5]">{transaction.createdBy || 'System'}</span>
               </div>
               <div>
-                <span className="text-zinc-400 dark:text-[#6B7184] block text-[9px] uppercase font-semibold">Currency</span>
+                <span className="text-zinc-400 dark:text-[#6B7184] block text-[10px] uppercase font-semibold">Currency</span>
                 <span className="text-zinc-700 dark:text-[#A0A6B5]">{transaction.currency || 'INR'}</span>
               </div>
             </div>
@@ -482,7 +482,7 @@ export default function GeneralLedger() {
         <div className="flex flex-col gap-0.5 font-mono text-zinc-800 dark:text-[#E6E8EE]">
           <span className="font-semibold">{row.voucherNumber || '—'}</span>
           {val ? (
-            <span className="text-zinc-500 dark:text-[#6B7184] text-[8.5px] uppercase font-semibold">
+            <span className="text-zinc-500 dark:text-[#6B7184] text-[10px] uppercase font-semibold">
               UTR: {val}
             </span>
           ) : null}
@@ -502,7 +502,7 @@ export default function GeneralLedger() {
               {val || row.description || `${voucherTypeDisplay ? voucherTypeDisplay + ' - ' : ''}${row.accountName || '—'}`}
             </div>
             {voucherTypeDisplay && (
-              <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[7.5px] font-bold uppercase tracking-wider bg-zinc-100 dark:bg-[#1D212C] text-zinc-600 dark:text-[#A0A6B5] border border-zinc-200 dark:border-[#2A2F3D]">
+              <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-zinc-100 dark:bg-[#1D212C] text-zinc-600 dark:text-[#A0A6B5] border border-zinc-200 dark:border-[#2A2F3D]">
                 {voucherTypeDisplay}
               </span>
             )}
@@ -682,7 +682,7 @@ export default function GeneralLedger() {
   ];
 
   return (
-    <div className="flex flex-col h-full bg-zinc-50/50 dark:bg-[#0F1117]">
+    <div className="flex flex-col h-full bg-zinc-50/50 dark:bg-[#0F1117] min-w-0 min-h-0">
       {/* 1. Common Enterprise Page Header */}
       <PageHeader
         title="General Ledger"
@@ -724,7 +724,7 @@ export default function GeneralLedger() {
       <ModuleTabs tabs={accountingTabs} />
 
       {/* Main Content Area */}
-      <div className="flex-1 p-6 overflow-y-auto flex flex-col gap-5 min-h-0">
+      <div className="flex-1 p-0 overflow-y-auto flex flex-col gap-0 min-h-0">
         {/* Error Alert */}
         {error && (
           <div className="flex items-center gap-3 bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800/50 text-rose-700 dark:text-rose-400 px-4 py-3 rounded-xl text-sm font-medium">
@@ -784,7 +784,7 @@ export default function GeneralLedger() {
                     if (!filters.accountId) { setError("Please select an account first."); return; }
                     window.print();
                   }}
-                  className="h-9 px-3 text-[10.4px] font-semibold text-zinc-600 dark:text-[#A0A6B5] hover:text-zinc-900 dark:hover:text-[#E6E8EE] bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-lg hover:bg-zinc-50 dark:hover:bg-[#222736] transition-all flex items-center gap-1.5 active:scale-95 shadow-2xs"
+                  className="h-9 px-3 text-xs font-semibold text-zinc-600 dark:text-[#A0A6B5] hover:text-zinc-900 dark:hover:text-[#E6E8EE] bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-lg hover:bg-zinc-50 dark:hover:bg-[#222736] transition-colors flex items-center gap-1.5 active:scale-95 shadow-2xs"
                   title="Print Report"
                 >
                   <Printer size={14} />

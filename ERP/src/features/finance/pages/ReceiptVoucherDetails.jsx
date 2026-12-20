@@ -59,7 +59,7 @@ export default function ReceiptVoucherDetails() {
   };
 
   const renderEmptyState = (title, message) => (
-    <div className="flex flex-col items-center justify-center p-12 text-center border border-dashed border-zinc-200 dark:border-[#2A2F3D] rounded-xl bg-zinc-50/50 dark:bg-[#1D212C]/50 min-h-[240px]">
+    <div className="flex flex-col items-center justify-center p-12 text-center border border-dashed border-zinc-200 dark:border-[#2A2F3D] rounded-none bg-zinc-50/50 dark:bg-[#1D212C]/50 min-h-[240px]">
       <div className="w-12 h-12 rounded-full bg-zinc-100 dark:bg-[#222736] flex items-center justify-center mb-4">
         <SearchX className="text-zinc-400 dark:text-zinc-500" size={24} />
       </div>
@@ -70,7 +70,7 @@ export default function ReceiptVoucherDetails() {
 
   if (isLoading) {
     return (
-      <div className="p-8 space-y-6 animate-pulse bg-zinc-50/50 dark:bg-[#0F1117] min-h-screen">
+      <div className="p-8 space-y-0 animate-pulse bg-zinc-50/50 dark:bg-[#0F1117] min-h-screen">
         <div className="h-20 bg-zinc-200 dark:bg-[#1D212C] rounded-xl w-full"></div>
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
           {[...Array(4)].map((_, i) => <div key={i} className="h-24 bg-zinc-200 dark:bg-[#1D212C] rounded-xl"></div>)}
@@ -118,7 +118,7 @@ export default function ReceiptVoucherDetails() {
     <div className="flex flex-col min-h-screen bg-zinc-50 dark:bg-[#0F1117]">
       
       {/* 1. Sticky Header */}
-      <div className="sticky top-0 z-20 bg-white dark:bg-[#161922] border-b border-zinc-200 dark:border-[#2A2F3D] shadow-sm px-6 py-4 flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="sticky top-0 z-20 bg-white dark:bg-[#161922] border-b border-zinc-200 dark:border-[#2A2F3D] shadow-sm px-3 py-2 flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div className="flex items-center gap-4">
           <button 
             onClick={() => navigate(buildPath('/accounts/transactions/receipts'))}
@@ -134,16 +134,16 @@ export default function ReceiptVoucherDetails() {
           <div>
             <div className="flex items-center gap-2">
               <h1 className="text-xl font-bold text-zinc-900 dark:text-zinc-100 leading-none">{receipt.receiptNo || 'New Receipt'}</h1>
-              <span className={`px-2 py-0.5 text-[8px] font-bold rounded-md border ${getStatusColor(receipt.receiptStatus)}`}>
+              <span className={`px-2 py-0.5 text-[11px] font-bold rounded-md border ${getStatusColor(receipt.receiptStatus)}`}>
                 {receipt.receiptStatus}
               </span>
               {receipt.glPostingStatus && (
-                <span className="px-2 py-0.5 text-[8px] font-bold rounded-md bg-zinc-50 dark:bg-[#1D212C] text-zinc-600 dark:text-zinc-400 border border-zinc-200 dark:border-[#2A2F3D] uppercase">
+                <span className="px-2 py-0.5 text-[11px] font-bold rounded-md bg-zinc-50 dark:bg-[#1D212C] text-zinc-600 dark:text-zinc-400 border border-zinc-200 dark:border-[#2A2F3D] uppercase">
                   GL: {receipt.glPostingStatus}
                 </span>
               )}
               {isFullyAllocated && (
-                <span className="px-2 py-0.5 text-[8px] font-bold rounded-md bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800/60 uppercase">
+                <span className="px-2 py-0.5 text-[11px] font-bold rounded-md bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800/60 uppercase">
                   ALLOCATED
                 </span>
               )}
@@ -168,10 +168,10 @@ export default function ReceiptVoucherDetails() {
 
           {/* More Actions Dropdown */}
           <div className="relative group">
-            <button className="h-9 px-3 text-[10.4px] font-semibold text-white bg-zinc-900 hover:bg-zinc-800 dark:bg-zinc-800 dark:hover:bg-zinc-700 rounded-lg transition-all flex items-center gap-1.5 shadow-sm">
+            <button className="h-9 px-3 text-xs font-semibold text-white bg-zinc-900 hover:bg-zinc-800 dark:bg-zinc-800 dark:hover:bg-zinc-700 rounded-lg transition-colors flex items-center gap-1.5 shadow-sm">
               More Actions <MoreVertical size={14} className="text-zinc-400" />
             </button>
-            <div className="absolute right-0 top-full mt-1 w-48 bg-white dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] rounded-xl shadow-lg opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all z-50 overflow-hidden">
+            <div className="absolute right-0 top-full mt-1 w-48 bg-white dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] rounded-xl shadow-lg opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-colors z-50 overflow-hidden">
               <div className="p-1">
                 {canRead && (
                   <>
@@ -208,29 +208,29 @@ export default function ReceiptVoucherDetails() {
         </div>
       </div>
 
-      <div className="p-6">
+      <div className="p-3">
         
         {/* 2. Top KPI Cards */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
-          <div className="bg-white dark:bg-[#161922] p-4 rounded-xl border border-zinc-200 dark:border-[#2A2F3D] shadow-sm flex flex-col justify-center">
-            <span className="text-[8px] font-bold text-zinc-500 dark:text-zinc-400 uppercase mb-1">Receipt Amount</span>
+          <div className="bg-[var(--color-surface)] p-4 rounded-none border border-zinc-200 dark:border-[#2A2F3D] flex flex-col justify-center">
+            <span className="text-[11px] font-bold text-zinc-500 dark:text-zinc-400 uppercase mb-1">Receipt Amount</span>
             <span className="text-lg font-bold text-emerald-600 dark:text-emerald-400">{ccy} {receipt.receiptAmount?.toLocaleString(undefined, {minimumFractionDigits: 2}) || '0.00'}</span>
           </div>
           
-          <div className="bg-white dark:bg-[#161922] p-4 rounded-xl border border-zinc-200 dark:border-[#2A2F3D] shadow-sm flex flex-col justify-center">
-            <span className="text-[8px] font-bold text-zinc-500 dark:text-zinc-400 uppercase mb-1">Allocated Amount</span>
+          <div className="bg-[var(--color-surface)] p-4 rounded-none border border-zinc-200 dark:border-[#2A2F3D] flex flex-col justify-center">
+            <span className="text-[11px] font-bold text-zinc-500 dark:text-zinc-400 uppercase mb-1">Allocated Amount</span>
             <span className="text-lg font-bold text-zinc-700 dark:text-zinc-300">{ccy} {receipt.statistics?.totalAllocatedAmount?.toLocaleString(undefined, {minimumFractionDigits: 2}) || '0.00'}</span>
           </div>
           
-          <div className="bg-white dark:bg-[#161922] p-4 rounded-xl border border-zinc-200 dark:border-[#2A2F3D] shadow-sm flex flex-col justify-center">
-            <span className="text-[8px] font-bold text-zinc-500 dark:text-zinc-400 uppercase mb-1">Remaining Balance</span>
+          <div className="bg-[var(--color-surface)] p-4 rounded-none border border-zinc-200 dark:border-[#2A2F3D] flex flex-col justify-center">
+            <span className="text-[11px] font-bold text-zinc-500 dark:text-zinc-400 uppercase mb-1">Remaining Balance</span>
             <span className={`text-lg font-bold ${receipt.statistics?.remainingBalance > 0 ? 'text-orange-500 dark:text-orange-400' : 'text-zinc-400 dark:text-zinc-500'}`}>
               {ccy} {receipt.statistics?.remainingBalance?.toLocaleString(undefined, {minimumFractionDigits: 2}) || '0.00'}
             </span>
           </div>
 
-          <div className="bg-white dark:bg-[#161922] p-4 rounded-xl border border-zinc-200 dark:border-[#2A2F3D] shadow-sm flex flex-col justify-center">
-            <span className="text-[8px] font-bold text-zinc-500 dark:text-zinc-400 uppercase mb-1">Invoices Allocated</span>
+          <div className="bg-[var(--color-surface)] p-4 rounded-none border border-zinc-200 dark:border-[#2A2F3D] flex flex-col justify-center">
+            <span className="text-[11px] font-bold text-zinc-500 dark:text-zinc-400 uppercase mb-1">Invoices Allocated</span>
             <span className="text-lg font-bold text-blue-600 dark:text-blue-400">
               {receipt.statistics?.numberOfAllocatedInvoices || 0}
             </span>
@@ -238,19 +238,19 @@ export default function ReceiptVoucherDetails() {
         </div>
 
         {/* 3. Layout (30/70) */}
-        <div className="flex flex-col lg:flex-row gap-6">
+        <div className="flex flex-col lg:flex-row gap-0">
           
           {/* Left Sidebar (30%) */}
-          <div className="w-full lg:w-[30%] space-y-6">
+          <div className="w-full lg:w-72 xl:w-80 shrink-0 space-y-0 lg:border-r lg:border-[var(--color-border)] bg-[var(--color-surface)]">
             {/* Summary */}
-            <div className="bg-white dark:bg-[#161922] rounded-xl shadow-sm border border-zinc-200 dark:border-[#2A2F3D] overflow-hidden">
+            <div className="bg-[var(--color-surface)] rounded-none border border-zinc-200 dark:border-[#2A2F3D] overflow-hidden">
               <div className="px-5 py-4 border-b border-zinc-100 dark:border-[#2A2F3D] bg-zinc-50/50 dark:bg-[#1D212C]">
                 <h3 className="font-semibold text-zinc-900 dark:text-zinc-100 flex items-center gap-2 text-sm">
                   <FileText size={16} className="text-emerald-500" />
                   Receipt Summary
                 </h3>
               </div>
-              <div className="p-5 space-y-4">
+              <div className="p-3 space-y-0">
                 <div className="flex justify-between items-center pb-3 border-b border-zinc-100 dark:border-[#2A2F3D]">
                   <span className="text-xs text-zinc-500 dark:text-zinc-400 font-medium">Receipt No</span>
                   <span className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">{receipt.receiptNo}</span>
@@ -269,7 +269,7 @@ export default function ReceiptVoucherDetails() {
                 </div>
                 <div className="flex justify-between items-center pb-3 border-b border-zinc-100 dark:border-[#2A2F3D]">
                   <span className="text-xs text-zinc-500 dark:text-zinc-400 font-medium">Status</span>
-                  <span className={`text-[8px] font-bold px-2 py-0.5 rounded-md border ${getStatusColor(receipt.receiptStatus)}`}>{receipt.receiptStatus}</span>
+                  <span className={`text-[11px] font-bold px-2 py-0.5 rounded-md border ${getStatusColor(receipt.receiptStatus)}`}>{receipt.receiptStatus}</span>
                 </div>
                 <div className="flex justify-between items-center pb-3 border-b border-zinc-100 dark:border-[#2A2F3D]">
                   <span className="text-xs text-zinc-500 dark:text-zinc-400 font-medium">GL Status</span>
@@ -283,7 +283,7 @@ export default function ReceiptVoucherDetails() {
             </div>
             
             {/* Quick Actions */}
-            <div className="bg-white dark:bg-[#161922] rounded-xl shadow-sm border border-zinc-200 dark:border-[#2A2F3D] overflow-hidden">
+            <div className="bg-[var(--color-surface)] rounded-none border border-zinc-200 dark:border-[#2A2F3D] overflow-hidden">
               <div className="px-5 py-4 border-b border-zinc-100 dark:border-[#2A2F3D] bg-zinc-50/50 dark:bg-[#1D212C]">
                 <h3 className="font-semibold text-zinc-900 dark:text-zinc-100 flex items-center gap-2 text-sm">
                   <Activity size={16} className="text-blue-500" />
@@ -310,20 +310,20 @@ export default function ReceiptVoucherDetails() {
             </div>
 
             {/* Statistics */}
-            <div className="bg-white dark:bg-[#161922] rounded-xl shadow-sm border border-zinc-200 dark:border-[#2A2F3D] overflow-hidden">
+            <div className="bg-[var(--color-surface)] rounded-none border border-zinc-200 dark:border-[#2A2F3D] overflow-hidden">
               <div className="px-5 py-4 border-b border-zinc-100 dark:border-[#2A2F3D] bg-zinc-50/50 dark:bg-[#1D212C]">
                 <h3 className="font-semibold text-zinc-900 dark:text-zinc-100 flex items-center gap-2 text-sm">
-                  <BarChart2 size={16} className="text-purple-500" />
+                  <BarChart2 size={16} className="text-[var(--color-primary)]" />
                   Statistics
                 </h3>
               </div>
-              <div className="p-5 grid grid-cols-2 gap-4">
-                <div className="bg-zinc-50 dark:bg-[#1D212C] rounded-lg p-3 text-center border border-zinc-100 dark:border-[#2A2F3D]">
-                  <p className="text-[8px] font-bold text-zinc-500 dark:text-zinc-400 uppercase">Journal Entries</p>
+              <div className="p-3 grid grid-cols-2 gap-4">
+                <div className="bg-zinc-50 dark:bg-[#1D212C] rounded-none p-3 text-center border border-zinc-100 dark:border-[#2A2F3D]">
+                  <p className="text-[11px] font-bold text-zinc-500 dark:text-zinc-400 uppercase">Journal Entries</p>
                   <p className="text-lg font-bold text-zinc-800 dark:text-zinc-100">{receipt.statistics?.totalJournalEntries || 0}</p>
                 </div>
-                <div className="bg-zinc-50 dark:bg-[#1D212C] rounded-lg p-3 text-center border border-zinc-100 dark:border-[#2A2F3D]">
-                  <p className="text-[8px] font-bold text-zinc-500 dark:text-zinc-400 uppercase">Linked Docs</p>
+                <div className="bg-zinc-50 dark:bg-[#1D212C] rounded-none p-3 text-center border border-zinc-100 dark:border-[#2A2F3D]">
+                  <p className="text-[11px] font-bold text-zinc-500 dark:text-zinc-400 uppercase">Linked Docs</p>
                   <p className="text-lg font-bold text-zinc-800 dark:text-zinc-100">{receipt.statistics?.totalLinkedDocuments || 0}</p>
                 </div>
               </div>
@@ -331,17 +331,17 @@ export default function ReceiptVoucherDetails() {
           </div>
           
           {/* Main Content (70%) */}
-          <div className="w-full lg:w-[70%]">
-            <div className="bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-xl shadow-sm overflow-hidden flex flex-col h-full min-h-[480px]">
+          <div className="w-full lg:flex-1 min-w-0 space-y-0 bg-[var(--color-surface)] flex flex-col">
+            <div className="bg-[var(--color-surface)] border border-zinc-200 dark:border-[#2A2F3D] rounded-none overflow-hidden flex flex-col h-full min-h-[480px]">
               
               {/* Sticky Tabs */}
-              <div className="bg-zinc-50/80 dark:bg-[#1D212C] backdrop-blur-sm p-1.5 border-b border-zinc-200 dark:border-[#2A2F3D] shadow-sm sticky top-0 z-10 overflow-x-auto no-scrollbar">
+              <div className="bg-zinc-50/80 dark:bg-[#1D212C] p-1.5 border-b border-zinc-200 dark:border-[#2A2F3D] shadow-sm sticky top-0 z-10 overflow-x-auto no-scrollbar">
                 <div className="flex overflow-x-auto no-scrollbar gap-1.5 pb-0.5 min-w-max">
                   {TABS.map(tab => (
                     <button
                       key={tab.id}
                       onClick={() => setActiveTab(tab.id)}
-                      className={`flex items-center justify-center gap-2 px-3 py-2 text-xs font-bold rounded-md transition-all shrink-0 whitespace-nowrap ${
+                      className={`flex items-center justify-center gap-2 px-3 py-2 text-xs font-bold rounded-md transition-colors shrink-0 whitespace-nowrap ${
                         activeTab === tab.id 
                           ? 'bg-white dark:bg-[#161922] text-zinc-900 dark:text-zinc-100 shadow-sm border border-zinc-200/50 dark:border-[#2A2F3D]' 
                           : 'text-zinc-500 dark:text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 hover:bg-zinc-100/50 dark:hover:bg-[#222736]'
@@ -354,7 +354,7 @@ export default function ReceiptVoucherDetails() {
               </div>
 
               {/* Tab Contents */}
-              <div className="p-6 overflow-y-auto bg-zinc-50/30 dark:bg-[#161922] flex-1">
+              <div className="p-3 overflow-y-auto bg-zinc-50/30 dark:bg-[#161922] flex-1">
                 
                 {/* 1. OVERVIEW TAB */}
                 {activeTab === 'overview' && (
@@ -363,33 +363,33 @@ export default function ReceiptVoucherDetails() {
                       <h4 className="text-xs font-bold text-zinc-400 dark:text-zinc-500 uppercase tracking-wider mb-4 flex items-center gap-2">
                         <FileText size={14} /> Receipt Information
                       </h4>
-                      <div className="grid grid-cols-2 md:grid-cols-4 gap-6 bg-white dark:bg-[#1D212C] p-5 rounded-xl border border-zinc-100 dark:border-[#2A2F3D] shadow-sm">
+                      <div className="grid grid-cols-2 md:grid-cols-4 gap-6 bg-white dark:bg-[#1D212C] p-3 rounded-none border border-zinc-100 dark:border-[#2A2F3D] shadow-sm">
                         <div>
-                          <p className="text-[8.8px] text-zinc-500 dark:text-zinc-400 font-medium mb-1">Receipt Number</p>
+                          <p className="text-[10px] text-zinc-500 dark:text-zinc-400 font-medium mb-1">Receipt Number</p>
                           <p className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">{receipt.receiptNo || '-'}</p>
                         </div>
                         <div>
-                          <p className="text-[8.8px] text-zinc-500 dark:text-zinc-400 font-medium mb-1">Receipt Date</p>
+                          <p className="text-[10px] text-zinc-500 dark:text-zinc-400 font-medium mb-1">Receipt Date</p>
                           <p className="text-sm font-medium text-zinc-800 dark:text-zinc-200">{receipt.receiptDate ? new Date(receipt.receiptDate).toLocaleDateString() : '-'}</p>
                         </div>
                         <div>
-                          <p className="text-[8.8px] text-zinc-500 dark:text-zinc-400 font-medium mb-1">Receipt Amount</p>
+                          <p className="text-[10px] text-zinc-500 dark:text-zinc-400 font-medium mb-1">Receipt Amount</p>
                           <p className="text-sm font-semibold text-emerald-600 dark:text-emerald-400">{ccy} {receipt.receiptAmount?.toLocaleString(undefined, {minimumFractionDigits: 2})}</p>
                         </div>
                         <div>
-                          <p className="text-[8.8px] text-zinc-500 dark:text-zinc-400 font-medium mb-1">Payment Mode</p>
+                          <p className="text-[10px] text-zinc-500 dark:text-zinc-400 font-medium mb-1">Payment Mode</p>
                           <p className="text-sm font-medium text-zinc-800 dark:text-zinc-200">{receipt.paymentMode || '-'}</p>
                         </div>
                         <div>
-                          <p className="text-[8.8px] text-zinc-500 dark:text-zinc-400 font-medium mb-1">Reference No</p>
+                          <p className="text-[10px] text-zinc-500 dark:text-zinc-400 font-medium mb-1">Reference No</p>
                           <p className="text-sm font-medium text-zinc-800 dark:text-zinc-200">{receipt.referenceNo || '-'}</p>
                         </div>
                         <div>
-                          <p className="text-[8.8px] text-zinc-500 dark:text-zinc-400 font-medium mb-1">Transaction Ref</p>
+                          <p className="text-[10px] text-zinc-500 dark:text-zinc-400 font-medium mb-1">Transaction Ref</p>
                           <p className="text-sm font-medium text-zinc-800 dark:text-zinc-200 break-all">{receipt.transactionReference || '-'}</p>
                         </div>
                         <div className="col-span-2">
-                          <p className="text-[8.8px] text-zinc-500 dark:text-zinc-400 font-medium mb-1">Remarks</p>
+                          <p className="text-[10px] text-zinc-500 dark:text-zinc-400 font-medium mb-1">Remarks</p>
                           <p className="text-sm text-zinc-700 dark:text-zinc-300">{receipt.remarks || '-'}</p>
                         </div>
                       </div>
@@ -399,31 +399,31 @@ export default function ReceiptVoucherDetails() {
                       <h4 className="text-xs font-bold text-zinc-400 dark:text-zinc-500 uppercase tracking-wider mb-4 flex items-center gap-2">
                         <Building2 size={14} /> Bank & Instrument Details
                       </h4>
-                      <div className="grid grid-cols-2 md:grid-cols-4 gap-6 bg-white dark:bg-[#1D212C] p-5 rounded-xl border border-zinc-100 dark:border-[#2A2F3D] shadow-sm">
+                      <div className="grid grid-cols-2 md:grid-cols-4 gap-6 bg-white dark:bg-[#1D212C] p-3 rounded-none border border-zinc-100 dark:border-[#2A2F3D] shadow-sm">
                         <div className="col-span-2">
-                          <p className="text-[8.8px] text-zinc-500 dark:text-zinc-400 font-medium mb-1">Bank Name</p>
+                          <p className="text-[10px] text-zinc-500 dark:text-zinc-400 font-medium mb-1">Bank Name</p>
                           <p className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">{receipt.bankAccountInformation?.bankName || '-'}</p>
                         </div>
                         <div className="col-span-2">
-                          <p className="text-[8.8px] text-zinc-500 dark:text-zinc-400 font-medium mb-1">Bank Account / Branch</p>
+                          <p className="text-[10px] text-zinc-500 dark:text-zinc-400 font-medium mb-1">Bank Account / Branch</p>
                           <p className="text-sm font-medium text-zinc-800 dark:text-zinc-200">{receipt.bankAccountInformation?.bankAccount || '-'} {receipt.bankAccountInformation?.branch ? `(${receipt.bankAccountInformation.branch})` : ''}</p>
                         </div>
                         {receipt.receiptInstrumentDetails && (
                           <>
                             <div>
-                              <p className="text-[8.8px] text-zinc-500 dark:text-zinc-400 font-medium mb-1">Instrument No</p>
+                              <p className="text-[10px] text-zinc-500 dark:text-zinc-400 font-medium mb-1">Instrument No</p>
                               <p className="text-sm font-medium text-zinc-800 dark:text-zinc-200">{receipt.receiptInstrumentDetails.instrumentNumber || '-'}</p>
                             </div>
                             <div>
-                              <p className="text-[8.8px] text-zinc-500 dark:text-zinc-400 font-medium mb-1">Instrument Date</p>
+                              <p className="text-[10px] text-zinc-500 dark:text-zinc-400 font-medium mb-1">Instrument Date</p>
                               <p className="text-sm font-medium text-zinc-800 dark:text-zinc-200">{receipt.receiptInstrumentDetails.instrumentDate ? new Date(receipt.receiptInstrumentDetails.instrumentDate).toLocaleDateString() : '-'}</p>
                             </div>
                             <div>
-                              <p className="text-[8.8px] text-zinc-500 dark:text-zinc-400 font-medium mb-1">Drawn On Bank</p>
+                              <p className="text-[10px] text-zinc-500 dark:text-zinc-400 font-medium mb-1">Drawn On Bank</p>
                               <p className="text-sm font-medium text-zinc-800 dark:text-zinc-200">{receipt.receiptInstrumentDetails.drawnOnBank || '-'}</p>
                             </div>
                             <div>
-                              <p className="text-[8.8px] text-zinc-500 dark:text-zinc-400 font-medium mb-1">Clearing Date</p>
+                              <p className="text-[10px] text-zinc-500 dark:text-zinc-400 font-medium mb-1">Clearing Date</p>
                               <p className="text-sm font-medium text-zinc-800 dark:text-zinc-200">{receipt.receiptInstrumentDetails.clearingDate ? new Date(receipt.receiptInstrumentDetails.clearingDate).toLocaleDateString() : '-'}</p>
                             </div>
                           </>
@@ -435,21 +435,21 @@ export default function ReceiptVoucherDetails() {
                       <h4 className="text-xs font-bold text-zinc-400 dark:text-zinc-500 uppercase tracking-wider mb-4 flex items-center gap-2">
                         <User size={14} /> Customer Information
                       </h4>
-                      <div className="grid grid-cols-2 md:grid-cols-4 gap-6 bg-white dark:bg-[#1D212C] p-5 rounded-xl border border-zinc-100 dark:border-[#2A2F3D] shadow-sm">
+                      <div className="grid grid-cols-2 md:grid-cols-4 gap-6 bg-white dark:bg-[#1D212C] p-3 rounded-none border border-zinc-100 dark:border-[#2A2F3D] shadow-sm">
                         <div className="col-span-2">
-                          <p className="text-[8.8px] text-zinc-500 dark:text-zinc-400 font-medium mb-1">Customer Name</p>
+                          <p className="text-[10px] text-zinc-500 dark:text-zinc-400 font-medium mb-1">Customer Name</p>
                           <p className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">{receipt.customerInformation?.customerName || '-'}</p>
                         </div>
                         <div>
-                          <p className="text-[8.8px] text-zinc-500 dark:text-zinc-400 font-medium mb-1">Customer Code</p>
+                          <p className="text-[10px] text-zinc-500 dark:text-zinc-400 font-medium mb-1">Customer Code</p>
                           <p className="text-sm font-medium text-zinc-800 dark:text-zinc-200">{receipt.customerInformation?.customerCode || '-'}</p>
                         </div>
                         <div>
-                          <p className="text-[8.8px] text-zinc-500 dark:text-zinc-400 font-medium mb-1">GSTIN</p>
+                          <p className="text-[10px] text-zinc-500 dark:text-zinc-400 font-medium mb-1">GSTIN</p>
                           <p className="text-sm font-medium text-zinc-800 dark:text-zinc-200">{receipt.customerInformation?.gstin || '-'}</p>
                         </div>
                         <div className="col-span-4">
-                          <p className="text-[8.8px] text-zinc-500 dark:text-zinc-400 font-medium mb-1">Receivable Account</p>
+                          <p className="text-[10px] text-zinc-500 dark:text-zinc-400 font-medium mb-1">Receivable Account</p>
                           <p className="text-sm font-medium text-zinc-800 dark:text-zinc-200 break-all">{receipt.customerInformation?.receivableAccount || '-'}</p>
                         </div>
                       </div>
@@ -461,7 +461,7 @@ export default function ReceiptVoucherDetails() {
                 {activeTab === 'allocations' && (
                   <div className="animate-in fade-in slide-in-from-bottom-2 duration-300">
                     {receipt.invoiceAllocations?.length > 0 ? (
-                      <div className="bg-white dark:bg-[#161922] rounded-xl border border-zinc-200 dark:border-[#2A2F3D] shadow-sm overflow-x-auto min-w-0 max-w-full custom-scrollbar">
+                      <div className="bg-[var(--color-surface)] rounded-none border border-zinc-200 dark:border-[#2A2F3D] overflow-x-auto min-w-0 max-w-full custom-scrollbar">
                         <table className="w-full min-w-[720px] text-left text-sm whitespace-nowrap" aria-label="Invoice Allocations Table">
                           <thead className="bg-zinc-50 dark:bg-[#1D212C] border-b border-zinc-200 dark:border-[#2A2F3D] sticky top-0 z-10">
                             <tr>
@@ -504,20 +504,20 @@ export default function ReceiptVoucherDetails() {
                   <div className="animate-in fade-in slide-in-from-bottom-2 duration-300">
                     {receipt.taxInformation ? (
                        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                          <div className="bg-white dark:bg-[#161922] p-4 rounded-xl border border-zinc-200 dark:border-[#2A2F3D] shadow-sm text-center">
-                            <p className="text-[8.8px] font-bold text-zinc-500 dark:text-zinc-400 uppercase mb-1">TDS Amount</p>
+                          <div className="bg-[var(--color-surface)] p-4 rounded-none border border-zinc-200 dark:border-[#2A2F3D] text-center">
+                            <p className="text-[10px] font-bold text-zinc-500 dark:text-zinc-400 uppercase mb-1">TDS Amount</p>
                             <p className="text-lg font-bold text-rose-600 dark:text-rose-400">{ccy} {receipt.taxInformation.tdsAmount?.toLocaleString(undefined, {minimumFractionDigits: 2}) || '0.00'}</p>
                           </div>
-                          <div className="bg-white dark:bg-[#161922] p-4 rounded-xl border border-zinc-200 dark:border-[#2A2F3D] shadow-sm text-center">
-                            <p className="text-[8.8px] font-bold text-zinc-500 dark:text-zinc-400 uppercase mb-1">TDS Section</p>
+                          <div className="bg-[var(--color-surface)] p-4 rounded-none border border-zinc-200 dark:border-[#2A2F3D] text-center">
+                            <p className="text-[10px] font-bold text-zinc-500 dark:text-zinc-400 uppercase mb-1">TDS Section</p>
                             <p className="text-lg font-bold text-zinc-700 dark:text-zinc-300">{receipt.taxInformation.tdsSection || '-'}</p>
                           </div>
-                          <div className="bg-white dark:bg-[#161922] p-4 rounded-xl border border-zinc-200 dark:border-[#2A2F3D] shadow-sm text-center">
-                            <p className="text-[8.8px] font-bold text-zinc-500 dark:text-zinc-400 uppercase mb-1">TDS Percentage</p>
+                          <div className="bg-[var(--color-surface)] p-4 rounded-none border border-zinc-200 dark:border-[#2A2F3D] text-center">
+                            <p className="text-[10px] font-bold text-zinc-500 dark:text-zinc-400 uppercase mb-1">TDS Percentage</p>
                             <p className="text-lg font-bold text-zinc-700 dark:text-zinc-300">{receipt.taxInformation.tdsPercentage || '0'}%</p>
                           </div>
-                          <div className="bg-white dark:bg-[#161922] p-4 rounded-xl border border-zinc-200 dark:border-[#2A2F3D] shadow-sm text-center">
-                            <p className="text-[8.8px] font-bold text-zinc-500 dark:text-zinc-400 uppercase mb-1">Exchange Gain/Loss</p>
+                          <div className="bg-[var(--color-surface)] p-4 rounded-none border border-zinc-200 dark:border-[#2A2F3D] text-center">
+                            <p className="text-[10px] font-bold text-zinc-500 dark:text-zinc-400 uppercase mb-1">Exchange Gain/Loss</p>
                             <p className="text-lg font-bold text-zinc-700 dark:text-zinc-300">{ccy} {receipt.taxInformation.exchangeGainLossAmount?.toLocaleString(undefined, {minimumFractionDigits: 2}) || '0.00'}</p>
                           </div>
                        </div>
@@ -527,24 +527,24 @@ export default function ReceiptVoucherDetails() {
                 
                 {/* 4. GENERAL LEDGER TAB */}
                 {activeTab === 'general-ledger' && (
-                  <div className="animate-in fade-in slide-in-from-bottom-2 duration-300 space-y-6">
+                  <div className="animate-in fade-in slide-in-from-bottom-2 duration-300 space-y-0">
                     {receipt.generalLedgerPosting ? (
                       <>
-                        <div className="grid grid-cols-2 md:grid-cols-4 gap-6 bg-white dark:bg-[#1D212C] p-5 rounded-xl border border-zinc-100 dark:border-[#2A2F3D] shadow-sm">
+                        <div className="grid grid-cols-2 md:grid-cols-4 gap-6 bg-white dark:bg-[#1D212C] p-3 rounded-none border border-zinc-100 dark:border-[#2A2F3D] shadow-sm">
                           <div>
-                            <p className="text-[8.8px] text-zinc-500 dark:text-zinc-400 font-medium mb-1">Journal Number</p>
+                            <p className="text-[10px] text-zinc-500 dark:text-zinc-400 font-medium mb-1">Journal Number</p>
                             <p className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">{receipt.generalLedgerPosting.journalNumber || '-'}</p>
                           </div>
                           <div>
-                            <p className="text-[8.8px] text-zinc-500 dark:text-zinc-400 font-medium mb-1">Reverse Journal</p>
+                            <p className="text-[10px] text-zinc-500 dark:text-zinc-400 font-medium mb-1">Reverse Journal</p>
                             <p className="text-sm font-medium text-zinc-800 dark:text-zinc-200">{receipt.generalLedgerPosting.reverseJournalEntryId || '-'}</p>
                           </div>
                           <div>
-                            <p className="text-[8.8px] text-zinc-500 dark:text-zinc-400 font-medium mb-1">Posting Status</p>
+                            <p className="text-[10px] text-zinc-500 dark:text-zinc-400 font-medium mb-1">Posting Status</p>
                             <p className="text-sm font-medium text-zinc-800 dark:text-zinc-200">{receipt.generalLedgerPosting.postingStatus || '-'}</p>
                           </div>
                           <div>
-                            <p className="text-[8.8px] text-zinc-500 dark:text-zinc-400 font-medium mb-1">Posting Date</p>
+                            <p className="text-[10px] text-zinc-500 dark:text-zinc-400 font-medium mb-1">Posting Date</p>
                             <p className="text-sm font-medium text-zinc-800 dark:text-zinc-200">{receipt.generalLedgerPosting.postingDate ? new Date(receipt.generalLedgerPosting.postingDate).toLocaleString() : '-'}</p>
                           </div>
                         </div>
@@ -552,7 +552,7 @@ export default function ReceiptVoucherDetails() {
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                           <div>
                             <h4 className="text-xs font-bold text-zinc-400 dark:text-zinc-500 uppercase tracking-wider mb-4">Debit Entries</h4>
-                            <div className="bg-white dark:bg-[#161922] rounded-xl border border-zinc-200 dark:border-[#2A2F3D] shadow-sm overflow-hidden">
+                            <div className="bg-[var(--color-surface)] rounded-none border border-zinc-200 dark:border-[#2A2F3D] overflow-hidden">
                               <ul className="divide-y divide-zinc-100 dark:divide-[#2A2F3D] max-h-[240px] overflow-y-auto">
                                 {(receipt.generalLedgerPosting.debitEntries || []).length > 0 ? (
                                   receipt.generalLedgerPosting.debitEntries.map((entry, idx) => (
@@ -567,7 +567,7 @@ export default function ReceiptVoucherDetails() {
                           
                           <div>
                             <h4 className="text-xs font-bold text-zinc-400 dark:text-zinc-500 uppercase tracking-wider mb-4">Credit Entries</h4>
-                            <div className="bg-white dark:bg-[#161922] rounded-xl border border-zinc-200 dark:border-[#2A2F3D] shadow-sm overflow-hidden">
+                            <div className="bg-[var(--color-surface)] rounded-none border border-zinc-200 dark:border-[#2A2F3D] overflow-hidden">
                               <ul className="divide-y divide-zinc-100 dark:divide-[#2A2F3D] max-h-[240px] overflow-y-auto">
                                 {(receipt.generalLedgerPosting.creditEntries || []).length > 0 ? (
                                   receipt.generalLedgerPosting.creditEntries.map((entry, idx) => (
@@ -590,31 +590,31 @@ export default function ReceiptVoucherDetails() {
                   <div className="animate-in fade-in slide-in-from-bottom-2 duration-300">
                     {receipt.ledgerImpact ? (
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        <div className="bg-white dark:bg-[#161922] p-4 rounded-xl border border-zinc-200 dark:border-[#2A2F3D] shadow-sm flex items-center gap-4">
+                        <div className="bg-[var(--color-surface)] p-4 rounded-none border border-zinc-200 dark:border-[#2A2F3D] flex items-center gap-4">
                           <div className="w-10 h-10 rounded-lg bg-blue-50 dark:bg-blue-950/40 flex items-center justify-center text-blue-600 dark:text-blue-400"><Layers size={18} /></div>
                           <div>
-                            <p className="text-[8.8px] font-bold text-zinc-500 dark:text-zinc-400 uppercase">Receivable Ledger</p>
+                            <p className="text-[10px] font-bold text-zinc-500 dark:text-zinc-400 uppercase">Receivable Ledger</p>
                             <p className="text-sm font-semibold text-zinc-900 dark:text-zinc-100 mt-1 break-all">{receipt.ledgerImpact.receivableLedger || '-'}</p>
                           </div>
                         </div>
-                        <div className="bg-white dark:bg-[#161922] p-4 rounded-xl border border-zinc-200 dark:border-[#2A2F3D] shadow-sm flex items-center gap-4">
+                        <div className="bg-[var(--color-surface)] p-4 rounded-none border border-zinc-200 dark:border-[#2A2F3D] flex items-center gap-4">
                           <div className="w-10 h-10 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 flex items-center justify-center text-emerald-600 dark:text-emerald-400"><Layers size={18} /></div>
                           <div>
-                            <p className="text-[8.8px] font-bold text-zinc-500 dark:text-zinc-400 uppercase">Bank/Cash Ledger</p>
+                            <p className="text-[10px] font-bold text-zinc-500 dark:text-zinc-400 uppercase">Bank/Cash Ledger</p>
                             <p className="text-sm font-semibold text-zinc-900 dark:text-zinc-100 mt-1 break-all">{receipt.ledgerImpact.bankCashLedger || '-'}</p>
                           </div>
                         </div>
-                        <div className="bg-white dark:bg-[#161922] p-4 rounded-xl border border-zinc-200 dark:border-[#2A2F3D] shadow-sm flex items-center gap-4">
+                        <div className="bg-[var(--color-surface)] p-4 rounded-none border border-zinc-200 dark:border-[#2A2F3D] flex items-center gap-4">
                           <div className="w-10 h-10 rounded-lg bg-rose-50 dark:bg-rose-950/40 flex items-center justify-center text-rose-600 dark:text-rose-400"><Layers size={18} /></div>
                           <div>
-                            <p className="text-[8.8px] font-bold text-zinc-500 dark:text-zinc-400 uppercase">TDS Ledger</p>
+                            <p className="text-[10px] font-bold text-zinc-500 dark:text-zinc-400 uppercase">TDS Ledger</p>
                             <p className="text-sm font-semibold text-zinc-900 dark:text-zinc-100 mt-1 break-all">{receipt.ledgerImpact.tdsLedger || '-'}</p>
                           </div>
                         </div>
-                        <div className="bg-white dark:bg-[#161922] p-4 rounded-xl border border-zinc-200 dark:border-[#2A2F3D] shadow-sm flex items-center gap-4">
+                        <div className="bg-[var(--color-surface)] p-4 rounded-none border border-zinc-200 dark:border-[#2A2F3D] flex items-center gap-4">
                           <div className="w-10 h-10 rounded-lg bg-zinc-100 dark:bg-[#222736] flex items-center justify-center text-zinc-600 dark:text-zinc-400"><Layers size={18} /></div>
                           <div>
-                            <p className="text-[8.8px] font-bold text-zinc-500 dark:text-zinc-400 uppercase">Exchange Gain/Loss Ledger</p>
+                            <p className="text-[10px] font-bold text-zinc-500 dark:text-zinc-400 uppercase">Exchange Gain/Loss Ledger</p>
                             <p className="text-sm font-semibold text-zinc-900 dark:text-zinc-100 mt-1 break-all">{receipt.ledgerImpact.exchangeGainLossLedger || '-'}</p>
                           </div>
                         </div>
@@ -625,19 +625,19 @@ export default function ReceiptVoucherDetails() {
                 
                 {/* 6. RECONCILIATION TAB */}
                 {activeTab === 'reconciliation' && (
-                  <div className="animate-in fade-in slide-in-from-bottom-2 duration-300 space-y-6">
+                  <div className="animate-in fade-in slide-in-from-bottom-2 duration-300 space-y-0">
                     {receipt.receiptReconciliation ? (
-                      <div className="grid grid-cols-2 md:grid-cols-3 gap-6 bg-white dark:bg-[#1D212C] p-5 rounded-xl border border-zinc-100 dark:border-[#2A2F3D] shadow-sm">
+                      <div className="grid grid-cols-2 md:grid-cols-3 gap-0 bg-white dark:bg-[#1D212C] p-3 rounded-none border border-zinc-100 dark:border-[#2A2F3D] shadow-sm">
                         <div>
-                          <p className="text-[8.8px] text-zinc-500 dark:text-zinc-400 font-medium mb-1">Reconciliation Status</p>
+                          <p className="text-[10px] text-zinc-500 dark:text-zinc-400 font-medium mb-1">Reconciliation Status</p>
                           <p className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">{receipt.receiptReconciliation.reconciliationStatus || '-'}</p>
                         </div>
                         <div>
-                          <p className="text-[8.8px] text-zinc-500 dark:text-zinc-400 font-medium mb-1">Cleared Date</p>
+                          <p className="text-[10px] text-zinc-500 dark:text-zinc-400 font-medium mb-1">Cleared Date</p>
                           <p className="text-sm font-medium text-zinc-800 dark:text-zinc-200">{receipt.receiptReconciliation.clearedDate ? new Date(receipt.receiptReconciliation.clearedDate).toLocaleDateString() : '-'}</p>
                         </div>
                         <div>
-                          <p className="text-[8.8px] text-zinc-500 dark:text-zinc-400 font-medium mb-1">Bank Statement Ref</p>
+                          <p className="text-[10px] text-zinc-500 dark:text-zinc-400 font-medium mb-1">Bank Statement Ref</p>
                           <p className="text-sm font-medium text-zinc-800 dark:text-zinc-200">{receipt.receiptReconciliation.bankStatementReference || '-'}</p>
                         </div>
                       </div>
@@ -652,7 +652,7 @@ export default function ReceiptVoucherDetails() {
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                         <div>
                           <h4 className="text-xs font-bold text-zinc-400 dark:text-zinc-500 uppercase tracking-wider mb-4"><Link size={14} className="inline mr-1" /> Sales Invoices</h4>
-                          <div className="bg-white dark:bg-[#161922] rounded-xl border border-zinc-200 dark:border-[#2A2F3D] shadow-sm overflow-hidden">
+                          <div className="bg-[var(--color-surface)] rounded-none border border-zinc-200 dark:border-[#2A2F3D] overflow-hidden">
                             <ul className="divide-y divide-zinc-100 dark:divide-[#2A2F3D] max-h-[240px] overflow-y-auto">
                               {(receipt.relatedDocuments.linkedSalesInvoices || []).length > 0 ? (
                                 receipt.relatedDocuments.linkedSalesInvoices.map((doc, idx) => (
@@ -666,7 +666,7 @@ export default function ReceiptVoucherDetails() {
                         </div>
                         <div>
                           <h4 className="text-xs font-bold text-zinc-400 dark:text-zinc-500 uppercase tracking-wider mb-4"><Link size={14} className="inline mr-1" /> Other Documents</h4>
-                          <div className="bg-white dark:bg-[#161922] rounded-xl border border-zinc-200 dark:border-[#2A2F3D] shadow-sm overflow-hidden">
+                          <div className="bg-[var(--color-surface)] rounded-none border border-zinc-200 dark:border-[#2A2F3D] overflow-hidden">
                             <ul className="divide-y divide-zinc-100 dark:divide-[#2A2F3D] max-h-[240px] overflow-y-auto">
                               {(receipt.relatedDocuments.creditNotes || []).length > 0 && receipt.relatedDocuments.creditNotes.map((doc, idx) => (
                                 <li key={`cn-${idx}`} className="p-3 text-sm text-blue-600 dark:text-blue-400 hover:bg-zinc-50 dark:hover:bg-[#222736] cursor-pointer">[Credit Note] {doc}</li>
@@ -687,24 +687,24 @@ export default function ReceiptVoucherDetails() {
                 
                 {/* 8. APPROVAL WORKFLOW TAB */}
                 {activeTab === 'approval' && (
-                  <div className="animate-in fade-in slide-in-from-bottom-2 duration-300 space-y-6">
+                  <div className="animate-in fade-in slide-in-from-bottom-2 duration-300 space-y-0">
                     {receipt.approvalWorkflow ? (
                       <>
-                        <div className="grid grid-cols-2 md:grid-cols-4 gap-6 bg-white dark:bg-[#1D212C] p-5 rounded-xl border border-zinc-100 dark:border-[#2A2F3D] shadow-sm">
+                        <div className="grid grid-cols-2 md:grid-cols-4 gap-6 bg-white dark:bg-[#1D212C] p-3 rounded-none border border-zinc-100 dark:border-[#2A2F3D] shadow-sm">
                           <div>
-                            <p className="text-[8.8px] text-zinc-500 dark:text-zinc-400 font-medium mb-1">Approval Status</p>
+                            <p className="text-[10px] text-zinc-500 dark:text-zinc-400 font-medium mb-1">Approval Status</p>
                             <p className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">{receipt.approvalWorkflow.approvalStatus || '-'}</p>
                           </div>
                           <div>
-                            <p className="text-[8.8px] text-zinc-500 dark:text-zinc-400 font-medium mb-1">Approved Date</p>
+                            <p className="text-[10px] text-zinc-500 dark:text-zinc-400 font-medium mb-1">Approved Date</p>
                             <p className="text-sm font-medium text-zinc-800 dark:text-zinc-200">{receipt.approvalWorkflow.approvedDate ? new Date(receipt.approvalWorkflow.approvedDate).toLocaleString() : '-'}</p>
                           </div>
                           <div className="col-span-2">
-                            <p className="text-[8.8px] text-zinc-500 dark:text-zinc-400 font-medium mb-1">Approved By</p>
+                            <p className="text-[10px] text-zinc-500 dark:text-zinc-400 font-medium mb-1">Approved By</p>
                             <p className="text-sm font-medium text-zinc-800 dark:text-zinc-200 break-all">{receipt.approvalWorkflow.approvedBy || '-'}</p>
                           </div>
                           <div className="col-span-4">
-                            <p className="text-[8.8px] text-zinc-500 dark:text-zinc-400 font-medium mb-1">Approval Notes</p>
+                            <p className="text-[10px] text-zinc-500 dark:text-zinc-400 font-medium mb-1">Approval Notes</p>
                             <p className="text-sm text-zinc-700 dark:text-zinc-300 whitespace-pre-wrap">{receipt.approvalWorkflow.approvalNotes || '-'}</p>
                           </div>
                         </div>
@@ -713,8 +713,8 @@ export default function ReceiptVoucherDetails() {
                           <h4 className="text-xs font-bold text-zinc-400 dark:text-zinc-500 uppercase tracking-wider mb-4 flex items-center gap-2">
                             <History size={14} /> Workflow Timeline
                           </h4>
-                          <div className="bg-white dark:bg-[#161922] rounded-xl border border-zinc-200 dark:border-[#2A2F3D] shadow-sm p-6">
-                            <div className="relative border-l border-zinc-200 dark:border-[#2A2F3D] ml-3 space-y-6">
+                          <div className="bg-[var(--color-surface)] rounded-none border border-zinc-200 dark:border-[#2A2F3D] p-3">
+                            <div className="relative border-l border-zinc-200 dark:border-[#2A2F3D] ml-3 space-y-0">
                               {(receipt.approvalWorkflow.workflowHistory || []).length > 0 ? (
                                 receipt.approvalWorkflow.workflowHistory.map((history, idx) => (
                                   <div key={idx} className="relative pl-6">
@@ -735,15 +735,15 @@ export default function ReceiptVoucherDetails() {
                 
                 {/* 9. ATTACHMENTS TAB */}
                 {activeTab === 'attachments' && (
-                  <div className="animate-in fade-in slide-in-from-bottom-2 duration-300 space-y-6">
+                  <div className="animate-in fade-in slide-in-from-bottom-2 duration-300 space-y-0">
                     {receipt.attachments ? (
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                         <div>
                           <h4 className="text-xs font-bold text-zinc-400 dark:text-zinc-500 uppercase tracking-wider mb-4 flex items-center gap-2">
                             <FileText size={14} /> System Documents
                           </h4>
-                          <div className="bg-white dark:bg-[#161922] rounded-xl border border-zinc-200 dark:border-[#2A2F3D] shadow-sm p-4 space-y-3">
-                            <div className="flex items-center justify-between p-3 rounded-lg border border-zinc-100 dark:border-[#2A2F3D] hover:bg-zinc-50 dark:hover:bg-[#222736] transition-colors group">
+                          <div className="bg-[var(--color-surface)] rounded-none border border-zinc-200 dark:border-[#2A2F3D] p-4 space-y-3">
+                            <div className="flex items-center justify-between p-3 rounded-none border border-zinc-100 dark:border-[#2A2F3D] hover:bg-zinc-50 dark:hover:bg-[#222736] transition-colors group">
                               <div className="flex items-center gap-3">
                                 <div className="w-10 h-10 rounded-lg bg-red-50 dark:bg-red-950/40 text-red-500 flex items-center justify-center"><FileText size={20} /></div>
                                 <div>
@@ -758,7 +758,7 @@ export default function ReceiptVoucherDetails() {
                             </div>
                             
                             {receipt.attachments.depositSlip && (
-                              <div className="flex items-center justify-between p-3 rounded-lg border border-zinc-100 dark:border-[#2A2F3D] hover:bg-zinc-50 dark:hover:bg-[#222736] transition-colors group">
+                              <div className="flex items-center justify-between p-3 rounded-none border border-zinc-100 dark:border-[#2A2F3D] hover:bg-zinc-50 dark:hover:bg-[#222736] transition-colors group">
                                 <div className="flex items-center gap-3">
                                   <div className="w-10 h-10 rounded-lg bg-blue-50 dark:bg-blue-950/40 text-blue-500 flex items-center justify-center"><FileText size={20} /></div>
                                   <div>
@@ -774,7 +774,7 @@ export default function ReceiptVoucherDetails() {
                             )}
                             
                             {receipt.attachments.chequeScan && (
-                              <div className="flex items-center justify-between p-3 rounded-lg border border-zinc-100 dark:border-[#2A2F3D] hover:bg-zinc-50 dark:hover:bg-[#222736] transition-colors group">
+                              <div className="flex items-center justify-between p-3 rounded-none border border-zinc-100 dark:border-[#2A2F3D] hover:bg-zinc-50 dark:hover:bg-[#222736] transition-colors group">
                                 <div className="flex items-center gap-3">
                                   <div className="w-10 h-10 rounded-lg bg-orange-50 dark:bg-orange-950/40 text-orange-500 flex items-center justify-center"><FileText size={20} /></div>
                                   <div>
@@ -795,7 +795,7 @@ export default function ReceiptVoucherDetails() {
                           <h4 className="text-xs font-bold text-zinc-400 dark:text-zinc-500 uppercase tracking-wider mb-4 flex items-center gap-2">
                             <Paperclip size={14} /> Supporting Documents
                           </h4>
-                          <div className="bg-white dark:bg-[#161922] rounded-xl border border-zinc-200 dark:border-[#2A2F3D] shadow-sm overflow-hidden">
+                          <div className="bg-[var(--color-surface)] rounded-none border border-zinc-200 dark:border-[#2A2F3D] overflow-hidden">
                             <ul className="divide-y divide-zinc-100 dark:divide-[#2A2F3D] max-h-[240px] overflow-y-auto">
                               {(receipt.attachments.supportingDocuments || []).length > 0 ? (
                                 receipt.attachments.supportingDocuments.map((doc, idx) => (
@@ -819,24 +819,24 @@ export default function ReceiptVoucherDetails() {
                 
                 {/* 10. AUDIT LOG TAB */}
                 {activeTab === 'audit' && (
-                  <div className="animate-in fade-in slide-in-from-bottom-2 duration-300 space-y-6">
+                  <div className="animate-in fade-in slide-in-from-bottom-2 duration-300 space-y-0">
                     {receipt.auditInformation ? (
                       <>
-                        <div className="grid grid-cols-2 md:grid-cols-4 gap-6 bg-white dark:bg-[#1D212C] p-5 rounded-xl border border-zinc-100 dark:border-[#2A2F3D] shadow-sm">
+                        <div className="grid grid-cols-2 md:grid-cols-4 gap-6 bg-white dark:bg-[#1D212C] p-3 rounded-none border border-zinc-100 dark:border-[#2A2F3D] shadow-sm">
                           <div className="col-span-2">
-                            <p className="text-[8.8px] text-zinc-500 dark:text-zinc-400 font-medium mb-1 flex items-center gap-1"><User size={12}/> Created By</p>
+                            <p className="text-[10px] text-zinc-500 dark:text-zinc-400 font-medium mb-1 flex items-center gap-1"><User size={12}/> Created By</p>
                             <p className="text-sm font-semibold text-zinc-900 dark:text-zinc-100 break-all">{receipt.auditInformation.createdBy || '-'}</p>
                           </div>
                           <div className="col-span-2">
-                            <p className="text-[8.8px] text-zinc-500 dark:text-zinc-400 font-medium mb-1 flex items-center gap-1"><Calendar size={12}/> Created At</p>
+                            <p className="text-[10px] text-zinc-500 dark:text-zinc-400 font-medium mb-1 flex items-center gap-1"><Calendar size={12}/> Created At</p>
                             <p className="text-sm font-medium text-zinc-800 dark:text-zinc-200">{receipt.auditInformation.createdAt ? new Date(receipt.auditInformation.createdAt).toLocaleString() : '-'}</p>
                           </div>
                           <div className="col-span-2">
-                            <p className="text-[8.8px] text-zinc-500 dark:text-zinc-400 font-medium mb-1 flex items-center gap-1"><User size={12}/> Updated By</p>
+                            <p className="text-[10px] text-zinc-500 dark:text-zinc-400 font-medium mb-1 flex items-center gap-1"><User size={12}/> Updated By</p>
                             <p className="text-sm font-semibold text-zinc-900 dark:text-zinc-100 break-all">{receipt.auditInformation.updatedBy || '-'}</p>
                           </div>
                           <div className="col-span-2">
-                            <p className="text-[8.8px] text-zinc-500 dark:text-zinc-400 font-medium mb-1 flex items-center gap-1"><Calendar size={12}/> Updated At</p>
+                            <p className="text-[10px] text-zinc-500 dark:text-zinc-400 font-medium mb-1 flex items-center gap-1"><Calendar size={12}/> Updated At</p>
                             <p className="text-sm font-medium text-zinc-800 dark:text-zinc-200">{receipt.auditInformation.updatedAt ? new Date(receipt.auditInformation.updatedAt).toLocaleString() : '-'}</p>
                           </div>
                         </div>
@@ -845,17 +845,17 @@ export default function ReceiptVoucherDetails() {
                           <h4 className="text-xs font-bold text-zinc-400 dark:text-zinc-500 uppercase tracking-wider mb-4 flex items-center gap-2">
                             <ShieldAlert size={14} /> Document Permissions
                           </h4>
-                          <div className="bg-white dark:bg-[#1D212C] p-5 rounded-xl border border-zinc-100 dark:border-[#2A2F3D] shadow-sm flex flex-wrap gap-4">
-                            <div className={`px-3 py-1.5 rounded-lg border text-xs font-semibold flex items-center gap-1.5 ${receipt.auditInformation.editable ? 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 border-emerald-200 dark:border-emerald-800/60' : 'bg-zinc-50 dark:bg-[#161922] text-zinc-500 dark:text-zinc-400 border-zinc-200 dark:border-[#2A2F3D]'}`}>
+                          <div className="bg-white dark:bg-[#1D212C] p-3 rounded-none border border-zinc-100 dark:border-[#2A2F3D] shadow-sm flex flex-wrap gap-4">
+                            <div className={`px-3 py-1.5 rounded-none border text-xs font-semibold flex items-center gap-1.5 ${receipt.auditInformation.editable ? 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 border-emerald-200 dark:border-emerald-800/60' : 'bg-zinc-50 dark:bg-[#161922] text-zinc-500 dark:text-zinc-400 border-zinc-200 dark:border-[#2A2F3D]'}`}>
                               {receipt.auditInformation.editable ? <CheckCircle size={14}/> : <XCircle size={14}/>} Editable
                             </div>
-                            <div className={`px-3 py-1.5 rounded-lg border text-xs font-semibold flex items-center gap-1.5 ${receipt.auditInformation.deletable ? 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 border-emerald-200 dark:border-emerald-800/60' : 'bg-zinc-50 dark:bg-[#161922] text-zinc-500 dark:text-zinc-400 border-zinc-200 dark:border-[#2A2F3D]'}`}>
+                            <div className={`px-3 py-1.5 rounded-none border text-xs font-semibold flex items-center gap-1.5 ${receipt.auditInformation.deletable ? 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 border-emerald-200 dark:border-emerald-800/60' : 'bg-zinc-50 dark:bg-[#161922] text-zinc-500 dark:text-zinc-400 border-zinc-200 dark:border-[#2A2F3D]'}`}>
                               {receipt.auditInformation.deletable ? <CheckCircle size={14}/> : <XCircle size={14}/>} Deletable
                             </div>
-                            <div className={`px-3 py-1.5 rounded-lg border text-xs font-semibold flex items-center gap-1.5 ${receipt.auditInformation.approvable ? 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 border-emerald-200 dark:border-emerald-800/60' : 'bg-zinc-50 dark:bg-[#161922] text-zinc-500 dark:text-zinc-400 border-zinc-200 dark:border-[#2A2F3D]'}`}>
+                            <div className={`px-3 py-1.5 rounded-none border text-xs font-semibold flex items-center gap-1.5 ${receipt.auditInformation.approvable ? 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 border-emerald-200 dark:border-emerald-800/60' : 'bg-zinc-50 dark:bg-[#161922] text-zinc-500 dark:text-zinc-400 border-zinc-200 dark:border-[#2A2F3D]'}`}>
                               {receipt.auditInformation.approvable ? <CheckCircle size={14}/> : <XCircle size={14}/>} Approvable
                             </div>
-                            <div className={`px-3 py-1.5 rounded-lg border text-xs font-semibold flex items-center gap-1.5 ${receipt.auditInformation.postable ? 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 border-emerald-200 dark:border-emerald-800/60' : 'bg-zinc-50 dark:bg-[#161922] text-zinc-500 dark:text-zinc-400 border-zinc-200 dark:border-[#2A2F3D]'}`}>
+                            <div className={`px-3 py-1.5 rounded-none border text-xs font-semibold flex items-center gap-1.5 ${receipt.auditInformation.postable ? 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 border-emerald-200 dark:border-emerald-800/60' : 'bg-zinc-50 dark:bg-[#161922] text-zinc-500 dark:text-zinc-400 border-zinc-200 dark:border-[#2A2F3D]'}`}>
                               {receipt.auditInformation.postable ? <CheckCircle size={14}/> : <XCircle size={14}/>} Postable
                             </div>
                           </div>

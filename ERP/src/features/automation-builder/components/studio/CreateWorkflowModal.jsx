@@ -24,7 +24,7 @@ export function CreateWorkflowModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-zinc-900/50 backdrop-blur-xs">
-      <div className="w-full max-w-md bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-xl shadow-xl flex flex-col p-6 space-y-4 animate-in fade-in zoom-in-95 duration-150">
+      <div className="w-full max-w-md bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-xl shadow-sm flex flex-col p-6 space-y-4 animate-in fade-in zoom-in-95 duration-150">
         <div>
           <h3 className="text-base font-bold text-zinc-900 dark:text-[#E6E8EE]">
             Create Automation Workflow

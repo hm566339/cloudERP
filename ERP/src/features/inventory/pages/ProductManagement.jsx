@@ -303,7 +303,7 @@ export default function ProductManagement() {
       permission: { module: 'PRODUCTS', action: 'UPDATE' },
       onClick: (row) => handleEdit(row),
       tooltip: 'Edit',
-      className: 'hover:text-indigo-600 hover:bg-indigo-50'
+      className: 'hover:text-[var(--color-primary)] hover:bg-[var(--color-primary-light)]'
     },
     {
       key: 'delete',
@@ -321,7 +321,7 @@ export default function ProductManagement() {
   );
 
   return (
-    <div className="flex flex-col h-full bg-zinc-50/50 dark:bg-[#0F1117]">
+    <div className="flex flex-col h-full bg-zinc-50/50 dark:bg-[#0F1117] min-w-0 min-h-0">
       <PageHeader
         title="Product Catalog"
         description="Manage products, categories, inventory details, and product information"
@@ -335,7 +335,7 @@ export default function ProductManagement() {
         </RequirePermission>
       </PageHeader>
 
-      <div className="flex-1 p-6 overflow-hidden flex flex-col">
+ <div className="flex-1 overflow-hidden flex flex-col min-w-0 min-h-0">
         <DataTable
           permissionFeature="PRODUCTS"
           selectable

@@ -339,7 +339,7 @@ const rowActions = useMemo(() => {
 }, [oppPerms.canClose]);
 
 return (
-  <div className="flex flex-col h-full bg-zinc-50/50 dark:bg-[#0F1117]">
+  <div className="flex flex-col h-full bg-zinc-50/50 dark:bg-[#0F1117] min-w-0 min-h-0">
     <PageHeader
       title="Opportunities & Pipelines"
       description="Visual deal progression, Kanban pipeline forecasting, and revenue pipeline"
@@ -386,7 +386,7 @@ return (
         <div className="flex items-center bg-zinc-100 dark:bg-[#1C202B] p-0.5 rounded-lg border border-zinc-200 dark:border-[#2A2F3D]">
           <button
             onClick={() => setViewMode('kanban')}
-            className={`px-2.5 py-1 rounded-md text-xs font-semibold flex items-center gap-1.5 transition-all ${viewMode === 'kanban'
+            className={`px-2.5 py-1 rounded-md text-xs font-semibold flex items-center gap-1.5 transition-colors ${viewMode === 'kanban'
                 ? 'bg-white dark:bg-[#161922] shadow text-primary'
                 : 'text-zinc-500'
               }`}
@@ -395,7 +395,7 @@ return (
           </button>
           <button
             onClick={() => setViewMode('table')}
-            className={`px-2.5 py-1 rounded-md text-xs font-semibold flex items-center gap-1.5 transition-all ${viewMode === 'table'
+            className={`px-2.5 py-1 rounded-md text-xs font-semibold flex items-center gap-1.5 transition-colors ${viewMode === 'table'
                 ? 'bg-white dark:bg-[#161922] shadow text-primary'
                 : 'text-zinc-500'
               }`}
@@ -424,7 +424,7 @@ return (
     </div>
 
     {/* Main View Area */}
-    <div className="flex-1 p-4 sm:p-5 overflow-hidden flex flex-col">
+ <div className="flex-1 p-0 p-0 overflow-hidden flex flex-col min-w-0 min-h-0">
       {viewMode === 'kanban' ? (
         <div className="flex-1 overflow-x-auto overflow-y-hidden">
           <CrmKanbanBoard

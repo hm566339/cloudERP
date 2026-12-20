@@ -29,7 +29,7 @@ export default function JournalLinesTable({ lines, setLines, accounts }) {
   const isBalanced = totalDebit > 0 && Math.abs(totalDebit - totalCredit) < 0.01;
 
   return (
-    <div className="border border-zinc-200 dark:border-[#2A2F3D] rounded-lg overflow-hidden bg-white dark:bg-[#161922]">
+    <div className="border border-zinc-200 dark:border-[#2A2F3D] rounded-none overflow-hidden bg-white dark:bg-[#161922]">
       <div className="overflow-auto max-h-[35vh]">
         <table className="w-full text-left text-sm whitespace-nowrap border-collapse">
           <thead className="sticky top-0 z-10 shadow-sm">
@@ -71,7 +71,7 @@ export default function JournalLinesTable({ lines, setLines, accounts }) {
           <tfoot className="sticky bottom-0 z-10 shadow-[0_-1px_0_0_#e4e4e7] dark:shadow-[0_-1px_0_0_#2A2F3D]">
             <tr className="bg-zinc-50 dark:bg-[#1D212C] border-t border-zinc-200 dark:border-[#2A2F3D]">
               <td colSpan={3} className="p-3">
-                <button type="button" onClick={handleAddLine} className="text-[10.4px] font-semibold text-primary flex items-center gap-1 hover:underline">
+                <button type="button" onClick={handleAddLine} className="text-xs font-semibold text-primary flex items-center gap-1 hover:underline">
                   <Plus size={14} /> Add Row
                 </button>
               </td>

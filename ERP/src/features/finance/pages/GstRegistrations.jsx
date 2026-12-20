@@ -23,10 +23,10 @@ const TYPE_OPTIONS = [
 
 const getTypeBadge = (type) => {
   switch (type) {
-    case 'REGULAR': return <span className="px-2.5 py-1 text-[8.8px] font-semibold rounded-md border bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-500/10 dark:text-[#4C8DFF] dark:border-blue-500/20">Regular</span>;
-    case 'COMPOSITION': return <span className="px-2.5 py-1 text-[8.8px] font-semibold rounded-md border bg-purple-50 text-purple-700 border-purple-200 dark:bg-purple-500/10 dark:text-purple-400 dark:border-purple-500/20">Composition</span>;
-    case 'UNREGISTERED': return <span className="px-2.5 py-1 text-[8.8px] font-semibold rounded-md border bg-zinc-50 text-zinc-700 border-zinc-200 dark:bg-[#1D212C] dark:text-[#A0A6B5] dark:border-[#2A2F3D]">Unregistered</span>;
-    default: return <span className="px-2.5 py-1 text-[8.8px] font-semibold rounded-md border bg-zinc-50 text-zinc-700 border-zinc-200 dark:bg-[#1D212C] dark:text-[#A0A6B5] dark:border-[#2A2F3D]">{type}</span>;
+    case 'REGULAR': return <span className="px-2.5 py-1 text-[10px] font-semibold rounded-md border bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-500/10 dark:text-[#4C8DFF] dark:border-blue-500/20">Regular</span>;
+    case 'COMPOSITION': return <span className="px-2.5 py-1 text-[10px] font-semibold rounded-md border bg-[var(--color-primary-light)] text-[var(--color-primary)] border-[var(--color-primary)]/40 dark:bg-[var(--color-primary-light)] dark:text-[var(--color-primary)] dark:border-[var(--color-primary)]/40">Composition</span>;
+    case 'UNREGISTERED': return <span className="px-2.5 py-1 text-[10px] font-semibold rounded-md border bg-zinc-50 text-zinc-700 border-zinc-200 dark:bg-[#1D212C] dark:text-[#A0A6B5] dark:border-[#2A2F3D]">Unregistered</span>;
+    default: return <span className="px-2.5 py-1 text-[10px] font-semibold rounded-md border bg-zinc-50 text-zinc-700 border-zinc-200 dark:bg-[#1D212C] dark:text-[#A0A6B5] dark:border-[#2A2F3D]">{type}</span>;
   }
 };
 
@@ -36,7 +36,7 @@ const RegistrationOverview = ({ data }) => {
       <div className="flex justify-between items-start mb-4">
         <div>
           <h3 className="text-lg font-bold text-zinc-900 dark:text-[#E6E8EE]">{data.legalName || '-'}</h3>
-          <p className="text-[8.8px] text-zinc-500 dark:text-[#6B7184] font-medium tracking-wide mt-1">
+          <p className="text-[10px] text-zinc-500 dark:text-[#6B7184] font-medium tracking-wide mt-1">
             GSTIN: <span className="font-semibold text-zinc-700 dark:text-[#A0A6B5]">{data.gstin || '-'}</span> | 
             PAN: <span className="font-semibold text-zinc-700 dark:text-[#A0A6B5]">{data.pan || '-'}</span>
           </p>
@@ -262,7 +262,7 @@ export default function GstRegistrations({ tabsNode = null } = {}) {
   ], [navigate, buildPath]);
 
   return (
-    <div className="flex flex-col h-full bg-zinc-50/50 dark:bg-[#0F1117]">
+    <div className="flex flex-col h-full bg-zinc-50/50 dark:bg-[#0F1117] min-w-0 min-h-0">
       <PageHeader
         title="GST Registrations"
         description="Manage GST registrations for your company and branches."
@@ -277,7 +277,7 @@ export default function GstRegistrations({ tabsNode = null } = {}) {
 
       {tabsNode}
 
-      <div className="flex-1 p-6 overflow-hidden flex flex-col">
+ <div className="flex-1 overflow-hidden flex flex-col min-w-0 min-h-0">
         <DataTable
           selectable
           selectedRows={selectedRows}

@@ -33,7 +33,7 @@ export default function LandingIndustryUseCases({ onSelectModule }) {
             <Cpu size={13} className="text-[#344454] dark:text-[#34B68A]" />
             <span>Targeted Industry Workflows</span>
           </span>
-          <h2 className="text-3xl sm:text-4xl lg:text-5xl font-display font-black text-[#344454] dark:text-white tracking-tight">
+          <h2 className="text-3xl sm:text-4xl lg:text-5xl font-display font-bold text-[#344454] dark:text-white tracking-tight">
             Built for High-Growth Indian & Global Enterprises
           </h2>
           <p className="text-sm sm:text-base text-[#475768] dark:text-[#8B9BB4] mt-4 leading-relaxed">
@@ -53,7 +53,7 @@ export default function LandingIndustryUseCases({ onSelectModule }) {
                   key={item.id}
                   type="button"
                   onClick={() => setSelectedIndustry(idx)}
-                  className={`flex items-center gap-2 px-4 sm:px-5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all duration-200 cursor-pointer ${
+                  className={`flex items-center gap-2 px-4 sm:px-5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-colors duration-200 cursor-pointer ${
                     isSelected
                       ? 'bg-[#344454] dark:bg-[#34B68A] text-white dark:text-[#17191D] shadow-md font-bold'
                       : 'text-[#475768] dark:text-[#8B9BB4] hover:bg-[#FFFFFF] dark:hover:bg-[#292E35] hover:text-[#344454] dark:hover:text-white'
@@ -69,7 +69,7 @@ export default function LandingIndustryUseCases({ onSelectModule }) {
 
         {/* Selected Industry Bento Showcase */}
         <RevealOnScroll>
-        <div className="bg-[#F6F8FA] dark:bg-[#22262C] rounded-3xl border border-[#CBD3DC] dark:border-[#343A43] p-6 sm:p-8 lg:p-10 shadow-lg dark:shadow-none max-w-6xl mx-auto mb-16">
+        <div className="bg-[#F6F8FA] dark:bg-[#22262C] rounded-2xl border border-[#CBD3DC] dark:border-[#343A43] p-6 sm:p-8 lg:p-10 shadow-lg dark:shadow-none max-w-6xl mx-auto mb-16">
           <div key={activeCase.id} className="animate-live-ticker grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
             {/* Left Column: Overview, Capabilities & Module Links */}
             <div className="lg:col-span-7 flex flex-col justify-between">
@@ -233,7 +233,7 @@ export default function LandingIndustryUseCases({ onSelectModule }) {
             {REAL_INTEGRATIONS.map((int, i) => {
               const Icon = int.icon;
               return (
-                <div key={i} className="p-5 rounded-2xl bg-[#F6F8FA] dark:bg-[#22262C] border border-[#CBD3DC] dark:border-[#343A43] hover:border-[#8B9BB4] dark:hover:border-[#34B68A]/60 hover:shadow-md hover:-translate-y-1 transition-all flex flex-col justify-between">
+                <div key={i} className="p-5 rounded-xl bg-[#F6F8FA] dark:bg-[#22262C] border border-[#CBD3DC] dark:border-[#343A43] hover:border-[#8B9BB4] dark:hover:border-[#34B68A]/60 transition-colors duration-150 flex flex-col justify-between">
                   <div>
                     <div className="flex items-center justify-between mb-3">
                       <div className="w-9 h-9 rounded-xl bg-[#344454] dark:bg-[#292E35] text-white dark:text-[#34B68A] border dark:border-[#343A43] flex items-center justify-center">

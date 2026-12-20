@@ -4,8 +4,7 @@ import {
   X, 
   Search, 
   ChevronRight, 
-  Settings as SettingsIcon,
-  Sparkles
+  Settings as SettingsIcon
 } from 'lucide-react';
 import { SETTINGS_MENU_ITEMS } from './settingsConfig';
 
@@ -137,7 +136,7 @@ export function SettingsSidebar({
               <h2 className="text-[15px] font-bold text-[var(--color-text-primary)] tracking-tight leading-none">
                 {title}
               </h2>
-              <p className="text-[10.5px] font-medium text-[var(--color-text-secondary)] mt-0.5 leading-tight">
+              <p className="text-xs font-medium text-[var(--color-text-secondary)] mt-0.5 leading-tight">
                 System preferences & controls
               </p>
             </div>
@@ -147,7 +146,7 @@ export function SettingsSidebar({
             type="button"
             onClick={onClose}
             aria-label="Close settings"
-            className="w-8 h-8 rounded-xl flex items-center justify-center text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] hover:bg-[var(--color-surface-2)] transition-all shadow-2xs border border-transparent hover:border-[var(--color-border)]"
+            className="w-8 h-8 rounded-xl flex items-center justify-center text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] hover:bg-[var(--color-surface-2)] transition-colors shadow-2xs border border-transparent hover:border-[var(--color-border)]"
           >
             <X size={16} strokeWidth={2.2} />
           </button>
@@ -167,7 +166,7 @@ export function SettingsSidebar({
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search settings..."
               aria-label="Search settings"
-              className="w-full pl-9 pr-8 py-2 bg-white dark:bg-zinc-800 border border-[var(--color-border)] rounded-xl text-xs font-medium text-[var(--color-text-primary)] placeholder:text-[var(--color-text-muted)] outline-none transition-all shadow-2xs focus:border-[var(--color-primary)] focus:ring-2 focus:ring-[var(--color-primary)]/15 dark:focus:ring-zinc-400/10"
+              className="w-full pl-9 pr-8 py-2 bg-white dark:bg-zinc-800 border border-[var(--color-border)] rounded-xl text-xs font-medium text-[var(--color-text-primary)] placeholder:text-[var(--color-text-muted)] outline-none transition-colors shadow-2xs focus:border-[var(--color-primary)] focus:ring-2 focus:ring-[var(--color-primary)]/15 dark:focus:ring-zinc-400/10"
             />
             {searchQuery && (
               <button
@@ -204,7 +203,7 @@ export function SettingsSidebar({
                   key={item.id}
                   type="button"
                   onClick={() => handleItemClick(item)}
-                  className={`w-full group text-left flex items-center justify-between p-2.5 rounded-xl transition-all duration-150 border ${
+                  className={`w-full group text-left flex items-center justify-between p-2.5 rounded-xl transition-colors duration-150 border ${
                     isActive
                       ? 'bg-[var(--color-primary)] border-[var(--color-primary)] text-white shadow-xs'
                       : 'bg-[var(--color-surface)] hover:bg-[var(--color-surface-2)] border-transparent hover:border-[var(--color-border)] text-[var(--color-text-secondary)] shadow-none'
@@ -214,7 +213,7 @@ export function SettingsSidebar({
                   <div className="flex items-center gap-3 min-w-0 flex-1 pr-2">
                     {/* Item Icon */}
                     <div
-                      className={`w-9 h-9 shrink-0 rounded-xl flex items-center justify-center transition-all duration-150 ${
+                      className={`w-9 h-9 shrink-0 rounded-xl flex items-center justify-center transition-colors duration-150 ${
                         isActive
                           ? 'bg-[var(--color-primary-hover)] text-white border border-[var(--color-primary-active)] shadow-xs'
                           : 'bg-[var(--color-surface-2)] text-[var(--color-text-primary)] border border-[var(--color-border)] group-hover:bg-[var(--color-sidebar-hover-bg)]'
@@ -239,7 +238,7 @@ export function SettingsSidebar({
                         </span>
                         {item.badge && (
                           <span
-                            className={`text-[9px] font-bold px-1.5 py-0.5 rounded-md ${
+                            className={`text-[10px] font-bold px-1.5 py-0.5 rounded-md ${
                               isActive
                                 ? 'bg-zinc-800 text-zinc-200 border border-zinc-700 dark:bg-zinc-200 dark:text-zinc-800 dark:border-zinc-300'
                                 : 'bg-zinc-100 text-zinc-700 border border-zinc-200/80 dark:bg-zinc-800 dark:text-zinc-300 dark:border-zinc-700'
@@ -280,7 +279,6 @@ export function SettingsSidebar({
         <div className="p-3.5 border-t border-[var(--color-border)] bg-[var(--color-surface-2)]/60 shrink-0">
           <div className="flex items-center justify-between text-[11px] text-zinc-500 dark:text-zinc-400 px-1">
             <div className="flex items-center gap-1.5 text-zinc-400 dark:text-zinc-500">
-              <Sparkles size={13} className="text-zinc-400 dark:text-zinc-500" />
               <span>ERP System Admin v2.4</span>
             </div>
             <span className="text-[10px] font-medium text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/40 px-2 py-0.5 rounded-full border border-emerald-200/80 dark:border-emerald-800/80">

@@ -9,6 +9,7 @@ import {
 import DeliveryChallanFromSoModal from '../components/DeliveryChallanFromSoModal';
 import AuditLogHover from '../../../components/common/AuditLogHover';
 import StatusBadge from '../../../components/common/StatusBadge';
+import Tooltip from '../../../components/common/Tooltip';
 import WorkflowActionButtons from '../../workflows/components/WorkflowActionButtons';
 import { useAppDispatch } from '../../../app/hooks';
 import { addAlert } from '../../notifications/notificationSlice';
@@ -22,12 +23,12 @@ const fmtDateTime = (d) => d ? new Date(d).toLocaleString('en-GB', { day: '2-dig
 
 function Section({ title, icon, children, className = '' }) {
   return (
-    <div className={`bg-white dark:bg-[#161922] rounded-xl border border-zinc-200 dark:border-[#2A2F3D] shadow-sm overflow-hidden ${className}`}>
+    <div className={`bg-[var(--color-surface)] rounded-none border border-zinc-200 dark:border-[#2A2F3D] overflow-hidden ${className}`}>
       <div className="px-5 py-3 border-b border-zinc-100 dark:border-[#2A2F3D] bg-zinc-50/80 dark:bg-[#1D212C] flex items-center gap-2">
         {icon && <span className="text-zinc-600 dark:text-[#6B7184]">{icon}</span>}
         <h2 className="text-xs font-bold text-zinc-700 dark:text-[#E6E8EE] uppercase tracking-wider">{title}</h2>
       </div>
-      <div className="p-5">{children}</div>
+      <div className="p-3">{children}</div>
     </div>
   );
 }
@@ -35,7 +36,7 @@ function Section({ title, icon, children, className = '' }) {
 function Field({ label, value, mono = false }) {
   return (
     <div>
-      <p className="text-[8px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#6B7184] mb-1">{label}</p>
+      <p className="text-[11px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#6B7184] mb-1">{label}</p>
       <p className={`text-sm font-semibold text-zinc-900 dark:text-[#E6E8EE] ${mono ? 'font-mono' : ''}`}>{value || '—'}</p>
     </div>
   );
@@ -52,8 +53,8 @@ function AddressCard({ label, snapshot }) {
   if (!addr) return null;
   return (
     <div>
-      <p className="text-[8px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#6B7184] mb-2">{label}</p>
-      <div className="bg-zinc-50 dark:bg-[#1D212C] p-3 rounded-lg border border-zinc-100 dark:border-[#2A2F3D] text-sm text-zinc-800 dark:text-[#E6E8EE] space-y-0.5">
+      <p className="text-[11px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#6B7184] mb-2">{label}</p>
+      <div className="bg-zinc-50 dark:bg-[#1D212C] p-3 rounded-none border border-zinc-100 dark:border-[#2A2F3D] text-sm text-zinc-800 dark:text-[#E6E8EE] space-y-0.5">
         {addr.attention && <p className="font-semibold">{addr.attention}</p>}
         {addr.addressLine1 && <p>{addr.addressLine1}</p>}
         {addr.addressLine2 && <p>{addr.addressLine2}</p>}
@@ -85,9 +86,9 @@ export default function SalesOrderDetails() {
   // ── Loading ──────────────────────────────────────────────────────────────
   if (isLoading) {
     return (
-      <div className="max-w-5xl mx-auto py-10 space-y-6">
+      <div className="w-full p-3 space-y-0">
         {[1, 2, 3, 4].map(i => (
-          <div key={i} className="bg-white dark:bg-[#161922] rounded-xl border border-zinc-200 dark:border-[#2A2F3D] h-28 animate-pulse" />
+          <div key={i} className="bg-[var(--color-surface)] rounded-none border border-zinc-200 dark:border-[#2A2F3D] h-28 animate-pulse" />
         ))}
       </div>
     );
@@ -104,7 +105,7 @@ export default function SalesOrderDetails() {
           'Unable to load Sales Order. Please try again.';
 
     return (
-      <div className="max-w-xl mx-auto mt-16 p-8 bg-white dark:bg-[#1D212C] rounded-xl border border-red-100 dark:border-red-900/30 shadow-sm text-center">
+      <div className="max-w-xl mx-auto mt-16 p-8 bg-white dark:bg-[#1D212C] rounded-none border border-red-100 dark:border-red-900/30 shadow-sm text-center">
         <AlertTriangle className="mx-auto text-red-400 mb-4" size={40} />
         <h2 className="text-lg font-bold text-red-600 dark:text-red-400 mb-2">{msg}</h2>
         <p className="text-zinc-500 dark:text-[#6B7184] text-sm mb-6">ID: {id}</p>
@@ -143,21 +144,22 @@ export default function SalesOrderDetails() {
   };
 
   return (
-    <div className="max-w-6xl mx-auto pb-12">
+    <div className="w-full px-4 sm:px-3 py-2 pb-0">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4 mb-6">
+      <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3 mb-4">
         <div>
           <button
+            type="button"
             onClick={() => navigate('/accounts/transactions/sales-orders')}
-            className="flex items-center gap-2 text-sm text-zinc-500 dark:text-[#6B7184] hover:text-zinc-900 dark:hover:text-[#E6E8EE] transition-colors mb-2"
+            className="flex items-center gap-1.5 text-xs text-[var(--color-text-muted)] hover:text-[var(--color-text-primary)] transition-colors mb-1.5"
           >
-            <ArrowLeft size={16} /> Back to Sales Orders
+            <ArrowLeft size={14} /> Back to Sales Orders
           </button>
-          <div className="flex items-center gap-3">
-            <h1 className="text-2xl font-bold text-zinc-900 dark:text-[#E6E8EE]">{order.soNumber || order.id}</h1>
+          <div className="flex items-center gap-2.5">
+            <h1 className="text-lg font-semibold text-[var(--color-text-primary)]">{order.soNumber || order.id}</h1>
             <StatusBadge status={order.status} />
           </div>
-          <p className="text-sm text-zinc-500 dark:text-[#6B7184] mt-1">Sales Order • {fmtDate(order.soDate)}</p>
+          <p className="text-xs text-[var(--color-text-muted)] mt-0.5">Sales Order • {fmtDate(order.soDate)}</p>
         </div>
 
         <div className="flex items-center gap-2 flex-wrap">
@@ -166,7 +168,7 @@ export default function SalesOrderDetails() {
                 {canCreate('DELIVERY_CHALLANS') && (
                   <button
                     onClick={() => setDcOpen(true)}
-                    className="px-4 py-2 text-sm font-semibold text-white bg-zinc-900 dark:bg-[#4C8DFF] rounded-lg hover:bg-zinc-800 dark:hover:bg-[#6AA1FF] transition-all flex items-center gap-2 shadow-sm"
+                    className="px-4 py-2 text-sm font-semibold text-white bg-zinc-900 dark:bg-[#4C8DFF] rounded-lg hover:bg-zinc-800 dark:hover:bg-[#6AA1FF] transition-colors flex items-center gap-2 shadow-sm"
                   >
                     <Truck size={15} /> Delivery Challan
                   </button>
@@ -175,7 +177,7 @@ export default function SalesOrderDetails() {
                   onClick={handleGenerateInvoice}
                   disabled={!invoiceEligibility.allowed}
                   title={invoiceEligibility.allowed ? 'Generate Sales Invoice from Order' : invoiceEligibility.reason}
-                  className="px-4 py-2 text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-lg transition-all flex items-center gap-2 shadow-sm disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="px-4 py-2 text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-lg transition-colors flex items-center gap-2 shadow-sm disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   <FileText size={15} /> Generate Invoice
                 </button>
@@ -187,7 +189,7 @@ export default function SalesOrderDetails() {
               audit={order.audit}
               className="!w-9 !h-9 bg-white dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] shadow-sm hover:bg-zinc-50 dark:hover:bg-[#222736]"
             />
-            <button className="w-9 h-9 flex items-center justify-center text-zinc-500 dark:text-[#6B7184] hover:text-zinc-700 dark:hover:text-[#E6E8EE] bg-white dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] rounded-lg hover:bg-zinc-50 dark:hover:bg-[#222736] transition-all shadow-sm">
+            <button className="w-9 h-9 flex items-center justify-center text-zinc-500 dark:text-[#6B7184] hover:text-zinc-700 dark:hover:text-[#E6E8EE] bg-white dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] rounded-lg hover:bg-zinc-50 dark:hover:bg-[#222736] transition-colors shadow-sm">
               <Edit size={16} />
             </button>
           </div>
@@ -195,7 +197,7 @@ export default function SalesOrderDetails() {
       </div>
 
       {/* Workflow Action Bar */}
-      <div className="mb-6">
+      <div className="mb-3">
         <WorkflowActionButtons
           module="SALES"
           documentType="SALES_ORDER"
@@ -213,18 +215,18 @@ export default function SalesOrderDetails() {
       </div>
 
       {/* Summary Row */}
-      <div className="bg-white dark:bg-[#161922] rounded-xl border border-zinc-200 dark:border-[#2A2F3D] shadow-sm p-5 grid grid-cols-2 md:grid-cols-4 gap-5 mb-6">
+      <div className="bg-[var(--color-surface)] rounded-none border border-[var(--color-border)] p-3 sm:p-4 grid grid-cols-2 md:grid-cols-4 gap-4 mb-3">
         <Field label="SO Number" value={order.soNumber} mono />
         <Field label="Order Date" value={fmtDate(order.soDate)} />
         <Field label="Currency" value={order.currency || 'INR'} />
         <div>
-          <p className="text-[8px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#6B7184] mb-1">Status</p>
+          <p className="text-[11px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#6B7184] mb-1">Status</p>
           <StatusBadge status={order.status} />
         </div>
       </div>
 
       {/* Source + Customer */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-3 mb-3">
         {/* Source */}
         {sourceType && (
           <Section title="Source Origin" icon={<FileCheck size={15} />}>
@@ -232,24 +234,24 @@ export default function SalesOrderDetails() {
               <Field label="Source Type" value={sourceType === 'PROFORMA_INVOICE' ? 'Proforma Invoice' : sourceType === 'QUOTATION' ? 'Quotation' : sourceType} />
               {sourcePi && (
                 <div>
-                  <p className="text-[8px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5] mb-1">Proforma Invoice</p>
-                  <span
-                    className="text-sm font-semibold text-blue-600 hover:underline cursor-pointer"
+                  <p className="text-[11px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5] mb-1">Proforma Invoice</p>
+                  <button type="button"
+                    className="text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40 text-sm font-semibold text-blue-600 hover:underline cursor-pointer"
                     onClick={() => navigate(`/accounts/transactions/proforma-invoices/${sourcePi.id}`)}
                   >
                     {sourcePi.number}
-                  </span>
+                  </button>
                 </div>
               )}
               {sourceQt && (
                 <div>
-                  <p className="text-[8px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5] mb-1">Quotation</p>
-                  <span
-                    className="text-sm font-semibold text-blue-600 hover:underline cursor-pointer"
+                  <p className="text-[11px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5] mb-1">Quotation</p>
+                  <button type="button"
+                    className="text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40 text-sm font-semibold text-blue-600 hover:underline cursor-pointer"
                     onClick={() => navigate(`/accounts/transactions/quotations/${sourceQt.id}`)}
                   >
                     {sourceQt.number}
-                  </span>
+                  </button>
                 </div>
               )}
             </div>
@@ -279,9 +281,9 @@ export default function SalesOrderDetails() {
 
       {/* Items */}
       {items.length > 0 && (
-        <div className="bg-white dark:bg-[#161922] rounded-xl border border-zinc-200 dark:border-[#2A2F3D] shadow-sm overflow-hidden mb-6">
+        <div className="bg-[var(--color-surface)] rounded-none border border-zinc-200 dark:border-[#2A2F3D] overflow-hidden mb-6">
           <div className="px-5 py-3 border-b border-zinc-100 dark:border-[#2A2F3D] bg-zinc-50/80 dark:bg-[#1D212C] flex items-center gap-2">
-            <span className="text-indigo-500"><Package size={15} /></span>
+            <span className="text-[var(--color-primary)]"><Package size={15} /></span>
             <h2 className="text-xs font-bold text-zinc-700 dark:text-[#E6E8EE] uppercase tracking-wider">Order Items</h2>
           </div>
           <div className="overflow-x-auto min-w-0 max-w-full custom-scrollbar">
@@ -313,17 +315,20 @@ export default function SalesOrderDetails() {
                       <td className="px-4 py-3 text-right text-red-600 dark:text-red-400 tabular-nums">{discount > 0 ? `-${fmt(discount)}` : '—'}</td>
                       <td className="px-4 py-3 text-right">
                         {taxes.taxAmount > 0 ? (
-                          <div className="relative group inline-flex flex-col items-end">
-                            <span className="cursor-help flex items-center gap-1 text-zinc-700 dark:text-[#A0A6B5]">
+                          <Tooltip
+                            content={
+                              <div className="w-40 text-left space-y-0.5">
+                                {taxes.cgstAmount > 0 && <div className="flex justify-between"><span>CGST</span><span>{fmt(taxes.cgstAmount)}</span></div>}
+                                {taxes.sgstAmount > 0 && <div className="flex justify-between"><span>SGST</span><span>{fmt(taxes.sgstAmount)}</span></div>}
+                                {taxes.igstAmount > 0 && <div className="flex justify-between"><span>IGST</span><span>{fmt(taxes.igstAmount)}</span></div>}
+                                {taxes.cessAmount > 0 && <div className="flex justify-between border-t border-zinc-600 mt-1 pt-1"><span>CESS</span><span>{fmt(taxes.cessAmount)}</span></div>}
+                              </div>
+                            }
+                          >
+                            <span className="cursor-help inline-flex items-center gap-1 text-zinc-700 dark:text-[#A0A6B5]">
                               {fmt(taxes.taxAmount)} <HelpCircle size={12} className="text-zinc-400 dark:text-[#6B7184]" />
                             </span>
-                            <div className="absolute bottom-full right-0 mb-2 w-44 p-2 bg-zinc-800 text-white text-xs rounded shadow-lg opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all z-50">
-                              {taxes.cgstAmount > 0 && <div className="flex justify-between py-0.5"><span>CGST</span><span>{fmt(taxes.cgstAmount)}</span></div>}
-                              {taxes.sgstAmount > 0 && <div className="flex justify-between py-0.5"><span>SGST</span><span>{fmt(taxes.sgstAmount)}</span></div>}
-                              {taxes.igstAmount > 0 && <div className="flex justify-between py-0.5"><span>IGST</span><span>{fmt(taxes.igstAmount)}</span></div>}
-                              {taxes.cessAmount > 0 && <div className="flex justify-between py-0.5 border-t border-zinc-600 mt-1 pt-1"><span>CESS</span><span>{fmt(taxes.cessAmount)}</span></div>}
-                            </div>
-                          </div>
+                          </Tooltip>
                         ) : <span className="text-zinc-400 dark:text-[#6B7184]">Exempt</span>}
                       </td>
                       <td className="px-4 py-3 text-right font-bold text-zinc-900 dark:text-[#E6E8EE]">{fmt(item.totalAmount)}</td>
@@ -337,17 +342,17 @@ export default function SalesOrderDetails() {
       )}
 
       {/* Amounts + Commercial */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-0 mb-6">
         {/* Commercial Terms */}
         {commercial && (commercial.paymentTerms || commercial.deliveryTerms || commercial.notes) && (
           <div className="lg:col-span-2 flex flex-col gap-6">
             <Section title="Commercial Terms" icon={<FileText size={15} />}>
-              <div className="space-y-4">
+              <div className="space-y-0">
                 {commercial.paymentTerms && <Field label="Payment Terms" value={commercial.paymentTerms} />}
                 {commercial.deliveryTerms && <Field label="Delivery Terms" value={commercial.deliveryTerms} />}
                 {commercial.notes && (
                   <div>
-                    <p className="text-[8px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#6B7184] mb-1">Notes</p>
+                    <p className="text-[11px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#6B7184] mb-1">Notes</p>
                     <p className="text-sm text-zinc-800 dark:text-[#E6E8EE] bg-zinc-50 dark:bg-[#1D212C] p-3 rounded-lg border border-zinc-100 dark:border-[#2A2F3D] whitespace-pre-wrap">{commercial.notes}</p>
                   </div>
                 )}
@@ -360,7 +365,7 @@ export default function SalesOrderDetails() {
               if (!bank?.accountNumber) return null;
               return (
                 <Section title="Bank Details" icon={<Landmark size={15} />}>
-                  <div className="bg-zinc-50 dark:bg-[#1D212C] p-4 rounded-lg border border-zinc-100 dark:border-[#2A2F3D] grid grid-cols-2 gap-4">
+                  <div className="bg-zinc-50 dark:bg-[#1D212C] p-4 rounded-none border border-zinc-100 dark:border-[#2A2F3D] grid grid-cols-2 gap-4">
                     {bank.bankName && <Field label="Bank Name" value={bank.bankName} />}
                     {bank.accountName && <Field label="Account Name" value={bank.accountName} />}
                     {bank.accountNumber && <Field label="Account Number" value={bank.accountNumber} mono />}
@@ -374,7 +379,7 @@ export default function SalesOrderDetails() {
 
         {/* Amounts */}
         {amounts && (
-          <div className="bg-white dark:bg-[#161922] rounded-xl border border-zinc-200 dark:border-[#2A2F3D] shadow-sm p-5 flex flex-col justify-end">
+          <div className="bg-[var(--color-surface)] rounded-none border border-zinc-200 dark:border-[#2A2F3D] p-3 flex flex-col justify-end">
             <div className="space-y-3 text-sm">
               {[
                 { label: 'Subtotal', value: amounts.subtotal },
@@ -393,7 +398,7 @@ export default function SalesOrderDetails() {
                 <span className="text-base font-bold text-zinc-900 dark:text-[#E6E8EE] uppercase tracking-wide">Grand Total</span>
                 <div className="text-right">
                   <span className="text-sm text-zinc-500 dark:text-[#6B7184] mr-1">{order.currency || 'INR'}</span>
-                  <span className="text-2xl font-black text-indigo-700 dark:text-indigo-400">{fmt(amounts.total)}</span>
+                  <span className="text-2xl font-bold text-[var(--color-primary)] dark:text-[var(--color-primary)]">{fmt(amounts.total)}</span>
                 </div>
               </div>
             </div>

@@ -507,7 +507,7 @@ export default function RoleList() {
         icon: Edit2,
         onClick: (row) => handleEditRole({ stopPropagation: () => {} }, row),
         tooltip: 'Edit Role',
-        className: 'hover:text-indigo-600 hover:bg-indigo-50'
+        className: 'hover:text-[var(--color-primary)] hover:bg-[var(--color-primary-light)]'
       },
       {
         key: 'toggle-status',
@@ -531,7 +531,7 @@ export default function RoleList() {
   ], [isAdmin, handleEditRole, handleToggleStatus, handleDeleteRole]);
 
   return (
-    <div className="flex flex-col h-full bg-zinc-50/50 dark:bg-[#0F1117] relative">
+    <div className="flex flex-col h-full bg-zinc-50/50 dark:bg-[#0F1117] relative min-w-0 min-h-0">
       <PageHeader
         title="Role Management"
         description="Design organizational security configurations by allocating system capabilities and overrides"
@@ -554,7 +554,7 @@ export default function RoleList() {
       
       <ModuleTabs tabs={userTabs} activeKey="roles" />
 
-      <div className="flex-1 p-6 overflow-hidden flex flex-col">
+ <div className="flex-1 overflow-hidden flex flex-col min-w-0 min-h-0">
         <DataTable
           permissionFeature="ROLE"
           selectable
@@ -642,7 +642,7 @@ export default function RoleList() {
               placeholder="e.g. SALES_COORDINATOR"
               value={roleName}
               onChange={(e) => setRoleName(e.target.value.toUpperCase())}
-              className="w-full px-3 py-2 bg-white dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] rounded-lg text-xs font-medium text-zinc-800 dark:text-[#E6E8EE] outline-none focus:border-zinc-400 dark:focus:border-primary focus:ring-1 focus:ring-zinc-900/10 font-mono transition-all"
+              className="w-full px-3 py-2 bg-white dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] rounded-lg text-xs font-medium text-zinc-800 dark:text-[#E6E8EE] outline-none focus:border-zinc-400 dark:focus:border-primary focus:ring-1 focus:ring-zinc-900/10 font-mono transition-colors"
               autoFocus
             />
             <p className="text-[10px] text-zinc-400 dark:text-[#6B7184] mt-1">Allowed: 3-20 characters, A-Z and _ only.</p>
@@ -654,11 +654,11 @@ export default function RoleList() {
                 setShowAddRole(false)
                 setEditRoleId(null)
               }}
-              className="flex-1 py-2 bg-white dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] hover:bg-zinc-100 dark:hover:bg-[#222736] text-zinc-700 dark:text-[#A0A6B5] rounded-lg text-xs font-medium transition-all"
+              className="flex-1 py-2 bg-white dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] hover:bg-zinc-100 dark:hover:bg-[#222736] text-zinc-700 dark:text-[#A0A6B5] rounded-lg text-xs font-medium transition-colors"
             >
               Cancel
             </button>
-            <button type="submit" className="flex-1 py-2 bg-zinc-900 dark:bg-primary hover:bg-zinc-800 dark:hover:bg-primary-600 text-white rounded-lg text-xs font-semibold transition-all">
+            <button type="submit" className="flex-1 py-2 bg-zinc-900 dark:bg-primary hover:bg-zinc-800 dark:hover:bg-primary-600 text-white rounded-lg text-xs font-semibold transition-colors">
               {editRoleId ? 'Update Role' : 'Create Role'}
             </button>
           </div>
@@ -672,7 +672,7 @@ export default function RoleList() {
         title={
           <div className="flex items-center gap-2">
              <span>Assigned Users</span>
-             <span className="text-indigo-600 font-bold bg-indigo-50 border border-indigo-100/80 px-2 py-0.5 rounded-lg text-xs">
+             <span className="text-[var(--color-primary)] font-bold bg-[var(--color-primary-light)] border border-[var(--color-primary)]/40 px-2 py-0.5 rounded-lg text-xs">
                 {selectedRole?.name || '—'}
              </span>
           </div>
@@ -687,12 +687,12 @@ export default function RoleList() {
                   placeholder="Search assigned users..."
                   value={assignedSearchTerm}
                   onChange={(e) => setAssignedSearchTerm(e.target.value)}
-                  className="flex-1 px-3 py-2 bg-white dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] rounded-lg text-xs font-medium text-zinc-800 dark:text-[#E6E8EE] outline-none focus:border-primary focus:ring-1 focus:ring-primary/20 transition-all max-w-sm placeholder:text-zinc-400 dark:placeholder:text-[#6B7184]"
+                  className="flex-1 px-3 py-2 bg-white dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] rounded-lg text-xs font-medium text-zinc-800 dark:text-[#E6E8EE] outline-none focus:border-primary focus:ring-1 focus:ring-primary/20 transition-colors max-w-sm placeholder:text-zinc-400 dark:placeholder:text-[#6B7184]"
                 />
                 <CustomSelect
                   value={assignedStatus}
                   onChange={(e) => setAssignedStatus(e.target.value)}
-                  className="px-3 py-2 bg-white dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] rounded-lg text-xs outline-none focus:border-primary focus:ring-1 focus:ring-primary/20 transition-all cursor-pointer min-w-[120px] dark:text-[#E6E8EE]"
+                  className="px-3 py-2 bg-white dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] rounded-lg text-xs outline-none focus:border-primary focus:ring-1 focus:ring-primary/20 transition-colors cursor-pointer min-w-[120px] dark:text-[#E6E8EE]"
                 >
                   <option value="">All Status</option>
                   <option value="ACTIVE">Active</option>
@@ -702,7 +702,7 @@ export default function RoleList() {
              {isAdmin && (
                 <button
                   onClick={() => setShowAssignUser(!showAssignUser)}
-                  className="inline-flex items-center gap-2 px-4 py-2 bg-zinc-900 dark:bg-primary hover:bg-zinc-800 dark:hover:bg-primary-600 text-white rounded-lg text-xs font-semibold transition-all shadow-sm"
+                  className="inline-flex items-center gap-2 px-4 py-2 bg-zinc-900 dark:bg-primary hover:bg-zinc-800 dark:hover:bg-primary-600 text-white rounded-lg text-xs font-semibold transition-colors shadow-sm"
                 >
                   <Plus size={14} strokeWidth={2} />
                   Assign User
@@ -729,7 +729,7 @@ export default function RoleList() {
                       }}
                       onFocus={() => setIsDropdownOpen(true)}
                       placeholder="Type name, emp ID or username..."
-                      className="w-full px-3 py-2 bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] focus:border-primary focus:ring-1 focus:ring-primary/20 rounded-lg text-xs font-medium outline-none transition-all shadow-sm dark:text-[#E6E8EE] dark:placeholder:text-[#6B7184]"
+                      className="w-full px-3 py-2 bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] focus:border-primary focus:ring-1 focus:ring-primary/20 rounded-lg text-xs font-medium outline-none transition-colors shadow-sm dark:text-[#E6E8EE] dark:placeholder:text-[#6B7184]"
                     />
                     {isDropdownOpen && (
                       <div className="absolute top-full left-0 right-0 mt-1 max-h-48 overflow-y-auto bg-white dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] shadow-xl rounded-lg z-50 py-1 divide-y divide-zinc-50 dark:divide-[#2A2F3D]">
@@ -746,13 +746,17 @@ export default function RoleList() {
                           filteredUsers.map(user => (
                             <div
                               key={user.id}
-                              className={`px-4 py-2 cursor-pointer hover:bg-zinc-50 dark:hover:bg-[#222736] transition-colors ${selectedUserId === user.id ? 'bg-primary/5 text-primary font-semibold' : 'text-zinc-700 dark:text-[#E6E8EE]'}`}
+                              className={`focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40 px-4 py-2 cursor-pointer hover:bg-zinc-50 dark:hover:bg-[#222736] transition-colors ${selectedUserId === user.id ? 'bg-primary/5 text-primary font-semibold' : 'text-zinc-700 dark:text-[#E6E8EE]'}`}
                               onClick={() => {
                                 setSelectedUserId(user.id)
                                 setUserSearchQuery(`${user.fullName || user.username} (${user.empId})`)
                                 setIsDropdownOpen(false)
                               }}
-                            >
+                             role="button" tabIndex={0} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); (() => {
+                                setSelectedUserId(user.id)
+                                setUserSearchQuery(`${user.fullName || user.username} (${user.empId})`)
+                                setIsDropdownOpen(false)
+                              })(e); } }}>
                               <div className="font-semibold text-xs">{user.fullName || user.username}</div>
                               <div className="text-[10px] text-zinc-400 dark:text-[#6B7184] font-medium">{user.empId} • {user.email}</div>
                             </div>
@@ -773,7 +777,7 @@ export default function RoleList() {
             )
           })()}
 
-          <div className="w-full flex-1 overflow-y-auto min-h-0 bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-xl shadow-2xs">
+          <div className="w-full flex-1 overflow-y-auto min-h-0 bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-none">
              {isLoadingRoleDetails ? (
                <div className="flex flex-col gap-0 overflow-hidden">
                  {[...Array(3)].map((_, i) => (
@@ -790,14 +794,14 @@ export default function RoleList() {
                <div className="flex flex-col gap-0">
                  <div className="hidden md:flex items-center px-4 py-2.5 bg-zinc-50/80 dark:bg-[#1D212C] border-b border-zinc-200 dark:border-[#2A2F3D] text-[10px] font-bold text-zinc-500 dark:text-[#A0A6B5] uppercase tracking-wider sticky top-0 z-10">
                    <div className="w-[180px] shrink-0 pl-2">User</div>
-                   <div className="flex-1 px-6">Details</div>
+                   <div className="flex-1 px-0">Details</div>
                    <div className="w-28 shrink-0 text-center">Status</div>
                    <div className="w-24 shrink-0 text-center">Actions</div>
                  </div>
                  {assignedUsers.map((user, index) => (
                    <div key={user.id} className={`hover:bg-zinc-50/60 dark:hover:bg-[#222736] transition-colors flex flex-col md:flex-row md:items-center ${index !== assignedUsers.length - 1 ? 'border-b border-zinc-100 dark:border-[#2A2F3D]' : ''}`}>
                      <div className="p-3.5 flex items-center gap-3 md:w-[180px] shrink-0 border-b md:border-b-0 md:border-r border-zinc-100 dark:border-[#2A2F3D]">
-                       <div className="w-9 h-9 rounded-full bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-100 dark:border-indigo-900/40 text-indigo-600 dark:text-indigo-400 flex items-center justify-center font-bold text-xs shrink-0">
+                       <div className="w-9 h-9 rounded-full bg-[var(--color-primary-light)] dark:bg-[var(--color-primary-light)] border border-[var(--color-primary)]/40 dark:border-[var(--color-primary)]/40 text-[var(--color-primary)] dark:text-[var(--color-primary)] flex items-center justify-center font-bold text-xs shrink-0">
                          {user.fullName?.charAt(0)?.toUpperCase() || '?'}
                        </div>
                        <div className="min-w-0">
@@ -807,11 +811,11 @@ export default function RoleList() {
                      </div>
                      <div className="p-3.5 flex-1 grid grid-cols-2 gap-x-6 gap-y-2 text-xs">
                        <div>
-                         <div className="text-[9px] text-zinc-400 dark:text-[#6B7184] font-bold uppercase tracking-wider mb-0.5">Username</div>
+                         <div className="text-[10px] text-zinc-400 dark:text-[#6B7184] font-bold uppercase tracking-wider mb-0.5">Username</div>
                          <div className="text-zinc-800 dark:text-[#E6E8EE] font-medium truncate">{user.username || 'N/A'}</div>
                        </div>
                        <div>
-                         <div className="text-[9px] text-zinc-400 dark:text-[#6B7184] font-bold uppercase tracking-wider mb-0.5">Email</div>
+                         <div className="text-[10px] text-zinc-400 dark:text-[#6B7184] font-bold uppercase tracking-wider mb-0.5">Email</div>
                          <div className="text-zinc-600 dark:text-[#A0A6B5] truncate">{user.email || 'N/A'}</div>
                        </div>
                      </div>
@@ -821,7 +825,7 @@ export default function RoleList() {
                          <button
                            type="button"
                            onClick={() => setPermissionModalUser(user)}
-                           className="p-1.5 text-zinc-400 hover:text-indigo-600 dark:hover:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-indigo-950/40 rounded-md transition-colors"
+                           className="p-1.5 text-zinc-400 hover:text-[var(--color-primary)] dark:hover:text-[var(--color-primary)] hover:bg-[var(--color-primary-light)] dark:hover:bg-[var(--color-primary-light)] rounded-md transition-colors"
                            title="Manage User Feature & Action Permissions"
                          >
                            <Key size={14} />
@@ -944,7 +948,7 @@ export default function RoleList() {
                   const allEnabled = enabledPerms === totalPerms && totalPerms > 0
 
                   return (
-                    <div key={moduleName} className="border border-zinc-200 dark:border-[#2A2F3D] rounded-xl overflow-hidden shadow-2xs bg-white dark:bg-[#161922]">
+                    <div key={moduleName} className="border border-zinc-200 dark:border-[#2A2F3D] rounded-none overflow-hidden bg-white dark:bg-[#161922]">
                       <div className="px-4 py-3 bg-zinc-50 dark:bg-[#1D212C] border-b border-zinc-200 dark:border-[#2A2F3D] flex items-center justify-between gap-3 sticky top-0 z-10">
                         <div className="flex items-center gap-2">
                           <Layers size={14} className="text-zinc-500 dark:text-[#A0A6B5]" />
@@ -1013,7 +1017,7 @@ export default function RoleList() {
                 })}
               </div>
             ) : (
-              <div className="border border-dashed border-zinc-200 dark:border-[#2A2F3D] rounded-xl p-8 text-center bg-white dark:bg-[#161922] flex flex-col items-center justify-center">
+              <div className="border border-dashed border-zinc-200 dark:border-[#2A2F3D] rounded-none p-8 text-center bg-white dark:bg-[#161922] flex flex-col items-center justify-center">
                 <Shield size={24} className="text-zinc-300 dark:text-[#6B7184] mb-2" />
                 <h3 className="text-xs font-bold text-zinc-700 dark:text-[#E6E8EE]">No permissions matched</h3>
               </div>

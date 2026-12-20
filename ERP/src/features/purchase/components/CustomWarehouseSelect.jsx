@@ -53,7 +53,7 @@ export default function CustomWarehouseSelect({
           setSearch('');
         }}
         disabled={loading}
-        className={`w-full h-8 px-2.5 bg-white dark:bg-[#1D212C] border rounded-lg text-left flex items-center justify-between transition-all cursor-pointer ${
+        className={`w-full h-8 px-2.5 bg-white dark:bg-[#1D212C] border rounded-lg text-left flex items-center justify-between transition-colors cursor-pointer ${
           hasError
             ? 'border-rose-400 bg-rose-50/20 dark:bg-rose-950/20'
             : isOpen
@@ -117,15 +117,18 @@ export default function CustomWarehouseSelect({
                       onChange(wh.id);
                       setIsOpen(false);
                     }}
-                    className={`px-3 py-2 cursor-pointer hover:bg-zinc-50 dark:hover:bg-[#222736] transition-colors flex items-center justify-between gap-2 ${
+                    className={`focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40 px-3 py-2 cursor-pointer hover:bg-zinc-50 dark:hover:bg-[#222736] transition-colors flex items-center justify-between gap-2 ${
                       isSelected ? 'bg-zinc-50/90 dark:bg-[#222736] font-semibold' : ''
                     }`}
-                  >
+                   role="button" tabIndex={0} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); (() => {
+                      onChange(wh.id);
+                      setIsOpen(false);
+                    })(e); } }}>
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-1.5">
                         <span className="text-xs font-semibold text-zinc-900 dark:text-[#E6E8EE]">{wh.warehouseName}</span>
                         {wh.warehouseCode && (
-                          <span className="px-1.5 py-0.2 rounded text-[9.5px] font-mono bg-zinc-100 dark:bg-[#222736] text-zinc-600 dark:text-[#A0A6B5] border border-zinc-200 dark:border-[#2A2F3D]">
+                          <span className="px-1.5 py-0.2 rounded text-[11px] font-mono bg-zinc-100 dark:bg-[#222736] text-zinc-600 dark:text-[#A0A6B5] border border-zinc-200 dark:border-[#2A2F3D]">
                             {wh.warehouseCode}
                           </span>
                         )}

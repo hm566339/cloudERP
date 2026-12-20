@@ -21,10 +21,14 @@ const Modal = ({ isOpen, onClose, onSave, title, children, maxWidth = 'max-w-2xl
   if (!isOpen) return null;
 
   return createPortal(
-    <div className="fixed inset-0 z-[200] flex items-end sm:items-center justify-center p-0 sm:p-4 bg-zinc-900/50 dark:bg-black/60 backdrop-blur-sm">
-      <div className={`bg-white dark:bg-[#1D212C] rounded-t-2xl sm:rounded-xl shadow-xl dark:shadow-2xl w-full ${maxWidth} overflow-hidden flex flex-col h-[94dvh] sm:h-auto sm:max-h-[90vh] max-h-dvh border-t sm:border border-zinc-200/80 dark:border-[#2A2F3D] animate-slide-up-mobile sm:animate-none`}>
+    <div className="fixed inset-0 z-[200] flex items-end sm:items-center justify-center p-0 sm:p-4 bg-zinc-900/50 dark:bg-black/60 backdrop-blur-[2px]">
+      <div
+        role="dialog"
+        aria-modal="true"
+        className={`bg-white dark:bg-[#1D212C] rounded-t-xl sm:rounded-xl shadow-lg w-full ${maxWidth} overflow-hidden flex flex-col h-[94dvh] sm:h-auto sm:max-h-[90vh] max-h-dvh border-t sm:border border-zinc-200 dark:border-[#2A2F3D] animate-slide-up-mobile sm:animate-none`}
+      >
         <div className="flex items-center justify-between px-4 py-3 sm:px-6 sm:py-4 border-b border-zinc-100 dark:border-[#2A2F3D] shrink-0 bg-white dark:bg-[#1D212C]">
-          <h2 className="text-base sm:text-lg font-bold text-zinc-900 dark:text-[#E6E8EE] truncate">{title}</h2>
+          <h2 className="text-base sm:text-lg font-semibold text-zinc-900 dark:text-[#E6E8EE] truncate">{title}</h2>
           <button
             onClick={onClose}
             aria-label="Close modal"

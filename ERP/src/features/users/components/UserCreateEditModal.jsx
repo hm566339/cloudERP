@@ -244,7 +244,7 @@ export default function UserCreateEditModal({
 
     return (
       <div className="fixed inset-0 z-50 flex items-center justify-center bg-zinc-950/60 backdrop-blur-sm p-4">
-        <div className="card max-w-3xl w-full p-4 space-y-4 animate-slide-up max-h-[90vh] overflow-y-auto bg-white dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] shadow-xl dark:shadow-2xl">
+        <div className="card max-w-3xl w-full p-4 space-y-4 animate-slide-up max-h-[90vh] overflow-y-auto bg-white dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] shadow-sm shadow-sm">
           <div className="flex justify-between items-center">
             <h3 className="text-lg font-bold text-zinc-900 dark:text-[#E6E8EE]">
               {currentUser
@@ -262,7 +262,7 @@ export default function UserCreateEditModal({
                 <button
                   type="button"
                   onClick={() => handleModeChange("NEW")}
-                  className={`flex-1 flex items-center justify-center gap-2 py-2 px-3 text-xs font-semibold rounded-md transition-all ${creationMode === "NEW"
+                  className={`flex-1 flex items-center justify-center gap-2 py-2 px-3 text-xs font-semibold rounded-md transition-colors ${creationMode === "NEW"
                       ? "bg-white dark:bg-[#222736] text-primary shadow-sm font-bold"
                       : "text-zinc-500 dark:text-[#A0A6B5] hover:text-zinc-800 dark:hover:text-[#E6E8EE]"
                     }`}
@@ -273,7 +273,7 @@ export default function UserCreateEditModal({
                 <button
                   type="button"
                   onClick={() => handleModeChange("EXISTING")}
-                  className={`flex-1 flex items-center justify-center gap-2 py-2 px-3 text-xs font-semibold rounded-md transition-all ${creationMode === "EXISTING"
+                  className={`flex-1 flex items-center justify-center gap-2 py-2 px-3 text-xs font-semibold rounded-md transition-colors ${creationMode === "EXISTING"
                       ? "bg-white dark:bg-[#222736] text-primary shadow-sm font-bold"
                       : "text-zinc-500 dark:text-[#A0A6B5] hover:text-zinc-800 dark:hover:text-[#E6E8EE]"
                     }`}

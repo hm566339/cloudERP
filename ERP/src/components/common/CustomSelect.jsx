@@ -509,7 +509,7 @@ const CustomSelect = React.forwardRef(({
             if (typeof ref === 'function') ref(node);
             else if (ref) ref.current = node;
           }}
-          className={`flex items-center justify-between transition-all duration-150 select-none shadow-2xs ${resolvedButtonClass}
+          className={`focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40 flex items-center justify-between transition-colors duration-150 select-none shadow-2xs ${resolvedButtonClass}
             ${isOpen ? 'border-zinc-900 dark:border-[#4C8DFF] ring-2 ring-zinc-900/10 dark:ring-[#4C8DFF]/20' : 'border-zinc-200 dark:border-[#2A2F3D] hover:border-zinc-300 dark:hover:border-[#3A4154]'}
             ${error ? '!border-red-400 focus-within:!border-red-500 focus-within:!ring-red-500/10' : ''}
             ${disabled ? '!bg-zinc-50 dark:!bg-[#161922] !text-zinc-400 dark:!text-[#6B7184] cursor-not-allowed shadow-none !border-zinc-200 dark:!border-[#2A2F3D]' : 'cursor-pointer'}
@@ -518,7 +518,10 @@ const CustomSelect = React.forwardRef(({
             if (!disabled && !isOpen) setIsOpen(true);
             searchInputRef.current?.focus();
           }}
-        >
+         role="button" tabIndex={0} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); (() => {
+            if (!disabled && !isOpen) setIsOpen(true);
+            searchInputRef.current?.focus();
+          })(e); } }}>
           {PrefixIcon && <span className="mr-2 text-zinc-400 dark:text-[#6B7184] shrink-0">{PrefixIcon}</span>}
           <input
             ref={searchInputRef}
@@ -568,7 +571,7 @@ const CustomSelect = React.forwardRef(({
           onClick={() => {
             if (!disabled) setIsOpen(!isOpen);
           }}
-          className={`flex items-center justify-between transition-all duration-150 select-none text-left shadow-2xs ${resolvedButtonClass}
+          className={`flex items-center justify-between transition-colors duration-150 select-none text-left shadow-2xs ${resolvedButtonClass}
             ${isOpen ? 'border-zinc-900 dark:border-[#4C8DFF] ring-2 ring-zinc-900/10 dark:ring-[#4C8DFF]/20' : 'border-zinc-200 dark:border-[#2A2F3D] hover:border-zinc-300 dark:hover:border-[#3A4154]'}
             ${error ? '!border-red-400 !ring-red-500/10' : ''}
             ${disabled ? '!bg-zinc-50 dark:!bg-[#161922] !text-zinc-400 dark:!text-[#6B7184] cursor-not-allowed shadow-none !border-zinc-200 dark:!border-[#2A2F3D]' : 'cursor-pointer'}
@@ -634,7 +637,7 @@ const CustomSelect = React.forwardRef(({
                   onChange={handleSearchChange}
                   onClick={(e) => e.stopPropagation()}
                   onKeyDown={handleKeyDown}
-                  className="w-full h-8 pl-8 pr-7 text-xs bg-white dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] rounded-lg focus:outline-none focus:border-zinc-900 dark:focus:border-[#4C8DFF] focus:ring-1 focus:ring-zinc-900/10 dark:focus:ring-[#4C8DFF]/20 placeholder:text-zinc-400 dark:placeholder-[#6B7184] transition-all font-medium text-zinc-900 dark:text-[#E6E8EE]"
+                  className="w-full h-8 pl-8 pr-7 text-xs bg-white dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] rounded-lg focus:outline-none focus:border-zinc-900 dark:focus:border-[#4C8DFF] focus:ring-1 focus:ring-zinc-900/10 dark:focus:ring-[#4C8DFF]/20 placeholder:text-zinc-400 dark:placeholder-[#6B7184] transition-colors font-medium text-zinc-900 dark:text-[#E6E8EE]"
                 />
                 {searchTerm && (
                   <button

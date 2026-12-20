@@ -111,7 +111,7 @@ const STARTER_GRAPH = JSON.stringify(
 const getTriggerIcon = (type) => {
   switch (type) {
     case 'WEBHOOK':
-      return <Webhook className="w-3.5 h-3.5 text-purple-500" />;
+      return <Webhook className="w-3.5 h-3.5 text-[var(--color-primary)]" />;
     case 'SCHEDULE':
       return <Clock className="w-3.5 h-3.5 text-sky-500" />;
     case 'MANUAL':
@@ -601,11 +601,11 @@ export default function DefaultAutomationTemplatesPanel() {
   };
 
   return (
-    <div className="flex-1 flex flex-col space-y-4">
+    <div className="flex-1 flex flex-col space-y-0 bg-[var(--color-surface)]">
       {/* Toolbar */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white dark:bg-[#161922] border border-zinc-200/80 dark:border-[#2A2F3D] rounded-2xl p-4">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-[var(--color-surface)] border-b border-[var(--color-border)] px-3 py-2.5">
         <div className="flex items-start gap-3">
-          <div className="p-2 rounded-xl bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 border border-indigo-200/60 dark:border-indigo-800/40 shrink-0">
+          <div className="p-2 rounded-xl bg-[var(--color-primary-light)] dark:bg-[var(--color-primary-light)] text-[var(--color-primary)] dark:text-[var(--color-primary)] border border-[var(--color-primary)]/40 dark:border-[var(--color-primary)]/40 shrink-0">
             <Shield className="w-5 h-5" />
           </div>
           <div>
@@ -623,7 +623,7 @@ export default function DefaultAutomationTemplatesPanel() {
             type="button"
             disabled={syncing}
             onClick={handleSyncAll}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold border border-indigo-200 dark:border-indigo-800/60 bg-indigo-50/70 dark:bg-indigo-950/40 text-indigo-700 dark:text-indigo-300 hover:bg-indigo-100 dark:hover:bg-indigo-900/50 transition-colors disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold border border-[var(--color-primary)]/40 dark:border-[var(--color-primary)]/40 bg-[var(--color-primary-light)]/70 dark:bg-[var(--color-primary-light)] text-[var(--color-primary)] dark:text-[var(--color-primary)] hover:bg-[var(--color-primary-light)] dark:hover:bg-[var(--color-primary-light)] transition-colors disabled:opacity-50"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${syncing ? 'animate-spin' : ''}`} />
             <span>{syncing ? 'Syncing Companies...' : 'Sync to All Companies'}</span>
@@ -680,11 +680,11 @@ export default function DefaultAutomationTemplatesPanel() {
 
       {/* Templates Explorer / Folder Grid */}
       {loading ? (
-        <div className="flex-1 p-8 text-center text-xs text-zinc-500 dark:text-[#A0A6B5] bg-white dark:bg-[#161922] rounded-2xl border border-zinc-200/80 dark:border-[#2A2F3D]">
+        <div className="flex-1 p-8 text-center text-xs text-zinc-500 dark:text-[#A0A6B5] bg-white dark:bg-[#161922] rounded-none border border-zinc-200/80 dark:border-[#2A2F3D]">
           Loading SystemAdmin default workflow templates...
         </div>
       ) : effectiveFolders.length === 0 && templates.length === 0 ? (
-        <div className="flex-1 p-10 text-center bg-white dark:bg-[#161922] rounded-2xl border border-zinc-200/80 dark:border-[#2A2F3D]">
+        <div className="flex-1 p-10 text-center bg-white dark:bg-[#161922] rounded-none border border-zinc-200/80 dark:border-[#2A2F3D]">
           <AlertTriangle className="w-8 h-8 text-amber-500 mx-auto mb-2" />
           <p className="text-sm font-semibold text-zinc-800 dark:text-[#E6E8EE]">
             No global default automation templates configured yet
@@ -696,7 +696,7 @@ export default function DefaultAutomationTemplatesPanel() {
       ) : !openedFolder ? (
         <div
           aria-label="Default workflow folders explorer grid"
-          className="flex-1 flex flex-col bg-white dark:bg-[#161922] border border-zinc-200/80 dark:border-[#2A2F3D] rounded-2xl p-5"
+          className="flex-1 flex flex-col bg-[var(--color-surface)] rounded-none p-3"
         >
           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3">
             {visibleSubfolders.map((folderObj) => {
@@ -716,7 +716,7 @@ export default function DefaultAutomationTemplatesPanel() {
                     }
                   }}
                   aria-label={`Open ${folderObj.name} folder (${count} ${count === 1 ? 'template' : 'templates'})`}
-                  className="group relative flex flex-col items-center p-4 rounded-xl border border-transparent hover:border-zinc-200 dark:hover:border-[#2A2F3D] hover:bg-zinc-50/90 dark:hover:bg-[#1D212C] hover:shadow-xs transition-all cursor-pointer select-none focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)]/30"
+                  className="group relative flex flex-col items-center p-4 rounded-xl border border-transparent hover:border-zinc-200 dark:hover:border-[#2A2F3D] hover:bg-zinc-50/90 dark:hover:bg-[#1D212C] hover:shadow-xs transition-colors cursor-pointer select-none focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)]/30"
                 >
                   {!folderObj.isVirtual && (
                     <div className="absolute top-2 right-2 flex items-center gap-1 opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition-opacity">
@@ -725,7 +725,7 @@ export default function DefaultAutomationTemplatesPanel() {
                         onClick={(e) => openRenameFolderModal(folderObj, e)}
                         title={`Rename or move ${folderObj.name}`}
                         aria-label={`Rename ${folderObj.name} folder`}
-                        className="p-1 rounded-md bg-white/90 dark:bg-[#161922]/90 border border-zinc-200 dark:border-[#2A2F3D] text-zinc-500 hover:text-indigo-600 dark:text-zinc-400 dark:hover:text-indigo-400"
+                        className="p-1 rounded-md bg-white/90 dark:bg-[#161922]/90 border border-zinc-200 dark:border-[#2A2F3D] text-zinc-500 hover:text-[var(--color-primary)] dark:text-zinc-400 dark:hover:text-[var(--color-primary)]"
                       >
                         <Edit2 className="w-3 h-3" />
                       </button>
@@ -859,13 +859,13 @@ export default function DefaultAutomationTemplatesPanel() {
                           setOpenedFolderId(sub.id);
                         }
                       }}
-                      className="group relative flex flex-col items-center p-3 rounded-xl border border-zinc-100 dark:border-[#2A2F3D] hover:border-indigo-300 dark:hover:border-indigo-700 hover:bg-zinc-50 dark:hover:bg-[#1D212C] transition-all cursor-pointer select-none"
+                      className="group relative flex flex-col items-center p-3 rounded-xl border border-zinc-100 dark:border-[#2A2F3D] hover:border-[var(--color-primary)]/40 dark:hover:border-[var(--color-primary)]/40 hover:bg-zinc-50 dark:hover:bg-[#1D212C] transition-colors cursor-pointer select-none"
                     >
                       <div className="absolute top-1.5 right-1.5 flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
                         <button
                           type="button"
                           onClick={(e) => openRenameFolderModal(sub, e)}
-                          className="p-1 rounded bg-white/90 dark:bg-[#161922]/90 border border-zinc-200 dark:border-[#2A2F3D] text-zinc-500 hover:text-indigo-600"
+                          className="p-1 rounded bg-white/90 dark:bg-[#161922]/90 border border-zinc-200 dark:border-[#2A2F3D] text-zinc-500 hover:text-[var(--color-primary)]"
                           title={`Rename ${sub.name}`}
                         >
                           <Edit2 className="w-2.5 h-2.5" />
@@ -908,8 +908,8 @@ export default function DefaultAutomationTemplatesPanel() {
               <div
                 key={tpl.id}
                 onClick={() => openBuilder(tpl.id)}
-                className="group p-5 bg-white dark:bg-[#161922] border border-zinc-200/80 dark:border-[#2A2F3D] hover:border-indigo-400 dark:hover:border-indigo-500 rounded-2xl shadow-xs hover:shadow-md transition-all cursor-pointer flex flex-col justify-between gap-4"
-              >
+                className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40 group p-5 bg-white dark:bg-[#161922] border border-zinc-200/80 dark:border-[#2A2F3D] hover:border-[var(--color-primary)]/40 dark:hover:border-[var(--color-primary)]/40 rounded-2xl shadow-xs hover:shadow-md transition-colors cursor-pointer flex flex-col justify-between gap-4"
+               role="button" tabIndex={0} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); (() => openBuilder(tpl.id))(e); } }}>
                 <div className="space-y-2.5">
                   <div className="flex items-start justify-between gap-2">
                     <div className="flex items-center gap-2 min-w-0">
@@ -917,10 +917,10 @@ export default function DefaultAutomationTemplatesPanel() {
                         {getTriggerIcon(tpl.triggerType)}
                       </div>
                       <div className="min-w-0">
-                        <h3 className="text-sm font-bold text-zinc-900 dark:text-[#E6E8EE] group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors truncate">
+                        <h3 className="text-sm font-bold text-zinc-900 dark:text-[#E6E8EE] group-hover:text-[var(--color-primary)] dark:group-hover:text-[var(--color-primary)] transition-colors truncate">
                           {tpl.name}
                         </h3>
-                        <span className="inline-block mt-0.5 font-mono text-[10px] px-1.5 py-0.5 rounded bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 border border-indigo-200/60 dark:border-indigo-800/40">
+                        <span className="inline-block mt-0.5 font-mono text-[10px] px-1.5 py-0.5 rounded bg-[var(--color-primary-light)] dark:bg-[var(--color-primary-light)] text-[var(--color-primary)] dark:text-[var(--color-primary)] border border-[var(--color-primary)]/40 dark:border-[var(--color-primary)]/40">
                           {tpl.templateKey || 'SYSTEM_TEMPLATE'}
                         </span>
                       </div>
@@ -1007,7 +1007,7 @@ export default function DefaultAutomationTemplatesPanel() {
                         e.stopPropagation();
                         openBuilder(tpl.id);
                       }}
-                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-indigo-200 dark:border-indigo-800/60 bg-indigo-50/70 dark:bg-indigo-950/40 text-indigo-700 dark:text-indigo-300 hover:bg-indigo-100 dark:hover:bg-indigo-900/50 font-medium"
+                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-[var(--color-primary)]/40 dark:border-[var(--color-primary)]/40 bg-[var(--color-primary-light)]/70 dark:bg-[var(--color-primary-light)] text-[var(--color-primary)] dark:text-[var(--color-primary)] hover:bg-[var(--color-primary-light)] dark:hover:bg-[var(--color-primary-light)] font-medium"
                     >
                       <Edit2 className="w-3 h-3" />
                       Edit Flow
@@ -1037,7 +1037,7 @@ export default function DefaultAutomationTemplatesPanel() {
       {/* Create (Metadata -> Visual Canvas) / Edit Raw JSON Modal */}
       {isModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs">
-          <div className={`w-full ${editingTemplate ? 'max-w-2xl' : 'max-w-lg'} bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-2xl shadow-xl overflow-hidden flex flex-col max-h-[90vh]`}>
+          <div className={`w-full ${editingTemplate ? 'max-w-2xl' : 'max-w-lg'} bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-none overflow-hidden flex flex-col max-h-[90vh]`}>
             <div className="px-5 py-4 border-b border-zinc-100 dark:border-[#2A2F3D] flex items-center justify-between">
               <div>
                 <h3 className="text-sm font-bold text-zinc-900 dark:text-[#E6E8EE]">
@@ -1144,7 +1144,7 @@ export default function DefaultAutomationTemplatesPanel() {
                       type="checkbox"
                       checked={isActive}
                       onChange={(e) => setIsActive(e.target.checked)}
-                      className="rounded border-zinc-300 text-indigo-600 focus:ring-indigo-500"
+                      className="rounded border-zinc-300 text-[var(--color-primary)] focus:ring-[var(--color-primary)]/25"
                     />
                     Active (Auto-provision to new companies)
                   </label>
@@ -1221,7 +1221,7 @@ export default function DefaultAutomationTemplatesPanel() {
       {/* Create / Rename / Move Folder Modal */}
       {folderModalMode && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs">
-          <div className="w-full max-w-md bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-2xl shadow-xl overflow-hidden">
+          <div className="w-full max-w-md bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-none overflow-hidden">
             <div className="px-5 py-4 border-b border-zinc-100 dark:border-[#2A2F3D] flex items-center justify-between">
               <div>
                 <h3 className="text-sm font-bold text-zinc-900 dark:text-white">

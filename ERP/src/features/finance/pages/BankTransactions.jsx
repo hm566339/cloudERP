@@ -252,7 +252,7 @@ export default function BankTransactions() {
         };
         const colorClass = typeColors[val] || 'bg-zinc-50 dark:bg-[#1D212C] text-zinc-700 dark:text-[#A0A6B5] border-zinc-200 dark:border-[#2A2F3D]';
         return (
-          <span className={`px-2.5 py-1 rounded-md text-[8.8px] font-bold uppercase tracking-wider border ${colorClass}`}>
+          <span className={`px-2.5 py-1 rounded-md text-[10px] font-bold uppercase tracking-wider border ${colorClass}`}>
             {val}
           </span>
         );
@@ -263,7 +263,7 @@ export default function BankTransactions() {
       label: 'Ref / UTR',
       sortable: false,
       render: (val, row) => (
-        <span className="text-[10.4px] text-zinc-600 dark:text-[#A0A6B5]">
+        <span className="text-xs text-zinc-600 dark:text-[#A0A6B5]">
           {row.referenceNo || '-'} {row.utrNo ? ` / ${row.utrNo}` : ''}
         </span>
       )
@@ -307,7 +307,7 @@ export default function BankTransactions() {
       sortable: false,
       align: 'center',
       render: (val) => (
-        <span className={`px-2.5 py-1 rounded-md text-[8.8px] font-bold uppercase tracking-wider border ${val === 'POSTED' ? 'bg-blue-50 dark:bg-[#4C8DFF]/10 text-blue-700 dark:text-[#4C8DFF] border-blue-200 dark:border-[#4C8DFF]/30' : 'bg-zinc-50 dark:bg-[#1D212C] text-zinc-700 dark:text-[#A0A6B5] border-zinc-200 dark:border-[#2A2F3D]'}`}>
+        <span className={`px-2.5 py-1 rounded-md text-[10px] font-bold uppercase tracking-wider border ${val === 'POSTED' ? 'bg-blue-50 dark:bg-[#4C8DFF]/10 text-blue-700 dark:text-[#4C8DFF] border-blue-200 dark:border-[#4C8DFF]/30' : 'bg-zinc-50 dark:bg-[#1D212C] text-zinc-700 dark:text-[#A0A6B5] border-zinc-200 dark:border-[#2A2F3D]'}`}>
           {val || 'PENDING'}
         </span>
       )
@@ -318,7 +318,7 @@ export default function BankTransactions() {
       sortable: true,
       align: 'center',
       render: (val) => (
-        <span className={`px-2.5 py-1 rounded-md text-[8.8px] font-bold uppercase tracking-wider flex items-center justify-center gap-1 w-max mx-auto border ${val ? 'bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-200 dark:border-emerald-500/30' : 'bg-amber-50 dark:bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-200 dark:border-amber-500/30'}`}>
+        <span className={`px-2.5 py-1 rounded-md text-[10px] font-bold uppercase tracking-wider flex items-center justify-center gap-1 w-max mx-auto border ${val ? 'bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-200 dark:border-emerald-500/30' : 'bg-amber-50 dark:bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-200 dark:border-amber-500/30'}`}>
           {val ? 'Reconciled' : 'Unreconciled'}
         </span>
       )
@@ -403,7 +403,7 @@ export default function BankTransactions() {
   ];
 
   return (
-    <div className="flex flex-col h-full bg-zinc-50/50 dark:bg-[#0F1117]">
+    <div className="flex flex-col h-full bg-zinc-50/50 dark:bg-[#0F1117] min-w-0 min-h-0">
       <PageHeader
         title="Bank Transactions"
         description="Manage deposits, withdrawals, and bank reconciliation"
@@ -422,7 +422,7 @@ export default function BankTransactions() {
         </button>
       </PageHeader>
 
-      <div className="flex-1 p-6 overflow-hidden flex flex-col">
+ <div className="flex-1 overflow-hidden flex flex-col min-w-0 min-h-0">
         <DataTable
           selectable
           selectedRows={selectedRows}

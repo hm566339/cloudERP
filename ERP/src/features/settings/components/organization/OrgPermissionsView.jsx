@@ -302,7 +302,7 @@ const columns = useMemo(() => [
         CREATE: 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-300 dark:border-emerald-900/40',
         UPDATE: 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/40 dark:text-amber-300 dark:border-amber-900/40',
         DELETE: 'bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-950/40 dark:text-rose-300 dark:border-rose-900/40',
-        APPROVE: 'bg-purple-50 text-purple-700 border-purple-200 dark:bg-purple-950/40 dark:text-purple-300 dark:border-purple-900/40',
+        APPROVE: 'bg-[var(--color-primary-light)] text-[var(--color-primary)] border-[var(--color-primary)]/40 dark:bg-[var(--color-primary-light)] dark:text-[var(--color-primary)] dark:border-[var(--color-primary)]/40',
         EXPORT: 'bg-cyan-50 text-cyan-700 border-cyan-200 dark:bg-cyan-950/40 dark:text-cyan-300 dark:border-cyan-900/40',
       };
       const colorCls = actionColors[row.permissionType] || 'bg-zinc-100 text-zinc-700 border-zinc-200';
@@ -388,7 +388,7 @@ const rowActions = useMemo(() => [
     icon: Edit2,
     onClick: (row) => handleOpenEdit(row),
     tooltip: 'Edit Permission',
-    className: 'hover:text-indigo-600 hover:bg-indigo-50 dark:hover:bg-indigo-950/40',
+    className: 'hover:text-[var(--color-primary)] hover:bg-[var(--color-primary-light)] dark:hover:bg-[var(--color-primary-light)]',
   },
   {
     key: 'delete',
@@ -403,7 +403,7 @@ const rowActions = useMemo(() => [
 
 // Expanded sub-row
 const renderExpandedRow = (perm) => (
-  <div className="grid grid-cols-2 md:grid-cols-4 gap-6 p-2 text-xs">
+  <div className="grid grid-cols-2 md:grid-cols-4 gap-3 p-2 text-xs">
     <div className="space-y-1">
       <span className="font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">Feature Code</span>
       <p className="font-mono text-zinc-800 dark:text-zinc-200">{perm.featureName || '-'}</p>
@@ -433,7 +433,7 @@ const handleResetFilters = () => {
 };
 
 return (
-  <div className="flex flex-col h-full bg-zinc-50/50 dark:bg-[#0F1117]">
+  <div className="flex flex-col h-full bg-[var(--color-surface)] min-w-0 min-h-0">
     <PageHeader
       title="Permission Management"
       description="Central matrix of module, feature, and action access rights"
@@ -449,7 +449,7 @@ return (
     </PageHeader>
 
     {/* Main Content Area */}
-    <div className="flex-1 p-6 overflow-hidden flex flex-col">
+ <div className="flex-1 overflow-hidden flex flex-col min-w-0 min-h-0">
       <DataTable
         permissionFeature="ROLE_PERMISSIONS"
         selectable

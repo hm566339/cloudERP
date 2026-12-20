@@ -28,7 +28,7 @@ const DEFAULT_COLUMNS = [
 const getModuleBadge = (moduleName) => {
   switch (moduleName) {
     case 'ACCOUNT':
-      return 'bg-indigo-50 text-indigo-700 dark:bg-indigo-950/50 dark:text-indigo-400 border-indigo-200/50 dark:border-indigo-800/40';
+      return 'bg-[var(--color-primary-light)] text-[var(--color-primary)] dark:bg-[var(--color-primary-light)] dark:text-[var(--color-primary)] border-[var(--color-primary)]/40 dark:border-[var(--color-primary)]/40';
     case 'SALES':
       return 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-400 border-emerald-200/50 dark:border-emerald-800/40';
     case 'PURCHASE':
@@ -36,7 +36,7 @@ const getModuleBadge = (moduleName) => {
     case 'INVENTORY':
       return 'bg-sky-50 text-sky-700 dark:bg-sky-950/50 dark:text-sky-400 border-sky-200/50 dark:border-sky-800/40';
     case 'HRMS':
-      return 'bg-purple-50 text-purple-700 dark:bg-purple-950/50 dark:text-purple-400 border-purple-200/50 dark:border-purple-800/40';
+      return 'bg-[var(--color-primary-light)] text-[var(--color-primary)] dark:bg-[var(--color-primary-light)] dark:text-[var(--color-primary)] border-[var(--color-primary)]/40 dark:border-[var(--color-primary)]/40';
     default:
       return 'bg-zinc-100 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300 border-zinc-200 dark:border-zinc-700';
   }
@@ -225,7 +225,7 @@ export default function PlatformWorkflowTemplatesPage() {
             {row.templateCode || '-'}
           </span>
           {row.isDefault && (
-            <span className="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-400 border border-indigo-200/50 dark:border-indigo-800/40">
+            <span className="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-[var(--color-primary-light)] text-[var(--color-primary)] dark:bg-[var(--color-primary-light)] dark:text-[var(--color-primary)] border border-[var(--color-primary)]/40 dark:border-[var(--color-primary)]/40">
               Default
             </span>
           )}
@@ -385,7 +385,7 @@ export default function PlatformWorkflowTemplatesPage() {
 
   if (!isSuperAdminGlobal) {
     return (
-      <div className="p-8 text-center bg-white dark:bg-[#161922] rounded-2xl shadow-sm border border-zinc-100 dark:border-[#2A2F3D] m-6">
+      <div className="p-8 text-center bg-white dark:bg-[#161922] rounded-none border border-zinc-100 dark:border-[#2A2F3D] m-6">
         <h2 className="text-xl font-semibold text-zinc-800 dark:text-[#E6E8EE]">Access Denied</h2>
         <p className="text-zinc-500 dark:text-[#A0A6B5] mt-2">You do not have permission to view platform workflow templates.</p>
       </div>
@@ -393,7 +393,7 @@ export default function PlatformWorkflowTemplatesPage() {
   }
 
   return (
-    <div className="flex flex-col h-full bg-zinc-50/50 dark:bg-[#0F1117] dark:bg-transparent">
+    <div className="flex flex-col h-full bg-[var(--color-surface)] min-w-0 min-h-0">
       <PageHeader
         title="Workflow Templates"
         description="Manage SystemAdmin global Default Workflows (Automation Studio) and Approval Workflow Templates."
@@ -406,14 +406,14 @@ export default function PlatformWorkflowTemplatesPage() {
         )}
       </PageHeader>
 
-      <div className="px-6 pt-3 border-b border-zinc-200/80 dark:border-[#2A2F3D] bg-white/70 dark:bg-[#161922]/70 flex items-center gap-2">
+      <div className="px-3 pt-1.5 border-b border-[var(--color-border)] bg-[var(--color-surface)] flex items-center gap-2">
         <button
           type="button"
           onClick={() => setSearchParams({ tab: 'default-workflows' })}
-          className={`inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold border-b-2 transition-colors ${
+          className={`inline-flex items-center gap-2 px-3 py-2 text-xs font-semibold border-b-2 transition-colors cursor-pointer ${
             activeTab === 'default-workflows'
-              ? 'border-indigo-600 text-indigo-600 dark:text-indigo-400'
-              : 'border-transparent text-zinc-500 hover:text-zinc-800 dark:text-[#A0A6B5]'
+              ? 'border-[var(--color-primary)] text-[var(--color-primary)]'
+              : 'border-transparent text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)]'
           }`}
         >
           <Zap size={14} />
@@ -422,10 +422,10 @@ export default function PlatformWorkflowTemplatesPage() {
         <button
           type="button"
           onClick={() => setSearchParams({ tab: 'approval-templates' })}
-          className={`inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold border-b-2 transition-colors ${
+          className={`inline-flex items-center gap-2 px-3 py-2 text-xs font-semibold border-b-2 transition-colors cursor-pointer ${
             activeTab === 'approval-templates'
-              ? 'border-indigo-600 text-indigo-600 dark:text-indigo-400'
-              : 'border-transparent text-zinc-500 hover:text-zinc-800 dark:text-[#A0A6B5]'
+              ? 'border-[var(--color-primary)] text-[var(--color-primary)]'
+              : 'border-transparent text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)]'
           }`}
         >
           <GitFork size={14} />
@@ -433,7 +433,7 @@ export default function PlatformWorkflowTemplatesPage() {
         </button>
       </div>
 
-      <div className="flex-1 p-6 overflow-y-auto flex flex-col">
+      <div className="flex-1 p-0 overflow-y-auto flex flex-col">
         {activeTab === 'default-workflows' ? (
           <DefaultAutomationTemplatesPanel />
         ) : (

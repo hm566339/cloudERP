@@ -35,11 +35,11 @@ export default function MembersTab({ organizationId, org, buildPath }) {
   }, [members, search, roleFilter]);
 
   return (
-    <div className="bg-white dark:bg-[#161922] rounded-2xl border border-zinc-200/90 dark:border-[#2A2F3D] shadow-2xs overflow-hidden">
+    <div className="bg-white dark:bg-[#161922] rounded-none border border-zinc-200/90 dark:border-[#2A2F3D] overflow-hidden">
       <div className="p-5 border-b border-zinc-100 dark:border-[#2A2F3D] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <h3 className="text-sm font-bold text-zinc-900 dark:text-[#E6E8EE] tracking-tight flex items-center gap-2">
-            <Users size={16} className="text-indigo-600 dark:text-indigo-400" />
+            <Users size={16} className="text-[var(--color-primary)] dark:text-[var(--color-primary)]" />
             Organization Members & Administrators
             <span className="text-[11px] font-bold text-zinc-600 dark:text-[#A0A6B5] bg-zinc-100 dark:bg-[#1D212C] px-2 py-0.5 rounded-full border border-zinc-200 dark:border-[#2A2F3D]">
               {members.length} Accounts
@@ -98,7 +98,7 @@ export default function MembersTab({ organizationId, org, buildPath }) {
                   <td className="py-3.5 px-4 text-center font-medium text-zinc-400 dark:text-[#6B7184]">{idx + 1}</td>
                   <td className="py-3.5 px-4">
                     <div className="flex items-center gap-2.5">
-                      <div className="w-7 h-7 rounded-lg bg-indigo-50 dark:bg-indigo-950/40 text-indigo-700 dark:text-indigo-400 flex items-center justify-center text-xs font-bold border border-indigo-100 dark:border-indigo-800/40 shrink-0">
+                      <div className="w-7 h-7 rounded-lg bg-[var(--color-primary-light)] dark:bg-[var(--color-primary-light)] text-[var(--color-primary)] dark:text-[var(--color-primary)] flex items-center justify-center text-xs font-bold border border-[var(--color-primary)]/40 dark:border-[var(--color-primary)]/40 shrink-0">
                         {(m.name || m.email || '?').charAt(0).toUpperCase()}
                       </div>
                       <div>
@@ -108,7 +108,7 @@ export default function MembersTab({ organizationId, org, buildPath }) {
                     </div>
                   </td>
                   <td className="py-3.5 px-4">
-                    <span className="font-mono text-[10.5px] font-bold text-indigo-700 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-950/40 px-2 py-0.5 rounded-md border border-indigo-200 dark:border-indigo-800/40 uppercase">
+                    <span className="font-mono text-xs font-bold text-[var(--color-primary)] dark:text-[var(--color-primary)] bg-[var(--color-primary-light)] dark:bg-[var(--color-primary-light)] px-2 py-0.5 rounded-md border border-[var(--color-primary)]/40 dark:border-[var(--color-primary)]/40 uppercase">
                       {m.role || 'ORGANIZATION_ADMIN'}
                     </span>
                   </td>

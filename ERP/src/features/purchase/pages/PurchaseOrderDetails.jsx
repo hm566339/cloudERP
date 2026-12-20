@@ -82,7 +82,7 @@ export default function PurchaseOrderDetails() {
   return (
     <div className="flex flex-col h-full bg-zinc-50/50 dark:bg-[#0F1117]">
       {/* Header */}
-      <div className="bg-white dark:bg-card-dark border-b border-zinc-200 dark:border-border-dark px-6 py-4 flex flex-col md:flex-row md:items-center justify-between gap-4 sticky top-0 z-20">
+      <div className="bg-white dark:bg-card-dark border-b border-zinc-200 dark:border-border-dark px-3 py-2 flex flex-col md:flex-row md:items-center justify-between gap-4 sticky top-0 z-20">
         <div className="flex items-center gap-4">
           <button onClick={() => navigate(buildPath('/accounts/transactions/purchase-orders'))} className="p-2 text-zinc-400 hover:text-zinc-600 hover:bg-zinc-100 rounded-full transition-colors" title="Back to Purchase Orders">
             <ArrowLeft size={18} />
@@ -122,7 +122,7 @@ export default function PurchaseOrderDetails() {
             
             {showMoreActions && (
               <>
-                <div className="fixed inset-0 z-40" onClick={() => setShowMoreActions(false)}></div>
+                <div aria-hidden="true" className="fixed inset-0 z-40" onClick={() => setShowMoreActions(false)}></div>
                 <div className="absolute right-0 mt-2 w-48 bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-xl shadow-lg z-50 py-1 animate-in fade-in slide-in-from-top-2 duration-200">
                   {po.status === 'DRAFT' && (
                     <button onClick={() => handleAction('Submit', submitMutation, 'Submit this PO for approval?')} className="w-full text-left px-4 py-2 text-xs font-medium text-zinc-700 hover:bg-zinc-50 hover:text-blue-600 flex items-center gap-2">
@@ -167,19 +167,20 @@ export default function PurchaseOrderDetails() {
       </div>
 
       {/* Tabs */}
-      <div className="px-6 border-b border-zinc-200 dark:border-border-dark bg-white dark:bg-card-dark">
-        <div className="flex space-x-6 overflow-x-auto custom-scrollbar">
+      <div className="px-4 sm:px-6 border-b border-[var(--color-border)] bg-[var(--color-surface)]">
+        <div className="w-full flex space-x-5 overflow-x-auto custom-scrollbar">
           {tabs.map(t => (
             <button
               key={t.id}
+              type="button"
               onClick={() => setActiveTab(t.id)}
-              className={`py-3.5 px-1 flex items-center gap-2 text-sm font-semibold border-b-2 transition-colors whitespace-nowrap ${
+              className={`py-2.5 px-1 flex items-center gap-1.5 text-xs font-semibold border-b-2 transition-colors whitespace-nowrap ${
                 activeTab === t.id 
-                  ? 'border-primary text-primary' 
-                  : 'border-transparent text-zinc-500 hover:text-zinc-700 hover:border-zinc-300'
+                  ? 'border-[var(--color-primary)] text-[var(--color-primary)]' 
+                  : 'border-transparent text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)]'
               }`}
             >
-              <span className={activeTab === t.id ? 'text-primary' : 'text-zinc-400'}>{t.icon}</span>
+              <span>{t.icon}</span>
               {t.label}
             </button>
           ))}
@@ -187,12 +188,13 @@ export default function PurchaseOrderDetails() {
       </div>
 
       {/* Content */}
-      <div className="flex-1 overflow-auto p-6">
+      <div className="flex-1 overflow-auto">
+        <div className="w-full px-4 sm:px-3 py-2">
         {activeTab === 'overview' && (
-          <div className="space-y-6">
+          <div className="space-y-3">
             {/* Source Document Section */}
             {(po.supplierQuotationId || po.supplierQuotationNumber || po.rfqId || po.rfqNumber || po.purchaseRequisitionId || po.purchaseRequisitionNumber) && (
-              <div className="p-3.5 bg-blue-50/50 border border-blue-100 rounded-xl flex flex-wrap items-center gap-x-6 gap-y-2">
+              <div className="p-3.5 bg-blue-50/50 border border-blue-100 rounded-none flex flex-wrap items-center gap-x-6 gap-y-2">
                 <span className="text-[10px] font-bold text-blue-700 uppercase tracking-wider flex items-center gap-1.5 shrink-0">
                   <FileText size={13} /> Source Document
                 </span>
@@ -201,13 +203,13 @@ export default function PurchaseOrderDetails() {
                     <div className="flex items-center gap-1.5 text-xs px-4 first:pl-0 last:pr-0">
                       <span className="text-zinc-500 font-medium">Supplier Quotation:</span>
                       {po.supplierQuotationId ? (
-                        <span 
-                          className="text-primary font-mono font-semibold cursor-pointer hover:underline" 
+                        <button type="button" 
+                          className="text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40 text-primary font-mono font-semibold cursor-pointer hover:underline" 
                           onClick={() => navigate(buildPath('/accounts/transactions/supplier-quotations/' + po.supplierQuotationId))}
                           title={po.supplierQuotationNumber || 'View Supplier Quotation'}
                         >
                           {po.supplierQuotationNumber || po.quotationNumber || '—'}
-                        </span>
+                        </button>
                       ) : (
                         <span className="text-zinc-700 font-mono font-semibold">
                           {po.supplierQuotationNumber || po.quotationNumber || '—'}
@@ -219,13 +221,13 @@ export default function PurchaseOrderDetails() {
                     <div className="flex items-center gap-1.5 text-xs px-4 first:pl-0 last:pr-0">
                       <span className="text-zinc-500 font-medium">RFQ:</span>
                       {po.rfqId ? (
-                        <span 
-                          className="text-primary font-mono font-semibold cursor-pointer hover:underline" 
+                        <button type="button" 
+                          className="text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40 text-primary font-mono font-semibold cursor-pointer hover:underline" 
                           onClick={() => navigate(buildPath('/accounts/transactions/rfqs/' + po.rfqId))}
                           title={po.rfqNumber || 'View RFQ'}
                         >
                           {po.rfqNumber || '—'}
-                        </span>
+                        </button>
                       ) : (
                         <span className="text-zinc-700 font-mono font-semibold">
                           {po.rfqNumber || '—'}
@@ -237,13 +239,13 @@ export default function PurchaseOrderDetails() {
                     <div className="flex items-center gap-1.5 text-xs px-4 first:pl-0 last:pr-0">
                       <span className="text-zinc-500 font-medium">Purchase Requisition:</span>
                       {po.purchaseRequisitionId ? (
-                        <span 
-                          className="text-primary font-mono font-semibold cursor-pointer hover:underline" 
+                        <button type="button" 
+                          className="text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40 text-primary font-mono font-semibold cursor-pointer hover:underline" 
                           onClick={() => navigate(buildPath('/accounts/transactions/purchase-requisitions/' + po.purchaseRequisitionId))}
                           title={po.purchaseRequisitionNumber || 'View Purchase Requisition'}
                         >
                           {po.purchaseRequisitionNumber || po.requisitionNumber || '—'}
-                        </span>
+                        </button>
                       ) : (
                         <span className="text-zinc-700 font-mono font-semibold">
                           {po.purchaseRequisitionNumber || po.requisitionNumber || '—'}
@@ -255,11 +257,11 @@ export default function PurchaseOrderDetails() {
               </div>
             )}
 
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-            <div className="lg:col-span-2 space-y-6">
-              <div className="card bg-white dark:bg-card-dark p-5 border border-zinc-200 dark:border-border-dark rounded-xl">
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-0">
+            <div className="lg:col-span-2 space-y-0">
+              <div className="card bg-white dark:bg-card-dark p-3 border border-zinc-200 dark:border-border-dark rounded-none">
                 <h3 className="text-[10px] font-bold text-zinc-400 uppercase tracking-wider mb-4 border-b border-zinc-100 dark:border-[#2A2F3D] pb-2">Purchase Order Overview</h3>
-                <div className="grid grid-cols-2 md:grid-cols-3 gap-6">
+                <div className="grid grid-cols-2 md:grid-cols-3 gap-0">
                   <div>
                     <label className="text-[10px] font-semibold text-zinc-500 uppercase tracking-wider block mb-1">PO Number</label>
                     <p className="text-sm font-medium text-zinc-900">{po.poNumber}</p>
@@ -283,7 +285,7 @@ export default function PurchaseOrderDetails() {
                 </div>
               </div>
 
-              <div className="card bg-white dark:bg-card-dark p-5 border border-zinc-200 dark:border-border-dark rounded-xl">
+              <div className="card bg-white dark:bg-card-dark p-3 border border-zinc-200 dark:border-border-dark rounded-none">
                  <h3 className="text-[10px] font-bold text-zinc-400 uppercase tracking-wider mb-4 border-b border-zinc-100 dark:border-[#2A2F3D] pb-2">Terms & Notes</h3>
                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                     <div>
@@ -302,8 +304,8 @@ export default function PurchaseOrderDetails() {
               </div>
             </div>
 
-            <div className="space-y-6">
-              <div className="card bg-zinc-900 p-5 rounded-xl text-white shadow-md">
+            <div className="space-y-0">
+              <div className="card bg-zinc-900 p-3 rounded-xl text-white shadow-md">
                 <h3 className="text-[10px] font-bold text-zinc-400 uppercase tracking-wider mb-4 border-b border-zinc-800 pb-2">Order Summary</h3>
                 <div className="space-y-3">
                   <div className="flex justify-between items-center">
@@ -326,7 +328,7 @@ export default function PurchaseOrderDetails() {
         )}
 
         {activeTab === 'items' && (
-          <div className="card bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-xl overflow-hidden shadow-sm">
+          <div className="card bg-[var(--color-surface)] border border-zinc-200 dark:border-[#2A2F3D] rounded-none overflow-hidden">
             <div className="overflow-x-auto min-w-0 max-w-full custom-scrollbar">
               <table className="w-full min-w-[650px] text-left text-sm whitespace-nowrap" aria-label="Purchase Order Items Table">
                 <thead className="bg-zinc-50 border-b border-zinc-200 text-zinc-600 text-xs font-semibold sticky top-0 z-10">
@@ -362,6 +364,7 @@ export default function PurchaseOrderDetails() {
             </div>
           </div>
         )}
+        </div>
       </div>
 
       {isGrnModalOpen && po && (

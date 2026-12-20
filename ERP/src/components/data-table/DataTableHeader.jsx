@@ -246,7 +246,7 @@ export default function DataTableHeader({
                     type="button"
                     onClick={() => action.onClick && action.onClick(selectedRows)}
                     disabled={action.disabled}
-                    className={`h-9 px-3 text-[10.4px] font-semibold rounded-lg border transition-all flex items-center gap-1.5 active:scale-95 shadow-2xs cursor-pointer ${action.className || 'bg-white border-zinc-200 text-zinc-700 hover:bg-zinc-50 dark:bg-[#1D212C] dark:border-[#2A2F3D] dark:text-[#E6E8EE] dark:hover:bg-[#222736]'
+                    className={`h-9 px-3 text-xs font-semibold rounded-lg border transition-colors flex items-center gap-1.5 active:scale-95 shadow-2xs cursor-pointer ${action.className || 'bg-white border-zinc-200 text-zinc-700 hover:bg-zinc-50 dark:bg-[#1D212C] dark:border-[#2A2F3D] dark:text-[#E6E8EE] dark:hover:bg-[#222736]'
                       }`}
                     title={action.tooltip || action.label}
                   >
@@ -262,7 +262,7 @@ export default function DataTableHeader({
               <button
                 type="button"
                 onClick={onExport}
-                className="h-9 px-3 text-[10.4px] font-semibold text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] bg-[var(--color-surface)] dark:bg-[#1D212C] border border-[var(--color-border)] dark:border-[#2A2F3D] rounded-lg hover:bg-[var(--color-surface-2)] dark:text-[#E6E8EE] dark:hover:text-white dark:hover:bg-[#222736] transition-all flex items-center gap-1.5 active:scale-95 shadow-2xs cursor-pointer"
+                className="h-9 px-3 text-xs font-semibold text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] bg-[var(--color-surface)] dark:bg-[#1D212C] border border-[var(--color-border)] dark:border-[#2A2F3D] rounded-lg hover:bg-[var(--color-surface-2)] dark:text-[#E6E8EE] dark:hover:text-white dark:hover:bg-[#222736] transition-colors flex items-center gap-1.5 active:scale-95 shadow-2xs cursor-pointer"
                 title={exportLabel}
               >
                 <Download size={14} />
@@ -291,7 +291,7 @@ export default function DataTableHeader({
               <button
                 type="button"
                 onClick={onReset}
-                className="h-9 px-3 text-[10.4px] font-semibold text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] bg-[var(--color-surface)] dark:bg-[#1D212C] border border-[var(--color-border)] dark:border-[#2A2F3D] rounded-lg hover:bg-[var(--color-surface-2)] dark:text-[#A0A6B5] dark:hover:text-[#E6E8EE] dark:hover:bg-[#222736] transition-all flex items-center gap-1.5 active:scale-95 shadow-2xs cursor-pointer"
+                className="h-9 px-3 text-xs font-semibold text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] bg-[var(--color-surface)] dark:bg-[#1D212C] border border-[var(--color-border)] dark:border-[#2A2F3D] rounded-lg hover:bg-[var(--color-surface-2)] dark:text-[#A0A6B5] dark:hover:text-[#E6E8EE] dark:hover:bg-[#222736] transition-colors flex items-center gap-1.5 active:scale-95 shadow-2xs cursor-pointer"
                 title="Reset all filters"
               >
                 <RotateCcw size={14} />
@@ -304,7 +304,7 @@ export default function DataTableHeader({
               <button
                 type="button"
                 onClick={onToggleAdvanced}
-                className={`h-9 px-3 text-[10.4px] font-semibold rounded-lg border transition-all flex items-center gap-1.5 active:scale-95 cursor-pointer ${isAdvancedOpen || activeAdvancedCount > 0
+                className={`h-9 px-3 text-xs font-semibold rounded-lg border transition-colors flex items-center gap-1.5 active:scale-95 cursor-pointer ${isAdvancedOpen || activeAdvancedCount > 0
                     ? 'bg-[var(--color-surface-2)] border-[var(--color-border)] text-[var(--color-text-primary)] shadow-xs dark:bg-[#222736] dark:border-[#4C8DFF]/50 dark:text-[#E6E8EE]'
                     : 'bg-[var(--color-surface)] border border-[var(--color-border)] text-[var(--color-text-secondary)] hover:bg-[var(--color-surface-2)] hover:text-[var(--color-text-primary)] shadow-2xs dark:bg-[#1D212C] dark:border-[#2A2F3D] dark:text-[#A0A6B5] dark:hover:text-[#E6E8EE] dark:hover:bg-[#222736]'
                   }`}
@@ -312,7 +312,7 @@ export default function DataTableHeader({
                 <SlidersHorizontal size={14} />
                 <span>Advanced Filters</span>
                 {activeAdvancedCount > 0 && (
-                  <span className="w-5 h-5 rounded-full bg-[var(--color-primary)] text-white dark:bg-[#4C8DFF] text-[8.8px] flex items-center justify-center font-bold ml-0.5">
+                  <span className="w-5 h-5 rounded-full bg-[var(--color-primary)] text-white dark:bg-[#4C8DFF] text-[10px] flex items-center justify-center font-bold ml-0.5">
                     {activeAdvancedCount}
                   </span>
                 )}
@@ -325,7 +325,7 @@ export default function DataTableHeader({
               <button
                 type="button"
                 onClick={onRefresh}
-                className="h-9 w-9 text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] bg-[var(--color-surface)] dark:bg-[#1D212C] border border-[var(--color-border)] dark:border-[#2A2F3D] rounded-lg hover:bg-[var(--color-surface-2)] dark:text-[#A0A6B5] dark:hover:text-[#E6E8EE] dark:hover:bg-[#222736] flex items-center justify-center transition-all active:scale-95 shadow-2xs cursor-pointer"
+                className="h-9 w-9 text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] bg-[var(--color-surface)] dark:bg-[#1D212C] border border-[var(--color-border)] dark:border-[#2A2F3D] rounded-lg hover:bg-[var(--color-surface-2)] dark:text-[#A0A6B5] dark:hover:text-[#E6E8EE] dark:hover:bg-[#222736] flex items-center justify-center transition-colors active:scale-95 shadow-2xs cursor-pointer"
                 title="Refresh List"
               >
                 <RefreshCw size={14} className={isRefreshing ? 'animate-spin' : ''} />
@@ -397,7 +397,7 @@ export default function DataTableHeader({
                               <button
                                 type="button"
                 onClick={() => setIsMobileFilterOpen((prev) => !prev)}
-                                className={`h-9 px-2.5 xs:px-3 text-xs font-semibold rounded-lg border transition-all flex items-center gap-1.5 active:scale-95 cursor-pointer shrink-0 shadow-2xs ${isMobileFilterOpen || activeFilterCount > 0
+                                className={`h-9 px-2.5 xs:px-3 text-xs font-semibold rounded-lg border transition-colors flex items-center gap-1.5 active:scale-95 cursor-pointer shrink-0 shadow-2xs ${isMobileFilterOpen || activeFilterCount > 0
                                     ? 'bg-zinc-100 border-zinc-400 text-zinc-900 font-bold dark:bg-[#222736] dark:border-[#4C8DFF] dark:text-[#4C8DFF]'
                                     : 'bg-white dark:bg-[#1D212C] border-zinc-200 dark:border-[#2A2F3D] text-zinc-700 dark:text-[#A0A6B5] hover:bg-zinc-50 dark:hover:bg-[#222736]'
                                   }`}
@@ -407,7 +407,7 @@ export default function DataTableHeader({
                                 <SlidersHorizontal size={14} className={activeFilterCount > 0 ? 'text-primary dark:text-[#4C8DFF]' : ''} />
                                 <span>Filters</span>
                                   { activeFilterCount > 0 && (
-                                    <span className="w-4 h-4 rounded-full bg-[var(--color-primary)] text-white dark:bg-[#4C8DFF] text-[9px] flex items-center justify-center font-bold">
+                                    <span className="w-4 h-4 rounded-full bg-[var(--color-primary)] text-white dark:bg-[#4C8DFF] text-[10px] flex items-center justify-center font-bold">
                                       {activeFilterCount}
                                     </span>
                                   )}
@@ -491,7 +491,7 @@ export default function DataTableHeader({
                               return (
                                 <div key={filterKey} className="space-y-1">
                                   {filter.label && (
-                                    <label className="text-[9px] font-bold text-zinc-500 dark:text-[#A0A6B5] uppercase tracking-wider block">
+                                    <label className="text-[10px] font-bold text-zinc-500 dark:text-[#A0A6B5] uppercase tracking-wider block">
                                       {filter.label}
                                     </label>
                                   )}
@@ -500,7 +500,7 @@ export default function DataTableHeader({
                                     onChange={(e) => onFilterChange && onFilterChange(filterKey, e.target.value)}
                                     searchable={filter.searchable || false}
                                     placeholder={defaultAllLabel}
-                                    buttonClassName="w-full h-9 px-3 bg-white dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] rounded-lg text-xs font-medium text-zinc-800 dark:text-[#E6E8EE] focus:border-zinc-400 dark:focus:border-[#4C8DFF] outline-none transition-all cursor-pointer"
+                                    buttonClassName="w-full h-9 px-3 bg-white dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] rounded-lg text-xs font-medium text-zinc-800 dark:text-[#E6E8EE] focus:border-zinc-400 dark:focus:border-[#4C8DFF] outline-none transition-colors cursor-pointer"
                                   >
                                     {!filter.hideAllOption && !hasEmptyOption && (
                                       <option value="">{defaultAllLabel}</option>
@@ -518,7 +518,7 @@ export default function DataTableHeader({
                             return (
                               <div key={filterKey} className="space-y-1">
                                 {filter.label && (
-                                  <label className="text-[9px] font-bold text-zinc-500 dark:text-[#A0A6B5] uppercase tracking-wider block">
+                                  <label className="text-[10px] font-bold text-zinc-500 dark:text-[#A0A6B5] uppercase tracking-wider block">
                                     {filter.label}
                                   </label>
                                 )}
@@ -530,7 +530,7 @@ export default function DataTableHeader({
                                   min={filter.min}
                                   max={filter.max}
                                   step={filter.step}
-                                  className="w-full h-9 px-3 bg-white dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] rounded-lg text-xs text-zinc-800 dark:text-[#E6E8EE] placeholder-zinc-400 dark:placeholder-[#6B7184] outline-none transition-all"
+                                  className="w-full h-9 px-3 bg-white dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] rounded-lg text-xs text-zinc-800 dark:text-[#E6E8EE] placeholder-zinc-400 dark:placeholder-[#6B7184] outline-none transition-colors"
                                 />
                               </div>
                             );
@@ -547,7 +547,7 @@ export default function DataTableHeader({
                               <div key={pIdx} className="grid grid-cols-2 gap-2.5">
                                 {/* Min Field */}
                                 <div className="space-y-1">
-                                  <label className="text-[9px] font-bold text-zinc-500 dark:text-[#A0A6B5] uppercase tracking-wider block truncate">
+                                  <label className="text-[10px] font-bold text-zinc-500 dark:text-[#A0A6B5] uppercase tracking-wider block truncate">
                                     {pair.min.label || 'Min'}
                                   </label>
                                   <input
@@ -555,13 +555,13 @@ export default function DataTableHeader({
                                     placeholder={pair.min.placeholder || 'Min'}
                                     value={minVal}
                                     onChange={(e) => onFilterChange && onFilterChange(minKey, e.target.value)}
-                                    className="w-full h-9 px-3 bg-white dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] rounded-lg text-xs text-zinc-800 dark:text-[#E6E8EE] placeholder-zinc-400 dark:placeholder-[#6B7184] outline-none transition-all"
+                                    className="w-full h-9 px-3 bg-white dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] rounded-lg text-xs text-zinc-800 dark:text-[#E6E8EE] placeholder-zinc-400 dark:placeholder-[#6B7184] outline-none transition-colors"
                                   />
                                 </div>
 
                                 {/* Max Field */}
                                 <div className="space-y-1">
-                                  <label className="text-[9px] font-bold text-zinc-500 dark:text-[#A0A6B5] uppercase tracking-wider block truncate">
+                                  <label className="text-[10px] font-bold text-zinc-500 dark:text-[#A0A6B5] uppercase tracking-wider block truncate">
                                     {pair.max.label || 'Max'}
                                   </label>
                                   <input
@@ -569,7 +569,7 @@ export default function DataTableHeader({
                                     placeholder={pair.max.placeholder || 'Max'}
                                     value={maxVal}
                                     onChange={(e) => onFilterChange && onFilterChange(maxKey, e.target.value)}
-                                    className="w-full h-9 px-3 bg-white dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] rounded-lg text-xs text-zinc-800 dark:text-[#E6E8EE] placeholder-zinc-400 dark:placeholder-[#6B7184] outline-none transition-all"
+                                    className="w-full h-9 px-3 bg-white dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] rounded-lg text-xs text-zinc-800 dark:text-[#E6E8EE] placeholder-zinc-400 dark:placeholder-[#6B7184] outline-none transition-colors"
                                   />
                                 </div>
                               </div>
@@ -600,7 +600,7 @@ export default function DataTableHeader({
                               if (onReset) onReset();
                               setIsMobileFilterOpen(false);
                             }}
-                            className="h-8.5 px-3 text-xs font-semibold rounded-lg border border-zinc-200 dark:border-[#2A2F3D] bg-white dark:bg-[#1D212C] text-zinc-700 dark:text-[#E6E8EE] hover:bg-zinc-100 dark:hover:bg-[#222736] flex items-center gap-1.5 active:scale-95 transition-all cursor-pointer"
+                            className="h-8.5 px-3 text-xs font-semibold rounded-lg border border-zinc-200 dark:border-[#2A2F3D] bg-white dark:bg-[#1D212C] text-zinc-700 dark:text-[#E6E8EE] hover:bg-zinc-100 dark:hover:bg-[#222736] flex items-center gap-1.5 active:scale-95 transition-colors cursor-pointer"
                           >
                             <RotateCcw size={13} />
                             <span>Clear Filters</span>
@@ -609,7 +609,7 @@ export default function DataTableHeader({
                           <button
                             type="button"
                             onClick={() => setIsMobileFilterOpen(false)}
-                            className="h-8.5 px-4 text-xs font-semibold rounded-lg bg-zinc-900 text-white dark:bg-[#4C8DFF] dark:text-white hover:bg-zinc-800 dark:hover:bg-[#6AA1FF] flex items-center gap-1.5 active:scale-95 shadow-2xs transition-all cursor-pointer"
+                            className="h-8.5 px-4 text-xs font-semibold rounded-lg bg-zinc-900 text-white dark:bg-[#4C8DFF] dark:text-white hover:bg-zinc-800 dark:hover:bg-[#6AA1FF] flex items-center gap-1.5 active:scale-95 shadow-2xs transition-colors cursor-pointer"
                           >
                             <Check size={14} />
                             <span>Apply Filters</span>
@@ -623,7 +623,7 @@ export default function DataTableHeader({
                 {mobileToolsOpen && createPortal(
                   <div className="fixed inset-0 z-[9999] flex flex-col justify-end">
                     {/* Dimmed Backdrop */}
-                    <div
+                    <div aria-hidden="true"
                       className="fixed inset-0 bg-black/50 backdrop-blur-2xs transition-opacity animate-fade-in"
                       onClick={() => {
                         setMobileToolsOpen(false);
@@ -633,7 +633,7 @@ export default function DataTableHeader({
 
                     {/* Bottom Sheet Modal */}
                     <div
-                      className="relative w-full bg-white dark:bg-[#161922] border-t border-zinc-200 dark:border-[#2A2F3D] rounded-t-2xl shadow-2xl safe-pb max-h-[85dvh] flex flex-col z-10 animate-slide-up"
+                      className="relative w-full bg-white dark:bg-[#161922] border-t border-zinc-200 dark:border-[#2A2F3D] rounded-t-2xl shadow-sm safe-pb max-h-[85dvh] flex flex-col z-10 animate-slide-up"
                       role="dialog"
                       aria-modal="true"
                       aria-label="Table tools and settings"
@@ -817,7 +817,7 @@ export default function DataTableHeader({
                             setMobileToolsOpen(false);
                             setMobileColumnsOpen(false);
                           }}
-                          className="w-full h-11 rounded-xl bg-zinc-100 dark:bg-[#1D212C] text-zinc-700 dark:text-[#E6E8EE] font-semibold text-xs hover:bg-zinc-200 dark:hover:bg-[#222736] active:scale-[0.98] transition-all"
+                          className="w-full h-11 rounded-xl bg-zinc-100 dark:bg-[#1D212C] text-zinc-700 dark:text-[#E6E8EE] font-semibold text-xs hover:bg-zinc-200 dark:hover:bg-[#222736] active:scale-[0.98] transition-colors"
                         >
                           {mobileColumnsOpen ? 'Done' : 'Close'}
                         </button>

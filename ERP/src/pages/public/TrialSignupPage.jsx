@@ -16,7 +16,6 @@ import {
   ShieldCheck,
   AlertCircle,
   Loader2,
-  Sparkles,
   ChevronDown,
   ChevronUp,
   Coins,
@@ -308,7 +307,7 @@ export default function TrialSignupPage() {
   return (
     <div className="min-h-screen bg-[#ECEFF2] dark:bg-[#17191D] text-[#344454] dark:text-[#E5E7EB] relative flex flex-col justify-between font-sans selection:bg-[#34B68A]/20 overflow-x-clip transition-colors duration-300">
       {/* Top Navbar */}
-      <header className="sticky top-0 z-30 w-full border-b border-[#CBD3DC] dark:border-[#2E343D] bg-[#F6F8FA]/95 dark:bg-[#1C1F24]/95 backdrop-blur-md">
+      <header className="sticky top-0 z-30 w-full border-b border-[#CBD3DC] dark:border-[#2E343D] bg-[#F6F8FA]/95 dark:bg-[#1C1F24]/95">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
           <Link to="/" className="flex items-center gap-2.5 sm:gap-3 group">
             <MarkLogo
@@ -373,7 +372,7 @@ export default function TrialSignupPage() {
                 <div className="flex items-center justify-between pb-3 border-b border-[#CBD3DC] dark:border-[#343A43] text-xs">
                   <span className="text-[#475768] dark:text-[#9CA3AF] font-medium">Trial Plan Status</span>
                   <span className="inline-flex items-center gap-1 font-bold text-[#227D5E] dark:text-[#34B68A] bg-[#34B68A]/15 px-2.5 py-0.5 rounded-md uppercase text-[10px] tracking-wide">
-                    <Sparkles size={11} /> {signupSuccessData?.subscription?.status || 'TRIALING'}
+ {signupSuccessData?.subscription?.status || 'TRIALING'}
                   </span>
                 </div>
 
@@ -505,7 +504,7 @@ export default function TrialSignupPage() {
                     </div>
                     <div className="h-1.5 w-full rounded-full bg-[#E2E7EC] dark:bg-[#22262C] overflow-hidden">
                       <div
-                        className="h-full bg-[#2D9F78] dark:bg-[#34B68A] transition-all duration-300"
+                        className="h-full bg-[#2D9F78] dark:bg-[#34B68A] transition-colors duration-300"
                         style={{ width: `${(completedSteps / 3) * 100}%` }}
                       />
                     </div>

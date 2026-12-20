@@ -109,7 +109,7 @@ export default function CrmSettingsPage() {
         onTabChange={(key) => setActiveTab(key)}
       />
 
-      <div className="flex-1 p-6 overflow-auto flex flex-col">
+      <div className="flex-1 p-0 overflow-auto flex flex-col">
         {activeTab === 'general' && (
           <form onSubmit={handleSaveSettings} className="bg-white dark:bg-[#161922] p-6 rounded-xl border border-zinc-200 dark:border-[#2A2F3D] shadow-sm space-y-6">
             {savedSuccess && (

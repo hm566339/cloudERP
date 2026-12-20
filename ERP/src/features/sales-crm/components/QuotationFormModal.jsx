@@ -268,7 +268,7 @@ export default function QuotationFormModal({
       isOpen={isOpen}
       onClose={onClose}
       title="Create Commercial Quotation"
-      maxWidth="max-w-4xl"
+      maxWidth="max-w-5xl"
     >
       <form onSubmit={handleSubmit} className="space-y-4">
         {errorMsg && (
@@ -324,30 +324,31 @@ export default function QuotationFormModal({
           </FormField>
         </div>
 
-        <div className="flex items-center gap-6 p-2.5 bg-zinc-50 dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-lg">
+        <div className="flex flex-wrap items-center justify-between gap-3 px-3 py-2.5 bg-[var(--color-surface-2)]/50 border border-[var(--color-border)] rounded-lg">
           <div className="flex items-center gap-2">
             <input
               type="checkbox"
               id="isInterState"
               checked={formData.isInterState}
               onChange={(e) => setFormData({ ...formData, isInterState: e.target.checked })}
-              className="rounded border-zinc-300 dark:border-[#2A2F3D] text-primary cursor-pointer"
+              className="rounded border-[var(--color-border)] text-[var(--color-primary)] cursor-pointer"
             />
-            <label htmlFor="isInterState" className="text-xs text-zinc-700 dark:text-[#A0A6B5] cursor-pointer">
+            <label htmlFor="isInterState" className="text-xs text-[var(--color-text-secondary)] cursor-pointer">
               Inter-State Transaction (Apply IGST instead of CGST + SGST)
             </label>
           </div>
-          <div className="flex items-center gap-2 ml-auto">
-            <span className="text-xs text-zinc-500">Validity:</span>
+          <div className="flex items-center gap-2">
+            <label htmlFor="validUntilDays" className="text-xs text-[var(--color-text-muted)]">Validity:</label>
             <input
+              id="validUntilDays"
               type="number"
               min="1"
               max="180"
               value={formData.validUntilDays}
               onChange={(e) => setFormData({ ...formData, validUntilDays: e.target.value })}
-              className="w-16 px-2 py-1 text-xs rounded border border-zinc-200 dark:border-[#2A2F3D] bg-white dark:bg-[#1C202B] text-zinc-800 dark:text-[#E6E8EE] text-center"
+              className="w-16 h-7 px-2 text-xs rounded border border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text-primary)] text-center tabular-nums"
             />
-            <span className="text-xs text-zinc-500">Days</span>
+            <span className="text-xs text-[var(--color-text-muted)]">Days</span>
           </div>
         </div>
 
@@ -366,78 +367,79 @@ export default function QuotationFormModal({
             </button>
           </div>
 
-          <div className="border border-zinc-200 dark:border-[#2A2F3D] rounded-lg overflow-hidden">
-            <table className="w-full text-left text-xs">
-              <thead className="bg-zinc-100 dark:bg-[#1C202B] text-zinc-600 dark:text-[#A0A6B5] uppercase text-[10px]">
+          <div className="border border-[var(--color-border)] rounded-lg overflow-hidden">
+            <div className="erp-table-container">
+            <table className="w-full min-w-[820px] text-left text-xs">
+              <thead className="bg-[var(--color-surface-2)]/70 text-[var(--color-text-muted)] uppercase text-[11px] font-semibold border-b border-[var(--color-border)]">
                 <tr>
-                  <th className="p-2 w-10 text-center">#</th>
-                  <th className="p-2">Description *</th>
-                  <th className="p-2 w-24">HSN / SAC</th>
-                  <th className="p-2 w-20 text-center">Qty</th>
-                  <th className="p-2 w-28 text-right">Price (₹)</th>
-                  <th className="p-2 w-20 text-center">Disc %</th>
-                  <th className="p-2 w-24 text-center">GST</th>
-                  <th className="p-2 w-28 text-right">Total (₹)</th>
-                  <th className="p-2 w-10 text-center"></th>
+                  <th className="px-2.5 py-2 w-10 text-center">#</th>
+                  <th className="px-2.5 py-2 min-w-[220px]">Description *</th>
+                  <th className="px-2.5 py-2 w-28">HSN / SAC</th>
+                  <th className="px-2.5 py-2 w-20 text-center">Qty</th>
+                  <th className="px-2.5 py-2 w-28 text-right">Price (₹)</th>
+                  <th className="px-2.5 py-2 w-20 text-center">Disc %</th>
+                  <th className="px-2.5 py-2 w-28 text-center">GST</th>
+                  <th className="px-2.5 py-2 w-28 text-right">Total (₹)</th>
+                  <th className="px-2 py-2 w-10 text-center"><span className="sr-only">Actions</span></th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-zinc-200 dark:divide-[#2A2F3D] bg-white dark:bg-[#161922]">
+              <tbody className="divide-y divide-[var(--color-border)] bg-[var(--color-surface)]">
                 {items.map((it, idx) => (
-                  <tr key={idx} className="hover:bg-zinc-50/50 dark:hover:bg-[#1C202B]/40">
-                    <td className="p-2 text-center text-zinc-400 font-mono text-[11px]">{idx + 1}</td>
-                    <td className="p-2">
+                  <tr key={idx} className="hover:bg-[var(--color-surface-2)]/40 transition-colors">
+                    <td className="px-2.5 py-2 text-center text-[var(--color-text-muted)] font-mono text-[11px]">{idx + 1}</td>
+                    <td className="px-2.5 py-2">
                       <input
                         type="text"
                         required
                         placeholder="Product / Service description"
                         value={it.description}
                         onChange={(e) => handleItemChange(idx, 'description', e.target.value)}
-                        className="w-full px-2 py-1 text-xs rounded border border-zinc-200 dark:border-[#2A2F3D] bg-transparent text-zinc-800 dark:text-[#E6E8EE]"
+                        className="w-full h-8 px-2.5 text-xs rounded border border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text-primary)] focus:outline-none focus:ring-1 focus:ring-[var(--color-primary)]"
                       />
                     </td>
-                    <td className="p-2">
+                    <td className="px-2.5 py-2">
                       <input
                         type="text"
                         placeholder="e.g. 998313"
                         value={it.hsnCode}
                         onChange={(e) => handleItemChange(idx, 'hsnCode', e.target.value)}
-                        className="w-full px-2 py-1 text-xs rounded border border-zinc-200 dark:border-[#2A2F3D] bg-transparent text-zinc-800 dark:text-[#E6E8EE]"
+                        className="w-full h-8 px-2 text-xs rounded border border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text-primary)] font-mono focus:outline-none focus:ring-1 focus:ring-[var(--color-primary)]"
                       />
                     </td>
-                    <td className="p-2 text-center">
+                    <td className="px-2.5 py-2 text-center">
                       <input
                         type="number"
                         min="1"
                         value={it.quantity}
                         onChange={(e) => handleItemChange(idx, 'quantity', e.target.value)}
-                        className="w-full px-2 py-1 text-xs rounded border border-zinc-200 dark:border-[#2A2F3D] bg-transparent text-zinc-800 dark:text-[#E6E8EE] text-center"
+                        className="w-full h-8 px-2 text-xs rounded border border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text-primary)] text-center tabular-nums focus:outline-none focus:ring-1 focus:ring-[var(--color-primary)]"
                       />
                     </td>
-                    <td className="p-2 text-right">
+                    <td className="px-2.5 py-2 text-right">
                       <input
                         type="number"
                         step="0.01"
                         min="0"
                         value={it.unitPrice}
                         onChange={(e) => handleItemChange(idx, 'unitPrice', e.target.value)}
-                        className="w-full px-2 py-1 text-xs rounded border border-zinc-200 dark:border-[#2A2F3D] bg-transparent text-zinc-800 dark:text-[#E6E8EE] text-right font-mono"
+                        className="w-full h-8 px-2 text-xs rounded border border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text-primary)] text-right font-mono tabular-nums focus:outline-none focus:ring-1 focus:ring-[var(--color-primary)]"
                       />
                     </td>
-                    <td className="p-2 text-center">
+                    <td className="px-2.5 py-2 text-center">
                       <input
                         type="number"
                         min="0"
                         max="100"
                         value={it.discountPercent}
                         onChange={(e) => handleItemChange(idx, 'discountPercent', e.target.value)}
-                        className="w-full px-2 py-1 text-xs rounded border border-zinc-200 dark:border-[#2A2F3D] bg-transparent text-zinc-800 dark:text-[#E6E8EE] text-center"
+                        className="w-full h-8 px-2 text-xs rounded border border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text-primary)] text-center tabular-nums focus:outline-none focus:ring-1 focus:ring-[var(--color-primary)]"
                       />
                     </td>
-                    <td className="p-2 text-center">
+                    <td className="px-2.5 py-2 text-center">
                       <select
                         value={it.gstRate}
                         onChange={(e) => handleItemChange(idx, 'gstRate', Number(e.target.value))}
-                        className="w-full px-1.5 py-1 text-xs rounded border border-zinc-200 dark:border-[#2A2F3D] bg-transparent text-zinc-800 dark:text-[#E6E8EE]"
+                        className="w-full h-8 px-2 text-xs rounded border border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text-primary)] focus:outline-none focus:ring-1 focus:ring-[var(--color-primary)]"
                       >
                         {GST_SLABS.map((slab) => (
                           <option key={slab} value={slab}>
@@ -446,29 +448,31 @@ export default function QuotationFormModal({
                         ))}
                       </select>
                     </td>
-                    <td className="p-2 text-right font-mono font-semibold text-zinc-800 dark:text-[#E6E8EE]">
+                    <td className="px-2.5 py-2 text-right font-mono font-semibold text-[var(--color-text-primary)] whitespace-nowrap tabular-nums">
                       ₹{calculations[idx].totalAmount.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
                     </td>
-                    <td className="p-2 text-center">
+                    <td className="px-2 py-2 text-center">
                       <button
                         type="button"
                         onClick={() => removeItem(idx)}
                         disabled={items.length <= 1}
-                        className="text-zinc-400 hover:text-rose-500 disabled:opacity-30"
+                        aria-label={`Remove line item ${idx + 1}`}
+                        className="p-1 rounded text-[var(--color-text-muted)] hover:text-rose-500 disabled:opacity-30 transition-colors"
                       >
-                        <Trash2 size={13} />
+                        <Trash2 size={14} />
                       </button>
                     </td>
                   </tr>
                 ))}
               </tbody>
             </table>
+            </div>
           </div>
         </div>
 
         {/* Calculation Summary Card */}
-        <div className="flex flex-col md:flex-row items-start justify-between gap-4 p-3 bg-zinc-50 dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-lg">
-          <div className="flex-1 space-y-2">
+        <div className="flex flex-col md:flex-row items-stretch justify-between gap-4 p-3.5 bg-[var(--color-surface-2)]/50 border border-[var(--color-border)] rounded-lg">
+          <div className="w-full md:flex-1 space-y-2">
             {requiresSpecialApproval && (
               <div className="p-2 bg-amber-50 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-800 rounded-md text-[11px] text-amber-700 dark:text-amber-400 flex items-center gap-2">
                 <AlertTriangle size={15} className="shrink-0" />
@@ -477,36 +481,38 @@ export default function QuotationFormModal({
                 </span>
               </div>
             )}
-            <Textarea
-              rows={2}
-              placeholder="Terms & Conditions..."
-              value={formData.termsAndConditions}
-              onChange={(e) => setFormData({ ...formData, termsAndConditions: e.target.value })}
-            />
+            <FormField label="Terms & Conditions">
+              <Textarea
+                rows={3}
+                placeholder="Enter quotation terms & conditions..."
+                value={formData.termsAndConditions}
+                onChange={(e) => setFormData({ ...formData, termsAndConditions: e.target.value })}
+              />
+            </FormField>
           </div>
 
-          <div className="w-full md:w-64 space-y-1.5 text-xs text-right">
-            <div className="flex justify-between text-zinc-500">
+          <div className="w-full md:w-72 shrink-0 md:border-l md:border-[var(--color-border)] md:pl-4 flex flex-col justify-center space-y-1.5 text-xs">
+            <div className="flex justify-between text-[var(--color-text-muted)]">
               <span>Subtotal:</span>
-              <span className="font-mono">₹{subtotal.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</span>
+              <span className="font-mono tabular-nums">₹{subtotal.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</span>
             </div>
             {totalDiscount > 0 && (
-              <div className="flex justify-between text-emerald-600">
+              <div className="flex justify-between text-emerald-600 dark:text-emerald-400">
                 <span>Total Discount:</span>
-                <span className="font-mono">-₹{totalDiscount.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</span>
+                <span className="font-mono tabular-nums">-₹{totalDiscount.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</span>
               </div>
             )}
-            <div className="flex justify-between text-zinc-500">
+            <div className="flex justify-between text-[var(--color-text-muted)]">
               <span>Taxable Value:</span>
-              <span className="font-mono">₹{taxableTotal.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</span>
+              <span className="font-mono tabular-nums">₹{taxableTotal.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</span>
             </div>
-            <div className="flex justify-between text-zinc-500">
+            <div className="flex justify-between text-[var(--color-text-muted)]">
               <span>{formData.isInterState ? 'IGST Total:' : 'CGST + SGST Total:'}</span>
-              <span className="font-mono">₹{totalTax.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</span>
+              <span className="font-mono tabular-nums">₹{totalTax.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</span>
             </div>
-            <div className="flex justify-between font-bold text-sm text-zinc-900 dark:text-white pt-2 border-t border-zinc-200 dark:border-[#2A2F3D]">
+            <div className="flex justify-between font-bold text-sm text-[var(--color-text-primary)] pt-2 border-t border-[var(--color-border)]">
               <span>Grand Total:</span>
-              <span className="font-mono text-primary">₹{grandTotal.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</span>
+              <span className="font-mono text-[var(--color-primary)] tabular-nums">₹{grandTotal.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</span>
             </div>
           </div>
         </div>

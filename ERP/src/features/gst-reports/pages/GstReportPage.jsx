@@ -28,7 +28,7 @@ export default function GstReportPage({ reportType }) {
 
   if (!meta || typeof fetcher !== 'function') {
     return (
-      <div className="bg-white dark:bg-card-dark border border-zinc-200 dark:border-border-dark rounded-xl p-10 text-center">
+      <div className="bg-white dark:bg-card-dark border border-zinc-200 dark:border-border-dark rounded-none p-10 text-center">
         <p className="text-sm font-semibold text-zinc-500 dark:text-zinc-400">
           Unknown report type: {reportType}
         </p>

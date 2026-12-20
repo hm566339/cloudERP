@@ -250,7 +250,7 @@ export default function ProductForm({
         <button
           type="button"
           onClick={() => setActiveTab('basic')}
-          className={`py-3 text-[10.4px] font-bold flex items-center gap-2 border-b-2 transition-colors focus:outline-none outline-none ${
+          className={`py-3 text-xs font-bold flex items-center gap-2 border-b-2 transition-colors focus:outline-none outline-none ${
             activeTab === 'basic' ? 'border-zinc-900 text-zinc-900' : 'border-transparent text-zinc-500 hover:text-zinc-700'
           }`}
         >
@@ -260,7 +260,7 @@ export default function ProductForm({
         <button
           type="button"
           onClick={() => setActiveTab('config')}
-          className={`py-3 text-[10.4px] font-bold flex items-center gap-2 border-b-2 transition-colors focus:outline-none outline-none ${
+          className={`py-3 text-xs font-bold flex items-center gap-2 border-b-2 transition-colors focus:outline-none outline-none ${
             activeTab === 'config' ? 'border-zinc-900 text-zinc-900' : 'border-transparent text-zinc-500 hover:text-zinc-700'
           }`}
         >
@@ -270,7 +270,7 @@ export default function ProductForm({
         <button
           type="button"
           onClick={() => setActiveTab('accounting')}
-          className={`py-3 text-[10.4px] font-bold flex items-center gap-2 border-b-2 transition-colors focus:outline-none outline-none ${
+          className={`py-3 text-xs font-bold flex items-center gap-2 border-b-2 transition-colors focus:outline-none outline-none ${
             activeTab === 'accounting' ? 'border-zinc-900 text-zinc-900' : 'border-transparent text-zinc-500 hover:text-zinc-700'
           }`}
         >
@@ -286,7 +286,7 @@ export default function ProductForm({
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             
             <div className="sm:col-span-2">
-              <label className="text-[9.6px] font-bold text-zinc-700 mb-1.5 block">
+              <label className="text-[11px] font-bold text-zinc-700 mb-1.5 block">
                 Product Name <span className="text-rose-500">*</span>
               </label>
               <input
@@ -295,7 +295,7 @@ export default function ProductForm({
                 value={formData.productName}
                 onChange={handleChange}
                 maxLength={200}
-                className={`w-full h-9 px-3 rounded-md border dark:border-border-dark text-[10.4px] bg-white dark:bg-surface-dark text-zinc-900 dark:text-zinc-100 transition-all outline-none focus:ring-2 focus:ring-primary/20 ${
+                className={`w-full h-9 px-3 rounded-md border dark:border-border-dark text-xs bg-white dark:bg-surface-dark text-zinc-900 dark:text-zinc-100 transition-colors outline-none focus:ring-2 focus:ring-primary/20 ${
                   errors.productName ? 'border-rose-300 focus:border-rose-500' : 'border-zinc-200 focus:border-primary'
                 }`}
                 autoFocus
@@ -308,7 +308,7 @@ export default function ProductForm({
             </div>
 
             <div>
-              <label className="text-[9.6px] font-bold text-zinc-700 mb-1.5 block">
+              <label className="text-[11px] font-bold text-zinc-700 mb-1.5 block">
                 SKU
               </label>
               <input
@@ -317,7 +317,7 @@ export default function ProductForm({
                 value={formData.sku}
                 onChange={handleChange}
                 maxLength={50}
-                className={`w-full h-9 px-3 rounded-md border dark:border-border-dark text-[10.4px] bg-white dark:bg-surface-dark text-zinc-900 dark:text-zinc-100 transition-all outline-none focus:ring-2 focus:ring-primary/20 ${
+                className={`w-full h-9 px-3 rounded-md border dark:border-border-dark text-xs bg-white dark:bg-surface-dark text-zinc-900 dark:text-zinc-100 transition-colors outline-none focus:ring-2 focus:ring-primary/20 ${
                   errors.sku ? 'border-rose-300 focus:border-rose-500' : 'border-zinc-200 focus:border-primary'
                 }`}
               />
@@ -329,12 +329,12 @@ export default function ProductForm({
             </div>
 
             <div>
-              <label className="text-[9.6px] font-bold text-zinc-700 mb-1.5 block">Product Type</label>
+              <label className="text-[11px] font-bold text-zinc-700 mb-1.5 block">Product Type</label>
               <CustomSelect
                 name="productType"
                 value={formData.productType}
                 onChange={handleChange}
-                className="w-full h-9 px-3 bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-md text-[10.4px] transition-all hover:border-zinc-300"
+                className="w-full h-9 px-3 bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-md text-xs transition-colors hover:border-zinc-300"
               >
                 <option value="GOODS">Goods</option>
                 <option value="SERVICE">Service</option>
@@ -343,7 +343,7 @@ export default function ProductForm({
             </div>
 
             <div>
-              <label className="text-[9.6px] font-bold text-zinc-700 mb-1.5 block">
+              <label className="text-[11px] font-bold text-zinc-700 mb-1.5 block">
                 Category <span className="text-rose-500">*</span>
               </label>
               <CustomSelect
@@ -351,7 +351,7 @@ export default function ProductForm({
                 value={formData.categoryId}
                 onChange={handleChange}
                 error={!!errors.categoryId}
-                className="w-full h-9 px-3 bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-md text-[10.4px] transition-all hover:border-zinc-300"
+                className="w-full h-9 px-3 bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-md text-xs transition-colors hover:border-zinc-300"
                 required
               >
                 <option value="">Select Category</option>
@@ -369,7 +369,7 @@ export default function ProductForm({
             </div>
 
             <div>
-              <label className="text-[9.6px] font-bold text-zinc-700 mb-1.5 block">
+              <label className="text-[11px] font-bold text-zinc-700 mb-1.5 block">
                 Base UOM <span className="text-rose-500">*</span>
               </label>
               <CustomSelect
@@ -377,7 +377,7 @@ export default function ProductForm({
                 value={formData.baseUomId}
                 onChange={handleChange}
                 error={!!errors.baseUomId}
-                className="w-full h-9 px-3 bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-md text-[10.4px] transition-all hover:border-zinc-300"
+                className="w-full h-9 px-3 bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-md text-xs transition-colors hover:border-zinc-300"
                 required
               >
                 <option value="">Select UOM</option>
@@ -395,40 +395,40 @@ export default function ProductForm({
             </div>
 
             <div>
-              <label className="text-[9.6px] font-bold text-zinc-700 mb-1.5 block">Barcode</label>
+              <label className="text-[11px] font-bold text-zinc-700 mb-1.5 block">Barcode</label>
               <input
                 type="text"
                 name="barcode"
                 value={formData.barcode}
                 onChange={handleChange}
-                className="w-full h-9 px-3 rounded-md border border-zinc-200 dark:border-border-dark text-[10.4px] bg-white dark:bg-surface-dark text-zinc-900 dark:text-zinc-100 transition-all outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+                className="w-full h-9 px-3 rounded-md border border-zinc-200 dark:border-border-dark text-xs bg-white dark:bg-surface-dark text-zinc-900 dark:text-zinc-100 transition-colors outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
               />
             </div>
 
             <div>
-              <label className="text-[9.6px] font-bold text-zinc-700 mb-1.5 block">Alternate Barcode</label>
+              <label className="text-[11px] font-bold text-zinc-700 mb-1.5 block">Alternate Barcode</label>
               <input
                 type="text"
                 name="alternateBarcode"
                 value={formData.alternateBarcode}
                 onChange={handleChange}
-                className="w-full h-9 px-3 rounded-md border border-zinc-200 dark:border-border-dark text-[10.4px] bg-white dark:bg-surface-dark text-zinc-900 dark:text-zinc-100 transition-all outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+                className="w-full h-9 px-3 rounded-md border border-zinc-200 dark:border-border-dark text-xs bg-white dark:bg-surface-dark text-zinc-900 dark:text-zinc-100 transition-colors outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
               />
             </div>
 
             <div className="sm:col-span-2">
-              <label className="text-[9.6px] font-bold text-zinc-700 mb-1.5 block">Description</label>
+              <label className="text-[11px] font-bold text-zinc-700 mb-1.5 block">Description</label>
               <textarea
                 name="description"
                 value={formData.description}
                 onChange={handleChange}
                 rows={3}
-                className="w-full px-3 py-2 rounded-md border border-zinc-200 dark:border-border-dark text-[10.4px] bg-white dark:bg-surface-dark text-zinc-900 dark:text-zinc-100 transition-all outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 resize-none"
+                className="w-full px-3 py-2 rounded-md border border-zinc-200 dark:border-border-dark text-xs bg-white dark:bg-surface-dark text-zinc-900 dark:text-zinc-100 transition-colors outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 resize-none"
               />
             </div>
 
             <div className="sm:col-span-2 border-t border-zinc-100 pt-4 mt-2">
-              <label className="text-[9.6px] font-bold text-zinc-700 mb-2 block">Product Status</label>
+              <label className="text-[11px] font-bold text-zinc-700 mb-2 block">Product Status</label>
               <div className="flex flex-wrap gap-4">
                 <label className="flex items-center gap-2 cursor-pointer">
                   <input
@@ -439,7 +439,7 @@ export default function ProductForm({
                     onChange={handleChange}
                     className="w-4 h-4 text-emerald-600 border-zinc-300 focus:ring-emerald-600"
                   />
-                  <span className="text-[10.4px] font-medium text-zinc-700">Active</span>
+                  <span className="text-xs font-medium text-zinc-700">Active</span>
                 </label>
                 
                 <label className="flex items-center gap-2 cursor-pointer">
@@ -451,7 +451,7 @@ export default function ProductForm({
                     onChange={handleChange}
                     className="w-4 h-4 text-rose-600 border-zinc-300 focus:ring-rose-600"
                   />
-                  <span className="text-[10.4px] font-medium text-zinc-700">Inactive</span>
+                  <span className="text-xs font-medium text-zinc-700">Inactive</span>
                 </label>
               </div>
             </div>
@@ -464,7 +464,7 @@ export default function ProductForm({
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             
             <div className="sm:col-span-2">
-              <label className="text-[9.6px] font-bold text-zinc-700 mb-1.5 block">HSN/SAC</label>
+              <label className="text-[11px] font-bold text-zinc-700 mb-1.5 block">HSN/SAC</label>
               <HsnSacSelect
                 value={formData.hsnSacId}
                 onChange={(e, selectedHsnSac) => {
@@ -475,13 +475,13 @@ export default function ProductForm({
                     hsnSacName: selectedHsnSac?.description || ''
                   }));
                 }}
-                buttonClassName="w-full h-9 bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-md text-[10.4px] hover:border-zinc-300 flex items-center justify-between"
+                buttonClassName="w-full h-9 bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-md text-xs hover:border-zinc-300 flex items-center justify-between"
                 placeholder="Select HSN/SAC"
               />
             </div>
 
             <div>
-              <label className="text-[9.6px] font-bold text-zinc-700 mb-1.5 block">
+              <label className="text-[11px] font-bold text-zinc-700 mb-1.5 block">
                 Tracking Type <span className="text-rose-500">*</span>
               </label>
               <CustomSelect
@@ -499,7 +499,7 @@ export default function ProductForm({
             </div>
 
             <div>
-              <label className="text-[9.6px] font-bold text-zinc-700 mb-1.5 block">
+              <label className="text-[11px] font-bold text-zinc-700 mb-1.5 block">
                 Valuation Method <span className="text-rose-500">*</span>
               </label>
               <CustomSelect
@@ -516,7 +516,7 @@ export default function ProductForm({
             </div>
 
             <div>
-              <label className="text-[9.6px] font-bold text-zinc-700 mb-1.5 block">Standard Cost</label>
+              <label className="text-[11px] font-bold text-zinc-700 mb-1.5 block">Standard Cost</label>
               <input
                 type="number"
                 min="0"
@@ -524,7 +524,7 @@ export default function ProductForm({
                 name="standardCost"
                 value={formData.standardCost}
                 onChange={handleChange}
-                className={`w-full h-9 px-3 rounded-md border dark:border-border-dark text-[10.4px] bg-white dark:bg-surface-dark text-zinc-900 dark:text-zinc-100 transition-all outline-none focus:ring-2 focus:ring-primary/20 ${
+                className={`w-full h-9 px-3 rounded-md border dark:border-border-dark text-xs bg-white dark:bg-surface-dark text-zinc-900 dark:text-zinc-100 transition-colors outline-none focus:ring-2 focus:ring-primary/20 ${
                   errors.standardCost ? 'border-rose-300 focus:border-rose-500' : 'border-zinc-200 focus:border-primary'
                 }`}
               />
@@ -536,7 +536,7 @@ export default function ProductForm({
             </div>
 
             <div>
-              <label className="text-[9.6px] font-bold text-zinc-700 mb-1.5 block">Selling Price</label>
+              <label className="text-[11px] font-bold text-zinc-700 mb-1.5 block">Selling Price</label>
               <input
                 type="number"
                 min="0"
@@ -544,7 +544,7 @@ export default function ProductForm({
                 name="sellingPrice"
                 value={formData.sellingPrice || 0}
                 onChange={handleChange}
-                className={`w-full h-9 px-3 rounded-md border dark:border-border-dark text-[10.4px] bg-white dark:bg-surface-dark text-zinc-900 dark:text-zinc-100 transition-all outline-none focus:ring-2 focus:ring-primary/20 ${
+                className={`w-full h-9 px-3 rounded-md border dark:border-border-dark text-xs bg-white dark:bg-surface-dark text-zinc-900 dark:text-zinc-100 transition-colors outline-none focus:ring-2 focus:ring-primary/20 ${
                   errors.sellingPrice ? 'border-rose-300 focus:border-rose-500' : 'border-zinc-200 focus:border-primary'
                 }`}
               />
@@ -569,7 +569,7 @@ export default function ProductForm({
             </div>
 
             <div>
-              <label className="text-[9.6px] font-bold text-zinc-700 mb-1.5 block">Inventory Account</label>
+              <label className="text-[11px] font-bold text-zinc-700 mb-1.5 block">Inventory Account</label>
               <ComboBox
                 value={formData.inventoryAccountId}
                 onChange={(val) => setFormData(prev => ({ ...prev, inventoryAccountId: val }))}
@@ -579,7 +579,7 @@ export default function ProductForm({
             </div>
 
             <div>
-              <label className="text-[9.6px] font-bold text-zinc-700 mb-1.5 block">COGS Account</label>
+              <label className="text-[11px] font-bold text-zinc-700 mb-1.5 block">COGS Account</label>
               <ComboBox
                 value={formData.cogsAccountId}
                 onChange={(val) => setFormData(prev => ({ ...prev, cogsAccountId: val }))}
@@ -589,7 +589,7 @@ export default function ProductForm({
             </div>
 
             <div>
-              <label className="text-[9.6px] font-bold text-zinc-700 mb-1.5 block">Sales Account</label>
+              <label className="text-[11px] font-bold text-zinc-700 mb-1.5 block">Sales Account</label>
               <ComboBox
                 value={formData.salesAccountId}
                 onChange={(val) => setFormData(prev => ({ ...prev, salesAccountId: val }))}
@@ -599,7 +599,7 @@ export default function ProductForm({
             </div>
 
             <div>
-              <label className="text-[9.6px] font-bold text-zinc-700 mb-1.5 block">
+              <label className="text-[11px] font-bold text-zinc-700 mb-1.5 block">
                 Purchase Account <span className="text-rose-500">*</span>
               </label>
               <ComboBox
@@ -625,14 +625,14 @@ export default function ProductForm({
           type="button"
           onClick={onCancel}
           disabled={isLoading}
-          className="px-4 py-2 text-[10.4px] font-semibold text-zinc-600 bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-md hover:bg-zinc-50 hover:text-zinc-900 transition-colors disabled:opacity-50 focus:outline-none outline-none"
+          className="px-4 py-2 text-xs font-semibold text-zinc-600 bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-md hover:bg-zinc-50 hover:text-zinc-900 transition-colors disabled:opacity-50 focus:outline-none outline-none"
         >
           Cancel
         </button>
         <button
           type="submit"
           disabled={isLoading}
-          className="px-4 py-2 text-[10.4px] font-semibold text-white bg-zinc-900 border border-transparent rounded-md hover:bg-zinc-800 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2 focus:outline-none outline-none focus:ring-2 focus:ring-zinc-900 focus:ring-offset-2"
+          className="px-4 py-2 text-xs font-semibold text-white bg-zinc-900 border border-transparent rounded-md hover:bg-zinc-800 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2 focus:outline-none outline-none focus:ring-2 focus:ring-zinc-900 focus:ring-offset-2"
         >
           {isLoading ? (
             <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />

@@ -138,19 +138,19 @@ export default function AccountsPayable() {
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <div className="card p-4">
           <div className="flex items-center gap-2 text-zinc-500 dark:text-zinc-400 mb-2">
-            <span className="text-[9.6px] font-bold uppercase tracking-wider">Total Outstanding</span>
+            <span className="text-[11px] font-bold uppercase tracking-wider">Total Outstanding</span>
           </div>
           <p className="font-mono text-2xl font-semibold text-rose-600 dark:text-rose-400">₹{totalOutstanding.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</p>
         </div>
         <div className="card p-4">
           <div className="flex items-center gap-2 text-zinc-500 dark:text-zinc-400 mb-2">
-            <span className="text-[9.6px] font-bold uppercase tracking-wider">Overdue Payments</span>
+            <span className="text-[11px] font-bold uppercase tracking-wider">Overdue Payments</span>
           </div>
           <p className="font-mono text-2xl font-semibold text-rose-800 dark:text-rose-500">₹{totalOverdue.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</p>
         </div>
         <div className="card p-4">
           <div className="flex items-center gap-2 text-zinc-500 dark:text-zinc-400 mb-2">
-            <span className="text-[9.6px] font-bold uppercase tracking-wider">Total Paid</span>
+            <span className="text-[11px] font-bold uppercase tracking-wider">Total Paid</span>
           </div>
           <p className="font-mono text-2xl font-semibold text-emerald-600 dark:text-emerald-400">₹{totalPaid.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</p>
         </div>
@@ -254,12 +254,12 @@ export default function AccountsPayable() {
                               icon: <ArrowRightCircle size={16} />,
                               tooltip: "Post to GL",
                               onClick: () => handleAction(vendorApiSlice.endpoints.postAPInvoice.initiate, bill.id, 'Invoice posted to GL'),
-                              className: "text-purple-600 dark:text-purple-400 hover:bg-purple-50 dark:hover:bg-purple-950/50 hover:text-purple-700"
+                              className: "text-[var(--color-primary)] dark:text-[var(--color-primary)] hover:bg-[var(--color-primary-light)] dark:hover:bg-[var(--color-primary-light)] hover:text-[var(--color-primary)]"
                             }
                           ] : []),
                           ...((bill.status === 'POSTED' || bill.status === 'PARTIAL_PAID' || bill.status === 'OUTSTANDING') && canUpdate && bill.outstandingAmount > 0 ? [
                             {
-                              icon: <span className="text-[8.8px] font-bold px-1">PAY</span>,
+                              icon: <span className="text-[10px] font-bold px-1">PAY</span>,
                               tooltip: "Record Partial Payment",
                               onClick: () => handlePartialPayment(bill.id),
                               className: "text-blue-700 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300 bg-blue-50 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-800/60"

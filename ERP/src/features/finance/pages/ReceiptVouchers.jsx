@@ -35,11 +35,11 @@ const formatStatusLabel = (status) => String(status || '')
 const ReceiptOverview = ({ receipt }) => {
   if (!receipt) return null;
   return (
-    <div className="p-5 flex flex-col bg-white dark:bg-[#161922] rounded-lg shadow-sm m-4 border border-zinc-100 dark:border-[#2A2F3D]">
+    <div className="p-3 flex flex-col bg-white dark:bg-[#161922] rounded-none m-4 border border-zinc-100 dark:border-[#2A2F3D]">
       <div className="flex justify-between items-start mb-4">
         <div>
           <h3 className="text-lg font-bold text-zinc-900 dark:text-[#E6E8EE]">{receipt.customerName || '-'}</h3>
-          <p className="text-[8.8px] text-zinc-500 dark:text-[#A0A6B5] font-medium uppercase tracking-wide mt-1">
+          <p className="text-[10px] text-zinc-500 dark:text-[#A0A6B5] font-medium uppercase tracking-wide mt-1">
             Date: {receipt.receiptDate ? new Date(receipt.receiptDate).toLocaleDateString() : '-'} | Mode: {receipt.paymentMode || '-'} | Ref: {receipt.referenceNo || '-'} | Curr: {receipt.currency || 'INR'}
           </p>
         </div>
@@ -73,6 +73,7 @@ const ReceiptOverview = ({ receipt }) => {
 
       {receipt.allocations && receipt.allocations.length > 0 && (
         <div className="mt-4 border border-zinc-200 dark:border-[#2A2F3D] rounded-lg overflow-hidden">
+          <div className="erp-table-container">
           <table className="w-full text-left text-xs whitespace-nowrap">
             <thead className="bg-zinc-50 dark:bg-[#1D212C] border-b border-zinc-200 dark:border-[#2A2F3D] text-zinc-500 dark:text-[#A0A6B5] font-medium uppercase tracking-wider text-[8px]">
               <tr>
@@ -97,6 +98,7 @@ const ReceiptOverview = ({ receipt }) => {
               ))}
             </tbody>
           </table>
+          </div>
         </div>
       )}
     </div>
@@ -293,7 +295,7 @@ export default function ReceiptVouchers() {
             {receipt.receiptNo}
           </span>
           {receipt.referenceNo && (
-            <div className="text-[8.8px] text-zinc-500 mt-0.5">Ref: {receipt.referenceNo}</div>
+            <div className="text-[10px] text-zinc-500 mt-0.5">Ref: {receipt.referenceNo}</div>
           )}
         </div>
       )
@@ -322,7 +324,7 @@ export default function ReceiptVouchers() {
       sortable: true,
       sortKey: 'receiptDate',
       render: (val, receipt) => (
-        <span className="text-[10.4px] text-zinc-700 font-medium">
+        <span className="text-xs text-zinc-700 font-medium">
           {receipt.receiptDate ? new Date(receipt.receiptDate).toLocaleDateString() : '-'}
         </span>
       )
@@ -333,7 +335,7 @@ export default function ReceiptVouchers() {
       sortable: true,
       sortKey: 'paymentMode',
       render: (val, receipt) => (
-        <span className="text-[10.4px] text-zinc-700 font-medium">{receipt.paymentMode || '-'}</span>
+        <span className="text-xs text-zinc-700 font-medium">{receipt.paymentMode || '-'}</span>
       )
     },
     {
@@ -513,7 +515,7 @@ export default function ReceiptVouchers() {
 };
 
 return (
-  <div className="flex flex-col h-full bg-zinc-50/50 dark:bg-[#0F1117] animate-in fade-in">
+  <div className="flex flex-col h-full bg-zinc-50/50 dark:bg-[#0F1117] animate-in fade-in min-w-0 min-h-0">
     <PageHeader
       title="Receipt Vouchers"
       description="Manage incoming payments and allocations"
@@ -534,7 +536,7 @@ return (
     <ModuleTabs tabs={salesTabs} />
 
     {/* Main Container with Generic DataTable */}
-    <div className="flex-1 p-6 overflow-hidden flex flex-col">
+ <div className="flex-1 overflow-hidden flex flex-col min-w-0 min-h-0">
       <DataTable
         columns={columns}
         data={receipts}

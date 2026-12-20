@@ -354,7 +354,7 @@ export function AutomationListPage() {
         onCreateNew={() => setIsCreateOpen(true)}
       />
 
-      <div className="flex-1 flex flex-col p-4 sm:p-6 space-y-4">
+      <div className="flex-1 flex flex-col p-0 p-0 space-y-0">
         <AutomationFilterToolbar
           searchQuery={searchQuery}
           onSearchChange={setSearchQuery}
@@ -369,7 +369,7 @@ export function AutomationListPage() {
           <ErrorState title="Failed to load workflows" message={error} onRetry={fetchWorkflows} />
         ) : folderGroups.length === 0 ? (
           workflows.length > 0 ? (
-            <div className="w-full max-w-md mx-auto my-12 p-8 bg-white dark:bg-[#161922] border border-dashed border-zinc-300 dark:border-[#2A2F3D] rounded-xl text-center space-y-3">
+            <div className="w-full max-w-md mx-auto my-12 p-8 bg-white dark:bg-[#161922] border border-dashed border-zinc-300 dark:border-[#2A2F3D] rounded-none text-center space-y-3">
               <h3 className="text-sm font-semibold text-zinc-900 dark:text-[#E6E8EE]">
                 No Matching Workflows
               </h3>

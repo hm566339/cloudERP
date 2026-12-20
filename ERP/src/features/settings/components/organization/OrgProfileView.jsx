@@ -80,7 +80,7 @@ export default function OrgProfileView({
     };
 
     return (
-          <div className="flex flex-col h-full bg-zinc-50/50 dark:bg-[#0F1117]">
+          <div className="flex flex-col h-full bg-[var(--color-surface)]">
             <PageHeader
               title="Organization Profile"
               description="Manage organization identity, legal business details, and contact information"
@@ -119,10 +119,10 @@ export default function OrgProfileView({
           </PageHeader>
 
                 {/* Main Content Area */}
-      <div className="flex-1 p-6 overflow-y-auto">
+      <div className="flex-1 p-3 overflow-y-auto">
         <form onSubmit={handleSubmit} className="space-y-6 w-full">
                   {/* Identity & Legal Entity Card */}
-                  <div className="bg-white dark:bg-[#161922] p-6 rounded-2xl border border-zinc-200 dark:border-[#2A2F3D] shadow-xs space-y-4">
+                  <div className="bg-[var(--color-surface)] p-3 rounded-none border border-zinc-200 dark:border-[#2A2F3D] space-y-0">
                     <div className="flex items-center justify-between pb-3 border-b border-zinc-100 dark:border-zinc-800">
                       <h3 className="text-sm font-bold text-zinc-900 dark:text-zinc-100 uppercase tracking-wider">
                         Organization Identity & Logo
@@ -174,7 +174,7 @@ export default function OrgProfileView({
                           Organization Logo
                         </label>
                         <div className="flex items-center gap-3">
-                          <div className="w-10 h-10 rounded-xl bg-zinc-100 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 flex items-center justify-center font-bold text-sm text-zinc-700 dark:text-zinc-300">
+                          <div className="w-9 h-9 rounded-md bg-[var(--color-surface-2)] border border-[var(--color-border)] flex items-center justify-center font-semibold text-sm text-[var(--color-text-primary)]">
                             {name ? name.charAt(0).toUpperCase() : 'O'}
                           </div>
                           {isEditing ? (
@@ -207,7 +207,7 @@ export default function OrgProfileView({
                   </div>
 
                       {/* Contact Details Card */}
-                      <div className="bg-white dark:bg-[#161922] p-6 rounded-2xl border border-zinc-200 dark:border-[#2A2F3D] shadow-xs space-y-4">
+                      <div className="bg-[var(--color-surface)] p-3 rounded-none border border-zinc-200 dark:border-[#2A2F3D] space-y-0">
                         <h3 className="text-sm font-bold text-zinc-900 dark:text-zinc-100 uppercase tracking-wider pb-3 border-b border-zinc-100 dark:border-zinc-800">
                           Contact & Communication
                         </h3>
@@ -256,7 +256,7 @@ export default function OrgProfileView({
                       </div>
 
                       {/* Address & Taxation Card */}
-                      <div className="bg-white dark:bg-[#161922] p-6 rounded-2xl border border-zinc-200 dark:border-[#2A2F3D] shadow-xs space-y-4">
+                      <div className="bg-[var(--color-surface)] p-3 rounded-none border border-zinc-200 dark:border-[#2A2F3D] space-y-0">
                         <h3 className="text-sm font-bold text-zinc-900 dark:text-zinc-100 uppercase tracking-wider pb-3 border-b border-zinc-100 dark:border-zinc-800">
                           Registered Address & Tax Details
                         </h3>

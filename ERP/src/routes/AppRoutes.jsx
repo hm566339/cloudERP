@@ -3,11 +3,11 @@ import { Routes, Route, Navigate, useLocation, useOutletContext, useParams, useS
 import ProtectedRoute from "./ProtectedRoute";
 import RoleRoute from "./RoleRoute";
 import AuthLayout from "../layouts/AuthLayout";
-import CompanyLayout from "../layouts/CompanyLayout";
-import AccountantLayout from "../layouts/AccountantLayout";
-import OwnerLayout from "../layouts/OwnerLayout";
-import AppShellLayout from "../layouts/AppShellLayout";
-import PurchaseModuleLayout from "../components/common/PurchaseModuleLayout";
+const CompanyLayout = lazy(() => import("../layouts/CompanyLayout"));
+const AccountantLayout = lazy(() => import("../layouts/AccountantLayout"));
+const OwnerLayout = lazy(() => import("../layouts/OwnerLayout"));
+const AppShellLayout = lazy(() => import("../layouts/AppShellLayout"));
+const PurchaseModuleLayout = lazy(() => import("../components/common/PurchaseModuleLayout"));
 import { SharedAccountsRoutes } from "./SharedAccountsRoutes";
 import { SharedInventoryRoutes } from "./SharedInventoryRoutes";
 import { SharedCrmRoutes } from "./SharedCrmRoutes";
@@ -35,442 +35,194 @@ import { hasHrModuleEntitlement } from "../features/hr/utils/hrEntitlement";
 
 
 
-// ─── Auth Pages ───────────────────────────────────────────────────────────────
-const Login = lazy(() => import("../features/auth/pages/Login"));
-const AdminLogin = lazy(() => import("../features/auth/pages/AdminLogin"));
-const ForgotPassword = lazy(
-  () => import("../features/auth/pages/ForgotPassword"),
-);
-const ResetPassword = lazy(
-  () => import("../features/auth/pages/ResetPassword"),
-);
-const VerifyEmail = lazy(() => import("../features/auth/pages/VerifyEmail"));
-const Register = lazy(() => import("../features/auth/pages/Register"));
-const AuthCallback = lazy(() => import("../features/auth/pages/AuthCallback"));
-const QuotationAcceptancePage = lazy(() => import("../features/sales/pages/QuotationAcceptancePage"));
-const NotAuthorized = lazy(() => import("../pages/NotAuthorized"));
-const NotFound = lazy(() => import("../pages/NotFound"));
-
-// ─── Public Landing & SaaS Trial ──────────────────────────────────────────────
-const LandingPage = lazy(() => import("../pages/public/LandingPage"));
-const TrialSignupPage = lazy(() => import("../pages/public/TrialSignupPage"));
-const PrivacyPolicyPage = lazy(() => import("../pages/public/PrivacyPolicyPage"));
-const TermsOfServicePage = lazy(() => import("../pages/public/TermsOfServicePage"));
-const DataDeletionPage = lazy(() => import("../pages/public/DataDeletionPage"));
-const SubscriptionPage = lazy(() => import("../pages/subscription/SubscriptionPage"));
-
-// ─── Company Selection ────────────────────────────────────────────────────────
-const CompanySelect = lazy(
-  () => import("../features/company-management/pages/CompanySelect"),
-);
-
-// ─── Super Admin ──────────────────────────────────────────────────────────────
-const CompanyList = lazy(
-  () => import("../features/company-management/pages/CompanyList"),
-);
-const CompanyModules = lazy(
-  () => import("../features/company-management/pages/CompanyModules"),
-);
-const CompanyModuleManagement = lazy(
-  () => import("../features/company-management/pages/CompanyModuleManagement"),
-);
-const CompanyModuleDetailsPage = lazy(
-  () => import("../features/company-management/pages/CompanyModuleDetails"),
-);
-
-// ─── Organization Management (Super Admin) ────────────────────────────────────
-const OrganizationList = lazy(
-  () => import("../features/super-admin/pages/OrganizationList"),
-);
-const OrganizationDetails = lazy(
-  () => import("../features/super-admin/pages/OrganizationDetails"),
-);
-const ProvisionOrganization = lazy(
-  () => import("../features/super-admin/pages/ProvisionOrganization"),
-);
-const PlatformWorkflowTemplatesPage = lazy(
-  () => import("../features/super-admin/pages/PlatformWorkflowTemplatesPage"),
-);
-const PlatformRoleTemplatesPage = lazy(
-  () => import("../features/super-admin/pages/PlatformRoleTemplatesPage"),
-);
-const GlobalIntegrationProvidersPage = lazy(
-  () => import("../features/sales-crm/pages/GlobalIntegrationProvidersPage"),
-);
-const GlobalCrmDefaultsPage = lazy(
-  () => import("../features/sales-crm/pages/GlobalCrmDefaultsPage"),
-);
-const PlatformUserManualPage = lazy(
-  () => import("../features/super-admin/pages/PlatformUserManualPage"),
-);
-
-// ─── Dashboard ────────────────────────────────────────────────────────────────
-const Dashboard = lazy(() => import("../features/dashboard/pages/Dashboard"));
-const SuperAdminDashboard = lazy(
-  () => import("../features/dashboard/pages/SuperAdminDashboard"),
-);
-const AccountDashboard = lazy(
-  () => import("../features/account/pages/AccountDashboard"),
-);
-const AdminDashboard = lazy(
-  () => import("../features/admin/pages/AdminDashboard"),
-);
-const OwnerDashboard = lazy(
-  () => import("../features/dashboard/pages/OwnerDashboard"),
-);
-const SystemLogsPage = lazy(
-  () => import("../features/admin/pages/SystemLogsPage"),
-);
-
-// ─── Users / Roles / Modules / Sessions / Portal ─────────────────────────────
-const UserList = lazy(() => import("../features/users/pages/UserList"));
-const UserDetails = lazy(() => import("../features/users/pages/UserDetails"));
-const RoleList = lazy(() => import("../features/roles/pages/RoleList"));
-const ModuleList = lazy(() => import("../features/modules/pages/ModuleList"));
-const FeatureList = lazy(() => import("../features/modules/pages/FeatureList"));
-const PermissionList = lazy(() => import("../features/modules/pages/PermissionList"));
-const RolePermissionsSettings = lazy(() => import("../pages/settings/RolePermissionsSettings"));
-const UserPermissionsSettings = lazy(() => import("../pages/settings/UserPermissionsSettings"));
-const ModuleDetails = lazy(
-  () => import("../features/modules/pages/ModuleDetails"),
-);
-const ModuleRoutesList = lazy(
-  () => import("../features/modules/pages/ModuleRoutesList"),
-);
-
-const PortalAccess = lazy(
-  () => import("../features/portal-access/pages/PortalAccessList"),
-);
-const SessionList = lazy(
-  () => import("../features/sessions/pages/SessionList"),
-);
-
-// ─── Company Management ───────────────────────────────────────────────────────
-const CompanyDashboard = lazy(
-  () => import("../features/company-management/pages/CompanyDashboard"),
-);
-const CompanyDetails = lazy(
-  () => import("../features/company-management/pages/CompanyDetails"),
-);
-
-// ─── Finance & Accounting ─────────────────────────────────────────────────────
-const FinanceDashboard = lazy(
-  () => import("../features/finance/pages/FinanceDashboard"),
-);
-const GeneralLedger = lazy(
-  () => import("../features/finance/pages/GeneralLedger"),
-);
-const AccountsPayable = lazy(
-  () => import("../features/finance/pages/AccountsPayable"),
-);
-const ExpenseTracking = lazy(
-  () => import("../features/finance/pages/ExpenseTracking"),
-);
-const BudgetManagement = lazy(
-  () => import("../features/finance/pages/BudgetManagement"),
-);
-const GstReportPage = lazy(
-  () => import("../features/gst-reports/pages/GstReportPage"),
-);
-const ExportReportsPage = lazy(
-  () => import("../features/gst-reports/pages/ExportReportsPage"),
-);
-const Gstr2bHistoryPage = lazy(
-  () => import("../features/gst-reports/pages/Gstr2bHistoryPage"),
-);
-const FinancialReports = lazy(
-  () => import("../features/finance/pages/FinancialReports"),
-);
-
-const CreditNotes = lazy(() => import("../features/finance/pages/CreditNotes"));
-const CreditNoteDetails = lazy(
-  () => import("../features/finance/pages/CreditNoteDetails"),
-);
-const DebitNotes = lazy(() => import("../features/finance/pages/DebitNotes"));
-const DebitNoteDetails = lazy(
-  () => import("../features/finance/pages/DebitNoteDetails"),
-);
-const ReceiptVouchers = lazy(
-  () => import("../features/finance/pages/ReceiptVouchers"),
-);
-const ReceiptVoucherDetails = lazy(
-  () => import("../features/finance/pages/ReceiptVoucherDetails"),
-);
-const AccountCategories = lazy(() => import("../features/finance/pages/AccountCategories"));
-const AccountCategoryDetails = lazy(() => import("../features/finance/pages/AccountCategoryDetails"));
-const AccountGroups = lazy(() => import("../features/finance/pages/AccountGroups"));
-const AccountGroupDetails = lazy(() => import("../features/finance/pages/AccountGroupDetails"));
-const ChartOfAccounts = lazy(
-  () => import("../features/finance/pages/ChartOfAccounts"),
-);
-const LedgerDetails = lazy(
-  () => import("../features/finance/pages/LedgerDetails"),
-);
-const TrialBalance = lazy(
-  () => import("../features/finance/pages/TrialBalance"),
-);
-const ProfitLoss = lazy(() => import("../features/finance/pages/ProfitLoss"));
-const BalanceSheet = lazy(
-  () => import("../features/finance/pages/BalanceSheet"),
-);
-
-const JournalEntries = lazy(() => import("../features/finance/pages/JournalEntries"));
-const JournalEntryDetails = lazy(() => import("../features/finance/pages/JournalEntryDetails"));
-const JournalLines = lazy(() => import("../features/finance/pages/JournalLines"));
-const JournalLineDetails = lazy(() => import("../features/finance/pages/JournalLineDetails"));
-const JournalLinesByJournal = lazy(() => import("../features/finance/pages/JournalLinesByJournal"));
-const JournalLinesByAccount = lazy(() => import("../features/finance/pages/JournalLinesByAccount"));
-const LedgerView = lazy(() => import("../features/finance/pages/LedgerView"));
-const BankAccounts = lazy(
-  () => import("../features/finance/pages/BankAccounts"),
-);
-const BankAccountDetails = lazy(
-  () => import("../features/finance/pages/BankAccountDetails"),
-);
-const BankTransactions = lazy(
-  () => import("../features/finance/pages/BankTransactions"),
-);
-const BankTransactionDetails = lazy(
-  () => import("../features/finance/pages/BankTransactionDetails"),
-);
-const ApPayments = lazy(
-  () => import("../features/finance/pages/ApPayments"),
-);
-const ApPaymentDetails = lazy(
-  () => import("../features/finance/pages/ApPaymentDetails"),
-);
-const BankReconciliation = lazy(
-  () => import("../features/finance/pages/BankReconciliation"),
-);
-const BankLedger = lazy(
-  () => import("../features/finance/pages/BankLedger"),
-);
-const BudgetHeaders = lazy(
-  () => import("../features/finance/pages/BudgetHeaders"),
-);
-const BudgetLines = lazy(() => import("../features/finance/pages/BudgetLines"));
-
-const FiscalYears = lazy(() => import("../features/finance/pages/FiscalYears"));
-const AccountingPeriods = lazy(() => import("../features/finance/pages/AccountingPeriods"));
-const AccountingPeriodDetails = lazy(() => import("../features/finance/pages/AccountingPeriodDetails"));
-const GstSlabs = lazy(() => import("../features/finance/pages/GstSlabs"));
-const GstSlabDetails = lazy(() => import("../features/finance/pages/GstSlabDetails"));
-const HsnSac = lazy(() => import("../features/finance/pages/HsnSac"));
-const HsnSacDetails = lazy(() => import("../features/finance/pages/HsnSacDetails"));
-const FiscalYearDetails = lazy(() => import("../features/finance/pages/FiscalYearDetails"));
-const BudgetHeaderDetails = lazy(() => import("../features/finance/pages/BudgetHeaderDetails"));
-const BudgetLineDetails = lazy(() => import("../features/finance/pages/BudgetLineDetails"));
-const BudgetVarianceReport = lazy(() => import("../features/finance/pages/BudgetVarianceReport"));
-const HsnReport = lazy(() => import("../features/finance/pages/HsnReport"));
-const SacReport = lazy(() => import("../features/finance/pages/SacReport"));
-const GstStateMaster = lazy(() => import("../features/finance/pages/GstStateMaster"));
-const GstStateMasterDetails = lazy(() => import("../features/finance/pages/GstStateMasterDetails"));
-const GstRegistrations = lazy(() => import("../features/finance/pages/GstRegistrations"));
-const GstRegistrationsDetails = lazy(() => import("../features/finance/pages/GstRegistrationsDetails"));
-
-// ─── HR & Employee ────────────────────────────────────────────────────────────
-const HRDashboard = lazy(() => import("../features/hr/pages/HRDashboard"));
-const EmployeeProfile = lazy(
-  () => import("../features/hr/pages/EmployeeProfile"),
-);
-const EmployeeList = lazy(() => import("../features/hr/pages/EmployeeList"));
-const AttendancePage = lazy(
-  () => import("../features/hr/pages/AttendancePage"),
-);
-const LeaveManagement = lazy(
-  () => import("../features/hr/pages/LeaveManagement"),
-);
-const PayrollPage = lazy(() => import("../features/hr/pages/PayrollPage"));
-const RecruitmentPage = lazy(
-  () => import("../features/hr/pages/RecruitmentPage"),
-);
-const PerformanceReview = lazy(
-  () => import("../features/hr/pages/PerformanceReview"),
-);
-const ShiftScheduling = lazy(
-  () => import("../features/hr/pages/ShiftScheduling"),
-);
-
-
-
-// ─── Workflow & Approvals ─────────────────────────────────────────────────────
-const WorkflowManagementPage = lazy(
-  () => import("../features/workflows/pages/WorkflowManagementPage"),
-);
-const ApprovalRequestsPage = lazy(
-  () => import("../features/workflows/pages/ApprovalRequestsPage"),
-);
-const DynamicWorkflowPage = lazy(
-  () => import("../features/workflows/pages/DynamicWorkflowPage"),
-);
-const AutomationListPage = lazy(
-  () => import("../features/automation-builder/pages/AutomationListPage"),
-);
-const AutomationEditorPage = lazy(
-  () => import("../features/automation-builder/pages/AutomationEditorPage"),
-);
-const AutomationExecutionsPage = lazy(
-  () => import("../features/automation-builder/pages/AutomationExecutionsPage"),
-);
-const AutomationExecutionDetailPage = lazy(
-  () => import("../features/automation-builder/pages/AutomationExecutionDetailPage"),
-);
-
-// ─── Inventory Management ─────────────────────────────────────────────────────
-// All inventory routes are registered in SharedCompanyRoutes.jsx and rendered
-// under both the tenant ("/") and super-admin ("/company/:companyId") layouts.
-// No direct lazy imports are needed here.
-
-// ─── Sales & CRM ──────────────────────────────────────────────────────────────
-const SalesCRMDashboard = lazy(
-  () => import("../features/sales/pages/SalesCRMDashboard"),
-);
-const CustomerManagement = lazy(
-  () => import("../features/account/pages/CustomerManagement"),
-);
-const CustomerDetails = lazy(
-  () => import("../features/account/pages/CustomerDetails"),
-);
-const LeadTracking = lazy(() => import("../features/sales/pages/LeadTracking"));
-const QuotationsPage = lazy(
-  () => import("../features/sales/pages/QuotationsPage"),
-);
-const QuotationDetails = lazy(
-  () => import("../features/sales/pages/QuotationDetails"),
-);
-const SalesOrders = lazy(
-  () => import("../features/sales/pages/SalesOrdersPage"),
-);
-const CustomerCommunication = lazy(
-  () => import("../features/sales/pages/CustomerCommunication"),
-);
-const SalesAnalytics = lazy(
-  () => import("../features/sales/pages/SalesAnalytics"),
-);
-const SalesInvoices = lazy(
-  () => import("../features/sales/pages/SalesInvoices"),
-);
-const SalesInvoiceDetails = lazy(
-  () => import("../features/sales/pages/SalesInvoiceDetails"),
-);
-
-// ─── Purchase Management ──────────────────────────────────────────────────────
-const PurchaseDashboard = lazy(
-  () => import("../features/purchase/pages/PurchaseDashboard"),
-);
-const VendorManagement = lazy(
-  () => import("../features/account/pages/VendorManagement"),
-);
-const VendorDetails = lazy(
-  () => import("../features/account/pages/VendorDetails"),
-);
-const PurchaseRequests = lazy(
-  () => import("../features/purchase/pages/PurchaseRequests"),
-);
-const PurchaseRequisitionDetail = lazy(
-  () => import("../features/purchase/pages/PurchaseRequisitionDetail"),
-);
-const PurchaseRequisitionForm = lazy(
-  () => import("../features/purchase/pages/PurchaseRequisitionForm"),
-);
-const PurchaseRequisitionStandalone = lazy(
-  () => import("../features/purchase/pages/PurchaseRequisitionStandalone"),
-);
-const RFQs = lazy(() => import("../features/purchase/pages/RFQs"));
-const RFQForm = lazy(() => import("../features/purchase/pages/RFQForm"));
-const RFQDetail = lazy(() => import("../features/purchase/pages/RFQDetail"));
-const PurchaseOrders = lazy(
-  () => import("../features/purchase/pages/PurchaseOrders"),
-);
-const PurchaseOrderCreate = lazy(
-  () => import("../features/purchase/pages/PurchaseOrderCreate"),
-);
-const PurchaseOrderDetails = lazy(
-  () => import("../features/purchase/pages/PurchaseOrderDetails"),
-);
-const SupplierQuotations = lazy(
-  () => import("../features/purchase/pages/SupplierQuotations"),
-);
-const SupplierQuotationForm = lazy(
-  () => import("../features/purchase/pages/SupplierQuotationForm"),
-);
-const SupplierQuotationStandalone = lazy(
-  () => import("../features/purchase/pages/SupplierQuotationStandalone"),
-);
-const SupplierQuotationDetail = lazy(
-  () => import("../features/purchase/pages/SupplierQuotationDetail"),
-);
-const QuotationComparison = lazy(
-  () => import("../features/purchase/pages/QuotationComparison"),
-);
-const GoodsReceipts = lazy(
-  () => import("../features/purchase/pages/GoodsReceipts"),
-);
-const ApprovalWorkflow = lazy(
-  () => import("../features/purchase/pages/ApprovalWorkflow"),
-);
-const PaymentVouchers = lazy(
-  () => import("../features/purchase/pages/PaymentVouchers"),
-);
-const PaymentVoucherDetails = lazy(
-  () => import("../features/purchase/pages/PaymentVoucherDetails"),
-);
-const APInvoices = lazy(() => import("../features/purchase/pages/APInvoices"));
-const APInvoiceDetails = lazy(
-  () => import("../features/purchase/pages/APInvoiceDetails"),
-);
-const APPayments = lazy(() => import("../features/purchase/pages/APPayments"));
-
-// ─── Manufacturing (Keep unchanged) ───────────────────────────────────────────
-const ManufacturingDashboard = lazy(
-  () => import("../features/manufacturing/pages/ManufacturingDashboard"),
-);
-const ProductionPage = lazy(
-  () => import("../features/manufacturing/pages/ProductionPage"),
-);
-const BatchesPage = lazy(
-  () => import("../features/manufacturing/pages/BatchesPage"),
-);
-
-// ─── Reports & Utility ────────────────────────────────────────────────────────
-const ReportsPage = lazy(() => import("../features/reports/pages/ReportsPage"));
-const ReceivablesReport = lazy(
-  () => import("../features/reports/pages/ReceivablesReport"),
-);
-const PayablesReport = lazy(
-  () => import("../features/reports/pages/PayablesReport"),
-);
-const CashFlow = lazy(() => import("../features/finance/pages/CashFlow"));
-const GstReports = lazy(() => import("../features/reports/pages/GstReports"));
-
-const SettingsPage = lazy(
-  () => import("../features/settings/pages/SettingsPage"),
-);
-const OrganizationSettingsPage = lazy(
-  () => import("../features/settings/pages/OrganizationSettingsPage"),
-);
-const AccountWorkflow = lazy(
-  () => import("../features/settings/pages/AccountWorkflow"),
-);
-const ProfilePage = lazy(() => import("../features/profile/pages/ProfilePage"));
-const AuditLogsPage = lazy(
-  () => import("../features/audit/pages/AuditLogsPage"),
-);
-
-// ─── System Admin Settings Pages ──────────────────────────────────────────────
-const GeneralSettings = lazy(() => import("../pages/settings/GeneralSettings"));
-const SecuritySettings = lazy(() => import("../pages/settings/SecuritySettings"));
-const NotificationsSettings = lazy(() => import("../pages/settings/NotificationsSettings"));
-const IntegrationsSettings = lazy(() => import("../pages/settings/IntegrationsSettings"));
-const AuditLogsSettings = lazy(() => import("../pages/settings/AuditLogsSettings"));
-const PreferencesSettings = lazy(() => import("../pages/settings/PreferencesSettings"));
-const AppearanceSettings = lazy(() => import("../pages/settings/AppearanceSettings"));
-const UserManualGuidePage = lazy(() => import("../features/settings/pages/UserManualGuidePage"));
-const SubscriptionPlansSettings = lazy(() => import("../pages/settings/SubscriptionPlansSettings"));
-const InventorySettingsPage = lazy(() => import("../pages/settings/InventorySettingsPage"));
-const WorkflowSettingsPage = lazy(() => import("../pages/settings/WorkflowSettingsPage"));
-const CrmSettingsPage = lazy(() => import("../pages/settings/CrmSettingsPage"));
-const SalesSettings = lazy(() => import("../features/finance/pages/SalesSettings"));
+import {
+  Login,
+  AdminLogin,
+  ForgotPassword,
+  ResetPassword,
+  VerifyEmail,
+  Register,
+  AuthCallback,
+  QuotationAcceptancePage,
+  NotAuthorized,
+  NotFound,
+  LandingPage,
+  TrialSignupPage,
+  PrivacyPolicyPage,
+  TermsOfServicePage,
+  DataDeletionPage,
+  SubscriptionPage,
+  CompanySelect,
+  CompanyList,
+  CompanyModules,
+  CompanyModuleManagement,
+  CompanyModuleDetailsPage,
+  OrganizationList,
+  OrganizationDetails,
+  ProvisionOrganization,
+  PlatformWorkflowTemplatesPage,
+  PlatformRoleTemplatesPage,
+  GlobalIntegrationProvidersPage,
+  GlobalCrmDefaultsPage,
+  PlatformUserManualPage,
+  SuperAdminSettingsPage,
+  Dashboard,
+  SuperAdminDashboard,
+  AccountDashboard,
+  AdminDashboard,
+  OwnerDashboard,
+  SystemLogsPage,
+  UserList,
+  UserDetails,
+  RoleList,
+  ModuleList,
+  FeatureList,
+  PermissionList,
+  RolePermissionsSettings,
+  UserPermissionsSettings,
+  ModuleDetails,
+  ModuleRoutesList,
+  PortalAccess,
+  SessionList,
+  CompanyDashboard,
+  CompanyDetails,
+  FinanceDashboard,
+  GeneralLedger,
+  AccountsPayable,
+  ExpenseTracking,
+  BudgetManagement,
+  GstReportPage,
+  ExportReportsPage,
+  Gstr2bHistoryPage,
+  FinancialReports,
+  CreditNotes,
+  CreditNoteDetails,
+  DebitNotes,
+  DebitNoteDetails,
+  ReceiptVouchers,
+  ReceiptVoucherDetails,
+  AccountCategories,
+  AccountCategoryDetails,
+  AccountGroups,
+  AccountGroupDetails,
+  ChartOfAccounts,
+  LedgerDetails,
+  TrialBalance,
+  ProfitLoss,
+  BalanceSheet,
+  JournalEntries,
+  JournalEntryDetails,
+  JournalLines,
+  JournalLineDetails,
+  JournalLinesByJournal,
+  JournalLinesByAccount,
+  LedgerView,
+  BankAccounts,
+  BankAccountDetails,
+  BankTransactions,
+  BankTransactionDetails,
+  ApPayments,
+  ApPaymentDetails,
+  BankReconciliation,
+  BankLedger,
+  BudgetHeaders,
+  BudgetLines,
+  FiscalYears,
+  AccountingPeriods,
+  AccountingPeriodDetails,
+  GstSlabs,
+  GstSlabDetails,
+  HsnSac,
+  HsnSacDetails,
+  FiscalYearDetails,
+  BudgetHeaderDetails,
+  BudgetLineDetails,
+  BudgetVarianceReport,
+  HsnReport,
+  SacReport,
+  GstStateMaster,
+  GstStateMasterDetails,
+  GstRegistrations,
+  GstRegistrationsDetails,
+  HRDashboard,
+  EmployeeProfile,
+  EmployeeList,
+  AttendancePage,
+  LeaveManagement,
+  PayrollPage,
+  RecruitmentPage,
+  PerformanceReview,
+  ShiftScheduling,
+  WorkflowManagementPage,
+  ApprovalRequestsPage,
+  DynamicWorkflowPage,
+  AutomationListPage,
+  AutomationEditorPage,
+  AutomationExecutionsPage,
+  AutomationExecutionDetailPage,
+  SalesCRMDashboard,
+  CustomerManagement,
+  CustomerDetails,
+  LeadTracking,
+  QuotationsPage,
+  QuotationDetails,
+  SalesOrders,
+  CustomerCommunication,
+  SalesAnalytics,
+  SalesInvoices,
+  SalesInvoiceDetails,
+  PurchaseDashboard,
+  VendorManagement,
+  VendorDetails,
+  PurchaseRequests,
+  PurchaseRequisitionDetail,
+  PurchaseRequisitionForm,
+  PurchaseRequisitionStandalone,
+  RFQs,
+  RFQForm,
+  RFQDetail,
+  PurchaseOrders,
+  PurchaseOrderCreate,
+  PurchaseOrderDetails,
+  SupplierQuotations,
+  SupplierQuotationForm,
+  SupplierQuotationStandalone,
+  SupplierQuotationDetail,
+  QuotationComparison,
+  GoodsReceipts,
+  ApprovalWorkflow,
+  PaymentVouchers,
+  PaymentVoucherDetails,
+  APInvoices,
+  APInvoiceDetails,
+  APPayments,
+  ManufacturingDashboard,
+  ProductionPage,
+  BatchesPage,
+  ReportsPage,
+  ReceivablesReport,
+  PayablesReport,
+  CashFlow,
+  GstReports,
+  SettingsPage,
+  OrganizationSettingsPage,
+  AccountWorkflow,
+  ProfilePage,
+  AuditLogsPage,
+  GeneralSettings,
+  SecuritySettings,
+  NotificationsSettings,
+  IntegrationsSettings,
+  AuditLogsSettings,
+  PreferencesSettings,
+  AppearanceSettings,
+  UserManualGuidePage,
+  SubscriptionPlansSettings,
+  InventorySettingsPage,
+  WorkflowSettingsPage,
+  CrmSettingsPage,
+  SalesSettings,
+} from "./routePages";
 
 
 function OrgRedirect() {
@@ -501,6 +253,11 @@ function CompanyWorkflowApprovalsRedirect() {
 function CompanyProfileRedirect() {
   const { companyId } = useParams();
   return <Navigate to={`/company/${encodeURIComponent(companyId || '')}/profile`} replace />;
+}
+
+function CompanySettingsRedirect({ sub = 'general' }) {
+  const { companyId } = useParams();
+  return <Navigate to={`/company/${encodeURIComponent(companyId || '')}/settings/${sub}`} replace />;
 }
 
 export default function AppRoutes() {
@@ -627,6 +384,7 @@ export default function AppRoutes() {
     };
   }, [sessionStatus, isPublicPage, activeCompanyId, currentUserId, hasHrModule]);
 
+  const resolvedTheme = useAppSelector((s) => s.theme?.resolvedTheme || 'light');
   const shouldSkipAppearance = !activeOrgId || isPublicPage;
   const { data: orgAppearance } = useGetOrganizationAppearanceQuery(
     activeOrgId ? { organizationId: activeOrgId } : undefined,
@@ -635,17 +393,24 @@ export default function AppRoutes() {
     }
   );
 
+  // Sync organization appearance only when org context, ERP/public boundary, or backend appearance changes
+  // (never re-apply stale backend appearanceMode on every internal route navigation)
   React.useEffect(() => {
     if (activeOrgId && !isPublicPage) {
       if (orgAppearance) {
-        dispatch(applyAllAppearanceSettings({ ...orgAppearance, orgId: activeOrgId }));
+        dispatch(applyAllAppearanceSettings({ ...orgAppearance, orgId: activeOrgId, _preserveUserMode: true }));
       } else {
         dispatch(setOrganizationId(activeOrgId));
       }
-    } else if (isPublicPage && isPublicLandingPath(currentPath)) {
-      applyLandingSageTheme();
     }
-  }, [activeOrgId, isPublicPage, currentPath, orgAppearance, dispatch]);
+  }, [activeOrgId, isPublicPage, orgAppearance, dispatch]);
+
+  // Keep public landing pages on the Slate/Sage landing palette while respecting user's light/dark mode
+  React.useEffect(() => {
+    if (isPublicPage && isPublicLandingPath(currentPath)) {
+      applyLandingSageTheme(resolvedTheme);
+    }
+  }, [isPublicPage, currentPath, resolvedTheme]);
 
   const [authTimedOut, setAuthTimedOut] = React.useState(false);
 
@@ -1098,21 +863,21 @@ export default function AppRoutes() {
             <Route path="reports/bs" element={<BalanceSheet />} />
 
             {/* Utility */}
-            <Route path="settings" element={<Navigate to="general" replace />} />
+            <Route path="settings" element={<CompanySettingsRedirect sub="general" />} />
             <Route path="settings/general" element={<GeneralSettings />} />
             <Route path="settings/security" element={<SecuritySettings />} />
             <Route path="settings/security/features" element={<FeatureList />} />
             <Route path="settings/security/permissions" element={<PermissionList />} />
             <Route path="settings/notifications" element={<NotificationsSettings />} />
             <Route path="settings/security/roles" element={<RolePermissionsSettings />} />
-            <Route path="settings/security/users" element={<Navigate to="/settings/security/roles" replace />} />
+            <Route path="settings/security/users" element={<CompanySettingsRedirect sub="security/roles" />} />
             <Route path="settings/integrations" element={<IntegrationsSettings />} />
             <Route path="settings/audit-logs" element={<AuditLogsSettings />} />
             <Route path="settings/preferences" element={<PreferencesSettings />} />
             <Route path="settings/appearance" element={<AppearanceSettings />} />
             <Route path="settings/guide" element={<UserManualGuidePage />} />
-            <Route path="settings/themes" element={<Navigate to="settings/appearance" replace />} />
-            <Route path="settings/appearance-themes" element={<Navigate to="settings/appearance" replace />} />
+            <Route path="settings/themes" element={<CompanySettingsRedirect sub="appearance" />} />
+            <Route path="settings/appearance-themes" element={<CompanySettingsRedirect sub="appearance" />} />
             <Route path="settings/plans" element={<SubscriptionPlansSettings />} />
             <Route path="settings/sales" element={<SalesSettings />} />
             <Route path="settings/account" element={<SalesSettings />} />
@@ -1171,8 +936,11 @@ export default function AppRoutes() {
             <Route path="integrations/providers" element={<GlobalIntegrationProvidersPage />} />
 
             <Route path="reports" element={<FinancialReports />} />
+            <Route path="plans" element={<SubscriptionPlansSettings />} />
+            <Route path="system-logs" element={<SystemLogsPage />} />
             <Route path="audit-logs" element={<AuditLogsPage />} />
-            <Route path="settings" element={<SettingsPage />} />
+            <Route path="settings" element={<SuperAdminSettingsPage />} />
+            <Route path="settings/*" element={<SuperAdminSettingsPage />} />
             <Route path="profile" element={<ProfilePage />} />
           </Route>
 

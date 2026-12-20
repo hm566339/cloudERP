@@ -31,10 +31,10 @@ export default function PurchaseOrderOverview({ po, navigate, buildPath }) {
   if (!po) return null;
 
   return (
-    <div className="bg-zinc-50/70 dark:bg-[#0F1117] p-6 rounded-xl border border-zinc-200/80 dark:border-[#2A2F3D] space-y-6">
+    <div className="bg-zinc-50/70 dark:bg-[#0F1117] p-3 rounded-none border border-zinc-200/80 dark:border-[#2A2F3D] space-y-0">
       {/* Source Document Section */}
       {(po.supplierQuotationId || po.supplierQuotationNumber || po.rfqId || po.rfqNumber || po.purchaseRequisitionId || po.purchaseRequisitionNumber) && (
-        <div className="p-3 bg-blue-50/50 dark:bg-blue-500/10 border border-blue-100 dark:border-blue-500/20 rounded-lg flex flex-wrap items-center gap-x-6 gap-y-2">
+        <div className="p-3 bg-blue-50/50 dark:bg-blue-500/10 border border-blue-100 dark:border-blue-500/20 rounded-none flex flex-wrap items-center gap-x-6 gap-y-2">
           <span className="text-[10px] font-bold text-blue-700 dark:text-blue-400 uppercase tracking-wider flex items-center gap-1.5 shrink-0">
             <FileText size={13} /> Source Document
           </span>
@@ -43,13 +43,13 @@ export default function PurchaseOrderOverview({ po, navigate, buildPath }) {
               <div className="flex items-center gap-1.5 text-xs px-4 first:pl-0 last:pr-0">
                 <span className="text-zinc-500 dark:text-[#A0A6B5] font-medium">Supplier Quotation:</span>
                 {po.supplierQuotationId ? (
-                  <span 
-                    className="text-primary dark:text-[#4C8DFF] font-mono font-semibold cursor-pointer hover:underline" 
+                  <button type="button" 
+                    className="text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40 text-primary dark:text-[#4C8DFF] font-mono font-semibold cursor-pointer hover:underline" 
                     onClick={() => navigate(buildPath('/accounts/transactions/supplier-quotations/' + po.supplierQuotationId))}
                     title={po.supplierQuotationNumber || po.quotationNumber || 'View Supplier Quotation'}
                   >
                     {po.supplierQuotationNumber || po.quotationNumber || '—'}
-                  </span>
+                  </button>
                 ) : (
                   <span className="text-zinc-700 dark:text-[#E6E8EE] font-mono font-semibold">
                     {po.supplierQuotationNumber || po.quotationNumber || '—'}
@@ -61,13 +61,13 @@ export default function PurchaseOrderOverview({ po, navigate, buildPath }) {
               <div className="flex items-center gap-1.5 text-xs px-4 first:pl-0 last:pr-0">
                 <span className="text-zinc-500 dark:text-[#A0A6B5] font-medium">RFQ:</span>
                 {po.rfqId ? (
-                  <span 
-                    className="text-primary dark:text-[#4C8DFF] font-mono font-semibold cursor-pointer hover:underline" 
+                  <button type="button" 
+                    className="text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40 text-primary dark:text-[#4C8DFF] font-mono font-semibold cursor-pointer hover:underline" 
                     onClick={() => navigate(buildPath('/accounts/transactions/rfqs/' + po.rfqId))}
                     title={po.rfqNumber || 'View RFQ'}
                   >
                     {po.rfqNumber || '—'}
-                  </span>
+                  </button>
                 ) : (
                   <span className="text-zinc-700 dark:text-[#E6E8EE] font-mono font-semibold">
                     {po.rfqNumber || '—'}
@@ -79,13 +79,13 @@ export default function PurchaseOrderOverview({ po, navigate, buildPath }) {
               <div className="flex items-center gap-1.5 text-xs px-4 first:pl-0 last:pr-0">
                 <span className="text-zinc-500 dark:text-[#A0A6B5] font-medium">Purchase Requisition:</span>
                 {po.purchaseRequisitionId ? (
-                  <span 
-                    className="text-primary dark:text-[#4C8DFF] font-mono font-semibold cursor-pointer hover:underline" 
+                  <button type="button" 
+                    className="text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40 text-primary dark:text-[#4C8DFF] font-mono font-semibold cursor-pointer hover:underline" 
                     onClick={() => navigate(buildPath('/accounts/transactions/purchase-requisitions/' + po.purchaseRequisitionId))}
                     title={po.purchaseRequisitionNumber || po.requisitionNumber || 'View Purchase Requisition'}
                   >
                     {po.purchaseRequisitionNumber || po.requisitionNumber || '—'}
-                  </span>
+                  </button>
                 ) : (
                   <span className="text-zinc-700 dark:text-[#E6E8EE] font-mono font-semibold">
                     {po.purchaseRequisitionNumber || po.requisitionNumber || '—'}
@@ -97,9 +97,9 @@ export default function PurchaseOrderOverview({ po, navigate, buildPath }) {
         </div>
       )}
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-0">
         {/* PO Information */}
-        <div className="space-y-4">
+        <div className="space-y-0">
           <h4 className="text-[11px] font-bold text-zinc-700 dark:text-[#E6E8EE] uppercase tracking-wider flex items-center gap-1.5 border-b border-zinc-200 dark:border-[#2A2F3D] pb-2">
             <FileText size={13} className="text-zinc-500 dark:text-[#6B7184]" />
             Purchase Order Information
@@ -145,7 +145,7 @@ export default function PurchaseOrderOverview({ po, navigate, buildPath }) {
         </div>
 
         {/* Ordered Items */}
-        <div className="space-y-4">
+        <div className="space-y-0">
           <h4 className="text-[11px] font-bold text-zinc-700 dark:text-[#E6E8EE] uppercase tracking-wider flex items-center gap-1.5 border-b border-zinc-200 dark:border-[#2A2F3D] pb-2">
             <Package size={13} className="text-zinc-500 dark:text-[#6B7184]" />
             Ordered Items
@@ -158,7 +158,7 @@ export default function PurchaseOrderOverview({ po, navigate, buildPath }) {
                 const total = Number(item.totalAmount) || (quantity * unitPrice);
 
                 return (
-                  <div key={item.id || idx} className="bg-white dark:bg-[#161922] p-3 rounded-lg border border-zinc-200/70 dark:border-[#2A2F3D] shadow-xs space-y-2">
+                  <div key={item.id || idx} className="bg-[var(--color-surface)] p-3 rounded-none border border-zinc-200/70 dark:border-[#2A2F3D] space-y-2">
                     <div className="grid grid-cols-2 gap-3">
                       <div className="space-y-1 col-span-2">
                         <span className="text-[10px] font-bold uppercase tracking-wider text-zinc-400 dark:text-[#6B7184]">Item Name</span>
@@ -191,12 +191,12 @@ export default function PurchaseOrderOverview({ po, navigate, buildPath }) {
         </div>
 
         {/* Supplier & Totals */}
-        <div className="space-y-4">
+        <div className="space-y-0">
           <h4 className="text-[11px] font-bold text-zinc-700 dark:text-[#E6E8EE] uppercase tracking-wider flex items-center gap-1.5 border-b border-zinc-200 dark:border-[#2A2F3D] pb-2">
             <Users size={13} className="text-zinc-500 dark:text-[#6B7184]" />
             Supplier & Shipping
           </h4>
-          <div className="bg-white dark:bg-[#161922] p-3.5 rounded-lg border border-zinc-200/70 dark:border-[#2A2F3D] shadow-xs space-y-2">
+          <div className="bg-[var(--color-surface)] p-3.5 rounded-none border border-zinc-200/70 dark:border-[#2A2F3D] space-y-2">
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-1 col-span-2">
                 <span className="text-[10px] font-bold uppercase tracking-wider text-zinc-400 dark:text-[#6B7184]">Supplier</span>
@@ -223,7 +223,7 @@ export default function PurchaseOrderOverview({ po, navigate, buildPath }) {
             <FileText size={13} className="text-zinc-500 dark:text-[#6B7184]" />
             Tax & Total Summary
           </h4>
-          <div className="bg-white dark:bg-[#161922] p-4 rounded-lg border border-zinc-200/70 dark:border-[#2A2F3D] shadow-xs space-y-2">
+          <div className="bg-[var(--color-surface)] p-4 rounded-none border border-zinc-200/70 dark:border-[#2A2F3D] space-y-2">
             <div className="flex justify-between text-xs font-medium text-zinc-600 dark:text-[#A0A6B5]">
               <span>Subtotal</span>
               <span>{fmt(po.subtotal)}</span>
@@ -277,14 +277,14 @@ export default function PurchaseOrderOverview({ po, navigate, buildPath }) {
 
         {/* Advance Payments */}
         {po.advancePayments && po.advancePayments.length > 0 && (
-          <div className="space-y-4 col-span-1 lg:col-span-3">
+          <div className="space-y-0 col-span-1 lg:col-span-3">
             <h4 className="text-[11px] font-bold text-zinc-700 dark:text-[#E6E8EE] uppercase tracking-wider flex items-center gap-1.5 border-b border-zinc-200 dark:border-[#2A2F3D] pb-2">
               <CreditCard size={13} className="text-zinc-500 dark:text-[#6B7184]" />
               Advance Payments
             </h4>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
               {po.advancePayments.map((payment, idx) => (
-                <div key={payment.id || idx} className="bg-white dark:bg-[#161922] p-3.5 rounded-lg border border-zinc-200/70 dark:border-[#2A2F3D] shadow-xs space-y-2">
+                <div key={payment.id || idx} className="bg-[var(--color-surface)] p-3.5 rounded-none border border-zinc-200/70 dark:border-[#2A2F3D] space-y-2">
                   <div className="grid grid-cols-2 gap-3">
                     <div className="space-y-1">
                       <span className="text-[10px] font-bold uppercase tracking-wider text-zinc-400 dark:text-[#6B7184]">Voucher No</span>

@@ -21,8 +21,8 @@ export function Card({
 
   return (
     <div
-      className={`bg-white dark:bg-[#161922] rounded-xl border border-zinc-200 dark:border-[#2A2F3D] shadow-2xs overflow-hidden transition-all duration-150 ${
-        hover ? 'hover:border-zinc-300 dark:hover:border-[#3A4154] hover:shadow-xs' : ''
+      className={`bg-white dark:bg-[#161922] rounded-xl border border-zinc-200 dark:border-[#2A2F3D] overflow-hidden transition-colors duration-150 ${
+        hover ? 'hover:border-zinc-300 dark:hover:border-[#3A4154]' : ''
       } ${className}`}
       {...props}
     >
@@ -32,7 +32,7 @@ export function Card({
         >
           <div className="min-w-0">
             {title && (
-              <h3 className="text-sm sm:text-base font-bold text-zinc-900 dark:text-[#E6E8EE] tracking-tight truncate">
+              <h3 className="text-sm sm:text-base font-semibold text-zinc-900 dark:text-[#E6E8EE] tracking-tight truncate">
                 {title}
               </h3>
             )}

@@ -40,7 +40,7 @@ export default function LandingFooter({ onOpenSignIn, onSelectModule }) {
               className="h-8 w-auto object-contain transition-transform duration-200 group-hover:scale-[1.03]"
             />
             <div className="flex items-center gap-2.5">
-              <span className="font-display font-black text-sm sm:text-base text-[#344454] dark:text-[#E5E7EB] tracking-tight leading-none">
+              <span className="font-display font-bold text-sm sm:text-base text-[#344454] dark:text-[#E5E7EB] tracking-tight leading-none">
                 Mark2 ERP
               </span>
               <span className="h-4 w-px bg-[#CBD3DC] dark:bg-[#343A43]" />
@@ -115,7 +115,7 @@ export default function LandingFooter({ onOpenSignIn, onSelectModule }) {
                     className="group inline-flex items-center gap-1 hover:text-[#344454] dark:hover:text-[#34B68A] transition-colors cursor-pointer"
                   >
                     <span>{item.label}</span>
-                    <ArrowUpRight size={11} className="opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 text-[#34B68A] transition-all" />
+                    <ArrowUpRight size={11} className="opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 text-[#34B68A] transition-colors" />
                   </a>
                 </li>
               ))}
@@ -137,7 +137,7 @@ export default function LandingFooter({ onOpenSignIn, onSelectModule }) {
                     className="group inline-flex items-center gap-1 hover:text-[#344454] dark:hover:text-[#34B68A] transition-colors cursor-pointer"
                   >
                     <span>{item.label}</span>
-                    <ArrowUpRight size={11} className="opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 text-[#34B68A] transition-all" />
+                    <ArrowUpRight size={11} className="opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 text-[#34B68A] transition-colors" />
                   </a>
                 </li>
               ))}

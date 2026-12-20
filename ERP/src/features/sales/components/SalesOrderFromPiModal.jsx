@@ -143,7 +143,7 @@ export default function SalesOrderFromPiModal({
   return createPortal(
     <>
       <div className="fixed inset-0 z-[300] flex items-center justify-center bg-zinc-900/50 backdrop-blur-sm">
-        <div className="bg-white dark:bg-[#0F1117] shadow-2xl w-full h-full flex flex-col overflow-hidden">
+        <div className="bg-white dark:bg-[#0F1117] shadow-sm w-full h-full flex flex-col overflow-hidden">
 
           <div className="flex flex-col flex-none">
             <div className="flex justify-between items-center p-4 border-b border-zinc-100 dark:border-[#2A2F3D] bg-zinc-50/50 dark:bg-[#161922]">
@@ -192,7 +192,7 @@ export default function SalesOrderFromPiModal({
                   </div>
                   <div className="px-2.5 py-2 bg-amber-50/50 dark:bg-amber-950/20 flex items-start gap-2">
                     <AlertCircle size={14} className="text-amber-600 dark:text-amber-400 flex-shrink-0 mt-0.5" />
-                    <span className="text-[8.8px] text-amber-800 dark:text-amber-300 font-medium leading-snug">Partial conversion supported. Only the remaining PI quantity can be converted to this Sales Order.</span>
+                    <span className="text-[10px] text-amber-800 dark:text-amber-300 font-medium leading-snug">Partial conversion supported. Only the remaining PI quantity can be converted to this Sales Order.</span>
                   </div>
                 </div>
 
@@ -206,25 +206,25 @@ export default function SalesOrderFromPiModal({
                       <label className="text-[8px] font-semibold text-zinc-700 dark:text-[#A0A6B5] block mb-1">Customer *</label>
                       <input
                         type="text"
-                        className="input-field w-full h-8 text-[8.8px] bg-zinc-50 dark:bg-[#1D212C] border-transparent text-zinc-700 dark:text-[#E6E8EE] cursor-not-allowed font-medium"
+                        className="input-field w-full h-8 text-[10px] bg-zinc-50 dark:bg-[#1D212C] border-transparent text-zinc-700 dark:text-[#E6E8EE] cursor-not-allowed font-medium"
                         value={proformaInvoice.customerName || ''}
                         readOnly
                       />
                     </div>
                     {proformaInvoice.billingAddressId && (
-                      <div className="text-[8.8px] text-zinc-600 dark:text-[#A0A6B5]">
+                      <div className="text-[10px] text-zinc-600 dark:text-[#A0A6B5]">
                         <span className="font-semibold block mb-0.5 text-[8px] text-zinc-500 dark:text-[#6B7184]">Billing Address</span>
                         <div className="p-1.5 bg-zinc-50 dark:bg-[#1D212C] rounded border border-zinc-100 dark:border-[#2A2F3D] text-zinc-700 dark:text-[#A0A6B5]">Inherited from PI</div>
                       </div>
                     )}
                     {proformaInvoice.deliveryAddressId && (
-                      <div className="text-[8.8px] text-zinc-600 dark:text-[#A0A6B5]">
+                      <div className="text-[10px] text-zinc-600 dark:text-[#A0A6B5]">
                         <span className="font-semibold block mb-0.5 text-[8px] text-zinc-500 dark:text-[#6B7184]">Delivery Address</span>
                         <div className="p-1.5 bg-zinc-50 dark:bg-[#1D212C] rounded border border-zinc-100 dark:border-[#2A2F3D] text-zinc-700 dark:text-[#A0A6B5]">Inherited from PI</div>
                       </div>
                     )}
                     {proformaInvoice.placeOfSupplyStateId && (
-                      <div className="text-[8.8px] text-zinc-600 dark:text-[#A0A6B5]">
+                      <div className="text-[10px] text-zinc-600 dark:text-[#A0A6B5]">
                         <span className="font-semibold block mb-0.5 text-[8px] text-zinc-500 dark:text-[#6B7184]">Place of Supply</span>
                         <div className="p-1.5 bg-zinc-50 dark:bg-[#1D212C] rounded border border-zinc-100 dark:border-[#2A2F3D] text-zinc-700 dark:text-[#A0A6B5]">Inherited from PI</div>
                       </div>
@@ -244,7 +244,7 @@ export default function SalesOrderFromPiModal({
                         <label className="text-[8px] font-semibold text-zinc-700 dark:text-[#A0A6B5] block mb-1">Sales Order Date *</label>
                         <input
                           type="date"
-                          className="input-field w-full h-8 text-[8.8px]"
+                          className="input-field w-full h-8 text-[10px]"
                           value={soDate}
                           onChange={(e) => setSoDate(e.target.value)}
                           required
@@ -262,7 +262,7 @@ export default function SalesOrderFromPiModal({
                 <div className="px-4 py-2.5 bg-zinc-50/80 dark:bg-[#161922] border-b border-zinc-200 dark:border-[#2A2F3D] flex justify-between items-center flex-none sticky top-0 z-20">
                   <div className="flex items-center gap-2">
                     <h3 className="text-xs font-bold text-zinc-800 dark:text-[#E6E8EE] uppercase tracking-wider">Items</h3>
-                    <span className="text-[8.8px] font-medium text-zinc-500 dark:text-[#A0A6B5] bg-white dark:bg-[#1D212C] px-2 py-0.5 rounded-full border border-zinc-200 dark:border-[#2A2F3D]">
+                    <span className="text-[10px] font-medium text-zinc-500 dark:text-[#A0A6B5] bg-white dark:bg-[#1D212C] px-2 py-0.5 rounded-full border border-zinc-200 dark:border-[#2A2F3D]">
                       {items.length} {items.length === 1 ? 'item' : 'items'}
                     </span>
                   </div>
@@ -270,17 +270,17 @@ export default function SalesOrderFromPiModal({
 
                 <div className="w-full text-left bg-zinc-100 dark:bg-[#1D212C] text-zinc-600 dark:text-[#A0A6B5] border-b border-zinc-200 dark:border-[#2A2F3D] sticky top-[36px] z-10 flex-none pr-1">
                   <div className="grid grid-cols-[18%_13%_8%_8%_8%_9%_7%_8%_7%_7%_7%] w-full min-w-0">
-                    <div className="p-1.5 font-semibold truncate text-[8.8px]">Item</div>
-                    <div className="p-1.5 font-semibold truncate text-[8.8px]">Description</div>
-                    <div className="p-1.5 font-semibold text-right truncate text-[8.8px]">PI Qty</div>
-                    <div className="p-1.5 font-semibold text-right truncate text-[8.8px]">Converted</div>
-                    <div className="p-1.5 font-semibold text-right truncate text-[8.8px]">Remaining</div>
-                    <div className="p-1.5 font-bold text-right truncate text-[8.8px] text-primary">SO Qty</div>
-                    <div className="p-1.5 font-semibold text-center truncate text-[8.8px]">Unit</div>
-                    <div className="p-1.5 font-semibold text-right truncate text-[8.8px]">Rate</div>
-                    <div className="p-1.5 font-semibold text-right truncate text-[8.8px]">Disc %</div>
-                    <div className="p-1.5 font-semibold text-right truncate text-[8.8px]">Tax</div>
-                    <div className="p-1.5 font-semibold text-right truncate text-[8.8px]">Line Total</div>
+                    <div className="p-1.5 font-semibold truncate text-[10px]">Item</div>
+                    <div className="p-1.5 font-semibold truncate text-[10px]">Description</div>
+                    <div className="p-1.5 font-semibold text-right truncate text-[10px]">PI Qty</div>
+                    <div className="p-1.5 font-semibold text-right truncate text-[10px]">Converted</div>
+                    <div className="p-1.5 font-semibold text-right truncate text-[10px]">Remaining</div>
+                    <div className="p-1.5 font-bold text-right truncate text-[10px] text-primary">SO Qty</div>
+                    <div className="p-1.5 font-semibold text-center truncate text-[10px]">Unit</div>
+                    <div className="p-1.5 font-semibold text-right truncate text-[10px]">Rate</div>
+                    <div className="p-1.5 font-semibold text-right truncate text-[10px]">Disc %</div>
+                    <div className="p-1.5 font-semibold text-right truncate text-[10px]">Tax</div>
+                    <div className="p-1.5 font-semibold text-right truncate text-[10px]">Line Total</div>
                   </div>
                 </div>
 
@@ -300,11 +300,11 @@ export default function SalesOrderFromPiModal({
 
                       return (
                         <div key={item.id} className="grid grid-cols-[18%_13%_8%_8%_8%_9%_7%_8%_7%_7%_7%] w-full bg-white dark:bg-[#161922] hover:bg-zinc-50/50 dark:hover:bg-[#222736] min-w-0 border-b border-zinc-100 dark:border-[#2A2F3D] last:border-0 box-border items-center py-1">
-                          <div className="p-1.5 min-w-0 font-medium text-zinc-900 dark:text-[#E6E8EE] truncate text-[8.8px]" title={item.itemName}>{item.itemName}</div>
-                          <div className="p-1.5 min-w-0 text-zinc-500 dark:text-[#6B7184] truncate text-[8.8px]" title={item.description}>{item.description || '—'}</div>
-                          <div className="p-1.5 min-w-0 text-right text-zinc-600 dark:text-[#A0A6B5] text-[8.8px]">{item.quantity}</div>
-                          <div className="p-1.5 min-w-0 text-right text-emerald-600 dark:text-emerald-400 font-medium text-[8.8px]">{item.convertedQuantity || 0}</div>
-                          <div className="p-1.5 min-w-0 text-right font-bold text-zinc-800 dark:text-[#E6E8EE] text-[8.8px]">{item.remainingQuantity || 0}</div>
+                          <div className="p-1.5 min-w-0 font-medium text-zinc-900 dark:text-[#E6E8EE] truncate text-[10px]" title={item.itemName}>{item.itemName}</div>
+                          <div className="p-1.5 min-w-0 text-zinc-500 dark:text-[#6B7184] truncate text-[10px]" title={item.description}>{item.description || '—'}</div>
+                          <div className="p-1.5 min-w-0 text-right text-zinc-600 dark:text-[#A0A6B5] text-[10px]">{item.quantity}</div>
+                          <div className="p-1.5 min-w-0 text-right text-emerald-600 dark:text-emerald-400 font-medium text-[10px]">{item.convertedQuantity || 0}</div>
+                          <div className="p-1.5 min-w-0 text-right font-bold text-zinc-800 dark:text-[#E6E8EE] text-[10px]">{item.remainingQuantity || 0}</div>
                           <div className="p-1 min-w-0 relative">
                             <input
                               type="number"
@@ -313,15 +313,15 @@ export default function SalesOrderFromPiModal({
                               step="0.01"
                               value={item.soQuantity}
                               onChange={(e) => handleQuantityChange(index, Number(e.target.value))}
-                              className={`w-full h-7 px-1.5 text-[8.8px] text-right font-bold border rounded focus:outline-none focus:ring-1 focus:ring-primary ${isExceeding ? 'border-red-500 bg-red-50 dark:bg-red-950/20 text-red-700 dark:text-red-400' : 'border-zinc-300 dark:border-[#2A2F3D] bg-white dark:bg-[#1D212C] text-zinc-900 dark:text-[#E6E8EE]'}`}
+                              className={`w-full h-7 px-1.5 text-[10px] text-right font-bold border rounded focus:outline-none focus:ring-1 focus:ring-primary ${isExceeding ? 'border-red-500 bg-red-50 dark:bg-red-950/20 text-red-700 dark:text-red-400' : 'border-zinc-300 dark:border-[#2A2F3D] bg-white dark:bg-[#1D212C] text-zinc-900 dark:text-[#E6E8EE]'}`}
                               disabled={(item.remainingQuantity || 0) <= 0}
                             />
                           </div>
-                          <div className="p-1.5 min-w-0 text-center text-zinc-600 dark:text-[#A0A6B5] text-[8.8px] uppercase">{item.unit || 'PCS'}</div>
-                          <div className="p-1.5 min-w-0 text-right text-zinc-700 dark:text-[#A0A6B5] text-[8.8px]">{item.unitPrice}</div>
-                          <div className="p-1.5 min-w-0 text-right text-zinc-600 dark:text-[#A0A6B5] text-[8.8px]">{item.discountPercent || 0}</div>
-                          <div className="p-1.5 min-w-0 text-right text-zinc-700 dark:text-[#A0A6B5] text-[8.8px]">{taxAmt.toFixed(2)}</div>
-                          <div className="p-1.5 min-w-0 text-right font-semibold text-zinc-900 dark:text-[#E6E8EE] text-[8.8px]">{lineTotal.toFixed(2)}</div>
+                          <div className="p-1.5 min-w-0 text-center text-zinc-600 dark:text-[#A0A6B5] text-[10px] uppercase">{item.unit || 'PCS'}</div>
+                          <div className="p-1.5 min-w-0 text-right text-zinc-700 dark:text-[#A0A6B5] text-[10px]">{item.unitPrice}</div>
+                          <div className="p-1.5 min-w-0 text-right text-zinc-600 dark:text-[#A0A6B5] text-[10px]">{item.discountPercent || 0}</div>
+                          <div className="p-1.5 min-w-0 text-right text-zinc-700 dark:text-[#A0A6B5] text-[10px]">{taxAmt.toFixed(2)}</div>
+                          <div className="p-1.5 min-w-0 text-right font-semibold text-zinc-900 dark:text-[#E6E8EE] text-[10px]">{lineTotal.toFixed(2)}</div>
                         </div>
                       );
                     })}
@@ -336,7 +336,7 @@ export default function SalesOrderFromPiModal({
                     </div>
 
                     <div className="space-y-2">
-                      <div className="flex justify-between items-center text-[9.6px]">
+                      <div className="flex justify-between items-center text-[11px]">
                         <span className="text-zinc-600 dark:text-[#A0A6B5] font-medium">Sub Total</span>
                         <span className="font-semibold text-zinc-800 dark:text-[#E6E8EE]">
                           {new Intl.NumberFormat('en-IN', { style: 'currency', currency }).format(calculatedTotals.subtotal)}
@@ -344,7 +344,7 @@ export default function SalesOrderFromPiModal({
                       </div>
 
                       {calculatedTotals.discount > 0 && (
-                        <div className="flex justify-between items-center text-[9.6px]">
+                        <div className="flex justify-between items-center text-[11px]">
                           <span className="text-emerald-600 dark:text-emerald-400 font-medium">Discount</span>
                           <span className="font-semibold text-emerald-600 dark:text-emerald-400">
                             -{new Intl.NumberFormat('en-IN', { style: 'currency', currency }).format(calculatedTotals.discount)}
@@ -352,7 +352,7 @@ export default function SalesOrderFromPiModal({
                         </div>
                       )}
 
-                      <div className="flex justify-between items-center text-[9.6px]">
+                      <div className="flex justify-between items-center text-[11px]">
                         <span className="text-zinc-600 dark:text-[#A0A6B5] font-medium">Taxable Amount</span>
                         <span className="font-semibold text-zinc-800 dark:text-[#E6E8EE]">
                           {new Intl.NumberFormat('en-IN', { style: 'currency', currency }).format(calculatedTotals.taxableAmount)}
@@ -360,7 +360,7 @@ export default function SalesOrderFromPiModal({
                       </div>
 
                       {calculatedTotals.cgst > 0 && (
-                        <div className="flex justify-between items-center text-[9.6px]">
+                        <div className="flex justify-between items-center text-[11px]">
                           <span className="text-zinc-500 dark:text-[#6B7184] font-medium ml-4">CGST</span>
                           <span className="font-semibold text-zinc-600 dark:text-[#A0A6B5]">
                             {new Intl.NumberFormat('en-IN', { style: 'currency', currency }).format(calculatedTotals.cgst)}
@@ -369,7 +369,7 @@ export default function SalesOrderFromPiModal({
                       )}
 
                       {calculatedTotals.sgst > 0 && (
-                        <div className="flex justify-between items-center text-[9.6px]">
+                        <div className="flex justify-between items-center text-[11px]">
                           <span className="text-zinc-500 dark:text-[#6B7184] font-medium ml-4">SGST</span>
                           <span className="font-semibold text-zinc-600 dark:text-[#A0A6B5]">
                             {new Intl.NumberFormat('en-IN', { style: 'currency', currency }).format(calculatedTotals.sgst)}
@@ -378,7 +378,7 @@ export default function SalesOrderFromPiModal({
                       )}
 
                       {calculatedTotals.igst > 0 && (
-                        <div className="flex justify-between items-center text-[9.6px]">
+                        <div className="flex justify-between items-center text-[11px]">
                           <span className="text-zinc-500 dark:text-[#6B7184] font-medium ml-4">IGST</span>
                           <span className="font-semibold text-zinc-600 dark:text-[#A0A6B5]">
                             {new Intl.NumberFormat('en-IN', { style: 'currency', currency }).format(calculatedTotals.igst)}
@@ -386,21 +386,21 @@ export default function SalesOrderFromPiModal({
                         </div>
                       )}
 
-                      <div className="flex justify-between items-center text-[9.6px]">
+                      <div className="flex justify-between items-center text-[11px]">
                         <span className="text-zinc-600 dark:text-[#A0A6B5] font-medium">Freight Charges</span>
                         <span className="font-semibold text-zinc-800 dark:text-[#E6E8EE]">
                           {new Intl.NumberFormat('en-IN', { style: 'currency', currency }).format(calculatedTotals.freight)}
                         </span>
                       </div>
 
-                      <div className="flex justify-between items-center text-[9.6px]">
+                      <div className="flex justify-between items-center text-[11px]">
                         <span className="text-zinc-600 dark:text-[#A0A6B5] font-medium">Other Charges</span>
                         <span className="font-semibold text-zinc-800 dark:text-[#E6E8EE]">
                           {new Intl.NumberFormat('en-IN', { style: 'currency', currency }).format(calculatedTotals.other)}
                         </span>
                       </div>
 
-                      <div className="flex justify-between items-center text-[9.6px]">
+                      <div className="flex justify-between items-center text-[11px]">
                         <span className="text-zinc-600 dark:text-[#A0A6B5] font-medium">Round Off</span>
                         <span className="text-zinc-700 dark:text-[#A0A6B5] font-medium">
                           {new Intl.NumberFormat('en-IN', { style: 'currency', currency }).format(calculatedTotals.roundOff)}
@@ -409,7 +409,7 @@ export default function SalesOrderFromPiModal({
 
                       <div className="pt-2.5 border-t border-zinc-200 dark:border-[#2A2F3D] flex justify-between items-center">
                         <span className="text-sm font-bold text-zinc-900 dark:text-[#E6E8EE]">Grand Total</span>
-                        <span className="text-base font-black text-primary">
+                        <span className="text-base font-bold text-primary">
                           {new Intl.NumberFormat('en-IN', { style: 'currency', currency }).format(calculatedTotals.grandTotal)}
                         </span>
                       </div>
@@ -441,7 +441,7 @@ export default function SalesOrderFromPiModal({
                 type="submit"
                 form="so-form"
                 disabled={isLoading}
-                className="px-5 py-2 text-sm font-bold text-white bg-primary rounded-lg hover:bg-primary/90 shadow-sm shadow-primary/20 transition-all active:scale-95 disabled:opacity-50 flex items-center gap-2"
+                className="px-5 py-2 text-sm font-bold text-white bg-primary rounded-lg hover:bg-primary/90 shadow-sm shadow-primary/20 transition-colors active:scale-95 disabled:opacity-50 flex items-center gap-2"
               >
                 {isLoading ? (
                   <>

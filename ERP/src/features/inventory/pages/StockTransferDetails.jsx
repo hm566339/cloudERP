@@ -173,7 +173,7 @@ export default function StockTransferDetails() {
   }
 
   return (
-    <div className="animate-fade-in pb-12 max-w-7xl mx-auto">
+    <div className="animate-fade-in pb-0 w-full">
       {/* Header Actions */}
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6 gap-4">
         <div className="flex items-center gap-3">
@@ -183,14 +183,14 @@ export default function StockTransferDetails() {
           >
             <ArrowLeft size={20} />
           </button>
-          <div className="w-10 h-10 rounded-xl bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] flex items-center justify-center shadow-sm">
+          <div className="w-10 h-10 rounded-none bg-[var(--color-surface)] border border-zinc-200 dark:border-[#2A2F3D] flex items-center justify-center">
             <ArrowLeftRight size={20} className="text-zinc-600" />
           </div>
           <div>
             <h1 className="text-2xl font-bold text-zinc-900 tracking-tight flex items-center gap-3">
               {isNew ? 'New Stock Transfer' : header.transferNo}
               {!isNew && (
-                <span className={`px-2.5 py-0.5 rounded text-[8.8px] font-bold ${
+                <span className={`px-2.5 py-0.5 rounded text-[10px] font-bold ${
                   header.status === 'RECEIVED' ? 'bg-emerald-100 text-emerald-800' :
                   header.status === 'REVERSED' ? 'bg-rose-100 text-rose-800' :
                   header.status === 'DISPATCHED' ? 'bg-blue-100 text-blue-800' :
@@ -248,16 +248,16 @@ export default function StockTransferDetails() {
         </div>
       </div>
 
-      <div className="space-y-6">
+      <div className="space-y-0">
         
         {/* Header Form */}
-        <div className="card p-6 bg-white dark:bg-card-dark shadow-sm border border-zinc-200/80 dark:border-border-dark">
-          <h2 className="text-[10.4px] font-bold text-zinc-800 mb-4 uppercase tracking-wider flex items-center gap-2 border-b border-zinc-100 dark:border-[#2A2F3D] pb-2">
+        <div className="card p-3 bg-white dark:bg-card-dark shadow-sm border border-zinc-200/80 dark:border-border-dark">
+          <h2 className="text-xs font-bold text-zinc-800 mb-4 uppercase tracking-wider flex items-center gap-2 border-b border-zinc-100 dark:border-[#2A2F3D] pb-2">
             Transfer Details
           </h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-0">
             <div>
-              <label className="text-[9.6px] font-bold text-zinc-700 mb-1.5 block">
+              <label className="text-[11px] font-bold text-zinc-700 mb-1.5 block">
                 Transfer No <span className="text-rose-500">*</span>
               </label>
               <input
@@ -266,7 +266,7 @@ export default function StockTransferDetails() {
                 value={header.transferNo}
                 onChange={handleHeaderChange}
                 disabled={!isNew}
-                className={`w-full h-9 px-3 rounded-md border text-[10.4px] bg-zinc-50 transition-all outline-none focus:ring-2 focus:ring-primary/20 ${
+                className={`w-full h-9 px-3 rounded-md border text-xs bg-zinc-50 transition-colors outline-none focus:ring-2 focus:ring-primary/20 ${
                   errors.transferNo ? 'border-rose-300 focus:border-rose-500' : 'border-zinc-200 focus:border-primary'
                 }`}
               />
@@ -274,25 +274,25 @@ export default function StockTransferDetails() {
             </div>
 
             <div>
-              <label className="text-[9.6px] font-bold text-zinc-700 mb-1.5 block">Transfer Date</label>
+              <label className="text-[11px] font-bold text-zinc-700 mb-1.5 block">Transfer Date</label>
               <input
                 type="date"
                 name="transferDate"
                 value={header.transferDate}
                 onChange={handleHeaderChange}
                 disabled={isReadOnly}
-                className="w-full h-9 px-3 rounded-md border border-zinc-200 text-[10.4px] bg-zinc-50 outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 disabled:opacity-70"
+                className="w-full h-9 px-3 rounded-md border border-zinc-200 text-xs bg-zinc-50 outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 disabled:opacity-70"
               />
             </div>
 
             <div>
-              <label className="text-[9.6px] font-bold text-zinc-700 mb-1.5 block">Status</label>
+              <label className="text-[11px] font-bold text-zinc-700 mb-1.5 block">Status</label>
               <select
                 name="status"
                 value={header.status}
                 onChange={handleHeaderChange}
                 disabled={isReadOnly && header.status !== 'DRAFT'} // Allowed to change status to trigger workflows if needed, depending on biz logic. Locking for now if not DRAFT.
-                className="w-full h-9 px-3 rounded-md border border-zinc-200 dark:border-border-dark text-[10.4px] bg-white dark:bg-surface-dark text-zinc-900 dark:text-zinc-100 outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 disabled:bg-zinc-50 disabled:opacity-70"
+                className="w-full h-9 px-3 rounded-md border border-zinc-200 dark:border-border-dark text-xs bg-white dark:bg-surface-dark text-zinc-900 dark:text-zinc-100 outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 disabled:bg-zinc-50 disabled:opacity-70"
               >
                 <option value="DRAFT">Draft</option>
                 <option value="APPROVED">Approved</option>
@@ -303,7 +303,7 @@ export default function StockTransferDetails() {
             </div>
 
             <div>
-              <label className="text-[9.6px] font-bold text-zinc-700 mb-1.5 block">
+              <label className="text-[11px] font-bold text-zinc-700 mb-1.5 block">
                 Source Warehouse ID <span className="text-rose-500">*</span>
               </label>
               <input
@@ -312,7 +312,7 @@ export default function StockTransferDetails() {
                 value={header.sourceWarehouseId}
                 onChange={handleHeaderChange}
                 disabled={isReadOnly}
-                className={`w-full h-9 px-3 rounded-md border text-[10.4px] bg-zinc-50 transition-all outline-none focus:ring-2 focus:ring-primary/20 disabled:opacity-70 ${
+                className={`w-full h-9 px-3 rounded-md border text-xs bg-zinc-50 transition-colors outline-none focus:ring-2 focus:ring-primary/20 disabled:opacity-70 ${
                   errors.sourceWarehouseId ? 'border-rose-300 focus:border-rose-500' : 'border-zinc-200 focus:border-primary'
                 }`}
               />
@@ -320,7 +320,7 @@ export default function StockTransferDetails() {
             </div>
 
             <div>
-              <label className="text-[9.6px] font-bold text-zinc-700 mb-1.5 block">
+              <label className="text-[11px] font-bold text-zinc-700 mb-1.5 block">
                 Destination Warehouse ID <span className="text-rose-500">*</span>
               </label>
               <input
@@ -329,7 +329,7 @@ export default function StockTransferDetails() {
                 value={header.destinationWarehouseId}
                 onChange={handleHeaderChange}
                 disabled={isReadOnly}
-                className={`w-full h-9 px-3 rounded-md border text-[10.4px] bg-zinc-50 transition-all outline-none focus:ring-2 focus:ring-primary/20 disabled:opacity-70 ${
+                className={`w-full h-9 px-3 rounded-md border text-xs bg-zinc-50 transition-colors outline-none focus:ring-2 focus:ring-primary/20 disabled:opacity-70 ${
                   errors.destinationWarehouseId ? 'border-rose-300 focus:border-rose-500' : 'border-zinc-200 focus:border-primary'
                 }`}
               />
@@ -337,7 +337,7 @@ export default function StockTransferDetails() {
             </div>
 
             <div className="lg:col-span-3">
-              <label className="text-[9.6px] font-bold text-zinc-700 mb-1.5 block">Remarks</label>
+              <label className="text-[11px] font-bold text-zinc-700 mb-1.5 block">Remarks</label>
               <input
                 type="text"
                 name="remarks"
@@ -345,7 +345,7 @@ export default function StockTransferDetails() {
                 onChange={handleHeaderChange}
                 disabled={isReadOnly}
                 placeholder="Internal notes or reason for transfer..."
-                className="w-full h-9 px-3 rounded-md border border-zinc-200 text-[10.4px] bg-zinc-50 outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 disabled:opacity-70"
+                className="w-full h-9 px-3 rounded-md border border-zinc-200 text-xs bg-zinc-50 outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 disabled:opacity-70"
               />
             </div>
           </div>
@@ -354,13 +354,13 @@ export default function StockTransferDetails() {
         {/* Lines Table */}
         <div className="card bg-white dark:bg-card-dark shadow-sm border border-zinc-200/80 dark:border-border-dark overflow-hidden flex flex-col min-h-[320px]">
           <div className="p-4 border-b border-zinc-200 flex justify-between items-center bg-zinc-50/50">
-            <h2 className="text-[10.4px] font-bold text-zinc-800 uppercase tracking-wider flex items-center gap-2">
+            <h2 className="text-xs font-bold text-zinc-800 uppercase tracking-wider flex items-center gap-2">
               Transfer Items
             </h2>
             {!isReadOnly && (
               <button 
                 onClick={addLine}
-                className="h-8 px-3 text-[9.6px] font-bold text-primary bg-primary/10 hover:bg-primary/20 rounded-md transition-colors flex items-center gap-1.5"
+                className="h-8 px-3 text-[11px] font-bold text-primary bg-primary/10 hover:bg-primary/20 rounded-md transition-colors flex items-center gap-1.5"
               >
                 <Plus size={14} /> Add Line
               </button>
@@ -369,13 +369,14 @@ export default function StockTransferDetails() {
           
           <div className="flex-1 overflow-x-auto">
             {errors.lines && (
-              <div className="p-3 m-4 bg-rose-50 border border-rose-200 rounded-md text-sm text-rose-600 flex items-center gap-2">
+              <div className="p-3 m-4 bg-rose-50 border border-rose-200 rounded-none text-sm text-rose-600 flex items-center gap-2">
                 <AlertCircle size={16} /> {errors.lines}
               </div>
             )}
+            <div className="erp-table-container">
             <table className="w-full text-left border-collapse min-w-[640px]">
               <thead>
-                <tr className="bg-zinc-50 border-b border-zinc-200 text-[8.8px] uppercase tracking-wider text-zinc-500">
+                <tr className="bg-zinc-50 border-b border-zinc-200 text-[10px] uppercase tracking-wider text-zinc-500">
                     <th className="font-bold py-3 px-4 w-12">#</th>
                   <th className="font-bold py-3 px-4 min-w-[120px]">Product ID *</th>
                   <th className="font-bold py-3 px-4 min-w-[96px]">UOM *</th>
@@ -396,7 +397,7 @@ export default function StockTransferDetails() {
                 ) : (
                   lines.map((line, index) => (
                     <tr key={line._tempId} className="group hover:bg-zinc-50/50 transition-colors">
-                      <td className="py-2 px-4 text-[9.6px] font-medium text-zinc-400">
+                      <td className="py-2 px-4 text-[11px] font-medium text-zinc-400">
                         {index + 1}
                       </td>
                       <td className="py-2 px-4">
@@ -405,7 +406,7 @@ export default function StockTransferDetails() {
                           value={line.productId}
                           onChange={(e) => handleLineChange(index, 'productId', e.target.value)}
                           disabled={isReadOnly}
-                          className={`w-full h-8 px-2 rounded border text-[10.4px] bg-white dark:bg-surface-dark text-zinc-900 dark:text-zinc-100 dark:border-border-dark transition-all outline-none focus:ring-1 focus:ring-primary disabled:bg-transparent disabled:border-transparent ${
+                          className={`w-full h-8 px-2 rounded border text-xs bg-white dark:bg-surface-dark text-zinc-900 dark:text-zinc-100 dark:border-border-dark transition-colors outline-none focus:ring-1 focus:ring-primary disabled:bg-transparent disabled:border-transparent ${
                             errors[`line_${index}_productId`] ? 'border-rose-300' : 'border-zinc-200'
                           }`}
                           placeholder="UUID"
@@ -417,7 +418,7 @@ export default function StockTransferDetails() {
                           value={line.uomId}
                           onChange={(e) => handleLineChange(index, 'uomId', e.target.value)}
                           disabled={isReadOnly}
-                          className={`w-full h-8 px-2 rounded border text-[10.4px] bg-white dark:bg-surface-dark text-zinc-900 dark:text-zinc-100 dark:border-border-dark transition-all outline-none focus:ring-1 focus:ring-primary disabled:bg-transparent disabled:border-transparent ${
+                          className={`w-full h-8 px-2 rounded border text-xs bg-white dark:bg-surface-dark text-zinc-900 dark:text-zinc-100 dark:border-border-dark transition-colors outline-none focus:ring-1 focus:ring-primary disabled:bg-transparent disabled:border-transparent ${
                             errors[`line_${index}_uomId`] ? 'border-rose-300' : 'border-zinc-200'
                           }`}
                           placeholder="UUID"
@@ -429,7 +430,7 @@ export default function StockTransferDetails() {
                           value={line.quantity}
                           onChange={(e) => handleLineChange(index, 'quantity', e.target.value)}
                           disabled={isReadOnly}
-                          className={`w-full h-8 px-2 rounded border text-[10.4px] bg-white dark:bg-surface-dark text-zinc-900 dark:text-zinc-100 dark:border-border-dark transition-all outline-none focus:ring-1 focus:ring-primary text-right disabled:bg-transparent disabled:border-transparent ${
+                          className={`w-full h-8 px-2 rounded border text-xs bg-white dark:bg-surface-dark text-zinc-900 dark:text-zinc-100 dark:border-border-dark transition-colors outline-none focus:ring-1 focus:ring-primary text-right disabled:bg-transparent disabled:border-transparent ${
                             errors[`line_${index}_quantity`] ? 'border-rose-300' : 'border-zinc-200'
                           }`}
                         />
@@ -440,7 +441,7 @@ export default function StockTransferDetails() {
                           value={line.unitCost}
                           onChange={(e) => handleLineChange(index, 'unitCost', e.target.value)}
                           disabled={isReadOnly}
-                          className="w-full h-8 px-2 rounded border border-zinc-200 dark:border-border-dark text-[10.4px] bg-white dark:bg-surface-dark text-zinc-900 dark:text-zinc-100 transition-all outline-none focus:border-primary focus:ring-1 focus:ring-primary text-right disabled:bg-transparent disabled:border-transparent"
+                          className="w-full h-8 px-2 rounded border border-zinc-200 dark:border-border-dark text-xs bg-white dark:bg-surface-dark text-zinc-900 dark:text-zinc-100 transition-colors outline-none focus:border-primary focus:ring-1 focus:ring-primary text-right disabled:bg-transparent disabled:border-transparent"
                         />
                       </td>
                       <td className="py-2 px-4">
@@ -449,7 +450,7 @@ export default function StockTransferDetails() {
                           value={line.sourceLocationId}
                           onChange={(e) => handleLineChange(index, 'sourceLocationId', e.target.value)}
                           disabled={isReadOnly}
-                          className="w-full h-8 px-2 rounded border border-zinc-200 dark:border-border-dark text-[10.4px] bg-white dark:bg-surface-dark text-zinc-900 dark:text-zinc-100 transition-all outline-none focus:border-primary focus:ring-1 focus:ring-primary disabled:bg-transparent disabled:border-transparent"
+                          className="w-full h-8 px-2 rounded border border-zinc-200 dark:border-border-dark text-xs bg-white dark:bg-surface-dark text-zinc-900 dark:text-zinc-100 transition-colors outline-none focus:border-primary focus:ring-1 focus:ring-primary disabled:bg-transparent disabled:border-transparent"
                           placeholder="UUID"
                         />
                       </td>
@@ -459,7 +460,7 @@ export default function StockTransferDetails() {
                           value={line.destinationLocationId}
                           onChange={(e) => handleLineChange(index, 'destinationLocationId', e.target.value)}
                           disabled={isReadOnly}
-                          className="w-full h-8 px-2 rounded border border-zinc-200 dark:border-border-dark text-[10.4px] bg-white dark:bg-surface-dark text-zinc-900 dark:text-zinc-100 transition-all outline-none focus:border-primary focus:ring-1 focus:ring-primary disabled:bg-transparent disabled:border-transparent"
+                          className="w-full h-8 px-2 rounded border border-zinc-200 dark:border-border-dark text-xs bg-white dark:bg-surface-dark text-zinc-900 dark:text-zinc-100 transition-colors outline-none focus:border-primary focus:ring-1 focus:ring-primary disabled:bg-transparent disabled:border-transparent"
                           placeholder="UUID"
                         />
                       </td>
@@ -479,6 +480,7 @@ export default function StockTransferDetails() {
                 )}
               </tbody>
             </table>
+            </div>
           </div>
         </div>
 

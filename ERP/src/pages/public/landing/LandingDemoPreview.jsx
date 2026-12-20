@@ -15,7 +15,6 @@ import {
   Pause,
   Play,
   RotateCcw,
-  Sparkles,
   Layers,
   Building2,
   Activity,
@@ -137,14 +136,14 @@ export default function LandingDemoPreview() {
   return (
     <div className="max-w-7xl mx-auto relative group">
       {/* Subtle Floating Satellite Card 1 - Top Right */}
-      <div className="hidden lg:flex items-center gap-2.5 px-3.5 py-2 rounded-2xl bg-[#F6F8FA] dark:bg-[#22262C] border border-[#CBD3DC] dark:border-[#343A43] shadow-md dark:shadow-[0_10px_25px_-5px_rgba(0,0,0,0.5)] absolute -top-5 -right-4 z-20 animate-float-card-1 backdrop-blur-xs text-xs text-[#344454] dark:text-[#E5E7EB] font-semibold transition-colors">
+      <div className="hidden lg:flex items-center gap-2.5 px-3.5 py-2 rounded-2xl bg-[#F6F8FA] dark:bg-[#22262C] border border-[#CBD3DC] dark:border-[#343A43] shadow-md dark:shadow-[0_10px_25px_-5px_rgba(0,0,0,0.5)] absolute -top-5 -right-4 z-20 animate-float-card-1 text-xs text-[#344454] dark:text-[#E5E7EB] font-semibold transition-colors">
         <span className="w-2 h-2 rounded-full bg-[#34B68A] dark:bg-[#34B68A] animate-pulse" />
         <span className="font-mono text-[11px] text-[#475768] dark:text-[#8B9BB4]">Real-Time General Ledger:</span>
         <span className="text-[#344454] dark:text-[#34B68A] font-bold">100% Balanced</span>
       </div>
 
       {/* Subtle Floating Satellite Card 2 - Bottom Left */}
-      <div className="hidden lg:flex items-center gap-2.5 px-3.5 py-2 rounded-2xl bg-[#F6F8FA] dark:bg-[#22262C] border border-[#CBD3DC] dark:border-[#343A43] shadow-md dark:shadow-[0_10px_25px_-5px_rgba(0,0,0,0.5)] absolute -bottom-4 -left-4 z-20 animate-float-card-2 backdrop-blur-xs text-xs text-[#344454] dark:text-[#E5E7EB] font-semibold transition-colors">
+      <div className="hidden lg:flex items-center gap-2.5 px-3.5 py-2 rounded-2xl bg-[#F6F8FA] dark:bg-[#22262C] border border-[#CBD3DC] dark:border-[#343A43] shadow-md dark:shadow-[0_10px_25px_-5px_rgba(0,0,0,0.5)] absolute -bottom-4 -left-4 z-20 animate-float-card-2 text-xs text-[#344454] dark:text-[#E5E7EB] font-semibold transition-colors">
         <ShieldCheck size={14} className="text-[#34B68A] dark:text-[#34B68A]" />
         <span className="font-mono text-[11px] text-[#475768] dark:text-[#8B9BB4]">Statutory Engine:</span>
         <span className="text-[#344454] dark:text-[#34B68A] font-bold">GSTR-1 & 3B Reconciled</span>
@@ -159,7 +158,7 @@ export default function LandingDemoPreview() {
           transform: `perspective(1200px) rotateX(${tilt.rx}deg) rotateY(${tilt.ry}deg)`,
           transition: 'transform 0.25s cubic-bezier(0.2, 0.8, 0.4, 1)'
         }}
-        className="rounded-3xl border border-[#CBD3DC] dark:border-[#343A43] dark:border-t-[#34B68A]/70 bg-[#F6F8FA] dark:bg-[#1C1F24] p-3 sm:p-5 shadow-[0_25px_70px_-15px_rgba(46,61,40,0.18)] dark:shadow-[0_30px_90px_-20px_rgba(0,0,0,0.85),0_0_50px_rgba(16,185,129,0.12)] text-left transition-colors duration-300"
+        className="rounded-2xl border border-[#CBD3DC] dark:border-[#343A43] dark:border-t-[#34B68A]/70 bg-[#F6F8FA] dark:bg-[#1C1F24] p-3 sm:p-5 shadow-[0_25px_70px_-15px_rgba(46,61,40,0.18)] dark:shadow-[0_30px_90px_-20px_rgba(0,0,0,0.85),0_0_50px_rgba(16,185,129,0.12)] text-left transition-colors duration-300"
       >
         {/* Window Header Mock */}
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between pb-3 border-b border-[#CBD3DC] dark:border-[#343A43] text-xs gap-2">
@@ -199,7 +198,7 @@ export default function LandingDemoPreview() {
         <div className="my-2.5 p-2.5 sm:p-3 rounded-2xl bg-[#E2E7EC] dark:bg-[#22262C] border border-[#CBD3DC] dark:border-[#343A43] relative overflow-hidden transition-colors">
           {/* Progress Bar for Current Simulation Step */}
           <div
-            className="absolute bottom-0 left-0 h-0.5 bg-[#344454] dark:bg-[#34B68A] transition-all duration-75"
+            className="absolute bottom-0 left-0 h-0.5 bg-[#344454] dark:bg-[#34B68A] transition-colors duration-75"
             style={{ width: `${simProgress}%` }}
           />
 
@@ -261,7 +260,7 @@ export default function LandingDemoPreview() {
           <button
             type="button"
             onClick={() => setPreviewTab('finance')}
-            className={`px-2.5 py-1.5 rounded-xl font-semibold transition-all flex items-center gap-1.5 whitespace-nowrap cursor-pointer ${
+            className={`px-2.5 py-1.5 rounded-xl font-semibold transition-colors flex items-center gap-1.5 whitespace-nowrap cursor-pointer ${
               previewTab === 'finance'
                 ? 'bg-[#344454] dark:bg-[#34B68A] text-white dark:text-[#17191D] shadow-xs'
                 : 'text-[#475768] dark:text-[#8B9BB4] hover:bg-[#E2E7EC] dark:hover:bg-[#292E35] hover:text-[#344454] dark:hover:text-white'
@@ -272,7 +271,7 @@ export default function LandingDemoPreview() {
           <button
             type="button"
             onClick={() => setPreviewTab('sales')}
-            className={`px-2.5 py-1.5 rounded-xl font-semibold transition-all flex items-center gap-1.5 whitespace-nowrap cursor-pointer ${
+            className={`px-2.5 py-1.5 rounded-xl font-semibold transition-colors flex items-center gap-1.5 whitespace-nowrap cursor-pointer ${
               previewTab === 'sales'
                 ? 'bg-[#344454] dark:bg-[#34B68A] text-white dark:text-[#17191D] shadow-xs'
                 : 'text-[#475768] dark:text-[#8B9BB4] hover:bg-[#E2E7EC] dark:hover:bg-[#292E35] hover:text-[#344454] dark:hover:text-white'
@@ -283,7 +282,7 @@ export default function LandingDemoPreview() {
           <button
             type="button"
             onClick={() => setPreviewTab('inventory')}
-            className={`px-2.5 py-1.5 rounded-xl font-semibold transition-all flex items-center gap-1.5 whitespace-nowrap cursor-pointer ${
+            className={`px-2.5 py-1.5 rounded-xl font-semibold transition-colors flex items-center gap-1.5 whitespace-nowrap cursor-pointer ${
               previewTab === 'inventory'
                 ? 'bg-[#344454] dark:bg-[#34B68A] text-white dark:text-[#17191D] shadow-xs'
                 : 'text-[#475768] dark:text-[#8B9BB4] hover:bg-[#E2E7EC] dark:hover:bg-[#292E35] hover:text-[#344454] dark:hover:text-white'
@@ -294,7 +293,7 @@ export default function LandingDemoPreview() {
           <button
             type="button"
             onClick={() => setPreviewTab('purchase')}
-            className={`px-2.5 py-1.5 rounded-xl font-semibold transition-all flex items-center gap-1.5 whitespace-nowrap cursor-pointer ${
+            className={`px-2.5 py-1.5 rounded-xl font-semibold transition-colors flex items-center gap-1.5 whitespace-nowrap cursor-pointer ${
               previewTab === 'purchase'
                 ? 'bg-[#344454] dark:bg-[#34B68A] text-white dark:text-[#17191D] shadow-xs'
                 : 'text-[#475768] dark:text-[#8B9BB4] hover:bg-[#E2E7EC] dark:hover:bg-[#292E35] hover:text-[#344454] dark:hover:text-white'
@@ -305,7 +304,7 @@ export default function LandingDemoPreview() {
           <button
             type="button"
             onClick={() => setPreviewTab('workflows')}
-            className={`px-2.5 py-1.5 rounded-xl font-semibold transition-all flex items-center gap-1.5 whitespace-nowrap cursor-pointer ${
+            className={`px-2.5 py-1.5 rounded-xl font-semibold transition-colors flex items-center gap-1.5 whitespace-nowrap cursor-pointer ${
               previewTab === 'workflows'
                 ? 'bg-[#344454] dark:bg-[#34B68A] text-white dark:text-[#17191D] shadow-xs'
                 : 'text-[#475768] dark:text-[#8B9BB4] hover:bg-[#E2E7EC] dark:hover:bg-[#292E35] hover:text-[#344454] dark:hover:text-white'
@@ -316,7 +315,7 @@ export default function LandingDemoPreview() {
           <button
             type="button"
             onClick={() => setPreviewTab('gst')}
-            className={`px-2.5 py-1.5 rounded-xl font-semibold transition-all flex items-center gap-1.5 whitespace-nowrap cursor-pointer ${
+            className={`px-2.5 py-1.5 rounded-xl font-semibold transition-colors flex items-center gap-1.5 whitespace-nowrap cursor-pointer ${
               previewTab === 'gst'
                 ? 'bg-[#344454] dark:bg-[#34B68A] text-white dark:text-[#17191D] shadow-xs'
                 : 'text-[#475768] dark:text-[#8B9BB4] hover:bg-[#E2E7EC] dark:hover:bg-[#292E35] hover:text-[#344454] dark:hover:text-white'
@@ -327,7 +326,7 @@ export default function LandingDemoPreview() {
           <button
             type="button"
             onClick={() => setPreviewTab('crm')}
-            className={`px-2.5 py-1.5 rounded-xl font-semibold transition-all flex items-center gap-1.5 whitespace-nowrap cursor-pointer ${
+            className={`px-2.5 py-1.5 rounded-xl font-semibold transition-colors flex items-center gap-1.5 whitespace-nowrap cursor-pointer ${
               previewTab === 'crm'
                 ? 'bg-[#344454] dark:bg-[#34B68A] text-white dark:text-[#17191D] shadow-xs'
                 : 'text-[#475768] dark:text-[#8B9BB4] hover:bg-[#E2E7EC] dark:hover:bg-[#292E35] hover:text-[#344454] dark:hover:text-white'
@@ -338,7 +337,7 @@ export default function LandingDemoPreview() {
           <button
             type="button"
             onClick={() => setPreviewTab('manufacturing')}
-            className={`px-2.5 py-1.5 rounded-xl font-semibold transition-all flex items-center gap-1.5 whitespace-nowrap cursor-pointer ${
+            className={`px-2.5 py-1.5 rounded-xl font-semibold transition-colors flex items-center gap-1.5 whitespace-nowrap cursor-pointer ${
               previewTab === 'manufacturing'
                 ? 'bg-[#344454] dark:bg-[#34B68A] text-white dark:text-[#17191D] shadow-xs'
                 : 'text-[#475768] dark:text-[#8B9BB4] hover:bg-[#E2E7EC] dark:hover:bg-[#292E35] hover:text-[#344454] dark:hover:text-white'
@@ -353,7 +352,7 @@ export default function LandingDemoPreview() {
           <div className="pt-4 space-y-4">
             {/* 4 Animated KPI Cards */}
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3">
-              <div className="p-3.5 rounded-2xl border border-[#CBD3DC] dark:border-[#343A43] bg-white dark:bg-[#22262C] shadow-2xs hover:shadow-sm transition-all">
+              <div className="p-3.5 rounded-2xl border border-[#CBD3DC] dark:border-[#343A43] bg-white dark:bg-[#22262C] shadow-2xs hover:shadow-sm transition-colors">
                 <div className="text-[11px] text-[#475768] dark:text-[#8B9BB4] mb-1">Monthly Sales Revenue</div>
                 <div className="text-base sm:text-lg font-bold text-[#344454] dark:text-[#E5E7EB]">
                   <AnimatedCounter value={4285600} prefix="₹ " />
@@ -363,7 +362,7 @@ export default function LandingDemoPreview() {
                 </div>
               </div>
 
-              <div className="p-3.5 rounded-2xl border border-[#CBD3DC] dark:border-[#343A43] bg-white dark:bg-[#22262C] shadow-2xs hover:shadow-sm transition-all">
+              <div className="p-3.5 rounded-2xl border border-[#CBD3DC] dark:border-[#343A43] bg-white dark:bg-[#22262C] shadow-2xs hover:shadow-sm transition-colors">
                 <div className="text-[11px] text-[#475768] dark:text-[#8B9BB4] mb-1">Accounts Receivable (AR)</div>
                 <div className="text-base sm:text-lg font-bold text-[#344454] dark:text-[#E5E7EB]">
                   <AnimatedCounter value={1840200} prefix="₹ " />
@@ -371,7 +370,7 @@ export default function LandingDemoPreview() {
                 <div className="text-[10px] text-[#475768] dark:text-[#8B9BB4] mt-0.5">88% within credit period</div>
               </div>
 
-              <div className="p-3.5 rounded-2xl border border-[#CBD3DC] dark:border-[#343A43] bg-white dark:bg-[#22262C] shadow-2xs hover:shadow-sm transition-all">
+              <div className="p-3.5 rounded-2xl border border-[#CBD3DC] dark:border-[#343A43] bg-white dark:bg-[#22262C] shadow-2xs hover:shadow-sm transition-colors">
                 <div className="text-[11px] text-[#475768] dark:text-[#8B9BB4] mb-1">Accounts Payable (AP)</div>
                 <div className="text-base sm:text-lg font-bold text-[#344454] dark:text-[#E5E7EB]">
                   <AnimatedCounter value={915400} prefix="₹ " />
@@ -379,7 +378,7 @@ export default function LandingDemoPreview() {
                 <div className="text-[10px] text-[#475768] dark:text-[#8B9BB4] mt-0.5">PO 3-way matched</div>
               </div>
 
-              <div className="p-3.5 rounded-2xl border border-[#CBD3DC] dark:border-[#343A43] bg-white dark:bg-[#22262C] shadow-2xs hover:shadow-sm transition-all">
+              <div className="p-3.5 rounded-2xl border border-[#CBD3DC] dark:border-[#343A43] bg-white dark:bg-[#22262C] shadow-2xs hover:shadow-sm transition-colors">
                 <div className="text-[11px] text-[#475768] dark:text-[#8B9BB4] mb-1">Cash & Bank Balances</div>
                 <div className="text-base sm:text-lg font-bold text-[#344454] dark:text-[#E5E7EB]">
                   <AnimatedCounter value={2672000} prefix="₹ " />

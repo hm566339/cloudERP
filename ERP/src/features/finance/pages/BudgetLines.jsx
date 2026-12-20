@@ -176,7 +176,7 @@ export default function BudgetLines() {
       render: (val, row) => (
         <div>
           <div className="font-semibold text-zinc-900">{row.accountName || '-'}</div>
-          {row.accountCode && <div className="text-[8.8px] text-zinc-500 font-mono mt-0.5">{row.accountCode}</div>}
+          {row.accountCode && <div className="text-[10px] text-zinc-500 font-mono mt-0.5">{row.accountCode}</div>}
         </div>
       )
     },
@@ -293,7 +293,7 @@ export default function BudgetLines() {
       permission: { module: 'BUDGET', action: 'UPDATE' },
       onClick: (row) => handleEdit(row),
       tooltip: 'Edit',
-      className: 'hover:text-indigo-600 hover:bg-indigo-50 dark:hover:bg-indigo-950/30 dark:hover:text-indigo-400'
+      className: 'hover:text-[var(--color-primary)] hover:bg-[var(--color-primary-light)] dark:hover:bg-[var(--color-primary-light)] dark:hover:text-[var(--color-primary)]'
     },
     {
       key: 'delete',
@@ -307,7 +307,7 @@ export default function BudgetLines() {
   ], []);
 
   return (
-    <div className="flex flex-col h-full bg-zinc-50/50 dark:bg-[#0F1117]">
+    <div className="flex flex-col h-full bg-zinc-50/50 dark:bg-[#0F1117] min-w-0 min-h-0">
       <PageHeader
         title="Budget Lines"
         description="Manage budget allocations at the account level"
@@ -321,7 +321,7 @@ export default function BudgetLines() {
       </PageHeader>
 
       {/* Main Content Area */}
-      <div className="flex-1 p-6 overflow-hidden flex flex-col">
+ <div className="flex-1 overflow-hidden flex flex-col min-w-0 min-h-0">
         <DataTable
           selectable
           selectedRows={selectedRows}

@@ -99,7 +99,7 @@ export default function ActionButton({
   } else if (variant === 'outline') {
     variantClass = 'bg-transparent border border-zinc-300 dark:border-[#2A2F3D] text-zinc-700 dark:text-[#E6E8EE] hover:bg-zinc-50 dark:hover:bg-[#222736]';
   } else if (variant === 'indigo') {
-    variantClass = 'bg-indigo-600 hover:bg-indigo-700 dark:bg-[#4C8DFF] dark:hover:bg-[#6AA1FF] text-white shadow-2xs focus:ring-indigo-500';
+    variantClass = 'bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] dark:bg-[#4C8DFF] dark:hover:bg-[#6AA1FF] text-white shadow-2xs focus:ring-[var(--color-primary)]/25';
   } else if (variant === 'emerald' || variant === 'success') {
     variantClass = 'bg-emerald-600 hover:bg-emerald-700 dark:bg-[#34C38F] dark:hover:bg-[#2fb080] text-white shadow-2xs focus:ring-emerald-500';
   }
@@ -117,7 +117,7 @@ export default function ActionButton({
       onClick={disabled || loading ? (e) => e.preventDefault() : onClick}
       disabled={disabled || loading}
       aria-disabled={disabled || loading}
-      className={`inline-flex items-center justify-center gap-2 font-semibold rounded-xl transition-all duration-micro active:scale-[0.98] disabled:opacity-50 disabled:pointer-events-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-1 ${variantClass} ${sizeClass} ${className}`}
+      className={`inline-flex items-center justify-center gap-2 font-semibold rounded-xl transition-colors duration-micro active:scale-[0.98] disabled:opacity-50 disabled:pointer-events-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-1 ${variantClass} ${sizeClass} ${className}`}
       {...rest}
     >
       {loading ? (

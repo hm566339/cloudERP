@@ -36,7 +36,7 @@ const getTypeBadge = (type) => {
     case 'ZONE':
       return 'bg-blue-50 text-blue-700 border-blue-200/80';
     case 'RACK':
-      return 'bg-purple-50 text-purple-700 border-purple-200/80';
+      return 'bg-[var(--color-primary-light)] text-[var(--color-primary)] border-[var(--color-primary)]/40';
     case 'AISLE':
       return 'bg-amber-50 text-amber-700 border-amber-200/80';
     case 'BIN':
@@ -235,7 +235,7 @@ export default function WarehouseLocationManagementPage() {
         setIsFormOpen(true);
       },
       tooltip: 'Edit',
-      className: 'hover:text-indigo-600 hover:bg-indigo-50'
+      className: 'hover:text-[var(--color-primary)] hover:bg-[var(--color-primary-light)]'
     },
     {
       key: 'delete',
@@ -249,7 +249,7 @@ export default function WarehouseLocationManagementPage() {
   ], []);
 
   return (
-    <div className="flex flex-col h-full bg-zinc-50/50 dark:bg-[#0F1117]">
+    <div className="flex flex-col h-full bg-zinc-50/50 dark:bg-[#0F1117] min-w-0 min-h-0">
       <PageHeader
         title="Warehouse Locations"
         description="Manage physical locations, zones, and bins globally"
@@ -267,7 +267,7 @@ export default function WarehouseLocationManagementPage() {
         </RequirePermission>
       </PageHeader>
 
-      <div className="flex-1 p-6 overflow-hidden flex flex-col">
+ <div className="flex-1 overflow-hidden flex flex-col min-w-0 min-h-0">
         <DataTable
           selectable
           selectedRows={selectedRows}

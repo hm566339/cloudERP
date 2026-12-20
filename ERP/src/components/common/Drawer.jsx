@@ -55,7 +55,7 @@ export default function Drawer({
       aria-modal="true"
     >
       {/* Backdrop */}
-      <div
+      <div aria-hidden="true"
         onClick={onClose}
         className="fixed inset-0 bg-zinc-900/50 backdrop-blur-xs transition-opacity animate-fade-in"
       />
@@ -64,7 +64,7 @@ export default function Drawer({
       <div
         className={`fixed inset-y-0 ${
           isRight ? 'right-0' : 'left-0'
-        } w-full ${width} bg-white dark:bg-[#1D212C] shadow-2xl border-l border-zinc-200 dark:border-[#2A2F3D] flex flex-col z-10 transition-transform duration-200 animate-slide-in-right ${className}`}
+        } w-full ${width} bg-white dark:bg-[#1D212C] shadow-sm border-l border-zinc-200 dark:border-[#2A2F3D] flex flex-col z-10 transition-transform duration-200 animate-slide-in-right ${className}`}
       >
         {/* Header */}
         {(title || onClose) && (

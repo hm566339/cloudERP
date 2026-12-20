@@ -141,7 +141,7 @@ export default function ChatThread({
       </div>
 
       {/* Messages Scroll Area */}
-      <div className="flex-1 overflow-y-auto px-5 py-4 space-y-1">
+      <div className="flex-1 overflow-y-auto px-0 py-0 space-y-1">
         {isLoadingMessages ? (
           <div className="flex items-center justify-center h-full text-xs text-zinc-400 gap-2">
             <Loader2 className="w-4 h-4 animate-spin text-[#4C8DFF]" />

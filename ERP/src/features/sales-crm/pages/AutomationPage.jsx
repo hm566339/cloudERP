@@ -131,7 +131,7 @@ export default function AutomationPage() {
           <div className="flex items-center gap-1.5 flex-wrap">
             <span className="font-semibold text-xs text-zinc-900 dark:text-white">{r?.ruleName || val}</span>
             {r?.isSystemDefault && (
-              <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-semibold bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border border-indigo-200/70 dark:border-indigo-800/50">
+              <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-semibold bg-[var(--color-primary-light)] text-[var(--color-primary)] dark:text-[var(--color-primary)] border border-[var(--color-primary)]/40 dark:border-[var(--color-primary)]/40">
                 <Shield size={10} />
                 System Default
               </span>
@@ -216,7 +216,7 @@ export default function AutomationPage() {
             {r?.poolName || val}
           </span>
           {(r?.isSystemDefault || r?.isDefault) && (
-            <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-semibold bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border border-indigo-200/70 dark:border-indigo-800/50">
+            <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-semibold bg-[var(--color-primary-light)] text-[var(--color-primary)] dark:text-[var(--color-primary)] border border-[var(--color-primary)]/40 dark:border-[var(--color-primary)]/40">
               <Shield size={10} />
               System Default
             </span>
@@ -352,7 +352,7 @@ export default function AutomationPage() {
   };
 
   return (
-    <div className="flex flex-col h-full bg-zinc-50/50 dark:bg-[#0F1117]">
+    <div className="flex flex-col h-full bg-zinc-50/50 dark:bg-[#0F1117] min-w-0 min-h-0">
       {/* 1. Page Header (Matches Trial Balance specs) */}
       <PageHeader
         title="Sales Automation & Round-Robin Routing"
@@ -365,7 +365,7 @@ export default function AutomationPage() {
                 type="button"
                 disabled={isRestoringDefaults}
                 onClick={handleRestoreDefaults}
-                className="btn-secondary flex items-center gap-1.5 text-xs font-semibold h-8 px-3 rounded-lg border border-indigo-200 dark:border-indigo-800/60 bg-indigo-50/70 dark:bg-indigo-950/40 text-indigo-700 dark:text-indigo-300 hover:bg-indigo-100 dark:hover:bg-indigo-900/50 transition-colors disabled:opacity-50"
+                className="btn-secondary flex items-center gap-1.5 text-xs font-semibold h-8 px-3 rounded-lg border border-[var(--color-primary)]/40 dark:border-[var(--color-primary)]/40 bg-[var(--color-primary-light)]/70 dark:bg-[var(--color-primary-light)] text-[var(--color-primary)] dark:text-[var(--color-primary)] hover:bg-[var(--color-primary-light)] dark:hover:bg-[var(--color-primary-light)] transition-colors disabled:opacity-50"
               >
                 <RotateCcw className={`w-3.5 h-3.5 ${isRestoringDefaults ? 'animate-spin' : ''}`} />
                 <span>{isRestoringDefaults ? 'Restoring...' : 'Restore Defaults'}</span>
@@ -399,7 +399,7 @@ export default function AutomationPage() {
       />
 
       {/* 3. Main Content Area (Matches Trial Balance layout & height) */}
-      <div className="flex-1 p-6 overflow-y-auto flex flex-col gap-5 min-h-0">
+      <div className="flex-1 p-0 overflow-y-auto flex flex-col gap-0 min-h-0">
         <div className="flex-1 flex flex-col min-h-[300px]">
           <div className="flex-1 min-h-[300px]">
             {activeTab === 'rules' && (

@@ -23,28 +23,28 @@ export default function AuditLogsSettings() {
       />
 
       <SettingsCard>
-        <div className="flex flex-col sm:flex-row justify-between items-center gap-4 mb-6">
+        <div className="flex flex-col sm:flex-row justify-between items-center gap-3 mb-3">
           <div className="relative w-full sm:w-64">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-zinc-400" size={16} />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--color-text-muted)]" size={15} />
             <input
               type="text"
               placeholder="Search logs..."
-              className="w-full pl-9 pr-4 py-2 border border-[#D5D8CA] rounded-xl text-sm text-[#2E3D28] placeholder-[#7A8A6E] focus:ring-2 focus:ring-[#2E3D28]/15 focus:border-[#2E3D28] outline-none"
+              className="w-full pl-9 pr-3 py-1.5 border border-[var(--color-border)] rounded-md text-sm text-[var(--color-text-primary)] bg-[var(--color-surface)] placeholder:text-[var(--color-text-muted)] focus:ring-2 focus:ring-[var(--color-primary)]/20 focus:border-[var(--color-primary)] outline-none"
             />
           </div>
           <div className="flex gap-2 w-full sm:w-auto">
-            <button className="flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 py-2 border border-[#D5D8CA] text-[#2E3D28] rounded-xl text-sm hover:bg-[#EDEEE4] dark:hover:bg-[#222736] transition-colors">
-              <Filter size={16} /> Filter
+            <button type="button" className="flex-1 sm:flex-none flex items-center justify-center gap-1.5 px-3 py-1.5 border border-[var(--color-border)] text-[var(--color-text-primary)] rounded-md text-xs font-medium hover:bg-[var(--color-surface-2)] transition-colors cursor-pointer">
+              <Filter size={14} /> Filter
             </button>
-            <button className="flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 py-2 bg-[#2E3D28] text-white rounded-xl text-sm hover:bg-[#3C4E34] transition-colors">
-              <Download size={16} /> Export
+            <button type="button" className="flex-1 sm:flex-none flex items-center justify-center gap-1.5 px-3 py-1.5 bg-[var(--color-primary)] text-white rounded-md text-xs font-medium hover:bg-[var(--color-primary-hover)] transition-colors cursor-pointer">
+              <Download size={14} /> Export
             </button>
           </div>
         </div>
 
-        <div className="overflow-x-auto min-w-0 max-w-full custom-scrollbar">
+        <div className="erp-table-container overflow-x-auto min-w-0 max-w-full custom-scrollbar">
           <table className="w-full text-sm text-left border-collapse min-w-[540px]" aria-label="Audit Logs Table">
-            <thead className="text-xs font-semibold text-[#2E3D28] bg-[#E2E7D7] uppercase border-b border-[#D5D8CA] sticky top-0 z-10">
+            <thead className="text-xs font-semibold text-[var(--color-text-secondary)] bg-[var(--color-surface-2)] uppercase border-b border-[var(--color-border)] sticky top-0 z-10">
               <tr>
                 <th scope="col" className="px-4 py-3 font-semibold whitespace-nowrap">Action</th>
                 <th scope="col" className="px-4 py-3 font-semibold whitespace-nowrap">User</th>

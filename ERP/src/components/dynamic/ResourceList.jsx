@@ -283,7 +283,7 @@ export default function ResourceList({
             <button
               type="button"
               onClick={refetch}
-              className="mt-4 px-3 py-1.5 text-xs font-semibold text-zinc-900 hover:text-zinc-700 border border-indigo-200 dark:border-indigo-800 rounded-lg"
+              className="mt-4 px-3 py-1.5 text-xs font-semibold text-zinc-900 hover:text-zinc-700 border border-[var(--color-primary)]/40 dark:border-[var(--color-primary)]/40 rounded-lg"
             >
               Try Again
             </button>
@@ -308,9 +308,9 @@ export default function ResourceList({
                             <span className="text-zinc-400">
                               {isSorted ? (
                                 sortDir === 'asc' ? (
-                                  <ArrowUp className="w-3 h-3 text-indigo-600" />
+                                  <ArrowUp className="w-3 h-3 text-[var(--color-primary)]" />
                                 ) : (
-                                  <ArrowDown className="w-3 h-3 text-indigo-600" />
+                                  <ArrowDown className="w-3 h-3 text-[var(--color-primary)]" />
                                 )
                               ) : (
                                 <ArrowUpDown className="w-3 h-3 opacity-40" />
@@ -394,7 +394,7 @@ export default function ResourceList({
                                 <button
                                   type="button"
                                   onClick={() => onViewClick(row)}
-                                  className="p-1 text-zinc-400 hover:text-indigo-600 rounded transition-colors"
+                                  className="p-1 text-zinc-400 hover:text-[var(--color-primary)] rounded transition-colors"
                                   title="View Details"
                                 >
                                   <Eye className="w-4 h-4" />

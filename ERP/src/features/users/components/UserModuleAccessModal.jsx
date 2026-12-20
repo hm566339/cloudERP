@@ -293,7 +293,7 @@ export default function UserModuleAccessModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-zinc-950/60 backdrop-blur-sm p-4">
-      <div className="card max-w-md w-full p-6 space-y-6 animate-slide-up bg-white dark:bg-[#1D212C] rounded-2xl shadow-2xl border border-zinc-200 dark:border-[#2A2F3D]">
+      <div className="card max-w-md w-full p-6 space-y-6 animate-slide-up bg-white dark:bg-[#1D212C] rounded-2xl shadow-sm border border-zinc-200 dark:border-[#2A2F3D]">
         <div className="flex justify-between items-start">
           <div>
             <div className="flex items-center gap-2">
@@ -348,7 +348,7 @@ export default function UserModuleAccessModal({
                 <button
                   type="button"
                   onClick={fetchModalData}
-                  className="mt-2 text-xs text-indigo-600 dark:text-[#4C8DFF] hover:text-indigo-800 font-semibold flex items-center gap-1 cursor-pointer"
+                  className="mt-2 text-xs text-[var(--color-primary)] dark:text-[#4C8DFF] hover:text-[var(--color-primary)] font-semibold flex items-center gap-1 cursor-pointer"
                 >
                   <RefreshCw size={12} /> Refresh
                 </button>
@@ -374,7 +374,7 @@ export default function UserModuleAccessModal({
                         type="button"
                         disabled={isToggling}
                         onClick={() => handleTogglePortalAccess(mod)}
-                        className={`p-3 rounded-xl border text-sm font-medium transition-all text-left cursor-pointer ${
+                        className={`p-3 rounded-xl border text-sm font-medium transition-colors text-left cursor-pointer ${
                           isSelected
                             ? "border-primary bg-primary/5 text-primary ring-1 ring-primary/20 shadow-xs dark:border-[#4C8DFF] dark:bg-[#4C8DFF]/15 dark:text-[#4C8DFF]"
                             : "border-zinc-200 text-zinc-600 hover:border-primary/40 hover:bg-zinc-50 dark:border-[#2A2F3D] dark:text-[#E6E8EE] dark:hover:bg-[#222736]"

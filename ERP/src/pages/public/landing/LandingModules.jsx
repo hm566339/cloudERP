@@ -1,5 +1,5 @@
 import React, { useState, useMemo, useRef, useCallback, useEffect } from 'react';
-import { Check, ArrowRight, Layers, Sparkles, LayoutGrid, ChevronRight } from 'lucide-react';
+import { Check, ArrowRight, Layers, LayoutGrid, ChevronRight } from 'lucide-react';
 import { ERP_MODULES, MODULE_CATEGORIES } from './landingData';
 import { Link } from 'react-router-dom';
 import RevealOnScroll from './RevealOnScroll';
@@ -108,7 +108,7 @@ export default function LandingModules({ selectedModuleId: controlledModuleId, o
                   <Layers size={13} className="text-[#344454] dark:text-[#34B68A]" />
                   <span>Integrated Capabilities • 11 Modules</span>
                 </span>
-                <h2 className="text-2xl sm:text-4xl font-display font-black text-[#344454] dark:text-white tracking-tight">
+                <h2 className="text-2xl sm:text-4xl font-display font-bold text-[#344454] dark:text-white tracking-tight">
                   Complete Enterprise Stack, Zero Silos
                 </h2>
                 <p className="text-xs sm:text-sm text-[#475768] dark:text-[#8B9BB4] mt-1.5 leading-relaxed">
@@ -125,7 +125,7 @@ export default function LandingModules({ selectedModuleId: controlledModuleId, o
                       key={cat.id}
                       type="button"
                       onClick={() => handleCategoryChange(cat.id)}
-                      className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all duration-200 cursor-pointer ${
+                      className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-colors duration-200 cursor-pointer ${
                         isSelected
                           ? 'bg-[#344454] dark:bg-[#34B68A] text-white dark:text-[#17191D] shadow-sm'
                           : 'bg-[#F6F8FA] dark:bg-[#22262C] text-[#475768] dark:text-[#8B9BB4] border border-[#CBD3DC] dark:border-[#343A43] hover:border-[#8B9BB4] dark:hover:border-[#34B68A]/50 hover:text-[#344454] dark:hover:text-white'
@@ -139,7 +139,7 @@ export default function LandingModules({ selectedModuleId: controlledModuleId, o
             </div>
           }
           footer={
-            <div className="mt-4 rounded-3xl bg-[#F6F8FA] dark:bg-[#22262C] border border-[#CBD3DC] dark:border-[#343A43] p-5 sm:p-6 shadow-md dark:shadow-none">
+            <div className="mt-4 rounded-2xl bg-[#F6F8FA] dark:bg-[#22262C] border border-[#CBD3DC] dark:border-[#343A43] p-5 sm:p-6 shadow-md dark:shadow-none">
               <div key={activeModule.id} className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center animate-live-ticker">
                 <div className="lg:col-span-7 space-y-2.5">
                   <div className="flex items-center gap-3">
@@ -221,14 +221,14 @@ export default function LandingModules({ selectedModuleId: controlledModuleId, o
                 key={mod.id}
                 type="button"
                 onClick={() => handleCardSelect(mod.id)}
-                className={`w-[265px] sm:w-[290px] shrink-0 text-left group bg-[#F6F8FA] dark:bg-[#22262C] rounded-2xl border p-4 sm:p-5 transition-all duration-200 flex flex-col justify-between relative overflow-hidden cursor-pointer ${
+                className={`w-[265px] sm:w-[290px] shrink-0 text-left group bg-[#F6F8FA] dark:bg-[#22262C] rounded-2xl border p-4 sm:p-5 transition-colors duration-150 flex flex-col justify-between relative overflow-hidden cursor-pointer ${
                   isSelected
-                    ? 'border-[#34B68A] dark:border-[#34B68A] ring-2 ring-[#34B68A]/20 dark:ring-[#34B68A]/20 shadow-lg -translate-y-1'
-                    : 'border-[#CBD3DC] dark:border-[#343A43] shadow-xs dark:shadow-none hover:shadow-md hover:border-[#8B9BB4] dark:hover:border-[#34B68A]/60 hover:-translate-y-1'
+                    ? 'border-[#34B68A] dark:border-[#34B68A] ring-2 ring-[#34B68A]/20 dark:ring-[#34B68A]/20 shadow-sm'
+                    : 'border-[#CBD3DC] dark:border-[#343A43] hover:border-[#8B9BB4] dark:hover:border-[#34B68A]/60'
                 }`}
               >
                 <div
-                  className={`absolute top-0 left-0 h-1 bg-[#34B68A] dark:bg-[#34B68A] transition-all duration-300 ease-out ${
+                  className={`absolute top-0 left-0 h-1 bg-[#34B68A] dark:bg-[#34B68A] transition-colors duration-300 ease-out ${
                     isSelected ? 'w-full' : 'w-0 group-hover:w-full'
                   }`}
                 />
@@ -236,10 +236,10 @@ export default function LandingModules({ selectedModuleId: controlledModuleId, o
                 <div>
                   <div className="flex items-center justify-between mb-3">
                     <div
-                      className={`w-9 h-9 rounded-xl border flex items-center justify-center transition-all duration-200 ${
+                      className={`w-9 h-9 rounded-xl border flex items-center justify-center transition-colors duration-150 ${
                         isSelected
                           ? 'bg-[#344454] dark:bg-[#34B68A] text-white dark:text-[#17191D] border-transparent'
-                          : 'bg-[#D8DFE6] dark:bg-[#292E35] text-[#344454] dark:text-[#34B68A] border-[#8B9BB4]/40 dark:border-[#343A43] group-hover:scale-105'
+                          : 'bg-[#D8DFE6] dark:bg-[#292E35] text-[#344454] dark:text-[#34B68A] border-[#8B9BB4]/40 dark:border-[#343A43]'
                       }`}
                     >
                       <Icon size={18} />
@@ -272,10 +272,10 @@ export default function LandingModules({ selectedModuleId: controlledModuleId, o
 
         {/* Bottom Module Inclusions Banner */}
         <RevealOnScroll delay={100}>
-          <div className="mt-10 p-6 sm:p-7 rounded-3xl bg-[#F6F8FA] dark:bg-[#22262C] border border-[#CBD3DC] dark:border-[#343A43] flex flex-col sm:flex-row items-center justify-between gap-4 text-center sm:text-left shadow-xs dark:shadow-none">
+          <div className="mt-10 p-6 sm:p-7 rounded-2xl bg-[#F6F8FA] dark:bg-[#22262C] border border-[#CBD3DC] dark:border-[#343A43] flex flex-col sm:flex-row items-center justify-between gap-4 text-center sm:text-left shadow-xs dark:shadow-none">
             <div>
               <h4 className="text-base font-bold text-[#344454] dark:text-white flex items-center justify-center sm:justify-start gap-2">
-                <Sparkles size={16} className="text-[#8B9BB4] dark:text-[#34B68A]" />
+                <LayoutGrid size={16} className="text-[#8B9BB4] dark:text-[#34B68A]" />
                 <span>All 11 Core Modules Are Included in Your 30-Day Free Trial</span>
               </h4>
               <p className="text-xs sm:text-sm text-[#475768] dark:text-[#8B9BB4] mt-0.5">

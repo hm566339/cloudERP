@@ -30,10 +30,10 @@ export default function FinancialSummaryCards({ cards = [] }) {
         return (
           <div
             key={card.id || card.label || idx}
-            className="bg-white dark:bg-[#161922] p-4 rounded-xl border border-zinc-200/90 dark:border-[#2A2F3D] shadow-2xs flex flex-col justify-between transition-all duration-200 hover:shadow-xs hover:border-zinc-300 dark:hover:border-[#3A4154]"
+            className="bg-white dark:bg-[#161922] p-4 rounded-xl border border-zinc-200/90 dark:border-[#2A2F3D] shadow-2xs flex flex-col justify-between transition-colors duration-200 hover:shadow-xs hover:border-zinc-300 dark:hover:border-[#3A4154]"
           >
             <div className="flex items-center justify-between gap-2 mb-2">
-              <span className="text-[9.5px] font-bold text-zinc-500 dark:text-[#A0A6B5] uppercase tracking-wider truncate" title={card.label}>
+              <span className="text-[11px] font-bold text-zinc-500 dark:text-[#A0A6B5] uppercase tracking-wider truncate" title={card.label}>
                 {card.label}
               </span>
               {IconComponent && (
@@ -55,7 +55,7 @@ export default function FinancialSummaryCards({ cards = [] }) {
 
               {card.badge && (
                 <span
-                  className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[9px] font-bold uppercase tracking-wider shrink-0 ${
+                  className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider shrink-0 ${
                     card.badgeType === 'success'
                       ? 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800/40'
                       : card.badgeType === 'danger' || card.badgeType === 'error'

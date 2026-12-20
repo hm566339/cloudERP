@@ -60,10 +60,10 @@ export default function InventorySettingsPage() {
       badge="INVENTORY"
     >
       {/* ── Active Features & Direct Management Shortcuts ── */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-6">
+      <div className="grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-[var(--color-border)] border-b border-[var(--color-border)] bg-[var(--color-surface)]">
         <Link
           to={`${prefix}/inventory/warehouses`}
-          className="p-3.5 bg-[#F7F7F0] dark:bg-[#161922] border border-[#D5D8CA] dark:border-[#2A2F3D] rounded-xl hover:border-zinc-300 dark:hover:border-zinc-600 hover:shadow-xs transition-all flex items-center justify-between group"
+          className="p-3 hover:bg-[var(--color-surface-2)]/50 transition-colors flex items-center justify-between group"
         >
           <div className="flex items-center gap-3">
             <div className="w-8 h-8 rounded-lg bg-amber-50 dark:bg-amber-500/15 text-amber-700 dark:text-amber-400 flex items-center justify-center">
@@ -74,12 +74,12 @@ export default function InventorySettingsPage() {
               <p className="text-[10px] text-[#485942] dark:text-zinc-400">Manage locations & bins</p>
             </div>
           </div>
-          <ArrowRight size={14} className="text-zinc-400 dark:text-zinc-500 group-hover:text-zinc-700 dark:group-hover:text-zinc-300 group-hover:translate-x-0.5 transition-all" />
+          <ArrowRight size={14} className="text-zinc-400 dark:text-zinc-500 group-hover:text-zinc-700 dark:group-hover:text-zinc-300 group-hover:translate-x-0.5 transition-colors" />
         </Link>
 
         <Link
           to={`${prefix}/inventory/unit-of-measures`}
-          className="p-3.5 bg-[#F7F7F0] dark:bg-[#161922] border border-[#D5D8CA] dark:border-[#2A2F3D] rounded-xl hover:border-zinc-300 dark:hover:border-zinc-600 hover:shadow-xs transition-all flex items-center justify-between group"
+          className="p-3 hover:bg-[var(--color-surface-2)]/50 transition-colors flex items-center justify-between group"
         >
           <div className="flex items-center gap-3">
             <div className="w-8 h-8 rounded-lg bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 flex items-center justify-center">
@@ -90,12 +90,12 @@ export default function InventorySettingsPage() {
               <p className="text-[10px] text-[#485942] dark:text-zinc-400">Manage UOM conversions</p>
             </div>
           </div>
-          <ArrowRight size={14} className="text-zinc-400 dark:text-zinc-500 group-hover:text-zinc-700 dark:group-hover:text-zinc-300 group-hover:translate-x-0.5 transition-all" />
+          <ArrowRight size={14} className="text-zinc-400 dark:text-zinc-500 group-hover:text-zinc-700 dark:group-hover:text-zinc-300 group-hover:translate-x-0.5 transition-colors" />
         </Link>
 
         <Link
           to={`${prefix}/inventory/product-categories`}
-          className="p-3.5 bg-[#F7F7F0] dark:bg-[#161922] border border-[#D5D8CA] dark:border-[#2A2F3D] rounded-xl hover:border-zinc-300 dark:hover:border-zinc-600 hover:shadow-xs transition-all flex items-center justify-between group"
+          className="p-3 hover:bg-[var(--color-surface-2)]/50 transition-colors flex items-center justify-between group"
         >
           <div className="flex items-center gap-3">
             <div className="w-8 h-8 rounded-lg bg-blue-50 dark:bg-blue-500/15 text-blue-700 dark:text-blue-400 flex items-center justify-center">
@@ -106,7 +106,7 @@ export default function InventorySettingsPage() {
               <p className="text-[10px] text-[#485942] dark:text-zinc-400">Product classifications</p>
             </div>
           </div>
-          <ArrowRight size={14} className="text-zinc-400 dark:text-zinc-500 group-hover:text-zinc-700 dark:group-hover:text-zinc-300 group-hover:translate-x-0.5 transition-all" />
+          <ArrowRight size={14} className="text-zinc-400 dark:text-zinc-500 group-hover:text-zinc-700 dark:group-hover:text-zinc-300 group-hover:translate-x-0.5 transition-colors" />
         </Link>
       </div>
 

@@ -126,7 +126,7 @@ export default function AuditLogHover({ audit, className = '' }) {
       onMouseEnter={handleMouseEnter}
       onMouseLeave={handleMouseLeave}
       onClick={handleClick}
-      className={`relative inline-flex items-center justify-center w-7 h-7 rounded-lg cursor-pointer text-zinc-400 dark:text-[#A0A6B5] hover:text-indigo-600 dark:hover:text-[#4C8DFF] hover:bg-indigo-50 dark:hover:bg-[#4C8DFF]/15 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/40 ${isOpen ? 'text-indigo-600 bg-indigo-50 dark:text-[#4C8DFF] dark:bg-[#4C8DFF]/15' : ''} ${className}`}
+      className={`relative inline-flex items-center justify-center w-7 h-7 rounded-lg cursor-pointer text-zinc-400 dark:text-[#A0A6B5] hover:text-[var(--color-primary)] dark:hover:text-[#4C8DFF] hover:bg-[var(--color-primary-light)] dark:hover:bg-[#4C8DFF]/15 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/25 ${isOpen ? 'text-[var(--color-primary)] bg-[var(--color-primary-light)] dark:text-[#4C8DFF] dark:bg-[#4C8DFF]/15' : ''} ${className}`}
       title="View Audit Log"
       role="button"
       tabIndex={0}
@@ -150,7 +150,7 @@ export default function AuditLogHover({ audit, className = '' }) {
           {/* Invisible hover bridge to prevent closing when moving from icon to panel */}
           <div className="absolute -inset-8 z-[-1]" />
 
-          <div className="w-64 bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-xl shadow-xl dark:shadow-2xl dark:shadow-black/60 animate-in fade-in zoom-in-95 duration-150 overflow-hidden relative">
+          <div className="w-64 bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-xl shadow-sm shadow-sm dark:shadow-black/60 animate-in fade-in zoom-in-95 duration-150 overflow-hidden relative">
             <div className="px-3 py-2 border-b border-zinc-100 dark:border-[#2A2F3D] bg-zinc-50 dark:bg-[#1D212C] flex items-center justify-between">
               <h4 className="text-[11px] font-semibold text-zinc-800 dark:text-[#E6E8EE] flex items-center gap-1.5 uppercase tracking-wide">
                 <History size={12} className="text-zinc-500 dark:text-[#A0A6B5]" />
@@ -173,7 +173,7 @@ export default function AuditLogHover({ audit, className = '' }) {
                   <div className="absolute -left-[21px] top-1 w-2.5 h-2.5 rounded-full bg-emerald-100 dark:bg-emerald-500/20 border-2 border-white dark:border-[#161922] flex items-center justify-center shadow-xs">
                     <div className="w-1 h-1 rounded-full bg-emerald-500 dark:bg-emerald-400" />
                   </div>
-                  <div className="text-[9.5px] text-zinc-500 dark:text-[#A0A6B5] font-bold mb-1.5 uppercase tracking-wider">Created</div>
+                  <div className="text-[11px] text-zinc-500 dark:text-[#A0A6B5] font-bold mb-1.5 uppercase tracking-wider">Created</div>
                   <div className="bg-zinc-50/70 dark:bg-[#1D212C] rounded-lg border border-zinc-200/80 dark:border-[#2A2F3D] p-2.5 space-y-1.5 hover:border-zinc-300 dark:hover:border-[#3A4154] transition-colors">
                     <div className="flex items-center gap-2 text-[11px] text-zinc-700 dark:text-[#E6E8EE]">
                       <User size={11} className="text-zinc-400 dark:text-[#6B7184] shrink-0" />
@@ -192,7 +192,7 @@ export default function AuditLogHover({ audit, className = '' }) {
                     <div className="absolute -left-[21px] top-1 w-2.5 h-2.5 rounded-full bg-blue-100 dark:bg-[#4C8DFF]/20 border-2 border-white dark:border-[#161922] flex items-center justify-center shadow-xs">
                       <div className="w-1 h-1 rounded-full bg-blue-600 dark:bg-[#4C8DFF]" />
                     </div>
-                    <div className="text-[9.5px] text-zinc-500 dark:text-[#A0A6B5] font-bold mb-1.5 uppercase tracking-wider">Last Updated</div>
+                    <div className="text-[11px] text-zinc-500 dark:text-[#A0A6B5] font-bold mb-1.5 uppercase tracking-wider">Last Updated</div>
                     <div className="bg-zinc-50/70 dark:bg-[#1D212C] rounded-lg border border-zinc-200/80 dark:border-[#2A2F3D] p-2.5 space-y-1.5 hover:border-zinc-300 dark:hover:border-[#3A4154] transition-colors">
                       <div className="flex items-center gap-2 text-[11px] text-zinc-700 dark:text-[#E6E8EE]">
                         <User size={11} className="text-zinc-400 dark:text-[#6B7184] shrink-0" />

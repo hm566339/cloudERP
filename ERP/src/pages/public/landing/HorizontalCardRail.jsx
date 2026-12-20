@@ -229,7 +229,7 @@ export default function HorizontalCardRail({
               onClick={() => scrollByDirection(-1)}
               disabled={!canScrollLeft}
               aria-label="Scroll left"
-              className={`w-8 h-8 rounded-xl border flex items-center justify-center transition-all ${
+              className={`w-8 h-8 rounded-xl border flex items-center justify-center transition-colors ${
                 canScrollLeft
                   ? 'bg-[#F6F8FA] dark:bg-[#22262C] border-[#CBD3DC] dark:border-[#343A43] text-[#344454] dark:text-[#E5E7EB] hover:border-[#34B68A] dark:hover:border-[#34B68A] hover:shadow-sm cursor-pointer'
                   : 'bg-[#F6F8FA]/40 dark:bg-[#22262C]/40 border-[#CBD3DC]/50 dark:border-[#343A43]/40 text-[#9CAAB7] dark:text-[#6D7E8F] cursor-not-allowed'
@@ -242,7 +242,7 @@ export default function HorizontalCardRail({
               onClick={() => scrollByDirection(1)}
               disabled={!canScrollRight}
               aria-label="Scroll right"
-              className={`w-8 h-8 rounded-xl border flex items-center justify-center transition-all ${
+              className={`w-8 h-8 rounded-xl border flex items-center justify-center transition-colors ${
                 canScrollRight
                   ? 'bg-[#F6F8FA] dark:bg-[#22262C] border-[#CBD3DC] dark:border-[#343A43] text-[#344454] dark:text-[#E5E7EB] hover:border-[#34B68A] dark:hover:border-[#34B68A] hover:shadow-sm cursor-pointer'
                   : 'bg-[#F6F8FA]/40 dark:bg-[#22262C]/40 border-[#CBD3DC]/50 dark:border-[#343A43]/40 text-[#9CAAB7] dark:text-[#6D7E8F] cursor-not-allowed'

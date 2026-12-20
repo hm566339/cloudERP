@@ -681,8 +681,8 @@ export default function PurchaseRequisitionForm() {
   const cardTitle = 'text-[8px] font-bold text-zinc-800 dark:text-zinc-200 uppercase tracking-wider';
   const label = 'text-[8px] font-semibold text-zinc-700 dark:text-zinc-300 block mb-1';
   const field = (hasErr = false) =>
-    `input-field w-full h-8 text-[8.8px] text-zinc-700 dark:text-zinc-200 bg-white dark:bg-surface-dark border border-zinc-200 dark:border-border-dark ${hasErr ? 'border-rose-300 dark:border-rose-500' : ''}`;
-  const errText = 'text-[7.2px] text-rose-600 dark:text-rose-400 mt-0.5 font-medium';
+    `input-field w-full h-8 text-[10px] text-zinc-700 dark:text-zinc-200 bg-white dark:bg-surface-dark border border-zinc-200 dark:border-border-dark ${hasErr ? 'border-rose-300 dark:border-rose-500' : ''}`;
+  const errText = 'text-[10px] text-rose-600 dark:text-rose-400 mt-0.5 font-medium';
   const btnSecondary = 'px-4 py-2 text-xs font-semibold text-zinc-600 dark:text-zinc-300 bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-md hover:bg-zinc-50 dark:hover:bg-[#222736] shadow-xs transition-colors flex items-center gap-2';
   const btnPrimary = 'px-4 py-2 text-xs font-bold text-white bg-primary rounded-md hover:bg-primary/90 shadow-xs disabled:opacity-50 disabled:cursor-not-allowed transition-colors flex items-center gap-2';
   const colTemplate = 'grid-cols-[3%_13%_11%_8%_8%_8%_11%_10%_10%_12%_6%]';
@@ -780,11 +780,11 @@ export default function PurchaseRequisitionForm() {
                 <h3 className="text-xs font-bold text-zinc-800 dark:text-zinc-200 uppercase tracking-wider">Request Summary</h3>
               </div>
               <div className="space-y-2">
-                <div className="flex justify-between items-center text-[9.6px]">
+                <div className="flex justify-between items-center text-[11px]">
                   <span className="text-zinc-600 dark:text-zinc-400 font-medium">Total Items</span>
                   <span className="font-semibold text-zinc-800 dark:text-zinc-200">{items.length}</span>
                 </div>
-                <div className="flex justify-between items-center text-[9.6px]">
+                <div className="flex justify-between items-center text-[11px]">
                   <span className="text-zinc-600 dark:text-zinc-400 font-medium">Pending Approval</span>
                   <span className="font-semibold text-zinc-800 dark:text-zinc-200">0</span>
                 </div>
@@ -855,7 +855,7 @@ export default function PurchaseRequisitionForm() {
       ═══════════════════════════════════════════════════════════════════ */}
       {showDiscardModal && (
         <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/40">
-          <div className="w-full max-w-sm bg-white dark:bg-card-dark rounded-xl shadow-xl border border-zinc-200 dark:border-border-dark p-6 animate-fade-in">
+          <div className="w-full max-w-sm bg-white dark:bg-card-dark rounded-xl shadow-sm border border-zinc-200 dark:border-border-dark p-6 animate-fade-in">
             <h2 className="text-base font-semibold text-zinc-900 dark:text-zinc-100">Discard unsaved changes?</h2>
             <p className="mt-2 text-sm text-zinc-500 dark:text-zinc-400">
               Your changes will be lost if you leave without saving.
@@ -883,7 +883,7 @@ export default function PurchaseRequisitionForm() {
       ═══════════════════════════════════════════════════════════════════ */}
       {isCreateProductOpen && (
         <div className="fixed inset-0 z-[400] flex items-center justify-center bg-zinc-900/60 backdrop-blur-sm p-4">
-          <div className="bg-white dark:bg-card-dark w-full max-w-2xl h-[95vh] max-h-[95vh] rounded-xl shadow-2xl flex flex-col overflow-hidden animate-in zoom-in-95 duration-200 border border-zinc-200 dark:border-border-dark">
+          <div className="bg-white dark:bg-card-dark w-full max-w-2xl h-[95vh] max-h-[95vh] rounded-xl shadow-sm flex flex-col overflow-hidden animate-in zoom-in-95 duration-200 border border-zinc-200 dark:border-border-dark">
             <div className="flex justify-between items-center px-5 py-4 border-b border-zinc-200 dark:border-border-dark bg-zinc-50/80 dark:bg-card-dark shrink-0">
               <div className="flex items-center gap-2">
                 <div className="w-8 h-8 rounded-lg bg-zinc-100 dark:bg-surface-dark flex items-center justify-center border border-zinc-200 dark:border-border-dark text-zinc-700 dark:text-zinc-200">

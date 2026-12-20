@@ -741,8 +741,13 @@ const handleConnectAndSync = async (e) => {
                     setIntegrationName(`${ch.name} Lead Ingestion`);
                     setErrorMsg(null);
                   }}
-                  className="p-4 rounded-xl border border-zinc-200 dark:border-[#2A2F3D] bg-white dark:bg-[#161922] hover:border-emerald-500/60 dark:hover:border-emerald-500/60 hover:shadow-md transition-all cursor-pointer flex flex-col justify-between group space-y-3"
-                >
+                  className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40 p-4 rounded-xl border border-zinc-200 dark:border-[#2A2F3D] bg-white dark:bg-[#161922] hover:border-emerald-500/60 dark:hover:border-emerald-500/60 hover:shadow-md transition-colors cursor-pointer flex flex-col justify-between group space-y-3"
+                 role="button" tabIndex={0} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); (() => {
+                    setSelectedChannelCode(ch.code);
+                    setStep('CONFIGURE');
+                    setIntegrationName(`${ch.name} Lead Ingestion`);
+                    setErrorMsg(null);
+                  })(e); } }}>
                   <div className="space-y-2.5">
                     <div className="flex items-start justify-between gap-2">
                       <div className="flex items-center gap-2.5 min-w-0">
@@ -873,12 +878,12 @@ const handleConnectAndSync = async (e) => {
                       type="button"
                       onClick={handleFacebookConnect}
                       disabled={isOAuthLoading || isOAuthUrlLoading}
-                      className="inline-flex items-center gap-2.5 px-4 py-2.5 bg-[#1877F2] hover:bg-[#166fe5] text-white text-xs font-bold rounded-lg shadow-sm transition-all active:scale-95 disabled:opacity-50 cursor-pointer"
+                      className="inline-flex items-center gap-2.5 px-4 py-2.5 bg-[#1877F2] hover:bg-[#166fe5] text-white text-xs font-bold rounded-lg shadow-sm transition-colors active:scale-95 disabled:opacity-50 cursor-pointer"
                     >
                       {isOAuthLoading || isOAuthUrlLoading ? (
                         <RefreshCw className="w-4 h-4 animate-spin" />
                       ) : (
-                        <span className="w-4 h-4 rounded-full bg-white text-[#1877F2] font-black flex items-center justify-center text-[10px]">f</span>
+                        <span className="w-4 h-4 rounded-full bg-white text-[#1877F2] font-bold flex items-center justify-center text-[10px]">f</span>
                       )}
                       <span>{isOAuthLoading || isOAuthUrlLoading ? 'Redirecting to Meta...' : 'Continue with Facebook'}</span>
                     </button>

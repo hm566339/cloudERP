@@ -143,7 +143,7 @@ export default function ProductPriceForm({
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           {/* Product Selector */}
           <div className="sm:col-span-2">
-            <label className="text-[9.6px] font-bold text-zinc-700 mb-1.5 block">
+            <label className="text-[11px] font-bold text-zinc-700 mb-1.5 block">
               Product <span className="text-rose-500">*</span>
             </label>
             <select
@@ -151,7 +151,7 @@ export default function ProductPriceForm({
               value={formData.productId}
               onChange={handleChange}
               disabled={isHistorical}
-              className={`w-full h-9 px-3 rounded-md border dark:border-border-dark text-[11px] bg-white dark:bg-surface-dark text-zinc-900 dark:text-zinc-100 transition-all outline-none focus:ring-2 focus:ring-zinc-900/10 ${
+              className={`w-full h-9 px-3 rounded-md border dark:border-border-dark text-[11px] bg-white dark:bg-surface-dark text-zinc-900 dark:text-zinc-100 transition-colors outline-none focus:ring-2 focus:ring-zinc-900/10 ${
                 errors.productId ? 'border-rose-300 focus:border-rose-500' : 'border-zinc-200 focus:border-zinc-400'
               } ${isHistorical ? 'bg-zinc-100 text-zinc-500 cursor-not-allowed' : 'cursor-pointer'}`}
               autoFocus={!initialData}
@@ -185,7 +185,7 @@ export default function ProductPriceForm({
 
           {/* Price Type */}
           <div>
-            <label className="text-[9.6px] font-bold text-zinc-700 mb-1.5 block">
+            <label className="text-[11px] font-bold text-zinc-700 mb-1.5 block">
               Price Type <span className="text-rose-500">*</span>
             </label>
             <select
@@ -193,7 +193,7 @@ export default function ProductPriceForm({
               value={formData.priceType}
               onChange={handleChange}
               disabled={isHistorical}
-              className={`w-full h-9 px-3 rounded-md border border-zinc-200 dark:border-border-dark text-[11px] bg-white dark:bg-surface-dark text-zinc-900 dark:text-zinc-100 transition-all outline-none focus:border-zinc-400 focus:ring-2 focus:ring-zinc-900/10 ${
+              className={`w-full h-9 px-3 rounded-md border border-zinc-200 dark:border-border-dark text-[11px] bg-white dark:bg-surface-dark text-zinc-900 dark:text-zinc-100 transition-colors outline-none focus:border-zinc-400 focus:ring-2 focus:ring-zinc-900/10 ${
                 isHistorical ? 'bg-zinc-100 text-zinc-500 cursor-not-allowed' : 'cursor-pointer'
               }`}
             >
@@ -207,7 +207,7 @@ export default function ProductPriceForm({
 
           {/* Currency Code */}
           <div>
-            <label className="text-[9.6px] font-bold text-zinc-700 mb-1.5 block">
+            <label className="text-[11px] font-bold text-zinc-700 mb-1.5 block">
               Currency <span className="text-rose-500">*</span>
             </label>
             <div className="flex gap-2">
@@ -220,7 +220,7 @@ export default function ProductPriceForm({
                   }
                 }}
                 disabled={isHistorical}
-                className={`w-28 h-9 px-2.5 rounded-md border border-zinc-200 dark:border-border-dark text-[11px] bg-white dark:bg-surface-dark text-zinc-900 dark:text-zinc-100 transition-all outline-none focus:border-zinc-400 ${
+                className={`w-28 h-9 px-2.5 rounded-md border border-zinc-200 dark:border-border-dark text-[11px] bg-white dark:bg-surface-dark text-zinc-900 dark:text-zinc-100 transition-colors outline-none focus:border-zinc-400 ${
                   isHistorical ? 'bg-zinc-100 text-zinc-500 cursor-not-allowed' : 'cursor-pointer'
                 }`}
               >
@@ -239,7 +239,7 @@ export default function ProductPriceForm({
                 maxLength={10}
                 disabled={isHistorical}
                 placeholder="e.g. INR"
-                className={`flex-1 h-9 px-3 rounded-md border uppercase text-[11px] bg-white dark:bg-surface-dark text-zinc-900 dark:text-zinc-100 dark:border-border-dark transition-all outline-none focus:ring-2 focus:ring-zinc-900/10 ${
+                className={`flex-1 h-9 px-3 rounded-md border uppercase text-[11px] bg-white dark:bg-surface-dark text-zinc-900 dark:text-zinc-100 dark:border-border-dark transition-colors outline-none focus:ring-2 focus:ring-zinc-900/10 ${
                   errors.currencyCode ? 'border-rose-300 focus:border-rose-500' : 'border-zinc-200 focus:border-zinc-400'
                 } ${isHistorical ? 'bg-zinc-100 text-zinc-500 cursor-not-allowed' : ''}`}
               />
@@ -253,7 +253,7 @@ export default function ProductPriceForm({
 
           {/* Price */}
           <div>
-            <label className="text-[9.6px] font-bold text-zinc-700 mb-1.5 block">
+            <label className="text-[11px] font-bold text-zinc-700 mb-1.5 block">
               Price Amount <span className="text-rose-500">*</span>
             </label>
             <div className="relative">
@@ -269,7 +269,7 @@ export default function ProductPriceForm({
                 onChange={handleChange}
                 disabled={isHistorical}
                 placeholder="0.00"
-                className={`w-full h-9 pl-12 pr-3 rounded-md border text-[11px] font-medium bg-white transition-all outline-none focus:ring-2 focus:ring-zinc-900/10 ${
+                className={`w-full h-9 pl-12 pr-3 rounded-md border text-[11px] font-medium bg-white transition-colors outline-none focus:ring-2 focus:ring-zinc-900/10 ${
                   errors.price ? 'border-rose-300 focus:border-rose-500' : 'border-zinc-200 focus:border-zinc-400'
                 } ${isHistorical ? 'bg-zinc-100 text-zinc-500 cursor-not-allowed' : ''}`}
               />
@@ -283,7 +283,7 @@ export default function ProductPriceForm({
 
           {/* Min Quantity */}
           <div>
-            <label className="text-[9.6px] font-bold text-zinc-700 mb-1.5 block">
+            <label className="text-[11px] font-bold text-zinc-700 mb-1.5 block">
               Minimum Quantity <span className="text-rose-500">*</span>
             </label>
             <input
@@ -295,7 +295,7 @@ export default function ProductPriceForm({
               onChange={handleChange}
               disabled={isHistorical}
               placeholder="1"
-              className={`w-full h-9 px-3 rounded-md border dark:border-border-dark text-[11px] bg-white dark:bg-surface-dark text-zinc-900 dark:text-zinc-100 transition-all outline-none focus:ring-2 focus:ring-zinc-900/10 ${
+              className={`w-full h-9 px-3 rounded-md border dark:border-border-dark text-[11px] bg-white dark:bg-surface-dark text-zinc-900 dark:text-zinc-100 transition-colors outline-none focus:ring-2 focus:ring-zinc-900/10 ${
                 errors.minQuantity ? 'border-rose-300 focus:border-rose-500' : 'border-zinc-200 focus:border-zinc-400'
               } ${isHistorical ? 'bg-zinc-100 text-zinc-500 cursor-not-allowed' : ''}`}
             />
@@ -308,7 +308,7 @@ export default function ProductPriceForm({
 
           {/* Effective From */}
           <div>
-            <label className="text-[9.6px] font-bold text-zinc-700 mb-1.5 block">
+            <label className="text-[11px] font-bold text-zinc-700 mb-1.5 block">
               Effective From <span className="text-rose-500">*</span>
             </label>
             <input
@@ -317,7 +317,7 @@ export default function ProductPriceForm({
               value={formData.effectiveFrom}
               onChange={handleChange}
               disabled={isHistorical}
-              className={`w-full h-9 px-3 rounded-md border dark:border-border-dark text-[11px] bg-white dark:bg-surface-dark text-zinc-900 dark:text-zinc-100 transition-all outline-none focus:ring-2 focus:ring-zinc-900/10 ${
+              className={`w-full h-9 px-3 rounded-md border dark:border-border-dark text-[11px] bg-white dark:bg-surface-dark text-zinc-900 dark:text-zinc-100 transition-colors outline-none focus:ring-2 focus:ring-zinc-900/10 ${
                 errors.effectiveFrom ? 'border-rose-300 focus:border-rose-500' : 'border-zinc-200 focus:border-zinc-400'
               } ${isHistorical ? 'bg-zinc-100 text-zinc-500 cursor-not-allowed' : 'cursor-pointer'}`}
             />
@@ -331,17 +331,17 @@ export default function ProductPriceForm({
           {/* Effective To */}
           <div>
             <div className="flex items-center justify-between mb-1.5">
-              <label className="text-[9.6px] font-bold text-zinc-700 block">
+              <label className="text-[11px] font-bold text-zinc-700 block">
                 Effective To
               </label>
-              <span className="text-[9px] text-zinc-400 font-normal">Leave blank for Indefinite</span>
+              <span className="text-[10px] text-zinc-400 font-normal">Leave blank for Indefinite</span>
             </div>
             <input
               type="date"
               name="effectiveTo"
               value={formData.effectiveTo}
               onChange={handleChange}
-              className={`w-full h-9 px-3 rounded-md border dark:border-border-dark text-[11px] bg-white dark:bg-surface-dark text-zinc-900 dark:text-zinc-100 transition-all outline-none focus:ring-2 focus:ring-zinc-900/10 cursor-pointer ${
+              className={`w-full h-9 px-3 rounded-md border dark:border-border-dark text-[11px] bg-white dark:bg-surface-dark text-zinc-900 dark:text-zinc-100 transition-colors outline-none focus:ring-2 focus:ring-zinc-900/10 cursor-pointer ${
                 errors.effectiveTo ? 'border-rose-300 focus:border-rose-500' : 'border-zinc-200 focus:border-zinc-400'
               }`}
             />
@@ -354,7 +354,7 @@ export default function ProductPriceForm({
 
           {/* Status */}
           <div className="sm:col-span-2 border-t border-zinc-100 pt-4 mt-2">
-            <label className="text-[9.6px] font-bold text-zinc-700 mb-2 block">Price Status</label>
+            <label className="text-[11px] font-bold text-zinc-700 mb-2 block">Price Status</label>
             <div className="flex flex-wrap gap-5">
               <label className="flex items-center gap-2 cursor-pointer">
                 <input

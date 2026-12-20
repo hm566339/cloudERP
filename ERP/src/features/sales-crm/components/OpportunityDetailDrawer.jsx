@@ -99,7 +99,7 @@ export default function OpportunityDetailDrawer({
 
   return (
     <div className="fixed inset-0 z-50 flex justify-end bg-black/40 backdrop-blur-[1px]">
-      <div className="w-full max-w-xl bg-white dark:bg-[#161922] h-full shadow-2xl border-l border-zinc-200 dark:border-[#2A2F3D] flex flex-col">
+      <div className="w-full max-w-xl bg-white dark:bg-[#161922] h-full shadow-sm border-l border-zinc-200 dark:border-[#2A2F3D] flex flex-col">
         {/* Header */}
         <div className="px-6 py-4 border-b border-zinc-200 dark:border-[#2A2F3D] flex items-start justify-between gap-4">
           <div className="min-w-0">

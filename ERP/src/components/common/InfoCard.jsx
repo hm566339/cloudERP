@@ -46,12 +46,12 @@ export default function InfoCard({
 }) {
   return (
     <div
-      className={`bg-white dark:bg-[#161922] rounded-xl shadow-sm border border-zinc-200 dark:border-[#2A2F3D] overflow-hidden ${className}`}
+      className={`bg-[var(--color-surface)] rounded-none border border-[var(--color-border)] overflow-hidden ${className}`}
     >
       {/* Card header */}
       {(title || Icon || action) && (
-        <div className="px-4 py-3.5 border-b border-zinc-100 dark:border-[#2A2F3D] bg-zinc-50/50 dark:bg-[#1D212C] flex items-center justify-between gap-3">
-          <h3 className="font-bold text-zinc-800 dark:text-[#E6E8EE] text-[13.5px] tracking-tight">{title}</h3>
+        <div className="px-3 min-h-[42px] py-1.5 border-b border-[var(--color-border)] bg-[var(--color-surface-2)]/50 flex items-center justify-between gap-3">
+          <h3 className="font-semibold text-[var(--color-text-secondary)] text-xs uppercase tracking-wider">{title}</h3>
           {(Icon || action) && (
             <div className="flex items-center gap-2 shrink-0">
               {action}
@@ -59,7 +59,7 @@ export default function InfoCard({
                 <span
                   className={`p-1.5 rounded-lg ${iconBg} ${iconColor} dark:bg-[#161922] dark:text-[#4C8DFF] flex items-center justify-center`}
                 >
-                  <Icon size={15} />
+                  <Icon size={14} />
                 </span>
               )}
             </div>
@@ -68,7 +68,7 @@ export default function InfoCard({
       )}
 
       {/* Card body */}
-      <div className={noPadding ? '' : `p-5 ${bodyClassName}`}>{children}</div>
+      <div className={noPadding ? '' : `p-3 ${bodyClassName}`}>{children}</div>
     </div>
   );
 }
@@ -91,11 +91,11 @@ export function InfoField({ label, value, mono = false, highlight = false, class
 
   return (
     <div className={className}>
-      <p className="text-[8.5px] font-bold uppercase tracking-wider text-zinc-400 dark:text-[#6B7184] mb-0.5">
+      <p className="text-[11px] font-medium text-[var(--color-text-muted)] mb-0.5">
         {label}
       </p>
       <p
-        className={`text-sm font-semibold text-zinc-900 dark:text-[#E6E8EE] mt-0.5 ${
+        className={`text-sm font-semibold text-[var(--color-text-primary)] mt-0.5 ${
           mono ? 'font-mono' : ''
         } ${
           highlight

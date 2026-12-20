@@ -161,19 +161,19 @@ export default function SalesSettings() {
   const activeDocLabel = DOCUMENT_TYPES.find(d => d.value === docType)?.label || 'Quotation';
 
   return (
-    <div className="w-full h-full flex flex-col min-h-0 bg-[#E8E9DF] dark:bg-[#0F1117]">
-      <div className="p-4 sm:p-6 pb-2 shrink-0 w-full">
+    <div className="w-full h-full flex flex-col min-h-0 bg-[var(--color-surface)]">
+      <div className="shrink-0 w-full">
         <SettingsNavbar activeTab="module_account" />
       </div>
       {/* ── Page Header with Document Type Switcher ── */}
       <PageHeader
         title="Sales Settings"
         description="Configure default payment terms, terms & conditions, delivery terms, and warranty terms for sales documents."
-        icon={<Sliders size={20} className="text-[#2E3D28] dark:text-zinc-200" />}
+        icon={<Sliders size={20} className="text-[var(--color-text-primary)]" />}
         border={true}
-        className="shrink-0 bg-[#F7F7F0] dark:bg-[#161922] border-b border-[#D5D8CA] dark:border-[#2A2F3D]"
+        className="shrink-0 bg-[var(--color-surface)] border-b border-[var(--color-border)]"
       >
-        <div className="flex items-center gap-1.5 p-1 bg-[#EDEEE4] dark:bg-[#1D212C] rounded-lg border border-[#D5D8CA] dark:border-[#2A2F3D] overflow-x-auto max-w-full">
+        <div className="flex items-center gap-1 p-0.5 bg-[var(--color-surface-2)] rounded-md border border-[var(--color-border)] overflow-x-auto max-w-full">
           {SALES_SETTINGS_TABS.map(dt => {
             const isSelected = docType === dt.value;
             return (
@@ -181,7 +181,7 @@ export default function SalesSettings() {
                 key={dt.value}
                 type="button"
                 onClick={() => handleSelectTab(dt.value)}
-                className={`px-3 py-1 text-xs font-semibold rounded-md transition-all whitespace-nowrap cursor-pointer ${
+                className={`px-3 py-1 text-xs font-semibold rounded-md transition-colors whitespace-nowrap cursor-pointer ${
                   isSelected
                     ? 'bg-[var(--color-primary)] text-white shadow-2xs'
                     : 'text-[var(--color-text-secondary)] dark:text-zinc-400 hover:text-[var(--color-text-primary)] dark:hover:text-[#E6E8EE] hover:bg-[var(--color-sidebar-hover-bg)]/60 dark:hover:bg-[#222736]'
@@ -195,11 +195,11 @@ export default function SalesSettings() {
       </PageHeader>
 
       {/* ── Content Area ── */}
-      <div className="flex-1 min-h-0 p-4 overflow-y-auto">
+      <div className="flex-1 min-h-0 p-0 overflow-y-auto">
         {isTaxComplianceTab ? (
           <TaxComplianceSettings embedded />
         ) : (
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 h-full min-h-[640px]">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-0 divide-y lg:divide-y-0 lg:divide-x divide-[var(--color-border)] flex-1">
 
           {/* 1. Payment Terms Section */}
           <SectionCard
@@ -214,7 +214,7 @@ export default function SalesSettings() {
             {paymentTerms.map((pt) => (
               <div 
                 key={pt.id} 
-                className="group border border-[#D5D8CA] dark:border-[#2A2F3D] rounded-xl p-3.5 hover:border-[#BAC3A6] dark:hover:border-zinc-700 hover:shadow-2xs transition-all bg-white dark:bg-[#1D212C] relative shrink-0"
+                className="group border border-[#D5D8CA] dark:border-[#2A2F3D] rounded-xl p-3.5 hover:border-[#BAC3A6] dark:hover:border-zinc-700 hover:shadow-2xs transition-colors bg-white dark:bg-[#1D212C] relative shrink-0"
               >
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex-1 min-w-0">
@@ -237,7 +237,7 @@ export default function SalesSettings() {
                       </p>
                     )}
                   </div>
-                  <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity shrink-0 bg-white dark:bg-[#161922] shadow-2xs rounded-lg border border-[#D5D8CA] dark:border-[#2A2F3D] p-0.5">
+                  <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity shrink-0 bg-white dark:bg-[#161922] rounded-none border border-[#D5D8CA] dark:border-[#2A2F3D] p-0.5">
                     <button 
                       onClick={() => setPtModal({ open: true, mode: 'edit', data: pt })} 
                       className="p-1.5 text-[#485942] dark:text-zinc-400 hover:text-[#2E3D28] dark:hover:text-[#E6E8EE] hover:bg-[#DCE2CF]/50 dark:hover:bg-[#222736] rounded-md transition-colors"
@@ -305,7 +305,7 @@ export default function SalesSettings() {
             {deliveryTerms.map((dt) => (
               <div 
                 key={dt.id} 
-                className="group border border-[#D5D8CA] dark:border-[#2A2F3D] rounded-xl p-3.5 hover:border-[#BAC3A6] dark:hover:border-zinc-700 hover:shadow-2xs transition-all bg-white dark:bg-[#1D212C] relative shrink-0"
+                className="group border border-[#D5D8CA] dark:border-[#2A2F3D] rounded-xl p-3.5 hover:border-[#BAC3A6] dark:hover:border-zinc-700 hover:shadow-2xs transition-colors bg-white dark:bg-[#1D212C] relative shrink-0"
               >
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex-1 min-w-0">
@@ -328,7 +328,7 @@ export default function SalesSettings() {
                       </p>
                     )}
                   </div>
-                  <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity shrink-0 bg-white dark:bg-[#161922] shadow-2xs rounded-lg border border-[#D5D8CA] dark:border-[#2A2F3D] p-0.5">
+                  <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity shrink-0 bg-white dark:bg-[#161922] rounded-none border border-[#D5D8CA] dark:border-[#2A2F3D] p-0.5">
                     <button 
                       onClick={() => setDtModal({ open: true, mode: 'edit', data: dt })} 
                       className="p-1.5 text-[#485942] dark:text-zinc-400 hover:text-[#2E3D28] dark:hover:text-[#E6E8EE] hover:bg-[#DCE2CF]/50 dark:hover:bg-[#222736] rounded-md transition-colors"
@@ -369,7 +369,7 @@ export default function SalesSettings() {
             {warrantyTerms.map((wt) => (
               <div 
                 key={wt.id} 
-                className="group border border-[#D5D8CA] dark:border-[#2A2F3D] rounded-xl p-3.5 hover:border-[#BAC3A6] dark:hover:border-zinc-700 hover:shadow-2xs transition-all bg-white dark:bg-[#1D212C] relative shrink-0"
+                className="group border border-[#D5D8CA] dark:border-[#2A2F3D] rounded-xl p-3.5 hover:border-[#BAC3A6] dark:hover:border-zinc-700 hover:shadow-2xs transition-colors bg-white dark:bg-[#1D212C] relative shrink-0"
               >
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex-1 min-w-0">
@@ -392,7 +392,7 @@ export default function SalesSettings() {
                       </p>
                     )}
                   </div>
-                  <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity shrink-0 bg-white dark:bg-[#161922] shadow-2xs rounded-lg border border-[#D5D8CA] dark:border-[#2A2F3D] p-0.5">
+                  <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity shrink-0 bg-white dark:bg-[#161922] rounded-none border border-[#D5D8CA] dark:border-[#2A2F3D] p-0.5">
                     <button 
                       onClick={() => setWtModal({ open: true, mode: 'edit', data: wt })} 
                       className="p-1.5 text-[#485942] dark:text-zinc-400 hover:text-[#2E3D28] dark:hover:text-[#E6E8EE] hover:bg-[#DCE2CF]/50 dark:hover:bg-[#222736] rounded-md transition-colors"
@@ -502,9 +502,9 @@ export default function SalesSettings() {
  */
 function SectionCard({ title, subtitle, icon, count, isLoading, onAdd, emptyMessage, children }) {
   return (
-    <div className="bg-[var(--color-surface)] dark:bg-[#161922] border border-[var(--color-border)] dark:border-[#2A2F3D] rounded-2xl shadow-2xs flex flex-col h-full min-h-[300px] overflow-hidden">
+    <div className="bg-[var(--color-surface)] dark:bg-[#161922] border-b border-[var(--color-border)] dark:border-[#2A2F3D] rounded-none flex flex-col h-full min-h-[280px] overflow-hidden">
       {/* Card Header */}
-      <div className="px-5 py-3.5 border-b border-[var(--color-border)] dark:border-[#2A2F3D] flex items-center justify-between bg-[var(--color-surface-2)]/60 dark:bg-[#1D212C]/60 shrink-0">
+      <div className="px-3 py-2.5 border-b border-[var(--color-border)] dark:border-[#2A2F3D] flex items-center justify-between bg-[var(--color-surface-2)]/60 dark:bg-[#1D212C]/60 shrink-0">
         <div className="flex items-center gap-2.5 min-w-0">
           <div className="w-8 h-8 rounded-lg bg-[var(--color-surface-2)] dark:bg-[#161922] text-[var(--color-text-primary)] dark:text-zinc-300 flex items-center justify-center shrink-0 border border-[var(--color-border)] dark:border-[#2A2F3D]">
             {icon}
@@ -531,20 +531,20 @@ function SectionCard({ title, subtitle, icon, count, isLoading, onAdd, emptyMess
       </div>
 
       {/* Card Content List */}
-      <div className="p-4 flex-1 overflow-y-auto flex flex-col gap-2.5 bg-[#F7F7F0]/40 dark:bg-[#0F1117]/30">
+      <div className="p-0 flex-1 overflow-y-auto flex flex-col gap-2.5 bg-[#F7F7F0]/40 dark:bg-[#0F1117]/30">
         {isLoading ? (
           <div className="flex-1 flex flex-col items-center justify-center text-zinc-400 dark:text-zinc-500 gap-2 py-8">
             <Loader2 size={20} className="animate-spin text-zinc-400 dark:text-zinc-500" />
             <span className="text-xs">Loading items...</span>
           </div>
         ) : count === 0 ? (
-          <div className="flex-1 flex flex-col items-center justify-center text-[#485942] dark:text-zinc-500 text-xs p-6 text-center border-2 border-dashed border-[#D5D8CA] dark:border-[#2A2F3D] rounded-xl bg-white/60 dark:bg-[#161922]/50 my-auto">
-            <FileText size={28} className="mb-2 text-[#7A8A6E] dark:text-zinc-600" />
-            <p className="text-[#485942] dark:text-zinc-400 font-medium">{emptyMessage}</p>
-            <p className="text-[11px] text-[#7A8A6E] dark:text-zinc-500 mt-1">Click "Add" above to create your first preset.</p>
+          <div className="flex-1 flex flex-col items-center justify-center text-[var(--color-text-muted)] text-xs p-6 text-center bg-[var(--color-surface)]">
+            <FileText size={24} className="mb-2 text-[var(--color-text-muted)]" />
+            <p className="text-[var(--color-text-secondary)] font-medium">{emptyMessage}</p>
+            <p className="text-[11px] text-[var(--color-text-muted)] mt-1">Click "Add" above to create your first preset.</p>
           </div>
         ) : (
-          children
+          <div className="p-3 space-y-2">{children}</div>
         )}
       </div>
     </div>
@@ -558,7 +558,7 @@ function TermsConditionItem({ tc, onEdit, onDelete }) {
   const [expanded, setExpanded] = useState(false);
   
   return (
-    <div className="group border border-[#D5D8CA] dark:border-[#2A2F3D] rounded-xl p-3.5 hover:border-[#BAC3A6] dark:hover:border-zinc-700 hover:shadow-2xs transition-all bg-white dark:bg-[#1D212C] relative shrink-0">
+    <div className="group border border-[#D5D8CA] dark:border-[#2A2F3D] rounded-xl p-3.5 hover:border-[#BAC3A6] dark:hover:border-zinc-700 hover:shadow-2xs transition-colors bg-white dark:bg-[#1D212C] relative shrink-0">
       <div className="flex items-start justify-between gap-3">
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2 flex-wrap">
@@ -591,7 +591,7 @@ function TermsConditionItem({ tc, onEdit, onDelete }) {
             </button>
           )}
         </div>
-        <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity shrink-0 bg-white dark:bg-[#161922] shadow-2xs rounded-lg border border-[#D5D8CA] dark:border-[#2A2F3D] p-0.5">
+        <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity shrink-0 bg-white dark:bg-[#161922] rounded-none border border-[#D5D8CA] dark:border-[#2A2F3D] p-0.5">
           <button 
             onClick={() => onEdit(tc)} 
             className="p-1.5 text-[#485942] dark:text-zinc-400 hover:text-[#2E3D28] dark:hover:text-[#E6E8EE] hover:bg-[#DCE2CF]/50 dark:hover:bg-[#222736] rounded-md transition-colors"
@@ -658,13 +658,13 @@ function GenericTermModal({
   };
 
   const modal = (
-    <div 
+    <div aria-hidden="true" 
       className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-zinc-900/50 dark:bg-black/70 backdrop-blur-xs animate-fade-in"
       onClick={(e) => {
         if (e.target === e.currentTarget && !isSubmitting) onClose();
       }}
     >
-      <div className="bg-[#F7F7F0] dark:bg-[#161922] rounded-2xl shadow-2xl w-full max-w-md overflow-hidden border border-[#D5D8CA] dark:border-[#2A2F3D] animate-scale-in">
+      <div className="bg-[#F7F7F0] dark:bg-[#161922] rounded-2xl shadow-sm w-full max-w-md overflow-hidden border border-[#D5D8CA] dark:border-[#2A2F3D] animate-scale-in">
         <div className="px-6 py-4 border-b border-[#D5D8CA] dark:border-[#2A2F3D] flex items-center justify-between bg-[#EDEEE4]/60 dark:bg-[#1D212C]/50">
           <h3 className="text-sm sm:text-base font-bold text-[#2E3D28] dark:text-[#E6E8EE]">
             {mode === 'create' ? `Add ${title}` : `Edit ${title}`}
@@ -688,7 +688,7 @@ function GenericTermModal({
               type="text" 
               value={formData.name} 
               onChange={e => setFormData({ ...formData, name: e.target.value })}
-              className="w-full h-9 px-3 text-xs bg-white dark:bg-[#1D212C] text-[#2E3D28] dark:text-[#E6E8EE] border border-[#D5D8CA] dark:border-[#2A2F3D] rounded-lg focus:outline-none focus:ring-2 focus:ring-[#2E3D28]/15 dark:focus:ring-[#4C8DFF] focus:border-[#2E3D28] dark:focus:border-[#4C8DFF] transition-all"
+              className="w-full h-9 px-3 text-xs bg-white dark:bg-[#1D212C] text-[#2E3D28] dark:text-[#E6E8EE] border border-[#D5D8CA] dark:border-[#2A2F3D] rounded-lg focus:outline-none focus:ring-2 focus:ring-[#2E3D28]/15 dark:focus:ring-[#4C8DFF] focus:border-[#2E3D28] dark:focus:border-[#4C8DFF] transition-colors"
               placeholder={namePlaceholder}
             />
           </div>
@@ -701,7 +701,7 @@ function GenericTermModal({
               rows={3}
               value={formData.description} 
               onChange={e => setFormData({ ...formData, description: e.target.value })}
-              className="w-full px-3 py-2 text-xs bg-white dark:bg-[#1D212C] text-[#2E3D28] dark:text-[#E6E8EE] border border-[#D5D8CA] dark:border-[#2A2F3D] rounded-lg focus:outline-none focus:ring-2 focus:ring-[#2E3D28]/15 dark:focus:ring-[#4C8DFF] focus:border-[#2E3D28] dark:focus:border-[#4C8DFF] transition-all resize-y"
+              className="w-full px-3 py-2 text-xs bg-white dark:bg-[#1D212C] text-[#2E3D28] dark:text-[#E6E8EE] border border-[#D5D8CA] dark:border-[#2A2F3D] rounded-lg focus:outline-none focus:ring-2 focus:ring-[#2E3D28]/15 dark:focus:ring-[#4C8DFF] focus:border-[#2E3D28] dark:focus:border-[#4C8DFF] transition-colors resize-y"
               placeholder={descPlaceholder}
             />
           </div>
@@ -792,13 +792,13 @@ function TermsConditionModal({ mode, initialData, documentType, companyId, onClo
   };
 
   const modal = (
-    <div 
+    <div aria-hidden="true" 
       className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-zinc-900/50 dark:bg-black/70 backdrop-blur-xs animate-fade-in"
       onClick={(e) => {
         if (e.target === e.currentTarget && !isSubmitting) onClose();
       }}
     >
-      <div className="bg-[#F7F7F0] dark:bg-[#161922] rounded-2xl shadow-2xl w-full max-w-xl overflow-hidden border border-[#D5D8CA] dark:border-[#2A2F3D] animate-scale-in">
+      <div className="bg-[#F7F7F0] dark:bg-[#161922] rounded-2xl shadow-sm w-full max-w-xl overflow-hidden border border-[#D5D8CA] dark:border-[#2A2F3D] animate-scale-in">
         <div className="px-6 py-4 border-b border-[#D5D8CA] dark:border-[#2A2F3D] flex items-center justify-between bg-[#EDEEE4]/60 dark:bg-[#1D212C]/50">
           <h3 className="text-sm sm:text-base font-bold text-[#2E3D28] dark:text-[#E6E8EE]">
             {mode === 'create' ? 'Add Terms & Conditions' : 'Edit Terms & Conditions'}
@@ -822,7 +822,7 @@ function TermsConditionModal({ mode, initialData, documentType, companyId, onClo
               type="text" 
               value={formData.title} 
               onChange={e => setFormData({ ...formData, title: e.target.value })}
-              className="w-full h-9 px-3 text-xs bg-white dark:bg-[#1D212C] text-[#2E3D28] dark:text-[#E6E8EE] border border-[#D5D8CA] dark:border-[#2A2F3D] rounded-lg focus:outline-none focus:ring-2 focus:ring-[#2E3D28]/15 dark:focus:ring-[#4C8DFF] focus:border-[#2E3D28] dark:focus:border-[#4C8DFF] transition-all"
+              className="w-full h-9 px-3 text-xs bg-white dark:bg-[#1D212C] text-[#2E3D28] dark:text-[#E6E8EE] border border-[#D5D8CA] dark:border-[#2A2F3D] rounded-lg focus:outline-none focus:ring-2 focus:ring-[#2E3D28]/15 dark:focus:ring-[#4C8DFF] focus:border-[#2E3D28] dark:focus:border-[#4C8DFF] transition-colors"
               placeholder="e.g. Standard Quotation Terms & Conditions"
             />
           </div>
@@ -835,7 +835,7 @@ function TermsConditionModal({ mode, initialData, documentType, companyId, onClo
               rows={8}
               value={formData.content} 
               onChange={e => setFormData({ ...formData, content: e.target.value })}
-              className="w-full px-3 py-2 text-xs bg-white dark:bg-[#1D212C] text-[#2E3D28] dark:text-[#E6E8EE] border border-[#D5D8CA] dark:border-[#2A2F3D] rounded-lg focus:outline-none focus:ring-2 focus:ring-[#2E3D28]/15 dark:focus:ring-[#4C8DFF] focus:border-[#2E3D28] dark:focus:border-[#4C8DFF] font-mono transition-all resize-y"
+              className="w-full px-3 py-2 text-xs bg-white dark:bg-[#1D212C] text-[#2E3D28] dark:text-[#E6E8EE] border border-[#D5D8CA] dark:border-[#2A2F3D] rounded-lg focus:outline-none focus:ring-2 focus:ring-[#2E3D28]/15 dark:focus:ring-[#4C8DFF] focus:border-[#2E3D28] dark:focus:border-[#4C8DFF] font-mono transition-colors resize-y"
               placeholder="1. Payment must be made within the agreed timeline.&#10;2. Delivery is subject to inventory availability.&#10;3. Goods once sold are not returnable without prior approval."
             />
           </div>

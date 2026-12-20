@@ -21,7 +21,7 @@ import { useRoutePath } from "../../../hooks/useRoutePath";
 const fmt = (n) => (n ?? 0).toLocaleString('en-IN', { minimumFractionDigits: 2 });
 
 const EmptyState = ({ title, message, icon: Icon }) => (
-  <div className="flex flex-col items-center justify-center p-12 text-center bg-white dark:bg-[#161922] border border-zinc-100 dark:border-[#2A2F3D] rounded-xl shadow-sm h-full">
+  <div className="flex flex-col items-center justify-center p-12 text-center bg-[var(--color-surface)] border border-zinc-100 dark:border-[#2A2F3D] rounded-none h-full">
     <div className="w-16 h-16 bg-zinc-50 dark:bg-[#1D212C] rounded-full flex items-center justify-center mb-4">
       <Icon size={24} className="text-zinc-400 dark:text-zinc-500" />
     </div>
@@ -146,7 +146,7 @@ export default function JournalEntryDetails() {
   return (
     <div className="flex flex-col h-full bg-zinc-50/50 dark:bg-[#0F1117] -m-6">
       {/* Sticky Header */}
-      <div className="sticky top-0 z-20 flex flex-col md:flex-row md:items-center justify-between gap-4 p-6 bg-white dark:bg-[#161922] border-b border-zinc-200 dark:border-[#2A2F3D] shadow-sm">
+      <div className="sticky top-0 z-20 flex flex-col md:flex-row md:items-center justify-between gap-4 p-3 bg-white dark:bg-[#161922] border-b border-zinc-200 dark:border-[#2A2F3D] shadow-sm">
         <div className="flex items-center gap-4">
           <button
             onClick={() => navigate(-1)}
@@ -162,7 +162,7 @@ export default function JournalEntryDetails() {
               <StatusBadge status={journal.status} />
               <StatusBadge status={journal.isBalanced ? 'BALANCED' : 'UNBALANCED'} />
               {(journal.sourceModule || sourceTx.sourceNumber) && (
-                <span className="px-2.5 py-1 text-[8.8px] font-semibold rounded-md border bg-zinc-100 dark:bg-[#1D212C] text-zinc-700 dark:text-zinc-300 border-zinc-200 dark:border-[#2A2F3D] uppercase">
+                <span className="px-2.5 py-1 text-[10px] font-semibold rounded-md border bg-zinc-100 dark:bg-[#1D212C] text-zinc-700 dark:text-zinc-300 border-zinc-200 dark:border-[#2A2F3D] uppercase">
                   {journal.sourceModule || sourceTx.sourceModule || 'Source Tx'}
                 </span>
               )}
@@ -195,31 +195,31 @@ export default function JournalEntryDetails() {
             </button>
             {showMoreActions && (
               <>
-                <div 
+                <div aria-hidden="true" 
                   className="fixed inset-0 z-30"
                   onClick={() => setShowMoreActions(false)}
                 />
                 <div className="absolute right-0 top-full mt-1 w-56 bg-white dark:bg-[#1D212C] rounded-xl shadow-xl border border-zinc-200 dark:border-[#2A2F3D] py-1.5 z-40">
-                  <button className="w-full text-left px-4 py-2 text-[10.4px] font-medium text-zinc-700 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-[#222736] hover:text-blue-600 dark:hover:text-blue-400 flex items-center gap-2">
+                  <button className="w-full text-left px-4 py-2 text-xs font-medium text-zinc-700 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-[#222736] hover:text-blue-600 dark:hover:text-blue-400 flex items-center gap-2">
                      <Copy size={14} /> Clone Journal
                   </button>
-                  <button className="w-full text-left px-4 py-2 text-[10.4px] font-medium text-zinc-700 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-[#222736] hover:text-blue-600 dark:hover:text-blue-400 flex items-center gap-2">
+                  <button className="w-full text-left px-4 py-2 text-xs font-medium text-zinc-700 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-[#222736] hover:text-blue-600 dark:hover:text-blue-400 flex items-center gap-2">
                     <Building2 size={14} /> View General Ledger
                   </button>
                   <div className="h-px bg-zinc-100 dark:bg-[#2A2F3D] my-1" />
                   
                   {journal.status === 'DRAFT' && (
-                    <button onClick={() => { setShowMoreActions(false); handleAction(postMutation, 'Post'); }} className="w-full text-left px-4 py-2 text-[10.4px] font-medium text-emerald-600 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-950/30 flex items-center gap-2">
+                    <button onClick={() => { setShowMoreActions(false); handleAction(postMutation, 'Post'); }} className="w-full text-left px-4 py-2 text-xs font-medium text-emerald-600 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-950/30 flex items-center gap-2">
                       <CheckSquare size={14} /> Post Journal
                     </button>
                   )}
                   {journal.status === 'POSTED' && (
-                    <button onClick={() => { setShowMoreActions(false); handleAction(reverseMutation, 'Reverse'); }} className="w-full text-left px-4 py-2 text-[10.4px] font-medium text-amber-600 dark:text-amber-400 hover:bg-amber-50 dark:hover:bg-amber-950/30 flex items-center gap-2">
+                    <button onClick={() => { setShowMoreActions(false); handleAction(reverseMutation, 'Reverse'); }} className="w-full text-left px-4 py-2 text-xs font-medium text-amber-600 dark:text-amber-400 hover:bg-amber-50 dark:hover:bg-amber-950/30 flex items-center gap-2">
                       <RotateCcw size={14} /> Reverse Journal
                     </button>
                   )}
                   {journal.status !== 'CANCELLED' && journal.status !== 'REVERSED' && (
-                    <button onClick={() => { setShowMoreActions(false); handleAction(cancelMutation, 'Cancel'); }} className="w-full text-left px-4 py-2 text-[10.4px] font-medium text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/30 flex items-center gap-2">
+                    <button onClick={() => { setShowMoreActions(false); handleAction(cancelMutation, 'Cancel'); }} className="w-full text-left px-4 py-2 text-xs font-medium text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/30 flex items-center gap-2">
                       <XCircle size={14} /> Cancel Journal
                     </button>
                   )}
@@ -231,55 +231,55 @@ export default function JournalEntryDetails() {
       </div>
 
         <div className="flex px-6 md:px-8 border-t border-zinc-200 dark:border-[#2A2F3D] bg-zinc-50/50 dark:bg-[#1D212C] gap-6 overflow-x-auto no-scrollbar">
-          <button onClick={() => setActiveTab('overview')} className={`py-4 text-sm font-bold border-b-2 transition-all flex items-center gap-2 whitespace-nowrap ${activeTab === 'overview' ? 'border-zinc-900 dark:border-blue-500 text-indigo-600 dark:text-blue-400' : 'border-transparent text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200'}`}>
+          <button onClick={() => setActiveTab('overview')} className={`py-4 text-sm font-bold border-b-2 transition-colors flex items-center gap-2 whitespace-nowrap ${activeTab === 'overview' ? 'border-zinc-900 dark:border-blue-500 text-[var(--color-primary)] dark:text-blue-400' : 'border-transparent text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200'}`}>
             <Info size={16} strokeWidth={2.5} /> Overview
           </button>
-          <button onClick={() => setActiveTab('lines')} className={`py-4 text-sm font-bold border-b-2 transition-all flex items-center gap-2 whitespace-nowrap ${activeTab === 'lines' ? 'border-zinc-900 dark:border-blue-500 text-indigo-600 dark:text-blue-400' : 'border-transparent text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200'}`}>
+          <button onClick={() => setActiveTab('lines')} className={`py-4 text-sm font-bold border-b-2 transition-colors flex items-center gap-2 whitespace-nowrap ${activeTab === 'lines' ? 'border-zinc-900 dark:border-blue-500 text-[var(--color-primary)] dark:text-blue-400' : 'border-transparent text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200'}`}>
             <FileText size={16} strokeWidth={2.5} /> Line Items ({journal.lineCount || 0})
           </button>
         </div>
 
-      <div className="flex-1 p-6 flex flex-col lg:flex-row gap-6">
+      <div className="flex-1 p-0 flex flex-col lg:flex-row gap-0">
         {/* Left Sidebar (30%) */}
-        <div className="w-full lg:w-[30%] flex flex-col gap-6">
+        <div className="w-full lg:w-72 xl:w-80 shrink-0 space-y-0 lg:border-r lg:border-[var(--color-border)] bg-[var(--color-surface)]">
           
-          <div className="bg-white dark:bg-[#161922] rounded-xl border border-zinc-200 dark:border-[#2A2F3D] shadow-sm overflow-hidden">
+          <div className="bg-[var(--color-surface)] rounded-none border border-zinc-200 dark:border-[#2A2F3D] overflow-hidden">
             <div className="p-4 border-b border-zinc-100 dark:border-[#2A2F3D] bg-zinc-50/50 dark:bg-[#1D212C]">
               <h3 className="font-semibold text-zinc-800 dark:text-zinc-100 flex items-center gap-2">
                 <Info size={16} className="text-blue-500" /> Journal Summary
               </h3>
             </div>
-            <div className="p-4 space-y-4">
+            <div className="p-4 space-y-0">
               <div>
-                <p className="text-[8px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Voucher No.</p>
+                <p className="text-[11px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Voucher No.</p>
                 <p className="text-sm font-semibold text-zinc-900 dark:text-zinc-100 font-mono">{journal.voucherNumber || journal.voucherNo || '-'}</p>
               </div>
               <div>
-                <p className="text-[8px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Date</p>
+                <p className="text-[11px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Date</p>
                 <p className="text-sm font-medium text-zinc-800 dark:text-zinc-200">{journal.voucherDate ? new Date(journal.voucherDate).toLocaleDateString() : '-'}</p>
               </div>
               <div>
-                <p className="text-[8px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Reference No.</p>
+                <p className="text-[11px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Reference No.</p>
                 <p className="text-sm font-medium text-zinc-800 dark:text-zinc-200">{journal.referenceNumber || journal.referenceNo || '-'}</p>
               </div>
               <div>
-                <p className="text-[8px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Source Module</p>
+                <p className="text-[11px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Source Module</p>
                 <p className="text-sm font-medium text-zinc-800 dark:text-zinc-200">{journal.sourceModule || sourceTx.sourceModule || 'Manual'}</p>
               </div>
               <div>
-                <p className="text-[8px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Source Document</p>
+                <p className="text-[11px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Source Document</p>
                 <p className="text-sm font-medium text-zinc-800 dark:text-zinc-200">{sourceTx.sourceNumber || journal.sourceDocumentId || '-'}</p>
               </div>
               <div>
-                <p className="text-[8px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Currency</p>
+                <p className="text-[11px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Currency</p>
                 <p className="text-sm font-medium text-zinc-800 dark:text-zinc-200">{journal.currency || '-'}</p>
               </div>
               <div>
-                <p className="text-[8px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Exchange Rate</p>
+                <p className="text-[11px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Exchange Rate</p>
                 <p className="text-sm font-medium text-zinc-800 dark:text-zinc-200">{journal.exchangeRate || 1}</p>
               </div>
               <div>
-                <p className="text-[8px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Narration</p>
+                <p className="text-[11px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Narration</p>
                 <p className="text-sm font-medium text-zinc-800 dark:text-zinc-300 bg-zinc-50 dark:bg-[#1D212C] p-2 rounded-md border border-zinc-100 dark:border-[#2A2F3D] whitespace-pre-wrap mt-1">
                   {journal.narration || 'No narration provided.'}
                 </p>
@@ -287,7 +287,7 @@ export default function JournalEntryDetails() {
             </div>
           </div>
 
-          <div className="bg-white dark:bg-[#161922] rounded-xl border border-zinc-200 dark:border-[#2A2F3D] shadow-sm overflow-hidden">
+          <div className="bg-[var(--color-surface)] rounded-none border border-zinc-200 dark:border-[#2A2F3D] overflow-hidden">
             <div className="p-4 border-b border-zinc-100 dark:border-[#2A2F3D] bg-zinc-50/50 dark:bg-[#1D212C]">
               <h3 className="font-semibold text-zinc-800 dark:text-zinc-100 flex items-center gap-2">
                 <FileDigit size={16} className="text-amber-500" /> Quick Actions
@@ -295,17 +295,17 @@ export default function JournalEntryDetails() {
             </div>
             <div className="p-2 flex flex-col">
               {journal.status === 'DRAFT' && (
-                <button onClick={() => setIsEditModalOpen(true)} className="w-full text-left px-4 py-2.5 text-[10.4px] font-medium text-zinc-700 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-[#222736] hover:text-blue-600 dark:hover:text-blue-400 rounded-md transition-colors flex items-center gap-2">
+                <button onClick={() => setIsEditModalOpen(true)} className="w-full text-left px-4 py-2.5 text-xs font-medium text-zinc-700 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-[#222736] hover:text-blue-600 dark:hover:text-blue-400 rounded-md transition-colors flex items-center gap-2">
                   <Edit size={14} /> Edit Journal
                 </button>
               )}
-              <button onClick={() => window.print()} className="w-full text-left px-4 py-2.5 text-[10.4px] font-medium text-zinc-700 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-[#222736] hover:text-blue-600 dark:hover:text-blue-400 rounded-md transition-colors flex items-center gap-2">
+              <button onClick={() => window.print()} className="w-full text-left px-4 py-2.5 text-xs font-medium text-zinc-700 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-[#222736] hover:text-blue-600 dark:hover:text-blue-400 rounded-md transition-colors flex items-center gap-2">
                 <Printer size={14} /> Print Journal
               </button>
-              <button className="w-full text-left px-4 py-2.5 text-[10.4px] font-medium text-zinc-700 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-[#222736] hover:text-blue-600 dark:hover:text-blue-400 rounded-md transition-colors flex items-center gap-2">
+              <button className="w-full text-left px-4 py-2.5 text-xs font-medium text-zinc-700 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-[#222736] hover:text-blue-600 dark:hover:text-blue-400 rounded-md transition-colors flex items-center gap-2">
                 <Download size={14} /> Export PDF
               </button>
-              <button className="w-full text-left px-4 py-2.5 text-[10.4px] font-medium text-zinc-700 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-[#222736] hover:text-blue-600 dark:hover:text-blue-400 rounded-md transition-colors flex items-center gap-2">
+              <button className="w-full text-left px-4 py-2.5 text-xs font-medium text-zinc-700 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-[#222736] hover:text-blue-600 dark:hover:text-blue-400 rounded-md transition-colors flex items-center gap-2">
                 <Building2 size={14} /> View General Ledger
               </button>
             </div>
@@ -313,14 +313,14 @@ export default function JournalEntryDetails() {
         </div>
 
         {/* Main Content (70%) */}
-        <div className="w-full lg:w-[70%] bg-white dark:bg-[#161922] rounded-xl border border-zinc-200 dark:border-[#2A2F3D] shadow-sm flex flex-col overflow-hidden h-[calc(100vh-280px)] min-h-[400px]">
+        <div className="w-full lg:flex-1 min-w-0 space-y-0 bg-[var(--color-surface)] flex flex-col">
           {/* Scrollable Tabs Header */}
           <div className="flex border-b border-zinc-200 dark:border-[#2A2F3D] overflow-x-auto hide-scrollbar bg-zinc-50/50 dark:bg-[#1D212C]">
             {tabs.map(tab => (
               <button
                 key={tab.id}
                 onClick={() => setActiveTab(tab.id)}
-                className={`flex items-center gap-2 px-5 py-3.5 text-[10.4px] font-semibold whitespace-nowrap border-b-2 transition-all ${
+                className={`flex items-center gap-2 px-5 py-3.5 text-xs font-semibold whitespace-nowrap border-b-2 transition-colors ${
                   activeTab === tab.id
                     ? 'border-zinc-900 dark:border-blue-500 text-blue-700 dark:text-blue-400 bg-white dark:bg-[#161922] shadow-[0_-2px_0_0_rgba(37,99,235,0.02)_inset]'
                     : 'border-transparent text-zinc-500 dark:text-zinc-400 hover:text-zinc-800 dark:hover:text-zinc-200 hover:bg-zinc-100/50 dark:hover:bg-[#222736] hover:border-zinc-300 dark:hover:border-zinc-600'
@@ -335,71 +335,71 @@ export default function JournalEntryDetails() {
           </div>
 
           {/* Tab Content Area */}
-          <div className="flex-1 overflow-y-auto p-6 bg-white dark:bg-[#161922]">
+          <div className="flex-1 overflow-y-auto p-3 bg-white dark:bg-[#161922]">
             
             {activeTab === 'overview' && (
-              <div className="space-y-6 animate-in fade-in slide-in-from-bottom-2 duration-300">
+              <div className="space-y-0 animate-in fade-in slide-in-from-bottom-2 duration-300">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   
-                  <div className="border border-zinc-100 dark:border-[#2A2F3D] rounded-xl overflow-hidden shadow-sm">
+                  <div className="border border-zinc-100 dark:border-[#2A2F3D] rounded-none overflow-hidden shadow-sm">
                     <div className="bg-zinc-50/80 dark:bg-[#1D212C] px-4 py-3 border-b border-zinc-100 dark:border-[#2A2F3D] font-semibold text-zinc-800 dark:text-zinc-100 flex items-center gap-2 text-sm">
                       <FileText size={16} className="text-blue-500" /> Journal Information
                     </div>
                     <div className="p-4 grid grid-cols-2 gap-4">
                       <div>
-                        <p className="text-[8px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Voucher No.</p>
+                        <p className="text-[11px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Voucher No.</p>
                         <p className="text-sm font-medium text-zinc-900 dark:text-zinc-100">{journal.voucherNumber || journal.voucherNo || '-'}</p>
                       </div>
                       <div>
-                        <p className="text-[8px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Date</p>
+                        <p className="text-[11px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Date</p>
                         <p className="text-sm font-medium text-zinc-900 dark:text-zinc-100">{journal.voucherDate ? new Date(journal.voucherDate).toLocaleDateString() : '-'}</p>
                       </div>
                       <div>
-                        <p className="text-[8px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Status</p>
+                        <p className="text-[11px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Status</p>
                         <StatusBadge status={journal.status} />
                       </div>
                       <div>
-                        <p className="text-[8px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Reference No.</p>
+                        <p className="text-[11px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Reference No.</p>
                         <p className="text-sm font-medium text-zinc-900 dark:text-zinc-100">{journal.referenceNumber || journal.referenceNo || '-'}</p>
                       </div>
                       <div>
-                        <p className="text-[8px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Total Debit</p>
+                        <p className="text-[11px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Total Debit</p>
                         <p className="text-sm font-bold text-emerald-600 dark:text-emerald-400">{curr} {fmt(totalDebit)}</p>
                       </div>
                       <div>
-                        <p className="text-[8px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Total Credit</p>
+                        <p className="text-[11px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Total Credit</p>
                         <p className="text-sm font-bold text-rose-600 dark:text-rose-400">{curr} {fmt(totalCredit)}</p>
                       </div>
                       <div className="col-span-2 mt-2">
-                        <p className="text-[8px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Narration</p>
+                        <p className="text-[11px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Narration</p>
                         <p className="text-sm text-zinc-700 dark:text-zinc-300 bg-zinc-50 dark:bg-[#1D212C] p-3 rounded-md border border-zinc-100 dark:border-[#2A2F3D]">{journal.narration || 'None'}</p>
                       </div>
                     </div>
                   </div>
 
-                  <div className="border border-zinc-100 dark:border-[#2A2F3D] rounded-xl overflow-hidden shadow-sm">
+                  <div className="border border-zinc-100 dark:border-[#2A2F3D] rounded-none overflow-hidden shadow-sm">
                     <div className="bg-zinc-50/80 dark:bg-[#1D212C] px-4 py-3 border-b border-zinc-100 dark:border-[#2A2F3D] font-semibold text-zinc-800 dark:text-zinc-100 flex items-center gap-2 text-sm">
-                      <Building2 size={16} className="text-indigo-500" /> Company Information
+                      <Building2 size={16} className="text-[var(--color-primary)]" /> Company Information
                     </div>
                     <div className="p-4 grid grid-cols-2 gap-4">
                       <div className="col-span-2">
-                        <p className="text-[8px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Company Name</p>
+                        <p className="text-[11px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Company Name</p>
                         <p className="text-sm font-bold text-zinc-900 dark:text-zinc-100">{companyInfo.companyName || companyInfo.name || '-'}</p>
                       </div>
                       <div>
-                        <p className="text-[8px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Company Code</p>
+                        <p className="text-[11px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Company Code</p>
                         <p className="text-sm font-medium text-zinc-900 dark:text-zinc-100">{companyInfo.companyCode || companyInfo.code || 'N/A'}</p>
                       </div>
                       <div>
-                        <p className="text-[8px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Base Currency</p>
+                        <p className="text-[11px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Base Currency</p>
                         <p className="text-sm font-medium text-zinc-900 dark:text-zinc-100">{companyInfo.baseCurrency || 'INR'}</p>
                       </div>
                       <div>
-                        <p className="text-[8px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">GSTIN</p>
+                        <p className="text-[11px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">GSTIN</p>
                         <p className="text-sm font-medium text-zinc-900 dark:text-zinc-100">{companyInfo.gstin || 'N/A'}</p>
                       </div>
                       <div>
-                        <p className="text-[8px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">PAN</p>
+                        <p className="text-[11px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">PAN</p>
                         <p className="text-sm font-medium text-zinc-900 dark:text-zinc-100">{companyInfo.pan || 'N/A'}</p>
                       </div>
                     </div>
@@ -414,10 +414,10 @@ export default function JournalEntryDetails() {
                 {journalLines.length === 0 ? (
                   <EmptyState title="No Journal Lines" message="There are no line items recorded for this Journal Entry." icon={ListOrdered} />
                 ) : (
-                  <div className="border border-zinc-200 dark:border-[#2A2F3D] rounded-xl overflow-hidden shadow-sm flex-1 flex flex-col">
+                  <div className="border border-zinc-200 dark:border-[#2A2F3D] rounded-none overflow-hidden shadow-sm flex-1 flex flex-col">
                     <div className="overflow-x-auto flex-1">
                       <table className="w-full text-left text-sm whitespace-nowrap">
-                        <thead className="bg-zinc-50 dark:bg-[#1D212C] border-b border-zinc-200 dark:border-[#2A2F3D] text-[8.8px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider sticky top-0 z-10">
+                        <thead className="bg-zinc-50 dark:bg-[#1D212C] border-b border-zinc-200 dark:border-[#2A2F3D] text-[10px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider sticky top-0 z-10">
                           <tr>
                             <th className="px-4 py-3 text-center w-12">#</th>
                             <th className="px-4 py-3">Account Code</th>
@@ -462,7 +462,7 @@ export default function JournalEntryDetails() {
                            </div>
                        </div>
                        {!isBalanced && (
-                          <div className="mt-3 bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800 text-rose-700 dark:text-rose-300 px-4 py-2 rounded-md text-sm font-semibold text-center flex items-center justify-center gap-2">
+                          <div className="mt-3 bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800 text-rose-700 dark:text-rose-300 px-4 py-2 rounded-none text-sm font-semibold text-center flex items-center justify-center gap-2">
                              <XCircle size={16} /> Journal is out of balance by {curr} {fmt(difference)}
                           </div>
                        )}
@@ -477,13 +477,13 @@ export default function JournalEntryDetails() {
                 {journalLines.length === 0 ? (
                   <EmptyState title="No Ledger Data" message="No ledger information available as there are no journal lines." icon={BookOpen} />
                 ) : (
-                  <div className="border border-zinc-100 dark:border-[#2A2F3D] rounded-xl overflow-hidden shadow-sm">
+                  <div className="border border-zinc-100 dark:border-[#2A2F3D] rounded-none overflow-hidden shadow-sm">
                     <div className="bg-zinc-50/80 dark:bg-[#1D212C] px-4 py-3 border-b border-zinc-100 dark:border-[#2A2F3D] font-semibold text-zinc-800 dark:text-zinc-100 flex items-center gap-2 text-sm">
                       <Settings size={16} className="text-blue-500" /> Account Settings & Balances
                     </div>
                     <div className="overflow-x-auto">
                       <table className="w-full text-left text-sm whitespace-nowrap">
-                        <thead className="bg-zinc-50 dark:bg-[#1D212C] border-b border-zinc-200 dark:border-[#2A2F3D] text-[8.8px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider">
+                        <thead className="bg-zinc-50 dark:bg-[#1D212C] border-b border-zinc-200 dark:border-[#2A2F3D] text-[10px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider">
                           <tr>
                             <th className="px-4 py-3">Account Code</th>
                             <th className="px-4 py-3">Account Name</th>
@@ -521,17 +521,17 @@ export default function JournalEntryDetails() {
                 {!sourceTx.sourceNumber && !journal.sourceModule ? (
                   <EmptyState title="No Source Transaction" message="This is a manual journal entry with no related source documents." icon={Network} />
                 ) : (
-                  <div className="border border-zinc-100 dark:border-[#2A2F3D] rounded-xl overflow-hidden shadow-sm max-w-2xl">
+                  <div className="border border-zinc-100 dark:border-[#2A2F3D] rounded-none overflow-hidden shadow-sm max-w-2xl">
                     <div className="bg-zinc-50/80 dark:bg-[#1D212C] px-4 py-3 border-b border-zinc-100 dark:border-[#2A2F3D] font-semibold text-zinc-800 dark:text-zinc-100 flex items-center gap-2 text-sm">
-                      <Network size={16} className="text-indigo-500" /> Source Transaction Details
+                      <Network size={16} className="text-[var(--color-primary)]" /> Source Transaction Details
                     </div>
-                    <div className="p-6 grid grid-cols-2 gap-6">
+                    <div className="p-3 grid grid-cols-2 gap-6">
                       <div>
-                        <p className="text-[8px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Source Module</p>
+                        <p className="text-[11px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Source Module</p>
                         <p className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">{journal.sourceModule || sourceTx.sourceModule || 'Manual'}</p>
                       </div>
                       <div>
-                        <p className="text-[8px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Source Document ID</p>
+                        <p className="text-[11px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Source Document ID</p>
                         <p className="text-sm font-mono font-medium text-blue-600 dark:text-blue-400 hover:underline cursor-pointer">{sourceTx.sourceNumber || journal.sourceDocumentId || '-'}</p>
                       </div>
                     </div>
@@ -542,21 +542,21 @@ export default function JournalEntryDetails() {
             
             {activeTab === 'fiscal' && (
               <div className="animate-in fade-in slide-in-from-bottom-2 duration-300">
-                <div className="border border-zinc-100 dark:border-[#2A2F3D] rounded-xl overflow-hidden shadow-sm max-w-2xl">
+                <div className="border border-zinc-100 dark:border-[#2A2F3D] rounded-none overflow-hidden shadow-sm max-w-2xl">
                   <div className="bg-zinc-50/80 dark:bg-[#1D212C] px-4 py-3 border-b border-zinc-100 dark:border-[#2A2F3D] font-semibold text-zinc-800 dark:text-zinc-100 flex items-center gap-2 text-sm">
-                    <Calendar size={16} className="text-purple-500" /> Fiscal Information
+                    <Calendar size={16} className="text-[var(--color-primary)]" /> Fiscal Information
                   </div>
-                  <div className="p-6 grid grid-cols-2 md:grid-cols-3 gap-6">
+                  <div className="p-3 grid grid-cols-2 md:grid-cols-3 gap-0">
                     <div>
-                      <p className="text-[8px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Fiscal Year</p>
+                      <p className="text-[11px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Fiscal Year</p>
                       <p className="text-sm font-bold text-zinc-900 dark:text-zinc-100">{fiscalInfo.fiscalYear || '-'}</p>
                     </div>
                     <div>
-                      <p className="text-[8px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Accounting Period</p>
+                      <p className="text-[11px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Accounting Period</p>
                       <p className="text-sm font-bold text-zinc-900 dark:text-zinc-100">{fiscalInfo.accountingPeriodName || fiscalInfo.period || '-'}</p>
                     </div>
                     <div>
-                      <p className="text-[8px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Period Status</p>
+                      <p className="text-[11px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Period Status</p>
                       <span className={`px-2 py-1 text-xs font-semibold rounded-md border inline-flex items-center gap-1.5 uppercase ${
                         (fiscalInfo.periodStatus || fiscalInfo.status || '').toUpperCase() === 'OPEN' ? 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800' : 'bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300 border-rose-200 dark:border-rose-800'
                       }`}>
@@ -570,25 +570,25 @@ export default function JournalEntryDetails() {
 
             {activeTab === 'approval' && (
               <div className="animate-in fade-in slide-in-from-bottom-2 duration-300 h-full">
-                 <div className="border border-zinc-100 dark:border-[#2A2F3D] rounded-xl overflow-hidden shadow-sm max-w-3xl">
+                 <div className="border border-zinc-100 dark:border-[#2A2F3D] rounded-none overflow-hidden shadow-sm max-w-3xl">
                   <div className="bg-zinc-50/80 dark:bg-[#1D212C] px-4 py-3 border-b border-zinc-100 dark:border-[#2A2F3D] font-semibold text-zinc-800 dark:text-zinc-100 flex items-center gap-2 text-sm">
                     <CheckSquare size={16} className="text-emerald-500" /> Approval Workflow
                   </div>
-                  <div className="p-6 grid grid-cols-2 md:grid-cols-4 gap-6">
+                  <div className="p-3 grid grid-cols-2 md:grid-cols-4 gap-6">
                     <div>
-                      <p className="text-[8px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Approval Status</p>
+                      <p className="text-[11px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Approval Status</p>
                       <StatusBadge status={approvalInfo.approvalStatus || journal.status} />
                     </div>
                     <div>
-                      <p className="text-[8px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Approved By</p>
+                      <p className="text-[11px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Approved By</p>
                       <p className="text-sm font-medium text-zinc-900 dark:text-zinc-100">{approvalInfo.approvedBy || journal.approvedBy || '-'}</p>
                     </div>
                     <div>
-                      <p className="text-[8px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Approved Date</p>
+                      <p className="text-[11px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Approved Date</p>
                       <p className="text-sm font-medium text-zinc-900 dark:text-zinc-100">{approvalInfo.approvedAt ? new Date(approvalInfo.approvedAt).toLocaleString() : journal.approvedAt ? new Date(journal.approvedAt).toLocaleString() : '-'}</p>
                     </div>
                     <div className="col-span-2 md:col-span-4 mt-2">
-                       <p className="text-[8px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Approval Remarks</p>
+                       <p className="text-[11px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Approval Remarks</p>
                        <p className="text-sm text-zinc-700 dark:text-zinc-300 bg-zinc-50 dark:bg-[#1D212C] p-3 rounded-md border border-zinc-100 dark:border-[#2A2F3D]">{approvalInfo.approvalRemarks || journal.approvalRemarks || 'None'}</p>
                     </div>
                   </div>
@@ -598,25 +598,25 @@ export default function JournalEntryDetails() {
             
             {activeTab === 'posting' && (
               <div className="animate-in fade-in slide-in-from-bottom-2 duration-300 h-full">
-                 <div className="border border-zinc-100 dark:border-[#2A2F3D] rounded-xl overflow-hidden shadow-sm max-w-3xl">
+                 <div className="border border-zinc-100 dark:border-[#2A2F3D] rounded-none overflow-hidden shadow-sm max-w-3xl">
                   <div className="bg-zinc-50/80 dark:bg-[#1D212C] px-4 py-3 border-b border-zinc-100 dark:border-[#2A2F3D] font-semibold text-zinc-800 dark:text-zinc-100 flex items-center gap-2 text-sm">
                     <FileDigit size={16} className="text-blue-500" /> Posting Information
                   </div>
-                  <div className="p-6 grid grid-cols-2 md:grid-cols-3 gap-6">
+                  <div className="p-3 grid grid-cols-2 md:grid-cols-3 gap-0">
                     <div>
-                      <p className="text-[8px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Posting Status</p>
+                      <p className="text-[11px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Posting Status</p>
                       <StatusBadge status={postingInfo.postingStatus || (journal.status === 'POSTED' ? 'POSTED' : 'UNPOSTED')} />
                     </div>
                     <div>
-                      <p className="text-[8px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Posted By</p>
+                      <p className="text-[11px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Posted By</p>
                       <p className="text-sm font-medium text-zinc-900 dark:text-zinc-100">{postingInfo.postedBy || journal.postedBy || '-'}</p>
                     </div>
                     <div>
-                      <p className="text-[8px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Posted At</p>
+                      <p className="text-[11px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Posted At</p>
                       <p className="text-sm font-medium text-zinc-900 dark:text-zinc-100">{postingInfo.postedAt ? new Date(postingInfo.postedAt).toLocaleString() : journal.postedAt ? new Date(journal.postedAt).toLocaleString() : '-'}</p>
                     </div>
                     <div className="col-span-2 md:col-span-3 mt-2">
-                       <p className="text-[8px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Posting Remarks</p>
+                       <p className="text-[11px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Posting Remarks</p>
                        <p className="text-sm text-zinc-700 dark:text-zinc-300 bg-zinc-50 dark:bg-[#1D212C] p-3 rounded-md border border-zinc-100 dark:border-[#2A2F3D]">{postingInfo.postingRemarks || journal.postingRemarks || 'None'}</p>
                     </div>
                   </div>
@@ -626,25 +626,25 @@ export default function JournalEntryDetails() {
 
             {activeTab === 'hash' && (
               <div className="animate-in fade-in slide-in-from-bottom-2 duration-300 h-full">
-                <div className="border border-zinc-200 dark:border-[#2A2F3D] rounded-xl overflow-hidden shadow-sm bg-zinc-900 dark:bg-[#161922] text-white max-w-4xl">
+                <div className="border border-zinc-200 dark:border-[#2A2F3D] rounded-none overflow-hidden shadow-sm bg-zinc-900 dark:bg-[#161922] text-white max-w-4xl">
                   <div className="bg-zinc-950 dark:bg-[#12141C] px-4 py-3 border-b border-zinc-800 dark:border-[#2A2F3D] font-semibold flex items-center gap-2 text-sm text-zinc-300">
                     <Lock size={16} className="text-zinc-500" /> Security Hash Information
                   </div>
-                  <div className="p-6 grid grid-cols-1 md:grid-cols-2 gap-6">
+                  <div className="p-3 grid grid-cols-1 md:grid-cols-2 gap-6">
                     <div className="col-span-2">
-                      <p className="text-[8px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Hash Value</p>
+                      <p className="text-[11px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Hash Value</p>
                       <p className="text-sm font-mono text-emerald-400 bg-zinc-950 dark:bg-[#12141C] p-3 rounded border border-zinc-800 dark:border-[#2A2F3D] break-all">{hashInfo.hashValue || journal.hashValue || 'PENDING'}</p>
                     </div>
                     <div className="col-span-2">
-                      <p className="text-[8px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Previous Hash</p>
+                      <p className="text-[11px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Previous Hash</p>
                       <p className="text-sm font-mono text-zinc-400 bg-zinc-950 dark:bg-[#12141C] p-3 rounded border border-zinc-800 dark:border-[#2A2F3D] break-all">{hashInfo.previousHash || journal.previousHash || '—'}</p>
                     </div>
                     <div>
-                      <p className="text-[8px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Hash Algorithm</p>
+                      <p className="text-[11px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Hash Algorithm</p>
                       <p className="text-sm font-mono text-zinc-300">{hashInfo.hashAlgorithm || journal.hashAlgorithm || 'SHA-256'}</p>
                     </div>
                     <div>
-                      <p className="text-[8px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Created At</p>
+                      <p className="text-[11px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Created At</p>
                       <p className="text-sm text-zinc-300">{hashInfo.createdAt ? new Date(hashInfo.createdAt).toLocaleString() : journal.createdAt ? new Date(journal.createdAt).toLocaleString() : '-'}</p>
                     </div>
                   </div>
@@ -660,11 +660,11 @@ export default function JournalEntryDetails() {
 
             {activeTab === 'audit' && (
               <div className="animate-in fade-in slide-in-from-bottom-2 duration-300 h-full">
-                <div className="border border-zinc-100 dark:border-[#2A2F3D] rounded-xl overflow-hidden shadow-sm">
+                <div className="border border-zinc-100 dark:border-[#2A2F3D] rounded-none overflow-hidden shadow-sm">
                   <div className="bg-zinc-50/80 dark:bg-[#1D212C] px-4 py-3 border-b border-zinc-100 dark:border-[#2A2F3D] font-semibold text-zinc-800 dark:text-zinc-100 flex items-center gap-2 text-sm">
                     <History size={16} className="text-zinc-500" /> Audit Log
                   </div>
-                  <div className="p-6">
+                  <div className="p-3">
                     {auditTrail.length > 0 ? (
                       <div className="relative border-l border-zinc-200 dark:border-[#2A2F3D] ml-3 space-y-8">
                         {auditTrail.map((log, idx) => (
@@ -675,7 +675,7 @@ export default function JournalEntryDetails() {
                             <div className="pl-4">
                               <p className="text-sm font-bold text-zinc-900 dark:text-zinc-100">{log.action || 'Action Performed'}</p>
                               <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">{log.performedAt ? new Date(log.performedAt).toLocaleString() : '-'} by {log.performedBy || 'System'}</p>
-                              <p className="text-sm text-zinc-700 dark:text-zinc-300 mt-2 bg-zinc-50 dark:bg-[#1D212C] p-2 rounded border border-zinc-100 dark:border-[#2A2F3D] font-mono text-[8.8px] break-all">{log.details || '—'}</p>
+                              <p className="text-sm text-zinc-700 dark:text-zinc-300 mt-2 bg-zinc-50 dark:bg-[#1D212C] p-2 rounded border border-zinc-100 dark:border-[#2A2F3D] font-mono text-[10px] break-all">{log.details || '—'}</p>
                             </div>
                           </div>
                         ))}

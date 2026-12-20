@@ -180,12 +180,12 @@ export default function OrganizationDetails() {
 
   if (orgLoading) {
     return (
-      <div className="w-full px-5 lg:px-8 py-6 space-y-6">
-        <div className="animate-pulse space-y-4">
+      <div className="w-full p-3 space-y-0">
+        <div className="animate-pulse space-y-0">
           <div className="h-5 bg-zinc-200/60 rounded w-48" />
-          <div className="h-40 bg-zinc-100 rounded-2xl" />
+          <div className="h-40 bg-zinc-100 rounded-lg" />
           <div className="h-12 bg-zinc-100 rounded-xl" />
-          <div className="h-80 bg-zinc-100 rounded-2xl" />
+          <div className="h-80 bg-zinc-100 rounded-lg" />
         </div>
       </div>
     );
@@ -195,7 +195,7 @@ export default function OrganizationDetails() {
   const initial = org?.name?.charAt(0)?.toUpperCase() || 'O';
 
   return (
-    <div className="w-full px-5 lg:px-8 py-6 space-y-6 animate-fade-in pb-16">
+    <div className="w-full w-full px-4 sm:px-3 py-2 space-y-3 pb-0">
 
       {/* ── Breadcrumb & Top Bar ── */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -232,7 +232,7 @@ export default function OrganizationDetails() {
 
       {/* ── Error Banner (if any) ── */}
       {orgError && (
-        <div className="flex items-start gap-3 px-4 py-3 bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/60 rounded-xl text-xs text-amber-900 dark:text-amber-200 shadow-2xs">
+        <div className="flex items-start gap-3 px-4 py-3 bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/60 rounded-none text-xs text-amber-900 dark:text-amber-200 shadow-2xs">
           <AlertTriangle size={16} className="shrink-0 mt-0.5 text-amber-600 dark:text-amber-400" />
           <div>
             <span className="font-semibold block mb-0.5">Notice: Live multi-tenant API is synchronizing</span>
@@ -242,11 +242,11 @@ export default function OrganizationDetails() {
       )}
 
       {/* ── Executive Tenant Hero Card ── */}
-      <div className="bg-white dark:bg-[#161922] rounded-2xl border border-zinc-200/90 dark:border-[#2A2F3D] shadow-2xs p-6 space-y-6">
-        <div className="flex flex-col md:flex-row md:items-start justify-between gap-5">
+      <div className="bg-[var(--color-surface)] rounded-none border border-[var(--color-border)] p-4 space-y-0">
+        <div className="flex flex-col md:flex-row md:items-start justify-between gap-4">
           {/* Tenant Avatar & Metadata */}
-          <div className="flex items-start gap-4 sm:gap-5">
-            <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-blue-600 via-indigo-600 to-indigo-700 flex items-center justify-center text-white text-2xl font-black shrink-0 shadow-sm border border-indigo-200 dark:border-indigo-800">
+          <div className="flex items-start gap-3.5">
+            <div className="w-12 h-12 rounded-lg bg-[var(--color-primary)] flex items-center justify-center text-white text-lg font-semibold shrink-0">
               {initial}
             </div>
 
@@ -313,7 +313,7 @@ export default function OrganizationDetails() {
               type="button"
               disabled={isUpdatingStatus}
               onClick={handleStatusToggle}
-              className={`h-9 px-3.5 rounded-xl text-xs font-semibold border transition-all inline-flex items-center gap-1.5 shadow-2xs ${
+              className={`h-9 px-3.5 rounded-xl text-xs font-semibold border transition-colors inline-flex items-center gap-1.5 shadow-2xs ${
                 isActive
                   ? 'text-rose-700 dark:text-rose-400 border-rose-200 dark:border-rose-800/60 bg-rose-50/70 dark:bg-rose-950/30 hover:bg-rose-100 dark:hover:bg-rose-950/50'
                   : 'text-emerald-700 dark:text-emerald-400 border-emerald-200 dark:border-emerald-800/60 bg-emerald-50/70 dark:bg-emerald-950/30 hover:bg-emerald-100 dark:hover:bg-emerald-950/50'
@@ -348,7 +348,7 @@ export default function OrganizationDetails() {
           <button
             type="button"
             onClick={() => handleTabChange('companies')}
-            className="text-left p-3.5 rounded-xl bg-zinc-50/70 dark:bg-[#1D212C] hover:bg-zinc-100/70 dark:hover:bg-[#222736] border border-zinc-200/70 dark:border-[#2A2F3D] transition-all group"
+            className="text-left p-3.5 rounded-xl bg-zinc-50/70 dark:bg-[#1D212C] hover:bg-zinc-100/70 dark:hover:bg-[#222736] border border-zinc-200/70 dark:border-[#2A2F3D] transition-colors group"
           >
             <div className="flex items-center justify-between mb-2">
               <span className="text-[10px] font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
@@ -368,13 +368,13 @@ export default function OrganizationDetails() {
           <button
             type="button"
             onClick={() => handleTabChange('members')}
-            className="text-left p-3.5 rounded-xl bg-zinc-50/70 dark:bg-[#1D212C] hover:bg-zinc-100/70 dark:hover:bg-[#222736] border border-zinc-200/70 dark:border-[#2A2F3D] transition-all group"
+            className="text-left p-3.5 rounded-xl bg-zinc-50/70 dark:bg-[#1D212C] hover:bg-zinc-100/70 dark:hover:bg-[#222736] border border-zinc-200/70 dark:border-[#2A2F3D] transition-colors group"
           >
             <div className="flex items-center justify-between mb-2">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">
+              <span className="text-[10px] font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 group-hover:text-[var(--color-primary)] dark:group-hover:text-[var(--color-primary)] transition-colors">
                 Tenant Members
               </span>
-              <div className="w-7 h-7 rounded-lg bg-indigo-50 dark:bg-indigo-950/40 text-indigo-600 dark:text-indigo-400 flex items-center justify-center border border-indigo-100 dark:border-indigo-800/60">
+              <div className="w-7 h-7 rounded-lg bg-[var(--color-primary-light)] dark:bg-[var(--color-primary-light)] text-[var(--color-primary)] dark:text-[var(--color-primary)] flex items-center justify-center border border-[var(--color-primary)]/40 dark:border-[var(--color-primary)]/40">
                 <Users size={13} />
               </div>
             </div>
@@ -385,7 +385,7 @@ export default function OrganizationDetails() {
           </button>
 
           {/* Card 3: Active Users */}
-          <div className="p-3.5 rounded-xl bg-zinc-50/70 dark:bg-[#1D212C] border border-zinc-200/70 dark:border-[#2A2F3D]">
+          <div className="p-3.5 rounded-none bg-zinc-50/70 dark:bg-[#1D212C] border border-zinc-200/70 dark:border-[#2A2F3D]">
             <div className="flex items-center justify-between mb-2">
               <span className="text-[10px] font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
                 Active Users
@@ -401,12 +401,12 @@ export default function OrganizationDetails() {
           </div>
 
           {/* Card 4: Plan */}
-          <div className="p-3.5 rounded-xl bg-zinc-50/70 dark:bg-[#1D212C] border border-zinc-200/70 dark:border-[#2A2F3D]">
+          <div className="p-3.5 rounded-none bg-zinc-50/70 dark:bg-[#1D212C] border border-zinc-200/70 dark:border-[#2A2F3D]">
             <div className="flex items-center justify-between mb-2">
               <span className="text-[10px] font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
                 Subscription Plan
               </span>
-              <div className="w-7 h-7 rounded-lg bg-violet-50 dark:bg-violet-950/40 text-violet-600 dark:text-violet-400 flex items-center justify-center border border-violet-100 dark:border-violet-800/60">
+              <div className="w-7 h-7 rounded-lg bg-[var(--color-primary-light)] dark:bg-[var(--color-primary-light)] text-[var(--color-primary)] dark:text-[var(--color-primary)] flex items-center justify-center border border-[var(--color-primary)]/40 dark:border-[var(--color-primary)]/40">
                 <ShieldCheck size={13} />
               </div>
             </div>
@@ -419,7 +419,7 @@ export default function OrganizationDetails() {
       </div>
 
       {/* ── Modern Segmented Pill Tabs Navigation ── */}
-      <div className="bg-zinc-100/90 dark:bg-[#1D212C] p-1.5 rounded-2xl border border-zinc-200/80 dark:border-[#2A2F3D] overflow-x-auto shadow-2xs">
+      <div className="bg-[var(--color-surface)] p-1 rounded-none border border-[var(--color-border)] overflow-x-auto">
         <div className="flex items-center gap-1.5 min-w-max">
           {tabs.map((tab) => {
             const Icon = tab.icon;
@@ -429,7 +429,7 @@ export default function OrganizationDetails() {
                 key={tab.id}
                 type="button"
                 onClick={() => handleTabChange(tab.id)}
-                className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-all ${
+                className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-colors ${
                   isSelected
                     ? 'bg-white dark:bg-[#161922] text-zinc-900 dark:text-zinc-100 shadow-xs border border-zinc-200/80 dark:border-[#2A2F3D]'
                     : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200 hover:bg-white/60 dark:hover:bg-[#222736]'
@@ -455,7 +455,7 @@ export default function OrganizationDetails() {
       </div>
 
       {/* ── Tab Content Container ── */}
-      <div className="space-y-6">
+      <div className="space-y-0">
         {activeTab === 'overview' && (
           <OverviewTab
             org={org}

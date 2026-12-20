@@ -15,12 +15,13 @@ import ErrorState from '../../../components/common/ErrorState';
 import { PageLoader } from '../../../components/common/SkeletonLoader';
 import { useAppDispatch } from '../../../app/hooks';
 import { addAlert } from '../../notifications/notificationSlice';
-import KPICard from '../../../components/common/KPICard';
+import DetailsSummaryStrip from '../../../components/common/DetailsSummaryStrip';
 import EmptyState from '../../../components/common/EmptyState';
 import { useRoutePath } from '../../../hooks/useRoutePath';
 import EntityHeader from '../../../components/common/EntityHeader';
 import InfoCard, { InfoField } from '../../../components/common/InfoCard';
 import QuickActionsCard from '../../../components/common/QuickActionsCard';
+import DetailsTabs from '../../../components/common/DetailsTabs';
 
 const fmt = (n) => (n ?? 0).toLocaleString('en-IN', { minimumFractionDigits: 2 });
 
@@ -136,44 +137,17 @@ export default function LedgerDetails() {
   const isEmpty = (arr) => !arr || arr.length === 0;
 
   const kpiStrip = (
-    <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-7 gap-2 xl:gap-4 pb-6">
-      <KPICard
-        title="Opening Balance"
-        value={`₹${fmt(bs.openingBalance ?? account.openingBalance)}`}
-        valueClass="text-blue-700"
-        icon={IndianRupee}
-      />
-      <KPICard
-        title="Current Balance"
-        value={`₹${fmt(bs.currentBalance ?? account.currentBalance ?? account.openingBalance)}`}
-        valueClass="text-blue-700"
-        icon={Activity}
-      />
-      <KPICard
-        title="Closing Balance"
-        value={`₹${fmt(bs.closingBalance ?? account.closingBalance ?? account.openingBalance)}`}
-        valueClass="text-blue-700"
-        icon={CheckCircle}
-      />
-      <KPICard
-        title="Total Debit"
-        value={`₹${fmt(bs.totalDebit ?? account.totalDebit)}`}
-        valueClass="text-rose-700"
-        icon={ArrowLeft}
-      />
-      <KPICard
-        title="Total Credit"
-        value={`₹${fmt(bs.totalCredit ?? account.totalCredit)}`}
-        valueClass="text-emerald-700"
-        icon={BarChart2}
-      />
-      <KPICard
-        title="Net Movement"
-        value={`₹${fmt(fs.netMovement ?? account.netMovement)}`}
-        valueClass="text-blue-700"
-        icon={Activity}
-      />
-    </div>
+    <DetailsSummaryStrip
+      className="border-x-0 border-b-0 lg:grid-cols-6"
+      items={[
+        { label: 'Opening Balance', value: `₹${fmt(bs.openingBalance ?? account.openingBalance)}`, variant: 'info' },
+        { label: 'Current Balance', value: `₹${fmt(bs.currentBalance ?? account.currentBalance ?? account.openingBalance)}`, variant: 'info' },
+        { label: 'Closing Balance', value: `₹${fmt(bs.closingBalance ?? account.closingBalance ?? account.openingBalance)}`, variant: 'info' },
+        { label: 'Total Debit', value: `₹${fmt(bs.totalDebit ?? account.totalDebit)}`, variant: 'danger' },
+        { label: 'Total Credit', value: `₹${fmt(bs.totalCredit ?? account.totalCredit)}`, variant: 'success' },
+        { label: 'Net Movement', value: `₹${fmt(fs.netMovement ?? account.netMovement)}`, variant: 'info' },
+      ]}
+    />
   );
 
   const headerActions = [
@@ -218,8 +192,8 @@ export default function LedgerDetails() {
     {
       label: 'View Ledger',
       icon: BookOpen,
-      iconBg: 'bg-purple-50',
-      iconColor: 'text-purple-600',
+      iconBg: 'bg-[var(--color-primary-light)]',
+      iconColor: 'text-[var(--color-primary)]',
       onClick: () => setActiveTab('ledger')
     },
     {
@@ -232,7 +206,7 @@ export default function LedgerDetails() {
   ];
 
   return (
-    <div className="animate-fade-in pb-12 bg-zinc-50/30 dark:bg-[#0F1117] min-h-screen">
+    <div className="animate-fade-in pb-0 bg-[var(--color-surface)] min-h-full flex flex-col">
       <EntityHeader
         onBack={() => navigate(buildPath('/accounts/masters/chart-of-accounts'))}
         title={account.accountName}
@@ -243,13 +217,13 @@ export default function LedgerDetails() {
         sticky
       />
 
-      <div className="max-w-[1280px] mx-auto px-4 md:px-8 mt-6">
-        <div className="flex flex-col lg:flex-row gap-8">
+      <div className="w-full flex-1 flex flex-col">
+        <div className="flex flex-col lg:flex-row gap-0 flex-1">
           
           {/* LEFT SIDEBAR (30%) */}
-          <div className="w-full lg:w-[30%] space-y-5">
+          <div className="w-full lg:w-72 xl:w-80 shrink-0 space-y-0 lg:border-r lg:border-[var(--color-border)] bg-[var(--color-surface)]">
             <InfoCard title="Account Details" icon={BookOpen} iconBg="bg-blue-50 dark:bg-blue-950/40" iconColor="text-blue-600 dark:text-blue-400">
-              <div className="space-y-4">
+              <div className="space-y-0">
                 <InfoField label="Account Code" value={account.accountCode} mono />
                 <InfoField label="Account Name" value={account.accountName} />
                 <InfoField label="Account Type" value={account.accountType} />
@@ -257,7 +231,7 @@ export default function LedgerDetails() {
             </InfoCard>
 
             <InfoCard title="Group Information" icon={Layers} iconBg="bg-emerald-50 dark:bg-emerald-950/40" iconColor="text-emerald-600 dark:text-emerald-400">
-              <div className="space-y-4">
+              <div className="space-y-0">
                 <InfoField label="Group Name" value={group.groupName || account.groupName} />
                 <InfoField label="Group Code" value={group.groupCode || account.groupCode} mono />
                 <InfoField label="Category" value={group.categoryName || account.categoryName} />
@@ -265,8 +239,8 @@ export default function LedgerDetails() {
               </div>
             </InfoCard>
 
-            <InfoCard title="Parent Account" icon={Network} iconBg="bg-purple-50 dark:bg-purple-950/40" iconColor="text-purple-600 dark:text-purple-400">
-              <div className="space-y-4">
+            <InfoCard title="Parent Account" icon={Network} iconBg="bg-[var(--color-primary-light)] dark:bg-[var(--color-primary-light)]" iconColor="text-[var(--color-primary)] dark:text-[var(--color-primary)]">
+              <div className="space-y-0">
                 <InfoField label="Parent Code" value={account.parentAccountCode} mono />
                 <InfoField label="Parent Name" value={account.parentAccountName} />
               </div>
@@ -276,32 +250,15 @@ export default function LedgerDetails() {
           </div>
 
           {/* RIGHT TABS AREA (70%) */}
-          <div className="w-full lg:w-[70%]">
-            <div className="bg-zinc-100/50 dark:bg-[#1D212C] p-1.5 rounded-lg border border-zinc-200/50 dark:border-[#2A2F3D] overflow-x-auto mb-6">
-              <div className="flex items-center min-w-max gap-1">
-                {TABS.map((tab) => (
-                  <button
-                    key={tab.id}
-                    onClick={() => setActiveTab(tab.id)}
-                    className={`flex items-center justify-center gap-2 px-2 py-2 text-xs xl:text-sm font-semibold rounded-md transition-all outline-none ${
-                      activeTab === tab.id 
-                        ? 'bg-white dark:bg-[#161922] text-zinc-900 dark:text-zinc-100 shadow-[0_1px_3px_rgba(0,0,0,0.05)] border border-zinc-200/60 dark:border-[#2A2F3D]' 
-                        : 'text-zinc-500 dark:text-zinc-400 hover:text-zinc-800 dark:hover:text-zinc-200 hover:bg-zinc-100/80 dark:hover:bg-[#222736] border border-transparent'
-                    }`}
-                  >
-                    <tab.icon size={14} strokeWidth={activeTab === tab.id ? 2.5 : 2} className={activeTab === tab.id ? "text-zinc-900 dark:text-zinc-100" : "text-zinc-400"} />
-                    <span className="truncate">{tab.label}</span>
-                  </button>
-                ))}
-              </div>
-            </div>
+          <div className="w-full lg:flex-1 min-w-0 space-y-0 bg-[var(--color-surface)] flex flex-col">
+            <DetailsTabs tabs={TABS} activeTab={activeTab} onChange={setActiveTab} />
 
-            <div className="min-h-[400px]">
+            <div className="flex-1">
               {/* OVERVIEW TAB */}
               {activeTab === 'overview' && (
-                <div className="animate-fade-in space-y-6">
+                <div className="animate-fade-in space-y-0">
                   {/* Visual Representation (Balance vs Debit vs Credit) */}
-                  <div className="bg-white dark:bg-[#161922] p-6 rounded-md border border-zinc-200 dark:border-[#2A2F3D] shadow-sm">
+                  <div className="bg-[var(--color-surface)] p-3 rounded-none border border-zinc-200 dark:border-[#2A2F3D]">
                     <h3 className="text-sm font-bold text-zinc-800 dark:text-zinc-100 mb-6 flex items-center gap-2">
                       <Activity size={16} className="text-zinc-500 dark:text-zinc-400" /> Account Utilization
                     </h3>
@@ -323,16 +280,16 @@ export default function LedgerDetails() {
 
                     <div className="grid grid-cols-2 md:grid-cols-4 gap-6 mt-8 pt-6 border-t border-zinc-100 dark:border-[#2A2F3D]">
                        <div>
-                         <p className="text-[8px] font-bold uppercase tracking-wider text-zinc-400 dark:text-zinc-500">Current Balance</p>
-                         <p className="text-lg font-black text-blue-600 dark:text-blue-400 mt-1">₹{fmt(bs.currentBalance ?? account.currentBalance ?? account.openingBalance)}</p>
+                         <p className="text-[11px] font-bold uppercase tracking-wider text-zinc-400 dark:text-zinc-500">Current Balance</p>
+                         <p className="text-lg font-bold text-blue-600 dark:text-blue-400 mt-1">₹{fmt(bs.currentBalance ?? account.currentBalance ?? account.openingBalance)}</p>
                        </div>
                        <div>
-                         <p className="text-[8px] font-bold uppercase tracking-wider text-zinc-400 dark:text-zinc-500">Opening Balance</p>
-                         <p className="text-lg font-black text-zinc-900 dark:text-zinc-100 mt-1">₹{fmt(bs.openingBalance ?? account.openingBalance)}</p>
+                         <p className="text-[11px] font-bold uppercase tracking-wider text-zinc-400 dark:text-zinc-500">Opening Balance</p>
+                         <p className="text-lg font-bold text-zinc-900 dark:text-zinc-100 mt-1">₹{fmt(bs.openingBalance ?? account.openingBalance)}</p>
                        </div>
                        <div>
-                         <p className="text-[8px] font-bold uppercase tracking-wider text-zinc-400 dark:text-zinc-500">Closing Balance</p>
-                         <p className="text-lg font-black text-zinc-900 dark:text-zinc-100 mt-1">₹{fmt(bs.closingBalance ?? account.closingBalance ?? account.openingBalance)}</p>
+                         <p className="text-[11px] font-bold uppercase tracking-wider text-zinc-400 dark:text-zinc-500">Closing Balance</p>
+                         <p className="text-lg font-bold text-zinc-900 dark:text-zinc-100 mt-1">₹{fmt(bs.closingBalance ?? account.closingBalance ?? account.openingBalance)}</p>
                        </div>
                     </div>
                   </div>
@@ -341,8 +298,8 @@ export default function LedgerDetails() {
 
               {/* BALANCE SUMMARY TAB */}
               {activeTab === 'balance' && (
-                <div className="animate-fade-in space-y-6">
-                  <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div className="animate-fade-in space-y-0">
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-0">
                     {[
                       { label: 'Opening Balance', val: bs.openingBalance ?? account.openingBalance, color: 'text-blue-700 dark:text-blue-400', border: 'border-blue-200 dark:border-blue-900/40' },
                       { label: 'Total Debit', val: bs.totalDebit ?? account.totalDebit, color: 'text-rose-700 dark:text-rose-400', border: 'border-rose-200 dark:border-rose-900/40' },
@@ -350,9 +307,9 @@ export default function LedgerDetails() {
                       { label: 'Current Balance', val: bs.currentBalance ?? account.currentBalance ?? account.openingBalance, color: 'text-blue-700 dark:text-blue-400', border: 'border-blue-200 dark:border-blue-900/40' },
                       { label: 'Closing Balance', val: bs.closingBalance ?? account.closingBalance ?? account.openingBalance, color: 'text-blue-700 dark:text-blue-400', border: 'border-blue-200 dark:border-blue-900/40' },
                     ].map(({ label, val, color, border }) => (
-                      <div key={label} className={`p-6 rounded-md border ${border} bg-white dark:bg-[#161922] shadow-sm flex flex-col`}>
+                      <div key={label} className={`p-3 rounded-none border ${border} bg-[var(--color-surface)] flex flex-col`}>
                         <p className="text-[10px] font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 mb-2">{label}</p>
-                        <p className={`text-2xl font-black ${color}`}>₹{fmt(val)}</p>
+                        <p className={`text-2xl font-bold ${color}`}>₹{fmt(val)}</p>
                       </div>
                     ))}
                   </div>
@@ -361,8 +318,8 @@ export default function LedgerDetails() {
 
               {/* LEDGER TRANSACTIONS TAB */}
               {activeTab === 'ledger' && (
-                <div className="animate-fade-in bg-white dark:bg-[#161922] rounded-md border border-zinc-200 dark:border-[#2A2F3D] shadow-sm overflow-hidden">
-                  <div className="px-6 py-4 border-b border-zinc-100 dark:border-[#2A2F3D] flex items-center justify-between bg-zinc-50 dark:bg-[#1D212C]">
+                <div className="animate-fade-in bg-[var(--color-surface)] rounded-none border border-zinc-200 dark:border-[#2A2F3D] overflow-hidden">
+                  <div className="px-3 py-2 border-b border-zinc-100 dark:border-[#2A2F3D] flex items-center justify-between bg-zinc-50 dark:bg-[#1D212C]">
                     <h3 className="text-sm font-bold text-zinc-800 dark:text-zinc-100">Ledger Transactions</h3>
                     <span className="text-xs font-bold bg-zinc-200 dark:bg-[#222736] text-zinc-700 dark:text-zinc-300 px-2.5 py-1 rounded-md">{ledgerTransactions.length} Total</span>
                   </div>
@@ -371,7 +328,7 @@ export default function LedgerDetails() {
                   ) : (
                     <div className="overflow-x-auto">
                       <table className="w-full text-left text-sm whitespace-nowrap">
-                        <thead className="bg-white dark:bg-[#1D212C] border-b border-zinc-200 dark:border-[#2A2F3D] text-[8.8px] uppercase tracking-wider text-zinc-500 dark:text-zinc-400 font-bold">
+                        <thead className="bg-white dark:bg-[#1D212C] border-b border-zinc-200 dark:border-[#2A2F3D] text-[10px] uppercase tracking-wider text-zinc-500 dark:text-zinc-400 font-bold">
                           <tr>
                             <th className="px-6 py-4">Date</th>
                             <th className="px-6 py-4">Voucher No</th>
@@ -393,7 +350,7 @@ export default function LedgerDetails() {
                               <td className="px-6 py-4 font-mono text-xs text-zinc-500 dark:text-zinc-400">{tx.referenceNumber || '-'}</td>
                               <td className="px-6 py-4 text-right text-rose-600 dark:text-rose-400 font-bold">₹{fmt(tx.debit)}</td>
                               <td className="px-6 py-4 text-right text-emerald-600 dark:text-emerald-400 font-bold">₹{fmt(tx.credit)}</td>
-                              <td className="px-6 py-4 text-right font-black text-zinc-900 dark:text-zinc-100">₹{fmt(tx.runningBalance)}</td>
+                              <td className="px-6 py-4 text-right font-bold text-zinc-900 dark:text-zinc-100">₹{fmt(tx.runningBalance)}</td>
                             </tr>
                           ))}
                         </tbody>
@@ -414,8 +371,8 @@ export default function LedgerDetails() {
 
               {/* JOURNAL ENTRIES TAB */}
               {activeTab === 'journals' && (
-                <div className="animate-fade-in bg-white dark:bg-[#161922] rounded-md border border-zinc-200 dark:border-[#2A2F3D] shadow-sm overflow-hidden">
-                  <div className="px-6 py-4 border-b border-zinc-100 dark:border-[#2A2F3D] flex items-center justify-between bg-zinc-50 dark:bg-[#1D212C]">
+                <div className="animate-fade-in bg-[var(--color-surface)] rounded-none border border-zinc-200 dark:border-[#2A2F3D] overflow-hidden">
+                  <div className="px-3 py-2 border-b border-zinc-100 dark:border-[#2A2F3D] flex items-center justify-between bg-zinc-50 dark:bg-[#1D212C]">
                     <h3 className="text-sm font-bold text-zinc-800 dark:text-zinc-100">Journal Entries</h3>
                     <span className="text-xs font-bold bg-zinc-200 dark:bg-[#222736] text-zinc-700 dark:text-zinc-300 px-2.5 py-1 rounded-md">{journalEntries.length} Total</span>
                   </div>
@@ -424,7 +381,7 @@ export default function LedgerDetails() {
                   ) : (
                     <div className="overflow-x-auto">
                       <table className="w-full text-left text-sm whitespace-nowrap">
-                        <thead className="bg-white dark:bg-[#1D212C] border-b border-zinc-200 dark:border-[#2A2F3D] text-[8.8px] uppercase tracking-wider text-zinc-500 dark:text-zinc-400 font-bold">
+                        <thead className="bg-white dark:bg-[#1D212C] border-b border-zinc-200 dark:border-[#2A2F3D] text-[10px] uppercase tracking-wider text-zinc-500 dark:text-zinc-400 font-bold">
                           <tr>
                             <th className="px-6 py-4">Voucher No</th>
                             <th className="px-6 py-4">Voucher Type</th>
@@ -463,22 +420,22 @@ export default function LedgerDetails() {
 
               {/* CHILD ACCOUNTS TAB */}
               {activeTab === 'children' && (
-                <div className="animate-fade-in bg-white dark:bg-[#161922] rounded-md border border-zinc-200 dark:border-[#2A2F3D] shadow-sm overflow-hidden">
-                  <div className="px-6 py-4 border-b border-zinc-100 dark:border-[#2A2F3D] flex items-center justify-between bg-zinc-50 dark:bg-[#1D212C]">
+                <div className="animate-fade-in bg-[var(--color-surface)] rounded-none border border-zinc-200 dark:border-[#2A2F3D] overflow-hidden">
+                  <div className="px-3 py-2 border-b border-zinc-100 dark:border-[#2A2F3D] flex items-center justify-between bg-zinc-50 dark:bg-[#1D212C]">
                     <h3 className="text-sm font-bold text-zinc-800 dark:text-zinc-100">Child Accounts</h3>
                   </div>
                   {isEmpty(childAccounts) ? (
                     <EmptyState icon={GitCommit} title="No Child Accounts" description="There are no child accounts under this account." />
                   ) : (
-                    <div className="p-6 grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div className="p-3 grid grid-cols-1 md:grid-cols-2 gap-6">
                       {paginate(childAccounts).map((child, idx) => (
-                        <div key={idx} className="border border-zinc-200 dark:border-[#2A2F3D] rounded-md p-5 bg-zinc-50/50 dark:bg-[#1D212C]">
+                        <div key={idx} className="border border-zinc-200 dark:border-[#2A2F3D] rounded-none p-3 bg-zinc-50/50 dark:bg-[#1D212C]">
                           <h4 className="font-bold text-zinc-900 dark:text-zinc-100 mb-1 flex items-center gap-2">
                             {child.accountName} 
                             <span className="font-mono text-[10px] bg-zinc-100 dark:bg-[#222736] px-1.5 py-0.5 rounded border border-zinc-200 dark:border-[#2A2F3D] text-zinc-600 dark:text-zinc-300">{child.accountCode}</span>
                           </h4>
                           <div className="flex justify-between items-end mt-4">
-                            <span className="text-lg font-black text-blue-700 dark:text-blue-400">₹{fmt(child.currentBalance)}</span>
+                            <span className="text-lg font-bold text-blue-700 dark:text-blue-400">₹{fmt(child.currentBalance)}</span>
                             <button
                               onClick={() => navigate(buildPath(`/accounts/masters/chart-of-accounts/${child.id}`))}
                               className="text-blue-600 dark:text-blue-400 font-semibold hover:text-blue-800 dark:hover:text-blue-300 text-xs flex items-center gap-1"
@@ -495,16 +452,16 @@ export default function LedgerDetails() {
 
               {/* RELATED DOCUMENTS TAB */}
               {activeTab === 'documents' && (
-                <div className="animate-fade-in space-y-6 max-w-4xl">
+                <div className="animate-fade-in space-y-0 max-w-4xl">
                   {['salesInvoices', 'purchaseBills', 'receipts', 'payments', 'creditNotes', 'debitNotes', 'journalVouchers'].every(k => isEmpty(relatedDocs[k])) ? (
-                    <div className="bg-white dark:bg-[#161922] rounded-md border border-zinc-200 dark:border-[#2A2F3D] shadow-sm">
+                    <div className="bg-[var(--color-surface)] rounded-none border border-zinc-200 dark:border-[#2A2F3D]">
                       <EmptyState icon={FileCheck} title="No Related Documents" description="There are no related documents linked to this account." />
                     </div>
                   ) : (
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                       {[
                         { key: 'salesInvoices', label: 'Sales Invoices', icon: ShoppingCart, color: 'text-blue-600 dark:text-blue-400', bg: 'bg-blue-50 dark:bg-blue-950/40' },
-                        { key: 'purchaseBills', label: 'Purchase Bills', icon: Package, color: 'text-purple-600 dark:text-purple-400', bg: 'bg-purple-50 dark:bg-purple-950/40' },
+                        { key: 'purchaseBills', label: 'Purchase Bills', icon: Package, color: 'text-[var(--color-primary)] dark:text-[var(--color-primary)]', bg: 'bg-[var(--color-primary-light)] dark:bg-[var(--color-primary-light)]' },
                         { key: 'receipts', label: 'Receipt Vouchers', icon: CreditCard, color: 'text-emerald-600 dark:text-emerald-400', bg: 'bg-emerald-50 dark:bg-emerald-950/40' },
                         { key: 'payments', label: 'Payment Vouchers', icon: CreditCard, color: 'text-rose-600 dark:text-rose-400', bg: 'bg-rose-50 dark:bg-rose-950/40' },
                         { key: 'creditNotes', label: 'Credit Notes', icon: FileText, color: 'text-emerald-600 dark:text-emerald-400', bg: 'bg-emerald-50 dark:bg-emerald-950/40' },
@@ -515,7 +472,7 @@ export default function LedgerDetails() {
                         if (docs.length === 0) return null;
                         
                         return (
-                          <div key={key} className="bg-white dark:bg-[#161922] rounded-md shadow-sm border border-zinc-200 dark:border-[#2A2F3D] overflow-hidden">
+                          <div key={key} className="bg-[var(--color-surface)] rounded-none border border-zinc-200 dark:border-[#2A2F3D] overflow-hidden">
                             <div className="px-4 py-3 bg-zinc-50 dark:bg-[#1D212C] border-b border-zinc-100 dark:border-[#2A2F3D] flex items-center justify-between">
                               <span className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-zinc-800 dark:text-zinc-100">
                                 <span className={`p-1.5 rounded-md ${bg} ${color}`}><Icon size={14} /></span> {label}
@@ -542,8 +499,8 @@ export default function LedgerDetails() {
 
               {/* FINANCIAL SUMMARY TAB */}
               {activeTab === 'financial' && (
-                <div className="animate-fade-in space-y-6">
-                  <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div className="animate-fade-in space-y-0">
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-0">
                     {[
                       { label: 'Current Month Debit', val: fs.currentMonthDebit ?? account.currentMonthDebit, color: 'text-rose-700 dark:text-rose-400', border: 'border-rose-200 dark:border-rose-900/40' },
                       { label: 'Current Month Credit', val: fs.currentMonthCredit ?? account.currentMonthCredit, color: 'text-emerald-700 dark:text-emerald-400', border: 'border-emerald-200 dark:border-emerald-900/40' },
@@ -551,9 +508,9 @@ export default function LedgerDetails() {
                       { label: 'Financial Year Credit', val: fs.financialYearCredit ?? account.financialYearCredit, color: 'text-emerald-700 dark:text-emerald-400', border: 'border-emerald-200 dark:border-emerald-900/40' },
                       { label: 'Net Movement', val: fs.netMovement ?? account.netMovement, color: 'text-blue-700 dark:text-blue-400', border: 'border-blue-200 dark:border-blue-900/40' },
                     ].map(({ label, val, color, border }) => (
-                      <div key={label} className={`p-6 rounded-md border ${border} bg-white dark:bg-[#161922] shadow-sm flex flex-col`}>
+                      <div key={label} className={`p-3 rounded-none border ${border} bg-[var(--color-surface)] flex flex-col`}>
                         <p className="text-[10px] font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 mb-2">{label}</p>
-                        <p className={`text-2xl font-black ${color}`}>₹{fmt(val)}</p>
+                        <p className={`text-2xl font-bold ${color}`}>₹{fmt(val)}</p>
                       </div>
                     ))}
                   </div>
@@ -562,11 +519,11 @@ export default function LedgerDetails() {
 
               {/* RECONCILIATION TAB */}
               {activeTab === 'reconciliation' && (
-                <div className="bg-white dark:bg-[#161922] rounded-md shadow-sm border border-zinc-200 dark:border-[#2A2F3D] overflow-hidden animate-in fade-in max-w-3xl">
-                  <div className="px-6 py-4 border-b border-zinc-100 dark:border-[#2A2F3D] bg-zinc-50 dark:bg-[#1D212C] flex items-center justify-between">
+                <div className="bg-[var(--color-surface)] rounded-none border border-zinc-200 dark:border-[#2A2F3D] overflow-hidden animate-in fade-in max-w-3xl">
+                  <div className="px-3 py-2 border-b border-zinc-100 dark:border-[#2A2F3D] bg-zinc-50 dark:bg-[#1D212C] flex items-center justify-between">
                     <h3 className="text-sm font-bold text-zinc-800 dark:text-zinc-100 uppercase tracking-wider">Reconciliation Status</h3>
                   </div>
-                  <div className="p-6">
+                  <div className="p-3">
                     <dl className="grid grid-cols-1 sm:grid-cols-2 gap-8">
                       <div className="flex flex-col gap-2">
                         <dt className="text-[10px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider">Reconciled Status</dt>
@@ -597,20 +554,20 @@ export default function LedgerDetails() {
 
               {/* HIERARCHY TAB */}
               {activeTab === 'hierarchy' && (
-                <div className="bg-white dark:bg-[#161922] rounded-md shadow-sm border border-zinc-200 dark:border-[#2A2F3D] p-8 animate-in fade-in max-w-2xl">
+                <div className="bg-[var(--color-surface)] rounded-none border border-zinc-200 dark:border-[#2A2F3D] p-8 animate-in fade-in max-w-2xl">
                   <h3 className="text-sm font-bold text-zinc-800 dark:text-zinc-100 uppercase tracking-wider mb-8 pb-4 border-b border-zinc-100 dark:border-[#2A2F3D] text-center">Account Hierarchy</h3>
-                  <div className="flex flex-col items-center space-y-4 font-medium text-sm">
-                    <div className="p-3 px-6 bg-purple-50 dark:bg-purple-950/40 text-purple-800 dark:text-purple-300 rounded-md border border-purple-200 dark:border-purple-800/60 text-center font-bold shadow-sm">
+                  <div className="flex flex-col items-center space-y-0 font-medium text-sm">
+                    <div className="p-3 px-6 bg-[var(--color-primary-light)] dark:bg-[var(--color-primary-light)] text-[var(--color-primary)] dark:text-[var(--color-primary)] rounded-none border border-[var(--color-primary)]/40 dark:border-[var(--color-primary)]/40 text-center font-bold shadow-sm">
                       Category: {group.categoryName || account.categoryName || 'Chart of Accounts'}
                     </div>
                     <div className="w-0.5 h-6 bg-zinc-300 dark:bg-zinc-700" />
-                    <div className="p-3 px-6 bg-blue-50 dark:bg-blue-950/40 text-blue-800 dark:text-blue-300 rounded-md border border-blue-200 dark:border-blue-800/60 text-center font-bold shadow-sm">
+                    <div className="p-3 px-6 bg-blue-50 dark:bg-blue-950/40 text-blue-800 dark:text-blue-300 rounded-none border border-blue-200 dark:border-blue-800/60 text-center font-bold shadow-sm">
                       Group: {group.groupName || account.groupName || 'Account Group'}
                     </div>
                     {(account.parentAccountName || account.parentAccountCode) && (
                       <>
                         <div className="w-0.5 h-6 bg-zinc-300 dark:bg-zinc-700" />
-                        <div className="p-3 px-6 bg-zinc-50 dark:bg-[#1D212C] text-zinc-800 dark:text-zinc-200 rounded-md border border-zinc-200 dark:border-[#2A2F3D] text-center font-semibold shadow-sm">
+                        <div className="p-3 px-6 bg-zinc-50 dark:bg-[#1D212C] text-zinc-800 dark:text-zinc-200 rounded-none border border-zinc-200 dark:border-[#2A2F3D] text-center font-semibold shadow-sm">
                           Parent: {account.parentAccountName || account.parentAccountCode}
                         </div>
                       </>
@@ -622,7 +579,7 @@ export default function LedgerDetails() {
                     {!isEmpty(childAccounts) && (
                       <>
                         <div className="w-0.5 h-6 bg-zinc-300 dark:bg-zinc-700" />
-                        <div className="p-3 px-6 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300 rounded-md border border-emerald-200 dark:border-emerald-800/60 text-center font-semibold shadow-sm">
+                        <div className="p-3 px-6 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300 rounded-none border border-emerald-200 dark:border-emerald-800/60 text-center font-semibold shadow-sm">
                           Child Accounts ({childAccounts.length})
                         </div>
                       </>
@@ -633,15 +590,15 @@ export default function LedgerDetails() {
 
               {/* AUDIT LOG TAB */}
               {activeTab === 'audit' && (
-                <div className="bg-white dark:bg-[#161922] rounded-md shadow-sm border border-zinc-200 dark:border-[#2A2F3D] overflow-hidden animate-in fade-in">
-                  <div className="px-6 py-4 border-b border-zinc-100 dark:border-[#2A2F3D] bg-zinc-50 dark:bg-[#1D212C]">
+                <div className="bg-[var(--color-surface)] rounded-none border border-zinc-200 dark:border-[#2A2F3D] overflow-hidden animate-in fade-in">
+                  <div className="px-3 py-2 border-b border-zinc-100 dark:border-[#2A2F3D] bg-zinc-50 dark:bg-[#1D212C]">
                     <h3 className="text-sm font-bold text-zinc-800 dark:text-zinc-100 uppercase tracking-wider">Audit Trail</h3>
                   </div>
-                  <div className="p-6">
+                  <div className="p-3">
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-                       <div className="border border-zinc-200 dark:border-[#2A2F3D] rounded-md p-5 bg-zinc-50/50 dark:bg-[#1D212C]">
+                       <div className="border border-zinc-200 dark:border-[#2A2F3D] rounded-none p-3 bg-zinc-50/50 dark:bg-[#1D212C]">
                           <p className="text-[10px] font-bold uppercase tracking-wider text-zinc-400 dark:text-zinc-500 mb-4 flex items-center gap-2"><ArrowLeft size={14} className="rotate-180" /> Created Record</p>
-                          <div className="space-y-4">
+                          <div className="space-y-0">
                              <div>
                                <p className="text-xs text-zinc-500 dark:text-zinc-400 font-semibold mb-1">Created By</p>
                                <p className="text-sm font-mono font-bold text-zinc-900 dark:text-zinc-100 bg-white dark:bg-[#161922] inline-block px-2 py-1 rounded-md border border-zinc-200 dark:border-[#2A2F3D]">{audit.createdBy || account.createdBy || 'System'}</p>
@@ -652,9 +609,9 @@ export default function LedgerDetails() {
                              </div>
                           </div>
                        </div>
-                       <div className="border border-zinc-200 dark:border-[#2A2F3D] rounded-md p-5 bg-zinc-50/50 dark:bg-[#1D212C]">
+                       <div className="border border-zinc-200 dark:border-[#2A2F3D] rounded-none p-3 bg-zinc-50/50 dark:bg-[#1D212C]">
                           <p className="text-[10px] font-bold uppercase tracking-wider text-zinc-400 dark:text-zinc-500 mb-4 flex items-center gap-2"><Edit2 size={14} /> Last Updated</p>
-                          <div className="space-y-4">
+                          <div className="space-y-0">
                              <div>
                                <p className="text-xs text-zinc-500 dark:text-zinc-400 font-semibold mb-1">Updated By</p>
                                <p className="text-sm font-mono font-bold text-zinc-900 dark:text-zinc-100 bg-white dark:bg-[#161922] inline-block px-2 py-1 rounded-md border border-zinc-200 dark:border-[#2A2F3D]">{audit.updatedBy || account.updatedBy || 'System'}</p>
@@ -681,7 +638,7 @@ export default function LedgerDetails() {
         size="md"
       >
         <form onSubmit={handleEditSubmit} className="space-y-4">
-          <div className="space-y-4">
+          <div className="space-y-0">
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-1.5">
                 <label className="text-xs font-semibold text-zinc-700 dark:text-zinc-300">Account Code <span className="text-rose-500">*</span></label>
@@ -760,14 +717,14 @@ export default function LedgerDetails() {
             <button
               type="button"
               onClick={() => setIsEditModalOpen(false)}
-              className="px-5 py-2 text-sm font-semibold text-zinc-700 dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-zinc-100 hover:bg-zinc-50 dark:hover:bg-[#222736] bg-white dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] rounded-md transition-all active:scale-95 disabled:opacity-50"
+              className="px-5 py-2 text-sm font-semibold text-zinc-700 dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-zinc-100 hover:bg-zinc-50 dark:hover:bg-[#222736] bg-white dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] rounded-md transition-colors active:scale-95 disabled:opacity-50"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={updateMutation.isLoading}
-              className="flex items-center justify-center gap-2 px-5 py-2 text-sm font-semibold text-white bg-zinc-900 dark:bg-blue-600 hover:bg-zinc-800 dark:hover:bg-blue-700 rounded-md transition-all active:scale-95 disabled:opacity-50"
+              className="flex items-center justify-center gap-2 px-5 py-2 text-sm font-semibold text-white bg-zinc-900 dark:bg-blue-600 hover:bg-zinc-800 dark:hover:bg-blue-700 rounded-md transition-colors active:scale-95 disabled:opacity-50"
             >
               {updateMutation.isLoading && (
                 <span className="animate-spin w-4 h-4 border-2 border-white border-t-transparent rounded-full" />

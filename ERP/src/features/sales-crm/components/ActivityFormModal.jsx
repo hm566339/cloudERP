@@ -242,7 +242,7 @@ export default function ActivityFormModal({
                 key={type.id}
                 type="button"
                 onClick={() => setFormData({ ...formData, activityType: type.id })}
-                className={`p-2.5 rounded-lg border text-xs font-semibold flex flex-col items-center gap-1 transition-all ${
+                className={`p-2.5 rounded-lg border text-xs font-semibold flex flex-col items-center gap-1 transition-colors ${
                   isSelected
                     ? 'border-primary bg-primary/10 text-primary dark:text-primary-light'
                     : 'border-zinc-200 dark:border-[#2A2F3D] bg-white dark:bg-[#161922] text-zinc-600 dark:text-[#A0A6B5]'

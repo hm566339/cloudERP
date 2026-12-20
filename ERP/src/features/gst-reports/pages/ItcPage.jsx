@@ -28,10 +28,10 @@ const TaxBreakdownCard = ({ title, data, currency, variant = 'availed' }) => {
     : 'bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300 border-rose-200 dark:border-rose-800';
 
   return (
-    <div className="bg-white dark:bg-card-dark rounded-xl border border-zinc-200 dark:border-border-dark shadow-xs p-4 flex flex-col justify-between">
+    <div className="bg-white dark:bg-card-dark rounded-none border border-zinc-200 dark:border-border-dark p-4 flex flex-col justify-between">
       <div className="flex items-center justify-between pb-3 border-b border-zinc-100 dark:border-border-dark mb-3">
         <h4 className="text-[11px] font-bold text-zinc-900 dark:text-[#E6E8EE] tracking-tight">{title}</h4>
-        <span className={`text-[9px] font-bold uppercase px-2 py-0.5 rounded border ${badgeClass}`}>
+        <span className={`text-[10px] font-bold uppercase px-2 py-0.5 rounded border ${badgeClass}`}>
           {isAvailed ? 'Credit Inflow' : 'Credit Outflow'}
         </span>
       </div>
@@ -337,7 +337,7 @@ export default function ItcPage() {
       {/* Cross-report Navigation Tabs */}
       <ModuleTabs tabs={gstTabs} />
 
-      <div className="p-6 space-y-6 flex-1">
+      <div className="p-0 space-y-0 flex-1">
       {/* Error Banner */}
       {error && (
         <div className="bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-800/40 text-rose-700 dark:text-rose-300 p-6 rounded-xl flex flex-col items-center text-center">
@@ -369,58 +369,58 @@ export default function ItcPage() {
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-3 pt-1">
             {isSystemAdmin && (
               <div>
-                <label className="text-[8.8px] font-semibold text-zinc-600 dark:text-zinc-400 mb-1 block">
+                <label className="text-[10px] font-semibold text-zinc-600 dark:text-zinc-400 mb-1 block">
                   Company ID
                 </label>
                 <input
                   type="text"
                   value={filters.companyId}
                   onChange={(e) => handleFilterChange('companyId', e.target.value)}
-                  className="w-full h-9 px-3 bg-white dark:bg-surface-dark border border-zinc-200 dark:border-border-dark rounded-lg text-xs font-medium text-zinc-800 dark:text-[#E6E8EE] focus:border-primary outline-none transition-all"
+                  className="w-full h-9 px-3 bg-white dark:bg-surface-dark border border-zinc-200 dark:border-border-dark rounded-lg text-xs font-medium text-zinc-800 dark:text-[#E6E8EE] focus:border-primary outline-none transition-colors"
                 />
               </div>
             )}
             <div>
-              <label className="text-[8.8px] font-semibold text-zinc-600 dark:text-zinc-400 mb-1 block">
+              <label className="text-[10px] font-semibold text-zinc-600 dark:text-zinc-400 mb-1 block">
                 Branch ID
               </label>
               <input
                 type="text"
                 value={filters.branchId}
                 onChange={(e) => handleFilterChange('branchId', e.target.value)}
-                className="w-full h-9 px-3 bg-white dark:bg-surface-dark border border-zinc-200 dark:border-border-dark rounded-lg text-xs font-medium text-zinc-800 dark:text-[#E6E8EE] focus:border-primary outline-none transition-all"
+                className="w-full h-9 px-3 bg-white dark:bg-surface-dark border border-zinc-200 dark:border-border-dark rounded-lg text-xs font-medium text-zinc-800 dark:text-[#E6E8EE] focus:border-primary outline-none transition-colors"
               />
             </div>
             <div>
-              <label className="text-[8.8px] font-semibold text-zinc-600 dark:text-zinc-400 mb-1 block">
+              <label className="text-[10px] font-semibold text-zinc-600 dark:text-zinc-400 mb-1 block">
                 GST Registration ID
               </label>
               <input
                 type="text"
                 value={filters.gstRegistrationId}
                 onChange={(e) => handleFilterChange('gstRegistrationId', e.target.value)}
-                className="w-full h-9 px-3 bg-white dark:bg-surface-dark border border-zinc-200 dark:border-border-dark rounded-lg text-xs font-medium text-zinc-800 dark:text-[#E6E8EE] focus:border-primary outline-none transition-all"
+                className="w-full h-9 px-3 bg-white dark:bg-surface-dark border border-zinc-200 dark:border-border-dark rounded-lg text-xs font-medium text-zinc-800 dark:text-[#E6E8EE] focus:border-primary outline-none transition-colors"
               />
             </div>
             <div>
-              <label className="text-[8.8px] font-semibold text-zinc-600 dark:text-zinc-400 mb-1 block">
+              <label className="text-[10px] font-semibold text-zinc-600 dark:text-zinc-400 mb-1 block">
                 Financial Year ID
               </label>
               <input
                 type="text"
                 value={filters.financialYearId}
                 onChange={(e) => handleFilterChange('financialYearId', e.target.value)}
-                className="w-full h-9 px-3 bg-white dark:bg-surface-dark border border-zinc-200 dark:border-border-dark rounded-lg text-xs font-medium text-zinc-800 dark:text-[#E6E8EE] focus:border-primary outline-none transition-all"
+                className="w-full h-9 px-3 bg-white dark:bg-surface-dark border border-zinc-200 dark:border-border-dark rounded-lg text-xs font-medium text-zinc-800 dark:text-[#E6E8EE] focus:border-primary outline-none transition-colors"
               />
             </div>
             <div>
-              <label className="text-[8.8px] font-semibold text-zinc-600 dark:text-zinc-400 mb-1 block">
+              <label className="text-[10px] font-semibold text-zinc-600 dark:text-zinc-400 mb-1 block">
                 Invoice Type
               </label>
               <CustomSelect
                 value={filters.invoiceType}
                 onChange={(e) => handleFilterChange('invoiceType', e.target.value)}
-                className="w-full h-8 px-2.5 bg-white dark:bg-card-dark border border-zinc-200 dark:border-border-dark rounded-md text-[10.4px] text-zinc-800 dark:text-[#E6E8EE] focus:border-primary outline-none cursor-pointer"
+                className="w-full h-8 px-2.5 bg-white dark:bg-card-dark border border-zinc-200 dark:border-border-dark rounded-md text-xs text-zinc-800 dark:text-[#E6E8EE] focus:border-primary outline-none cursor-pointer"
               >
                 <option value="ALL">All Types</option>
                 <option value="B2B">B2B (Business to Business)</option>
@@ -428,7 +428,7 @@ export default function ItcPage() {
               </CustomSelect>
             </div>
             <div>
-              <label className="text-[8.8px] font-semibold text-zinc-600 dark:text-zinc-400 mb-1 block">
+              <label className="text-[10px] font-semibold text-zinc-600 dark:text-zinc-400 mb-1 block">
                 State Code
               </label>
               <input
@@ -437,11 +437,11 @@ export default function ItcPage() {
                 onChange={(e) => handleFilterChange('stateCode', e.target.value)}
                 placeholder="e.g. 27"
                 maxLength={2}
-                className="w-full h-9 px-3 bg-white dark:bg-surface-dark border border-zinc-200 dark:border-border-dark rounded-lg text-xs font-medium text-zinc-800 dark:text-[#E6E8EE] focus:border-primary outline-none transition-all"
+                className="w-full h-9 px-3 bg-white dark:bg-surface-dark border border-zinc-200 dark:border-border-dark rounded-lg text-xs font-medium text-zinc-800 dark:text-[#E6E8EE] focus:border-primary outline-none transition-colors"
               />
             </div>
             <div>
-              <label className="text-[8.8px] font-semibold text-zinc-600 dark:text-zinc-400 mb-1 block">
+              <label className="text-[10px] font-semibold text-zinc-600 dark:text-zinc-400 mb-1 block">
                 GST Rate (%)
               </label>
               <input
@@ -449,11 +449,11 @@ export default function ItcPage() {
                 value={filters.gstRate}
                 onChange={(e) => handleFilterChange('gstRate', e.target.value)}
                 placeholder="e.g. 18"
-                className="w-full h-9 px-3 bg-white dark:bg-surface-dark border border-zinc-200 dark:border-border-dark rounded-lg text-xs font-medium text-zinc-800 dark:text-[#E6E8EE] focus:border-primary outline-none transition-all"
+                className="w-full h-9 px-3 bg-white dark:bg-surface-dark border border-zinc-200 dark:border-border-dark rounded-lg text-xs font-medium text-zinc-800 dark:text-[#E6E8EE] focus:border-primary outline-none transition-colors"
               />
             </div>
             <div>
-              <label className="text-[8.8px] font-semibold text-zinc-600 dark:text-zinc-400 mb-1 block">
+              <label className="text-[10px] font-semibold text-zinc-600 dark:text-zinc-400 mb-1 block">
                 HSN/SAC Code
               </label>
               <input
@@ -461,18 +461,18 @@ export default function ItcPage() {
                 value={filters.hsn}
                 onChange={(e) => handleFilterChange('hsn', e.target.value)}
                 placeholder="e.g. 998311"
-                className="w-full h-9 px-3 bg-white dark:bg-surface-dark border border-zinc-200 dark:border-border-dark rounded-lg text-xs font-medium text-zinc-800 dark:text-[#E6E8EE] focus:border-primary outline-none transition-all"
+                className="w-full h-9 px-3 bg-white dark:bg-surface-dark border border-zinc-200 dark:border-border-dark rounded-lg text-xs font-medium text-zinc-800 dark:text-[#E6E8EE] focus:border-primary outline-none transition-colors"
               />
             </div>
             <div>
-              <label className="text-[8.8px] font-semibold text-zinc-600 dark:text-zinc-400 mb-1 block">
+              <label className="text-[10px] font-semibold text-zinc-600 dark:text-zinc-400 mb-1 block">
                 Vendor ID
               </label>
               <input
                 type="text"
                 value={filters.vendorId}
                 onChange={(e) => handleFilterChange('vendorId', e.target.value)}
-                className="w-full h-9 px-3 bg-white dark:bg-surface-dark border border-zinc-200 dark:border-border-dark rounded-lg text-xs font-medium text-zinc-800 dark:text-[#E6E8EE] focus:border-primary outline-none transition-all"
+                className="w-full h-9 px-3 bg-white dark:bg-surface-dark border border-zinc-200 dark:border-border-dark rounded-lg text-xs font-medium text-zinc-800 dark:text-[#E6E8EE] focus:border-primary outline-none transition-colors"
               />
             </div>
           </div>
@@ -509,7 +509,7 @@ export default function ItcPage() {
           ) : (
             <>
               {/* Summary Statement Table */}
-              <div className="bg-white dark:bg-card-dark rounded-xl shadow-xs border border-zinc-200 dark:border-border-dark overflow-hidden">
+              <div className="bg-white dark:bg-card-dark rounded-none border border-zinc-200 dark:border-border-dark overflow-hidden">
                 <div className="p-4 border-b border-zinc-200 dark:border-border-dark flex items-center justify-between">
                   <div>
                     <h3 className="text-xs font-bold text-zinc-900 dark:text-[#E6E8EE]">
@@ -522,7 +522,7 @@ export default function ItcPage() {
                 </div>
 
                 <div className="overflow-x-auto">
-                  <table className="w-full text-left text-[10.4px] min-w-[640px]">
+                  <table className="w-full text-left text-xs min-w-[640px]">
                     <thead className="bg-zinc-50 dark:bg-[#161922] border-b border-zinc-200 dark:border-[#2A2F3D] text-zinc-600 dark:text-[#A0A6B5] font-semibold uppercase tracking-wider text-xs whitespace-nowrap">
                       <tr>
                         <th className="p-3.5 w-[25%] border-r border-zinc-200 dark:border-border-dark">Category</th>
@@ -605,11 +605,11 @@ export default function ItcPage() {
               </div>
 
               {/* Collapsible Quick Metrics Drawer */}
-              <div className="bg-white dark:bg-card-dark rounded-xl shadow-xs border border-zinc-200 dark:border-border-dark overflow-hidden">
+              <div className="bg-white dark:bg-card-dark rounded-none border border-zinc-200 dark:border-border-dark overflow-hidden">
                 <div
-                  className="p-4 flex items-center justify-between cursor-pointer hover:bg-zinc-50/80 dark:hover:bg-hover-dark/30 transition-colors"
+                  className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40 p-4 flex items-center justify-between cursor-pointer hover:bg-zinc-50/80 dark:hover:bg-hover-dark/30 transition-colors"
                   onClick={() => setIsSummaryExpanded(!isSummaryExpanded)}
-                >
+                 role="button" tabIndex={0} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); (() => setIsSummaryExpanded(!isSummaryExpanded))(e); } }}>
                   <div className="flex items-center gap-2">
                     <FileText size={16} className="text-zinc-400" />
                     <h3 className="text-xs font-bold text-zinc-900 dark:text-[#E6E8EE]">
@@ -626,7 +626,7 @@ export default function ItcPage() {
                 {isSummaryExpanded && (
                   <div className="p-4 border-t border-zinc-200 dark:border-border-dark bg-zinc-50/50 dark:bg-surface-dark/30">
                     <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
-                      <div className="p-3 bg-white dark:bg-card-dark border border-zinc-200 dark:border-border-dark rounded-lg">
+                      <div className="p-3 bg-white dark:bg-card-dark border border-zinc-200 dark:border-border-dark rounded-none">
                         <p className="text-[8px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">
                           Opening
                         </p>
@@ -634,7 +634,7 @@ export default function ItcPage() {
                           {currency} {formatCurrency(reportData?.openingBalance || 0)}
                         </p>
                       </div>
-                      <div className="p-3 bg-white dark:bg-card-dark border border-zinc-200 dark:border-border-dark rounded-lg">
+                      <div className="p-3 bg-white dark:bg-card-dark border border-zinc-200 dark:border-border-dark rounded-none">
                         <p className="text-[8px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">
                           Availed
                         </p>
@@ -642,7 +642,7 @@ export default function ItcPage() {
                           {currency} {formatCurrency(summary.totalItcAvailed || 0)}
                         </p>
                       </div>
-                      <div className="p-3 bg-white dark:bg-card-dark border border-zinc-200 dark:border-border-dark rounded-lg">
+                      <div className="p-3 bg-white dark:bg-card-dark border border-zinc-200 dark:border-border-dark rounded-none">
                         <p className="text-[8px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">
                           Utilized
                         </p>
@@ -650,7 +650,7 @@ export default function ItcPage() {
                           {currency} {formatCurrency(summary.totalItcUtilized || 0)}
                         </p>
                       </div>
-                      <div className="p-3 bg-white dark:bg-card-dark border border-zinc-200 dark:border-border-dark rounded-lg">
+                      <div className="p-3 bg-white dark:bg-card-dark border border-zinc-200 dark:border-border-dark rounded-none">
                         <p className="text-[8px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">
                           Net Available
                         </p>
@@ -658,7 +658,7 @@ export default function ItcPage() {
                           {currency} {formatCurrency(summary.netItcAvailable || 0)}
                         </p>
                       </div>
-                      <div className="p-3 bg-white dark:bg-card-dark border border-zinc-200 dark:border-border-dark rounded-lg">
+                      <div className="p-3 bg-white dark:bg-card-dark border border-zinc-200 dark:border-border-dark rounded-none">
                         <p className="text-[8px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">
                           Closing
                         </p>
@@ -673,7 +673,7 @@ export default function ItcPage() {
 
               {/* Pagination if applicable */}
               {pagination && (pagination.totalPages > 1 || filters.page > 1) && (
-                <div className="bg-white dark:bg-card-dark rounded-xl shadow-xs border border-zinc-200 dark:border-border-dark overflow-hidden">
+                <div className="bg-white dark:bg-card-dark rounded-none border border-zinc-200 dark:border-border-dark overflow-hidden">
                   <Pagination
                     currentPage={filters.page}
                     totalPages={pagination.totalPages || 1}
@@ -691,7 +691,7 @@ export default function ItcPage() {
               )}
 
               {/* Bottom Report Info Card */}
-              <div className="bg-white dark:bg-card-dark rounded-xl p-4 border border-zinc-200 dark:border-border-dark flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shadow-2xs">
+              <div className="bg-white dark:bg-card-dark rounded-none p-4 border border-zinc-200 dark:border-border-dark flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
                 <div className="flex items-center gap-3">
                   <div className="p-2 rounded-lg bg-primary/10 text-primary">
                     <FileText size={18} />

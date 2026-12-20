@@ -52,12 +52,12 @@ export default function ProductCategoryForm({
         <div className="grid grid-cols-1 gap-4">
           {/* Parent Category */}
           <div>
-            <label className="text-[9.6px] font-bold text-zinc-700 mb-1.5 block">Parent Category</label>
+            <label className="text-[11px] font-bold text-zinc-700 mb-1.5 block">Parent Category</label>
             <select
               name="parentCategoryId"
               value={formData.parentCategoryId}
               onChange={handleChange}
-              className="w-full h-9 px-3 rounded-md border border-zinc-200 dark:border-border-dark text-[10.4px] bg-white dark:bg-surface-dark text-zinc-900 dark:text-zinc-100 transition-all outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+              className="w-full h-9 px-3 rounded-md border border-zinc-200 dark:border-border-dark text-xs bg-white dark:bg-surface-dark text-zinc-900 dark:text-zinc-100 transition-colors outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
               autoFocus
             >
               <option value="">-- Top Level Category --</option>
@@ -71,7 +71,7 @@ export default function ProductCategoryForm({
 
           {/* Name */}
           <div>
-            <label className="text-[9.6px] font-bold text-zinc-700 mb-1.5 block">
+            <label className="text-[11px] font-bold text-zinc-700 mb-1.5 block">
               Category Name <span className="text-rose-500">*</span>
             </label>
             <input
@@ -79,7 +79,7 @@ export default function ProductCategoryForm({
               name="name"
               value={formData.name}
               onChange={handleChange}
-              className={`w-full h-9 px-3 rounded-md border dark:border-border-dark text-[10.4px] bg-white dark:bg-surface-dark text-zinc-900 dark:text-zinc-100 transition-all outline-none focus:ring-2 focus:ring-primary/20 ${
+              className={`w-full h-9 px-3 rounded-md border dark:border-border-dark text-xs bg-white dark:bg-surface-dark text-zinc-900 dark:text-zinc-100 transition-colors outline-none focus:ring-2 focus:ring-primary/20 ${
                 errors.name ? 'border-rose-300 focus:border-rose-500' : 'border-zinc-200 focus:border-primary'
               }`}
             />
@@ -93,25 +93,25 @@ export default function ProductCategoryForm({
           {/* Code (Read-Only context in edit mode) */}
           {initialData?.code && (
             <div>
-              <label className="text-[9.6px] font-bold text-zinc-700 mb-1.5 block">Category Code (System Generated)</label>
+              <label className="text-[11px] font-bold text-zinc-700 mb-1.5 block">Category Code (System Generated)</label>
               <input
                 type="text"
                 value={initialData.code}
                 disabled
-                className="w-full h-9 px-3 rounded-md border border-transparent bg-zinc-50 text-[10.4px] text-zinc-500 cursor-not-allowed"
+                className="w-full h-9 px-3 rounded-md border border-transparent bg-zinc-50 text-xs text-zinc-500 cursor-not-allowed"
               />
             </div>
           )}
 
           {/* Description */}
           <div>
-            <label className="text-[9.6px] font-bold text-zinc-700 mb-1.5 block">Description</label>
+            <label className="text-[11px] font-bold text-zinc-700 mb-1.5 block">Description</label>
             <textarea
               name="description"
               value={formData.description}
               onChange={handleChange}
               rows={3}
-              className="w-full p-3 rounded-md border border-zinc-200 dark:border-border-dark text-[10.4px] bg-white dark:bg-surface-dark text-zinc-900 dark:text-zinc-100 transition-all outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 resize-none"
+              className="w-full p-3 rounded-md border border-zinc-200 dark:border-border-dark text-xs bg-white dark:bg-surface-dark text-zinc-900 dark:text-zinc-100 transition-colors outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 resize-none"
             />
           </div>
 
@@ -125,9 +125,9 @@ export default function ProductCategoryForm({
                 onChange={handleChange}
                 className="w-4 h-4 text-emerald-600 rounded border-zinc-300 focus:ring-emerald-600 focus:ring-2"
               />
-              <span className="text-[10.4px] font-semibold text-zinc-700">Active</span>
+              <span className="text-xs font-semibold text-zinc-700">Active</span>
             </label>
-            <p className="text-[8.8px] text-zinc-500 mt-1 ml-6">
+            <p className="text-[10px] text-zinc-500 mt-1 ml-6">
               Inactive categories cannot be assigned to new products.
             </p>
           </div>
@@ -140,14 +140,14 @@ export default function ProductCategoryForm({
           type="button"
           onClick={onCancel}
           disabled={isLoading}
-          className="px-4 py-2 text-[10.4px] font-semibold text-zinc-600 bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-md hover:bg-zinc-50 hover:text-zinc-900 transition-colors disabled:opacity-50"
+          className="px-4 py-2 text-xs font-semibold text-zinc-600 bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-md hover:bg-zinc-50 hover:text-zinc-900 transition-colors disabled:opacity-50"
         >
           Cancel
         </button>
         <button
           type="submit"
           disabled={isLoading}
-          className="px-4 py-2 text-[10.4px] font-semibold text-white bg-zinc-900 border border-transparent rounded-md hover:bg-zinc-800 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
+          className="px-4 py-2 text-xs font-semibold text-white bg-zinc-900 border border-transparent rounded-md hover:bg-zinc-800 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
         >
           {isLoading ? (
             <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />

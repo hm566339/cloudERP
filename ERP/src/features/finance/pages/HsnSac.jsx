@@ -253,14 +253,14 @@ const HsnSacMaster = () => {
       id: 'description',
       label: 'Description',
       sortable: true,
-      render: (val, row) => <div className="text-[10.4px] text-zinc-800 line-clamp-1 truncate" title={row.description}>{row.description || '-'}</div>
+      render: (val, row) => <div className="text-xs text-zinc-800 line-clamp-1 truncate" title={row.description}>{row.description || '-'}</div>
     },
     {
       id: 'type',
       label: 'Type',
       sortable: true,
       render: (val, row) => (
-        <span className={`inline-flex items-center px-2 py-0.5 rounded-md text-[8px] font-bold uppercase tracking-wider border ${row.type === 'HSN' ? 'bg-blue-50 text-blue-700 border-blue-200' : 'bg-purple-50 text-purple-700 border-purple-200'
+        <span className={`inline-flex items-center px-2 py-0.5 rounded-md text-[8px] font-bold uppercase tracking-wider border ${row.type === 'HSN' ? 'bg-blue-50 text-blue-700 border-blue-200' : 'bg-[var(--color-primary-light)] text-[var(--color-primary)] border-[var(--color-primary)]/40'
           }`}>
           {row.type}
         </span>
@@ -270,7 +270,7 @@ const HsnSacMaster = () => {
       id: 'gstSlabName',
       label: 'GST Rate',
       sortable: true,
-      render: (val, row) => <span className="text-[10.4px] font-medium text-zinc-800">{row.gstSlabName || '—'}</span>
+      render: (val, row) => <span className="text-xs font-medium text-zinc-800">{row.gstSlabName || '—'}</span>
     },
     {
       id: 'deleted',
@@ -349,7 +349,7 @@ const HsnSacMaster = () => {
   ], [navigate, buildPath]);
 
   return (
-    <div className="flex flex-col h-full bg-zinc-50/50 dark:bg-[#0F1117]">
+    <div className="flex flex-col h-full bg-zinc-50/50 dark:bg-[#0F1117] min-w-0 min-h-0">
       <PageHeader
         title="HSN / SAC Master"
         description="Manage Harmonized System of Nomenclature (HSN) and Service Accounting Codes (SAC)."
@@ -365,7 +365,7 @@ const HsnSacMaster = () => {
         </RequirePermission>
       </PageHeader>
 
-      <div className="flex-1 p-6 overflow-hidden flex flex-col">
+ <div className="flex-1 overflow-hidden flex flex-col min-w-0 min-h-0">
         <DataTable
           selectable
           selectedRows={selectedRows}
@@ -424,7 +424,7 @@ const HsnSacMaster = () => {
           customAdvancedFilterRender={() => (
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4 mt-2">
               <div>
-                <label className="text-[8.8px] font-bold text-zinc-500 uppercase tracking-wider mb-1 block">
+                <label className="text-[10px] font-bold text-zinc-500 uppercase tracking-wider mb-1 block">
                   GST Slab
                 </label>
                 <GstSlabSelect

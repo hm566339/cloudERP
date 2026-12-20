@@ -51,7 +51,7 @@ export default function InventoryPeriodForm({
         
         {/* Period Name */}
         <div>
-          <label className="text-[9.6px] font-bold text-zinc-700 mb-1.5 block">
+          <label className="text-[11px] font-bold text-zinc-700 mb-1.5 block">
             Period Name <span className="text-rose-500">*</span>
           </label>
           <input
@@ -60,7 +60,7 @@ export default function InventoryPeriodForm({
             value={formData.periodName}
             onChange={handleChange}
             placeholder="e.g. Q1 2026, March 2026"
-            className={`w-full h-9 px-3 rounded-md border dark:border-border-dark text-[10.4px] bg-white dark:bg-surface-dark text-zinc-900 dark:text-zinc-100 transition-all outline-none focus:ring-2 focus:ring-primary/20 ${
+            className={`w-full h-9 px-3 rounded-md border dark:border-border-dark text-xs bg-white dark:bg-surface-dark text-zinc-900 dark:text-zinc-100 transition-colors outline-none focus:ring-2 focus:ring-primary/20 ${
               errors.periodName ? 'border-rose-300 focus:border-rose-500' : 'border-zinc-200 focus:border-primary'
             }`}
             autoFocus
@@ -75,7 +75,7 @@ export default function InventoryPeriodForm({
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           {/* Start Date */}
           <div>
-            <label className="text-[9.6px] font-bold text-zinc-700 mb-1.5 block">
+            <label className="text-[11px] font-bold text-zinc-700 mb-1.5 block">
               Start Date <span className="text-rose-500">*</span>
             </label>
             <input
@@ -83,7 +83,7 @@ export default function InventoryPeriodForm({
               name="startDate"
               value={formData.startDate}
               onChange={handleChange}
-              className={`w-full h-9 px-3 rounded-md border dark:border-border-dark text-[10.4px] bg-white dark:bg-surface-dark text-zinc-900 dark:text-zinc-100 transition-all outline-none focus:ring-2 focus:ring-primary/20 ${
+              className={`w-full h-9 px-3 rounded-md border dark:border-border-dark text-xs bg-white dark:bg-surface-dark text-zinc-900 dark:text-zinc-100 transition-colors outline-none focus:ring-2 focus:ring-primary/20 ${
                 errors.startDate ? 'border-rose-300 focus:border-rose-500' : 'border-zinc-200 focus:border-primary'
               }`}
             />
@@ -96,7 +96,7 @@ export default function InventoryPeriodForm({
 
           {/* End Date */}
           <div>
-            <label className="text-[9.6px] font-bold text-zinc-700 mb-1.5 block">
+            <label className="text-[11px] font-bold text-zinc-700 mb-1.5 block">
               End Date <span className="text-rose-500">*</span>
             </label>
             <input
@@ -104,7 +104,7 @@ export default function InventoryPeriodForm({
               name="endDate"
               value={formData.endDate}
               onChange={handleChange}
-              className={`w-full h-9 px-3 rounded-md border dark:border-border-dark text-[10.4px] bg-white dark:bg-surface-dark text-zinc-900 dark:text-zinc-100 transition-all outline-none focus:ring-2 focus:ring-primary/20 ${
+              className={`w-full h-9 px-3 rounded-md border dark:border-border-dark text-xs bg-white dark:bg-surface-dark text-zinc-900 dark:text-zinc-100 transition-colors outline-none focus:ring-2 focus:ring-primary/20 ${
                 errors.endDate ? 'border-rose-300 focus:border-rose-500' : 'border-zinc-200 focus:border-primary'
               }`}
             />
@@ -118,17 +118,17 @@ export default function InventoryPeriodForm({
 
         {/* Status */}
         <div>
-          <label className="text-[9.6px] font-bold text-zinc-700 mb-1.5 block">Status</label>
+          <label className="text-[11px] font-bold text-zinc-700 mb-1.5 block">Status</label>
           <select
             name="status"
             value={formData.status}
             onChange={handleChange}
-            className="w-full h-9 px-3 rounded-md border border-zinc-200 text-[10.4px] bg-white transition-all outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+            className="w-full h-9 px-3 rounded-md border border-zinc-200 text-xs bg-white transition-colors outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
           >
             <option value="Open">Open</option>
             <option value="Closed">Closed</option>
           </select>
-          <p className="text-[8.8px] text-zinc-500 mt-1">
+          <p className="text-[10px] text-zinc-500 mt-1">
             Closing a period prevents any new inventory transactions for those dates.
           </p>
         </div>
@@ -136,8 +136,8 @@ export default function InventoryPeriodForm({
         {/* Closed At/By (Read Only) */}
         {initialData?.closedAt && (
           <div className="p-3 bg-zinc-50 rounded-lg border border-zinc-100 space-y-2 mt-4">
-            <h4 className="text-[8.8px] font-bold text-zinc-600 uppercase tracking-wider">System Information</h4>
-            <div className="grid grid-cols-2 gap-2 text-[9.6px]">
+            <h4 className="text-[10px] font-bold text-zinc-600 uppercase tracking-wider">System Information</h4>
+            <div className="grid grid-cols-2 gap-2 text-[11px]">
               <div>
                 <span className="text-zinc-500 block mb-0.5">Closed At</span>
                 <span className="font-medium text-zinc-800">{new Date(initialData.closedAt).toLocaleString()}</span>
@@ -157,14 +157,14 @@ export default function InventoryPeriodForm({
           type="button"
           onClick={onCancel}
           disabled={isLoading}
-          className="px-4 py-2 text-[10.4px] font-semibold text-zinc-600 bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-md hover:bg-zinc-50 hover:text-zinc-900 transition-colors disabled:opacity-50"
+          className="px-4 py-2 text-xs font-semibold text-zinc-600 bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-md hover:bg-zinc-50 hover:text-zinc-900 transition-colors disabled:opacity-50"
         >
           Cancel
         </button>
         <button
           type="submit"
           disabled={isLoading}
-          className="px-4 py-2 text-[10.4px] font-semibold text-white bg-zinc-900 border border-transparent rounded-md hover:bg-zinc-800 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
+          className="px-4 py-2 text-xs font-semibold text-white bg-zinc-900 border border-transparent rounded-md hover:bg-zinc-800 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
         >
           {isLoading ? (
             <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />

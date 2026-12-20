@@ -78,7 +78,7 @@ export default function ExpenseDetailsModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-zinc-950/60 backdrop-blur-sm p-4 animate-in fade-in duration-150">
-      <div className="bg-white dark:bg-[#161922] rounded-xl shadow-2xl border border-zinc-200 dark:border-[#2A2F3D] w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden animate-in zoom-in-95 duration-200">
+      <div className="bg-white dark:bg-[#161922] rounded-xl shadow-sm border border-zinc-200 dark:border-[#2A2F3D] w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden animate-in zoom-in-95 duration-200">
         
         {/* Header */}
         <div className="flex items-center justify-between px-6 py-4 border-b border-zinc-200 dark:border-[#2A2F3D] bg-zinc-50/50 dark:bg-[#1D212C] shrink-0">
@@ -92,7 +92,7 @@ export default function ExpenseDetailsModal({
                   {expense?.claimNo || 'Expense Claim Details'}
                 </h2>
                 {expense?.status && (
-                  <span className={`px-2 py-0.5 rounded text-[8.8px] font-bold border ${STATUS_BADGE[expense.status] || 'bg-zinc-100 dark:bg-[#1D212C]'}`}>
+                  <span className={`px-2 py-0.5 rounded text-[10px] font-bold border ${STATUS_BADGE[expense.status] || 'bg-zinc-100 dark:bg-[#1D212C]'}`}>
                     {expense.status.replace(/_/g, ' ')}
                   </span>
                 )}
@@ -128,26 +128,26 @@ export default function ExpenseDetailsModal({
               {/* Top Attributes */}
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 p-3.5 bg-zinc-50 dark:bg-[#1D212C] rounded-xl border border-zinc-200/80 dark:border-[#2A2F3D]">
                 <div>
-                  <span className="text-[8px] font-bold text-zinc-400 dark:text-zinc-500 uppercase tracking-wider block flex items-center gap-1">
+                  <span className="text-[11px] font-bold text-zinc-400 dark:text-zinc-500 uppercase tracking-wider block flex items-center gap-1">
                     <Calendar size={11} /> Claim Date
                   </span>
                   <span className="font-semibold text-zinc-800 dark:text-[#E6E8EE]">{expense.claimDate || expense.createdAt?.split('T')[0] || '—'}</span>
                 </div>
                 <div>
-                  <span className="text-[8px] font-bold text-zinc-400 dark:text-zinc-500 uppercase tracking-wider block flex items-center gap-1">
+                  <span className="text-[11px] font-bold text-zinc-400 dark:text-zinc-500 uppercase tracking-wider block flex items-center gap-1">
                     <User size={11} /> Employee
                   </span>
                   <span className="font-bold text-zinc-900 dark:text-[#E6E8EE]">{expense.employeeName || expense.employeeDriverName || 'Staff Member'}</span>
-                  <span className="text-[8px] text-zinc-400 dark:text-zinc-500 block capitalize">{expense.employeeId}</span>
+                  <span className="text-[11px] text-zinc-400 dark:text-zinc-500 block capitalize">{expense.employeeId}</span>
                 </div>
                 <div>
-                  <span className="text-[8px] font-bold text-zinc-400 dark:text-zinc-500 uppercase tracking-wider block flex items-center gap-1">
+                  <span className="text-[11px] font-bold text-zinc-400 dark:text-zinc-500 uppercase tracking-wider block flex items-center gap-1">
                     <CreditCard size={11} /> Payment Type
                   </span>
                   <span className="font-semibold text-zinc-800 dark:text-[#E6E8EE]">Standard</span>
                 </div>
                 <div>
-                  <span className="text-[8px] font-bold text-zinc-400 dark:text-zinc-500 uppercase tracking-wider block flex items-center gap-1">
+                  <span className="text-[11px] font-bold text-zinc-400 dark:text-zinc-500 uppercase tracking-wider block flex items-center gap-1">
                     <Tag size={11} /> Category
                   </span>
                   <span className="font-semibold text-zinc-800 dark:text-[#E6E8EE]">Multiple</span>
@@ -158,9 +158,10 @@ export default function ExpenseDetailsModal({
               <div>
                 <h3 className="text-xs font-bold text-zinc-700 dark:text-[#E6E8EE] uppercase tracking-wider mb-2">Itemized Breakdown</h3>
                 <div className="border border-zinc-200 dark:border-[#2A2F3D] rounded-xl overflow-hidden shadow-sm">
+                  <div className="erp-table-container">
                   <table className="w-full text-left border-collapse text-xs">
                     <thead>
-                      <tr className="bg-zinc-100/80 dark:bg-[#1D212C] border-b border-zinc-200 dark:border-[#2A2F3D] text-[8px] font-bold text-zinc-600 dark:text-zinc-400 uppercase tracking-wider">
+                      <tr className="bg-zinc-100/80 dark:bg-[#1D212C] border-b border-zinc-200 dark:border-[#2A2F3D] text-[11px] font-bold text-zinc-600 dark:text-zinc-400 uppercase tracking-wider">
                         <th className="p-2.5 pl-3">Item Description</th>
                         <th className="p-2.5">Category</th>
                         <th className="p-2.5 text-center">Attachment</th>
@@ -202,6 +203,7 @@ export default function ExpenseDetailsModal({
                       </tr>
                     </tfoot>
                   </table>
+                  </div>
                 </div>
               </div>
 

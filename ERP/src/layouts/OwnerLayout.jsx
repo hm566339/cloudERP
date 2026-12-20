@@ -117,9 +117,12 @@ export default function OwnerLayout({ children }) {
     return getEntitledModules(authContext);
   }, [authContext]);
 
+  const isWorkflowSettingsPage = location.pathname.includes('/settings/workflow');
   const isFullHeightPage =
-    location.pathname.includes('/workflows') ||
-    location.pathname.includes('/workflow') ||
+    (!isWorkflowSettingsPage && (
+      location.pathname.includes('/workflows') ||
+      location.pathname.includes('/workflow')
+    )) ||
     location.pathname.includes('/chat');
 
   return (

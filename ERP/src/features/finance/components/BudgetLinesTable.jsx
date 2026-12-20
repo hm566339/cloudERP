@@ -54,13 +54,13 @@ const BudgetLinesTable = ({ headerId }) => {
   };
 
   return (
-    <div className="bg-white dark:bg-[#161922] rounded-lg border border-zinc-200 dark:border-[#2A2F3D] overflow-hidden shadow-sm">
+    <div className="bg-white dark:bg-[#161922] rounded-none border border-zinc-200 dark:border-[#2A2F3D] overflow-hidden">
       <div className="flex items-center justify-between p-3 border-b border-zinc-200 dark:border-[#2A2F3D] bg-zinc-50/80 dark:bg-[#1D212C]/80">
         <h4 className="text-xs font-bold text-zinc-800 dark:text-[#E6E8EE] uppercase tracking-wider">Budget Lines</h4>
         <RequirePermission module="BUDGET" action="CREATE">
           <button
             onClick={() => openForm()}
-            className="h-7 px-3 text-[10px] font-semibold text-zinc-700 dark:text-zinc-300 bg-white dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] hover:bg-zinc-50 dark:hover:bg-[#222736] rounded flex items-center gap-1.5 transition-all shadow-sm active:scale-95"
+            className="h-7 px-3 text-[10px] font-semibold text-zinc-700 dark:text-zinc-300 bg-white dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] hover:bg-zinc-50 dark:hover:bg-[#222736] rounded flex items-center gap-1.5 transition-colors shadow-sm active:scale-95"
           >
             <Plus size={12} />
             Add Line
@@ -69,7 +69,7 @@ const BudgetLinesTable = ({ headerId }) => {
       </div>
       
       <div className="overflow-x-auto">
-        <table className="w-full text-left text-[11.2px]">
+        <table className="w-full text-left text-xs">
           <thead className="bg-zinc-50/50 dark:bg-[#1D212C]/50 border-b border-zinc-200 dark:border-[#2A2F3D]">
             <tr className="text-zinc-500 dark:text-zinc-400 font-semibold whitespace-nowrap">
               <th className="px-4 py-2.5">ACCOUNT</th>

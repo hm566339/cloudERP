@@ -223,7 +223,7 @@ export default function ModuleList() {
   ], [handleEdit, handleDelete]);
 
   return (
-    <div className="flex flex-col h-full bg-zinc-50/50 dark:bg-[#0F1117] dark:bg-[#0F1117]">
+    <div className="flex flex-col h-full bg-zinc-50/50 dark:bg-[#0F1117] dark:bg-[#0F1117] min-w-0 min-h-0">
       <PageHeader
         title="Module Management"
         description="Manage system modules and their configurations."
@@ -236,7 +236,7 @@ export default function ModuleList() {
         </RequirePermission>
       </PageHeader>
 
-      <div className="flex-1 p-6 overflow-hidden flex flex-col">
+ <div className="flex-1 overflow-hidden flex flex-col min-w-0 min-h-0">
         <DataTable
           permissionFeature="MODULES"
           columns={columns}

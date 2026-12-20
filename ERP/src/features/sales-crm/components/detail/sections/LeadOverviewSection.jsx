@@ -4,7 +4,6 @@ import {
   CheckCircle2,
   AlertCircle,
   Clock,
-  Sparkles,
   Building2,
   FileText,
   DollarSign,
@@ -35,9 +34,9 @@ export default function LeadOverviewSection({ lead, onEditInquiry }) {
   const progressBg = isHot ? 'bg-rose-500' : isWarm ? 'bg-amber-500' : 'bg-blue-500';
 
   return (
-    <div className="space-y-5 animate-fade-in">
+    <div className="space-y-0 animate-fade-in">
       {/* 1. Lead Score & Qualification Health */}
-      <div className="bg-white dark:bg-[#161922] p-6 rounded-xl border border-zinc-200 dark:border-[#2A2F3D] shadow-sm">
+      <div className="bg-[var(--color-surface)] p-3 rounded-none border border-zinc-200 dark:border-[#2A2F3D]">
         <div className="flex items-center justify-between mb-4">
           <h3 className="text-sm font-bold text-zinc-800 dark:text-[#E6E8EE] flex items-center gap-2">
             <Flame size={16} className={isHot ? 'text-rose-500' : 'text-amber-500'} />
@@ -55,7 +54,7 @@ export default function LeadOverviewSection({ lead, onEditInquiry }) {
           <div className="overflow-hidden h-3 rounded-full bg-zinc-100 dark:bg-[#1D212C]">
             <div
               style={{ width: `${Math.min(100, Math.max(0, score))}%` }}
-              className={`h-full ${progressBg} rounded-full transition-all duration-1000`}
+              className={`h-full ${progressBg} rounded-full transition-colors duration-1000`}
             />
           </div>
           <div className="flex justify-between text-[10px] font-bold text-zinc-400 dark:text-[#6B7184] uppercase tracking-wider mt-1.5">
@@ -68,7 +67,7 @@ export default function LeadOverviewSection({ lead, onEditInquiry }) {
         {/* Qualification Criteria Checklist */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mt-6 pt-5 border-t border-zinc-100 dark:border-[#2A2F3D]">
           <div className="space-y-1">
-            <p className="text-[8.5px] font-bold uppercase tracking-wider text-zinc-400 dark:text-[#6B7184]">
+            <p className="text-[10px] font-bold uppercase tracking-wider text-zinc-400 dark:text-[#6B7184]">
               Contact Verified
             </p>
             <div className="flex items-center gap-1.5 text-xs font-semibold text-zinc-800 dark:text-[#E6E8EE]">
@@ -85,7 +84,7 @@ export default function LeadOverviewSection({ lead, onEditInquiry }) {
           </div>
 
           <div className="space-y-1">
-            <p className="text-[8.5px] font-bold uppercase tracking-wider text-zinc-400 dark:text-[#6B7184]">
+            <p className="text-[10px] font-bold uppercase tracking-wider text-zinc-400 dark:text-[#6B7184]">
               Company Profile
             </p>
             <div className="flex items-center gap-1.5 text-xs font-semibold text-zinc-800 dark:text-[#E6E8EE]">
@@ -102,7 +101,7 @@ export default function LeadOverviewSection({ lead, onEditInquiry }) {
           </div>
 
           <div className="space-y-1">
-            <p className="text-[8.5px] font-bold uppercase tracking-wider text-zinc-400 dark:text-[#6B7184]">
+            <p className="text-[10px] font-bold uppercase tracking-wider text-zinc-400 dark:text-[#6B7184]">
               Qualification Stage
             </p>
             <div className="flex items-center gap-1.5 text-xs font-semibold text-zinc-800 dark:text-[#E6E8EE]">
@@ -112,7 +111,7 @@ export default function LeadOverviewSection({ lead, onEditInquiry }) {
           </div>
 
           <div className="space-y-1">
-            <p className="text-[8.5px] font-bold uppercase tracking-wider text-zinc-400 dark:text-[#6B7184]">
+            <p className="text-[10px] font-bold uppercase tracking-wider text-zinc-400 dark:text-[#6B7184]">
               Next Follow-Up
             </p>
             <div className="flex items-center gap-1.5 text-xs font-semibold text-zinc-800 dark:text-[#E6E8EE]">
@@ -139,12 +138,12 @@ export default function LeadOverviewSection({ lead, onEditInquiry }) {
           )
         }
       >
-        <div className="space-y-4">
+        <div className="space-y-0">
           <div>
-            <p className="text-[8.5px] font-bold uppercase tracking-wider text-zinc-400 dark:text-[#6B7184] mb-1.5">
+            <p className="text-[10px] font-bold uppercase tracking-wider text-zinc-400 dark:text-[#6B7184] mb-1.5">
               Inquiry / Requirement Notes
             </p>
-            <div className="p-4 rounded-xl bg-zinc-50 dark:bg-[#1D212C] border border-zinc-200/70 dark:border-[#2A2F3D] text-sm text-zinc-700 dark:text-[#E6E8EE] whitespace-pre-wrap leading-relaxed font-sans">
+            <div className="p-4 rounded-none bg-zinc-50 dark:bg-[#1D212C] border border-zinc-200/70 dark:border-[#2A2F3D] text-sm text-zinc-700 dark:text-[#E6E8EE] whitespace-pre-wrap leading-relaxed font-sans">
               {lead.rawInquiryText ||
                 lead.notes ||
                 lead.inquiryDetails ||

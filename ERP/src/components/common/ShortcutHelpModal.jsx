@@ -34,7 +34,7 @@ export default function ShortcutHelpModal() {
   if (!helpOpen) return null;
 
   return (
-    <div
+    <div aria-hidden="true"
       className="fixed inset-0 z-[100] flex items-center justify-center bg-zinc-950/60 backdrop-blur-xs p-4"
       onClick={closeHelp}
       role="dialog"
@@ -42,12 +42,12 @@ export default function ShortcutHelpModal() {
       aria-label="Keyboard Shortcuts"
     >
       <div
-        className="w-full max-w-3xl max-h-[85vh] overflow-y-auto rounded-2xl bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] shadow-2xl"
+        className="w-full max-w-3xl max-h-[85vh] overflow-y-auto rounded-2xl bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] shadow-sm"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="sticky top-0 z-10 flex items-center justify-between px-6 py-4 bg-white/95 dark:bg-[#161922]/95 backdrop-blur-sm border-b border-zinc-200 dark:border-[#2A2F3D]">
+        <div className="sticky top-0 z-10 flex items-center justify-between px-6 py-4 bg-white/95 dark:bg-[#161922]/95 border-b border-zinc-200 dark:border-[#2A2F3D]">
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-indigo-50 dark:bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 flex items-center justify-center border border-indigo-200/70 dark:border-indigo-500/20">
+            <div className="w-9 h-9 rounded-xl bg-[var(--color-primary-light)] dark:bg-[var(--color-primary-light)] text-[var(--color-primary)] dark:text-[var(--color-primary)] flex items-center justify-center border border-[var(--color-primary)]/40 dark:border-[var(--color-primary)]/40">
               <Keyboard size={18} />
             </div>
             <div>
@@ -93,12 +93,12 @@ export default function ShortcutHelpModal() {
                           <span>{item.label}</span>
                           {!allowed && <Lock size={11} className="text-zinc-400 shrink-0" title="No module permission" />}
                         </div>
-                        <p className="text-[10.5px] text-zinc-500 dark:text-[#A0A6B5] leading-snug mt-0.5">
+                        <p className="text-xs text-zinc-500 dark:text-[#A0A6B5] leading-snug mt-0.5">
                           {item.description}
                         </p>
                       </div>
                       <div className="flex items-center gap-1 shrink-0">
-                        <kbd className="px-2 py-0.5 text-[10.5px] font-mono font-semibold rounded bg-zinc-100 dark:bg-[#222736] text-zinc-700 dark:text-[#E6E8EE] border border-zinc-300 dark:border-[#3A4154] shadow-2xs">
+                        <kbd className="px-2 py-0.5 text-xs font-mono font-semibold rounded bg-zinc-100 dark:bg-[#222736] text-zinc-700 dark:text-[#E6E8EE] border border-zinc-300 dark:border-[#3A4154] shadow-2xs">
                           {item.keys}
                         </kbd>
                         {item.altKeys && (

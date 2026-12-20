@@ -365,7 +365,7 @@ export default function UserDetails() {
   /* ── Error / not-found state ── */
   if (isError || !user) {
     return (
-      <div className="p-8 mt-12 max-w-lg mx-auto bg-white dark:bg-[#161922] rounded-xl border border-rose-200 dark:border-rose-900/60 shadow-sm text-center animate-fade-in">
+      <div className="p-8 mt-12 max-w-lg mx-auto bg-[var(--color-surface)] rounded-none border border-rose-200 dark:border-rose-900/60 text-center animate-fade-in">
         <div className="w-12 h-12 bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 rounded-lg flex items-center justify-center mx-auto mb-4">
           <AlertCircle size={24} />
         </div>
@@ -458,7 +458,7 @@ export default function UserDetails() {
     : (user.permissions?.length ? user.permissions : []);
 
   return (
-    <div className="flex-1 min-h-0 overflow-y-auto animate-fade-in pb-12 bg-zinc-50/30">
+    <div className="flex-1 min-h-0 overflow-y-auto animate-fade-in pb-0 bg-zinc-50/30">
       {/* ── EntityHeader (sticky, matching CustomerDetails) ── */}
       <EntityHeader
         onBack={() => navigate(-1)}
@@ -473,13 +473,13 @@ export default function UserDetails() {
       />
 
       {/* ── Page Body ── */}
-      <div className="max-w-[1280px] mx-auto px-4 md:px-8 mt-6">
-        <div className="flex flex-col lg:flex-row gap-8">
+      <div className="w-full">
+        <div className="flex flex-col lg:flex-row gap-0">
 
           {/* ══════════════════════════════════════════════════════════
              LEFT SIDEBAR (30%) — Information Card
           ══════════════════════════════════════════════════════════ */}
-          <div className="w-full lg:w-[30%] space-y-5">
+          <div className="w-full lg:w-72 xl:w-80 shrink-0 space-y-0 lg:border-r lg:border-[var(--color-border)] bg-[var(--color-surface)]">
             <InfoCard
               title="User Information"
               icon={User}
@@ -499,9 +499,9 @@ export default function UserDetails() {
             >
               {isEditingInfo ? (
                 /* Edit Mode */
-                <div className="space-y-4 animate-fade-in">
+                <div className="space-y-0 animate-fade-in">
                   <div>
-                    <label className="text-[9px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5] mb-1 block">
+                    <label className="text-[10px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5] mb-1 block">
                       Full Name
                     </label>
                     <input
@@ -513,7 +513,7 @@ export default function UserDetails() {
                     />
                   </div>
                   <div>
-                    <label className="text-[9px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5] mb-1 block">
+                    <label className="text-[10px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5] mb-1 block">
                       Username
                     </label>
                     <input
@@ -525,7 +525,7 @@ export default function UserDetails() {
                     />
                   </div>
                   <div>
-                    <label className="text-[9px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5] mb-1 block">
+                    <label className="text-[10px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5] mb-1 block">
                       Employee ID
                     </label>
                     <input
@@ -537,7 +537,7 @@ export default function UserDetails() {
                     />
                   </div>
                   <div>
-                    <label className="text-[9px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5] mb-1 block">
+                    <label className="text-[10px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5] mb-1 block">
                       Email Address
                     </label>
                     <input
@@ -549,7 +549,7 @@ export default function UserDetails() {
                     />
                   </div>
                   <div>
-                    <label className="text-[9px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5] mb-1 block">
+                    <label className="text-[10px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5] mb-1 block">
                       Account Status
                     </label>
                     <select
@@ -562,7 +562,7 @@ export default function UserDetails() {
                     </select>
                   </div>
                   <div>
-                    <label className="text-[9px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5] mb-1 block">
+                    <label className="text-[10px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5] mb-1 block">
                       Email Status
                     </label>
                     <select
@@ -593,14 +593,14 @@ export default function UserDetails() {
                 </div>
               ) : (
                 /* View Mode */
-                <div className="space-y-4">
+                <div className="space-y-0">
                   <InfoField label="Full Name" value={user.fullName || '-'} />
                   <InfoField label="Username" value={user.username || '-'} mono />
                   <InfoField label="Employee ID" value={user.empId || '-'} mono highlight />
                   <InfoField label="Email Address" value={user.email || '-'} />
                   
                   <div>
-                    <p className="text-[8.5px] font-bold uppercase tracking-wider text-zinc-400 dark:text-[#6B7184] mb-1">
+                    <p className="text-[10px] font-bold uppercase tracking-wider text-zinc-400 dark:text-[#6B7184] mb-1">
                       Email Status
                     </p>
                     <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider border ${
@@ -613,7 +613,7 @@ export default function UserDetails() {
                   </div>
 
                   <div>
-                    <p className="text-[8.5px] font-bold uppercase tracking-wider text-zinc-400 dark:text-[#6B7184] mb-1">
+                    <p className="text-[10px] font-bold uppercase tracking-wider text-zinc-400 dark:text-[#6B7184] mb-1">
                       Account Status
                     </p>
                     <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider border ${
@@ -627,10 +627,10 @@ export default function UserDetails() {
 
                   {user.notes && (
                     <div className="pt-2 border-t border-zinc-100">
-                      <p className="text-[8.5px] font-bold uppercase tracking-wider text-zinc-400 dark:text-[#6B7184] mb-1.5">
+                      <p className="text-[10px] font-bold uppercase tracking-wider text-zinc-400 dark:text-[#6B7184] mb-1.5">
                         Onboarding Notes
                       </p>
-                      <div className="bg-amber-50/70 border border-amber-200/80 rounded-lg p-3 text-xs text-zinc-700 leading-relaxed whitespace-pre-wrap">
+                      <div className="bg-amber-50/70 border border-amber-200/80 rounded-none p-3 text-xs text-zinc-700 leading-relaxed whitespace-pre-wrap">
                         {user.notes}
                       </div>
                     </div>
@@ -666,14 +666,14 @@ export default function UserDetails() {
           {/* ══════════════════════════════════════════════════════════
              RIGHT CONTENT (70%) — Roles, Portals, Sessions, Permissions
           ══════════════════════════════════════════════════════════ */}
-          <div className="w-full lg:w-[70%] space-y-6">
+          <div className="w-full lg:flex-1 min-w-0 space-y-0 bg-[var(--color-surface)] flex flex-col">
 
             {/* 1. System Roles */}
             <InfoCard
               title="System Roles"
               icon={Shield}
-              iconBg="bg-indigo-50"
-              iconColor="text-indigo-600"
+              iconBg="bg-[var(--color-primary-light)]"
+              iconColor="text-[var(--color-primary)]"
               action={
                 canEdit() && (
                   <button
@@ -708,7 +708,7 @@ export default function UserDetails() {
                             <span className="font-bold text-xs text-zinc-900 dark:text-[#E6E8EE] uppercase tracking-wide truncate">
                               {roleName}
                             </span>
-                            <span className={`text-[8.5px] font-bold px-1.5 py-0.2 rounded-full uppercase tracking-wider border ${
+                            <span className={`text-[10px] font-bold px-1.5 py-0.2 rounded-full uppercase tracking-wider border ${
                               status === 'ACTIVE' 
                                 ? 'bg-emerald-50 text-emerald-700 border-emerald-200' 
                                 : 'bg-rose-50 text-rose-700 border-rose-200'
@@ -716,7 +716,7 @@ export default function UserDetails() {
                               {status}
                             </span>
                           </div>
-                          <p className="text-[9.5px] text-zinc-400">
+                          <p className="text-[11px] text-zinc-400">
                             Created: {roleObj?.createdAt ? new Date(roleObj.createdAt).toLocaleDateString() : '-'}
                           </p>
                         </div>
@@ -740,8 +740,8 @@ export default function UserDetails() {
             <InfoCard
               title="Portal Access"
               icon={Layers}
-              iconBg="bg-violet-50"
-              iconColor="text-violet-600"
+              iconBg="bg-[var(--color-primary-light)]"
+              iconColor="text-[var(--color-primary)]"
               action={
                 canEdit() && (
                   <button
@@ -784,7 +784,7 @@ export default function UserDetails() {
                             {pa.host || pa.hostUrl || '-'}
                           </td>
                           <td className="text-center py-3 px-4">
-                            <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-[9px] font-bold uppercase tracking-wider border ${
+                            <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider border ${
                               pa.status === true || pa.status === 'ACTIVE' || pa.status === undefined 
                                 ? 'bg-emerald-50 text-emerald-700 border-emerald-200' 
                                 : 'bg-rose-50 text-rose-700 border-rose-200'
@@ -800,7 +800,7 @@ export default function UserDetails() {
                               <div className="flex items-center justify-end gap-1.5">
                                 <button
                                   onClick={() => handleTogglePortalAccess(pa)}
-                                  className="p-1.5 text-zinc-400 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg transition-colors"
+                                  className="p-1.5 text-zinc-400 hover:text-[var(--color-primary)] hover:bg-[var(--color-primary-light)] rounded-lg transition-colors"
                                   title="Toggle Status"
                                 >
                                   <CheckCircle2 size={15} />
@@ -893,7 +893,7 @@ export default function UserDetails() {
             >
               {/* Subtle Loading indicator */}
               {isEffectiveLoading && !effectiveData && (
-                <div className="flex items-center justify-center py-6 text-zinc-400 gap-2 mb-4 bg-zinc-50 rounded-xl border border-zinc-100">
+                <div className="flex items-center justify-center py-6 text-zinc-400 gap-2 mb-4 bg-zinc-50 rounded-none border border-zinc-100">
                   <Loader2 size={16} className="animate-spin text-emerald-600" />
                   <span className="text-xs">Loading effective permissions from SSO...</span>
                 </div>
@@ -901,7 +901,7 @@ export default function UserDetails() {
 
               {/* Error Banner */}
               {effectiveError && (
-                <div className="p-3 mb-5 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-xs flex items-center justify-between">
+                <div className="p-3 mb-5 rounded-none bg-amber-50 border border-amber-200 text-amber-800 text-xs flex items-center justify-between">
                   <span>{effectiveError}</span>
                   <button
                     onClick={fetchEffectivePermissions}
@@ -937,19 +937,19 @@ export default function UserDetails() {
                           <p className="font-bold text-xs text-zinc-900 dark:text-[#E6E8EE] truncate">
                             {feat.featureName || feat.name || feat.featureCode}
                           </p>
-                          <p className="font-mono text-[9.5px] text-zinc-500 dark:text-[#A0A6B5] mt-0.5">
+                          <p className="font-mono text-[11px] text-zinc-500 dark:text-[#A0A6B5] mt-0.5">
                             {feat.featureCode || feat.code}
                           </p>
                           {feat.moduleName && (
-                            <p className="text-[9px] font-semibold text-indigo-600 uppercase tracking-wide mt-1">
+                            <p className="text-[10px] font-semibold text-[var(--color-primary)] uppercase tracking-wide mt-1">
                               {feat.moduleName}
                             </p>
                           )}
                         </div>
-                        <span className={`shrink-0 text-[8.5px] font-bold px-1.5 py-0.5 rounded uppercase tracking-wider border ${
+                        <span className={`shrink-0 text-[10px] font-bold px-1.5 py-0.5 rounded uppercase tracking-wider border ${
                           feat.source === 'USER'
-                            ? 'bg-violet-50 text-violet-700 border-violet-200'
-                            : 'bg-indigo-50 text-indigo-700 border-indigo-200'
+                            ? 'bg-[var(--color-primary-light)] text-[var(--color-primary)] border-[var(--color-primary)]/40'
+                            : 'bg-[var(--color-primary-light)] text-[var(--color-primary)] border-[var(--color-primary)]/40'
                         }`}>
                           {feat.source || 'ROLE'}
                         </span>
@@ -957,7 +957,7 @@ export default function UserDetails() {
                     ))}
                   </div>
                 ) : (
-                  <div className="border border-dashed border-zinc-200 rounded-xl p-6 text-center bg-zinc-50/50">
+                  <div className="border border-dashed border-zinc-200 rounded-none p-3 text-center bg-zinc-50/50">
                     <Layers size={20} className="mx-auto mb-2 text-zinc-300" />
                     <p className="text-xs font-semibold text-zinc-600">No effective features found</p>
                     <p className="text-[11px] text-zinc-400 mt-0.5">Assign roles or grant direct features to see effective features here.</p>
@@ -977,7 +977,7 @@ export default function UserDetails() {
                 </div>
 
                 {effectivePermissions.length > 0 ? (
-                  <div className="overflow-x-auto rounded-xl border border-zinc-200 shadow-2xs">
+                  <div className="overflow-x-auto rounded-none border border-zinc-200 shadow-2xs">
                     <table className="w-full text-xs min-w-[560px]">
                       <thead>
                         <tr className="border-b border-zinc-200 bg-zinc-50/80">
@@ -1003,21 +1003,21 @@ export default function UserDetails() {
                               {perm.permissionCode || `${perm.featureCode}_${perm.action}`}
                             </td>
                             <td className="px-4 py-2.5 text-center">
-                              <span className={`inline-flex items-center px-1.5 py-0.5 rounded text-[8.5px] font-bold uppercase tracking-wider border ${
+                              <span className={`inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider border ${
                                 perm.source === 'USER'
-                                  ? 'bg-violet-50 text-violet-700 border-violet-200'
-                                  : 'bg-indigo-50 text-indigo-700 border-indigo-200'
+                                  ? 'bg-[var(--color-primary-light)] text-[var(--color-primary)] border-[var(--color-primary)]/40'
+                                  : 'bg-[var(--color-primary-light)] text-[var(--color-primary)] border-[var(--color-primary)]/40'
                               }`}>
                                 {perm.source || 'ROLE'}
                               </span>
                             </td>
                             <td className="px-4 py-2.5 text-center">
                               {perm.allowed ? (
-                                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
                                   <Check size={11} strokeWidth={2.5} /> Yes
                                 </span>
                               ) : (
-                                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9px] font-bold bg-rose-50 text-rose-700 border border-rose-200">
+                                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-50 text-rose-700 border border-rose-200">
                                   <X size={11} strokeWidth={2.5} /> No
                                 </span>
                               )}
@@ -1028,7 +1028,7 @@ export default function UserDetails() {
                     </table>
                   </div>
                 ) : (
-                  <div className="border border-dashed border-zinc-200 rounded-xl p-6 text-center bg-zinc-50/50">
+                  <div className="border border-dashed border-zinc-200 rounded-none p-3 text-center bg-zinc-50/50">
                     <Key size={20} className="mx-auto mb-2 text-zinc-300" />
                     <p className="text-xs font-semibold text-zinc-600">No effective action permissions found</p>
                     <p className="text-[11px] text-zinc-400 mt-0.5">Configure role permissions or grant direct permissions to see effective action permissions here.</p>

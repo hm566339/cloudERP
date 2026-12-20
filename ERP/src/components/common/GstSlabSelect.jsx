@@ -110,7 +110,7 @@ export default function GstSlabSelect({
               closeDropdown();
               setIsCreateModalOpen(true);
             }} 
-            className="w-full flex items-center justify-center gap-2 px-3 py-2 text-[10.4px] font-semibold text-primary dark:text-blue-400 bg-primary/5 dark:bg-primary/20 hover:bg-primary/10 dark:hover:bg-primary/30 rounded-lg transition-colors"
+            className="w-full flex items-center justify-center gap-2 px-3 py-2 text-xs font-semibold text-primary dark:text-blue-400 bg-primary/5 dark:bg-primary/20 hover:bg-primary/10 dark:hover:bg-primary/30 rounded-lg transition-colors"
           >
             <Plus size={15} />
             Create New GST Slab

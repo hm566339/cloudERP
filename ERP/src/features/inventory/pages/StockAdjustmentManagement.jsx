@@ -191,7 +191,7 @@ export default function StockAdjustmentManagement() {
       permission: { module: 'STOCK_ADJUSTMENTS', action: 'UPDATE' },
       onClick: (row) => handleEdit(row.id),
       tooltip: 'Edit',
-      className: 'hover:text-indigo-600 hover:bg-indigo-50'
+      className: 'hover:text-[var(--color-primary)] hover:bg-[var(--color-primary-light)]'
     },
     {
       key: 'delete',
@@ -238,7 +238,7 @@ export default function StockAdjustmentManagement() {
   );
 
   return (
-    <div className="flex flex-col h-full bg-zinc-50/50 dark:bg-[#0F1117]">
+    <div className="flex flex-col h-full bg-zinc-50/50 dark:bg-[#0F1117] min-w-0 min-h-0">
       <PageHeader
         title="Stock Adjustments"
         description="Manage manual stock adjustments for damages, shrinkage, or corrections"
@@ -258,7 +258,7 @@ export default function StockAdjustmentManagement() {
       <ModuleTabs tabs={inventoryTabs} />
 
       {/* Main Content Area */}
-      <div className="flex-1 p-6 overflow-hidden flex flex-col">
+ <div className="flex-1 overflow-hidden flex flex-col min-w-0 min-h-0">
         <DataTable
           selectable
           selectedRows={selectedRows}

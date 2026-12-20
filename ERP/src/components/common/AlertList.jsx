@@ -5,13 +5,13 @@ import { SkeletonBox } from './SkeletonLoader';
 function AlertList({ alerts = [], loading = false, emptyMessage = 'No alerts at this time.' }) {
   if (loading) {
     return (
-      <div className="space-y-2">
+      <div className="bg-[var(--color-surface)] rounded-none divide-y divide-[var(--color-border)]">
         {Array.from({ length: 3 }).map((_, i) => (
-          <div key={i} className="flex items-start gap-3 p-3 bg-white dark:bg-[#161922] rounded-xl border border-zinc-200 dark:border-[#2A2F3D] shadow-sm animate-pulse">
-            <div className="w-5 h-5 rounded bg-zinc-100 dark:bg-[#1D212C] shrink-0 mt-0.5" />
-            <div className="flex-1 space-y-2">
-              <SkeletonBox className="h-4 w-3/4 rounded" />
-              <SkeletonBox className="h-3 w-1/2 rounded" />
+          <div key={i} className="flex items-start gap-3 px-3.5 py-2.5 animate-pulse">
+            <div className="w-5 h-5 rounded bg-[var(--color-surface-2)] shrink-0 mt-0.5" />
+            <div className="flex-1 space-y-1.5">
+              <SkeletonBox className="h-3.5 w-3/4 rounded" />
+              <SkeletonBox className="h-2.5 w-1/2 rounded" />
             </div>
           </div>
         ))}
@@ -21,9 +21,9 @@ function AlertList({ alerts = [], loading = false, emptyMessage = 'No alerts at 
 
   if (!alerts || alerts.length === 0) {
     return (
-      <div className="bg-[#F7F7F0] dark:bg-[#161922] rounded-xl border border-[#D5D8CA] dark:border-[#2A2F3D] shadow-sm p-8 text-center flex flex-col items-center justify-center min-h-[200px]">
-        <Bell className="mx-auto text-zinc-300 dark:text-[#2A2F3D] mb-3" size={32} />
-        <p className="text-sm text-zinc-500 dark:text-[#A0A6B5] font-medium">{emptyMessage}</p>
+      <div className="bg-[var(--color-surface)] rounded-none p-6 text-center flex flex-col items-center justify-center h-full min-h-[140px]">
+        <Bell className="mx-auto text-[var(--color-text-muted)] opacity-45 mb-2" size={26} />
+        <p className="text-xs text-[var(--color-text-secondary)] font-medium">{emptyMessage}</p>
       </div>
     );
   }
@@ -35,23 +35,23 @@ function AlertList({ alerts = [], loading = false, emptyMessage = 'No alerts at 
       case 'MEDIUM':
         return { text: 'text-amber-500', icon: AlertCircle };
       case 'LOW':
-        return { text: 'text-[#74865A]', icon: Info };
+        return { text: 'text-emerald-600 dark:text-emerald-400', icon: Info };
       case 'INFO':
       default:
-        return { text: 'text-zinc-500 dark:text-[#A0A6B5]', icon: Info };
+        return { text: 'text-sky-600 dark:text-sky-400', icon: Info };
     }
   };
 
   return (
-    <div className="space-y-2">
+    <div className="bg-[var(--color-surface)] rounded-none divide-y divide-[var(--color-border)] overflow-hidden h-full">
       {alerts.map((alert, idx) => {
         const { text, icon: Icon } = getSeverityStyles(alert.severity);
         return (
-          <div key={alert.id || idx} className="flex items-center gap-3 p-3 bg-[#F7F7F0] dark:bg-[#161922] rounded-xl border border-[#D5D8CA] dark:border-[#2A2F3D] shadow-sm hover:border-[#BAC3A6] transition-colors">
-            <Icon size={16} className={`${text} shrink-0`} />
-            <div>
-              <p className="text-sm font-semibold text-[#2E3D28] dark:text-[#E6E8EE]">{alert.title}</p>
-              {alert.message && <p className="text-xs mt-0.5 text-[#485942] dark:text-[#A0A6B5]">{alert.message}</p>}
+          <div key={alert.id || idx} className="flex items-center gap-2.5 px-3.5 py-2.5 hover:bg-[var(--color-surface-2)]/50 transition-colors">
+            <Icon size={15} className={`${text} shrink-0`} />
+            <div className="min-w-0">
+              <p className="text-xs font-semibold text-[var(--color-text-primary)] truncate">{alert.title}</p>
+              {alert.message && <p className="text-[11px] mt-0.5 text-[var(--color-text-muted)] truncate">{alert.message}</p>}
             </div>
           </div>
         );

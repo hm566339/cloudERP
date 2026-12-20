@@ -21,49 +21,54 @@ export default function Tooltip({
   className = '' 
 }) {
   const [isVisible, setIsVisible] = useState(false);
-  const [coords, setCoords] = useState({ top: 0, left: 0, showBelow: false, arrowOffset: 0 });
+  const [coords, setCoords] = useState({ top: 0, left: 0, showBelow: false, arrowOffset: 0, ready: false });
   const triggerRef = useRef(null);
   const tooltipRef = useRef(null);
 
   const calculatePosition = useCallback(() => {
     if (!triggerRef.current) return;
     const rect = triggerRef.current.getBoundingClientRect();
-    
-    // Auto-detect vertical space: flip below if < 42px from top of viewport
-    const showBelow = rect.top < 42;
+    const viewportWidth = document.documentElement.clientWidth || window.innerWidth;
+    const viewportHeight = document.documentElement.clientHeight || window.innerHeight;
+    const padding = 12;
+
+    const tooltipRect = tooltipRef.current?.getBoundingClientRect();
+    const tooltipWidth = tooltipRect?.width || 0;
+    const tooltipHeight = tooltipRect?.height || 34;
+
+    // Flip below if insufficient space above, unless bottom also overflows and top has more room
+    const spaceAbove = rect.top;
+    const spaceBelow = viewportHeight - rect.bottom;
+    const showBelow = spaceAbove < tooltipHeight + 12 && spaceBelow >= spaceAbove;
+
     const triggerCenter = rect.left + rect.width / 2;
-    const viewportWidth = window.innerWidth;
-    const padding = 10;
+    const maxLeft = Math.max(padding, viewportWidth - padding - tooltipWidth);
+    const left = tooltipWidth > 0
+      ? Math.max(padding, Math.min(triggerCenter - tooltipWidth / 2, maxLeft))
+      : Math.max(padding, triggerCenter);
 
-    let left = triggerCenter;
-    let arrowOffset = 0;
+    const arrowOffset = tooltipWidth > 0
+      ? Math.max(
+          -(tooltipWidth / 2 - 10),
+          Math.min(triggerCenter - (left + tooltipWidth / 2), tooltipWidth / 2 - 10)
+        )
+      : 0;
 
-    if (tooltipRef.current) {
-      const tooltipRect = tooltipRef.current.getBoundingClientRect();
-      const halfWidth = tooltipRect.width / 2;
-      
-      // Clamp horizontally within viewport
-      if (left - halfWidth < padding) {
-        const adjustedLeft = padding + halfWidth;
-        arrowOffset = triggerCenter - adjustedLeft;
-        left = adjustedLeft;
-      } else if (left + halfWidth > viewportWidth - padding) {
-        const adjustedLeft = viewportWidth - padding - halfWidth;
-        arrowOffset = triggerCenter - adjustedLeft;
-        left = adjustedLeft;
-      }
-    }
+    const top = showBelow
+      ? rect.bottom + 8
+      : Math.max(padding, rect.top - tooltipHeight - 8);
 
     setCoords({
-      top: showBelow ? rect.bottom + 8 : rect.top - 8,
+      top,
       left,
       showBelow,
-      arrowOffset
+      arrowOffset,
+      ready: tooltipWidth > 0,
     });
   }, []);
 
   const handleShow = () => {
-    calculatePosition();
+    setCoords((prev) => ({ ...prev, ready: false }));
     setIsVisible(true);
   };
 
@@ -75,7 +80,7 @@ export default function Tooltip({
     if (isVisible) {
       calculatePosition();
     }
-  }, [isVisible, calculatePosition]);
+  }, [isVisible, content, calculatePosition]);
 
   useEffect(() => {
     if (!isVisible) return;
@@ -96,7 +101,7 @@ export default function Tooltip({
   if (!content) return children;
 
   return (
-    <div
+    <span
       ref={triggerRef}
       onMouseEnter={handleShow}
       onMouseLeave={handleHide}
@@ -114,12 +119,14 @@ export default function Tooltip({
             position: 'fixed',
             top: `${coords.top}px`,
             left: `${coords.left}px`,
-            transform: coords.showBelow ? 'translate(-50%, 0)' : 'translate(-50%, -100%)',
+            width: 'max-content',
+            maxWidth: '260px',
             zIndex: 9999,
+            visibility: coords.ready ? 'visible' : 'hidden',
           }}
-          className="pointer-events-none transition-opacity duration-micro ease-enter whitespace-nowrap animate-fade-in"
+          className="pointer-events-none transition-opacity duration-micro ease-enter animate-fade-in"
         >
-          <div className="relative bg-[#111827] dark:bg-[#1D212C] text-white dark:text-[#E6E8EE] text-[11px] font-medium px-2.5 py-1 rounded shadow-lg tracking-normal leading-tight border border-transparent dark:border-[#2A2F3D]">
+          <div className="relative bg-[#111827] dark:bg-[#1D212C] text-white dark:text-[#E6E8EE] text-[11px] font-medium px-2.5 py-1 rounded shadow-lg tracking-normal leading-snug text-center whitespace-normal break-words border border-transparent dark:border-[#2A2F3D]">
             {content}
             {/* Arrow */}
             <span 
@@ -138,6 +145,6 @@ export default function Tooltip({
         </div>,
         document.body
       )}
-    </div>
+    </span>
   );
 }

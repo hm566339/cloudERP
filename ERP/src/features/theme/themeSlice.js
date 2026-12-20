@@ -8,10 +8,16 @@ import {
   applyLandingSageTheme,
   setActiveOrgId,
   getActiveOrgId,
+  getUserModeOverride,
+  setUserModeOverride,
 } from './themePresets.js';
 
-// Load persisted settings on module load
-const initialSettings = loadSavedAppearance();
+// Load persisted settings on module load (respecting explicit user dark/light choice)
+const rawInitialSettings = loadSavedAppearance();
+const initialUserOverride = getUserModeOverride();
+const initialSettings = initialUserOverride
+  ? { ...rawInitialSettings, mode: initialUserOverride, appearanceMode: initialUserOverride }
+  : rawInitialSettings;
 const initialResolved = resolveEffectiveMode(initialSettings.mode);
 
 // Apply immediately to prevent FOUC, ensuring public Landing Page stays locked to Sage Nature
@@ -78,8 +84,9 @@ const themeSlice = createSlice({
 
       if (orgId) {
         const saved = loadSavedAppearance(orgId);
+        const userOverride = getUserModeOverride();
         state.themePreset = saved.themePreset || saved.activeTheme || DEFAULT_APPEARANCE_SETTINGS.themePreset;
-        state.mode = saved.mode || saved.appearanceMode || DEFAULT_APPEARANCE_SETTINGS.mode;
+        state.mode = userOverride || saved.mode || saved.appearanceMode || DEFAULT_APPEARANCE_SETTINGS.mode;
         const resolved = resolveEffectiveMode(state.mode);
         state.resolvedTheme = resolved;
         state.darkMode = resolved === 'dark';
@@ -104,6 +111,7 @@ const themeSlice = createSlice({
       const resolved = resolveEffectiveMode(mode);
       state.resolvedTheme = resolved;
       state.darkMode = resolved === 'dark';
+      setUserModeOverride(mode);
 
       const fullSettings = {
         organizationId: state.organizationId,
@@ -222,7 +230,9 @@ const themeSlice = createSlice({
       const preset = payload.themePreset || payload.activeTheme;
       if (preset) state.themePreset = preset;
 
-      const mode = payload.mode || payload.appearanceMode;
+      const preserveUserMode = Boolean(payload._preserveUserMode);
+      const userOverride = preserveUserMode ? getUserModeOverride() : null;
+      const mode = userOverride || payload.mode || payload.appearanceMode;
       if (mode) {
         state.mode = mode;
         const resolved = resolveEffectiveMode(mode);
@@ -316,6 +326,7 @@ const themeSlice = createSlice({
 
     resetAppearanceDefaults: (state, action) => {
       const orgId = action?.payload?.orgId || state.organizationId;
+      setUserModeOverride(null);
       state.themePreset = DEFAULT_APPEARANCE_SETTINGS.themePreset;
       state.mode = DEFAULT_APPEARANCE_SETTINGS.mode;
       const resolved = resolveEffectiveMode(state.mode);
@@ -341,6 +352,7 @@ const themeSlice = createSlice({
       state.mode = next;
       state.resolvedTheme = next;
       state.darkMode = next === 'dark';
+      setUserModeOverride(next);
 
       applyAppearance({
         organizationId: state.organizationId,
@@ -358,6 +370,7 @@ const themeSlice = createSlice({
       state.mode = mode;
       state.resolvedTheme = mode;
       state.darkMode = isDark;
+      setUserModeOverride(mode);
 
       applyAppearance({
         organizationId: state.organizationId,
@@ -380,8 +393,9 @@ const themeSlice = createSlice({
           setActiveOrgId(orgId);
           const saved = loadSavedAppearance(orgId);
           if (saved) {
+            const userOverride = getUserModeOverride();
             state.themePreset = saved.themePreset || 'sage';
-            state.mode = saved.mode || 'system';
+            state.mode = userOverride || saved.mode || 'system';
             const resolved = resolveEffectiveMode(state.mode);
             state.resolvedTheme = resolved;
             state.darkMode = resolved === 'dark';
@@ -416,9 +430,11 @@ const themeSlice = createSlice({
         }
 
         if (data.activeTheme) state.themePreset = data.activeTheme;
-        if (data.appearanceMode) {
-          state.mode = data.appearanceMode;
-          const resolved = resolveEffectiveMode(data.appearanceMode);
+        const userOverride = getUserModeOverride();
+        const effectiveAppearanceMode = userOverride || data.appearanceMode;
+        if (effectiveAppearanceMode) {
+          state.mode = effectiveAppearanceMode;
+          const resolved = resolveEffectiveMode(effectiveAppearanceMode);
           state.resolvedTheme = resolved;
           state.darkMode = resolved === 'dark';
         }

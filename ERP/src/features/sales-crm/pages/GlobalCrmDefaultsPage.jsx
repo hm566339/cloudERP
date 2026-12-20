@@ -2,7 +2,6 @@ import React, { useState, useEffect } from 'react';
 import {
   Shield,
   Sliders,
-  Sparkles,
   Save,
   CheckCircle2,
   AlertCircle,
@@ -186,7 +185,7 @@ export default function GlobalCrmDefaultsPage() {
           type="button"
           disabled={isSyncing || isLoading}
           onClick={handleSyncAll}
-          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold border border-indigo-200 dark:border-indigo-800/60 bg-indigo-50/70 dark:bg-indigo-950/40 text-indigo-700 dark:text-indigo-300 hover:bg-indigo-100 dark:hover:bg-indigo-900/50 transition-colors disabled:opacity-50 shrink-0 self-start sm:self-auto"
+          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold border border-[var(--color-primary)]/40 dark:border-[var(--color-primary)]/40 bg-[var(--color-primary-light)]/70 dark:bg-[var(--color-primary-light)] text-[var(--color-primary)] dark:text-[var(--color-primary)] hover:bg-[var(--color-primary-light)] dark:hover:bg-[var(--color-primary-light)] transition-colors disabled:opacity-50 shrink-0 self-start sm:self-auto"
         >
           <RefreshCw className={`w-3.5 h-3.5 ${isSyncing ? 'animate-spin' : ''}`} />
           <span>{isSyncing ? 'Syncing Companies...' : 'Sync to All Companies'}</span>
@@ -213,7 +212,7 @@ export default function GlobalCrmDefaultsPage() {
         <form onSubmit={handleSave} className="space-y-6">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {/* Operational Defaults */}
-            <div className="bg-white dark:bg-[#161922] p-5 rounded-xl border border-zinc-200 dark:border-[#2A2F3D] space-y-4">
+            <div className="bg-white dark:bg-[#161922] p-3 rounded-none border border-zinc-200 dark:border-[#2A2F3D] space-y-4">
               <h3 className="text-xs font-bold uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5] flex items-center gap-1.5">
                 <Sliders size={13} /> Default Operational Thresholds
               </h3>
@@ -306,7 +305,7 @@ export default function GlobalCrmDefaultsPage() {
             </div>
 
             {/* Business Hours & Working Days */}
-            <div className="bg-white dark:bg-[#161922] p-5 rounded-xl border border-zinc-200 dark:border-[#2A2F3D] space-y-4">
+            <div className="bg-white dark:bg-[#161922] p-3 rounded-none border border-zinc-200 dark:border-[#2A2F3D] space-y-4">
               <h3 className="text-xs font-bold uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5] flex items-center gap-1.5">
                 <Clock size={13} /> Default Business Hours & Calendar
               </h3>
@@ -357,13 +356,13 @@ export default function GlobalCrmDefaultsPage() {
           </div>
 
           {/* Default Round-Robin Sales Pool */}
-          <div className="bg-white dark:bg-[#161922] p-5 rounded-xl border border-zinc-200 dark:border-[#2A2F3D] space-y-3">
+          <div className="bg-white dark:bg-[#161922] p-3 rounded-none border border-zinc-200 dark:border-[#2A2F3D] space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h3 className="text-xs font-bold uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5] flex items-center gap-1.5">
                 <Users size={13} className="text-primary" /> Default Round-Robin Sales Pool
               </h3>
               <div className="flex items-center gap-1.5">
-                <span className="px-2 py-0.5 rounded text-[10px] font-semibold bg-indigo-500/10 text-indigo-600 dark:text-indigo-400">
+                <span className="px-2 py-0.5 rounded text-[10px] font-semibold bg-[var(--color-primary-light)] text-[var(--color-primary)] dark:text-[var(--color-primary)]">
                   System Default
                 </span>
                 <span className="px-2 py-0.5 rounded text-[10px] font-semibold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
@@ -387,10 +386,10 @@ export default function GlobalCrmDefaultsPage() {
           </div>
 
           {/* Starter Automation Templates */}
-          <div className="bg-white dark:bg-[#161922] p-5 rounded-xl border border-zinc-200 dark:border-[#2A2F3D] space-y-4">
+          <div className="bg-white dark:bg-[#161922] p-3 rounded-none border border-zinc-200 dark:border-[#2A2F3D] space-y-4">
             <div>
               <h3 className="text-xs font-bold uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5] flex items-center gap-1.5">
-                <Sparkles size={13} className="text-amber-500" /> Starter Lead-Routing Rules
+ Starter Lead-Routing Rules
               </h3>
               <p className="text-xs text-zinc-500 dark:text-[#A0A6B5] mt-1">
                 Enabled lead-routing rules are provisioned idempotently per organization (follow-up tasks &amp; activities are managed in Workflow Automation Studio).

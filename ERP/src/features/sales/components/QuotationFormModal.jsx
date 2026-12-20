@@ -47,7 +47,7 @@ export const QuotationLineItemRow = ({ item, products, productsLoading, companyI
                 closeDropdown();
                 onAddNewProduct?.(item.id, searchTerm);
               }}
-              className="w-full text-left px-3 py-2 text-[9.6px] text-primary hover:bg-zinc-50 dark:hover:bg-[#222736] flex items-center gap-1 font-semibold border-t border-zinc-100 dark:border-[#2A2F3D]"
+              className="w-full text-left px-3 py-2 text-[11px] text-primary hover:bg-zinc-50 dark:hover:bg-[#222736] flex items-center gap-1 font-semibold border-t border-zinc-100 dark:border-[#2A2F3D]"
             >
               <Plus size={14} /> Add New Product
             </button>
@@ -93,7 +93,7 @@ export const QuotationLineItemRow = ({ item, products, productsLoading, companyI
               });
             }
           }}
-          buttonClassName="w-full h-8 border border-zinc-200 dark:border-[#2A2F3D] rounded-md text-[8.8px] text-zinc-800 dark:text-[#E6E8EE] hover:border-zinc-300 dark:hover:border-[#3A4050] flex items-center justify-between bg-white dark:bg-[#1D212C]"
+          buttonClassName="w-full h-8 border border-zinc-200 dark:border-[#2A2F3D] rounded-md text-[10px] text-zinc-800 dark:text-[#E6E8EE] hover:border-zinc-300 dark:hover:border-[#3A4050] flex items-center justify-between bg-white dark:bg-[#1D212C]"
           placeholder="Select HSN/SAC"
           preSelectedCode={item.hsnSacCode}
           preSelectedName={item.hsnSacName}
@@ -104,7 +104,7 @@ export const QuotationLineItemRow = ({ item, products, productsLoading, companyI
         <input
           type="text"
           placeholder="Description"
-          className="input-field w-full h-8 text-[8.8px] text-zinc-700 dark:text-[#E6E8EE] bg-white dark:bg-[#1D212C] truncate"
+          className="input-field w-full h-8 text-[10px] text-zinc-700 dark:text-[#E6E8EE] bg-white dark:bg-[#1D212C] truncate"
           value={item.description}
           onChange={e => onUpdate(item.id, 'description', e.target.value)}
         />
@@ -115,7 +115,7 @@ export const QuotationLineItemRow = ({ item, products, productsLoading, companyI
           type="number"
           min="0.01"
           step="0.01"
-          className="input-field w-full h-8 text-center text-[8.8px]"
+          className="input-field w-full h-8 text-center text-[10px]"
           value={item.quantity}
           onChange={e => onUpdate(item.id, 'quantity', e.target.value)}
           required
@@ -127,7 +127,7 @@ export const QuotationLineItemRow = ({ item, products, productsLoading, companyI
           type="number"
           min="0"
           step="0.01"
-          className="input-field w-full h-8 text-right text-[8.8px]"
+          className="input-field w-full h-8 text-right text-[10px]"
           value={item.unitPrice}
           onChange={e => onUpdate(item.id, 'unitPrice', e.target.value)}
           required
@@ -143,7 +143,7 @@ export const QuotationLineItemRow = ({ item, products, productsLoading, companyI
         <input
           type="text"
           placeholder="e.g. PCS"
-          className="input-field w-full h-8 text-center text-[8.8px] uppercase"
+          className="input-field w-full h-8 text-center text-[10px] uppercase"
           value={item.unit}
           onChange={e => onUpdate(item.id, 'unit', e.target.value)}
         />
@@ -156,7 +156,7 @@ export const QuotationLineItemRow = ({ item, products, productsLoading, companyI
           max="100"
           step="0.01"
           placeholder="Disc %"
-          className="input-field w-full h-8 text-right text-[8.8px]"
+          className="input-field w-full h-8 text-right text-[10px]"
           value={item.discountPercent}
           onChange={e => onUpdate(item.id, 'discountPercent', e.target.value)}
         />
@@ -197,7 +197,7 @@ export const QuotationLineItemRow = ({ item, products, productsLoading, companyI
         )}
       </div>
 
-      <div className="p-1 pt-2 min-w-0 flex items-center justify-end pr-2 text-[8.8px] font-semibold text-zinc-800 truncate">
+      <div className="p-1 pt-2 min-w-0 flex items-center justify-end pr-2 text-[10px] font-semibold text-zinc-800 truncate">
         {new Intl.NumberFormat('en-IN', { style: 'currency', currency: currency || 'INR' }).format(item.totalAmount || 0)}
       </div>
 
@@ -1105,7 +1105,7 @@ export default function QuotationFormModal({ isOpen, onClose, quotationId, onSuc
       fields: quotationFormConfig.header.fields.map(field => ({
         ...field,
         render: field.key === 'quotationDate'
-          ? ({ value, setValue, disabled }) => <input type="date" value={value || ''} onChange={e => setValue(e.target.value)} disabled={disabled} required={field.required} className="input-field w-28 h-7 text-[8.8px]" />
+          ? ({ value, setValue, disabled }) => <input type="date" value={value || ''} onChange={e => setValue(e.target.value)} disabled={disabled} required={field.required} className="input-field w-28 h-7 text-[10px]" />
           : undefined
       }))
     },
@@ -1118,7 +1118,7 @@ export default function QuotationFormModal({ isOpen, onClose, quotationId, onSuc
               key: 'customerId', label: 'Customer', required: true,
               render: ({ value, setValue, error }) => (
                 <div>
-                  <label className="block mb-1 text-[8.5px] font-semibold text-zinc-700 dark:text-[#A0A6B5]">Customer *</label>
+                  <label className="block mb-1 text-[10px] font-semibold text-zinc-700 dark:text-[#A0A6B5]">Customer *</label>
                   <CustomerCombobox value={value || ''} onChange={setValue} error={error} />
                   {error && <p className="mt-1 text-[8px] text-red-600">{error}</p>}
                 </div>
@@ -1129,7 +1129,7 @@ export default function QuotationFormModal({ isOpen, onClose, quotationId, onSuc
               key: 'placeOfSupplyStateId', label: 'Place of Supply', required: true,
               render: ({ value, setValue, error }) => (
                 <div>
-                  <label className="block mb-1 text-[8.5px] font-semibold text-zinc-700 dark:text-[#A0A6B5]">Place of Supply *</label>
+                  <label className="block mb-1 text-[10px] font-semibold text-zinc-700 dark:text-[#A0A6B5]">Place of Supply *</label>
                   <CustomSelect
                     value={value || ''}
                     onChange={event => setValue(event.target.value)}
@@ -1238,7 +1238,7 @@ export default function QuotationFormModal({ isOpen, onClose, quotationId, onSuc
 
       {isAddProductOpen && (
         <div className="fixed inset-0 z-[400] flex items-center justify-center bg-zinc-900/60 backdrop-blur-sm p-4">
-          <div className="bg-white dark:bg-[#161922] w-full max-w-2xl h-[95vh] max-h-[95vh] rounded-xl shadow-2xl flex flex-col overflow-hidden animate-in zoom-in-95 duration-200 border border-zinc-200 dark:border-[#2A2F3D]">
+          <div className="bg-white dark:bg-[#161922] w-full max-w-2xl h-[95vh] max-h-[95vh] rounded-xl shadow-sm flex flex-col overflow-hidden animate-in zoom-in-95 duration-200 border border-zinc-200 dark:border-[#2A2F3D]">
             <div className="flex justify-between items-center px-5 py-4 border-b border-zinc-200 dark:border-[#2A2F3D] bg-zinc-50/80 dark:bg-[#1D212C] shrink-0">
               <div className="flex items-center gap-2">
                 <div className="w-8 h-8 rounded-lg bg-zinc-100 dark:bg-[#222736] flex items-center justify-center border border-zinc-200 dark:border-[#2A2F3D] text-zinc-700 dark:text-[#A0A6B5]">

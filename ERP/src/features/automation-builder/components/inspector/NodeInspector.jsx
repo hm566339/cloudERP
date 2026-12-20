@@ -110,7 +110,7 @@ export function NodeInspector({
       </div>
 
       {/* Schema-Driven Config Form */}
-      <div className="flex-1 overflow-y-auto p-4 space-y-4">
+      <div className="flex-1 overflow-y-auto p-0 space-y-0">
         {meta?.description && (
           <p className="text-xs text-slate-500 dark:text-slate-400 bg-slate-50 dark:bg-slate-850 p-2.5 rounded-lg border border-slate-200/60 dark:border-slate-800">
             {meta.description}

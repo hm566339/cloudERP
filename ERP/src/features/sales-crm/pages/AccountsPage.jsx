@@ -161,7 +161,7 @@ export default function AccountsPage() {
       render: (val, acc) => {
         const tier = acc.accountTier || 'SMB';
         let color = 'bg-zinc-100 text-zinc-600';
-        if (tier === 'STRATEGIC') color = 'bg-purple-500/10 text-purple-600 border border-purple-500/20';
+        if (tier === 'STRATEGIC') color = 'bg-[var(--color-primary-light)] text-[var(--color-primary)] border border-[var(--color-primary)]/40';
         else if (tier === 'ENTERPRISE') color = 'bg-blue-500/10 text-blue-600 border border-blue-500/20';
         else if (tier === 'MID_MARKET') color = 'bg-amber-500/10 text-amber-600 border border-amber-500/20';
 
@@ -249,7 +249,7 @@ export default function AccountsPage() {
         icon: Edit2,
         onClick: (row) => setEditingAccount(row),
         tooltip: 'Edit Account',
-        className: 'hover:text-indigo-600 hover:bg-indigo-50 dark:hover:bg-indigo-950/40',
+        className: 'hover:text-[var(--color-primary)] hover:bg-[var(--color-primary-light)] dark:hover:bg-[var(--color-primary-light)]',
       });
     }
     if (accountPerms.canDelete) {
@@ -267,7 +267,7 @@ export default function AccountsPage() {
   }, [crmBase, navigate, accountPerms.canRead, accountPerms.canOnboard, accountPerms.canUpdate, accountPerms.canDelete]);
 
   return (
-    <div className="flex flex-col h-full bg-zinc-50/50 dark:bg-[#0F1117]">
+    <div className="flex flex-col h-full bg-zinc-50/50 dark:bg-[#0F1117] min-w-0 min-h-0">
       <PageHeader
         title="Account Management"
         description={`Managing ${totalElements} corporate accounts, credit limits, and client profiles.`}
@@ -286,7 +286,7 @@ export default function AccountsPage() {
       <ModuleTabs tabs={crmCoreTabs} />
 
       {/* Main Content Area */}
-      <div className="flex-1 p-6 overflow-hidden flex flex-col">
+ <div className="flex-1 overflow-hidden flex flex-col min-w-0 min-h-0">
         <DataTable
           permissionFeature="CRM_ACCOUNTS"
           selectable

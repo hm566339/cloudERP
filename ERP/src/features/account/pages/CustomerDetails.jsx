@@ -13,6 +13,10 @@ import EmptyState from '../../../components/common/EmptyState';
 import KPICard from '../../../components/common/KPICard';
 import RequirePermission from '../../../components/common/RequirePermission';
 import EntityHeader from '../../../components/common/EntityHeader';
+import DetailsSummaryStrip from '../../../components/common/DetailsSummaryStrip';
+import DetailsSection from '../../../components/common/DetailsSection';
+import DetailsTabs from '../../../components/common/DetailsTabs';
+import PageContainer from '../../../components/layout/PageContainer';
 import InfoCard, { InfoField } from '../../../components/common/InfoCard';
 import QuickActionsCard from '../../../components/common/QuickActionsCard';
 import CustomerFormModal from '../components/CustomerFormModal';
@@ -57,33 +61,28 @@ function CreditUtilizationSection({ outstanding, ledgerInfo }) {
   const pct = limit > 0 ? Math.min(100, (used / limit) * 100) : 0;
 
   return (
-    <div className="bg-white dark:bg-[#161922] p-6 rounded-xl border border-zinc-200 dark:border-[#2A2F3D] shadow-sm">
-      <h3 className="text-sm font-bold text-zinc-800 dark:text-[#E6E8EE] mb-5 flex items-center gap-2">
-        <Activity size={15} className="text-zinc-500" />
-        Credit Utilization
-      </h3>
-
+    <DetailsSection title="Credit Utilization" icon={Activity} className="border-0 border-b border-[var(--color-border)]">
       {/* Progress bar */}
-      <div className="relative">
-        <div className="flex items-center justify-between mb-2">
-          <span className="text-xs font-semibold py-1 px-2 uppercase rounded-lg text-rose-600 bg-rose-100">
+      <div>
+        <div className="flex items-center justify-between mb-1.5 gap-2 flex-wrap">
+          <span className="text-xs font-semibold py-0.5 px-2 rounded text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/40">
             Outstanding: {formatCurrency(used)}
           </span>
-          <span className="text-xs font-semibold py-1 px-2 uppercase rounded-lg text-zinc-600 dark:text-[#A0A6B5] bg-zinc-100 dark:bg-[#1D212C]">
+          <span className="text-xs font-semibold py-0.5 px-2 rounded text-[var(--color-text-secondary)] bg-[var(--color-surface-2)]">
             Limit: {formatCurrency(limit)}
           </span>
         </div>
-        <div className="overflow-hidden h-3 rounded-full bg-emerald-100">
+        <div className="overflow-hidden h-2.5 rounded-full bg-emerald-100 dark:bg-emerald-950/50">
           <div
             style={{ width: `${pct}%` }}
-            className="h-full bg-rose-500 rounded-full transition-all duration-1000"
+            className="h-full bg-rose-500 rounded-full transition-colors"
           />
         </div>
-        <div className="flex justify-between text-xs font-bold text-zinc-500 uppercase tracking-wider mt-2">
+        <div className="flex justify-between text-[11px] font-semibold text-[var(--color-text-muted)] mt-1.5">
           <span>0%</span>
           <span>
             Available:{' '}
-            <span className="text-emerald-600">
+            <span className="text-emerald-600 dark:text-emerald-400">
               {formatCurrency(ledgerInfo.availableCredit)}
             </span>
           </span>
@@ -92,75 +91,43 @@ function CreditUtilizationSection({ outstanding, ledgerInfo }) {
       </div>
 
       {/* Balance metrics */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-6 mt-8 pt-6 border-t border-zinc-100">
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mt-4 pt-3.5 border-t border-[var(--color-border)]">
         {[
-          { label: 'Opening Balance',  value: formatCurrency(ledgerInfo.openingBalance),      color: 'text-zinc-900' },
-          { label: 'Current Balance',  value: formatCurrency(ledgerInfo.currentBalance),      color: 'text-zinc-900' },
-          { label: 'Overdue Amount',   value: formatCurrency(outstanding.overdueAmount),      color: 'text-rose-600' },
-          { label: 'Not Yet Due',      value: formatCurrency(outstanding.notYetDueAmount),    color: 'text-zinc-900' },
+          { label: 'Opening Balance',  value: formatCurrency(ledgerInfo.openingBalance),   color: 'text-[var(--color-text-primary)]' },
+          { label: 'Current Balance',  value: formatCurrency(ledgerInfo.currentBalance),   color: 'text-[var(--color-text-primary)]' },
+          { label: 'Overdue Amount',   value: formatCurrency(outstanding.overdueAmount),   color: 'text-rose-600 dark:text-rose-400' },
+          { label: 'Not Yet Due',      value: formatCurrency(outstanding.notYetDueAmount), color: 'text-[var(--color-text-primary)]' },
         ].map((m) => (
           <div key={m.label}>
-            <p className="text-[8px] font-bold uppercase tracking-wider text-zinc-400 dark:text-[#6B7184]">
+            <p className="text-xs text-[var(--color-text-muted)]">
               {m.label}
             </p>
-            <p className={`text-lg font-black mt-1 ${m.color}`}>{m.value}</p>
+            <p className={`text-sm font-semibold tabular-nums mt-0.5 ${m.color}`}>{m.value}</p>
           </div>
         ))}
       </div>
-    </div>
+    </DetailsSection>
   );
 }
 
 /* ─────────────────────────────────────────────────────────────────
-   Inline detail tabs navigation (grid-style, in-page — not routing)
-───────────────────────────────────────────────────────────────── */
-function DetailTabs({ activeTab, onChange }) {
-  return (
-    <div className="bg-zinc-50/80 dark:bg-[#161922] rounded-lg shadow-sm border border-zinc-200/80 dark:border-[#2A2F3D] p-1.5 sticky top-[192px] z-30">
-      <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-1.5">
-        {TABS.map((tab) => {
-          const Icon = tab.icon;
-          const isActive = activeTab === tab.id;
-          return (
-            <button
-              key={tab.id}
-              onClick={() => onChange(tab.id)}
-              className={`flex items-center justify-center gap-2 px-2 py-2 text-xs xl:text-sm font-semibold rounded-lg transition-all outline-none ${
-                isActive
-                  ? 'bg-white dark:bg-[#1D212C] text-zinc-900 dark:text-[#E6E8EE] shadow-sm border border-zinc-200/60 dark:border-[#2A2F3D]'
-                  : 'text-zinc-500 dark:text-[#A0A6B5] hover:text-zinc-800 dark:hover:text-[#E6E8EE] hover:bg-zinc-100/80 dark:hover:bg-[#222736] border border-transparent'
-              }`}
-            >
-              <Icon
-                size={14}
-                strokeWidth={isActive ? 2.5 : 2}
-                className={isActive ? 'text-zinc-900' : 'text-zinc-400'}
-              />
-              <span className="truncate">{tab.label}</span>
-            </button>
-          );
-        })}
-      </div>
-    </div>
-  );
-}
-
-/* ─────────────────────────────────────────────────────────────────
-   Simple tab content card wrapper (replaces repeated inline pattern)
+   Simple tab content card wrapper
 ───────────────────────────────────────────────────────────────── */
 function TabCard({ title, count, children }) {
   return (
-    <div className="animate-fade-in bg-white dark:bg-[#161922] rounded-xl border border-zinc-200 dark:border-[#2A2F3D] shadow-sm overflow-hidden">
-      <div className="px-6 py-4 border-b border-zinc-100 dark:border-[#2A2F3D] flex items-center justify-between bg-zinc-50 dark:bg-[#1D212C]">
-        <h3 className="text-sm font-bold text-zinc-800 dark:text-[#E6E8EE]">{title}</h3>
-        {count != null && (
-          <span className="text-xs font-bold bg-zinc-200 dark:bg-[#2A2F3D] text-zinc-700 dark:text-[#A0A6B5] px-2.5 py-1 rounded-lg">
+    <DetailsSection
+      title={title}
+      noPadding
+      action={
+        count != null ? (
+          <span className="text-[11px] font-semibold bg-[var(--color-surface-2)] text-[var(--color-text-secondary)] px-2 py-0.5 rounded-md border border-[var(--color-border)]">
             {count} Total
           </span>
-        )}
-      </div>
+        ) : null
+      }
+    >
       {children}
-    </div>
+    </DetailsSection>
   );
 }
 
@@ -230,7 +197,7 @@ export default function CustomerDetails() {
   /* ── Error / not-found state ── */
   if (error || !customer) {
     return (
-      <div className="p-8 mt-6 max-w-lg mx-auto bg-white dark:bg-[#161922] rounded-xl border border-rose-200 dark:border-rose-800/40 shadow-sm text-center animate-fade-in">
+      <div className="p-8 mt-6 max-w-lg mx-auto bg-[var(--color-surface)] rounded-none border border-rose-200 dark:border-rose-800/40 text-center animate-fade-in">
         <div className="w-12 h-12 bg-rose-50 text-rose-600 rounded-lg flex items-center justify-center mx-auto mb-4">
           <AlertCircle size={24} />
         </div>
@@ -260,48 +227,21 @@ export default function CustomerDetails() {
 
   /* ── KPI card strip (rendered inside EntityHeader's bottomSlot) ── */
   const kpiStrip = (
-    <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-7 gap-2 xl:gap-4 pb-6">
-      <KPICard
-        title="Outstanding"
-        value={formatCurrency(outstanding.totalOutstanding)}
-        valueClass={outstanding.totalOutstanding > 0 ? 'text-rose-600' : 'text-emerald-600'}
-        icon={AlertCircle}
-      />
-      <KPICard
-        title="Credit Limit"
-        value={formatCurrency(ledgerInfo.creditLimit)}
-        icon={Shield}
-      />
-      <KPICard
-        title="Available Credit"
-        value={formatCurrency(ledgerInfo.availableCredit)}
-        valueClass="text-emerald-600"
-        icon={CheckCircle}
-      />
-      <KPICard
-        title="Total Sales"
-        value={formatCurrency(stats.totalSales)}
-        icon={IndianRupee}
-      />
-      <KPICard
-        title="Invoices"
-        value={stats.totalInvoices || '0'}
-        subtitle={`Last: ${stats.lastInvoiceDate || 'N/A'}`}
-        icon={FileText}
-      />
-      <KPICard
-        title="Receipts"
-        value={stats.totalReceipts || '0'}
-        subtitle={`Avg Days: ${stats.averagePaymentDays || '0'}`}
-        icon={Receipt}
-      />
-      <KPICard
-        title="Pending"
-        value={formatCurrency(stats.totalPending)}
-        valueClass="text-amber-600"
-        icon={Clock}
-      />
-    </div>
+    <DetailsSummaryStrip
+      className="mb-2.5"
+      items={[
+        {
+          label: 'Outstanding',
+          value: formatCurrency(outstanding.totalOutstanding),
+          variant: outstanding.totalOutstanding > 0 ? 'danger' : 'success',
+        },
+        { label: 'Credit Limit', value: formatCurrency(ledgerInfo.creditLimit) },
+        { label: 'Available Credit', value: formatCurrency(ledgerInfo.availableCredit), variant: 'success' },
+        { label: 'Total Sales', value: formatCurrency(stats.totalSales) },
+        { label: 'Invoices / Pending', value: `${stats.totalInvoices || 0} (${formatCurrency(stats.totalPending)})`, variant: stats.totalPending > 0 ? 'warning' : 'default' },
+      ]}
+      className="border-x-0 border-b-0"
+    />
   );
 
   /* ── Header actions config ── */
@@ -385,8 +325,8 @@ export default function CustomerDetails() {
     {
       label:       'View Ledger',
       icon:        BookOpen,
-      iconBg:      'bg-purple-50',
-      iconColor:   'text-purple-600',
+      iconBg:      'bg-[var(--color-primary-light)]',
+      iconColor:   'text-[var(--color-primary)]',
       trailingIcon: ExternalLink,
       permission:  { module: 'GENERAL_LEDGER', action: 'READ' },
       onClick: () => setActiveTab('ledger'),
@@ -397,7 +337,7 @@ export default function CustomerDetails() {
      Render
   ════════════════════════════════════ */
   return (
-    <div className="animate-fade-in pb-12 bg-zinc-50/30 dark:bg-[#0F1117] min-h-screen">
+    <div className="pb-0 bg-[var(--color-surface)] min-h-full flex flex-col">
 
       {/* ── EntityHeader (sticky) ── */}
       <EntityHeader
@@ -411,11 +351,11 @@ export default function CustomerDetails() {
       />
 
       {/* ── Page body ── */}
-      <div className="max-w-[1280px] mx-auto px-4 md:px-8 mt-6">
-        <div className="flex flex-col lg:flex-row gap-8">
+      <PageContainer maxWidth="w-full" className="flex-1">
+        <div className="flex flex-col lg:flex-row gap-0 flex-1">
 
-          {/* ── Left sidebar (30%) ── */}
-          <div className="w-full lg:w-[30%] space-y-5">
+          {/* ── Left sidebar ── */}
+          <div className="w-full lg:w-72 xl:w-80 shrink-0 space-y-0 lg:border-r lg:border-[var(--color-border)] bg-[var(--color-surface)]">
 
             {/* Customer Details */}
             <InfoCard
@@ -423,14 +363,17 @@ export default function CustomerDetails() {
               icon={User}
               iconBg="bg-blue-50"
               iconColor="text-blue-600"
+              className="border-0 border-b border-[var(--color-border)]"
             >
-              <div className="space-y-4">
-                <InfoField label="Email Address" value={customer.email} />
+              <div className="grid grid-cols-2 gap-x-4 gap-y-2.5">
+                <div className="col-span-2">
+                  <InfoField label="Email Address" value={customer.email} />
+                </div>
                 <InfoField label="Phone Number"  value={customer.phone} />
                 <InfoField label="GSTIN"         value={customer.gstin}  mono highlight />
                 <InfoField label="PAN Number"    value={customer.panNo}  mono />
                 <div>
-                  <p className="text-[8.5px] font-bold uppercase tracking-wider text-zinc-400 dark:text-[#6B7184] mb-1.5">
+                  <p className="text-[10px] font-bold uppercase tracking-wider text-zinc-400 dark:text-[#6B7184] mb-1">
                     Account Status
                   </p>
                   <RequirePermission module="CUSTOMERS" action="UPDATE" behavior="disable">
@@ -460,7 +403,7 @@ export default function CustomerDetails() {
                           }
                         }}
                       />
-                      <div className="w-9 h-5 bg-zinc-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[1.6px] after:left-[1.6px] after:bg-white after:border-zinc-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-emerald-500" />
+                      <div className="w-9 h-5 bg-zinc-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[1.6px] after:left-[1.6px] after:bg-white after:border-zinc-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-colors peer-checked:bg-emerald-500" />
                       <span className="ml-2 text-sm font-bold text-zinc-700 group-hover:text-zinc-900 dark:text-[#E6E8EE] dark:group-hover:text-white transition-colors">
                         {customer.isActive ? 'Active' : 'Inactive'}
                       </span>
@@ -476,51 +419,58 @@ export default function CustomerDetails() {
               icon={MapPin}
               iconBg="bg-amber-50"
               iconColor="text-amber-600"
+              className="border-0 border-b border-[var(--color-border)]"
             >
-              <div className="space-y-1">
-                <p className="text-sm font-medium text-zinc-900">
-                  {customer.addressLine1 || 'No address line 1'}
-                </p>
-                <p className="text-sm font-medium text-zinc-900">
-                  {[customer.city, customer.state].filter(Boolean).join(', ') || 'N/A'}
-                </p>
-                <p className="text-sm font-medium text-zinc-900">
-                  {customer.country || 'N/A'}
-                </p>
-              </div>
+              {(() => {
+                const cityState = [customer.city, customer.state].filter(Boolean).join(', ');
+                const lines = [customer.addressLine1, cityState, customer.country].filter(Boolean);
+                if (lines.length === 0) {
+                  return (
+                    <p className="text-xs text-[var(--color-text-muted)]">No billing address recorded.</p>
+                  );
+                }
+                return (
+                  <div className="space-y-0.5">
+                    {lines.map((line, i) => (
+                      <p key={i} className={`text-sm font-medium ${i === 0 ? 'text-[var(--color-text-primary)]' : 'text-[var(--color-text-secondary)]'}`}>
+                        {line}
+                      </p>
+                    ))}
+                  </div>
+                );
+              })()}
             </InfoCard>
 
             {/* Quick Actions — reusable generic component */}
-            <QuickActionsCard title="Quick Actions" actions={quickActions} />
+            <QuickActionsCard title="Quick Actions" actions={quickActions} className="border-0" />
           </div>
 
-          {/* ── Right content (70%) ── */}
-          <div className="w-full lg:w-[70%] space-y-5">
+          {/* ── Right content ── */}
+          <div className="w-full lg:flex-1 min-w-0 space-y-0 bg-[var(--color-surface)] flex flex-col">
 
             {/* Detail tabs */}
-            <DetailTabs activeTab={activeTab} onChange={setActiveTab} />
+            <DetailsTabs tabs={TABS} activeTab={activeTab} onChange={setActiveTab} />
 
             {/* Tab content panels */}
-            <div className="min-h-[400px]">
+            <div>
 
               {/* OVERVIEW */}
               {activeTab === 'overview' && (
-                <div className="animate-fade-in space-y-5">
+                <div className="animate-fade-in space-y-0">
                   <CreditUtilizationSection
                     outstanding={outstanding}
                     ledgerInfo={ledgerInfo}
                   />
 
                   {/* Ageing Summary */}
-                  <InfoCard
+                  <DetailsSection
                     title="Ageing Summary"
                     icon={Calendar}
-                    iconBg="bg-zinc-100"
-                    iconColor="text-zinc-500"
                     noPadding
+                    className="border-0 border-b border-[var(--color-border)]"
                   >
                     {Object.keys(outstanding.ageingSummary || {}).length > 0 ? (
-                      <div className="grid grid-cols-2 md:grid-cols-5 gap-4 p-5">
+                      <div className="grid grid-cols-2 md:grid-cols-5 gap-3 p-3">
                         {/* Render ageing buckets when available */}
                       </div>
                     ) : (
@@ -530,7 +480,7 @@ export default function CustomerDetails() {
                         description="There are currently no outstanding invoices with ageing data."
                       />
                     )}
-                  </InfoCard>
+                  </DetailsSection>
                 </div>
               )}
 
@@ -541,7 +491,7 @@ export default function CustomerDetails() {
                     <div>
                       <div className="overflow-x-auto">
                         <table className="w-full text-left text-sm whitespace-nowrap">
-                          <thead className="bg-white dark:bg-[#1D212C] border-b border-zinc-200 dark:border-[#2A2F3D] text-[8.8px] uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5] font-bold">
+                          <thead className="bg-white dark:bg-[#1D212C] border-b border-zinc-200 dark:border-[#2A2F3D] text-[10px] uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5] font-bold">
                             <tr>
                               <th className="px-6 py-4">Invoice No</th>
                               <th className="px-6 py-4">Date</th>
@@ -560,7 +510,7 @@ export default function CustomerDetails() {
                                 <td className="px-6 py-4 font-bold text-zinc-900 dark:text-[#E6E8EE] text-right">{formatCurrency(inv.invoiceAmount)}</td>
                                 <td className="px-6 py-4 font-bold text-rose-600 text-right">{formatCurrency(inv.pendingAmount)}</td>
                                 <td className="px-6 py-4 text-center">
-                                  <span className={`inline-flex px-2.5 py-1 rounded-lg text-[8px] font-bold uppercase tracking-wider border ${inv.status === 'PAID' ? 'bg-emerald-50 dark:bg-[#34C38F]/15 text-emerald-700 dark:text-[#34C38F] border-emerald-200 dark:border-[#34C38F]/30' : 'bg-zinc-100 dark:bg-[#1D212C] text-zinc-700 dark:text-[#A0A6B5] border-zinc-200 dark:border-[#2A2F3D]'}`}>
+                                  <span className={`inline-flex px-2.5 py-1 rounded-lg text-[11px] font-bold uppercase tracking-wider border ${inv.status === 'PAID' ? 'bg-emerald-50 dark:bg-[#34C38F]/15 text-emerald-700 dark:text-[#34C38F] border-emerald-200 dark:border-[#34C38F]/30' : 'bg-zinc-100 dark:bg-[#1D212C] text-zinc-700 dark:text-[#A0A6B5] border-zinc-200 dark:border-[#2A2F3D]'}`}>
                                     {inv.status}
                                   </span>
                                 </td>
@@ -589,7 +539,7 @@ export default function CustomerDetails() {
               {activeTab === 'receipts' && (
                 <TabCard title="Receipts">
                   {receipts.length > 0 ? (
-                    <div className="p-6">Table goes here</div>
+                    <div className="p-3">Table goes here</div>
                   ) : (
                     <EmptyState icon={Receipt} title="No receipts found" description="There are no payment receipts recorded for this customer." />
                   )}
@@ -600,7 +550,7 @@ export default function CustomerDetails() {
               {activeTab === 'orders' && (
                 <TabCard title="Sales Orders">
                   {orders.length > 0 ? (
-                    <div className="p-6">Table goes here</div>
+                    <div className="p-3">Table goes here</div>
                   ) : (
                     <EmptyState icon={ShoppingCart} title="No sales orders" description="There are no sales orders recorded for this customer." />
                   )}
@@ -611,7 +561,7 @@ export default function CustomerDetails() {
               {activeTab === 'credit-notes' && (
                 <TabCard title="Credit Notes">
                   {creditNotes.length > 0 ? (
-                    <div className="p-6">Table goes here</div>
+                    <div className="p-3">Table goes here</div>
                   ) : (
                     <EmptyState icon={FileSearch} title="No credit notes" description="There are no credit notes recorded for this customer." />
                   )}
@@ -622,7 +572,7 @@ export default function CustomerDetails() {
               {activeTab === 'debit-notes' && (
                 <TabCard title="Debit Notes">
                   {debitNotes.length > 0 ? (
-                    <div className="p-6">Table goes here</div>
+                    <div className="p-3">Table goes here</div>
                   ) : (
                     <EmptyState icon={FileCheck2} title="No debit notes" description="There are no debit notes recorded for this customer." />
                   )}
@@ -637,7 +587,7 @@ export default function CustomerDetails() {
                       <ul className="divide-y divide-zinc-100 dark:divide-[#2A2F3D]">
                         {paginate(transactions).map((tx, idx) => (
                           <li key={idx} className="p-6 hover:bg-zinc-50 dark:hover:bg-[#222736] transition-colors flex items-start gap-4">
-                            <div className={`p-3 rounded-lg border shadow-sm ${tx.transactionType === 'INVOICE' ? 'bg-blue-50 border-blue-100 text-blue-600' : 'bg-emerald-50 border-emerald-100 text-emerald-600'}`}>
+                            <div className={`p-3 rounded-none border shadow-sm ${tx.transactionType === 'INVOICE' ? 'bg-blue-50 border-blue-100 text-blue-600' : 'bg-emerald-50 border-emerald-100 text-emerald-600'}`}>
                               {tx.transactionType === 'INVOICE' ? <FileText size={20} /> : <Receipt size={20} />}
                             </div>
                             <div className="flex-1">
@@ -652,8 +602,8 @@ export default function CustomerDetails() {
                                   <p className="text-xs font-semibold text-zinc-500 dark:text-[#A0A6B5] mt-1">{tx.date}</p>
                                 </div>
                                 <div className="text-right">
-                                  <p className="text-base font-black text-zinc-900 dark:text-[#E6E8EE]">{formatCurrency(tx.amount)}</p>
-                                  <span className={`inline-block mt-1 px-2 py-0.5 rounded-lg text-[8px] font-bold uppercase tracking-wider ${tx.status === 'DRAFT' ? 'bg-zinc-100 dark:bg-[#1D212C] text-zinc-600 dark:text-[#A0A6B5]' : 'bg-emerald-100 dark:bg-[#34C38F]/15 text-emerald-700 dark:text-[#34C38F]'}`}>
+                                  <p className="text-base font-bold text-zinc-900 dark:text-[#E6E8EE]">{formatCurrency(tx.amount)}</p>
+                                  <span className={`inline-block mt-1 px-2 py-0.5 rounded-lg text-[11px] font-bold uppercase tracking-wider ${tx.status === 'DRAFT' ? 'bg-zinc-100 dark:bg-[#1D212C] text-zinc-600 dark:text-[#A0A6B5]' : 'bg-emerald-100 dark:bg-[#34C38F]/15 text-emerald-700 dark:text-[#34C38F]'}`}>
                                     {tx.status}
                                   </span>
                                 </div>
@@ -685,7 +635,7 @@ export default function CustomerDetails() {
                     <div>
                       <div className="overflow-x-auto">
                         <table className="w-full text-left text-sm whitespace-nowrap">
-                          <thead className="bg-white dark:bg-[#1D212C] border-b border-zinc-200 dark:border-[#2A2F3D] text-[8.8px] uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5] font-bold">
+                          <thead className="bg-white dark:bg-[#1D212C] border-b border-zinc-200 dark:border-[#2A2F3D] text-[10px] uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5] font-bold">
                             <tr>
                               <th className="px-6 py-4">Date</th>
                               <th className="px-6 py-4">Voucher</th>
@@ -703,7 +653,7 @@ export default function CustomerDetails() {
                                 <td className="px-6 py-4 font-mono font-medium text-zinc-500 dark:text-[#A0A6B5]">{entry.voucherNumber}</td>
                                 <td className="px-6 py-4 font-bold text-zinc-900 dark:text-[#E6E8EE] text-right">{entry.debit > 0 ? formatCurrency(entry.debit) : '–'}</td>
                                 <td className="px-6 py-4 font-bold text-zinc-900 dark:text-[#E6E8EE] text-right">{entry.credit > 0 ? formatCurrency(entry.credit) : '–'}</td>
-                                <td className="px-6 py-4 font-black text-zinc-900 dark:text-[#E6E8EE] text-right bg-zinc-50/50 dark:bg-[#1D212C]">{formatCurrency(entry.balance)}</td>
+                                <td className="px-6 py-4 font-bold text-zinc-900 dark:text-[#E6E8EE] text-right bg-zinc-50/50 dark:bg-[#1D212C]">{formatCurrency(entry.balance)}</td>
                               </tr>
                             ))}
                           </tbody>
@@ -735,41 +685,41 @@ export default function CustomerDetails() {
               {/* AUDIT LOG */}
               {activeTab === 'audit' && (
                 <TabCard title="Audit Log">
-                  <div className="p-6">
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-                      <div className="border border-zinc-200 dark:border-[#2A2F3D] rounded-lg p-5 bg-zinc-50/50 dark:bg-[#1D212C]">
-                        <p className="text-[8px] font-bold uppercase tracking-wider text-zinc-400 dark:text-[#6B7184] mb-4 flex items-center gap-2">
-                          <Plus size={14} /> Created Record
+                  <div className="p-3">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                      <div className="border border-zinc-200 dark:border-[#2A2F3D] rounded-none p-3 bg-zinc-50/50 dark:bg-[#1D212C]">
+                        <p className="text-[11px] font-bold uppercase tracking-wider text-zinc-400 dark:text-[#6B7184] mb-2 flex items-center gap-1.5">
+                          <Plus size={13} /> Created Record
                         </p>
-                        <div className="space-y-4">
+                        <div className="space-y-2.5">
                           <div>
-                            <p className="text-xs text-zinc-500 dark:text-[#A0A6B5] font-semibold mb-1">Created By</p>
-                            <p className="text-sm font-mono font-bold text-zinc-900 dark:text-[#E6E8EE] bg-white dark:bg-[#161922] inline-block px-2 py-1 rounded-lg border border-zinc-200 dark:border-[#2A2F3D]">
+                            <p className="text-xs text-zinc-500 dark:text-[#A0A6B5] font-semibold mb-0.5">Created By</p>
+                            <p className="text-xs font-mono font-semibold text-zinc-900 dark:text-[#E6E8EE] bg-white dark:bg-[#161922] inline-block px-2 py-0.5 rounded border border-zinc-200 dark:border-[#2A2F3D]">
                               {customer.auditInformation?.createdBy || customer.createdBy || 'System'}
                             </p>
                           </div>
                           <div>
-                            <p className="text-xs text-zinc-500 dark:text-[#A0A6B5] font-semibold mb-1">Created At</p>
-                            <p className="text-sm font-bold text-zinc-900">
+                            <p className="text-xs text-zinc-500 dark:text-[#A0A6B5] font-semibold mb-0.5">Created At</p>
+                            <p className="text-xs font-semibold text-zinc-900 dark:text-[#E6E8EE]">
                               {customer.auditInformation?.createdAt || customer.createdAt || 'N/A'}
                             </p>
                           </div>
                         </div>
                       </div>
-                      <div className="border border-zinc-200 dark:border-[#2A2F3D] rounded-lg p-5 bg-zinc-50/50 dark:bg-[#1D212C]">
-                        <p className="text-[8px] font-bold uppercase tracking-wider text-zinc-400 dark:text-[#6B7184] mb-4 flex items-center gap-2">
-                          <Edit2 size={14} /> Last Updated
+                      <div className="border border-zinc-200 dark:border-[#2A2F3D] rounded-none p-3 bg-zinc-50/50 dark:bg-[#1D212C]">
+                        <p className="text-[11px] font-bold uppercase tracking-wider text-zinc-400 dark:text-[#6B7184] mb-2 flex items-center gap-1.5">
+                          <Edit2 size={13} /> Last Updated
                         </p>
-                        <div className="space-y-4">
+                        <div className="space-y-2.5">
                           <div>
-                            <p className="text-xs text-zinc-500 dark:text-[#A0A6B5] font-semibold mb-1">Updated By</p>
-                            <p className="text-sm font-mono font-bold text-zinc-900 dark:text-[#E6E8EE] bg-white dark:bg-[#161922] inline-block px-2 py-1 rounded-lg border border-zinc-200 dark:border-[#2A2F3D]">
+                            <p className="text-xs text-zinc-500 dark:text-[#A0A6B5] font-semibold mb-0.5">Updated By</p>
+                            <p className="text-xs font-mono font-semibold text-zinc-900 dark:text-[#E6E8EE] bg-white dark:bg-[#161922] inline-block px-2 py-0.5 rounded border border-zinc-200 dark:border-[#2A2F3D]">
                               {customer.auditInformation?.updatedBy || customer.updatedBy || 'System'}
                             </p>
                           </div>
                           <div>
-                            <p className="text-xs text-zinc-500 dark:text-[#A0A6B5] font-semibold mb-1">Updated At</p>
-                            <p className="text-sm font-bold text-zinc-900">
+                            <p className="text-xs text-zinc-500 dark:text-[#A0A6B5] font-semibold mb-0.5">Updated At</p>
+                            <p className="text-xs font-semibold text-zinc-900 dark:text-[#E6E8EE]">
                               {customer.auditInformation?.updatedAt || customer.updatedAt || 'N/A'}
                             </p>
                           </div>
@@ -783,7 +733,7 @@ export default function CustomerDetails() {
             </div>
           </div>
         </div>
-      </div>
+      </PageContainer>
 
       {/* Edit modal */}
       {isEditModalOpen && (

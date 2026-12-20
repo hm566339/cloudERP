@@ -614,11 +614,11 @@ function getRawModuleNavigationBlueprint(moduleName, base, authContext) {
 
     case CANONICAL_MODULES.PURCHASES:
       return [
-        { id: 'pur-dashboard', label: 'Purchase Dashboard', path: `${base}/purchases`, icon: LayoutDashboard, featureCode: 'DASHBOARD', action: 'READ' },
-        { id: 'pur-requests', label: 'Purchase Requests', path: `/purchase-requisitions`, icon: ClipboardList, featureCode: 'PURCHASE_REQUESTS', action: 'READ' },
-        { id: 'pur-orders', label: 'Purchase Orders', path: `/purchase-orders`, icon: ShoppingCart, featureCode: 'PURCHASE_ORDERS', action: 'READ' },
-        { id: 'pur-quotes', label: 'Supplier Quotations', path: `/supplier-quotes`, icon: FileText, featureCode: 'SUPPLIER_QUOTATIONS', action: 'READ' },
-        { id: 'pur-receipts', label: 'Goods Receipts', path: `/goods-receipts`, icon: ClipboardCheck, featureCode: 'GOODS_RECEIPTS', action: 'READ' },
+        { id: 'pur-dashboard', label: 'Purchase Dashboard', path: `${base}/purchases/dashboard`, icon: LayoutDashboard, featureCode: 'DASHBOARD', action: 'READ' },
+        { id: 'pur-requests', label: 'Purchase Requests', path: `${base}/purchases/purchase-requisitions`, icon: ClipboardList, featureCode: 'PURCHASE_REQUESTS', action: 'READ' },
+        { id: 'pur-orders', label: 'Purchase Orders', path: `${base}/purchases/purchase-orders`, icon: ShoppingCart, featureCode: 'PURCHASE_ORDERS', action: 'READ' },
+        { id: 'pur-quotes', label: 'Supplier Quotations', path: `${base}/purchases/supplier-quotes`, icon: FileText, featureCode: 'SUPPLIER_QUOTATIONS', action: 'READ' },
+        { id: 'pur-receipts', label: 'Goods Receipts', path: `${base}/purchases/goods-receipts`, icon: ClipboardCheck, featureCode: 'GOODS_RECEIPTS', action: 'READ' },
       ];
 
     case CANONICAL_MODULES.MANUFACTURING:

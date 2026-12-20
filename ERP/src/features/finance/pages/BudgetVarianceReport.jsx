@@ -64,7 +64,7 @@ export default function BudgetVarianceReport() {
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
         <div>
           <h1 className="page-title flex items-center gap-2">
-            <BarChart2 size={22} className="text-purple-600" />
+            <BarChart2 size={22} className="text-[var(--color-primary)]" />
             Budget Variance Report
           </h1>
           <p className="page-subtitle">Analyze budget performance and variances</p>
@@ -118,6 +118,7 @@ export default function BudgetVarianceReport() {
             <h1 className="text-2xl font-bold text-zinc-900 dark:text-[#E6E8EE]">Budget Variance Report</h1>
             <p className="text-zinc-500 dark:text-[#A0A6B5] mt-2">Generated on {new Date().toLocaleString()}</p>
           </div>
+          <div className="erp-table-container">
           <table className="erp-table">
             <thead>
               <tr>
@@ -175,6 +176,7 @@ export default function BudgetVarianceReport() {
               )}
             </tbody>
           </table>
+          </div>
         </div>
         
         {!isLoading && reportData.length > 0 && (

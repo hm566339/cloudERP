@@ -55,7 +55,7 @@ export default function VerifyEmail() {
           <p className="text-zinc-500 font-medium text-sm mb-8">Your email has been successfully verified! You can now log into your account.</p>
           <Link
             to={buildPath('/')}
-            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 bg-zinc-900 text-white font-semibold rounded-lg hover:bg-zinc-800 transition-all shadow-md hover:shadow-lg active:scale-[0.98]"
+            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 bg-zinc-900 text-white font-semibold rounded-lg hover:bg-zinc-800 transition-colors shadow-md hover:shadow-lg active:scale-[0.98]"
           >
             Continue to ERP
             <ArrowRight size={16} />
@@ -75,7 +75,7 @@ export default function VerifyEmail() {
           </p>
           <Link
             to={buildPath('/')}
-            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] text-zinc-700 font-semibold rounded-lg hover:bg-zinc-50 hover:border-zinc-300 transition-all shadow-sm active:scale-[0.98]"
+            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] text-zinc-700 font-semibold rounded-lg hover:bg-zinc-50 hover:border-zinc-300 transition-colors shadow-sm active:scale-[0.98]"
           >
             Back to ERP
           </Link>

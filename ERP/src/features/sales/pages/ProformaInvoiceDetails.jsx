@@ -98,7 +98,7 @@ export default function ProformaInvoiceDetails() {
   }
 
   return (
-    <div className="flex flex-col h-full bg-zinc-50/50 dark:bg-[#0F1117]">
+    <div className="flex flex-col min-h-full bg-[var(--color-bg)]">
       <ProformaInvoiceHeader
         pi={pi}
         canEdit={canEdit}
@@ -120,7 +120,7 @@ export default function ProformaInvoiceDetails() {
       />
 
       <div className="flex-1 overflow-auto">
-        <div className="max-w-7xl mx-auto p-4 md:p-6 lg:p-8 space-y-4">
+        <div className="w-full px-4 sm:px-3 py-2 space-y-3">
 
           <WorkflowActionButtons
             module="SALES"
@@ -137,8 +137,8 @@ export default function ProformaInvoiceDetails() {
 
           <ProformaInvoiceSummary pi={pi} />
 
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-            <div className="lg:col-span-2 space-y-6">
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-0">
+            <div className="lg:col-span-2 space-y-0">
               <CustomerInformation pi={pi} />
 
               <SourceQuotationCard
@@ -162,7 +162,7 @@ export default function ProformaInvoiceDetails() {
               />
             </div>
 
-            <div className="space-y-6">
+            <div className="space-y-0">
               <AmountSummary pi={pi} />
 
               <PaymentSummary
@@ -171,11 +171,11 @@ export default function ProformaInvoiceDetails() {
               />
 
               {pi.notes && (
-                <div className="bg-white dark:bg-[#161922] rounded-xl shadow-sm border border-zinc-200 dark:border-[#2A2F3D] overflow-hidden mb-6">
+                <div className="bg-[var(--color-surface)] rounded-none border border-zinc-200 dark:border-[#2A2F3D] overflow-hidden mb-6">
                   <div className="px-5 py-4 border-b border-zinc-100 dark:border-[#2A2F3D] bg-zinc-50/50 dark:bg-[#1D212C]">
-                    <h3 className="text-[10.4px] font-bold text-zinc-800 dark:text-[#E6E8EE] uppercase tracking-wider">Notes</h3>
+                    <h3 className="text-xs font-bold text-zinc-800 dark:text-[#E6E8EE] uppercase tracking-wider">Notes</h3>
                   </div>
-                  <div className="p-5">
+                  <div className="p-3">
                     <p className="text-sm text-zinc-800 dark:text-[#E6E8EE] whitespace-pre-wrap leading-relaxed">{pi.notes}</p>
                   </div>
                 </div>

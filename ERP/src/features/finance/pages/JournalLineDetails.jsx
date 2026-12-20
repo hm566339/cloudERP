@@ -22,7 +22,7 @@ import EntitySearchSelect from '../../../components/common/EntitySearchSelect';
 const fmt = (n) => (n ?? 0).toLocaleString('en-IN', { minimumFractionDigits: 2 });
 
 const EmptyState = ({ title, message, icon: Icon }) => (
-  <div className="flex flex-col items-center justify-center p-12 text-center bg-white dark:bg-[#161922] border border-zinc-100 dark:border-[#2A2F3D] rounded-xl shadow-sm h-full min-h-[240px]">
+  <div className="flex flex-col items-center justify-center p-12 text-center bg-[var(--color-surface)] border border-zinc-100 dark:border-[#2A2F3D] rounded-none h-full min-h-[240px]">
     <div className="w-16 h-16 bg-zinc-50 dark:bg-[#1D212C] rounded-full flex items-center justify-center mb-4">
       <Icon size={24} className="text-zinc-400 dark:text-zinc-500" />
     </div>
@@ -196,32 +196,32 @@ export default function JournalLineDetails() {
           </div>
 
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-7 gap-4 mt-6">
-            <div className="bg-emerald-50/50 dark:bg-emerald-950/20 p-3 rounded-lg border border-emerald-100 dark:border-emerald-900/40">
-              <p className="text-[8px] font-bold text-emerald-600/70 dark:text-emerald-400/80 uppercase tracking-wider mb-1">Debit Amount</p>
+            <div className="bg-emerald-50/50 dark:bg-emerald-950/20 p-3 rounded-none border border-emerald-100 dark:border-emerald-900/40">
+              <p className="text-[11px] font-bold text-emerald-600/70 dark:text-emerald-400/80 uppercase tracking-wider mb-1">Debit Amount</p>
               <p className="text-lg font-bold text-emerald-700 dark:text-emerald-400 font-mono truncate">{curr} {fmt(line.debitAmount)}</p>
             </div>
-            <div className="bg-blue-50/50 dark:bg-blue-950/20 p-3 rounded-lg border border-blue-100 dark:border-blue-900/40">
-              <p className="text-[8px] font-bold text-blue-600/70 dark:text-blue-400/80 uppercase tracking-wider mb-1">Credit Amount</p>
+            <div className="bg-blue-50/50 dark:bg-blue-950/20 p-3 rounded-none border border-blue-100 dark:border-blue-900/40">
+              <p className="text-[11px] font-bold text-blue-600/70 dark:text-blue-400/80 uppercase tracking-wider mb-1">Credit Amount</p>
               <p className="text-lg font-bold text-blue-700 dark:text-blue-400 font-mono truncate">{curr} {fmt(line.creditAmount)}</p>
             </div>
-            <div className="bg-zinc-50 dark:bg-[#1D212C] p-3 rounded-lg border border-zinc-100 dark:border-[#2A2F3D]">
-              <p className="text-[8px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Base Amount</p>
+            <div className="bg-zinc-50 dark:bg-[#1D212C] p-3 rounded-none border border-zinc-100 dark:border-[#2A2F3D]">
+              <p className="text-[11px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Base Amount</p>
               <p className="text-lg font-bold text-zinc-800 dark:text-zinc-100 font-mono truncate">{companyInfo.baseCurrency || 'INR'} {fmt(line.baseAmount)}</p>
             </div>
-            <div className="bg-zinc-50 dark:bg-[#1D212C] p-3 rounded-lg border border-zinc-100 dark:border-[#2A2F3D]">
-              <p className="text-[8px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Current Balance</p>
+            <div className="bg-zinc-50 dark:bg-[#1D212C] p-3 rounded-none border border-zinc-100 dark:border-[#2A2F3D]">
+              <p className="text-[11px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Current Balance</p>
               <p className="text-lg font-bold text-zinc-800 dark:text-zinc-100 font-mono truncate">{curr} {fmt(ledgerInfo.closingBalance || ledgerInfo.currentBalance)}</p>
             </div>
-            <div className="bg-zinc-50 dark:bg-[#1D212C] p-3 rounded-lg border border-zinc-100 dark:border-[#2A2F3D]">
-              <p className="text-[8px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Opening Balance</p>
+            <div className="bg-zinc-50 dark:bg-[#1D212C] p-3 rounded-none border border-zinc-100 dark:border-[#2A2F3D]">
+              <p className="text-[11px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Opening Balance</p>
               <p className="text-lg font-bold text-zinc-800 dark:text-zinc-100 font-mono truncate">{curr} {fmt(ledgerInfo.openingBalance)}</p>
             </div>
-            <div className="bg-zinc-50 dark:bg-[#1D212C] p-3 rounded-lg border border-zinc-100 dark:border-[#2A2F3D]">
-              <p className="text-[8px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Exchange Rate</p>
+            <div className="bg-zinc-50 dark:bg-[#1D212C] p-3 rounded-none border border-zinc-100 dark:border-[#2A2F3D]">
+              <p className="text-[11px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Exchange Rate</p>
               <p className="text-lg font-bold text-zinc-800 dark:text-zinc-100 font-mono truncate">{line.exchangeRate || 1}</p>
             </div>
-            <div className="bg-zinc-50 dark:bg-[#1D212C] p-3 rounded-lg border border-zinc-100 dark:border-[#2A2F3D]">
-              <p className="text-[8px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Posting Status</p>
+            <div className="bg-zinc-50 dark:bg-[#1D212C] p-3 rounded-none border border-zinc-100 dark:border-[#2A2F3D]">
+              <p className="text-[11px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Posting Status</p>
               <div className="mt-1">
                 <StatusBadge status={postingInfo.postingStatus || (journalInfo.status === 'POSTED' ? 'POSTED' : 'DRAFT')} />
               </div>
@@ -231,44 +231,44 @@ export default function JournalLineDetails() {
       </div>
 
       <div className="flex-1 overflow-auto">
-        <div className="p-4 md:p-6 max-w-[1280px] mx-auto w-full">
-          <div className="flex flex-col lg:flex-row gap-6">
+        <div className="p-4 md:p-3 w-full w-full">
+          <div className="flex flex-col lg:flex-row gap-0">
             
             {/* Left Sidebar (30%) */}
-            <div className="w-full lg:w-[256px] xl:w-[304px] shrink-0 space-y-6">
-              <div className="bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-xl overflow-hidden shadow-sm">
+            <div className="w-full lg:w-[256px] xl:w-[304px] shrink-0 space-y-0">
+              <div className="bg-[var(--color-surface)] border border-zinc-200 dark:border-[#2A2F3D] rounded-none overflow-hidden">
                 <div className="bg-zinc-50/80 dark:bg-[#1D212C] px-4 py-3 border-b border-zinc-100 dark:border-[#2A2F3D] font-semibold text-zinc-800 dark:text-zinc-100 flex items-center gap-2">
                   <BookOpen size={16} className="text-zinc-500 dark:text-zinc-400" /> Journal Line Summary
                 </div>
-                <div className="p-4 space-y-4">
+                <div className="p-4 space-y-0">
                   <div>
-                    <p className="text-[8px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Voucher Number</p>
+                    <p className="text-[11px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Voucher Number</p>
                     <p className="text-sm font-semibold text-zinc-900 dark:text-zinc-100 font-mono">{line.voucherNumber || line.voucherNo || '-'}</p>
                   </div>
                   <div>
-                    <p className="text-[8px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Voucher Date</p>
+                    <p className="text-[11px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Voucher Date</p>
                     <p className="text-sm font-medium text-zinc-800 dark:text-zinc-200">{line.voucherDate ? new Date(line.voucherDate).toLocaleDateString() : '-'}</p>
                   </div>
                   <div>
-                    <p className="text-[8px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Line Number</p>
+                    <p className="text-[11px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Line Number</p>
                     <p className="text-sm font-medium text-zinc-800 dark:text-zinc-200">{line.lineNumber || line.lineId || '-'}</p>
                   </div>
                   <div>
-                    <p className="text-[8px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Account Name</p>
+                    <p className="text-[11px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Account Name</p>
                     <p className="text-sm font-medium text-zinc-800 dark:text-zinc-200">{line.accountName || accountInfo.accountName || '-'}</p>
                   </div>
                   <div className="grid grid-cols-2 gap-4">
                     <div>
-                      <p className="text-[8px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Currency</p>
+                      <p className="text-[11px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Currency</p>
                       <p className="text-sm font-medium text-zinc-800 dark:text-zinc-200">{curr}</p>
                     </div>
                     <div>
-                      <p className="text-[8px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Exchange Rate</p>
+                      <p className="text-[11px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Exchange Rate</p>
                       <p className="text-sm font-medium text-zinc-800 dark:text-zinc-200">{line.exchangeRate || 1}</p>
                     </div>
                   </div>
                   <div>
-                    <p className="text-[8px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Line Description</p>
+                    <p className="text-[11px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Line Description</p>
                     <p className="text-sm font-medium text-zinc-800 dark:text-zinc-200 bg-zinc-50 dark:bg-[#1D212C] p-2 rounded-md border border-zinc-100 dark:border-[#2A2F3D] whitespace-pre-wrap mt-1">
                       {line.description || line.lineDescription || 'No description provided.'}
                     </p>
@@ -276,7 +276,7 @@ export default function JournalLineDetails() {
                 </div>
               </div>
 
-              <div className="bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-xl overflow-hidden shadow-sm">
+              <div className="bg-[var(--color-surface)] border border-zinc-200 dark:border-[#2A2F3D] rounded-none overflow-hidden">
                 <div className="bg-zinc-50/80 dark:bg-[#1D212C] px-4 py-3 border-b border-zinc-100 dark:border-[#2A2F3D] font-semibold text-zinc-800 dark:text-zinc-100 flex items-center gap-2">
                   <Activity size={16} className="text-zinc-500 dark:text-zinc-400" /> Quick Actions
                 </div>
@@ -298,7 +298,7 @@ export default function JournalLineDetails() {
             </div>
 
             {/* Main Content (70%) */}
-            <div className="flex-1 min-w-0 bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-xl shadow-sm overflow-hidden flex flex-col h-[calc(100vh-220px)] min-h-[480px]">
+            <div className="flex-1 min-w-0 bg-[var(--color-surface)] border border-zinc-200 dark:border-[#2A2F3D] rounded-none overflow-hidden flex flex-col h-[calc(100vh-220px)] min-h-[480px]">
               <div className="flex items-center overflow-x-auto border-b border-zinc-200 dark:border-[#2A2F3D] hide-scrollbar bg-zinc-50/50 dark:bg-[#1D212C]">
                 {tabs.map((tab) => (
                   <button
@@ -316,64 +316,64 @@ export default function JournalLineDetails() {
                 ))}
               </div>
 
-              <div className="flex-1 overflow-y-auto p-6 bg-white dark:bg-[#161922]">
+              <div className="flex-1 overflow-y-auto p-3 bg-white dark:bg-[#161922]">
                 {activeTab === 'overview' && (
-                  <div className="animate-in fade-in slide-in-from-bottom-2 duration-300 space-y-6">
-                    <div className="border border-zinc-100 dark:border-[#2A2F3D] rounded-xl overflow-hidden shadow-sm max-w-3xl">
+                  <div className="animate-in fade-in slide-in-from-bottom-2 duration-300 space-y-0">
+                    <div className="border border-zinc-100 dark:border-[#2A2F3D] rounded-none overflow-hidden shadow-sm max-w-3xl">
                       <div className="bg-zinc-50/80 dark:bg-[#1D212C] px-4 py-3 border-b border-zinc-100 dark:border-[#2A2F3D] font-semibold text-zinc-800 dark:text-zinc-100 flex items-center gap-2 text-sm">
                         <Info size={16} className="text-blue-500" /> Journal Line Information
                       </div>
-                      <div className="p-6 grid grid-cols-2 md:grid-cols-3 gap-6">
+                      <div className="p-3 grid grid-cols-2 md:grid-cols-3 gap-0">
                         <div>
-                          <p className="text-[8px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Voucher No.</p>
+                          <p className="text-[11px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Voucher No.</p>
                           <p className="text-sm font-medium text-zinc-900 dark:text-zinc-100">{line.voucherNumber || line.voucherNo || '-'}</p>
                         </div>
                         <div>
-                          <p className="text-[8px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Date</p>
+                          <p className="text-[11px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Date</p>
                           <p className="text-sm font-medium text-zinc-900 dark:text-zinc-100">{line.voucherDate ? new Date(line.voucherDate).toLocaleDateString() : '-'}</p>
                         </div>
                         <div>
-                          <p className="text-[8px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Line Number</p>
+                          <p className="text-[11px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Line Number</p>
                           <p className="text-sm font-medium text-zinc-900 dark:text-zinc-100">{line.lineNumber || line.lineId || '-'}</p>
                         </div>
                         <div>
-                          <p className="text-[8px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Debit Amount</p>
+                          <p className="text-[11px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Debit Amount</p>
                           <p className="text-sm font-bold text-emerald-600 dark:text-emerald-400">{curr} {fmt(line.debitAmount)}</p>
                         </div>
                         <div>
-                          <p className="text-[8px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Credit Amount</p>
+                          <p className="text-[11px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Credit Amount</p>
                           <p className="text-sm font-bold text-rose-600 dark:text-rose-400">{curr} {fmt(line.creditAmount)}</p>
                         </div>
                         <div>
-                          <p className="text-[8px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Base Amount</p>
+                          <p className="text-[11px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Base Amount</p>
                           <p className="text-sm font-bold text-zinc-900 dark:text-zinc-100">{companyInfo.baseCurrency || 'INR'} {fmt(line.baseAmount)}</p>
                         </div>
                         <div className="col-span-2 md:col-span-3 mt-2">
-                          <p className="text-[8px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Description</p>
+                          <p className="text-[11px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Description</p>
                           <p className="text-sm text-zinc-700 dark:text-zinc-300 bg-zinc-50 dark:bg-[#1D212C] p-3 rounded-md border border-zinc-100 dark:border-[#2A2F3D]">{line.description || line.lineDescription || 'None'}</p>
                         </div>
                       </div>
                     </div>
 
-                    <div className="border border-zinc-100 dark:border-[#2A2F3D] rounded-xl overflow-hidden shadow-sm max-w-3xl">
+                    <div className="border border-zinc-100 dark:border-[#2A2F3D] rounded-none overflow-hidden shadow-sm max-w-3xl">
                       <div className="bg-zinc-50/80 dark:bg-[#1D212C] px-4 py-3 border-b border-zinc-100 dark:border-[#2A2F3D] font-semibold text-zinc-800 dark:text-zinc-100 flex items-center gap-2 text-sm">
-                        <Building2 size={16} className="text-indigo-500" /> Company Information
+                        <Building2 size={16} className="text-[var(--color-primary)]" /> Company Information
                       </div>
                       <div className="p-4 grid grid-cols-2 md:grid-cols-4 gap-4">
                         <div className="col-span-2">
-                          <p className="text-[8px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Company Name</p>
+                          <p className="text-[11px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Company Name</p>
                           <p className="text-sm font-bold text-zinc-900 dark:text-zinc-100">{companyInfo.companyName || companyInfo.name || '-'}</p>
                         </div>
                         <div>
-                          <p className="text-[8px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Company Code</p>
+                          <p className="text-[11px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Company Code</p>
                           <p className="text-sm font-medium text-zinc-900 dark:text-zinc-100">{companyInfo.companyCode || companyInfo.code || 'N/A'}</p>
                         </div>
                         <div>
-                          <p className="text-[8px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Base Currency</p>
+                          <p className="text-[11px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Base Currency</p>
                           <p className="text-sm font-medium text-zinc-900 dark:text-zinc-100">{companyInfo.baseCurrency || 'INR'}</p>
                         </div>
                         <div className="col-span-2">
-                          <p className="text-[8px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">GSTIN</p>
+                          <p className="text-[11px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">GSTIN</p>
                           <p className="text-sm font-medium text-zinc-900 dark:text-zinc-100">{companyInfo.gstin || 'N/A'}</p>
                         </div>
                       </div>
@@ -386,49 +386,49 @@ export default function JournalLineDetails() {
                     {!journalInfo.journalEntryId && !journalInfo.id ? (
                       <EmptyState title="No Journal Entry Found" message="This journal line does not seem to have a related journal entry attached." icon={BookOpen} />
                     ) : (
-                      <div className="border border-zinc-100 dark:border-[#2A2F3D] rounded-xl overflow-hidden shadow-sm max-w-3xl">
+                      <div className="border border-zinc-100 dark:border-[#2A2F3D] rounded-none overflow-hidden shadow-sm max-w-3xl">
                         <div className="bg-zinc-50/80 dark:bg-[#1D212C] px-4 py-3 border-b border-zinc-100 dark:border-[#2A2F3D] font-semibold text-zinc-800 dark:text-zinc-100 flex items-center gap-2 text-sm">
                           <BookOpen size={16} className="text-blue-500" /> Parent Journal Entry
                         </div>
-                        <div className="p-6 grid grid-cols-2 md:grid-cols-3 gap-6">
+                        <div className="p-3 grid grid-cols-2 md:grid-cols-3 gap-0">
                           <div>
-                            <p className="text-[8px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Journal Entry ID</p>
+                            <p className="text-[11px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Journal Entry ID</p>
                             <Link to={buildPath(`/accounts/transactions/journal/${journalInfo.journalEntryId || journalInfo.id}`)} className="text-sm font-mono font-medium text-blue-600 dark:text-blue-400 hover:underline cursor-pointer truncate block">{journalInfo.journalEntryId || journalInfo.id || '-'}</Link>
                           </div>
                           <div>
-                            <p className="text-[8px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Voucher Number</p>
+                            <p className="text-[11px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Voucher Number</p>
                             <p className="text-sm font-semibold text-zinc-900 dark:text-zinc-100 font-mono">{journalInfo.voucherNumber || journalInfo.voucherNo || '-'}</p>
                           </div>
                           <div>
-                            <p className="text-[8px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Voucher Date</p>
+                            <p className="text-[11px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Voucher Date</p>
                             <p className="text-sm font-medium text-zinc-900 dark:text-zinc-100">{journalInfo.voucherDate ? new Date(journalInfo.voucherDate).toLocaleDateString() : '-'}</p>
                           </div>
                           <div>
-                            <p className="text-[8px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Journal Status</p>
+                            <p className="text-[11px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Journal Status</p>
                             <StatusBadge status={journalInfo.status} />
                           </div>
                           <div>
-                            <p className="text-[8px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Balanced Status</p>
+                            <p className="text-[11px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Balanced Status</p>
                             <StatusBadge status={journalInfo.isBalanced ? 'BALANCED' : 'UNBALANCED'} />
                           </div>
                           <div>
-                            <p className="text-[8px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Reference No.</p>
+                            <p className="text-[11px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Reference No.</p>
                             <p className="text-sm font-medium text-zinc-900 dark:text-zinc-100">{journalInfo.referenceNumber || journalInfo.referenceNo || '-'}</p>
                           </div>
                           <div>
-                            <p className="text-[8px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Total Debit</p>
+                            <p className="text-[11px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Total Debit</p>
                             <p className="text-sm font-bold text-emerald-600 dark:text-emerald-400">{journalInfo.currency || curr} {fmt(journalInfo.totalDebit)}</p>
                           </div>
                           <div>
-                            <p className="text-[8px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Total Credit</p>
+                            <p className="text-[11px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Total Credit</p>
                             <p className="text-sm font-bold text-rose-600 dark:text-rose-400">{journalInfo.currency || curr} {fmt(journalInfo.totalCredit)}</p>
                           </div>
                           <div>
-                            <p className="text-[8px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Source Module</p>
+                            <p className="text-[11px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Source Module</p>
                             <p className="text-sm font-medium text-zinc-900 dark:text-zinc-100">{journalInfo.sourceModule || sourceTx.sourceModule || 'Manual'}</p>
                           </div>
                           <div className="col-span-2 md:col-span-3 mt-2">
-                            <p className="text-[8px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Narration</p>
+                            <p className="text-[11px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Narration</p>
                             <p className="text-sm text-zinc-700 dark:text-zinc-300 bg-zinc-50 dark:bg-[#1D212C] p-3 rounded-md border border-zinc-100 dark:border-[#2A2F3D]">{journalInfo.narration || 'None'}</p>
                           </div>
                         </div>
@@ -439,41 +439,41 @@ export default function JournalLineDetails() {
 
                 {activeTab === 'account' && (
                   <div className="animate-in fade-in slide-in-from-bottom-2 duration-300">
-                    <div className="border border-zinc-100 dark:border-[#2A2F3D] rounded-xl overflow-hidden shadow-sm max-w-3xl">
+                    <div className="border border-zinc-100 dark:border-[#2A2F3D] rounded-none overflow-hidden shadow-sm max-w-3xl">
                       <div className="bg-zinc-50/80 dark:bg-[#1D212C] px-4 py-3 border-b border-zinc-100 dark:border-[#2A2F3D] font-semibold text-zinc-800 dark:text-zinc-100 flex items-center gap-2 text-sm">
-                        <Building2 size={16} className="text-purple-500" /> Account Information
+                        <Building2 size={16} className="text-[var(--color-primary)]" /> Account Information
                       </div>
-                      <div className="p-6 grid grid-cols-2 gap-6">
+                      <div className="p-3 grid grid-cols-2 gap-6">
                         <div>
-                          <p className="text-[8px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Account Code</p>
+                          <p className="text-[11px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Account Code</p>
                           <p className="text-sm font-mono font-semibold text-zinc-900 dark:text-zinc-100">{accountInfo.accountCode || line.accountCode || '-'}</p>
                         </div>
                         <div>
-                          <p className="text-[8px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Account Name</p>
+                          <p className="text-[11px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Account Name</p>
                           <p className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">{accountInfo.accountName || line.accountName || '-'}</p>
                         </div>
                         <div>
-                          <p className="text-[8px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Account Group</p>
+                          <p className="text-[11px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Account Group</p>
                           <p className="text-sm font-medium text-zinc-800 dark:text-zinc-200">{accountInfo.accountGroup || line.accountGroup || '-'}</p>
                         </div>
                         <div>
-                          <p className="text-[8px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Account Category</p>
+                          <p className="text-[11px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Account Category</p>
                           <p className="text-sm font-medium text-zinc-800 dark:text-zinc-200">{accountInfo.accountCategory || line.accountCategory || '-'}</p>
                         </div>
                         <div>
-                          <p className="text-[8px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Account Type</p>
+                          <p className="text-[11px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Account Type</p>
                           <p className="text-sm font-medium text-zinc-800 dark:text-zinc-200">{accountInfo.accountType || line.accountType || '-'}</p>
                         </div>
                         <div>
-                          <p className="text-[8px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Posting Allowed</p>
+                          <p className="text-[11px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Posting Allowed</p>
                           <span className={`inline-block w-3 h-3 rounded-full ${(accountInfo.postingAllowed !== false) ? 'bg-emerald-500' : 'bg-rose-500'}`}></span>
                         </div>
                         <div>
-                          <p className="text-[8px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Opening Balance</p>
+                          <p className="text-[11px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Opening Balance</p>
                           <p className="text-sm font-bold text-zinc-900 dark:text-zinc-100">{fmt(accountInfo.openingBalance || ledgerInfo.openingBalance)}</p>
                         </div>
                         <div>
-                          <p className="text-[8px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Current Balance</p>
+                          <p className="text-[11px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Current Balance</p>
                           <p className="text-sm font-bold text-blue-600 dark:text-blue-400">{fmt(accountInfo.currentBalance || ledgerInfo.closingBalance || ledgerInfo.currentBalance)}</p>
                         </div>
                       </div>
@@ -483,25 +483,25 @@ export default function JournalLineDetails() {
 
                 {activeTab === 'ledger' && (
                   <div className="animate-in fade-in slide-in-from-bottom-2 duration-300">
-                    <div className="border border-zinc-100 dark:border-[#2A2F3D] rounded-xl overflow-hidden shadow-sm max-w-3xl">
+                    <div className="border border-zinc-100 dark:border-[#2A2F3D] rounded-none overflow-hidden shadow-sm max-w-3xl">
                       <div className="bg-zinc-50/80 dark:bg-[#1D212C] px-4 py-3 border-b border-zinc-100 dark:border-[#2A2F3D] font-semibold text-zinc-800 dark:text-zinc-100 flex items-center gap-2 text-sm">
-                        <LayoutList size={16} className="text-indigo-500" /> Ledger Information
+                        <LayoutList size={16} className="text-[var(--color-primary)]" /> Ledger Information
                       </div>
-                      <div className="p-6 grid grid-cols-2 gap-6">
+                      <div className="p-3 grid grid-cols-2 gap-6">
                         <div>
-                          <p className="text-[8px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Ledger Name</p>
+                          <p className="text-[11px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Ledger Name</p>
                           <p className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">{ledgerInfo.ledgerName || accountInfo.accountName || line.accountName || '-'}</p>
                         </div>
                         <div>
-                          <p className="text-[8px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Ledger Type</p>
+                          <p className="text-[11px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Ledger Type</p>
                           <p className="text-sm font-medium text-zinc-900 dark:text-zinc-100">{ledgerInfo.ledgerType || accountInfo.accountType || '-'}</p>
                         </div>
                         <div>
-                          <p className="text-[8px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Ledger Balance</p>
+                          <p className="text-[11px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Ledger Balance</p>
                           <p className="text-sm font-bold text-blue-600 dark:text-blue-400">{fmt(ledgerInfo.closingBalance || ledgerInfo.currentBalance)}</p>
                         </div>
                         <div>
-                          <p className="text-[8px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Last Transaction Date</p>
+                          <p className="text-[11px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Last Transaction Date</p>
                           <p className="text-sm font-medium text-zinc-900 dark:text-zinc-100">{ledgerInfo.lastTransactionDate ? new Date(ledgerInfo.lastTransactionDate).toLocaleDateString() : '-'}</p>
                         </div>
                       </div>
@@ -511,21 +511,21 @@ export default function JournalLineDetails() {
 
                 {activeTab === 'fiscal' && (
                   <div className="animate-in fade-in slide-in-from-bottom-2 duration-300">
-                    <div className="border border-zinc-100 dark:border-[#2A2F3D] rounded-xl overflow-hidden shadow-sm max-w-2xl">
+                    <div className="border border-zinc-100 dark:border-[#2A2F3D] rounded-none overflow-hidden shadow-sm max-w-2xl">
                       <div className="bg-zinc-50/80 dark:bg-[#1D212C] px-4 py-3 border-b border-zinc-100 dark:border-[#2A2F3D] font-semibold text-zinc-800 dark:text-zinc-100 flex items-center gap-2 text-sm">
-                        <Calendar size={16} className="text-purple-500" /> Fiscal Information
+                        <Calendar size={16} className="text-[var(--color-primary)]" /> Fiscal Information
                       </div>
-                      <div className="p-6 grid grid-cols-2 md:grid-cols-3 gap-6">
+                      <div className="p-3 grid grid-cols-2 md:grid-cols-3 gap-0">
                         <div>
-                          <p className="text-[8px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Fiscal Year</p>
+                          <p className="text-[11px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Fiscal Year</p>
                           <p className="text-sm font-bold text-zinc-900 dark:text-zinc-100">{fiscalInfo.fiscalYear || '-'}</p>
                         </div>
                         <div>
-                          <p className="text-[8px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Accounting Period</p>
+                          <p className="text-[11px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Accounting Period</p>
                           <p className="text-sm font-bold text-zinc-900 dark:text-zinc-100">{fiscalInfo.accountingPeriodName || fiscalInfo.period || '-'}</p>
                         </div>
                         <div>
-                          <p className="text-[8px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Period Status</p>
+                          <p className="text-[11px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Period Status</p>
                           <span className={`px-2 py-1 text-xs font-semibold rounded-md border inline-flex items-center gap-1.5 uppercase ${
                             (fiscalInfo.periodStatus || fiscalInfo.status || '').toUpperCase() === 'OPEN' ? 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800' : 'bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300 border-rose-200 dark:border-rose-800'
                           }`}>
@@ -542,21 +542,21 @@ export default function JournalLineDetails() {
                     {!sourceTx.sourceNumber && !journalInfo.sourceModule ? (
                       <EmptyState title="No Source Transaction" message="This is a manual journal entry line with no related source documents." icon={Network} />
                     ) : (
-                      <div className="border border-zinc-100 dark:border-[#2A2F3D] rounded-xl overflow-hidden shadow-sm max-w-2xl">
+                      <div className="border border-zinc-100 dark:border-[#2A2F3D] rounded-none overflow-hidden shadow-sm max-w-2xl">
                         <div className="bg-zinc-50/80 dark:bg-[#1D212C] px-4 py-3 border-b border-zinc-100 dark:border-[#2A2F3D] font-semibold text-zinc-800 dark:text-zinc-100 flex items-center gap-2 text-sm">
-                          <Network size={16} className="text-indigo-500" /> Source Transaction Details
+                          <Network size={16} className="text-[var(--color-primary)]" /> Source Transaction Details
                         </div>
-                        <div className="p-6 grid grid-cols-2 gap-6">
+                        <div className="p-3 grid grid-cols-2 gap-6">
                           <div>
-                            <p className="text-[8px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Source Module</p>
+                            <p className="text-[11px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Source Module</p>
                             <p className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">{sourceTx.sourceModule || journalInfo.sourceModule || 'Manual'}</p>
                           </div>
                           <div>
-                            <p className="text-[8px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Source Number</p>
+                            <p className="text-[11px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Source Number</p>
                             <p className="text-sm font-mono font-medium text-blue-600 dark:text-blue-400 hover:underline cursor-pointer">{sourceTx.sourceNumber || journalInfo.sourceDocumentId || '-'}</p>
                           </div>
                           <div>
-                            <p className="text-[8px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Source Status</p>
+                            <p className="text-[11px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Source Status</p>
                             <p className="text-sm font-medium text-zinc-900 dark:text-zinc-100">{sourceTx.sourceStatus || '-'}</p>
                           </div>
                         </div>
@@ -570,25 +570,25 @@ export default function JournalLineDetails() {
                     {!costInfo.costCenter && !costInfo.department && !costInfo.project && !costInfo.branch ? (
                       <EmptyState title="No Cost Allocation" message="This journal line does not have any cost center or dimensions assigned." icon={Share2} />
                     ) : (
-                      <div className="border border-zinc-100 dark:border-[#2A2F3D] rounded-xl overflow-hidden shadow-sm max-w-2xl">
+                      <div className="border border-zinc-100 dark:border-[#2A2F3D] rounded-none overflow-hidden shadow-sm max-w-2xl">
                         <div className="bg-zinc-50/80 dark:bg-[#1D212C] px-4 py-3 border-b border-zinc-100 dark:border-[#2A2F3D] font-semibold text-zinc-800 dark:text-zinc-100 flex items-center gap-2 text-sm">
                           <Share2 size={16} className="text-orange-500" /> Cost Allocation Details
                         </div>
-                        <div className="p-6 grid grid-cols-2 gap-6">
+                        <div className="p-3 grid grid-cols-2 gap-6">
                           <div>
-                            <p className="text-[8px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Cost Center</p>
+                            <p className="text-[11px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Cost Center</p>
                             <p className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">{costInfo.costCenter || '-'}</p>
                           </div>
                           <div>
-                            <p className="text-[8px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Department</p>
+                            <p className="text-[11px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Department</p>
                             <p className="text-sm font-medium text-zinc-900 dark:text-zinc-100">{costInfo.department || '-'}</p>
                           </div>
                           <div>
-                            <p className="text-[8px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Project</p>
+                            <p className="text-[11px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Project</p>
                             <p className="text-sm font-medium text-zinc-900 dark:text-zinc-100">{costInfo.project || '-'}</p>
                           </div>
                           <div>
-                            <p className="text-[8px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Branch</p>
+                            <p className="text-[11px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Branch</p>
                             <p className="text-sm font-medium text-zinc-900 dark:text-zinc-100">{costInfo.branch || '-'}</p>
                           </div>
                         </div>
@@ -602,25 +602,25 @@ export default function JournalLineDetails() {
                     {!approvalInfo.approvalStatus ? (
                       <EmptyState title="No Approval Details" message="No approval workflow information found for this transaction." icon={CheckSquare} />
                     ) : (
-                      <div className="border border-zinc-100 dark:border-[#2A2F3D] rounded-xl overflow-hidden shadow-sm max-w-3xl">
+                      <div className="border border-zinc-100 dark:border-[#2A2F3D] rounded-none overflow-hidden shadow-sm max-w-3xl">
                         <div className="bg-zinc-50/80 dark:bg-[#1D212C] px-4 py-3 border-b border-zinc-100 dark:border-[#2A2F3D] font-semibold text-zinc-800 dark:text-zinc-100 flex items-center gap-2 text-sm">
                           <CheckSquare size={16} className="text-emerald-500" /> Approval Workflow
                         </div>
-                        <div className="p-6 grid grid-cols-2 md:grid-cols-4 gap-6">
+                        <div className="p-3 grid grid-cols-2 md:grid-cols-4 gap-6">
                           <div>
-                            <p className="text-[8px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Approval Status</p>
+                            <p className="text-[11px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Approval Status</p>
                             <StatusBadge status={approvalInfo.approvalStatus} />
                           </div>
                           <div>
-                            <p className="text-[8px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Approved By</p>
+                            <p className="text-[11px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Approved By</p>
                             <p className="text-sm font-medium text-zinc-900 dark:text-zinc-100">{approvalInfo.approvedBy || '-'}</p>
                           </div>
                           <div>
-                            <p className="text-[8px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Approved Date</p>
+                            <p className="text-[11px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Approved Date</p>
                             <p className="text-sm font-medium text-zinc-900 dark:text-zinc-100">{approvalInfo.approvedAt ? new Date(approvalInfo.approvedAt).toLocaleString() : '-'}</p>
                           </div>
                           <div className="col-span-2 md:col-span-4 mt-2">
-                             <p className="text-[8px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Approval Remarks</p>
+                             <p className="text-[11px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Approval Remarks</p>
                              <p className="text-sm text-zinc-700 dark:text-zinc-300 bg-zinc-50 dark:bg-[#1D212C] p-3 rounded-md border border-zinc-100 dark:border-[#2A2F3D]">{approvalInfo.approvalRemarks || 'None'}</p>
                           </div>
                         </div>
@@ -634,25 +634,25 @@ export default function JournalLineDetails() {
                     {!postingInfo.postingStatus && journalInfo.status !== 'POSTED' ? (
                       <EmptyState title="No Posting Information" message="This journal has not been posted to the general ledger yet." icon={FileDigit} />
                     ) : (
-                      <div className="border border-zinc-100 dark:border-[#2A2F3D] rounded-xl overflow-hidden shadow-sm max-w-3xl">
+                      <div className="border border-zinc-100 dark:border-[#2A2F3D] rounded-none overflow-hidden shadow-sm max-w-3xl">
                         <div className="bg-zinc-50/80 dark:bg-[#1D212C] px-4 py-3 border-b border-zinc-100 dark:border-[#2A2F3D] font-semibold text-zinc-800 dark:text-zinc-100 flex items-center gap-2 text-sm">
                           <FileDigit size={16} className="text-blue-500" /> Posting Information
                         </div>
-                        <div className="p-6 grid grid-cols-2 md:grid-cols-3 gap-6">
+                        <div className="p-3 grid grid-cols-2 md:grid-cols-3 gap-0">
                           <div>
-                            <p className="text-[8px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Posting Status</p>
+                            <p className="text-[11px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Posting Status</p>
                             <StatusBadge status={postingInfo.postingStatus || (journalInfo.status === 'POSTED' ? 'POSTED' : 'UNPOSTED')} />
                           </div>
                           <div>
-                            <p className="text-[8px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Posted By</p>
+                            <p className="text-[11px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Posted By</p>
                             <p className="text-sm font-medium text-zinc-900 dark:text-zinc-100">{postingInfo.postedBy || journalInfo.postedBy || '-'}</p>
                           </div>
                           <div>
-                            <p className="text-[8px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Posted At</p>
+                            <p className="text-[11px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Posted At</p>
                             <p className="text-sm font-medium text-zinc-900 dark:text-zinc-100">{postingInfo.postedAt ? new Date(postingInfo.postedAt).toLocaleString() : journalInfo.postedAt ? new Date(journalInfo.postedAt).toLocaleString() : '-'}</p>
                           </div>
                           <div className="col-span-2 md:col-span-3 mt-2">
-                             <p className="text-[8px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Posting Remarks</p>
+                             <p className="text-[11px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Posting Remarks</p>
                              <p className="text-sm text-zinc-700 dark:text-zinc-300 bg-zinc-50 dark:bg-[#1D212C] p-3 rounded-md border border-zinc-100 dark:border-[#2A2F3D]">{postingInfo.postingRemarks || journalInfo.postingRemarks || 'None'}</p>
                           </div>
                         </div>
@@ -663,11 +663,11 @@ export default function JournalLineDetails() {
 
                 {activeTab === 'audit' && (
                   <div className="animate-in fade-in slide-in-from-bottom-2 duration-300">
-                    <div className="border border-zinc-100 dark:border-[#2A2F3D] rounded-xl overflow-hidden shadow-sm">
+                    <div className="border border-zinc-100 dark:border-[#2A2F3D] rounded-none overflow-hidden shadow-sm">
                       <div className="bg-zinc-50/80 dark:bg-[#1D212C] px-4 py-3 border-b border-zinc-100 dark:border-[#2A2F3D] font-semibold text-zinc-800 dark:text-zinc-100 flex items-center gap-2 text-sm">
                         <History size={16} className="text-zinc-500" /> Audit Log
                       </div>
-                      <div className="p-6">
+                      <div className="p-3">
                         {auditTrail.length > 0 ? (
                           <div className="relative border-l border-zinc-200 dark:border-[#2A2F3D] ml-3 space-y-8">
                             {auditTrail.map((log, idx) => (
@@ -678,7 +678,7 @@ export default function JournalLineDetails() {
                                 <div className="pl-4">
                                   <p className="text-sm font-bold text-zinc-900 dark:text-zinc-100">{log.action || 'Action Performed'}</p>
                                   <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">{log.performedAt ? new Date(log.performedAt).toLocaleString() : '-'} by {log.performedBy || 'System'}</p>
-                                  <p className="text-sm text-zinc-700 dark:text-zinc-300 mt-2 bg-zinc-50 dark:bg-[#1D212C] p-2 rounded border border-zinc-100 dark:border-[#2A2F3D] font-mono text-[8.8px] break-all">{log.details || '—'}</p>
+                                  <p className="text-sm text-zinc-700 dark:text-zinc-300 mt-2 bg-zinc-50 dark:bg-[#1D212C] p-2 rounded border border-zinc-100 dark:border-[#2A2F3D] font-mono text-[10px] break-all">{log.details || '—'}</p>
                                 </div>
                               </div>
                             ))}
@@ -790,7 +790,7 @@ export default function JournalLineDetails() {
             </div>
           </div>
 
-          <div className="p-3 bg-zinc-50 dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] rounded-lg flex justify-between items-center">
+          <div className="p-3 bg-zinc-50 dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] rounded-none flex justify-between items-center">
             <span className="text-sm font-semibold text-zinc-600 dark:text-zinc-400">Base Amount (Auto Calculated)</span>
             <span className="text-xl font-bold text-zinc-800 dark:text-zinc-100">
               {(((parseFloat(editFormData.debitAmount) || 0) + (parseFloat(editFormData.creditAmount) || 0)) * (parseFloat(editFormData.exchangeRate) || 1)).toFixed(2)}

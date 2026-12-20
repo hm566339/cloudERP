@@ -41,10 +41,10 @@ function MetricCardWidget({ widget, currency }) {
   const isCurrency = data.format === 'currency' || typeof value === 'number' && data.isCurrency !== false && !Number.isInteger(value);
 
   return (
-    <div className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-xl p-4 shadow-xs flex flex-col justify-between hover:border-zinc-300 dark:hover:border-zinc-700 transition-all">
+    <div className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-xl p-4 shadow-xs flex flex-col justify-between hover:border-zinc-300 dark:hover:border-zinc-700 transition-colors">
       <div className="flex items-center justify-between">
         <span className="text-xs font-medium text-zinc-500 dark:text-zinc-400">{widget.title}</span>
-        <div className="p-2 rounded-lg bg-indigo-50 dark:bg-indigo-950/40 text-indigo-600 dark:text-indigo-400">
+        <div className="p-2 rounded-lg bg-[var(--color-primary-light)] dark:bg-[var(--color-primary-light)] text-[var(--color-primary)] dark:text-[var(--color-primary)]">
           <WidgetIcon name={widget.icon || widget.id} className="w-4 h-4" />
         </div>
       </div>
@@ -82,7 +82,7 @@ function QuickActionWidget({ widget }) {
     <button
       type="button"
       onClick={() => path && navigate(path)}
-      className="p-3 bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 hover:border-indigo-300 dark:hover:border-indigo-800 hover:bg-indigo-50/20 dark:hover:bg-indigo-950/20 rounded-xl flex items-center justify-between text-left transition-all group"
+      className="p-3 bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 hover:border-[var(--color-primary)]/40 dark:hover:border-[var(--color-primary)]/40 hover:bg-[var(--color-primary-light)]/20 dark:hover:bg-[var(--color-primary-light)] rounded-xl flex items-center justify-between text-left transition-colors group"
     >
       <div className="flex items-center gap-3">
         <div className="p-2 rounded-lg bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300 group-hover:bg-zinc-900 group-hover:text-white transition-colors">
@@ -95,7 +95,7 @@ function QuickActionWidget({ widget }) {
           )}
         </div>
       </div>
-      <ArrowRight className="w-4 h-4 text-zinc-400 group-hover:text-indigo-600 group-hover:translate-x-0.5 transition-all" />
+      <ArrowRight className="w-4 h-4 text-zinc-400 group-hover:text-[var(--color-primary)] group-hover:translate-x-0.5 transition-colors" />
     </button>
   );
 }
@@ -123,10 +123,10 @@ function ApprovalWidget({ widget }) {
     <div className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-xl p-4 shadow-xs">
       <div className="flex items-center justify-between mb-3">
         <h4 className="text-xs font-bold uppercase tracking-wider text-zinc-700 dark:text-zinc-300 flex items-center gap-2">
-          <Clock className="w-3.5 h-3.5 text-indigo-500" />
+          <Clock className="w-3.5 h-3.5 text-[var(--color-primary)]" />
           <span>{widget.title || 'Pending Approvals'}</span>
         </h4>
-        <span className="text-[11px] px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 font-semibold">
+        <span className="text-[11px] px-2 py-0.5 rounded-full bg-[var(--color-primary-light)] text-[var(--color-primary)] font-semibold">
           {items.length}
         </span>
       </div>
@@ -261,7 +261,7 @@ export default function DynamicDashboard({
           <button
             type="button"
             onClick={fetchDashboard}
-            className="mt-3 px-3 py-1.5 text-xs font-semibold text-indigo-600 border border-indigo-200 rounded-lg"
+            className="mt-3 px-3 py-1.5 text-xs font-semibold text-[var(--color-primary)] border border-[var(--color-primary)]/40 rounded-lg"
           >
             Retry
           </button>

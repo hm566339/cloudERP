@@ -697,50 +697,36 @@ export default function WorkflowManagementPage() {
   const selectCompany = (id) => { const company = companies.find((item) => String(item.id || item.companyId || item.code) === id); if (!company) return; dispatch(setSelectedCompany(company)); if (routeCompanyId) navigate(`/company/${id}/workflows`); };
 
   return (
-    <div className="animate-fade-in flex flex-col h-full min-h-0 p-3 sm:p-5 lg:p-6 overflow-hidden">
+    <div className="animate-fade-in flex flex-col h-full min-h-0 p-0 overflow-hidden bg-[var(--color-surface)]">
       {/* ── Top Header and Title ── */}
-      <div className="flex-none flex flex-col gap-3 pb-3 border-b border-zinc-200/80 dark:border-[#2A2F3D] lg:flex-row lg:items-center lg:justify-between">
-        <div>
-          <nav className="mb-1 flex items-center gap-1.5 text-[11px] text-zinc-500 dark:text-[#A0A6B5] font-medium">
+      <div className="flex-none flex flex-col gap-2 px-3 py-2.5 border-b border-[var(--color-border)] xl:flex-row xl:items-center xl:justify-between">
+        <div className="min-w-0">
+          <div className="flex items-center gap-2 text-[11px] text-[var(--color-text-muted)] font-medium">
             <span>Administration</span>
-            <span className="text-zinc-300 dark:text-zinc-600">/</span>
-            <span className="text-zinc-800 dark:text-[#E6E8EE] font-semibold">Workflow &amp; Approvals</span>
-          </nav>
-          <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-zinc-900 dark:text-[#E6E8EE] leading-none">
-            Workflow &amp; Approvals
-          </h1>
-          <p className="mt-1 text-xs text-zinc-500 dark:text-[#A0A6B5]">
-            Configure transaction approvals and automation for each company.
-          </p>
+            <span>/</span>
+            <span className="text-[var(--color-text-primary)] font-semibold">Workflow &amp; Approvals</span>
+          </div>
+          <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5 mt-0.5">
+            <h1 className="text-lg font-bold tracking-tight text-[var(--color-text-primary)] leading-tight whitespace-nowrap">
+              Workflow &amp; Approvals
+            </h1>
+            <p className="text-xs text-[var(--color-text-muted)] truncate">
+              Configure transaction approvals and automation for each company.
+            </p>
+          </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2 sm:gap-2.5">
+        <div className="flex flex-wrap items-center gap-2 shrink-0">
           <WorkflowBuildingSelector
             companies={companies}
             selectedCompany={selectedCompany}
             companyId={companyId}
             onChange={selectCompany}
           />
-          <button
-            className="btn-icon h-8 w-8 rounded-lg border border-zinc-200 dark:border-[#2A2F3D] bg-white dark:bg-[#161922] text-zinc-500 dark:text-[#A0A6B5] hover:bg-zinc-50 dark:hover:bg-[#1D212C] hover:text-zinc-800 dark:hover:text-[#E6E8EE] shadow-sm transition-colors"
-            title="Notifications"
-            type="button"
-          >
-            <Bell size={15} />
-          </button>
-          <button
-            type="button"
-            className="btn-secondary h-8 px-3 text-xs inline-flex items-center gap-1.5 rounded-lg border border-zinc-200 dark:border-[#2A2F3D] bg-white dark:bg-[#161922] hover:bg-zinc-50 dark:hover:bg-[#1D212C] text-zinc-700 dark:text-[#E6E8EE] font-medium transition-all shadow-sm"
-            onClick={() => dispatch(addAlert({ type: 'info', message: `Signed in as ${currentUser?.name || currentUser?.email || 'administrator'}.` }))}
-            title="Profile"
-          >
-            <User size={13} className="text-zinc-500 dark:text-[#A0A6B5]" />
-            <span>Profile</span>
-          </button>
           {isOwnerOrAdmin && (
             <button
               type="button"
-              className="btn-secondary h-8 px-3 text-xs inline-flex items-center gap-1.5 rounded-lg border border-zinc-200 dark:border-[#2A2F3D] bg-white dark:bg-[#161922] hover:bg-zinc-50 dark:hover:bg-[#1D212C] text-zinc-700 dark:text-[#E6E8EE] font-medium transition-all shadow-sm"
+              className="btn-secondary h-8 px-2.5 text-xs inline-flex items-center gap-1.5 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] hover:bg-[var(--color-surface-2)] text-[var(--color-text-primary)] font-medium transition-colors whitespace-nowrap"
               title="Synchronize organization default workflows"
               disabled={isSaving || isDeleting}
               onClick={async () => {
@@ -754,13 +740,13 @@ export default function WorkflowManagementPage() {
                 }
               }}
             >
-              <GitBranch size={13} className="text-zinc-500 dark:text-[#A0A6B5]" />
+              <GitBranch size={13} className="text-[var(--color-text-muted)]" />
               <span>Sync Org Default</span>
             </button>
           )}
           <button
             type="button"
-            className="h-8 px-3 text-xs inline-flex items-center gap-1.5 rounded-lg border border-purple-200 dark:border-purple-800 bg-purple-50/80 dark:bg-purple-950/40 text-purple-700 dark:text-purple-300 hover:bg-purple-100 dark:hover:bg-purple-900/60 font-medium transition-all shadow-sm"
+            className="h-8 px-2.5 text-xs inline-flex items-center gap-1.5 rounded-lg border border-[var(--color-primary)]/40 bg-[var(--color-primary-light)]/80 text-[var(--color-primary)] hover:bg-[var(--color-primary-light)] font-medium transition-colors whitespace-nowrap"
             title="Configure event-driven post-approval automations in Automation Studio"
             onClick={() => {
               const docType = moduleToDocumentType(module);
@@ -770,13 +756,13 @@ export default function WorkflowManagementPage() {
               navigate(targetUrl);
             }}
           >
-            <Zap size={13} className="text-purple-600 dark:text-purple-400" />
-            <span>Configure Post-Approval Automation</span>
+            <Zap size={13} className="text-[var(--color-primary)]" />
+            <span>Post-Approval Rules</span>
           </button>
           {canCreate && (
             <button
               type="button"
-              className="btn-primary h-8 px-3.5 text-xs inline-flex items-center gap-1.5 rounded-lg bg-zinc-900 dark:bg-blue-600 hover:bg-zinc-800 dark:hover:bg-blue-700 text-white font-semibold transition-all shadow-sm active:scale-[0.98]"
+              className="btn-primary h-8 px-3 text-xs inline-flex items-center gap-1.5 rounded-lg font-semibold transition-colors whitespace-nowrap"
               disabled={isSaving || isDeleting || definitionsStatus !== 'ready'}
               onClick={create}
             >
@@ -788,7 +774,7 @@ export default function WorkflowManagementPage() {
       </div>
 
       {/* ── Configuration Scope Notice ── */}
-      <div className="flex-none my-2.5 flex items-center gap-2.5 rounded-lg border border-blue-100 dark:border-blue-500/20 bg-blue-50/70 dark:bg-blue-950/30 px-3.5 py-1.5 text-xs text-blue-900 dark:text-blue-300 shadow-sm">
+      <div className="flex-none my-0 flex items-center gap-2.5 rounded-none border-b border-blue-100 dark:border-blue-500/20 bg-blue-50/70 dark:bg-blue-950/30 px-3 py-1.5 text-xs text-blue-900 dark:text-blue-300">
         <Building2Icon />
         <div className="flex items-center gap-1.5 flex-wrap">
           <span className="text-blue-700 dark:text-blue-400">Configuration scope:</span>
@@ -801,13 +787,13 @@ export default function WorkflowManagementPage() {
       </div>
 
       {/* ── Module Tabs Bar ── */}
-      <div className="flex-none flex items-center gap-1 overflow-x-auto border-b border-zinc-200 dark:border-[#2A2F3D] mb-3 no-scrollbar">
+      <div className="flex-none flex items-center gap-1 overflow-x-auto border-b border-zinc-200 dark:border-[#2A2F3D] mb-0 px-2 no-scrollbar">
         {MODULES.map((item) => (
           <button
             type="button"
             key={item}
             onClick={() => setModule(item)}
-            className={`whitespace-nowrap border-b-2 px-3 py-2 text-xs font-semibold transition-all ${module === item
+            className={`whitespace-nowrap border-b-2 px-3 py-2 text-xs font-semibold transition-colors ${module === item
               ? 'border-zinc-900 dark:border-white text-zinc-900 dark:text-white'
               : 'border-transparent text-zinc-500 dark:text-[#A0A6B5] hover:text-zinc-800 dark:hover:text-[#E6E8EE] hover:border-zinc-300 dark:hover:border-zinc-700'
               }`}
@@ -818,9 +804,9 @@ export default function WorkflowManagementPage() {
       </div>
 
       {/* ── Main Content Responsive 3-Column Studio ── */}
-      <div className="flex-1 min-h-0 grid grid-cols-[250px_minmax(340px,1fr)_340px] xl:grid-cols-[270px_minmax(380px,1fr)_370px] grid-rows-1 gap-3.5 sm:gap-4 overflow-x-auto overflow-y-hidden">
+      <div className="flex-1 min-h-0 grid grid-cols-[250px_minmax(340px,1fr)_340px] xl:grid-cols-[270px_minmax(380px,1fr)_370px] grid-rows-1 gap-0 divide-x divide-[var(--color-border)] overflow-x-auto overflow-y-hidden">
         {/* ── Left Column: Workflow List ── */}
-        <section className="card flex flex-col min-h-0 min-w-0 h-full overflow-hidden bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-xl shadow-sm">
+        <section className="flex flex-col min-h-0 min-w-0 h-full overflow-hidden bg-[var(--color-surface)] rounded-none">
           <div className="flex-none border-b border-zinc-100 dark:border-[#2A2F3D] p-3 bg-zinc-50/40 dark:bg-[#1D212C]/50">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
@@ -863,7 +849,7 @@ export default function WorkflowManagementPage() {
                     type="button"
                     key={draftWorkflow.id}
                     onClick={() => { setSelectedId(draftWorkflow.id); setErrors({}); }}
-                    className={`w-full rounded-lg border p-3 text-left transition-all ${selected?.id === draftWorkflow.id
+                    className={`w-full rounded-lg border p-3 text-left transition-colors ${selected?.id === draftWorkflow.id
                       ? 'border-amber-400 bg-amber-50/50 shadow-sm ring-1 ring-amber-400/30'
                       : 'border-dashed border-amber-300 bg-amber-50/20 hover:border-amber-400 hover:bg-amber-50/40'
                       }`}
@@ -889,7 +875,7 @@ export default function WorkflowManagementPage() {
                       type="button"
                       key={item.id}
                       onClick={() => { setSelectedId(item.id); setErrors({}); }}
-                      className={`w-full rounded-lg border p-3 text-left transition-all ${isSelected
+                      className={`w-full rounded-lg border p-3 text-left transition-colors ${isSelected
                         ? 'border-zinc-900 dark:border-primary/60 bg-zinc-900/[0.04] dark:bg-primary/10 shadow-sm ring-1 ring-zinc-900/10 dark:ring-primary/20'
                         : 'border-zinc-100 dark:border-[#2A2F3D] bg-white dark:bg-[#161922] hover:border-zinc-300 dark:hover:border-zinc-600 hover:bg-zinc-50/70 dark:hover:bg-[#1D212C]'
                         }`}
@@ -900,12 +886,12 @@ export default function WorkflowManagementPage() {
                         </span>
                         <div className="flex items-center gap-1">
                           {item.templateId && !item.isCustomized && (
-                            <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[9px] font-medium bg-blue-50 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300 border border-blue-200 dark:border-blue-800" title={`Provisioned from Organization Default Workflow Template (version ${item.templateVersion || 1})`}>
+                            <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-medium bg-blue-50 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300 border border-blue-200 dark:border-blue-800" title={`Provisioned from Organization Default Workflow Template (version ${item.templateVersion || 1})`}>
                               Org Default {item.templateVersion ? `(v${item.templateVersion})` : ''}
                             </span>
                           )}
                           {item.templateId && item.isCustomized && (
-                            <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[9px] font-medium bg-amber-50 text-amber-700 dark:bg-amber-900/30 dark:text-amber-300 border border-amber-200 dark:border-amber-800" title="Customized at company level">
+                            <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-medium bg-amber-50 text-amber-700 dark:bg-amber-900/30 dark:text-amber-300 border border-amber-200 dark:border-amber-800" title="Customized at company level">
                               Customized
                             </span>
                           )}
@@ -926,7 +912,7 @@ export default function WorkflowManagementPage() {
                         type="button"
                         onClick={handleSyncOrgDefault}
                         disabled={isSyncing}
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-50 dark:bg-indigo-950/40 text-indigo-600 dark:text-indigo-400 border border-indigo-200 dark:border-indigo-800 hover:bg-indigo-100 dark:hover:bg-indigo-900/50 transition-colors disabled:opacity-50"
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[var(--color-primary-light)] dark:bg-[var(--color-primary-light)] text-[var(--color-primary)] dark:text-[var(--color-primary)] border border-[var(--color-primary)]/40 dark:border-[var(--color-primary)]/40 hover:bg-[var(--color-primary-light)] dark:hover:bg-[var(--color-primary-light)] transition-colors disabled:opacity-50"
                       >
                         <RefreshCw size={12} className={isSyncing ? "animate-spin" : ""} />
                         Sync Organization Default
@@ -940,7 +926,7 @@ export default function WorkflowManagementPage() {
         </section>
 
         {/* ── Center Column: Workflow Editor & Diagram ── */}
-        <section className="card flex flex-col min-h-0 min-w-0 h-full overflow-hidden bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-xl shadow-sm">
+        <section className="flex flex-col min-h-0 min-w-0 h-full overflow-hidden bg-[var(--color-surface)] rounded-none">
           <div className="flex-none border-b border-zinc-100 dark:border-[#2A2F3D] p-4 bg-zinc-50/40 dark:bg-[#1D212C]/50">
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div className="min-w-0 flex-1">
@@ -996,7 +982,7 @@ export default function WorkflowManagementPage() {
                   key={id}
                   type="button"
                   onClick={() => setActiveTab(id)}
-                  className={`flex items-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 py-1.5 text-xs font-medium transition-all ${activeTab === id
+                  className={`flex items-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 py-1.5 text-xs font-medium transition-colors ${activeTab === id
                     ? 'bg-zinc-900 dark:bg-primary text-white font-semibold shadow-sm'
                     : 'text-zinc-600 dark:text-[#A0A6B5] hover:bg-zinc-100 dark:hover:bg-[#1D212C] hover:text-zinc-900 dark:hover:text-[#E6E8EE]'
                     }`}
@@ -1008,7 +994,7 @@ export default function WorkflowManagementPage() {
             </div>
           </div>
 
-          <div className="flex-1 min-h-0 overflow-y-auto p-4 sm:p-5 custom-scrollbar">
+          <div className="flex-1 min-h-0 overflow-y-auto p-0 p-0 custom-scrollbar">
             {definitionsStatus === 'loading' ? (
               <div className="space-y-2"><ListSkeleton items={3} /></div>
             ) : definitionsStatus === 'error' ? (
@@ -1036,7 +1022,7 @@ export default function WorkflowManagementPage() {
                     <InfoRow icon={Users} label="Default Approver" value={resolveRoleName(selected.approverRole, roles) || 'Not configured'} />
                     <InfoRow icon={Clock3} label="Active approval steps" value={`${(selected.steps || []).filter((step) => step.active !== false).length} step(s)`} />
 
-                    <div className="rounded-xl border border-zinc-200 dark:border-[#2A2F3D] bg-white dark:bg-[#161922] p-3.5 shadow-sm space-y-2">
+                    <div className="rounded-none border border-zinc-200 dark:border-[#2A2F3D] bg-white dark:bg-[#161922] p-3.5 space-y-2">
                       <h3 className="text-xs font-bold uppercase tracking-wider text-zinc-700 dark:text-[#E6E8EE]">Configured Step Rules</h3>
                       <div className="divide-y divide-zinc-100 dark:divide-[#2A2F3D]">
                         {(selected.steps || []).map((step, idx) => (
@@ -1074,7 +1060,7 @@ export default function WorkflowManagementPage() {
                       </div>
                     </div>
                     <InfoRow icon={Bell} label="Email notifications status" value={selected.emailNotifications ? 'Enabled' : 'Disabled'} />
-                    <div className="rounded-xl border border-zinc-200 dark:border-[#2A2F3D] bg-white dark:bg-[#161922] p-3.5 shadow-sm space-y-2">
+                    <div className="rounded-none border border-zinc-200 dark:border-[#2A2F3D] bg-white dark:bg-[#161922] p-3.5 space-y-2">
                       <h3 className="text-xs font-bold uppercase tracking-wider text-zinc-700 dark:text-[#E6E8EE]">Notification Channels &amp; Steps</h3>
                       {(selected.steps || []).filter((s) => s.type === 'notification' || s.notificationChannel).length === 0 ? (
                         <p className="text-xs text-zinc-400 dark:text-zinc-500">No dedicated notification steps configured.</p>
@@ -1104,8 +1090,8 @@ export default function WorkflowManagementPage() {
         </section>
 
         {/* ── Right Column: Configuration Panel ── */}
-        <section className="card flex flex-col min-h-0 min-w-0 h-full overflow-hidden bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-xl shadow-sm">
-          <div className="flex-none border-b border-zinc-100 dark:border-[#2A2F3D] p-4 bg-zinc-50/40 dark:bg-[#1D212C]/50">
+        <section className="flex flex-col min-h-0 min-w-0 h-full overflow-hidden bg-[var(--color-surface)] rounded-none">
+          <div className="flex-none border-b border-[var(--color-border)] px-3 py-2.5 bg-[var(--color-surface-2)]/50">
             <div className="flex items-center justify-between">
               <div>
                 <h2 className="text-xs font-bold uppercase tracking-wider text-zinc-700 dark:text-[#E6E8EE]">Configuration</h2>
@@ -1115,7 +1101,7 @@ export default function WorkflowManagementPage() {
             </div>
           </div>
 
-          <div className="flex-1 min-h-0 overflow-y-auto p-4 custom-scrollbar">
+          <div className="flex-1 min-h-0 overflow-y-auto p-3 custom-scrollbar">
             {definitionsStatus === 'loading' ? (
               <div className="space-y-3"><ListSkeleton items={4} /></div>
             ) : definitionsStatus === 'error' ? (
@@ -1145,7 +1131,7 @@ export default function WorkflowManagementPage() {
             <div className="flex-none border-t border-zinc-100 dark:border-[#2A2F3D] p-3.5 bg-zinc-50/60 dark:bg-[#1D212C] flex items-center justify-end gap-2">
               <button
                 type="button"
-                className="btn-secondary h-8 px-3 text-xs inline-flex items-center rounded-lg border border-zinc-200 dark:border-[#2A2F3D] bg-white dark:bg-[#161922] hover:bg-zinc-50 dark:hover:bg-[#222736] text-zinc-700 dark:text-[#E6E8EE] font-medium transition-all shadow-sm"
+                className="btn-secondary h-8 px-3 text-xs inline-flex items-center rounded-lg border border-zinc-200 dark:border-[#2A2F3D] bg-white dark:bg-[#161922] hover:bg-zinc-50 dark:hover:bg-[#222736] text-zinc-700 dark:text-[#E6E8EE] font-medium transition-colors shadow-sm"
                 disabled={isSaving}
                 onClick={cancel}
               >
@@ -1153,7 +1139,7 @@ export default function WorkflowManagementPage() {
               </button>
               <button
                 type="button"
-                className="btn-primary h-8 px-3.5 text-xs inline-flex items-center gap-1.5 rounded-lg bg-zinc-900 dark:bg-primary hover:bg-zinc-800 dark:hover:bg-primary-600 text-white font-semibold transition-all shadow-sm active:scale-[0.98]"
+                className="btn-primary h-8 px-3.5 text-xs inline-flex items-center gap-1.5 rounded-lg bg-zinc-900 dark:bg-primary hover:bg-zinc-800 dark:hover:bg-primary-600 text-white font-semibold transition-colors shadow-sm active:scale-[0.98]"
                 disabled={!canEdit || isSaving}
                 onClick={save}
               >
@@ -1185,7 +1171,7 @@ export default function WorkflowManagementPage() {
 
 function InfoRow({ icon: Icon, label, value }) {
   return (
-    <div className="flex items-center justify-between rounded-xl border border-zinc-200 dark:border-[#2A2F3D] bg-white dark:bg-[#161922] p-3 shadow-sm">
+    <div className="flex items-center justify-between rounded-none border border-zinc-200 dark:border-[#2A2F3D] bg-white dark:bg-[#161922] p-3">
       <span className="flex items-center gap-2 text-xs font-semibold text-zinc-600 dark:text-[#A0A6B5]">
         <Icon size={14} className="text-zinc-700 dark:text-[#E6E8EE]" />
         {label}

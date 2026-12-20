@@ -84,7 +84,7 @@ export default function PlanTable({
                   </td>
                   <td className="py-3.5 px-4">
                     <span
-                      className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10.5px] font-bold ${
+                      className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-bold ${
                         plan.active
                           ? 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800/50'
                           : 'bg-zinc-100 dark:bg-[#1D212C] text-zinc-500 dark:text-[#6B7184] border border-zinc-200 dark:border-[#2A2F3D]'
@@ -126,7 +126,7 @@ export default function PlanTable({
                       )}
                       {canUpgradeSubscription && !canManageCatalog && (
                         isCurrentPlan(plan, effectiveActiveSub) ? (
-                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10.5px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-400 dark:border-emerald-800/50">
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-400 dark:border-emerald-800/50">
                             <Check size={10} className="text-emerald-600 dark:text-emerald-400 stroke-[3]" />
                             <span>Current</span>
                           </span>

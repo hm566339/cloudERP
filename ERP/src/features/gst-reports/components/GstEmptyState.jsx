@@ -24,7 +24,7 @@ export default function GstEmptyState({
         <button
           type="button"
           onClick={onReset}
-          className="btn-secondary h-8 px-3 text-xs font-semibold bg-white dark:bg-card-dark border border-zinc-200 dark:border-border-dark text-zinc-700 dark:text-[#E6E8EE] hover:bg-zinc-50 dark:hover:bg-hover-dark/40 rounded-lg transition-all flex items-center gap-1.5 shadow-2xs active:scale-95"
+          className="btn-secondary h-8 px-3 text-xs font-semibold bg-white dark:bg-card-dark border border-zinc-200 dark:border-border-dark text-zinc-700 dark:text-[#E6E8EE] hover:bg-zinc-50 dark:hover:bg-hover-dark/40 rounded-lg transition-colors flex items-center gap-1.5 shadow-2xs active:scale-95"
         >
           <RotateCcw size={13} />
           <span>{resetLabel}</span>

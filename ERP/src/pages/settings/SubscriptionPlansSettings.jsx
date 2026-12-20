@@ -14,7 +14,6 @@ import {
   ShieldCheck,
   Lock,
   Clock,
-  Sparkles,
   X,
 } from 'lucide-react';
 import {
@@ -313,31 +312,31 @@ export default function SubscriptionPlansSettings() {
   const maxUsersQuota = effectiveActiveSub?.maxUsersPerCompany ?? effectiveActiveSub?.plan?.maxUsersPerCompany ?? 10;
 
   return (
-    <div className="flex-1 bg-[#E8E9DF] dark:bg-[#0F1117] min-h-screen">
-      <div className="w-full p-4 sm:p-6 space-y-6 animate-fade-in">
+    <div className="flex-1 bg-[var(--color-surface)] min-h-full">
+      <div className="w-full p-0 space-y-0 animate-fade-in">
         {/* Settings Navigation Bar */}
         <div className="shrink-0">
           <SettingsNavbar activeTab="subscription_billing" />
         </div>
 
         {/* Page Header */}
-        <div className="bg-[#F7F7F0] dark:bg-[#161922] rounded-2xl border border-[#D5D8CA] dark:border-[#2A2F3D] p-6 shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="bg-[var(--color-surface)] rounded-none border-b border-[var(--color-border)] px-3 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
-            <div className="flex items-center gap-2 text-xs font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">
-              <CreditCard size={14} className="text-zinc-700 dark:text-zinc-300" />
+            <div className="flex items-center gap-1.5 text-[11px] font-semibold text-[var(--color-text-muted)] uppercase tracking-wider mb-0.5">
+              <CreditCard size={13} className="text-[var(--color-text-secondary)]" />
               <span>Subscription & Licensing Architecture</span>
             </div>
-            <h1 className="text-2xl font-bold font-display text-zinc-900 dark:text-zinc-100 tracking-tight">
+            <h1 className="text-base sm:text-lg font-semibold text-[var(--color-text-primary)] tracking-tight">
               Subscription Plans & Entitlement Rules
             </h1>
-            <p className="text-xs sm:text-sm text-zinc-500 dark:text-zinc-400 mt-1">
+            <p className="text-xs text-[var(--color-text-secondary)] mt-0.5">
               {canManageCatalog
                 ? 'Configure SaaS subscription tiers, active duration, company and user quotas, and modular access rights.'
                 : 'Review available subscription tiers, manage your organization plan, and upgrade capacity for your company.'}
             </p>
           </div>
 
-          <div className="flex items-center gap-2.5 shrink-0">
+          <div className="flex items-center gap-2 shrink-0">
             <button
               type="button"
               onClick={() => {
@@ -345,7 +344,7 @@ export default function SubscriptionPlansSettings() {
                 fetchData();
               }}
               disabled={isLoading || isSubLoading}
-              className="inline-flex items-center gap-1.5 px-3 py-2 border border-zinc-200 dark:border-[#2A2F3D] bg-white dark:bg-[#1D212C] hover:bg-zinc-50 dark:hover:bg-[#222736] text-zinc-700 dark:text-zinc-300 rounded-xl text-xs font-semibold shadow-2xs transition-colors"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 border border-[var(--color-border)] bg-[var(--color-surface)] hover:bg-[var(--color-surface-2)] text-[var(--color-text-secondary)] rounded-md text-xs font-semibold transition-colors cursor-pointer"
               title="Refresh plans and active subscription"
             >
               <RefreshCw size={13} className={isLoading || isSubLoading ? 'animate-spin' : ''} />
@@ -356,9 +355,9 @@ export default function SubscriptionPlansSettings() {
               <button
                 type="button"
                 onClick={handleOpenCreateModal}
-                className="inline-flex items-center gap-2 px-4 py-2 bg-zinc-900 dark:bg-blue-600 hover:bg-zinc-800 dark:hover:bg-blue-500 text-white rounded-xl text-xs font-bold shadow-xs hover:shadow transition-all shrink-0 active:scale-95"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] text-white rounded-md text-xs font-semibold transition-colors shrink-0 cursor-pointer"
               >
-                <Plus size={15} />
+                <Plus size={14} />
                 <span>Create Plan</span>
               </button>
             )}
@@ -366,7 +365,7 @@ export default function SubscriptionPlansSettings() {
         </div>
 
         {/* Active Company Subscription Overview Banner */}
-        <div className="bg-white dark:bg-[#161922] rounded-2xl border border-zinc-200/80 dark:border-[#2A2F3D] p-5 sm:p-6 shadow-2xs space-y-4">
+        <div className="bg-[var(--color-surface)] rounded-none border-b border-[var(--color-border)] p-3 space-y-3">
           <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 pb-4 border-b border-zinc-100 dark:border-[#2A2F3D]">
             <div className="flex items-start sm:items-center gap-3.5">
               <div className="w-11 h-11 rounded-2xl bg-zinc-100 dark:bg-zinc-800 border border-zinc-200/80 dark:border-zinc-700 flex items-center justify-center text-zinc-800 dark:text-zinc-200 shrink-0 shadow-2xs">
@@ -374,7 +373,7 @@ export default function SubscriptionPlansSettings() {
               </div>
               <div>
                 <div className="flex items-center gap-2 flex-wrap">
-                  <span className="text-[10.5px] font-bold text-zinc-400 dark:text-zinc-500 uppercase tracking-wider">
+                  <span className="text-xs font-bold text-zinc-400 dark:text-zinc-500 uppercase tracking-wider">
                     Company Active Subscription
                   </span>
                   <span className="text-zinc-300 dark:text-zinc-600">•</span>
@@ -388,7 +387,6 @@ export default function SubscriptionPlansSettings() {
                   </h2>
                   {isTrial ? (
                     <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-500/30 shadow-2xs">
-                      <Sparkles size={11} className="text-emerald-600 dark:text-emerald-400" />
                       <span>Free Trial {daysRemaining !== null && daysRemaining !== undefined ? `(${daysRemaining}d left)` : ''}</span>
                     </span>
                   ) : (
@@ -420,84 +418,84 @@ export default function SubscriptionPlansSettings() {
           </div>
 
           {/* Allocation & Quota Strip */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-            <div className="bg-zinc-50/80 dark:bg-[#1D212C] p-3 rounded-xl border border-zinc-100 dark:border-[#2A2F3D] space-y-0.5">
-              <div className="flex items-center gap-1.5 text-[10.5px] font-bold text-zinc-400 dark:text-zinc-500 uppercase tracking-wider">
+          <div className="grid grid-cols-2 sm:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-[var(--color-border)] border-t border-[var(--color-border)] -mx-3 -mb-3">
+            <div className="p-3 space-y-0.5">
+              <div className="flex items-center gap-1.5 text-[11px] font-semibold text-[var(--color-text-muted)] uppercase tracking-wider">
                 <Lock size={12} className={effectiveAccessMode === 'FULL' ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-600 dark:text-amber-400'} />
                 <span>Access Mode</span>
               </div>
-              <div className="text-sm font-black text-zinc-900 dark:text-zinc-100">{effectiveAccessMode}</div>
-              <p className="text-[10px] text-zinc-400 dark:text-zinc-500">All features operational</p>
+              <div className="text-sm font-bold text-[var(--color-text-primary)]">{effectiveAccessMode}</div>
+              <p className="text-[11px] text-[var(--color-text-muted)]">All features operational</p>
             </div>
 
-            <div className="bg-zinc-50/80 dark:bg-[#1D212C] p-3 rounded-xl border border-zinc-100 dark:border-[#2A2F3D] space-y-0.5">
-              <div className="flex items-center gap-1.5 text-[10.5px] font-bold text-zinc-400 dark:text-zinc-500 uppercase tracking-wider">
-                <Clock size={12} className="text-zinc-700 dark:text-zinc-300" />
+            <div className="p-3 space-y-0.5">
+              <div className="flex items-center gap-1.5 text-[11px] font-semibold text-[var(--color-text-muted)] uppercase tracking-wider">
+                <Clock size={12} className="text-[var(--color-text-secondary)]" />
                 <span>Validity / Cycle</span>
               </div>
-              <div className="text-sm font-black text-zinc-900 dark:text-zinc-100">
+              <div className="text-sm font-bold text-[var(--color-text-primary)]">
                 {daysRemaining !== null && daysRemaining !== undefined ? `${daysRemaining} Days Left` : '30-Day Billing Cycle'}
               </div>
-              <p className="text-[10px] text-zinc-400 dark:text-zinc-500">
+              <p className="text-[11px] text-[var(--color-text-muted)]">
                 {effectiveActiveSub?.validUntil ? `Valid until ${new Date(effectiveActiveSub.validUntil).toLocaleDateString()}` : 'Standard active period'}
               </p>
             </div>
 
-            <div className="bg-zinc-50/80 dark:bg-[#1D212C] p-3 rounded-xl border border-zinc-100 dark:border-[#2A2F3D] space-y-0.5">
-              <div className="flex items-center gap-1.5 text-[10.5px] font-bold text-zinc-400 dark:text-zinc-500 uppercase tracking-wider">
-                <Building2 size={12} className="text-zinc-700 dark:text-zinc-300" />
+            <div className="p-3 space-y-0.5">
+              <div className="flex items-center gap-1.5 text-[11px] font-semibold text-[var(--color-text-muted)] uppercase tracking-wider">
+                <Building2 size={12} className="text-[var(--color-text-secondary)]" />
                 <span>Companies Quota</span>
               </div>
-              <div className="text-sm font-black text-zinc-900 dark:text-zinc-100">
+              <div className="text-sm font-bold text-[var(--color-text-primary)]">
                 {companiesCount} / {formatPlanLimit(maxCompaniesQuota, 'companies')}
               </div>
-              <p className="text-[10px] text-zinc-400 dark:text-zinc-500">Active legal companies</p>
+              <p className="text-[11px] text-[var(--color-text-muted)]">Active legal companies</p>
             </div>
 
-            <div className="bg-zinc-50/80 dark:bg-[#1D212C] p-3 rounded-xl border border-zinc-100 dark:border-[#2A2F3D] space-y-0.5">
-              <div className="flex items-center gap-1.5 text-[10.5px] font-bold text-zinc-400 dark:text-zinc-500 uppercase tracking-wider">
-                <Users size={12} className="text-zinc-700 dark:text-zinc-300" />
+            <div className="p-3 space-y-0.5">
+              <div className="flex items-center gap-1.5 text-[11px] font-semibold text-[var(--color-text-muted)] uppercase tracking-wider">
+                <Users size={12} className="text-[var(--color-text-secondary)]" />
                 <span>Users / Company</span>
               </div>
-              <div className="text-sm font-black text-zinc-900 dark:text-zinc-100">
+              <div className="text-sm font-bold text-[var(--color-text-primary)]">
                 {formatPlanLimit(maxUsersQuota, 'users')}
               </div>
-              <p className="text-[10px] text-zinc-400 dark:text-zinc-500">Seats per company workspace</p>
+              <p className="text-[11px] text-[var(--color-text-muted)]">Seats per company workspace</p>
             </div>
           </div>
         </div>
 
         {/* Filters & View Switcher */}
-        <div className="bg-white dark:bg-[#161922] rounded-2xl border border-zinc-200/80 dark:border-[#2A2F3D] p-4 shadow-2xs flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+        <div className="bg-[var(--color-surface)] rounded-none border-b border-[var(--color-border)] px-3 py-2 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5">
           <div className="relative flex-1 max-w-md">
-            <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-zinc-400 dark:text-zinc-500 pointer-events-none" />
+            <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--color-text-muted)] pointer-events-none" />
             <input
               type="text"
               value={searchFilter}
               onChange={(e) => setSearchFilter(e.target.value)}
               placeholder="Search plans by name, code or description..."
-              className="w-full pl-9 pr-3 py-2 bg-zinc-50 dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] rounded-xl text-xs text-zinc-800 dark:text-zinc-200 placeholder-zinc-400 dark:placeholder-zinc-500 focus:outline-none focus:ring-2 focus:ring-zinc-900/10 dark:focus:ring-blue-500/20 focus:border-zinc-900 dark:focus:border-blue-500 focus:bg-white dark:focus:bg-[#1D212C] transition-all shadow-2xs"
+              className="w-full pl-8 pr-3 py-1.5 bg-[var(--color-surface)] border border-[var(--color-border)] rounded-md text-xs text-[var(--color-text-primary)] placeholder:text-[var(--color-text-muted)] focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)]/20 focus:border-[var(--color-primary)] transition-colors"
             />
             {searchFilter && (
               <button
                 type="button"
                 onClick={() => setSearchFilter('')}
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-300 p-0.5 rounded"
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[var(--color-text-muted)] hover:text-[var(--color-text-primary)] p-0.5 rounded cursor-pointer"
               >
                 <X size={12} />
               </button>
             )}
           </div>
 
-          <div className="flex items-center justify-between sm:justify-end gap-3">
-            <div className="flex items-center gap-1 bg-zinc-100 dark:bg-zinc-800 p-1 rounded-xl text-xs font-semibold text-zinc-600 dark:text-zinc-400">
+          <div className="flex items-center justify-between sm:justify-end gap-2">
+            <div className="flex items-center gap-0.5 bg-[var(--color-surface-2)] p-0.5 rounded-md border border-[var(--color-border)] text-xs font-semibold">
               <button
                 type="button"
                 onClick={() => setStatusFilter('ALL')}
-                className={`px-3 py-1 rounded-lg transition-all ${
+                className={`px-2.5 py-1 rounded transition-colors cursor-pointer ${
                   statusFilter === 'ALL'
-                    ? 'bg-white dark:bg-[#161922] text-zinc-900 dark:text-zinc-100 font-bold shadow-2xs'
-                    : 'text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100'
+                    ? 'bg-[var(--color-surface)] text-[var(--color-text-primary)] font-semibold'
+                    : 'text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)]'
                 }`}
               >
                 All ({plans.length})
@@ -505,10 +503,10 @@ export default function SubscriptionPlansSettings() {
               <button
                 type="button"
                 onClick={() => setStatusFilter('ACTIVE')}
-                className={`px-3 py-1 rounded-lg transition-all ${
+                className={`px-2.5 py-1 rounded transition-colors cursor-pointer ${
                   statusFilter === 'ACTIVE'
-                    ? 'bg-white dark:bg-[#161922] text-emerald-700 dark:text-emerald-400 font-bold shadow-2xs'
-                    : 'text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100'
+                    ? 'bg-[var(--color-surface)] text-emerald-700 dark:text-emerald-400 font-semibold'
+                    : 'text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)]'
                 }`}
               >
                 Active
@@ -516,40 +514,40 @@ export default function SubscriptionPlansSettings() {
               <button
                 type="button"
                 onClick={() => setStatusFilter('INACTIVE')}
-                className={`px-3 py-1 rounded-lg transition-all ${
+                className={`px-2.5 py-1 rounded transition-colors cursor-pointer ${
                   statusFilter === 'INACTIVE'
-                    ? 'bg-white dark:bg-[#161922] text-zinc-800 dark:text-zinc-200 font-bold shadow-2xs'
-                    : 'text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100'
+                    ? 'bg-[var(--color-surface)] text-[var(--color-text-primary)] font-semibold'
+                    : 'text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)]'
                 }`}
               >
                 Inactive
               </button>
             </div>
 
-            <div className="flex items-center border border-zinc-200 dark:border-[#2A2F3D] rounded-xl p-0.5 bg-zinc-50 dark:bg-zinc-800">
+            <div className="flex items-center border border-[var(--color-border)] rounded-md p-0.5 bg-[var(--color-surface-2)]">
               <button
                 type="button"
                 onClick={() => setViewMode('grid')}
-                className={`p-1.5 rounded-lg transition-all ${
+                className={`p-1 rounded transition-colors cursor-pointer ${
                   viewMode === 'grid'
-                    ? 'bg-white dark:bg-[#161922] text-zinc-900 dark:text-zinc-100 font-bold shadow-2xs'
-                    : 'text-zinc-400 dark:text-zinc-500 hover:text-zinc-700 dark:hover:text-zinc-300'
+                    ? 'bg-[var(--color-surface)] text-[var(--color-text-primary)]'
+                    : 'text-[var(--color-text-muted)] hover:text-[var(--color-text-primary)]'
                 }`}
                 title="Grid Card View"
               >
-                <LayoutGrid size={15} />
+                <LayoutGrid size={14} />
               </button>
               <button
                 type="button"
                 onClick={() => setViewMode('table')}
-                className={`p-1.5 rounded-lg transition-all ${
+                className={`p-1 rounded transition-colors cursor-pointer ${
                   viewMode === 'table'
-                    ? 'bg-white dark:bg-[#161922] text-zinc-900 dark:text-zinc-100 font-bold shadow-2xs'
-                    : 'text-zinc-400 dark:text-zinc-500 hover:text-zinc-700 dark:hover:text-zinc-300'
+                    ? 'bg-[var(--color-surface)] text-[var(--color-text-primary)]'
+                    : 'text-[var(--color-text-muted)] hover:text-[var(--color-text-primary)]'
                 }`}
                 title="Table View"
               >
-                <TableIcon size={15} />
+                <TableIcon size={14} />
               </button>
             </div>
           </div>
@@ -575,9 +573,9 @@ export default function SubscriptionPlansSettings() {
 
         {/* Loading Skeleton / Content */}
         {isLoading ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0 md:divide-x divide-[var(--color-border)] border-b border-[var(--color-border)]">
             {Array.from({ length: 4 }).map((_, i) => (
-              <div key={i} className="bg-white dark:bg-[#161922] rounded-2xl p-6 border border-zinc-200/80 dark:border-[#2A2F3D] shadow-2xs space-y-4 animate-pulse">
+              <div key={i} className="bg-[var(--color-surface)] rounded-none p-4 border-b border-[var(--color-border)] space-y-3 animate-pulse">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-3">
                     <div className="w-10 h-10 bg-zinc-200 dark:bg-zinc-700 rounded-xl" />
@@ -598,7 +596,7 @@ export default function SubscriptionPlansSettings() {
             ))}
           </div>
         ) : filteredPlans.length === 0 ? (
-          <div className="bg-white dark:bg-[#161922] rounded-2xl border border-zinc-200 dark:border-[#2A2F3D] p-12 text-center space-y-4 shadow-2xs">
+          <div className="bg-white dark:bg-[#161922] rounded-none border border-zinc-200 dark:border-[#2A2F3D] p-12 text-center space-y-4">
             <div className="w-12 h-12 rounded-2xl bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 mx-auto flex items-center justify-center">
               <Layers size={24} />
             </div>
@@ -622,7 +620,7 @@ export default function SubscriptionPlansSettings() {
             )}
           </div>
         ) : viewMode === 'grid' ? (
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-0 bg-[var(--color-surface)]">
             {filteredPlans.map((plan) => (
               <PlanCard
                 key={plan.id || plan.code}

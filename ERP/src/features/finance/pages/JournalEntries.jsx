@@ -99,61 +99,61 @@ const JournalEntryOverview = ({ journalId, selectedCompany }) => {
       {/* 3-Column Cards */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         {/* Column 1: Voucher & Reference */}
-        <div className="bg-white dark:bg-[#161922] p-4 rounded-xl border border-zinc-200 dark:border-[#2A2F3D] shadow-2xs space-y-3">
+        <div className="bg-white dark:bg-[#161922] p-4 rounded-none border border-zinc-200 dark:border-[#2A2F3D] space-y-3">
           <div className="flex items-center gap-2 pb-2 border-b border-zinc-100 dark:border-[#2A2F3D]">
             <Book size={16} className="text-zinc-600 dark:text-[#A0A6B5]" />
             <h4 className="text-xs font-bold text-zinc-900 dark:text-[#E6E8EE] uppercase tracking-wider">Entry Information</h4>
           </div>
           <div className="grid grid-cols-2 gap-3 text-xs">
             <div>
-              <span className="text-zinc-400 dark:text-[#6B7184] block text-[9px] uppercase font-semibold">Voucher No</span>
+              <span className="text-zinc-400 dark:text-[#6B7184] block text-[10px] uppercase font-semibold">Voucher No</span>
               <span className="font-semibold text-zinc-900 dark:text-[#E6E8EE]">{journal.voucherNumber || journal.voucherNo || journal.id}</span>
             </div>
             <div>
-              <span className="text-zinc-400 dark:text-[#6B7184] block text-[9px] uppercase font-semibold">Date</span>
+              <span className="text-zinc-400 dark:text-[#6B7184] block text-[10px] uppercase font-semibold">Date</span>
               <span className="font-semibold text-zinc-900 dark:text-[#E6E8EE]">{journal.voucherDate ? new Date(journal.voucherDate).toLocaleDateString() : '—'}</span>
             </div>
             <div>
-              <span className="text-zinc-400 dark:text-[#6B7184] block text-[9px] uppercase font-semibold">Source Module</span>
+              <span className="text-zinc-400 dark:text-[#6B7184] block text-[10px] uppercase font-semibold">Source Module</span>
               <span className="font-medium text-zinc-800 dark:text-[#E6E8EE]">{journal.sourceModule || 'Manual'}</span>
             </div>
             <div>
-              <span className="text-zinc-400 dark:text-[#6B7184] block text-[9px] uppercase font-semibold">Reference</span>
+              <span className="text-zinc-400 dark:text-[#6B7184] block text-[10px] uppercase font-semibold">Reference</span>
               <span className="font-mono text-zinc-800 dark:text-[#E6E8EE]">{journal.referenceNumber || journal.referenceNo || '—'}</span>
             </div>
           </div>
         </div>
 
         {/* Column 2: Financial Impact */}
-        <div className="bg-white dark:bg-[#161922] p-4 rounded-xl border border-zinc-200 dark:border-[#2A2F3D] shadow-2xs space-y-3">
+        <div className="bg-white dark:bg-[#161922] p-4 rounded-none border border-zinc-200 dark:border-[#2A2F3D] space-y-3">
           <div className="flex items-center gap-2 pb-2 border-b border-zinc-100 dark:border-[#2A2F3D]">
             <Coins size={16} className="text-zinc-600 dark:text-[#A0A6B5]" />
             <h4 className="text-xs font-bold text-zinc-900 dark:text-[#E6E8EE] uppercase tracking-wider">Financial Impact</h4>
           </div>
           <div className="grid grid-cols-2 gap-3 text-xs">
             <div>
-              <span className="text-zinc-400 dark:text-[#6B7184] block text-[9px] uppercase font-semibold">Total Debit</span>
+              <span className="text-zinc-400 dark:text-[#6B7184] block text-[10px] uppercase font-semibold">Total Debit</span>
               <span className="font-bold text-emerald-600 dark:text-emerald-400">{formatCurrency(totalDebit, curr)}</span>
             </div>
             <div>
-              <span className="text-zinc-400 dark:text-[#6B7184] block text-[9px] uppercase font-semibold">Total Credit</span>
+              <span className="text-zinc-400 dark:text-[#6B7184] block text-[10px] uppercase font-semibold">Total Credit</span>
               <span className="font-bold text-rose-600 dark:text-rose-400">{formatCurrency(totalCredit, curr)}</span>
             </div>
             <div>
-              <span className="text-zinc-400 dark:text-[#6B7184] block text-[9px] uppercase font-semibold">Balance Status</span>
+              <span className="text-zinc-400 dark:text-[#6B7184] block text-[10px] uppercase font-semibold">Balance Status</span>
               <span className={`inline-flex items-center px-2 py-0.5 rounded text-[8px] font-bold uppercase tracking-wider border ${isBalanced ? 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-400 dark:border-emerald-800/50' : 'bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-950/40 dark:text-rose-400 dark:border-rose-800/50'}`}>
                 {isBalanced ? 'Balanced' : `Diff: ${formatCurrency(diff, curr)}`}
               </span>
             </div>
             <div>
-              <span className="text-zinc-400 dark:text-[#6B7184] block text-[9px] uppercase font-semibold">Status</span>
+              <span className="text-zinc-400 dark:text-[#6B7184] block text-[10px] uppercase font-semibold">Status</span>
               <div className="mt-0.5">{getStatusBadge(journal.status)}</div>
             </div>
           </div>
         </div>
 
         {/* Column 3: Narration & Metadata */}
-        <div className="bg-white dark:bg-[#161922] p-4 rounded-xl border border-zinc-200 dark:border-[#2A2F3D] shadow-2xs space-y-3">
+        <div className="bg-white dark:bg-[#161922] p-4 rounded-none border border-zinc-200 dark:border-[#2A2F3D] space-y-3">
           <div className="flex items-center gap-2 pb-2 border-b border-zinc-100 dark:border-[#2A2F3D]">
             <FileText size={16} className="text-zinc-600 dark:text-[#A0A6B5]" />
             <h4 className="text-xs font-bold text-zinc-900 dark:text-[#E6E8EE] uppercase tracking-wider">Remarks & Metadata</h4>
@@ -161,23 +161,23 @@ const JournalEntryOverview = ({ journalId, selectedCompany }) => {
           <div className="space-y-2 text-xs">
             {journal.narration && (
               <div>
-                <span className="text-zinc-400 dark:text-[#6B7184] block text-[9px] uppercase font-semibold">Narration</span>
+                <span className="text-zinc-400 dark:text-[#6B7184] block text-[10px] uppercase font-semibold">Narration</span>
                 <p className="text-zinc-800 dark:text-[#E6E8EE] text-[11px] leading-relaxed">{journal.narration}</p>
               </div>
             )}
             {journal.description && (
               <div>
-                <span className="text-zinc-400 dark:text-[#6B7184] block text-[9px] uppercase font-semibold">Description</span>
+                <span className="text-zinc-400 dark:text-[#6B7184] block text-[10px] uppercase font-semibold">Description</span>
                 <p className="text-zinc-800 dark:text-[#E6E8EE] text-[11px] leading-relaxed">{journal.description}</p>
               </div>
             )}
             <div className="grid grid-cols-2 gap-2 pt-2 border-t border-zinc-100 dark:border-[#2A2F3D]">
               <div>
-                <span className="text-zinc-400 dark:text-[#6B7184] block text-[9px] uppercase font-semibold">Created At</span>
+                <span className="text-zinc-400 dark:text-[#6B7184] block text-[10px] uppercase font-semibold">Created At</span>
                 <span className="text-zinc-700 dark:text-[#A0A6B5]">{journal.createdAt ? new Date(journal.createdAt).toLocaleDateString() : '—'}</span>
               </div>
               <div>
-                <span className="text-zinc-400 dark:text-[#6B7184] block text-[9px] uppercase font-semibold">Posted At</span>
+                <span className="text-zinc-400 dark:text-[#6B7184] block text-[10px] uppercase font-semibold">Posted At</span>
                 <span className="text-zinc-700 dark:text-[#A0A6B5]">{journal.postedAt ? new Date(journal.postedAt).toLocaleDateString() : '—'}</span>
               </div>
             </div>
@@ -187,7 +187,7 @@ const JournalEntryOverview = ({ journalId, selectedCompany }) => {
 
       {/* Journal Lines Table */}
       {journalLines.length > 0 ? (
-        <div className="bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-xl overflow-hidden shadow-2xs">
+        <div className="bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-none overflow-hidden">
           <div className="px-4 py-2.5 bg-zinc-50 dark:bg-[#1D212C] border-b border-zinc-200 dark:border-[#2A2F3D] flex items-center justify-between">
             <span className="text-xs font-bold text-zinc-800 dark:text-[#E6E8EE] uppercase tracking-wider flex items-center gap-1.5">
               <Layers size={14} className="text-zinc-500 dark:text-[#A0A6B5]" />
@@ -199,7 +199,7 @@ const JournalEntryOverview = ({ journalId, selectedCompany }) => {
           </div>
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs whitespace-nowrap">
-              <thead className="bg-zinc-50/70 dark:bg-[#1D212C] border-b border-zinc-200 dark:border-[#2A2F3D] text-[8.5px] font-bold text-zinc-500 dark:text-[#A0A6B5] uppercase tracking-wider">
+              <thead className="bg-zinc-50/70 dark:bg-[#1D212C] border-b border-zinc-200 dark:border-[#2A2F3D] text-[10px] font-bold text-zinc-500 dark:text-[#A0A6B5] uppercase tracking-wider">
                 <tr>
                   <th className="px-4 py-2.5 text-center w-12">#</th>
                   <th className="px-4 py-2.5">Account Code</th>
@@ -238,7 +238,7 @@ const JournalEntryOverview = ({ journalId, selectedCompany }) => {
           </div>
         </div>
       ) : (
-        <div className="p-4 text-center bg-white dark:bg-[#161922] rounded-xl border border-zinc-200 dark:border-[#2A2F3D] text-xs text-zinc-500 dark:text-[#A0A6B5]">
+        <div className="p-4 text-center bg-white dark:bg-[#161922] rounded-none border border-zinc-200 dark:border-[#2A2F3D] text-xs text-zinc-500 dark:text-[#A0A6B5]">
           No lines found for this journal entry.
         </div>
       )}
@@ -612,7 +612,7 @@ export default function JournalEntries() {
   };
 
   return (
-    <div className="flex flex-col h-full bg-zinc-50/50 dark:bg-[#0F1117]">
+    <div className="flex flex-col h-full bg-zinc-50/50 dark:bg-[#0F1117] min-w-0 min-h-0">
       {/* 1. Common Enterprise Page Header */}
       <PageHeader
         title="Journal Entries"
@@ -650,7 +650,7 @@ export default function JournalEntries() {
       <ModuleTabs tabs={accountingTabs} />
 
       {/* Main Content Area */}
-      <div className="flex-1 p-6 overflow-y-auto flex flex-col gap-5 min-h-0">
+      <div className="flex-1 p-0 overflow-y-auto flex flex-col gap-0 min-h-0">
         {/* Error Alert */}
         {error && (
           <div className="flex items-center gap-3 bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800/50 text-rose-700 dark:text-rose-400 px-4 py-3 rounded-xl text-sm font-medium">

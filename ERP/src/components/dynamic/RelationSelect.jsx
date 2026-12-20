@@ -188,11 +188,11 @@ export default function RelationSelect({
             setIsOpen((prev) => !prev);
           }
         }}
-        className={`w-full flex items-center justify-between px-3 py-2 text-xs rounded-lg border cursor-pointer transition-all ${
+        className={`w-full flex items-center justify-between px-3 py-2 text-xs rounded-lg border cursor-pointer transition-colors ${
           disabled
             ? 'bg-zinc-100 dark:bg-zinc-800 text-zinc-400 border-zinc-200 dark:border-zinc-700 cursor-not-allowed'
             : isOpen
-            ? 'border-indigo-500 ring-2 ring-indigo-500/20 bg-white dark:bg-zinc-900'
+            ? 'border-[var(--color-primary)]/40 ring-2 ring-[var(--color-primary)]/25 bg-white dark:bg-zinc-900'
             : 'border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 hover:border-zinc-400 dark:hover:border-zinc-600'
         }`}
       >
@@ -228,7 +228,7 @@ export default function RelationSelect({
               onChange={(e) => setSearchTerm(e.target.value)}
               className="w-full bg-transparent text-xs text-zinc-900 dark:text-zinc-100 placeholder-zinc-400 focus:outline-none"
             />
-            {loading && <Loader2 className="w-3.5 h-3.5 text-indigo-500 animate-spin shrink-0" />}
+            {loading && <Loader2 className="w-3.5 h-3.5 text-[var(--color-primary)] animate-spin shrink-0" />}
           </div>
 
           {/* Options list */}
@@ -254,7 +254,7 @@ export default function RelationSelect({
                     onClick={() => handleSelect(opt)}
                     className={`px-3 py-2 text-xs rounded-md cursor-pointer flex items-center justify-between transition-colors ${
                       isSelected
-                        ? 'bg-indigo-50 dark:bg-indigo-950/40 text-indigo-700 dark:text-indigo-300 font-semibold'
+                        ? 'bg-[var(--color-primary-light)] dark:bg-[var(--color-primary-light)] text-[var(--color-primary)] dark:text-[var(--color-primary)] font-semibold'
                         : 'text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800'
                     }`}
                   >

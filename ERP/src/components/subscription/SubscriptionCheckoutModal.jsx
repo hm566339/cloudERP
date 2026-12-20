@@ -6,7 +6,6 @@ import {
   CheckCircle2,
   AlertTriangle,
   X,
-  Sparkles,
   Zap,
   Building2,
   Users,
@@ -290,7 +289,7 @@ export default function SubscriptionCheckoutModal({
       aria-labelledby="checkout-modal-title"
       className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-zinc-900/60 backdrop-blur-xs animate-fade-in"
     >
-      <div className="bg-white dark:bg-[#161922] rounded-3xl max-w-lg w-full p-6 sm:p-7 shadow-2xl border border-zinc-200/80 dark:border-[#2A2F3D] space-y-6 max-h-[92vh] overflow-y-auto no-scrollbar relative animate-scale-up">
+      <div className="bg-white dark:bg-[#161922] rounded-3xl max-w-lg w-full p-6 sm:p-7 shadow-sm border border-zinc-200/80 dark:border-[#2A2F3D] space-y-6 max-h-[92vh] overflow-y-auto no-scrollbar relative animate-scale-up">
         {/* Top Header */}
         <div className="flex items-start justify-between gap-4 pb-4 border-b border-zinc-100 dark:border-[#2A2F3D]">
           <div className="flex items-center gap-3">
@@ -299,7 +298,7 @@ export default function SubscriptionCheckoutModal({
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <span className="text-[10.5px] font-bold text-zinc-500 dark:text-[#A0A6B5] uppercase tracking-wider">
+                <span className="text-xs font-bold text-zinc-500 dark:text-[#A0A6B5] uppercase tracking-wider">
                   Secure Checkout
                 </span>
                 <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200/80 dark:bg-emerald-950/40 dark:text-emerald-400 dark:border-emerald-800/50">
@@ -331,7 +330,7 @@ export default function SubscriptionCheckoutModal({
             <div className="truncate">
               <span className="text-zinc-500 dark:text-[#A0A6B5]">Subscribing for: </span>
               <strong className="text-zinc-900 dark:text-[#E6E8EE] font-semibold">{orgName}</strong>
-              {orgCode && <span className="font-mono text-[10.5px] text-zinc-400 dark:text-[#6B7184] ml-1">({orgCode})</span>}
+              {orgCode && <span className="font-mono text-xs text-zinc-400 dark:text-[#6B7184] ml-1">({orgCode})</span>}
             </div>
           </div>
           <span className="text-[10px] font-bold uppercase tracking-wider text-zinc-700 bg-zinc-100 px-2 py-0.5 rounded-md border border-zinc-200/80 dark:bg-[#1D212C] dark:text-[#A0A6B5] dark:border-[#2A2F3D] shrink-0">
@@ -388,7 +387,7 @@ export default function SubscriptionCheckoutModal({
                   {activeModules.map((m, idx) => (
                     <span
                       key={m.moduleId || m.id || idx}
-                      className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md text-[10.5px] font-semibold bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] text-zinc-800 shadow-2xs dark:bg-[#161922] dark:border-[#2A2F3D] dark:text-[#E6E8EE]"
+                      className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md text-xs font-semibold bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] text-zinc-800 shadow-2xs dark:bg-[#161922] dark:border-[#2A2F3D] dark:text-[#E6E8EE]"
                     >
                       <Check size={10} className="text-zinc-700 dark:text-emerald-400 stroke-[2.5]" />
                       <span>{m.moduleName || m.name ? formatModuleName(m.moduleName || m.name) : 'Module'}</span>
@@ -421,7 +420,7 @@ export default function SubscriptionCheckoutModal({
 
             <div className="border-t border-zinc-200/80 dark:border-[#2A2F3D] pt-2.5 flex items-center justify-between text-sm">
               <span className="font-bold text-zinc-900 dark:text-[#E6E8EE]">Total Payable Amount</span>
-              <span className="text-lg font-black font-display text-zinc-900 dark:text-[#E6E8EE]">
+              <span className="text-lg font-bold font-display text-zinc-900 dark:text-[#E6E8EE]">
                 {pricing.formattedTotal}
               </span>
             </div>
@@ -473,7 +472,7 @@ export default function SubscriptionCheckoutModal({
             type="button"
             onClick={handleProceedToPayment}
             disabled={isLoading || isVerifying || !!successMessage}
-            className="inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-zinc-900 hover:bg-zinc-800 text-white dark:bg-[#4C8DFF] dark:hover:bg-[#3B7AE8] dark:text-white rounded-xl text-xs font-bold shadow-sm hover:shadow transition-all disabled:opacity-50 active:scale-95"
+            className="inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-zinc-900 hover:bg-zinc-800 text-white dark:bg-[#4C8DFF] dark:hover:bg-[#3B7AE8] dark:text-white rounded-xl text-xs font-bold shadow-sm hover:shadow transition-colors disabled:opacity-50 active:scale-95"
           >
             {isLoading ? (
               <>

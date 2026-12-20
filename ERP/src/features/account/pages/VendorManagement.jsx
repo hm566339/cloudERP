@@ -166,7 +166,16 @@ export default function VendorManagement() {
       label: 'Vendor Name',
       sortable: true,
       render: (val, row) => (
-        <span className="font-semibold text-zinc-900">{row.vendorName || '-'}</span>
+        <button
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation();
+            navigate(buildPath(`/accounts/masters/vendors/${row.id}`));
+          }}
+          className="font-semibold text-zinc-900 dark:text-[#E6E8EE] hover:text-[var(--color-primary)] hover:underline text-left cursor-pointer"
+        >
+          {row.vendorName || '-'}
+        </button>
       )
     },
     {
@@ -331,7 +340,7 @@ export default function VendorManagement() {
       permission: { module: 'VENDORS', action: 'UPDATE' },
       onClick: (row) => handleEdit(row),
       tooltip: 'Edit',
-      className: 'hover:text-indigo-600 hover:bg-indigo-50'
+      className: 'hover:text-[var(--color-primary)] hover:bg-[var(--color-primary-light)]'
     },
     {
       key: 'delete',
@@ -349,14 +358,14 @@ export default function VendorManagement() {
     <button
       type="button"
       onClick={() => handleCreate({ vendorName: searchTerm })}
-      className="w-full text-left px-3 py-2 text-[10.4px] text-zinc-700 hover:bg-zinc-50 hover:text-zinc-900 transition-colors flex items-center gap-2"
+      className="w-full text-left px-3 py-2 text-xs text-zinc-700 hover:bg-zinc-50 hover:text-zinc-900 transition-colors flex items-center gap-2"
     >
       <div className="w-6 h-6 rounded-md bg-primary/10 flex items-center justify-center shrink-0">
         <Plus size={14} className="text-primary" />
       </div>
       <div className="flex flex-col min-w-0">
         <span className="font-semibold truncate">Create "{searchTerm}"</span>
-        <span className="text-[8.8px] text-zinc-500">Add as new vendor</span>
+        <span className="text-[10px] text-zinc-500">Add as new vendor</span>
       </div>
     </button>
   );
@@ -437,7 +446,7 @@ export default function VendorManagement() {
   );
 
   return (
-    <div className="flex flex-col h-full bg-zinc-50/50 dark:bg-[#0F1117]">
+    <div className="flex flex-col h-full bg-zinc-50/50 dark:bg-[#0F1117] min-w-0 min-h-0">
       <PageHeader
         title="Vendor Management"
         description="Manage vendor accounts and information"
@@ -452,7 +461,7 @@ export default function VendorManagement() {
       </PageHeader>
 
       {/* Main Content Area */}
-      <div className="flex-1 p-6 overflow-hidden flex flex-col">
+ <div className="flex-1 overflow-hidden flex flex-col min-w-0 min-h-0">
         <DataTable
           permissionFeature="VENDORS"
           selectable

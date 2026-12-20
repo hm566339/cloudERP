@@ -224,7 +224,16 @@ export default function ChartOfAccounts() {
       label: 'Account Name',
       sortable: true,
       render: (val, row) => (
-        <span className="font-semibold text-zinc-900 dark:text-[#E6E8EE]">{row.accountName || '-'}</span>
+        <button
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation();
+            navigate(buildPath(`/accounts/masters/ledgers/${row.id}`));
+          }}
+          className="font-semibold text-zinc-900 dark:text-[#E6E8EE] hover:text-[var(--color-primary)] hover:underline text-left cursor-pointer"
+        >
+          {row.accountName || '-'}
+        </button>
       )
     },
     {
@@ -372,7 +381,7 @@ export default function ChartOfAccounts() {
       hidden: !canUpdate,
       onClick: (row) => handleOpenModal(row, 'edit'),
       tooltip: 'Edit',
-      className: 'hover:text-indigo-600 dark:hover:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-indigo-500/10'
+      className: 'hover:text-[var(--color-primary)] dark:hover:text-[var(--color-primary)] hover:bg-[var(--color-primary-light)] dark:hover:bg-[var(--color-primary-light)]'
     },
     {
       key: 'delete',
@@ -387,7 +396,7 @@ export default function ChartOfAccounts() {
 
   // Sub-row drawer renderer
   const renderExpandedRow = (acc) => (
-    <div className="p-4 bg-white dark:bg-[#161922] border border-zinc-100 dark:border-[#2A2F3D] rounded-lg shadow-2xs">
+    <div className="p-4 bg-white dark:bg-[#161922] border border-zinc-100 dark:border-[#2A2F3D] rounded-none">
       <div className="flex items-center justify-between mb-4 pb-3 border-b border-zinc-100 dark:border-[#2A2F3D]">
         <div className="flex items-center gap-3">
           <span className="font-mono text-xs font-bold px-2.5 py-1 bg-zinc-100 dark:bg-[#1D212C] text-zinc-800 dark:text-[#E6E8EE] rounded border border-zinc-200 dark:border-[#2A2F3D]">
@@ -446,7 +455,7 @@ export default function ChartOfAccounts() {
   );
 
   return (
-    <div className="flex flex-col h-full bg-zinc-50/50 dark:bg-[#0F1117]">
+    <div className="flex flex-col h-full bg-zinc-50/50 dark:bg-[#0F1117] min-w-0 min-h-0">
       <PageHeader
         title="Chart of Accounts"
         description="Manage your organization's accounts"
@@ -463,7 +472,7 @@ export default function ChartOfAccounts() {
       </PageHeader>
 
       {/* Main Content Area */}
-      <div className="flex-1 p-6 overflow-hidden flex flex-col">
+ <div className="flex-1 overflow-hidden flex flex-col min-w-0 min-h-0">
         <DataTable
           selectable
           selectedRows={selectedRows}
@@ -473,7 +482,6 @@ export default function ChartOfAccounts() {
           rowKey="id"
           loading={isLoading}
           isRefreshing={isFetching}
-          onRowClick={(row) => navigate(buildPath(`/accounts/masters/ledgers/${row.id}`))}
 
           // Search
           searchable

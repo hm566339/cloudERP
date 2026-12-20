@@ -380,7 +380,7 @@ export default function RecordExpenseModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-zinc-950/60 backdrop-blur-sm p-4 animate-in fade-in duration-150">
-      <div className="bg-white dark:bg-[#161922] rounded-xl shadow-2xl border border-zinc-200 dark:border-[#2A2F3D] w-full max-w-4xl max-h-[92vh] flex flex-col overflow-hidden animate-in zoom-in-95 duration-200">
+      <div className="bg-white dark:bg-[#161922] rounded-xl shadow-sm border border-zinc-200 dark:border-[#2A2F3D] w-full max-w-4xl max-h-[92vh] flex flex-col overflow-hidden animate-in zoom-in-95 duration-200">
         {/* Header */}
         <div className="flex items-center justify-between px-6 py-4 border-b border-zinc-200 dark:border-[#2A2F3D] bg-zinc-50/50 dark:bg-[#1D212C] shrink-0">
           <div className="flex items-center gap-2.5">
@@ -424,7 +424,7 @@ export default function RecordExpenseModal({
           {/* Form Fields: Only user-input fields (Claim Date & Expense Request) */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <label className="text-[8.8px] font-bold text-zinc-500 dark:text-[#A0A6B5] uppercase tracking-wider mb-1 block">
+              <label className="text-[10px] font-bold text-zinc-500 dark:text-[#A0A6B5] uppercase tracking-wider mb-1 block">
                 Claim Date <span className="text-rose-500">*</span>
               </label>
               <input
@@ -444,7 +444,7 @@ export default function RecordExpenseModal({
             </div>
 
             <div>
-              <label className="text-[8.8px] font-bold text-zinc-500 dark:text-[#A0A6B5] uppercase tracking-wider mb-1 block">
+              <label className="text-[10px] font-bold text-zinc-500 dark:text-[#A0A6B5] uppercase tracking-wider mb-1 block">
                 Expense Request (Optional)
               </label>
               <CustomSelect
@@ -560,7 +560,7 @@ export default function RecordExpenseModal({
             const isExceeded = totalAmount > remAmt;
 
             return (
-              <div className={`p-3.5 rounded-xl border text-xs transition-all ${
+              <div className={`p-3.5 rounded-xl border text-xs transition-colors ${
                 isExceeded
                   ? 'bg-rose-50/70 dark:bg-rose-950/30 border-rose-200 dark:border-rose-800/40'
                   : 'bg-zinc-50/80 dark:bg-[#1D212C] border-zinc-200 dark:border-[#2A2F3D]'
@@ -632,7 +632,7 @@ export default function RecordExpenseModal({
           {/* Multi-Line Items Table */}
           <div className="space-y-2">
             <div className="flex items-center justify-between">
-              <label className="text-[8.8px] font-bold text-zinc-700 dark:text-[#E6E8EE] uppercase tracking-wider">
+              <label className="text-[10px] font-bold text-zinc-700 dark:text-[#E6E8EE] uppercase tracking-wider">
                 Expense Line Items <span className="text-rose-500">*</span>
               </label>
               <button
@@ -645,6 +645,7 @@ export default function RecordExpenseModal({
             </div>
 
             <div className="border border-zinc-200 dark:border-[#2A2F3D] rounded-xl overflow-hidden shadow-sm">
+              <div className="erp-table-container">
               <table className="w-full text-left border-collapse text-xs">
                 <thead>
                   <tr className="bg-zinc-100/75 dark:bg-[#1D212C] border-b border-zinc-200 dark:border-[#2A2F3D] text-zinc-600 dark:text-[#A0A6B5] font-bold uppercase text-[8px] tracking-wider">
@@ -749,7 +750,7 @@ export default function RecordExpenseModal({
                               <span className="truncate max-w-[90px] text-[11px] font-medium text-zinc-800 dark:text-[#E6E8EE]" title={item.attachmentFileName || 'Attachment'}>
                                 {item.attachmentFileName || item.billAttachmentUrl.split('/').pop()}
                               </span>
-                              <span className="text-[9px] text-emerald-700 dark:text-emerald-400 font-semibold flex items-center gap-0.5">
+                              <span className="text-[10px] text-emerald-700 dark:text-emerald-400 font-semibold flex items-center gap-0.5">
                                 <Check size={10} /> Uploaded
                               </span>
                             </div>
@@ -825,6 +826,7 @@ export default function RecordExpenseModal({
                   </tr>
                 </tfoot>
               </table>
+              </div>
             </div>
           </div>
 

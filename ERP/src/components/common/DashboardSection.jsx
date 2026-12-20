@@ -2,17 +2,17 @@ import React from 'react';
 
 function DashboardSection({ title, icon: Icon, description, action, children, className = '' }) {
   return (
-    <div className={`mb-5 min-w-0 ${className}`}>
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between mb-3 gap-2">
+    <div className={`mb-0 min-w-0 ${className}`}>
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between px-3 py-2 bg-[var(--color-surface-2)]/60 border-b border-[var(--color-border)] gap-2">
         <div>
-          <h2 className="text-base font-bold text-[#2E3D28] dark:text-[#E6E8EE] flex items-center gap-2">
-            {Icon && <Icon size={18} className="text-[#2E3D28]" />}
+          <h2 className="text-xs sm:text-sm font-bold text-[var(--color-text-primary)] flex items-center gap-2 uppercase tracking-wider">
+            {Icon && <Icon size={15} className="text-[var(--color-primary)] shrink-0" />}
             {title}
           </h2>
-          {description && <p className="text-sm text-[#485942] dark:text-[#A0A6B5] mt-1">{description}</p>}
+          {description && <p className="text-[11px] text-[var(--color-text-muted)] mt-0.5">{description}</p>}
         </div>
         {action && (
-          <div className="mt-3 sm:mt-0 flex-shrink-0">
+          <div className="mt-1 sm:mt-0 flex-shrink-0">
             {action}
           </div>
         )}

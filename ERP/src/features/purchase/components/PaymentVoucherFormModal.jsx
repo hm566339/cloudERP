@@ -351,7 +351,7 @@ export default function PaymentVoucherFormModal({ isOpen, onClose, initialData, 
 
   return (
     <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-zinc-900/50 backdrop-blur-sm">
-      <div className="bg-white dark:bg-card-dark rounded-xl shadow-2xl w-full max-w-[960px] h-[90vh] max-h-[90vh] flex flex-col overflow-hidden border border-zinc-200 dark:border-border-dark">
+      <div className="bg-white dark:bg-card-dark rounded-xl shadow-sm w-full max-w-[960px] h-[90vh] max-h-[90vh] flex flex-col overflow-hidden border border-zinc-200 dark:border-border-dark">
         {/* Header */}
         <div className="flex justify-between items-center p-4 border-b border-zinc-100 dark:border-[#2A2F3D] bg-zinc-50 dark:bg-[#1D212C]/50 flex-none">
           <h2 className="text-base font-bold text-zinc-800">
@@ -510,9 +510,10 @@ export default function PaymentVoucherFormModal({ isOpen, onClose, initialData, 
 
           {/* Allocations Table */}
           <div className="flex-1 overflow-auto bg-zinc-50/30">
+            <div className="erp-table-container">
             <table className="w-full text-left border-collapse whitespace-nowrap">
               <thead className="bg-zinc-100/80 text-zinc-500 sticky top-0 z-10 border-b border-zinc-200">
-                <tr className="h-[24px] text-[8.8px]">
+                <tr className="h-[24px] text-[10px]">
                   <th className="p-1 font-semibold min-w-[240px]">AP Invoice</th>
                   <th className="p-1 font-semibold w-[120px] text-right">Invoice Balance</th>
                   <th className="p-1 font-semibold w-[160px]">Allocated Amount</th>
@@ -548,7 +549,7 @@ export default function PaymentVoucherFormModal({ isOpen, onClose, initialData, 
                         <input 
                           type="number" 
                           step="0.01" 
-                          className="input-field w-full h-8 text-right text-[8.8px]" 
+                          className="input-field w-full h-8 text-right text-[10px]" 
                           value={alloc.allocatedAmount} 
                           onChange={(e) => handleAllocationChange(index, 'allocatedAmount', e.target.value)}
                           placeholder="0.00"
@@ -570,6 +571,7 @@ export default function PaymentVoucherFormModal({ isOpen, onClose, initialData, 
                 )}
               </tbody>
             </table>
+            </div>
           </div>
 
           {/* Notes / Summary */}

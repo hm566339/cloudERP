@@ -86,7 +86,7 @@ export default function ExpenseRequestDetailsModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-zinc-950/60 backdrop-blur-sm p-4 animate-in fade-in duration-150">
-      <div className="bg-white dark:bg-[#161922] rounded-xl shadow-2xl border border-zinc-200 dark:border-[#2A2F3D] w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden animate-in zoom-in-95 duration-200">
+      <div className="bg-white dark:bg-[#161922] rounded-xl shadow-sm border border-zinc-200 dark:border-[#2A2F3D] w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden animate-in zoom-in-95 duration-200">
         {/* Header */}
         <div className="flex items-center justify-between px-6 py-4 border-b border-zinc-200 dark:border-[#2A2F3D] bg-zinc-50/50 dark:bg-[#1D212C] shrink-0">
           <div className="flex items-center gap-2.5">
@@ -99,12 +99,12 @@ export default function ExpenseRequestDetailsModal({
                   {request?.requestNumber || 'Loading...'}
                 </h2>
                 {request?.status && (
-                  <span className={`px-2 py-0.5 rounded text-[8.8px] font-bold border ${STATUS_BADGE[currentStatus] || 'bg-zinc-100 dark:bg-[#222736] text-zinc-600 dark:text-[#A0A6B5]'}`}>
+                  <span className={`px-2 py-0.5 rounded text-[10px] font-bold border ${STATUS_BADGE[currentStatus] || 'bg-zinc-100 dark:bg-[#222736] text-zinc-600 dark:text-[#A0A6B5]'}`}>
                     {request.status.replace(/_/g, ' ')}
                   </span>
                 )}
                 {request?.requestType && (
-                  <span className="px-2 py-0.5 rounded text-[8px] font-semibold bg-zinc-100 dark:bg-[#222736] text-zinc-600 dark:text-[#A0A6B5] border border-zinc-200 dark:border-[#2A2F3D]">
+                  <span className="px-2 py-0.5 rounded text-[11px] font-semibold bg-zinc-100 dark:bg-[#222736] text-zinc-600 dark:text-[#A0A6B5] border border-zinc-200 dark:border-[#2A2F3D]">
                     {request.requestType === 'ADVANCE_REQUEST' ? 'Advance Request' : 'Expense Request'}
                   </span>
                 )}
@@ -137,7 +137,7 @@ export default function ExpenseRequestDetailsModal({
               {/* Amounts Grid */}
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 p-4 bg-zinc-50 dark:bg-[#1D212C] rounded-xl border border-zinc-200/80 dark:border-[#2A2F3D]">
                 <div>
-                  <span className="text-[8px] font-bold text-zinc-400 dark:text-[#6B7184] uppercase tracking-wider block">
+                  <span className="text-[11px] font-bold text-zinc-400 dark:text-[#6B7184] uppercase tracking-wider block">
                     Requested Amount
                   </span>
                   <span className="text-base font-bold text-zinc-900 dark:text-[#E6E8EE] mt-0.5 block">
@@ -145,7 +145,7 @@ export default function ExpenseRequestDetailsModal({
                   </span>
                 </div>
                 <div>
-                  <span className="text-[8px] font-bold text-zinc-400 dark:text-[#6B7184] uppercase tracking-wider block">
+                  <span className="text-[11px] font-bold text-zinc-400 dark:text-[#6B7184] uppercase tracking-wider block">
                     Approved Amount
                   </span>
                   <span className="text-base font-bold text-emerald-700 dark:text-emerald-400 mt-0.5 block">
@@ -156,10 +156,10 @@ export default function ExpenseRequestDetailsModal({
                 </div>
                 {request.requiresAdvance && (
                   <div>
-                    <span className="text-[8px] font-bold text-zinc-400 dark:text-[#6B7184] uppercase tracking-wider block">
+                    <span className="text-[11px] font-bold text-zinc-400 dark:text-[#6B7184] uppercase tracking-wider block">
                       Advance Disbursed
                     </span>
-                    <span className="text-base font-bold text-purple-700 dark:text-purple-400 mt-0.5 block">
+                    <span className="text-base font-bold text-[var(--color-primary)] dark:text-[var(--color-primary)] mt-0.5 block">
                       ₹{Number(request.advanceAmount || request.requestedAmount || 0).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
                     </span>
                   </div>
@@ -169,32 +169,32 @@ export default function ExpenseRequestDetailsModal({
               {/* Core Information Grid */}
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 p-3.5 bg-white dark:bg-[#161922] rounded-xl border border-zinc-200 dark:border-[#2A2F3D]">
                 <div>
-                  <span className="text-[8px] font-bold text-zinc-400 dark:text-[#6B7184] uppercase tracking-wider flex items-center gap-1">
+                  <span className="text-[11px] font-bold text-zinc-400 dark:text-[#6B7184] uppercase tracking-wider flex items-center gap-1">
                     <Calendar size={11} /> Request Date
                   </span>
                   <span className="font-semibold text-zinc-800 dark:text-[#E6E8EE]">{request.date || '—'}</span>
                 </div>
                 <div>
-                  <span className="text-[8px] font-bold text-zinc-400 dark:text-[#6B7184] uppercase tracking-wider flex items-center gap-1">
+                  <span className="text-[11px] font-bold text-zinc-400 dark:text-[#6B7184] uppercase tracking-wider flex items-center gap-1">
                     <User size={11} /> Employee / Driver
                   </span>
                   <span className="font-bold text-zinc-900 dark:text-[#E6E8EE]">
                     {request.employeeDriverName || request.requesterName || resolvedPersonName || (request.roleType === 'DRIVER' ? 'Driver' : 'Employee')}
                   </span>
                   {request.roleType && (
-                    <span className="text-[8px] text-zinc-400 dark:text-[#6B7184] block capitalize">
+                    <span className="text-[11px] text-zinc-400 dark:text-[#6B7184] block capitalize">
                       {request.roleType.toLowerCase()}
                     </span>
                   )}
                 </div>
                 <div>
-                  <span className="text-[8px] font-bold text-zinc-400 dark:text-[#6B7184] uppercase tracking-wider flex items-center gap-1">
+                  <span className="text-[11px] font-bold text-zinc-400 dark:text-[#6B7184] uppercase tracking-wider flex items-center gap-1">
                     <Tag size={11} /> Category
                   </span>
                   <span className="font-semibold text-zinc-800 dark:text-[#E6E8EE]">{request.categoryName || 'General'}</span>
                 </div>
                 <div>
-                  <span className="text-[8px] font-bold text-zinc-400 dark:text-[#6B7184] uppercase tracking-wider flex items-center gap-1">
+                  <span className="text-[11px] font-bold text-zinc-400 dark:text-[#6B7184] uppercase tracking-wider flex items-center gap-1">
                     <Clock size={11} /> Approval Status
                   </span>
                   <span className="font-semibold text-zinc-800 dark:text-[#E6E8EE]">
@@ -206,7 +206,7 @@ export default function ExpenseRequestDetailsModal({
               {/* Purpose & Notes */}
               <div className="space-y-3">
                 <div className="p-3 bg-zinc-50 dark:bg-[#1D212C] rounded-lg border border-zinc-200 dark:border-[#2A2F3D]">
-                  <span className="text-[8px] font-bold text-zinc-400 dark:text-[#6B7184] uppercase tracking-wider block mb-1">
+                  <span className="text-[11px] font-bold text-zinc-400 dark:text-[#6B7184] uppercase tracking-wider block mb-1">
                     Purpose / Description
                   </span>
                   <p className="text-zinc-800 dark:text-[#E6E8EE] whitespace-pre-wrap leading-relaxed">
@@ -216,7 +216,7 @@ export default function ExpenseRequestDetailsModal({
 
                 {request.additionalNotes && (
                   <div className="p-3 bg-zinc-50 dark:bg-[#1D212C] rounded-lg border border-zinc-200 dark:border-[#2A2F3D]">
-                    <span className="text-[8px] font-bold text-zinc-400 dark:text-[#6B7184] uppercase tracking-wider block mb-1">
+                    <span className="text-[11px] font-bold text-zinc-400 dark:text-[#6B7184] uppercase tracking-wider block mb-1">
                       Additional Notes
                     </span>
                     <p className="text-zinc-600 dark:text-[#A0A6B5] whitespace-pre-wrap leading-relaxed">
@@ -231,27 +231,27 @@ export default function ExpenseRequestDetailsModal({
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 p-3 bg-zinc-50/50 dark:bg-[#1D212C] rounded-xl border border-zinc-100 dark:border-[#2A2F3D]">
                   {request.salesOrderId && (
                     <div>
-                      <span className="text-[8px] font-bold text-zinc-400 dark:text-[#6B7184] uppercase tracking-wider flex items-center gap-1">
+                      <span className="text-[11px] font-bold text-zinc-400 dark:text-[#6B7184] uppercase tracking-wider flex items-center gap-1">
                         <ShoppingCart size={11} /> Sales Order
                       </span>
-                      <span className="font-mono text-zinc-700 dark:text-[#A0A6B5] text-[8.8px] truncate block" title={request.salesOrderId}>
+                      <span className="font-mono text-zinc-700 dark:text-[#A0A6B5] text-[10px] truncate block" title={request.salesOrderId}>
                         {request.salesOrderId}
                       </span>
                     </div>
                   )}
                   {request.deliveryChallanId && (
                     <div>
-                      <span className="text-[8px] font-bold text-zinc-400 dark:text-[#6B7184] uppercase tracking-wider flex items-center gap-1">
+                      <span className="text-[11px] font-bold text-zinc-400 dark:text-[#6B7184] uppercase tracking-wider flex items-center gap-1">
                         <Truck size={11} /> Delivery Challan
                       </span>
-                      <span className="font-mono text-zinc-700 dark:text-[#A0A6B5] text-[8.8px] truncate block" title={request.deliveryChallanId}>
+                      <span className="font-mono text-zinc-700 dark:text-[#A0A6B5] text-[10px] truncate block" title={request.deliveryChallanId}>
                         {request.deliveryChallanId}
                       </span>
                     </div>
                   )}
                   {request.vehicleNumber && (
                     <div>
-                      <span className="text-[8px] font-bold text-zinc-400 dark:text-[#6B7184] uppercase tracking-wider block">
+                      <span className="text-[11px] font-bold text-zinc-400 dark:text-[#6B7184] uppercase tracking-wider block">
                         Vehicle Number
                       </span>
                       <span className="font-semibold text-zinc-800 dark:text-[#E6E8EE]">{request.vehicleNumber}</span>
@@ -259,10 +259,10 @@ export default function ExpenseRequestDetailsModal({
                   )}
                   {request.claimId && (
                     <div>
-                      <span className="text-[8px] font-bold text-zinc-400 dark:text-[#6B7184] uppercase tracking-wider block">
+                      <span className="text-[11px] font-bold text-zinc-400 dark:text-[#6B7184] uppercase tracking-wider block">
                         Claim Ref
                       </span>
-                      <span className="font-mono text-zinc-700 dark:text-[#A0A6B5] text-[8.8px] truncate block" title={request.claimId}>
+                      <span className="font-mono text-zinc-700 dark:text-[#A0A6B5] text-[10px] truncate block" title={request.claimId}>
                         {request.claimId}
                       </span>
                     </div>
@@ -276,7 +276,7 @@ export default function ExpenseRequestDetailsModal({
                   <CheckCircle2 size={16} className="text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
                   <div className="text-emerald-900 dark:text-emerald-200 space-y-0.5">
                     <p className="font-semibold text-xs">Approved</p>
-                    <p className="text-[8.8px] text-emerald-700 dark:text-emerald-400">
+                    <p className="text-[10px] text-emerald-700 dark:text-emerald-400">
                       Approved At: {request.approvedAt ? new Date(request.approvedAt).toLocaleString() : '—'}
                       {request.approvedBy && ` by ${request.approvedBy}`}
                     </p>
@@ -289,10 +289,10 @@ export default function ExpenseRequestDetailsModal({
                   <XCircle size={16} className="text-rose-600 dark:text-rose-400 shrink-0 mt-0.5" />
                   <div className="text-rose-900 dark:text-rose-200 space-y-0.5">
                     <p className="font-semibold text-xs">Rejected</p>
-                    <p className="text-[8.8px] text-rose-800 dark:text-rose-300 font-medium">
+                    <p className="text-[10px] text-rose-800 dark:text-rose-300 font-medium">
                       Reason: {request.rejectionReason || 'No reason provided'}
                     </p>
-                    <p className="text-[8px] text-rose-600 dark:text-rose-400">
+                    <p className="text-[11px] text-rose-600 dark:text-rose-400">
                       Rejected At: {request.rejectedAt ? new Date(request.rejectedAt).toLocaleString() : '—'}
                     </p>
                   </div>
@@ -304,13 +304,13 @@ export default function ExpenseRequestDetailsModal({
                   <Ban size={16} className="text-zinc-500 dark:text-[#A0A6B5] shrink-0 mt-0.5" />
                   <div className="text-zinc-700 dark:text-[#E6E8EE] space-y-0.5">
                     <p className="font-semibold text-xs">Cancelled</p>
-                    <p className="text-[8.8px] text-zinc-500 dark:text-[#A0A6B5]">This expense request was cancelled and cannot be processed further.</p>
+                    <p className="text-[10px] text-zinc-500 dark:text-[#A0A6B5]">This expense request was cancelled and cannot be processed further.</p>
                   </div>
                 </div>
               )}
 
               {/* Meta Timestamps */}
-              <div className="flex flex-wrap items-center justify-between text-[8.8px] text-zinc-400 dark:text-[#6B7184] pt-2 border-t border-zinc-100 dark:border-[#2A2F3D]">
+              <div className="flex flex-wrap items-center justify-between text-[10px] text-zinc-400 dark:text-[#6B7184] pt-2 border-t border-zinc-100 dark:border-[#2A2F3D]">
                 <span>Created: {request.createdAt ? new Date(request.createdAt).toLocaleString() : '—'}</span>
                 <span>Updated: {request.updatedAt ? new Date(request.updatedAt).toLocaleString() : '—'}</span>
               </div>

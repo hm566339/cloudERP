@@ -221,9 +221,9 @@ export default function OwnerSidebar({
     return (
       <div className="h-[56px] px-6 flex items-center gap-3 shrink-0 bg-transparent border-b border-[#D5D8CA] dark:border-[#2A2F3D]">
         <div
-          className="w-24 h-10 flex items-center justify-start transform transition-transform hover:scale-105 cursor-pointer"
+          className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40 w-24 h-10 flex items-center justify-start transform transition-transform hover:scale-105 cursor-pointer"
           onClick={() => navigate('/owner/dashboard')}
-        >
+         role="button" tabIndex={0} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); (() => navigate('/owner/dashboard'))(e); } }}>
           <MarkLogo variant="auto" className="w-full h-full object-contain object-left" />
         </div>
         <span className="ml-auto text-[10px] font-bold bg-[var(--color-surface-2)] text-[var(--color-text-primary)] px-2 py-0.5 rounded border border-[var(--color-border)] uppercase tracking-wider shrink-0">
@@ -291,7 +291,7 @@ export default function OwnerSidebar({
                         </div>
 
                         {!collapsedMode && (
-                          <span className="inline-flex items-center gap-1 text-[9.5px] font-semibold text-emerald-600 bg-emerald-50 dark:bg-[#34C38F]/15 dark:text-[#34C38F] dark:border-[#34C38F]/30 px-2 py-0.5 rounded-full border border-emerald-200/60 shrink-0">
+                          <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-600 bg-emerald-50 dark:bg-[#34C38F]/15 dark:text-[#34C38F] dark:border-[#34C38F]/30 px-2 py-0.5 rounded-full border border-emerald-200/60 shrink-0">
                             <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
                             Active
                           </span>
@@ -336,7 +336,7 @@ export default function OwnerSidebar({
                         </div>
 
                         {!collapsedMode && (
-                          <span className="inline-flex items-center gap-1 text-[9px] font-semibold text-zinc-500 bg-zinc-100 dark:bg-[#1D212C] dark:text-[#A0A6B5] dark:border-[#2A2F3D] px-2 py-0.5 rounded-full border border-zinc-200/80 shrink-0">
+                          <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-zinc-500 bg-zinc-100 dark:bg-[#1D212C] dark:text-[#A0A6B5] dark:border-[#2A2F3D] px-2 py-0.5 rounded-full border border-zinc-200/80 shrink-0">
                             <Lock size={10} className="text-zinc-400 dark:text-[#6B7184] shrink-0" />
                             <span>Locked</span>
                           </span>
@@ -432,7 +432,7 @@ export default function OwnerSidebar({
 
                       {!collapsedMode && (
                         <span
-                          className={`inline-flex items-center gap-1 text-[9px] font-semibold px-2 py-0.5 rounded-full shrink-0 ${active
+                          className={`inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-full shrink-0 ${active
                             ? 'bg-black/25 text-white/90 border border-white/20'
                             : (item.badgeColor || 'bg-emerald-50 text-emerald-700 border border-emerald-200/80 dark:bg-[#34C38F]/15 dark:text-[#34C38F] dark:border-[#34C38F]/30')
                             }`}
@@ -471,13 +471,13 @@ export default function OwnerSidebar({
    */
   const renderFooter = (collapsedMode = false) => {
     return (
-      <div className="shrink-0 p-3 border-t border-[var(--color-border)] bg-[var(--color-surface-2)]/40 backdrop-blur-sm">
+      <div className="shrink-0 p-3 border-t border-[var(--color-border)] bg-[var(--color-surface-2)]/40">
         {onToggleCollapse && (
           <button
             type="button"
             onClick={onToggleCollapse}
             aria-label={collapsedMode ? 'Expand sidebar' : 'Collapse sidebar'}
-            className={`w-full flex items-center rounded-xl text-[11px] font-semibold text-[var(--color-sidebar-text)] hover:text-[var(--color-text-primary)] hover:bg-[var(--color-sidebar-hover-bg)] border border-[var(--color-border)] shadow-xs transition-all duration-200 ${collapsedMode ? 'justify-center p-2.5' : 'px-3 py-2 justify-between'
+            className={`w-full flex items-center rounded-xl text-[11px] font-semibold text-[var(--color-sidebar-text)] hover:text-[var(--color-text-primary)] hover:bg-[var(--color-sidebar-hover-bg)] border border-[var(--color-border)] shadow-xs transition-colors duration-200 ${collapsedMode ? 'justify-center p-2.5' : 'px-3 py-2 justify-between'
               }`}
           >
             <div className="flex items-center gap-2">
@@ -520,7 +520,7 @@ export default function OwnerSidebar({
 
           {/* Off-canvas sidebar */}
           <aside
-            className="relative flex flex-col w-[280px] max-w-[85vw] bg-[var(--color-sidebar-bg)] h-full shadow-2xl border-r border-[#D5D8CA] dark:border-[#2A2F3D] z-50 animate-slide-in-right overscroll-contain"
+            className="relative flex flex-col w-[280px] max-w-[85vw] bg-[var(--color-sidebar-bg)] h-full shadow-sm border-r border-[#D5D8CA] dark:border-[#2A2F3D] z-50 animate-slide-in-right overscroll-contain"
           >
             {renderHeader(false)}
             {renderNav(false)}

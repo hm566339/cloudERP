@@ -90,7 +90,7 @@ export default function ReportsPage() {
         {/* Sales Reports */}
         <div className="card p-4">
           <div className="flex items-center gap-3 mb-4">
-            <div className="w-10 h-10 rounded-lg bg-indigo-50 dark:bg-indigo-950/40 text-indigo-600 dark:text-indigo-400 flex items-center justify-center">
+            <div className="w-10 h-10 rounded-lg bg-[var(--color-primary-light)] dark:bg-[var(--color-primary-light)] text-[var(--color-primary)] dark:text-[var(--color-primary)] flex items-center justify-center">
               <TrendingUp size={20} />
             </div>
             <h3 className="font-bold text-zinc-900 dark:text-zinc-100">Sales & CRM</h3>

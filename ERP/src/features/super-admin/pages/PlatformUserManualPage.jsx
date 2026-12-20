@@ -319,7 +319,7 @@ export default function PlatformUserManualPage() {
     return (
       <div key={folder.id} className="select-none">
         <div
-          className={`group flex items-center justify-between gap-1 px-2 py-1.5 rounded-lg cursor-pointer text-xs transition-colors ${
+          className={`focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40 group flex items-center justify-between gap-1 px-2 py-1.5 rounded-lg cursor-pointer text-xs transition-colors ${
             isSelectedFolder
               ? 'bg-[var(--color-primary-light)] text-[var(--color-primary)] font-semibold'
               : 'text-[var(--color-text-primary)] hover:bg-[var(--color-surface-2)]'
@@ -329,7 +329,10 @@ export default function PlatformUserManualPage() {
             setSelectedFolderId(folder.id);
             toggleFolderExpand(folder.id);
           }}
-        >
+         role="button" tabIndex={0} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); (() => {
+            setSelectedFolderId(folder.id);
+            toggleFolderExpand(folder.id);
+          })(e); } }}>
           <div className="flex items-center gap-1.5 min-w-0">
             {isExpanded ? <ChevronDown size={13} className="shrink-0" /> : <ChevronRight size={13} className="shrink-0" />}
             {isExpanded ? <FolderOpen size={14} className="shrink-0 text-[var(--color-primary)]" /> : <Folder size={14} className="shrink-0 text-[var(--color-text-muted)]" />}
@@ -395,7 +398,7 @@ export default function PlatformUserManualPage() {
                   </span>
                   {file.status === 'DRAFT' && (
                     <span
-                      className={`text-[9px] px-1.5 py-0.5 rounded uppercase font-bold ${
+                      className={`text-[10px] px-1.5 py-0.5 rounded uppercase font-bold ${
                         isSelectedFile ? 'bg-white/20 text-white' : 'bg-amber-500/15 text-amber-600'
                       }`}
                     >
@@ -524,7 +527,7 @@ export default function PlatformUserManualPage() {
               {/* File Metadata Header */}
               <div className="grid grid-cols-1 md:grid-cols-12 gap-3 pb-3 border-b border-[var(--color-border)]">
                 <div className="md:col-span-5">
-                  <label className="block text-[10.5px] font-semibold text-[var(--color-text-muted)] uppercase mb-1">
+                  <label className="block text-xs font-semibold text-[var(--color-text-muted)] uppercase mb-1">
                     Page Title
                   </label>
                   <input
@@ -535,7 +538,7 @@ export default function PlatformUserManualPage() {
                   />
                 </div>
                 <div className="md:col-span-3">
-                  <label className="block text-[10.5px] font-semibold text-[var(--color-text-muted)] uppercase mb-1">
+                  <label className="block text-xs font-semibold text-[var(--color-text-muted)] uppercase mb-1">
                     Module / Folder Path
                   </label>
                   <input
@@ -547,7 +550,7 @@ export default function PlatformUserManualPage() {
                   />
                 </div>
                 <div className="md:col-span-2">
-                  <label className="block text-[10.5px] font-semibold text-[var(--color-text-muted)] uppercase mb-1">
+                  <label className="block text-xs font-semibold text-[var(--color-text-muted)] uppercase mb-1">
                     Status
                   </label>
                   <select
@@ -560,7 +563,7 @@ export default function PlatformUserManualPage() {
                   </select>
                 </div>
                 <div className="md:col-span-2">
-                  <label className="block text-[10.5px] font-semibold text-[var(--color-text-muted)] uppercase mb-1">
+                  <label className="block text-xs font-semibold text-[var(--color-text-muted)] uppercase mb-1">
                     Sort Order
                   </label>
                   <input
@@ -571,7 +574,7 @@ export default function PlatformUserManualPage() {
                   />
                 </div>
                 <div className="md:col-span-12">
-                  <label className="block text-[10.5px] font-semibold text-[var(--color-text-muted)] uppercase mb-1">
+                  <label className="block text-xs font-semibold text-[var(--color-text-muted)] uppercase mb-1">
                     Summary
                   </label>
                   <input
@@ -661,7 +664,7 @@ export default function PlatformUserManualPage() {
         <div className="fixed inset-0 z-50 bg-black/40 backdrop-blur-xs flex items-center justify-center p-4">
           <form
             onSubmit={handleSaveFolderModal}
-            className="w-full max-w-md bg-[var(--color-surface)] border border-[var(--color-border)] rounded-2xl p-5 shadow-2xl space-y-4"
+            className="w-full max-w-md bg-[var(--color-surface)] border border-[var(--color-border)] rounded-2xl p-5 shadow-sm space-y-4"
           >
             <h3 className="text-sm font-bold text-[var(--color-text-primary)]">
               {folderModal.mode === 'create'

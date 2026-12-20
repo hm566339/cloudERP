@@ -60,9 +60,9 @@ export default function ActivitiesPage() {
         }
       />
 
-      <div className="flex-1 p-6 overflow-y-auto flex flex-col gap-5 min-h-0">
+      <div className="flex-1 p-0 overflow-y-auto flex flex-col gap-0 min-h-0">
         {/* Filter toolbar */}
-        <div className="bg-white dark:bg-[#161922] p-4 rounded-xl border border-zinc-200 dark:border-[#2A2F3D] shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-3 shrink-0">
+        <div className="bg-white dark:bg-[#161922] p-4 rounded-none border border-zinc-200 dark:border-[#2A2F3D] flex flex-col sm:flex-row sm:items-center justify-between gap-3 shrink-0">
           <div className="flex flex-wrap items-center gap-3">
             <div className="flex items-center gap-2">
               <span className="text-[10px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5]">Activity Type</span>
@@ -99,7 +99,7 @@ export default function ActivitiesPage() {
             type="button"
             onClick={() => refetch()}
             disabled={isFetching}
-            className="h-8 px-3 text-[10.4px] font-semibold text-zinc-600 dark:text-[#A0A6B5] hover:text-zinc-900 dark:hover:text-[#E6E8EE] bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-lg hover:bg-zinc-50 dark:hover:bg-[#222736] transition-all flex items-center gap-1.5 active:scale-95 shadow-2xs cursor-pointer"
+            className="h-8 px-3 text-xs font-semibold text-zinc-600 dark:text-[#A0A6B5] hover:text-zinc-900 dark:hover:text-[#E6E8EE] bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-lg hover:bg-zinc-50 dark:hover:bg-[#222736] transition-colors flex items-center gap-1.5 active:scale-95 shadow-2xs cursor-pointer"
             title="Refresh Timeline"
           >
             <RefreshCw size={13} className={isFetching ? 'animate-spin' : ''} />
@@ -107,7 +107,7 @@ export default function ActivitiesPage() {
           </button>
         </div>
 
-        <div className="bg-white dark:bg-[#161922] p-6 rounded-xl border border-zinc-200 dark:border-[#2A2F3D] shadow-sm flex-1">
+        <div className="bg-white dark:bg-[#161922] p-0 rounded-none border border-zinc-200 dark:border-[#2A2F3D] flex-1">
           {isLoading ? (
             <div className="p-12 text-center text-xs text-zinc-400">Loading activity timeline...</div>
           ) : activities.length === 0 ? (
@@ -136,7 +136,7 @@ export default function ActivitiesPage() {
                   iconBg = 'bg-emerald-500/10 text-emerald-500';
                 } else if (a.activityType === 'EMAIL') {
                   Icon = Mail;
-                  iconBg = 'bg-purple-500/10 text-purple-500';
+                  iconBg = 'bg-[var(--color-primary-light)] text-[var(--color-primary)]';
                 }
 
                 const linkedType = (a.relatedEntityType || a.entityType || '').toUpperCase();

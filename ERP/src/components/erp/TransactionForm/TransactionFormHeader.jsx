@@ -10,7 +10,7 @@ export default function TransactionFormHeader({ config, values, errors, onChange
         <div className="flex flex-col min-w-0">
           <h1 className="text-sm sm:text-base font-bold text-zinc-800 dark:text-[#E6E8EE] truncate">{header.title || config.title}</h1>
           {(header.subtitle || config.subtitle) && (
-            <p className="text-[9px] text-zinc-500 dark:text-[#A0A6B5] font-medium truncate">{header.subtitle || config.subtitle}</p>
+            <p className="text-[10px] text-zinc-500 dark:text-[#A0A6B5] font-medium truncate">{header.subtitle || config.subtitle}</p>
           )}
         </div>
         {onClose && (

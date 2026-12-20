@@ -562,12 +562,12 @@ export default function CreateDeliveryChallanModal({ isOpen, onClose, companyId,
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-zinc-900/40 backdrop-blur-sm">
-      <div className="bg-white dark:bg-[#161922] border border-transparent dark:border-[#2A2F3D] rounded-xl shadow-xl w-full max-w-4xl lg:max-w-5xl flex flex-col max-h-[90vh] animate-in zoom-in-95 duration-200">
+      <div className="bg-white dark:bg-[#161922] border border-transparent dark:border-[#2A2F3D] rounded-xl shadow-sm w-full max-w-4xl lg:max-w-5xl flex flex-col max-h-[90vh] animate-in zoom-in-95 duration-200">
         
         {/* Header */}
         <div className="px-6 py-4 border-b border-zinc-200 dark:border-[#2A2F3D] flex items-center justify-between bg-zinc-50/50 dark:bg-[#1D212C] rounded-t-xl shrink-0">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-lg bg-indigo-50 dark:bg-blue-500/10 flex items-center justify-center border border-indigo-100 dark:border-blue-500/20 text-indigo-600 dark:text-[#4C8DFF]">
+            <div className="w-10 h-10 rounded-lg bg-[var(--color-primary-light)] dark:bg-blue-500/10 flex items-center justify-center border border-[var(--color-primary)]/40 dark:border-blue-500/20 text-[var(--color-primary)] dark:text-[#4C8DFF]">
               <Truck size={20} />
             </div>
             <div>
@@ -617,6 +617,7 @@ export default function CreateDeliveryChallanModal({ isOpen, onClose, companyId,
               {/* Confirmed SO List Table */}
               <div className="border border-zinc-200 dark:border-[#2A2F3D] rounded-lg overflow-hidden bg-white dark:bg-[#161922] shadow-2xs">
                 <div className="max-h-[380px] overflow-y-auto">
+                  <div className="erp-table-container">
                   <table className="w-full text-left text-xs border-collapse">
                     <thead className="bg-zinc-50/80 dark:bg-[#1D212C] sticky top-0 border-b border-zinc-200 dark:border-[#2A2F3D] z-10">
                       <tr>
@@ -650,7 +651,7 @@ export default function CreateDeliveryChallanModal({ isOpen, onClose, companyId,
                           <tr 
                             key={o.id} 
                             onClick={() => handleSelectOrder(o)}
-                            className="hover:bg-indigo-50/40 dark:hover:bg-[#222736] cursor-pointer transition-colors group"
+                            className="hover:bg-[var(--color-primary-light)]/40 dark:hover:bg-[#222736] cursor-pointer transition-colors group"
                           >
                             <td className="p-3 font-mono font-semibold text-zinc-900 dark:text-[#E6E8EE]">
                               {o.soNumber || o.orderNumber || o.id?.slice(0, 8)}
@@ -670,7 +671,7 @@ export default function CreateDeliveryChallanModal({ isOpen, onClose, companyId,
                               <button
                                 type="button"
                                 onClick={(e) => { e.stopPropagation(); handleSelectOrder(o); }}
-                                className="px-2.5 py-1 text-xs font-semibold text-indigo-600 dark:text-[#4C8DFF] bg-indigo-50 dark:bg-blue-500/10 hover:bg-indigo-100 dark:hover:bg-blue-500/20 rounded-md transition-colors flex items-center gap-1 ml-auto"
+                                className="px-2.5 py-1 text-xs font-semibold text-[var(--color-primary)] dark:text-[#4C8DFF] bg-[var(--color-primary-light)] dark:bg-blue-500/10 hover:bg-[var(--color-primary-light)] dark:hover:bg-blue-500/20 rounded-md transition-colors flex items-center gap-1 ml-auto"
                               >
                                 <span>Select</span>
                                 <ChevronRight size={13} />
@@ -681,6 +682,7 @@ export default function CreateDeliveryChallanModal({ isOpen, onClose, companyId,
                       )}
                     </tbody>
                   </table>
+                  </div>
                 </div>
               </div>
             </div>
@@ -702,19 +704,19 @@ export default function CreateDeliveryChallanModal({ isOpen, onClose, companyId,
               {/* Order Summary Cards */}
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div className="bg-white dark:bg-[#161922] p-3.5 rounded-lg border border-zinc-200 dark:border-[#2A2F3D] shadow-2xs">
-                  <p className="text-[9px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#6B7184] mb-1">Customer</p>
+                  <p className="text-[10px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#6B7184] mb-1">Customer</p>
                   <p className="text-sm font-semibold text-zinc-900 dark:text-[#E6E8EE] truncate">
                     {fullOrder?.customerName || fullOrder?.customer?.name || '—'}
                   </p>
                 </div>
                 <div className="bg-white dark:bg-[#161922] p-3.5 rounded-lg border border-zinc-200 dark:border-[#2A2F3D] shadow-2xs">
-                  <p className="text-[9px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#6B7184] mb-1">Date</p>
+                  <p className="text-[10px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#6B7184] mb-1">Date</p>
                   <p className="text-sm font-semibold text-zinc-900 dark:text-[#E6E8EE]">
                     {fmtDate(fullOrder?.soDate || fullOrder?.orderDate)}
                   </p>
                 </div>
                 <div className="bg-white dark:bg-[#161922] p-3.5 rounded-lg border border-zinc-200 dark:border-[#2A2F3D] shadow-2xs">
-                  <p className="text-[9px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#6B7184] mb-1">Status</p>
+                  <p className="text-[10px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#6B7184] mb-1">Status</p>
                   <span className="badge badge-success inline-flex items-center gap-1">
                     <CheckCircle size={12} /> Confirmed
                   </span>
@@ -726,7 +728,7 @@ export default function CreateDeliveryChallanModal({ isOpen, onClose, companyId,
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <div>
                     <label htmlFor="step2-warehouse-select" className="text-xs font-bold text-zinc-800 dark:text-[#E6E8EE] uppercase tracking-wider flex items-center gap-1.5">
-                      <Warehouse size={15} className="text-indigo-600 dark:text-[#4C8DFF]" />
+                      <Warehouse size={15} className="text-[var(--color-primary)] dark:text-[#4C8DFF]" />
                       Dispatch Warehouse <span className="text-red-500">*</span>
                     </label>
                     <p className="text-[11px] text-zinc-500 dark:text-[#6B7184] mt-0.5">
@@ -762,7 +764,7 @@ export default function CreateDeliveryChallanModal({ isOpen, onClose, companyId,
                         value={selectedWarehouseId}
                         onChange={handleWarehouseChange}
                         disabled={isSubmittingInProgress}
-                        className={`w-full px-3 py-2 text-sm rounded-lg border bg-white dark:bg-[#1D212C] text-zinc-800 dark:text-[#E6E8EE] font-medium transition-all outline-none ${
+                        className={`w-full px-3 py-2 text-sm rounded-lg border bg-white dark:bg-[#1D212C] text-zinc-800 dark:text-[#E6E8EE] font-medium transition-colors outline-none ${
                           !selectedWarehouseId && validationErrors.length > 0
                             ? 'border-red-400 bg-red-50/30 focus:border-red-500 focus:ring-1 focus:ring-red-500'
                             : 'border-zinc-300 dark:border-[#2A2F3D] focus:border-zinc-400 focus:ring-1 focus:ring-zinc-900/10'
@@ -919,7 +921,7 @@ export default function CreateDeliveryChallanModal({ isOpen, onClose, companyId,
                                 <span className="text-xs text-zinc-400 dark:text-[#6B7184] italic">Select warehouse</span>
                               ) : isLoadingLocations || isLoadingStock ? (
                                 <span className="text-xs text-zinc-400 dark:text-[#6B7184] flex items-center gap-1">
-                                  <div className="w-3 h-3 border-2 border-indigo-500 border-t-transparent rounded-full animate-spin" />
+                                  <div className="w-3 h-3 border-2 border-[var(--color-primary)]/40 border-t-transparent rounded-full animate-spin" />
                                   <span className="text-[11px]">Loading...</span>
                                 </span>
                               ) : itemLocations.length === 0 ? (
@@ -929,7 +931,7 @@ export default function CreateDeliveryChallanModal({ isOpen, onClose, companyId,
                                   value={it.warehouseLocationId || ''}
                                   onChange={(e) => handleLocationChange(idx, e.target.value)}
                                   disabled={isDisabled || isSubmittingInProgress}
-                                  className={`w-full px-2 py-1 text-xs rounded-md border bg-white dark:bg-[#1D212C] outline-none transition-all truncate ${
+                                  className={`w-full px-2 py-1 text-xs rounded-md border bg-white dark:bg-[#1D212C] outline-none transition-colors truncate ${
                                     isDisabled
                                       ? 'bg-zinc-100 dark:bg-[#222736] border-zinc-200 dark:border-[#2A2F3D] text-zinc-400 dark:text-[#6B7184] cursor-not-allowed'
                                       : isMissingLocation
@@ -964,15 +966,15 @@ export default function CreateDeliveryChallanModal({ isOpen, onClose, companyId,
                                       : isQtyError 
                                         ? 'border-red-300 dark:border-red-500 focus:border-red-500 focus:ring-1 focus:ring-red-500 bg-red-50 dark:bg-red-950/30 text-red-700 dark:text-red-400' 
                                         : 'border-zinc-300 dark:border-[#2A2F3D] focus:border-zinc-400 focus:ring-1 focus:ring-zinc-900/10 bg-white dark:bg-[#1D212C] text-zinc-800 dark:text-[#E6E8EE]'
-                                  } outline-none transition-all`}
+                                  } outline-none transition-colors`}
                                 />
                                 {isExcessStock && (
-                                  <div className="text-[9px] text-red-600 dark:text-red-400 font-semibold mt-0.5 leading-tight text-right break-words max-w-[85px]">
+                                  <div className="text-[10px] text-red-600 dark:text-red-400 font-semibold mt-0.5 leading-tight text-right break-words max-w-[85px]">
                                     &gt; Stock ({it.availableStock})
                                   </div>
                                 )}
                                 {isExcess && !isExcessStock && (
-                                  <div className="text-[9px] text-red-600 dark:text-red-400 font-semibold mt-0.5 leading-tight text-right break-words max-w-[85px]">
+                                  <div className="text-[10px] text-red-600 dark:text-red-400 font-semibold mt-0.5 leading-tight text-right break-words max-w-[85px]">
                                     &gt; Pending ({it.available})
                                   </div>
                                 )}

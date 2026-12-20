@@ -32,7 +32,7 @@ export default function LeaveGroupConfirmModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs">
-      <div className="bg-white dark:bg-[#161922] w-full max-w-sm rounded-xl border border-zinc-200 dark:border-[#2A2F3D] shadow-xl overflow-hidden animate-in fade-in zoom-in-95 duration-150">
+      <div className="bg-white dark:bg-[#161922] w-full max-w-sm rounded-xl border border-zinc-200 dark:border-[#2A2F3D] shadow-sm overflow-hidden animate-in fade-in zoom-in-95 duration-150">
         {/* Header */}
         <div className="flex items-center justify-between px-5 py-3.5 border-b border-zinc-100 dark:border-[#2A2F3D]">
           <div className="flex items-center gap-2 text-amber-600 dark:text-amber-400">

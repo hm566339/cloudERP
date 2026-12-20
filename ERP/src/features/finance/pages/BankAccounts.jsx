@@ -39,7 +39,7 @@ const DEFAULT_COLUMNS = [
 const BankAccountOverview = ({ account }) => {
   const fmt = (n) => (n ?? 0).toLocaleString('en-IN', { minimumFractionDigits: 2 });
   return (
-    <div className="p-5 bg-white dark:bg-[#161922] border border-zinc-100 dark:border-[#2A2F3D] rounded-xl shadow-sm m-4 mb-2 animate-in fade-in slide-in-from-top-2">
+    <div className="p-3 bg-white dark:bg-[#161922] border border-zinc-100 dark:border-[#2A2F3D] rounded-none m-4 mb-2 animate-in fade-in slide-in-from-top-2">
       <div className="flex items-center justify-between mb-4 pb-4 border-b border-zinc-100 dark:border-[#2A2F3D]">
         <div className="flex items-center gap-3">
           <span className="font-mono text-xs font-bold px-2.5 py-1 bg-zinc-100 dark:bg-[#1D212C] text-zinc-800 dark:text-[#E6E8EE] rounded border border-zinc-200 dark:border-[#2A2F3D]">
@@ -303,7 +303,7 @@ export default function BankAccounts() {
       label: 'Account Type',
       sortable: false,
       render: (val, row) => (
-        <span className="px-2 py-1 text-[8.8px] font-semibold rounded-md bg-blue-50 dark:bg-[#4C8DFF]/10 text-blue-700 dark:text-[#4C8DFF] border border-blue-200 dark:border-[#4C8DFF]/30 uppercase">
+        <span className="px-2 py-1 text-[10px] font-semibold rounded-md bg-blue-50 dark:bg-[#4C8DFF]/10 text-blue-700 dark:text-[#4C8DFF] border border-blue-200 dark:border-[#4C8DFF]/30 uppercase">
           {row.accountType}
         </span>
       )
@@ -407,7 +407,7 @@ export default function BankAccounts() {
       permission: { module: 'BANKING', action: 'UPDATE' },
       onClick: (row) => { setSelectedAccount(row); setIsEditModalOpen(true); },
       tooltip: 'Edit Account',
-      className: 'hover:text-indigo-600 dark:hover:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-indigo-500/10'
+      className: 'hover:text-[var(--color-primary)] dark:hover:text-[var(--color-primary)] hover:bg-[var(--color-primary-light)] dark:hover:bg-[var(--color-primary-light)]'
     },
     {
       key: 'ledger',
@@ -491,7 +491,7 @@ export default function BankAccounts() {
   ];
 
   return (
-    <div className="flex flex-col h-full bg-zinc-50/50 dark:bg-[#0F1117]">
+    <div className="flex flex-col h-full bg-zinc-50/50 dark:bg-[#0F1117] min-w-0 min-h-0">
       <PageHeader
         title="Bank Accounts"
         description="Manage company bank accounts and balances"
@@ -518,7 +518,7 @@ export default function BankAccounts() {
         </RequirePermission>
       </PageHeader>
 
-      <div className="flex-1 p-6 overflow-hidden flex flex-col">
+ <div className="flex-1 overflow-hidden flex flex-col min-w-0 min-h-0">
         <DataTable
           selectable
           selectedRows={selectedRows}

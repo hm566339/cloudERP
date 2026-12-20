@@ -78,7 +78,7 @@ export default function OrgLocalizationView({
   const sampleTime = timeFormat === '12h' ? '08:30 PM' : '20:30';
 
   return (
-          <div className="flex flex-col h-full bg-zinc-50/50 dark:bg-[#0F1117]">
+          <div className="flex flex-col h-full bg-[var(--color-surface)]">
             <PageHeader
               title="Localization & Formats"
               description="Configure default language, timezone, currency, and date formats across the organization"
@@ -105,10 +105,10 @@ export default function OrgLocalizationView({
         </PageHeader>
 
             {/* Main Content Area */}
-            <div className="flex-1 p-6 overflow-y-auto space-y-6 w-full">
+            <div className="flex-1 p-0 overflow-y-auto space-y-0 w-full">
               <form onSubmit={handleSubmit} className="space-y-6">
                 {/* Card 1: Regional & Language */}
-                <div className="bg-white dark:bg-[#161922] p-6 rounded-2xl border border-zinc-200 dark:border-[#2A2F3D] shadow-xs space-y-4">
+                <div className="bg-white dark:bg-[#161922] p-3 rounded-none border border-zinc-200 dark:border-[#2A2F3D] space-y-4">
                   <h3 className="text-sm font-bold text-zinc-900 dark:text-zinc-100 uppercase tracking-wider pb-3 border-b border-zinc-100 dark:border-zinc-800">
                     Language & Regional Standards
                   </h3>
@@ -182,7 +182,7 @@ export default function OrgLocalizationView({
                   </div>
 
                     {/* Card 2: Formats & Currency */}
-                    <div className="bg-white dark:bg-[#161922] p-6 rounded-2xl border border-zinc-200 dark:border-[#2A2F3D] shadow-xs space-y-4">
+                    <div className="bg-white dark:bg-[#161922] p-3 rounded-none border border-zinc-200 dark:border-[#2A2F3D] space-y-4">
                       <h3 className="text-sm font-bold text-zinc-900 dark:text-zinc-100 uppercase tracking-wider pb-3 border-b border-zinc-100 dark:border-zinc-800">
                         Date, Time & Financial Formats
                       </h3>
@@ -267,22 +267,22 @@ export default function OrgLocalizationView({
                     </div>
 
                       {/* Live Preview Card */}
-                      <div className="bg-white dark:bg-[#161922] p-6 rounded-2xl border border-zinc-200 dark:border-[#2A2F3D] shadow-xs space-y-3">
-                        <h3 className="text-sm font-bold text-zinc-900 dark:text-zinc-100 uppercase tracking-wider pb-2 border-b border-zinc-100 dark:border-zinc-800">
+                      <div className="bg-[var(--color-surface)] rounded-none border-t border-[var(--color-border)]">
+                        <h3 className="px-3 py-2 text-xs font-semibold text-[var(--color-text-primary)] uppercase tracking-wider border-b border-[var(--color-border)] bg-[var(--color-surface-2)]/60">
                           Live Formatting Preview
                         </h3>
-                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
-                          <div className="p-3 bg-zinc-50 dark:bg-zinc-900 rounded-xl space-y-1">
-                            <span className="font-bold text-zinc-500 uppercase tracking-wider">Formatted Date</span>
-                            <p className="font-mono text-sm font-bold text-zinc-900 dark:text-zinc-100">{sampleDate}</p>
+                        <div className="grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-[var(--color-border)] text-xs">
+                          <div className="p-3 space-y-0.5">
+                            <span className="text-[11px] font-medium text-[var(--color-text-muted)] uppercase tracking-wider">Formatted Date</span>
+                            <p className="font-mono text-sm font-semibold text-[var(--color-text-primary)]">{sampleDate}</p>
                           </div>
-                          <div className="p-3 bg-zinc-50 dark:bg-zinc-900 rounded-xl space-y-1">
-                            <span className="font-bold text-zinc-500 uppercase tracking-wider">Formatted Time</span>
-                            <p className="font-mono text-sm font-bold text-zinc-900 dark:text-zinc-100">{sampleTime}</p>
+                          <div className="p-3 space-y-0.5">
+                            <span className="text-[11px] font-medium text-[var(--color-text-muted)] uppercase tracking-wider">Formatted Time</span>
+                            <p className="font-mono text-sm font-semibold text-[var(--color-text-primary)]">{sampleTime}</p>
                           </div>
-                          <div className="p-3 bg-zinc-50 dark:bg-zinc-900 rounded-xl space-y-1">
-                            <span className="font-bold text-zinc-500 uppercase tracking-wider">Sample Amount</span>
-                            <p className="font-mono text-sm font-bold text-emerald-600 dark:text-emerald-400">{sampleAmount}</p>
+                          <div className="p-3 space-y-0.5">
+                            <span className="text-[11px] font-medium text-[var(--color-text-muted)] uppercase tracking-wider">Sample Amount</span>
+                            <p className="font-mono text-sm font-semibold text-emerald-600 dark:text-emerald-400">{sampleAmount}</p>
                           </div>
                         </div>
                       </div>

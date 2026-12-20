@@ -38,7 +38,7 @@ export default function LandingSecurity() {
             <Shield size={13} className="text-[#344454] dark:text-[#34B68A]" />
             <span>Multi-Tenant & Security Architecture</span>
           </span>
-          <h2 className="text-3xl sm:text-4xl lg:text-5xl font-display font-black text-[#344454] dark:text-white tracking-tight">
+          <h2 className="text-3xl sm:text-4xl lg:text-5xl font-display font-bold text-[#344454] dark:text-white tracking-tight">
             Enterprise Multi-Company Isolation & Governance
           </h2>
           <p className="text-sm sm:text-base text-[#475768] dark:text-[#8B9BB4] mt-4 leading-relaxed">
@@ -49,7 +49,7 @@ export default function LandingSecurity() {
 
         {/* Multi-Company Visual Hierarchy Card with Animated Cross-Entity Synchronization */}
         <RevealOnScroll>
-        <div className="mb-16 rounded-3xl bg-[#F6F8FA] dark:bg-[#1C1F24] border border-[#CBD3DC] dark:border-[#343A43] p-6 sm:p-10 shadow-lg dark:shadow-none">
+        <div className="mb-16 rounded-2xl bg-[#F6F8FA] dark:bg-[#1C1F24] border border-[#CBD3DC] dark:border-[#343A43] p-6 sm:p-10 shadow-lg dark:shadow-none">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
             {/* Left: Explanation */}
             <div className="lg:col-span-5 space-y-4">
@@ -102,7 +102,7 @@ export default function LandingSecurity() {
               <button
                 type="button"
                 onClick={() => setSelectedEntity('hq')}
-                className={`w-full text-left p-4 rounded-xl bg-[#F6F8FA] dark:bg-[#22262C] flex items-center justify-between shadow-xs relative overflow-hidden transition-all cursor-pointer ${
+                className={`w-full text-left p-4 rounded-xl bg-[#F6F8FA] dark:bg-[#22262C] flex items-center justify-between shadow-xs relative overflow-hidden transition-colors cursor-pointer ${
                   selectedEntity === 'hq'
                     ? 'border-2 border-[#344454] dark:border-[#34B68A] ring-2 ring-[#34B68A]/15'
                     : 'border border-[#CBD3DC] dark:border-[#343A43] hover:border-[#344454]/60 dark:hover:border-[#34B68A]/60'
@@ -175,7 +175,7 @@ export default function LandingSecurity() {
                 <button
                   type="button"
                   onClick={() => setSelectedEntity('mh')}
-                  className={`text-left p-3.5 rounded-xl bg-[#F6F8FA] dark:bg-[#22262C] flex flex-col justify-between transition-all shadow-2xs cursor-pointer ${
+                  className={`text-left p-3.5 rounded-xl bg-[#F6F8FA] dark:bg-[#22262C] flex flex-col justify-between transition-colors shadow-2xs cursor-pointer ${
                     selectedEntity === 'mh'
                       ? 'border-2 border-[#34B68A] dark:border-[#34B68A] ring-2 ring-[#34B68A]/15'
                       : 'border border-[#CBD3DC] dark:border-[#343A43] hover:border-[#344454] dark:hover:border-[#34B68A]'
@@ -192,7 +192,7 @@ export default function LandingSecurity() {
                     <span className="text-[10px] text-[#344454] dark:text-[#34B68A] font-mono bg-[#D8DFE6] dark:bg-[#292E35] px-2 py-0.5 rounded font-semibold border dark:border-[#343A43]">
                       3 Warehouses &bull; Active
                     </span>
-                    <span className="text-[9px] font-mono text-[#6D7E8F] dark:text-[#8B9BB4]">
+                    <span className="text-[10px] font-mono text-[#6D7E8F] dark:text-[#8B9BB4]">
                       {selectedEntity === 'mh' ? 'Active Scope' : 'Entity ID: 101'}
                     </span>
                   </div>
@@ -201,7 +201,7 @@ export default function LandingSecurity() {
                 <button
                   type="button"
                   onClick={() => setSelectedEntity('ka')}
-                  className={`text-left p-3.5 rounded-xl bg-[#F6F8FA] dark:bg-[#22262C] flex flex-col justify-between transition-all shadow-2xs cursor-pointer ${
+                  className={`text-left p-3.5 rounded-xl bg-[#F6F8FA] dark:bg-[#22262C] flex flex-col justify-between transition-colors shadow-2xs cursor-pointer ${
                     selectedEntity === 'ka'
                       ? 'border-2 border-[#34B68A] dark:border-[#34B68A] ring-2 ring-[#34B68A]/15'
                       : 'border border-[#CBD3DC] dark:border-[#343A43] hover:border-[#344454] dark:hover:border-[#34B68A]'
@@ -218,7 +218,7 @@ export default function LandingSecurity() {
                     <span className="text-[10px] text-[#344454] dark:text-[#34B68A] font-mono bg-[#D8DFE6] dark:bg-[#292E35] px-2 py-0.5 rounded font-semibold border dark:border-[#343A43]">
                       Transit Hub &bull; Active
                     </span>
-                    <span className="text-[9px] font-mono text-[#6D7E8F] dark:text-[#8B9BB4]">
+                    <span className="text-[10px] font-mono text-[#6D7E8F] dark:text-[#8B9BB4]">
                       {selectedEntity === 'ka' ? 'Active Scope' : 'Entity ID: 102'}
                     </span>
                   </div>
@@ -243,7 +243,7 @@ export default function LandingSecurity() {
                     </div>
                   </div>
                 </div>
-                <span className="font-mono text-[9px] text-[#34B68A] dark:text-[#34B68A] bg-[#D8DFE6] dark:bg-[#292E35] px-2 py-0.5 rounded border border-[#8B9BB4]/50 dark:border-[#34B68A]/40 font-bold shrink-0">
+                <span className="font-mono text-[10px] text-[#34B68A] dark:text-[#34B68A] bg-[#D8DFE6] dark:bg-[#292E35] px-2 py-0.5 rounded border border-[#8B9BB4]/50 dark:border-[#34B68A]/40 font-bold shrink-0">
                   Encrypted &bull; 0ms Leakage
                 </span>
               </div>
@@ -259,11 +259,11 @@ export default function LandingSecurity() {
             return (
               <div
                 key={index}
-                className="group p-6 rounded-3xl bg-[#F6F8FA] dark:bg-[#1C1F24] border border-[#CBD3DC] dark:border-[#343A43] flex flex-col justify-between hover:border-[#8B9BB4] dark:hover:border-[#34B68A]/60 hover:shadow-lg dark:hover:shadow-[0_15px_35px_rgba(0,0,0,0.5)] hover:-translate-y-1 transition-all duration-200"
+                className="group p-6 rounded-2xl bg-[#F6F8FA] dark:bg-[#1C1F24] border border-[#CBD3DC] dark:border-[#343A43] flex flex-col justify-between hover:border-[#8B9BB4] dark:hover:border-[#34B68A]/60 transition-colors duration-150"
               >
                 <div>
                   <div className="flex items-center justify-between mb-4">
-                    <div className="w-10 h-10 rounded-2xl bg-[#344454] dark:bg-[#292E35] text-white dark:text-[#34B68A] border dark:border-[#343A43] flex items-center justify-center group-hover:scale-105 transition-transform">
+                    <div className="w-10 h-10 rounded-xl bg-[#344454] dark:bg-[#292E35] text-white dark:text-[#34B68A] border dark:border-[#343A43] flex items-center justify-center">
                       <Icon size={20} />
                     </div>
                     <span className="text-[10px] font-mono font-bold text-[#344454] dark:text-[#34B68A] bg-[#D8DFE6] dark:bg-[#292E35] px-2.5 py-0.5 rounded-full border dark:border-[#343A43]">

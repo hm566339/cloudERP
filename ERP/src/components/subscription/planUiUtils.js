@@ -1,7 +1,6 @@
 import React from 'react';
 import {
   CreditCard,
-  Sparkles,
   Briefcase,
   Zap,
   Layers,
@@ -24,7 +23,7 @@ export function formatModuleName(rawName) {
 }
 
 export function getPlanIcon(plan) {
-  if (plan?.isTrial || plan?.code?.includes('TRIAL')) return Sparkles;
+  if (plan?.isTrial || plan?.code?.includes('TRIAL')) return CreditCard;
   if (plan?.code === 'BUSINESS_PLAN' || plan?.name?.toLowerCase().includes('business')) return Briefcase;
   if (plan?.code === 'ENTERPRISE' || plan?.name?.toLowerCase().includes('enterprise')) return Zap;
   if (plan?.code === 'BASIC' || plan?.name?.toLowerCase().includes('basic')) return Layers;

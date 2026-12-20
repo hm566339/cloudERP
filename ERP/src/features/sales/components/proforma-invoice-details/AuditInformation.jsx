@@ -7,14 +7,14 @@ export default function AuditInformation({ createdAt, createdBy, updatedAt, upda
   if (!createdAt && !createdBy && !updatedAt && !updatedBy) return null;
 
   return (
-    <div className="bg-white dark:bg-[#161922] rounded-xl shadow-sm border border-zinc-200 dark:border-[#2A2F3D] overflow-hidden mb-6">
+    <div className="bg-white dark:bg-[#161922] rounded-none border border-zinc-200 dark:border-[#2A2F3D] overflow-hidden mb-6">
       <button 
         onClick={() => setIsExpanded(!isExpanded)}
         className="w-full px-5 py-4 border-b border-zinc-100 dark:border-[#2A2F3D] bg-zinc-50/50 dark:bg-[#1D212C] flex items-center justify-between hover:bg-zinc-50 dark:hover:bg-[#222736] transition-colors"
       >
         <div className="flex items-center gap-2">
           <History size={16} className="text-zinc-400 dark:text-[#6B7184]" />
-          <h3 className="text-[10.4px] font-bold text-zinc-800 dark:text-[#E6E8EE] uppercase tracking-wider">Audit Information</h3>
+          <h3 className="text-xs font-bold text-zinc-800 dark:text-[#E6E8EE] uppercase tracking-wider">Audit Information</h3>
         </div>
         {isExpanded ? <ChevronUp size={16} className="text-zinc-400 dark:text-[#6B7184]" /> : <ChevronDown size={16} className="text-zinc-400 dark:text-[#6B7184]" />}
       </button>

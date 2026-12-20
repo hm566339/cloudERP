@@ -37,7 +37,7 @@ export const renderStatusBadge = (status) => {
   if (s === 'APPROVED') return <span className="px-2.5 py-1 text-xs font-semibold rounded-md border bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-500/10 dark:text-emerald-400 dark:border-emerald-500/20">APPROVED</span>;
   if (s === 'PENDING_APPROVAL') return <span className="px-2.5 py-1 text-xs font-semibold rounded-md border bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-500/10 dark:text-[#F5B544] dark:border-amber-500/20">PENDING APPROVAL</span>;
   if (s === 'CHANGES_REQUESTED') return <span className="px-2.5 py-1 text-xs font-semibold rounded-md border bg-orange-50 text-orange-700 border-orange-200 dark:bg-orange-500/10 dark:text-orange-400 dark:border-orange-500/20">CHANGES REQUESTED</span>;
-  if (s === 'CONVERTED') return <span className="px-2.5 py-1 text-xs font-semibold rounded-md border bg-indigo-50 text-indigo-700 border-indigo-200 dark:bg-indigo-500/10 dark:text-indigo-400 dark:border-indigo-500/20">CONVERTED</span>;
+  if (s === 'CONVERTED') return <span className="px-2.5 py-1 text-xs font-semibold rounded-md border bg-[var(--color-primary-light)] text-[var(--color-primary)] border-[var(--color-primary)]/40 dark:bg-[var(--color-primary-light)] dark:text-[var(--color-primary)] dark:border-[var(--color-primary)]/40">CONVERTED</span>;
   if (s === 'SENT') return <span className="px-2.5 py-1 text-xs font-semibold rounded-md border bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-500/10 dark:text-[#4C8DFF] dark:border-blue-500/20">{s}</span>;
   if (s === 'EXPIRED' || s === 'REJECTED' || s === 'CANCELLED') return <span className="px-2.5 py-1 text-xs font-semibold rounded-md border bg-red-50 text-red-700 border-red-200 dark:bg-red-500/10 dark:text-[#F0616D] dark:border-red-500/20">{s}</span>;
   if (s === 'DRAFT') return <span className="px-2.5 py-1 text-xs font-semibold rounded-md border bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-500/10 dark:text-[#F5B544] dark:border-amber-500/20">{s}</span>;
@@ -592,7 +592,7 @@ export default function QuotationsPage() {
         <div>
           <div className="font-semibold text-zinc-900 dark:text-[#E6E8EE]">{row.customer?.customerName || row.customerName || '—'}</div>
           {(row.customer?.customerCode || row.customerCode) && (
-            <div className="text-[8.8px] text-zinc-500 dark:text-[#6B7184] mt-0.5">{row.customer?.customerCode || row.customerCode}</div>
+            <div className="text-[10px] text-zinc-500 dark:text-[#6B7184] mt-0.5">{row.customer?.customerCode || row.customerCode}</div>
           )}
         </div>
       )
@@ -717,7 +717,7 @@ export default function QuotationsPage() {
       'aria-label': 'View Quotation',
       icon: <Eye size={14} />,
       onClick: () => navigate(q.id),
-      className: 'text-zinc-600 hover:text-indigo-600'
+      className: 'text-zinc-600 hover:text-[var(--color-primary)]'
     },
     {
       key: 'audit',
@@ -838,7 +838,7 @@ export default function QuotationsPage() {
     'aria-label': `View Linked Proforma Invoice ${quotationToPiMap[q.id].piNumber || ''}`,
     icon: <Clock size={14} />,
     onClick: () => navigate(`/accounts/transactions/proforma-invoices/${quotationToPiMap[q.id].piId}`),
-    className: 'text-violet-600 hover:text-violet-700'
+    className: 'text-[var(--color-primary)] hover:text-[var(--color-primary)]'
   }
 ] : []),
       ...(quotationToSoMap[q.id] ? [
@@ -879,7 +879,7 @@ const [visibleColumns, setVisibleColumns] = useState(() => {
 });
 
 return (
-  <div className="flex flex-col h-full bg-[var(--color-bg-base)] dark:bg-[var(--color-bg-base)] animate-in fade-in">
+  <div className="flex flex-col h-full bg-[var(--color-bg-base)] dark:bg-[var(--color-bg-base)] animate-in fade-in min-w-0 min-h-0">
     {/* Top Header */}
     <PageHeader
       title="Quotations"
@@ -900,7 +900,7 @@ return (
     <ModuleTabs tabs={salesTabs} />
 
     {/* Main Content Area */}
-    <div className="flex-1 p-6 overflow-hidden flex flex-col">
+ <div className="flex-1 overflow-hidden flex flex-col min-w-0 min-h-0">
       <DataTable
         permissionFeature="QUOTATIONS"
         selectable
@@ -1026,7 +1026,7 @@ return (
 
     {isSendEmailModalOpen && quotationToSendEmail && (
       <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 animate-in fade-in" style={{ zIndex: 9999 }}>
-        <div className="bg-white dark:bg-[#1D212C] rounded-xl shadow-xl w-full max-w-md mx-4 animate-in zoom-in-95 border border-zinc-200 dark:border-[#2A2F3D]" onClick={e => e.stopPropagation()}>
+        <div className="bg-white dark:bg-[#1D212C] rounded-xl shadow-sm w-full max-w-md mx-4 animate-in zoom-in-95 border border-zinc-200 dark:border-[#2A2F3D]" onClick={e => e.stopPropagation()}>
           <div className="flex items-center justify-between p-4 border-b border-zinc-100 dark:border-[#2A2F3D]">
             <h3 className="text-base font-bold text-zinc-900 dark:text-[#E6E8EE] flex items-center gap-2"><Mail size={18} className="text-zinc-500 dark:text-[#6B7184]" /> Send Quotation Email</h3>
             <button onClick={() => { setIsSendEmailModalOpen(false); setQuotationToSendEmail(null); }} className="text-zinc-400 hover:text-zinc-600 dark:hover:text-[#E6E8EE] transition-colors">
@@ -1037,15 +1037,15 @@ return (
             <p className="text-sm text-zinc-600 dark:text-[#A0A6B5] mb-4">Are you sure you want to send this quotation again?</p>
             <div className="bg-zinc-50 dark:bg-[#161922] border border-zinc-100 dark:border-[#2A2F3D] rounded-lg p-3 space-y-2 mb-4">
               <div className="flex justify-between">
-                <span className="text-[8.8px] font-semibold text-zinc-500 dark:text-[#6B7184] uppercase">Quotation</span>
+                <span className="text-[10px] font-semibold text-zinc-500 dark:text-[#6B7184] uppercase">Quotation</span>
                 <span className="text-sm font-medium text-zinc-900 dark:text-[#E6E8EE]">{quotationToSendEmail.quotationNumber || '—'}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-[8.8px] font-semibold text-zinc-500 dark:text-[#6B7184] uppercase">Customer</span>
+                <span className="text-[10px] font-semibold text-zinc-500 dark:text-[#6B7184] uppercase">Customer</span>
                 <span className="text-sm font-medium text-zinc-900 dark:text-[#E6E8EE]">{quotationToSendEmail.customer?.customerName || quotationToSendEmail.customerName || '—'}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-[8.8px] font-semibold text-zinc-500 dark:text-[#6B7184] uppercase">Email</span>
+                <span className="text-[10px] font-semibold text-zinc-500 dark:text-[#6B7184] uppercase">Email</span>
                 <span className="text-sm font-medium text-zinc-900 dark:text-[#E6E8EE]">{quotationToSendEmail.customer?.email || quotationToSendEmail.customerEmail || '—'}</span>
               </div>
             </div>

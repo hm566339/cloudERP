@@ -309,7 +309,7 @@ export default function CreateRfqModal({
 
   return createPortal(
     <div className="fixed inset-0 z-[200] flex items-center justify-center p-3 sm:p-6 bg-zinc-950/40 backdrop-blur-xs overflow-hidden animate-in fade-in duration-150">
-      <div className="bg-white dark:bg-card-dark rounded-2xl shadow-2xl w-full max-w-[960px] max-h-[90vh] flex flex-col border border-zinc-200/90 dark:border-border-dark overflow-hidden">
+      <div className="bg-white dark:bg-card-dark rounded-2xl shadow-sm w-full max-w-[960px] max-h-[90vh] flex flex-col border border-zinc-200/90 dark:border-border-dark overflow-hidden">
         
         {/* ── 1. HEADER ── */}
         <div className="flex items-center justify-between px-6 py-4.5 border-b border-zinc-200/80 dark:border-border-dark bg-white dark:bg-card-dark shrink-0 sticky top-0 z-10">
@@ -366,7 +366,7 @@ export default function CreateRfqModal({
               <div className="bg-[#fafafa] rounded-xl border border-zinc-200/80 p-4">
                 <div className="flex items-center gap-2 mb-3">
                   <h3 className="text-xs font-bold text-zinc-800 tracking-wide">Purchase Requisition</h3>
-                  <span className="text-[9px] font-semibold tracking-wider uppercase px-1.5 py-0.5 rounded bg-zinc-200/60 text-zinc-600 border border-zinc-300/50">
+                  <span className="text-[10px] font-semibold tracking-wider uppercase px-1.5 py-0.5 rounded bg-zinc-200/60 text-zinc-600 border border-zinc-300/50">
                     READ-ONLY
                   </span>
                 </div>
@@ -428,7 +428,7 @@ export default function CreateRfqModal({
                         type="date"
                         value={formData.issueDate}
                         onChange={(e) => handleFieldChange('issueDate', e.target.value)}
-                        className={`w-full h-9 px-3 bg-white dark:bg-surface-dark border dark:border-border-dark rounded-lg text-xs text-zinc-800 dark:text-zinc-200 outline-none transition-all ${
+                        className={`w-full h-9 px-3 bg-white dark:bg-surface-dark border dark:border-border-dark rounded-lg text-xs text-zinc-800 dark:text-zinc-200 outline-none transition-colors ${
                           errors.issueDate
                             ? 'border-rose-400 focus:ring-1 focus:ring-rose-200'
                             : 'border-zinc-200 focus:border-zinc-900 focus:ring-1 focus:ring-zinc-900/10'
@@ -451,7 +451,7 @@ export default function CreateRfqModal({
                         value={formData.quotationDeadline}
                         min={formData.issueDate}
                         onChange={(e) => handleFieldChange('quotationDeadline', e.target.value)}
-                        className={`w-full h-9 px-3 bg-white dark:bg-surface-dark border dark:border-border-dark rounded-lg text-xs text-zinc-800 dark:text-zinc-200 outline-none transition-all ${
+                        className={`w-full h-9 px-3 bg-white dark:bg-surface-dark border dark:border-border-dark rounded-lg text-xs text-zinc-800 dark:text-zinc-200 outline-none transition-colors ${
                           errors.quotationDeadline
                             ? 'border-rose-400 focus:ring-1 focus:ring-rose-200'
                             : 'border-zinc-200 focus:border-zinc-900 focus:ring-1 focus:ring-zinc-900/10'
@@ -476,7 +476,7 @@ export default function CreateRfqModal({
                         value={formData.expectedDeliveryDate}
                         min={formData.issueDate}
                         onChange={(e) => handleFieldChange('expectedDeliveryDate', e.target.value)}
-                        className={`w-full h-9 px-3 bg-white dark:bg-surface-dark border dark:border-border-dark rounded-lg text-xs text-zinc-800 dark:text-zinc-200 outline-none transition-all ${
+                        className={`w-full h-9 px-3 bg-white dark:bg-surface-dark border dark:border-border-dark rounded-lg text-xs text-zinc-800 dark:text-zinc-200 outline-none transition-colors ${
                           errors.expectedDeliveryDate
                             ? 'border-rose-400 focus:ring-1 focus:ring-rose-200'
                             : 'border-zinc-200 focus:border-zinc-900 focus:ring-1 focus:ring-zinc-900/10'
@@ -547,7 +547,7 @@ export default function CreateRfqModal({
                       }}
                       onFocus={() => setIsVendorDropdownOpen(true)}
                       placeholder="Search vendors by name or code..."
-                      className={`w-full h-9 pl-9 pr-8 bg-white dark:bg-surface-dark border dark:border-border-dark rounded-lg text-xs text-zinc-800 dark:text-zinc-200 placeholder-zinc-400 outline-none transition-all ${
+                      className={`w-full h-9 pl-9 pr-8 bg-white dark:bg-surface-dark border dark:border-border-dark rounded-lg text-xs text-zinc-800 dark:text-zinc-200 placeholder-zinc-400 outline-none transition-colors ${
                         errors.vendors
                           ? 'border-rose-400 focus:ring-1 focus:ring-rose-200'
                           : 'border-zinc-200 focus:border-zinc-900 focus:ring-1 focus:ring-zinc-900/10'
@@ -587,10 +587,10 @@ export default function CreateRfqModal({
                             <div
                               key={vendor.id}
                               onClick={() => toggleVendor(vendor.id)}
-                              className={`px-3 py-2 cursor-pointer flex items-center justify-between hover:bg-zinc-50 dark:hover:bg-[#222736] transition-colors text-xs ${
+                              className={`focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40 px-3 py-2 cursor-pointer flex items-center justify-between hover:bg-zinc-50 dark:hover:bg-[#222736] transition-colors text-xs ${
                                 isSelected ? 'bg-zinc-50' : ''
                               }`}
-                            >
+                             role="button" tabIndex={0} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); (() => toggleVendor(vendor.id))(e); } }}>
                               <div className="flex items-center gap-2.5 min-w-0">
                                 <div
                                   className={`w-4 h-4 rounded border flex items-center justify-center transition-colors ${
@@ -681,14 +681,14 @@ export default function CreateRfqModal({
                               min="1"
                               value={item.quantity}
                               onChange={(e) => handleItemQuantityChange(idx, e.target.value)}
-                              className={`w-16 h-8 px-2 text-right font-mono bg-white dark:bg-surface-dark border dark:border-border-dark text-zinc-900 dark:text-zinc-100 rounded-lg text-xs outline-none transition-all ${
+                              className={`w-16 h-8 px-2 text-right font-mono bg-white dark:bg-surface-dark border dark:border-border-dark text-zinc-900 dark:text-zinc-100 rounded-lg text-xs outline-none transition-colors ${
                                 errors[`item_${idx}_quantity`]
                                   ? 'border-rose-400 text-rose-600'
                                   : 'border-zinc-200 text-zinc-900 focus:border-zinc-900 focus:ring-1 focus:ring-zinc-900/10'
                               }`}
                             />
                             {errors[`item_${idx}_quantity`] && (
-                              <div className="text-[9px] text-rose-500 mt-0.5 whitespace-nowrap">
+                              <div className="text-[10px] text-rose-500 mt-0.5 whitespace-nowrap">
                                 &gt; 0 req.
                               </div>
                             )}
@@ -705,7 +705,7 @@ export default function CreateRfqModal({
                               value={item.specifications || ''}
                               onChange={(e) => handleSpecificationChange(idx, e.target.value)}
                               placeholder="Enter specifications or remarks..."
-                              className="w-full h-8 px-2.5 bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-lg text-xs text-zinc-800 placeholder-zinc-400 focus:border-zinc-900 focus:ring-1 focus:ring-zinc-900/10 outline-none transition-all"
+                              className="w-full h-8 px-2.5 bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-lg text-xs text-zinc-800 placeholder-zinc-400 focus:border-zinc-900 focus:ring-1 focus:ring-zinc-900/10 outline-none transition-colors"
                             />
                           </td>
                           <td className="py-3 px-3 text-center">
@@ -739,7 +739,7 @@ export default function CreateRfqModal({
                     value={formData.terms}
                     onChange={(e) => handleFieldChange('terms', e.target.value)}
                     placeholder="Enter payment terms, delivery requirements, warranty, etc."
-                    className="w-full p-2.5 bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-lg text-xs text-zinc-800 placeholder-zinc-400 focus:border-zinc-900 focus:ring-1 focus:ring-zinc-900/10 outline-none resize-none transition-all"
+                    className="w-full p-2.5 bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-lg text-xs text-zinc-800 placeholder-zinc-400 focus:border-zinc-900 focus:ring-1 focus:ring-zinc-900/10 outline-none resize-none transition-colors"
                   />
                 </div>
 
@@ -755,7 +755,7 @@ export default function CreateRfqModal({
                     value={formData.notes}
                     onChange={(e) => handleFieldChange('notes', e.target.value)}
                     placeholder="Enter internal notes, reference codes or instructions..."
-                    className="w-full p-2.5 bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-lg text-xs text-zinc-800 placeholder-zinc-400 focus:border-zinc-900 focus:ring-1 focus:ring-zinc-900/10 outline-none resize-none transition-all"
+                    className="w-full p-2.5 bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-lg text-xs text-zinc-800 placeholder-zinc-400 focus:border-zinc-900 focus:ring-1 focus:ring-zinc-900/10 outline-none resize-none transition-colors"
                   />
                 </div>
               </div>
@@ -778,7 +778,7 @@ export default function CreateRfqModal({
               type="button"
               onClick={onClose}
               disabled={isSubmitting}
-              className="h-9 px-4 text-xs font-semibold text-zinc-700 bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-lg hover:bg-zinc-50 active:bg-zinc-100 transition-all inline-flex items-center justify-center cursor-pointer"
+              className="h-9 px-4 text-xs font-semibold text-zinc-700 bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-lg hover:bg-zinc-50 active:bg-zinc-100 transition-colors inline-flex items-center justify-center cursor-pointer"
             >
               Cancel
             </button>
@@ -786,7 +786,7 @@ export default function CreateRfqModal({
               type="button"
               onClick={handleSubmit}
               disabled={isSubmitting || isPrLoading}
-              className="h-9 px-5 text-xs font-semibold text-white bg-zinc-900 hover:bg-zinc-800 active:scale-[0.98] rounded-lg shadow-xs transition-all inline-flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+              className="h-9 px-5 text-xs font-semibold text-white bg-zinc-900 hover:bg-zinc-800 active:scale-[0.98] rounded-lg shadow-xs transition-colors inline-flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {isSubmitting ? (
                 <>

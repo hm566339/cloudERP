@@ -20,7 +20,7 @@ export default function SummaryCard({ label, icon: Icon, variant = 'primary', va
         </div>
       )}
       <div>
-        <p className="text-[9.6px] font-semibold text-zinc-500 dark:text-[#A0A6B5] uppercase tracking-wider mb-1">{label}</p>
+        <p className="text-[11px] font-semibold text-zinc-500 dark:text-[#A0A6B5] uppercase tracking-wider mb-1">{label}</p>
         <div className="text-2xl font-bold text-zinc-900 dark:text-[#E6E8EE]">{value}</div>
       </div>
     </div>

@@ -20,7 +20,7 @@ import { useRoutePath } from "../../../hooks/useRoutePath";
 /* ─── Sub-components ───────────────────────────────────────────────────────── */
 function InfoRow({ label, value, mono = false, children }) {
   return (
-    <div className="p-3.5 bg-zinc-50/70 rounded-xl border border-zinc-200/80 hover:border-zinc-300 transition-colors">
+    <div className="p-3.5 bg-zinc-50/70 rounded-none border border-zinc-200/80 hover:border-zinc-300 transition-colors">
       <label className="text-[10px] font-bold text-zinc-400 uppercase tracking-wider block mb-1">{label}</label>
       {children ?? (
         <div className={`text-xs font-semibold text-zinc-800 break-all ${mono ? 'font-mono' : ''}`}>{value || '—'}</div>
@@ -45,7 +45,7 @@ function CopyButton({ text, label, dispatch }) {
   return (
     <button
       onClick={handleCopy}
-      className={`p-1.5 rounded-md border transition-all ${
+      className={`p-1.5 rounded-md border transition-colors ${
         copied
           ? 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-800 text-emerald-600 dark:text-emerald-400'
           : 'bg-white dark:bg-[#1D212C] border-zinc-200 dark:border-[#2A2F3D] text-zinc-400 dark:text-[#A0A6B5] hover:text-zinc-700 dark:hover:text-[#E6E8EE] shadow-sm'
@@ -114,12 +114,12 @@ export default function ModuleDetails() {
 
   if (loading && !data) {
     return (
-      <div className="max-w-4xl mx-auto p-6 space-y-6">
+      <div className="max-w-4xl mx-auto p-3 space-y-0">
         <div className="h-8 w-24 bg-zinc-200 rounded animate-pulse" />
-        <div className="h-32 bg-zinc-100 rounded-2xl animate-pulse" />
+        <div className="h-32 bg-zinc-100 rounded-lg animate-pulse" />
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <div className="h-48 bg-zinc-100 rounded-2xl animate-pulse" />
-          <div className="h-48 bg-zinc-100 rounded-2xl animate-pulse" />
+          <div className="h-48 bg-zinc-100 rounded-lg animate-pulse" />
+          <div className="h-48 bg-zinc-100 rounded-lg animate-pulse" />
         </div>
       </div>
     );
@@ -127,7 +127,7 @@ export default function ModuleDetails() {
 
   if (error || !data) {
     return (
-      <div className="max-w-4xl mx-auto p-12 text-center bg-white dark:bg-[#161922] rounded-xl shadow-sm border border-rose-200 dark:border-rose-900/60 mt-10">
+      <div className="max-w-4xl mx-auto p-12 text-center bg-[var(--color-surface)] rounded-none border border-rose-200 dark:border-rose-900/60 mt-10">
         <AlertCircle size={48} className="mx-auto text-rose-400 mb-4" />
         <h2 className="text-xl font-bold text-rose-700 dark:text-rose-400">Failed to Load Module</h2>
         <p className="text-rose-600/80 dark:text-rose-300/80 mt-2 max-w-md mx-auto mb-6">
@@ -174,7 +174,7 @@ export default function ModuleDetails() {
   };
 
   return (
-    <div className="w-full px-5 lg:px-8 py-6 space-y-6 animate-fade-in pb-16">
+    <div className="w-full w-full px-4 sm:px-3 py-2 space-y-3 pb-0">
       {/* ── Breadcrumb & Top Action Bar ── */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <nav className="flex items-center gap-1.5 text-xs text-zinc-400 font-medium">
@@ -209,7 +209,7 @@ export default function ModuleDetails() {
           <button
             type="button"
             onClick={handleToggleStatus}
-            className={`h-8 px-3 rounded-lg text-xs font-semibold border transition-all inline-flex items-center gap-1.5 shadow-2xs ${
+            className={`h-8 px-3 rounded-lg text-xs font-semibold border transition-colors inline-flex items-center gap-1.5 shadow-2xs ${
               isActive
                 ? 'text-amber-700 border-amber-200 bg-amber-50/70 hover:bg-amber-100'
                 : 'text-emerald-700 border-emerald-200 bg-emerald-50/70 hover:bg-emerald-100'
@@ -221,7 +221,7 @@ export default function ModuleDetails() {
           <button
             type="button"
             onClick={handleDelete}
-            className="h-8 px-3 rounded-lg text-xs font-semibold text-rose-700 border border-rose-200 bg-rose-50/70 hover:bg-rose-100 transition-all inline-flex items-center gap-1.5 shadow-2xs"
+            className="h-8 px-3 rounded-lg text-xs font-semibold text-rose-700 border border-rose-200 bg-rose-50/70 hover:bg-rose-100 transition-colors inline-flex items-center gap-1.5 shadow-2xs"
           >
             <Trash2 size={13} />
             <span>Delete</span>
@@ -230,12 +230,12 @@ export default function ModuleDetails() {
       </div>
 
       {/* ── Executive Hero Card ── */}
-      <div className="bg-white dark:bg-[#161922] rounded-2xl border border-zinc-200/90 dark:border-[#2A2F3D] shadow-2xs p-6 space-y-6">
-        <div className="flex flex-col md:flex-row md:items-start justify-between gap-5">
+      <div className="bg-[var(--color-surface)] rounded-none border border-[var(--color-border)] p-4 space-y-0">
+        <div className="flex flex-col md:flex-row md:items-start justify-between gap-4">
           {/* Avatar & Title */}
-          <div className="flex items-start gap-4 sm:gap-5">
-            <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-blue-600 via-indigo-600 to-indigo-700 flex items-center justify-center text-white text-2xl font-black shrink-0 shadow-sm border border-indigo-200 dark:border-indigo-800">
-              <Layers size={28} />
+          <div className="flex items-start gap-3.5">
+            <div className="w-12 h-12 rounded-lg bg-[var(--color-primary)] flex items-center justify-center text-white shrink-0">
+              <Layers size={22} />
             </div>
 
             <div className="space-y-1.5">
@@ -294,7 +294,7 @@ export default function ModuleDetails() {
                   </span>
                 )}
 
-                <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-indigo-700 bg-indigo-50 border border-indigo-200/80 px-2.5 py-0.5 rounded-full">
+                <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[var(--color-primary)] bg-[var(--color-primary-light)] border border-[var(--color-primary)]/40 px-2.5 py-0.5 rounded-full">
                   <Cpu size={12} />
                   System Service
                 </span>
@@ -314,7 +314,7 @@ export default function ModuleDetails() {
 
         {/* ── 4 Executive KPI Metric Cards ── */}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 pt-5 border-t border-zinc-100">
-          <div className="p-3.5 bg-zinc-50/70 rounded-xl border border-zinc-200/70">
+          <div className="p-3.5 bg-zinc-50/70 rounded-none border border-zinc-200/70">
             <span className="text-[10px] font-bold uppercase tracking-wider text-zinc-400 dark:text-[#6B7184] block mb-1">Assigned Workspaces</span>
             <div className="flex items-center justify-between">
               <span className="text-lg font-extrabold text-zinc-900">{usedByCompanies.length}</span>
@@ -323,7 +323,7 @@ export default function ModuleDetails() {
             <span className="text-[10px] text-zinc-500 mt-0.5 block">Active tenant allocations</span>
           </div>
           
-          <div className="p-3.5 bg-zinc-50/70 rounded-xl border border-zinc-200/70">
+          <div className="p-3.5 bg-zinc-50/70 rounded-none border border-zinc-200/70">
             <span className="text-[10px] font-bold uppercase tracking-wider text-zinc-400 dark:text-[#6B7184] block mb-1">Gateway Endpoint</span>
             <div className="flex items-center justify-between">
               <span className="text-xs font-mono font-bold text-zinc-800 truncate max-w-[130px]">{data.host || 'Default Gateway'}</span>
@@ -332,7 +332,7 @@ export default function ModuleDetails() {
             <span className="text-[10px] text-emerald-600 font-medium mt-0.5 block">Online routing</span>
           </div>
 
-          <div className="p-3.5 bg-zinc-50/70 rounded-xl border border-zinc-200/70">
+          <div className="p-3.5 bg-zinc-50/70 rounded-none border border-zinc-200/70">
             <span className="text-[10px] font-bold uppercase tracking-wider text-zinc-400 dark:text-[#6B7184] block mb-1">SSO Auth Status</span>
             <div className="flex items-center justify-between">
               <span className="text-xs font-bold text-zinc-800">{data.clientId ? 'Provisioned' : 'Pending'}</span>
@@ -341,7 +341,7 @@ export default function ModuleDetails() {
             <span className="text-[10px] text-zinc-500 mt-0.5 block">OIDC client binding</span>
           </div>
 
-          <div className="p-3.5 bg-zinc-50/70 rounded-xl border border-zinc-200/70">
+          <div className="p-3.5 bg-zinc-50/70 rounded-none border border-zinc-200/70">
             <span className="text-[10px] font-bold uppercase tracking-wider text-zinc-400 dark:text-[#6B7184] block mb-1">Audit Synchronized</span>
             <div className="flex items-center justify-between">
               <span className="text-xs font-bold text-zinc-800">{data.updatedAt ? new Date(data.updatedAt).toLocaleDateString() : 'Active'}</span>
@@ -353,12 +353,12 @@ export default function ModuleDetails() {
       </div>
 
       {/* ── Content Grid: Configuration & Security ── */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-0">
         
         {/* Left Column: General Configuration & Audit */}
-        <div className="space-y-6">
+        <div className="space-y-0">
           {/* Service Configuration */}
-          <div className="bg-white dark:bg-[#161922] rounded-2xl border border-zinc-200/90 dark:border-[#2A2F3D] shadow-2xs overflow-hidden">
+          <div className="bg-[var(--color-surface)] rounded-none border border-[var(--color-border)] overflow-hidden">
             <div className="p-4 border-b border-zinc-100 dark:border-[#2A2F3D] bg-white dark:bg-[#1D212C] flex items-center gap-2.5">
               <div className="w-8 h-8 rounded-lg bg-blue-50 dark:bg-blue-950/40 text-blue-700 dark:text-blue-400 flex items-center justify-center border border-blue-100 dark:border-blue-900/40">
                 <Globe size={15} />
@@ -368,7 +368,7 @@ export default function ModuleDetails() {
                 <p className="text-[11px] text-zinc-400 dark:text-[#6B7184]">Runtime host specifications and route bindings</p>
               </div>
             </div>
-            <div className="p-5 grid grid-cols-1 gap-3.5">
+            <div className="p-3 grid grid-cols-1 gap-3.5">
               <InfoRow label="Module Name" value={data.name} />
               <InfoRow label="Host URL" value={data.host} mono />
               <InfoRow label="Operational Status">
@@ -381,9 +381,9 @@ export default function ModuleDetails() {
           </div>
 
           {/* Audit & Telemetry */}
-          <div className="bg-white dark:bg-[#161922] rounded-2xl border border-zinc-200/90 dark:border-[#2A2F3D] shadow-2xs overflow-hidden">
+          <div className="bg-[var(--color-surface)] rounded-none border border-[var(--color-border)] overflow-hidden">
             <div className="p-4 border-b border-zinc-100 dark:border-[#2A2F3D] bg-white dark:bg-[#1D212C] flex items-center gap-2.5">
-              <div className="w-8 h-8 rounded-lg bg-indigo-50 dark:bg-indigo-950/40 text-indigo-700 dark:text-indigo-400 flex items-center justify-center border border-indigo-100 dark:border-indigo-900/40">
+              <div className="w-8 h-8 rounded-lg bg-[var(--color-primary-light)] dark:bg-[var(--color-primary-light)] text-[var(--color-primary)] dark:text-[var(--color-primary)] flex items-center justify-center border border-[var(--color-primary)]/40 dark:border-[var(--color-primary)]/40">
                 <Clock size={15} />
               </div>
               <div>
@@ -391,7 +391,7 @@ export default function ModuleDetails() {
                 <p className="text-[11px] text-zinc-400 dark:text-[#6B7184]">Creation timestamps and deployment synchronizations</p>
               </div>
             </div>
-            <div className="p-5 grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <div className="p-3 grid grid-cols-1 sm:grid-cols-2 gap-3.5">
               <InfoRow label="Created At" value={data.createdAt ? new Date(data.createdAt).toLocaleString() : '—'} />
               <InfoRow label="Last Updated" value={data.updatedAt ? new Date(data.updatedAt).toLocaleString() : '—'} />
             </div>
@@ -399,7 +399,7 @@ export default function ModuleDetails() {
         </div>
 
         {/* Right Column: Security & API Credentials */}
-        <div className="bg-white dark:bg-[#161922] rounded-2xl border border-zinc-200/90 dark:border-[#2A2F3D] shadow-2xs overflow-hidden flex flex-col">
+        <div className="bg-[var(--color-surface)] rounded-none border border-[var(--color-border)] overflow-hidden flex flex-col">
           <div className="p-4 border-b border-zinc-100 dark:border-[#2A2F3D] bg-white dark:bg-[#1D212C] flex items-center justify-between">
             <div className="flex items-center gap-2.5">
               <div className="w-8 h-8 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 flex items-center justify-center border border-emerald-100 dark:border-emerald-900/40">
@@ -418,14 +418,14 @@ export default function ModuleDetails() {
             </button>
           </div>
           
-          <div className="p-5 space-y-5 flex-1 flex flex-col justify-center">
+          <div className="p-3 space-y-0 flex-1 flex flex-col justify-center">
             {/* Client ID */}
             <div>
               <div className="flex items-center justify-between mb-1.5">
                 <label className="text-[10px] font-bold text-zinc-400 dark:text-[#6B7184] uppercase tracking-wider">Client ID</label>
               </div>
               <div className="flex items-center gap-2.5">
-                <div className="flex-1 bg-zinc-50/90 dark:bg-[#1D212C] border border-zinc-200/80 dark:border-[#2A2F3D] rounded-xl px-3.5 py-2.5 font-mono text-xs text-zinc-800 dark:text-[#E6E8EE] break-all shadow-inner">
+                <div className="flex-1 bg-zinc-50/90 dark:bg-[#1D212C] border border-zinc-200/80 dark:border-[#2A2F3D] rounded-none px-3.5 py-2.5 font-mono text-xs text-zinc-800 dark:text-[#E6E8EE] break-all shadow-inner">
                   {data.clientId || 'Not generated'}
                 </div>
                 <CopyButton text={data.clientId} label="Client ID" dispatch={dispatch} />
@@ -447,7 +447,7 @@ export default function ModuleDetails() {
               </div>
               
               <div className="flex items-center gap-2.5">
-                <div className="flex-1 bg-zinc-50/90 dark:bg-[#1D212C] border border-zinc-200/80 dark:border-[#2A2F3D] rounded-xl px-3.5 py-2.5 font-mono text-xs text-zinc-800 dark:text-[#E6E8EE] break-all shadow-inner">
+                <div className="flex-1 bg-zinc-50/90 dark:bg-[#1D212C] border border-zinc-200/80 dark:border-[#2A2F3D] rounded-none px-3.5 py-2.5 font-mono text-xs text-zinc-800 dark:text-[#E6E8EE] break-all shadow-inner">
                   {data.clientSecret ? (
                     showSecret ? data.clientSecret : '•'.repeat(40)
                   ) : (
@@ -466,7 +466,7 @@ export default function ModuleDetails() {
       </div>
 
       {/* ── Assigned Companies & Workspaces ── */}
-      <div className="bg-white dark:bg-[#161922] rounded-2xl border border-zinc-200/90 dark:border-[#2A2F3D] shadow-2xs overflow-hidden">
+      <div className="bg-[var(--color-surface)] rounded-none border border-zinc-200/90 dark:border-[#2A2F3D] shadow-2xs overflow-hidden">
         <div className="p-4 border-b border-zinc-100 dark:border-[#2A2F3D] bg-white dark:bg-[#1D212C] flex items-center justify-between">
           <div className="flex items-center gap-2.5">
             <div className="w-8 h-8 rounded-lg bg-zinc-100 dark:bg-[#222736] text-zinc-700 dark:text-[#E6E8EE] flex items-center justify-center border border-zinc-200/80 dark:border-[#2A2F3D]">

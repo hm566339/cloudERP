@@ -41,12 +41,12 @@ export default function SalesInvoiceOverviewTab({
   const canReconcile = canReconcileEInvoiceForInvoice(einvoiceEnabled, eInvoiceInfo);
   const canDownloadPdf = einvoiceEnabled && Boolean(eInvoiceInfo?.irn || eInvoiceInfo?.einvoiceStatus === 'GENERATED');
   return (
-    <div className="space-y-6 max-w-4xl animate-in fade-in slide-in-from-bottom-2">
-      <div className="bg-white dark:bg-[#161922] rounded-xl shadow-sm border border-zinc-200 dark:border-[#2A2F3D] overflow-hidden">
+    <div className="space-y-0 max-w-4xl animate-in fade-in slide-in-from-bottom-2">
+      <div className="bg-[var(--color-surface)] rounded-none border border-zinc-200 dark:border-[#2A2F3D] overflow-hidden">
         <div className="px-5 py-4 border-b border-zinc-100 dark:border-[#2A2F3D] bg-zinc-50/50 dark:bg-[#1D212C]">
-          <h3 className="text-[10.4px] font-bold text-zinc-800 dark:text-[#E6E8EE] uppercase tracking-wider">Invoice Information</h3>
+          <h3 className="text-xs font-bold text-zinc-800 dark:text-[#E6E8EE] uppercase tracking-wider">Invoice Information</h3>
         </div>
-        <div className="p-5 grid grid-cols-1 sm:grid-cols-2 gap-6">
+        <div className="p-3 grid grid-cols-1 sm:grid-cols-2 gap-6">
           {[
             ['Invoice Number', inv.invoiceNumber || inv.invoiceNo],
             ['Invoice Date', inv.invoiceDate],
@@ -66,18 +66,18 @@ export default function SalesInvoiceOverviewTab({
             ['Remarks', inv.remarks],
           ].map(([label, val]) => (
             <div key={label} className="flex flex-col gap-1">
-              <p className="text-[8.8px] font-bold text-zinc-500 dark:text-[#6B7184] uppercase tracking-wider">{label}</p>
+              <p className="text-[10px] font-bold text-zinc-500 dark:text-[#6B7184] uppercase tracking-wider">{label}</p>
               <p className="text-sm font-medium text-zinc-900 dark:text-[#E6E8EE]">{val || '-'}</p>
             </div>
           ))}
         </div>
       </div>
 
-      <div className="bg-white dark:bg-[#161922] rounded-xl shadow-sm border border-zinc-200 dark:border-[#2A2F3D] overflow-hidden">
+      <div className="bg-[var(--color-surface)] rounded-none border border-zinc-200 dark:border-[#2A2F3D] overflow-hidden">
         <div className="px-5 py-4 border-b border-zinc-100 dark:border-[#2A2F3D] bg-zinc-50/50 dark:bg-[#1D212C]">
-          <h3 className="text-[10.4px] font-bold text-zinc-800 dark:text-[#E6E8EE] uppercase tracking-wider">Company Information</h3>
+          <h3 className="text-xs font-bold text-zinc-800 dark:text-[#E6E8EE] uppercase tracking-wider">Company Information</h3>
         </div>
-        <div className="p-5 grid grid-cols-1 sm:grid-cols-2 gap-6">
+        <div className="p-3 grid grid-cols-1 sm:grid-cols-2 gap-6">
           {[
             ['Company Name', companyInfo.companyName || inv.companyName],
             ['Company Code', companyInfo.companyCode || inv.companyCode],
@@ -88,18 +88,18 @@ export default function SalesInvoiceOverviewTab({
             ['Base Currency', companyInfo.baseCurrency || inv.companyBaseCurrency || 'INR'],
           ].map(([label, val]) => (
             <div key={label} className="flex flex-col gap-1">
-              <p className="text-[8.8px] font-bold text-zinc-500 dark:text-[#6B7184] uppercase tracking-wider">{label}</p>
+              <p className="text-[10px] font-bold text-zinc-500 dark:text-[#6B7184] uppercase tracking-wider">{label}</p>
               <p className="text-sm font-medium text-zinc-900 dark:text-[#E6E8EE]">{val || '-'}</p>
             </div>
           ))}
         </div>
       </div>
 
-      <div className="bg-white dark:bg-[#161922] rounded-xl shadow-sm border border-zinc-200 dark:border-[#2A2F3D] overflow-hidden">
+      <div className="bg-[var(--color-surface)] rounded-none border border-zinc-200 dark:border-[#2A2F3D] overflow-hidden">
         <div className="px-5 py-4 border-b border-zinc-100 dark:border-[#2A2F3D] bg-zinc-50/50 dark:bg-[#1D212C]">
-          <h3 className="text-[10.4px] font-bold text-zinc-800 dark:text-[#E6E8EE] uppercase tracking-wider">Customer Information</h3>
+          <h3 className="text-xs font-bold text-zinc-800 dark:text-[#E6E8EE] uppercase tracking-wider">Customer Information</h3>
         </div>
-        <div className="p-5 grid grid-cols-1 sm:grid-cols-2 gap-6">
+        <div className="p-3 grid grid-cols-1 sm:grid-cols-2 gap-6">
           {[
             ['Customer Code', customerInfo.customerCode || inv.customerCode],
             ['Customer Name', customerInfo.customerName || inv.customerName],
@@ -115,7 +115,7 @@ export default function SalesInvoiceOverviewTab({
             ['Payment Terms', customerInfo.paymentTerms || inv.paymentTerms],
           ].map(([label, val]) => (
             <div key={label} className="flex flex-col gap-1">
-              <p className="text-[8.8px] font-bold text-zinc-500 dark:text-[#6B7184] uppercase tracking-wider">{label}</p>
+              <p className="text-[10px] font-bold text-zinc-500 dark:text-[#6B7184] uppercase tracking-wider">{label}</p>
               <p className="text-sm font-medium text-zinc-900 dark:text-[#E6E8EE]">{val || '-'}</p>
             </div>
           ))}
@@ -124,16 +124,16 @@ export default function SalesInvoiceOverviewTab({
 
       {/* Transport & Delivery Information */}
       {(inv.deliveryAddressLine1 || inv.deliveryCity || inv.deliveryState || inv.transporter || inv.transportDocNo || inv.vehicleNo || deliveryInfo.transporter) && (
-        <div className="bg-white dark:bg-[#161922] rounded-xl shadow-sm border border-zinc-200 dark:border-[#2A2F3D] overflow-hidden">
+        <div className="bg-[var(--color-surface)] rounded-none border border-zinc-200 dark:border-[#2A2F3D] overflow-hidden">
           <div className="px-5 py-4 border-b border-zinc-100 dark:border-[#2A2F3D] bg-zinc-50/50 dark:bg-[#1D212C]">
-            <h3 className="text-[10.4px] font-bold text-zinc-800 dark:text-[#E6E8EE] uppercase tracking-wider flex items-center gap-2">
+            <h3 className="text-xs font-bold text-zinc-800 dark:text-[#E6E8EE] uppercase tracking-wider flex items-center gap-2">
               <Truck size={15} className="text-zinc-500 dark:text-[#6B7184]" /> Delivery & Transport Details
             </h3>
           </div>
-          <div className="p-5 grid grid-cols-1 sm:grid-cols-2 gap-6">
+          <div className="p-3 grid grid-cols-1 sm:grid-cols-2 gap-6">
             {(inv.deliveryAddressLine1 || inv.deliveryCity || inv.deliveryState) && (
               <div>
-                <p className="text-[8.8px] font-bold text-zinc-500 dark:text-[#6B7184] uppercase tracking-wider mb-2">Delivery Address</p>
+                <p className="text-[10px] font-bold text-zinc-500 dark:text-[#6B7184] uppercase tracking-wider mb-2">Delivery Address</p>
                 <address className="not-italic text-sm font-medium text-zinc-900 dark:text-[#E6E8EE] leading-6">
                   {inv.deliveryAddressLine1 && <span className="block">{inv.deliveryAddressLine1}</span>}
                   {inv.deliveryAddressLine2 && <span className="block">{inv.deliveryAddressLine2}</span>}
@@ -143,7 +143,7 @@ export default function SalesInvoiceOverviewTab({
               </div>
             )}
             <div>
-              <p className="text-[8.8px] font-bold text-zinc-500 dark:text-[#6B7184] uppercase tracking-wider mb-2">Transport Information</p>
+              <p className="text-[10px] font-bold text-zinc-500 dark:text-[#6B7184] uppercase tracking-wider mb-2">Transport Information</p>
               <dl className="space-y-2">
                 <div>
                   <dt className="text-[8px] font-bold text-zinc-400 dark:text-[#6B7184] uppercase">Transporter</dt>
@@ -164,10 +164,10 @@ export default function SalesInvoiceOverviewTab({
       )}
 
       {/* E-Invoice & E-Way Bill */}
-      <div className="bg-white dark:bg-[#161922] rounded-xl shadow-sm border border-zinc-200 dark:border-[#2A2F3D] overflow-hidden">
+      <div className="bg-[var(--color-surface)] rounded-none border border-zinc-200 dark:border-[#2A2F3D] overflow-hidden">
         <div className="px-5 py-4 border-b border-zinc-100 dark:border-[#2A2F3D] bg-zinc-50/50 dark:bg-[#1D212C] flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
-            <h3 className="text-[10.4px] font-bold text-zinc-800 dark:text-[#E6E8EE] uppercase tracking-wider flex items-center gap-2">
+            <h3 className="text-xs font-bold text-zinc-800 dark:text-[#E6E8EE] uppercase tracking-wider flex items-center gap-2">
               <QrCode size={16} className="text-blue-600 dark:text-[#4C8DFF]" /> E-Invoice & E-Way Bill Information
             </h3>
             <span className={`px-2 py-0.5 rounded-full text-[11px] font-semibold ${STATUS_BADGE_CLASSES[einvMeta.tone] || STATUS_BADGE_CLASSES.neutral}`}>
@@ -181,7 +181,7 @@ export default function SalesInvoiceOverviewTab({
                   type="button"
                   onClick={onGenerateIrn}
                   disabled={isGeneratingIrn}
-                  className="px-2.5 py-1 text-xs font-semibold rounded-md bg-indigo-600 hover:bg-indigo-700 text-white disabled:opacity-50"
+                  className="px-2.5 py-1 text-xs font-semibold rounded-md bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] text-white disabled:opacity-50"
                 >
                   {isGeneratingIrn ? 'Generating...' : (eInvoiceInfo.einvoiceStatus === 'FAILED' ? 'Retry IRN' : 'Generate IRN')}
                 </button>
@@ -218,12 +218,12 @@ export default function SalesInvoiceOverviewTab({
           )}
         </div>
         {eInvoiceInfo.failureReason && (
-          <div className="mx-5 mt-4 p-3 rounded-lg bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800/40 flex items-start gap-2 text-xs text-amber-900 dark:text-amber-200">
+          <div className="mx-5 mt-4 p-3 rounded-none bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800/40 flex items-start gap-2 text-xs text-amber-900 dark:text-amber-200">
             <AlertTriangle size={14} className="mt-0.5 shrink-0" />
             <span>{eInvoiceInfo.failureReason}</span>
           </div>
         )}
-        <div className="p-5 grid grid-cols-1 sm:grid-cols-2 gap-6">
+        <div className="p-3 grid grid-cols-1 sm:grid-cols-2 gap-6">
           {[
             ['IRN', eInvoiceInfo.irn],
             ['Ack Number', eInvoiceInfo.ackNumber || eInvoiceInfo.ackNo],
@@ -232,14 +232,14 @@ export default function SalesInvoiceOverviewTab({
             ['E-Way Bill Validity', eInvoiceInfo.ewbValidity || inv.ewbValidity],
           ].map(([label, val]) => (
             <div key={label} className="flex flex-col gap-1">
-              <p className="text-[8.8px] font-bold text-zinc-500 dark:text-[#6B7184] uppercase tracking-wider">{label}</p>
+              <p className="text-[10px] font-bold text-zinc-500 dark:text-[#6B7184] uppercase tracking-wider">{label}</p>
               <p className="text-sm font-mono font-medium text-zinc-900 dark:text-[#E6E8EE] break-all">{val || '-'}</p>
             </div>
           ))}
           {eInvoiceInfo.signedQrCode && (
             <div className="sm:col-span-2 flex flex-col gap-1.5 pt-2 border-t border-zinc-100 dark:border-[#2A2F3D]">
-              <p className="text-[8.8px] font-bold text-zinc-500 dark:text-[#6B7184] uppercase tracking-wider">Signed QR Code Payload</p>
-              <div className="p-3 rounded-lg bg-zinc-50 dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] flex items-center gap-3">
+              <p className="text-[10px] font-bold text-zinc-500 dark:text-[#6B7184] uppercase tracking-wider">Signed QR Code Payload</p>
+              <div className="p-3 rounded-none bg-zinc-50 dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] flex items-center gap-3">
                 <QrCode size={28} className="text-emerald-600 dark:text-emerald-400 shrink-0" />
                 <p className="text-xs font-mono text-zinc-700 dark:text-[#E6E8EE] break-all line-clamp-3">
                   {eInvoiceInfo.signedQrCode}

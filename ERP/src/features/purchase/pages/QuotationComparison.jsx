@@ -167,7 +167,7 @@ export default function QuotationComparison() {
 
       <div className="flex-1 overflow-y-auto">
         <div className="p-6 space-y-6">
-          <div className="bg-white dark:bg-[#161922] rounded-xl border border-zinc-200 dark:border-[#2A2F3D] shadow-sm p-6">
+          <div className="bg-white dark:bg-[#161922] rounded-none border border-zinc-200 dark:border-[#2A2F3D] p-3">
             <h3 className="text-sm font-bold text-zinc-900 uppercase tracking-wider mb-4 pb-2 border-b border-zinc-100 dark:border-[#2A2F3D]">RFQ Information</h3>
             <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
               <div>
@@ -190,7 +190,7 @@ export default function QuotationComparison() {
           </div>
 
           {error || (quotations.length === 0) ? (
-            <div className="bg-white dark:bg-[#161922] rounded-xl border border-zinc-200 dark:border-[#2A2F3D] shadow-sm p-12 text-center">
+            <div className="bg-white dark:bg-[#161922] rounded-none border border-zinc-200 dark:border-[#2A2F3D] p-12 text-center">
               <Scale className="mx-auto mb-3 text-zinc-300" size={32} />
               <p className="text-sm font-medium text-zinc-700">No supplier quotations are available for this RFQ.</p>
               <p className="text-xs text-zinc-400 mt-1">
@@ -199,7 +199,7 @@ export default function QuotationComparison() {
             </div>
           ) : (
             <>
-              <div className="bg-white dark:bg-[#161922] rounded-xl border border-zinc-200 dark:border-[#2A2F3D] shadow-sm overflow-hidden">
+              <div className="bg-white dark:bg-[#161922] rounded-none border border-zinc-200 dark:border-[#2A2F3D] overflow-hidden">
                 <div className="p-6 pb-4 flex items-center justify-between">
                   <h3 className="text-sm font-bold text-zinc-900 uppercase tracking-wider">Item Price Comparison</h3>
                   <span className="text-[10px] text-zinc-500">{quotations.length} quotation(s)</span>
@@ -208,7 +208,7 @@ export default function QuotationComparison() {
                   <div className="px-6 pb-6">
                     <div className="border border-dashed border-zinc-200 rounded-xl p-6 text-center">
                       <FileText className="mx-auto mb-2 text-zinc-300" size={24} />
-                      <p className="text-[10.4px] font-medium text-zinc-500">
+                      <p className="text-xs font-medium text-zinc-500">
                         Item-level pricing is not present in the quotation response. Totals from each quotation are compared below.
                       </p>
                     </div>
@@ -246,7 +246,7 @@ export default function QuotationComparison() {
                           </tr>
                         ))}
                         <tr className="bg-zinc-50/60">
-                          <td className="px-4 py-3 text-[10.4px] font-bold text-zinc-700 sticky left-0 bg-zinc-50/95 z-10">Taxable Amount</td>
+                          <td className="px-4 py-3 text-xs font-bold text-zinc-700 sticky left-0 bg-zinc-50/95 z-10">Taxable Amount</td>
                           {quotations.map((q, qi) => (
                             <td key={q.id} className={`px-4 py-3 text-right text-xs font-bold text-zinc-900 ${qi === 0 ? 'border-l border-zinc-200' : 'border-l border-zinc-100'}`}>
                               {fmt(q.taxableAmount)}
@@ -254,7 +254,7 @@ export default function QuotationComparison() {
                           ))}
                         </tr>
                         <tr>
-                          <td className="px-4 py-3 text-[10.4px] font-bold text-zinc-700 sticky left-0 bg-white dark:bg-card-dark z-10">Tax</td>
+                          <td className="px-4 py-3 text-xs font-bold text-zinc-700 sticky left-0 bg-white dark:bg-card-dark z-10">Tax</td>
                           {quotations.map((q, qi) => (
                             <td key={q.id} className={`px-4 py-3 text-right text-xs font-medium text-zinc-800 ${qi === 0 ? 'border-l border-zinc-200' : 'border-l border-zinc-100'}`}>
                               {fmt(q.taxAmount)}
@@ -262,7 +262,7 @@ export default function QuotationComparison() {
                           ))}
                         </tr>
                         <tr className="bg-zinc-50/60">
-                          <td className="px-4 py-3 text-[10.4px] font-bold text-zinc-700 sticky left-0 bg-zinc-50/95 z-10">Freight</td>
+                          <td className="px-4 py-3 text-xs font-bold text-zinc-700 sticky left-0 bg-zinc-50/95 z-10">Freight</td>
                           {quotations.map((q, qi) => (
                             <td key={q.id} className={`px-4 py-3 text-right text-xs font-medium text-zinc-800 ${qi === 0 ? 'border-l border-zinc-200' : 'border-l border-zinc-100'}`}>
                               {fmt(q.freight)}
@@ -270,7 +270,7 @@ export default function QuotationComparison() {
                           ))}
                         </tr>
                         <tr>
-                          <td className="px-4 py-3 text-[10.4px] font-bold text-zinc-700 sticky left-0 bg-white dark:bg-card-dark z-10">Discount</td>
+                          <td className="px-4 py-3 text-xs font-bold text-zinc-700 sticky left-0 bg-white dark:bg-card-dark z-10">Discount</td>
                           {quotations.map((q, qi) => (
                             <td key={q.id} className={`px-4 py-3 text-right text-xs font-medium text-rose-600 ${qi === 0 ? 'border-l border-zinc-200' : 'border-l border-zinc-100'}`}>
                               {q.discount ? `-${fmt(q.discount)}` : '-'}
@@ -291,7 +291,7 @@ export default function QuotationComparison() {
                 )}
               </div>
 
-              <div className="bg-white dark:bg-[#161922] rounded-xl border border-zinc-200 dark:border-[#2A2F3D] shadow-sm overflow-hidden">
+              <div className="bg-white dark:bg-[#161922] rounded-none border border-zinc-200 dark:border-[#2A2F3D] overflow-hidden">
                 <div className="p-6 pb-4">
                   <h3 className="text-sm font-bold text-zinc-900 uppercase tracking-wider">Supplier Quotations</h3>
                 </div>

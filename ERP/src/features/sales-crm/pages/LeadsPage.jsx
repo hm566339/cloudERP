@@ -309,7 +309,7 @@ export default function LeadsPage() {
         icon: Edit2,
         onClick: (row) => setEditingLead(row),
         tooltip: 'Edit Lead',
-        className: 'hover:text-indigo-600 hover:bg-indigo-50 dark:hover:bg-indigo-950/40',
+        className: 'hover:text-[var(--color-primary)] hover:bg-[var(--color-primary-light)] dark:hover:bg-[var(--color-primary-light)]',
       });
     }
     if (leadsPerms.canDelete) {
@@ -326,7 +326,7 @@ export default function LeadsPage() {
   }, [crmBase, navigate, leadsPerms.canRead, leadsPerms.canAssign, leadsPerms.canConvert, leadsPerms.canUpdate, leadsPerms.canDelete]);
 
   return (
-    <div className="flex flex-col h-full bg-zinc-50/50 dark:bg-[#0F1117]">
+    <div className="flex flex-col h-full bg-zinc-50/50 dark:bg-[#0F1117] min-w-0 min-h-0">
       <PageHeader
         title="Lead Management"
         description={`Tracking, scoring and converting ${totalElements} commercial leads.`}
@@ -354,7 +354,7 @@ export default function LeadsPage() {
       <ModuleTabs tabs={crmCoreTabs} />
 
       {/* Main Content Area */}
-      <div className="flex-1 p-6 overflow-hidden flex flex-col">
+ <div className="flex-1 overflow-hidden flex flex-col min-w-0 min-h-0">
         <DataTable
           permissionFeature="CRM_LEADS"
           selectable

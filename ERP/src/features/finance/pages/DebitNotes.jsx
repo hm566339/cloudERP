@@ -43,7 +43,7 @@ const DEFAULT_COLUMNS = [
 
 const DebitNoteOverview = ({ debitNote }) => {
   return (
-    <div className="p-5 bg-white dark:bg-[#161922] border border-zinc-100 dark:border-[#2A2F3D] rounded-xl shadow-sm m-4 mb-2 animate-in fade-in slide-in-from-top-2">
+    <div className="p-3 bg-white dark:bg-[#161922] border border-zinc-100 dark:border-[#2A2F3D] rounded-none m-4 mb-2 animate-in fade-in slide-in-from-top-2">
       {/* Header Pill & Title */}
       <div className="flex flex-wrap items-center justify-between gap-4 pb-4 mb-4 border-b border-zinc-100 dark:border-[#2A2F3D]">
         <div className="flex items-center gap-3">
@@ -112,24 +112,24 @@ const getStatusBadge = (status) => {
   switch (status) {
     case 'POSTED':
     case 'APPROVED':
-      return <span className="px-2.5 py-1 text-[8.8px] font-semibold rounded-md border bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-200 dark:border-emerald-500/30">{status}</span>;
+      return <span className="px-2.5 py-1 text-[10px] font-semibold rounded-md border bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-200 dark:border-emerald-500/30">{status}</span>;
     case 'CANCELLED':
     case 'REJECTED':
-      return <span className="px-2.5 py-1 text-[8.8px] font-semibold rounded-md border bg-rose-50 dark:bg-rose-500/10 text-rose-700 dark:text-rose-400 border-rose-200 dark:border-rose-500/30">{status}</span>;
+      return <span className="px-2.5 py-1 text-[10px] font-semibold rounded-md border bg-rose-50 dark:bg-rose-500/10 text-rose-700 dark:text-rose-400 border-rose-200 dark:border-rose-500/30">{status}</span>;
     case 'DRAFT':
     case 'REVERSED':
-      return <span className="px-2.5 py-1 text-[8.8px] font-semibold rounded-md border bg-zinc-50 dark:bg-[#1D212C] text-zinc-600 dark:text-[#A0A6B5] border-zinc-200 dark:border-[#2A2F3D]">{status}</span>;
+      return <span className="px-2.5 py-1 text-[10px] font-semibold rounded-md border bg-zinc-50 dark:bg-[#1D212C] text-zinc-600 dark:text-[#A0A6B5] border-zinc-200 dark:border-[#2A2F3D]">{status}</span>;
     case 'SUBMITTED':
     default:
-      return <span className="px-2.5 py-1 text-[8.8px] font-semibold rounded-md border bg-blue-50 dark:bg-[#4C8DFF]/10 text-blue-700 dark:text-[#4C8DFF] border-blue-200 dark:border-[#4C8DFF]/30">{status || 'UNKNOWN'}</span>;
+      return <span className="px-2.5 py-1 text-[10px] font-semibold rounded-md border bg-blue-50 dark:bg-[#4C8DFF]/10 text-blue-700 dark:text-[#4C8DFF] border-blue-200 dark:border-[#4C8DFF]/30">{status || 'UNKNOWN'}</span>;
   }
 };
 
 const getPostingBadge = (status) => {
   switch (status) {
-    case 'POSTED': return <span className="px-2.5 py-1 bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 text-[8.8px] font-semibold rounded-md border border-emerald-200 dark:border-emerald-500/30">POSTED</span>;
-    case 'REVERSED': return <span className="px-2.5 py-1 bg-amber-50 dark:bg-amber-500/10 text-amber-700 dark:text-amber-400 text-[8.8px] font-semibold rounded-md border border-amber-200 dark:border-amber-500/30">REVERSED</span>;
-    default: return <span className="px-2.5 py-1 bg-zinc-50 dark:bg-[#1D212C] text-zinc-600 dark:text-[#A0A6B5] text-[8.8px] font-semibold rounded-md border border-zinc-200 dark:border-[#2A2F3D]">{status || 'UNPOSTED'}</span>;
+    case 'POSTED': return <span className="px-2.5 py-1 bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 text-[10px] font-semibold rounded-md border border-emerald-200 dark:border-emerald-500/30">POSTED</span>;
+    case 'REVERSED': return <span className="px-2.5 py-1 bg-amber-50 dark:bg-amber-500/10 text-amber-700 dark:text-amber-400 text-[10px] font-semibold rounded-md border border-amber-200 dark:border-amber-500/30">REVERSED</span>;
+    default: return <span className="px-2.5 py-1 bg-zinc-50 dark:bg-[#1D212C] text-zinc-600 dark:text-[#A0A6B5] text-[10px] font-semibold rounded-md border border-zinc-200 dark:border-[#2A2F3D]">{status || 'UNPOSTED'}</span>;
   }
 };
 
@@ -489,15 +489,15 @@ export default function DebitNotes() {
       label: 'Debit Note No.',
       sortable: true,
       render: (val, row) => (
-        <span
+        <button type="button"
           onClick={(e) => {
             e.stopPropagation();
             setExpandedRowId(prev => prev === row.id ? null : row.id);
           }}
-          className="font-mono text-xs font-semibold px-2.5 py-1 bg-zinc-100 dark:bg-[#1D212C] text-zinc-900 dark:text-[#E6E8EE] rounded-md border border-zinc-200 dark:border-[#2A2F3D] cursor-pointer hover:bg-zinc-200 dark:hover:bg-[#222736] transition-colors"
+          className="text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40 font-mono text-xs font-semibold px-2.5 py-1 bg-zinc-100 dark:bg-[#1D212C] text-zinc-900 dark:text-[#E6E8EE] rounded-md border border-zinc-200 dark:border-[#2A2F3D] cursor-pointer hover:bg-zinc-200 dark:hover:bg-[#222736] transition-colors"
         >
           {val || row.id?.substring(0, 8) || '—'}
-        </span>
+        </button>
       )
     },
     {
@@ -752,7 +752,7 @@ export default function DebitNotes() {
   };
 
   return (
-    <div className="flex flex-col h-full bg-zinc-50/50 dark:bg-[#0F1117] animate-in fade-in">
+    <div className="flex flex-col h-full bg-zinc-50/50 dark:bg-[#0F1117] animate-in fade-in min-w-0 min-h-0">
       {/* Top Header */}
       <PageHeader
         icon={FilePlus}
@@ -770,7 +770,7 @@ export default function DebitNotes() {
       <ModuleTabs tabs={accountingTabs} />
 
       {/* Main Content Area */}
-      <div className="flex-1 p-6 overflow-hidden flex flex-col">
+ <div className="flex-1 overflow-hidden flex flex-col min-w-0 min-h-0">
         <DataTable
           selectable
           rowKey="id"

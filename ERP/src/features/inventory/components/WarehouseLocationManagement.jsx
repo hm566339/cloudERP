@@ -182,7 +182,7 @@ export default function WarehouseLocationManagement({ warehouseId }) {
 
           <div className="flex items-center gap-3 overflow-hidden">
             <div 
-              className={`w-5 h-5 flex items-center justify-center rounded-md flex-shrink-0 transition-colors ${
+              className={`focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40 w-5 h-5 flex items-center justify-center rounded-md flex-shrink-0 transition-colors ${
                 hasChildren 
                   ? 'bg-zinc-100 hover:bg-zinc-200 cursor-pointer text-zinc-600' 
                   : 'bg-transparent text-transparent'
@@ -193,7 +193,12 @@ export default function WarehouseLocationManagement({ warehouseId }) {
                   toggleNode(node.id);
                 }
               }}
-            >
+             role="button" tabIndex={0} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); ((e) => {
+                if (hasChildren) {
+                  e.stopPropagation();
+                  toggleNode(node.id);
+                }
+              })(e); } }}>
               {hasChildren && (
                 <ChevronDown size={14} className={`transition-transform duration-200 ${isExpanded ? 'rotate-0' : '-rotate-90'}`} />
               )}
@@ -268,7 +273,7 @@ export default function WarehouseLocationManagement({ warehouseId }) {
                   placeholder="Search locations..."
                   value={filters.searchKey || ''}
                   onChange={(e) => setFilter('searchKey', e.target.value)}
-                  className="w-full h-9 pl-9 pr-3 bg-zinc-50 border border-zinc-200 rounded-lg text-sm text-zinc-800 placeholder-zinc-400 focus:bg-white focus:border-zinc-400 focus:ring-1 focus:ring-zinc-900/10 outline-none transition-all"
+                  className="w-full h-9 pl-9 pr-3 bg-zinc-50 border border-zinc-200 rounded-lg text-sm text-zinc-800 placeholder-zinc-400 focus:bg-white focus:border-zinc-400 focus:ring-1 focus:ring-zinc-900/10 outline-none transition-colors"
                 />
                 <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-zinc-400" />
               </div>
@@ -277,7 +282,7 @@ export default function WarehouseLocationManagement({ warehouseId }) {
                 <button
                   type="button"
                   onClick={() => setViewMode('TABLE')}
-                  className={`px-3 py-1.5 rounded-md text-xs font-semibold flex items-center gap-1.5 transition-all ${
+                  className={`px-3 py-1.5 rounded-md text-xs font-semibold flex items-center gap-1.5 transition-colors ${
                     viewMode === 'TABLE' ? 'bg-white dark:bg-surface-dark text-zinc-900 dark:text-zinc-100 shadow-sm' : 'text-zinc-500 dark:text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-300'
                   }`}
                 >
@@ -286,7 +291,7 @@ export default function WarehouseLocationManagement({ warehouseId }) {
                 <button
                   type="button"
                   onClick={() => setViewMode('TREE')}
-                  className={`px-3 py-1.5 rounded-md text-xs font-semibold flex items-center gap-1.5 transition-all ${
+                  className={`px-3 py-1.5 rounded-md text-xs font-semibold flex items-center gap-1.5 transition-colors ${
                     viewMode === 'TREE' ? 'bg-white dark:bg-surface-dark text-zinc-900 dark:text-zinc-100 shadow-sm' : 'text-zinc-500 dark:text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-300'
                   }`}
                 >
@@ -299,7 +304,7 @@ export default function WarehouseLocationManagement({ warehouseId }) {
               <button
                 type="button"
                 onClick={() => setShowAdvancedFilters(!showAdvancedFilters)}
-                className={`h-9 px-3 text-[10.4px] font-semibold rounded-lg border transition-all flex items-center gap-1.5 active:scale-95 ${
+                className={`h-9 px-3 text-xs font-semibold rounded-lg border transition-colors flex items-center gap-1.5 active:scale-95 ${
                   showAdvancedFilters || activeAdvancedFilterCount > 0
                     ? 'bg-zinc-100 border-zinc-300 text-zinc-900 shadow-sm'
                     : 'bg-white dark:bg-surface-dark border-zinc-200 dark:border-border-dark text-zinc-700 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-hover-dark/40'
@@ -308,7 +313,7 @@ export default function WarehouseLocationManagement({ warehouseId }) {
                 <SlidersHorizontal size={14} />
                 <span>Filters</span>
                 {activeAdvancedFilterCount > 0 && (
-                  <span className="w-5 h-5 rounded-full bg-zinc-900 text-white text-[8.8px] flex items-center justify-center font-bold ml-0.5">
+                  <span className="w-5 h-5 rounded-full bg-zinc-900 text-white text-[10px] flex items-center justify-center font-bold ml-0.5">
                     {activeAdvancedFilterCount}
                   </span>
                 )}
@@ -318,7 +323,7 @@ export default function WarehouseLocationManagement({ warehouseId }) {
               <button
                 type="button"
                 onClick={() => refetch()}
-                className="h-9 w-9 text-zinc-500 hover:text-zinc-800 bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-lg hover:bg-zinc-50 flex items-center justify-center transition-all active:scale-95"
+                className="h-9 w-9 text-zinc-500 hover:text-zinc-800 bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-lg hover:bg-zinc-50 flex items-center justify-center transition-colors active:scale-95"
                 title="Refresh List"
               >
                 <RefreshCw size={14} className={isFetching ? 'animate-spin' : ''} />
@@ -341,7 +346,7 @@ export default function WarehouseLocationManagement({ warehouseId }) {
             <div className="mt-4 pt-3 border-t border-zinc-100 animate-in fade-in slide-in-from-top-2 duration-200">
               <div className="bg-zinc-50 p-4 rounded-xl border border-zinc-200/80">
                 <div className="flex items-center justify-between mb-3">
-                  <span className="text-[9.6px] font-bold text-zinc-700 uppercase tracking-wider flex items-center gap-1.5">
+                  <span className="text-[11px] font-bold text-zinc-700 uppercase tracking-wider flex items-center gap-1.5">
                     <Filter size={13} className="text-zinc-500" /> Search Fields
                   </span>
                   <div className="flex gap-2">
@@ -352,29 +357,29 @@ export default function WarehouseLocationManagement({ warehouseId }) {
 
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                   <div>
-                    <label className="text-[8.8px] font-semibold text-zinc-600 mb-1 block">Location Code</label>
+                    <label className="text-[10px] font-semibold text-zinc-600 mb-1 block">Location Code</label>
                     <input
                       type="text"
                       value={filters.locationCode || ''}
                       onChange={(e) => setFilter('locationCode', e.target.value)}
-                      className="w-full h-8 px-2.5 bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-md text-[10.4px] outline-none focus:border-zinc-400"
+                      className="w-full h-8 px-2.5 bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-md text-xs outline-none focus:border-zinc-400"
                     />
                   </div>
                   <div>
-                    <label className="text-[8.8px] font-semibold text-zinc-600 mb-1 block">Location Name</label>
+                    <label className="text-[10px] font-semibold text-zinc-600 mb-1 block">Location Name</label>
                     <input
                       type="text"
                       value={filters.locationName || ''}
                       onChange={(e) => setFilter('locationName', e.target.value)}
-                      className="w-full h-8 px-2.5 bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-md text-[10.4px] outline-none focus:border-zinc-400"
+                      className="w-full h-8 px-2.5 bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-md text-xs outline-none focus:border-zinc-400"
                     />
                   </div>
                   <div>
-                    <label className="text-[8.8px] font-semibold text-zinc-600 mb-1 block">Status</label>
+                    <label className="text-[10px] font-semibold text-zinc-600 mb-1 block">Status</label>
                     <select
                       value={filters.isActive !== undefined ? String(filters.isActive) : ''}
                       onChange={(e) => setFilter('isActive', e.target.value)}
-                      className="w-full h-8 px-2.5 bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-md text-[10.4px] outline-none focus:border-zinc-400"
+                      className="w-full h-8 px-2.5 bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-md text-xs outline-none focus:border-zinc-400"
                     >
                       <option value="">All Statuses</option>
                       <option value="true">Active</option>
@@ -494,7 +499,7 @@ export default function WarehouseLocationManagement({ warehouseId }) {
 
       {isFormModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-zinc-900/60 backdrop-blur-sm p-4">
-          <div className="bg-white dark:bg-card-dark w-full max-w-md max-h-[90vh] rounded-xl shadow-2xl flex flex-col overflow-hidden animate-in zoom-in-95 duration-200 border border-zinc-200 dark:border-border-dark">
+          <div className="bg-white dark:bg-card-dark w-full max-w-md max-h-[90vh] rounded-none flex flex-col overflow-hidden animate-in zoom-in-95 duration-200 border border-zinc-200 dark:border-border-dark">
             <div className="flex justify-between items-center px-5 py-4 border-b border-zinc-200 bg-zinc-50/80 shrink-0">
               <div className="flex items-center gap-2">
                 <div className="w-8 h-8 rounded-lg bg-zinc-100 flex items-center justify-center border border-zinc-200 text-zinc-700">

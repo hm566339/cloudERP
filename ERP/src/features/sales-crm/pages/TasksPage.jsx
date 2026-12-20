@@ -296,7 +296,7 @@ export default function TasksPage() {
   }, [actPerms.canComplete]);
 
   return (
-    <div className="flex flex-col h-full bg-zinc-50/50 dark:bg-[#0F1117]">
+    <div className="flex flex-col h-full bg-zinc-50/50 dark:bg-[#0F1117] min-w-0 min-h-0">
       <TasksActivitiesHeader
         activeTab="tasks"
         actions={
@@ -313,7 +313,7 @@ export default function TasksPage() {
         }
       />
 
-      <div className="flex-1 p-6 overflow-y-auto flex flex-col gap-5 min-h-0">
+      <div className="flex-1 p-0 overflow-y-auto flex flex-col gap-0 min-h-0">
         <div className="flex-1 flex flex-col min-h-[300px]">
           <div className="flex-1 min-h-[300px]">
             <DataTable

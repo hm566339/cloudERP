@@ -41,7 +41,7 @@ export default function RotateSecretDialog({ isOpen, onClose, moduleData }) {
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-zinc-900/40 dark:bg-black/70 backdrop-blur-sm animate-fade-in">
-      <div className="bg-white dark:bg-[#161922] rounded-2xl shadow-xl w-full max-w-md overflow-hidden animate-scale-up border border-zinc-200 dark:border-[#2A2F3D]">
+      <div className="bg-white dark:bg-[#161922] rounded-2xl shadow-sm w-full max-w-md overflow-hidden animate-scale-up border border-zinc-200 dark:border-[#2A2F3D]">
         
         {/* Header */}
         <div className="flex justify-between items-center p-6 border-b border-zinc-100 dark:border-[#2A2F3D]">

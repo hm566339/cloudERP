@@ -165,7 +165,7 @@ export default function DataTableSearch({
   return (
     <div className={`relative ${className}`} ref={containerRef}>
       {label && (
-        <label className="text-[8.8px] font-bold text-zinc-500 dark:text-[#A0A6B5] uppercase tracking-wider mb-1 block">
+        <label className="text-[10px] font-bold text-zinc-500 dark:text-[#A0A6B5] uppercase tracking-wider mb-1 block">
           {label}
         </label>
       )}
@@ -181,7 +181,7 @@ export default function DataTableSearch({
           onChange={handleInputChange}
           onFocus={() => setIsFocused(true)}
           onKeyDown={handleKeyDown}
-          className="w-full h-9 pl-8 pr-8 bg-white dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] rounded-lg text-[10.4px] text-zinc-800 dark:text-[#E6E8EE] placeholder-zinc-400 dark:placeholder-[#6B7184] focus:border-zinc-400 dark:focus:border-[#4C8DFF] focus:ring-1 focus:ring-zinc-900/10 dark:focus:ring-[#4C8DFF]/20 outline-none transition-all"
+          className="w-full h-9 pl-8 pr-8 bg-white dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] rounded-lg text-xs text-zinc-800 dark:text-[#E6E8EE] placeholder-zinc-400 dark:placeholder-[#6B7184] focus:border-zinc-400 dark:focus:border-[#4C8DFF] focus:ring-1 focus:ring-zinc-900/10 dark:focus:ring-[#4C8DFF]/20 outline-none transition-colors"
         />
         {localValue && (
           <button
@@ -201,7 +201,7 @@ export default function DataTableSearch({
               <button
                 type="button"
                 onClick={handleTriggerCreate}
-                className={`w-full text-left px-3 py-2 text-[10.4px] transition-colors flex items-center gap-2 ${
+                className={`w-full text-left px-3 py-2 text-xs transition-colors flex items-center gap-2 ${
                   isHighlighted
                     ? 'bg-zinc-100 text-zinc-900 dark:bg-[#222736] dark:text-[#E6E8EE]'
                     : 'text-zinc-700 dark:text-[#E6E8EE] hover:bg-zinc-50 dark:hover:bg-[#222736] hover:text-zinc-900 dark:hover:text-[#E6E8EE]'
@@ -217,7 +217,7 @@ export default function DataTableSearch({
                       : (createOption.label || `Create "${localValue}"`)}
                   </span>
                   {createOption.description && (
-                    <span className="text-[8.8px] text-zinc-500 dark:text-[#A0A6B5] truncate">
+                    <span className="text-[10px] text-zinc-500 dark:text-[#A0A6B5] truncate">
                       {typeof createOption.description === 'function'
                         ? createOption.description(localValue)
                         : createOption.description}

@@ -9,7 +9,11 @@ import {
 import apiClient from '../../../api/common/client';
 import { format } from 'date-fns';
 import EntityHeader from '../../../components/common/EntityHeader';
-import KPICard from '../../../components/common/KPICard';
+import DetailsSummaryStrip from '../../../components/common/DetailsSummaryStrip';
+import ErrorState from '../../../components/common/ErrorState';
+import EmptyState from '../../../components/common/EmptyState';
+import DetailsTabs from '../../../components/common/DetailsTabs';
+import PageContainer from '../../../components/layout/PageContainer';
 import { PageLoader } from '../../../components/common/SkeletonLoader';
 
 /**
@@ -55,7 +59,7 @@ function CopyableIdBadge({ value, label }) {
  */
 function SectionInfoCard({ title, icon: Icon, badge, children, className = '' }) {
   return (
-    <div className={`bg-white dark:bg-[#161922] rounded-xl shadow-xs border border-zinc-200/80 dark:border-[#2A2F3D] overflow-hidden ${className}`}>
+    <div className={`bg-[var(--color-surface)] rounded-none border border-zinc-200/80 dark:border-[#2A2F3D] overflow-hidden ${className}`}>
       <div className="px-5 py-3.5 border-b border-zinc-100 dark:border-[#2A2F3D] bg-zinc-50/50 dark:bg-[#1D212C]/60 flex items-center justify-between gap-3">
         <h3 className="font-bold text-zinc-800 dark:text-[#E6E8EE] text-[13px] tracking-tight flex items-center gap-2">
           {Icon && (
@@ -69,7 +73,7 @@ function SectionInfoCard({ title, icon: Icon, badge, children, className = '' })
           <div>{badge}</div>
         )}
       </div>
-      <div className="p-5">{children}</div>
+      <div className="p-3">{children}</div>
     </div>
   );
 }
@@ -110,7 +114,7 @@ function FieldRow({ label, value, mono = false, highlight = false, isBadge = fal
 
   return (
     <div className="flex flex-col gap-1 min-w-0">
-      <dt className="text-[9px] font-bold uppercase tracking-wider text-zinc-400 dark:text-[#6B7184] truncate">
+      <dt className="text-[10px] font-bold uppercase tracking-wider text-zinc-400 dark:text-[#6B7184] truncate">
         {label}
       </dt>
       <dd className={`text-sm font-semibold text-zinc-900 dark:text-[#E6E8EE] break-words ${highlight ? 'text-primary dark:text-[#4C8DFF]' : ''}`}>
@@ -125,12 +129,13 @@ function FieldRow({ label, value, mono = false, highlight = false, isBadge = fal
  * Uses rich enterprise ERP aesthetics matching the website theme.
  */
 export default function GenericEntityDetails({ endpoint, entityName }) {
-  const { id } = useParams();
+  const { id, companyId } = useParams();
   const navigate = useNavigate();
   
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [retryCount, setRetryCount] = useState(0);
   const [activeTab, setActiveTab] = useState('overview');
   const [resolvedProductName, setResolvedProductName] = useState(null);
 
@@ -140,13 +145,17 @@ export default function GenericEntityDetails({ endpoint, entityName }) {
       setLoading(true);
       setError(null);
       try {
-        const res = await apiClient.get(`${endpoint}/${id}`);
+        const res = await apiClient.get(`${endpoint}/${id}`, {
+          params: companyId ? { companyId } : undefined,
+        });
         if (isMounted) {
           const detailData = res.data?.data || res.data;
           setData(detailData);
           setLoading(false);
           if (detailData?.productId) {
-            apiClient.get(`/api/inventory/products/${detailData.productId}`)
+            apiClient.get(`/api/inventory/products/${detailData.productId}`, {
+              params: companyId ? { companyId } : undefined,
+            })
               .then(pRes => {
                 if (isMounted) {
                   const p = pRes.data?.data || pRes.data;
@@ -167,7 +176,7 @@ export default function GenericEntityDetails({ endpoint, entityName }) {
     };
     if (id && endpoint) fetchDetails();
     return () => { isMounted = false; };
-  }, [id, endpoint]);
+  }, [id, companyId, endpoint, retryCount]);
 
   const handleBack = () => {
     navigate('..', { relative: 'path' });
@@ -255,7 +264,7 @@ export default function GenericEntityDetails({ endpoint, entityName }) {
         value: String(methodVal),
         subtitle: data.valuationDate ? `As of ${formatValue('valuationDate', data.valuationDate)}` : 'Inventory Policy',
         icon: Layers,
-        valueClass: 'text-indigo-600 dark:text-indigo-400'
+        valueClass: 'text-[var(--color-primary)] dark:text-[var(--color-primary)]'
       });
     }
 
@@ -330,21 +339,47 @@ export default function GenericEntityDetails({ endpoint, entityName }) {
 
   if (loading) return <PageLoader />;
 
-  if (error || !data) {
+  if (error) {
     return (
-      <div className="p-8 mt-12 max-w-lg mx-auto bg-white dark:bg-[#161922] rounded-xl border border-rose-200 dark:border-rose-800/40 shadow-sm text-center animate-fade-in">
-        <div className="w-12 h-12 bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 rounded-lg flex items-center justify-center mx-auto mb-4 border border-rose-100 dark:border-rose-900/40">
-          <AlertCircle size={24} />
+      <PageContainer maxWidth="w-full" className="py-8">
+        <div className="bg-[var(--color-surface)] border border-[var(--color-border)] rounded-none p-3 max-w-lg mx-auto text-center">
+          <ErrorState
+            title={`Unable to load ${entityName}`}
+            message={error}
+            onRetry={() => setRetryCount((c) => c + 1)}
+          />
+          <button
+            type="button"
+            onClick={handleBack}
+            className="btn-secondary text-xs h-8 px-3 mt-2 inline-flex items-center gap-1.5"
+          >
+            <ArrowLeft size={14} />
+            Go Back
+          </button>
         </div>
-        <h2 className="text-xl font-bold text-zinc-900 dark:text-[#E6E8EE] mb-2">Record Not Found</h2>
-        <p className="text-sm text-zinc-500 dark:text-[#A0A6B5] mb-6">{error || `We couldn't find the requested ${entityName} record.`}</p>
-        <button 
-          onClick={handleBack} 
-          className="px-4 py-2 bg-zinc-900 hover:bg-zinc-800 dark:bg-[#4C8DFF] dark:hover:bg-[#6AA1FF] text-white rounded-lg text-sm font-semibold transition-colors shadow-xs"
-        >
-          Go Back
-        </button>
-      </div>
+      </PageContainer>
+    );
+  }
+
+  if (!data) {
+    return (
+      <PageContainer maxWidth="w-full" className="py-8">
+        <EmptyState
+          icon={Package}
+          title={`${entityName} Not Found`}
+          description={`We couldn't find the requested ${entityName} record.`}
+          action={
+            <button
+              type="button"
+              onClick={handleBack}
+              className="btn-secondary text-xs h-8 px-3 inline-flex items-center gap-1.5"
+            >
+              <ArrowLeft size={14} />
+              Go Back
+            </button>
+          }
+        />
+      </PageContainer>
     );
   }
 
@@ -372,22 +407,18 @@ export default function GenericEntityDetails({ endpoint, entityName }) {
 
   // KPI Strip bottom slot
   const kpiStripSlot = kpiMetrics.length > 0 ? (
-    <div className="grid grid-cols-2 md:grid-cols-4 gap-3 xl:gap-4 pb-4">
-      {kpiMetrics.map((kpi, idx) => (
-        <KPICard
-          key={idx}
-          title={kpi.title}
-          value={kpi.value}
-          subtitle={kpi.subtitle}
-          icon={kpi.icon}
-          valueClass={kpi.valueClass}
-        />
-      ))}
-    </div>
+    <DetailsSummaryStrip
+      className="border-x-0 border-b-0"
+      items={kpiMetrics.map((kpi) => ({
+        label: kpi.title,
+        value: kpi.value,
+        hint: kpi.subtitle,
+      }))}
+    />
   ) : null;
 
   return (
-    <div className="min-h-screen pb-16 bg-zinc-50/50 dark:bg-[#0F1117] animate-fade-in text-zinc-900 dark:text-[#E6E8EE]">
+    <div className="min-h-full pb-0 bg-[var(--color-surface)] text-[var(--color-text-primary)] flex flex-col">
       {/* ── Entity Header ── */}
       <EntityHeader
         onBack={handleBack}
@@ -403,42 +434,21 @@ export default function GenericEntityDetails({ endpoint, entityName }) {
       />
 
       {/* ── Page Content Container ── */}
-      <div className="max-w-[1280px] mx-auto px-4 md:px-8 mt-6">
+      <PageContainer maxWidth="w-full" className="gap-0">
         {/* Navigation Tabs Bar */}
-        <div className="flex border-b border-zinc-200 dark:border-[#2A2F3D] mb-6">
-          <button
-            onClick={() => setActiveTab('overview')}
-            className={`pb-3 px-1 text-sm font-bold flex items-center gap-2 transition-all relative ${
-              activeTab === 'overview'
-                ? 'text-blue-600 dark:text-[#4C8DFF]'
-                : 'text-zinc-500 dark:text-[#A0A6B5] hover:text-zinc-800 dark:hover:text-[#E6E8EE]'
-            }`}
-          >
-            <LayoutDashboard size={16} /> Overview
-            {activeTab === 'overview' && (
-              <span className="absolute bottom-0 left-0 w-full h-0.5 bg-blue-600 dark:bg-[#4C8DFF] rounded-t-md"></span>
-            )}
-          </button>
-          
-          <button
-            onClick={() => setActiveTab('audit')}
-            className={`pb-3 px-1 ml-6 text-sm font-bold flex items-center gap-2 transition-all relative ${
-              activeTab === 'audit'
-                ? 'text-blue-600 dark:text-[#4C8DFF]'
-                : 'text-zinc-500 dark:text-[#A0A6B5] hover:text-zinc-800 dark:hover:text-[#E6E8EE]'
-            }`}
-          >
-            <Shield size={16} /> Audit Log & Lifecycle
-            {activeTab === 'audit' && (
-              <span className="absolute bottom-0 left-0 w-full h-0.5 bg-blue-600 dark:bg-[#4C8DFF] rounded-t-md"></span>
-            )}
-          </button>
-        </div>
+        <DetailsTabs
+          tabs={[
+            { id: 'overview', label: 'Overview', icon: LayoutDashboard },
+            { id: 'audit', label: 'Audit Log & Lifecycle', icon: Shield },
+          ]}
+          activeTab={activeTab}
+          onChange={setActiveTab}
+        />
 
         {/* ── TAB 1: OVERVIEW ── */}
         {activeTab === 'overview' && (
-          <div className="space-y-6 animate-slide-up">
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div className="space-y-0 animate-slide-up">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-0">
               {/* Card 1: Product / Item Details */}
               {fieldGroups.itemFields.length > 0 && (
                 <SectionInfoCard title="Item & Product Details" icon={Package}>
@@ -543,7 +553,7 @@ export default function GenericEntityDetails({ endpoint, entityName }) {
                       className="p-3 rounded-lg border border-zinc-200/60 dark:border-[#2A2F3D] bg-zinc-50/50 dark:bg-[#1D212C]/40 flex flex-col justify-between"
                     >
                       <div>
-                        <p className="text-[8.5px] font-bold uppercase tracking-wider text-zinc-400 dark:text-[#6B7184] mb-1">
+                        <p className="text-[10px] font-bold uppercase tracking-wider text-zinc-400 dark:text-[#6B7184] mb-1">
                           {item.label}
                         </p>
                         {item.friendlyName && (
@@ -571,9 +581,9 @@ export default function GenericEntityDetails({ endpoint, entityName }) {
                   </span>
                 }
               >
-                <div className="overflow-x-auto rounded-lg border border-zinc-200 dark:border-[#2A2F3D]">
+                <div className="overflow-x-auto rounded-none border border-zinc-200 dark:border-[#2A2F3D]">
                   <table className="w-full text-left text-sm whitespace-nowrap">
-                    <thead className="bg-zinc-50/80 dark:bg-[#1D212C] border-b border-zinc-200 dark:border-[#2A2F3D] text-[9px] uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5] font-bold">
+                    <thead className="bg-zinc-50/80 dark:bg-[#1D212C] border-b border-zinc-200 dark:border-[#2A2F3D] text-[10px] uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5] font-bold">
                       <tr>
                         <th className="px-5 py-3.5">Item Description</th>
                         <th className="px-5 py-3.5 text-right">Quantity</th>
@@ -608,17 +618,17 @@ export default function GenericEntityDetails({ endpoint, entityName }) {
 
         {/* ── TAB 2: AUDIT LOG & LIFECYCLE ── */}
         {activeTab === 'audit' && (
-          <div className="space-y-6 animate-slide-up">
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div className="space-y-0 animate-slide-up">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-0">
               {/* Record History Card */}
               <SectionInfoCard title="Record Lifecycle & Authorship" icon={Shield}>
-                <div className="space-y-4">
-                  <div className="p-4 rounded-xl border border-zinc-200/60 dark:border-[#2A2F3D] bg-zinc-50/50 dark:bg-[#1D212C]/40 flex items-start gap-3.5">
+                <div className="space-y-0">
+                  <div className="p-4 rounded-none border border-zinc-200/60 dark:border-[#2A2F3D] bg-zinc-50/50 dark:bg-[#1D212C]/40 flex items-start gap-3.5">
                     <div className="w-9 h-9 rounded-full bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-[#4C8DFF] flex items-center justify-center shrink-0 border border-blue-100 dark:border-blue-900/30">
                       <Clock size={18} />
                     </div>
                     <div className="flex-1 min-w-0">
-                      <p className="text-[9px] font-bold uppercase tracking-wider text-zinc-400 dark:text-[#6B7184]">Created Record</p>
+                      <p className="text-[10px] font-bold uppercase tracking-wider text-zinc-400 dark:text-[#6B7184]">Created Record</p>
                       <p className="text-sm font-semibold text-zinc-900 dark:text-[#E6E8EE] mt-0.5">
                         {data.createdBy || 'System'}
                       </p>
@@ -628,12 +638,12 @@ export default function GenericEntityDetails({ endpoint, entityName }) {
                     </div>
                   </div>
 
-                  <div className="p-4 rounded-xl border border-zinc-200/60 dark:border-[#2A2F3D] bg-zinc-50/50 dark:bg-[#1D212C]/40 flex items-start gap-3.5">
+                  <div className="p-4 rounded-none border border-zinc-200/60 dark:border-[#2A2F3D] bg-zinc-50/50 dark:bg-[#1D212C]/40 flex items-start gap-3.5">
                     <div className="w-9 h-9 rounded-full bg-emerald-50 dark:bg-emerald-900/20 text-emerald-600 dark:text-[#34C38F] flex items-center justify-center shrink-0 border border-emerald-100 dark:border-emerald-900/30">
                       <CheckCircle2 size={18} />
                     </div>
                     <div className="flex-1 min-w-0">
-                      <p className="text-[9px] font-bold uppercase tracking-wider text-zinc-400 dark:text-[#6B7184]">Last Modification</p>
+                      <p className="text-[10px] font-bold uppercase tracking-wider text-zinc-400 dark:text-[#6B7184]">Last Modification</p>
                       <p className="text-sm font-semibold text-zinc-900 dark:text-[#E6E8EE] mt-0.5">
                         {data.updatedBy || 'System'}
                       </p>
@@ -648,8 +658,8 @@ export default function GenericEntityDetails({ endpoint, entityName }) {
               {/* System State & Version Card */}
               <SectionInfoCard title="System Integrity & Version State" icon={Database}>
                 <div className="grid grid-cols-2 gap-4">
-                  <div className="p-3.5 rounded-lg border border-zinc-200/60 dark:border-[#2A2F3D] bg-zinc-50/50 dark:bg-[#1D212C]/40">
-                    <p className="text-[9px] font-bold uppercase tracking-wider text-zinc-400 dark:text-[#6B7184]">Active Status</p>
+                  <div className="p-3.5 rounded-none border border-zinc-200/60 dark:border-[#2A2F3D] bg-zinc-50/50 dark:bg-[#1D212C]/40">
+                    <p className="text-[10px] font-bold uppercase tracking-wider text-zinc-400 dark:text-[#6B7184]">Active Status</p>
                     <p className="text-sm font-semibold text-zinc-900 dark:text-[#E6E8EE] mt-1 flex items-center gap-1.5">
                       {!isDeleted ? (
                         <>
@@ -663,22 +673,22 @@ export default function GenericEntityDetails({ endpoint, entityName }) {
                     </p>
                   </div>
 
-                  <div className="p-3.5 rounded-lg border border-zinc-200/60 dark:border-[#2A2F3D] bg-zinc-50/50 dark:bg-[#1D212C]/40">
-                    <p className="text-[9px] font-bold uppercase tracking-wider text-zinc-400 dark:text-[#6B7184]">Is Deleted Flag</p>
+                  <div className="p-3.5 rounded-none border border-zinc-200/60 dark:border-[#2A2F3D] bg-zinc-50/50 dark:bg-[#1D212C]/40">
+                    <p className="text-[10px] font-bold uppercase tracking-wider text-zinc-400 dark:text-[#6B7184]">Is Deleted Flag</p>
                     <p className="text-sm font-semibold text-zinc-900 dark:text-[#E6E8EE] mt-1">
                       {isDeleted ? 'Yes' : 'No'}
                     </p>
                   </div>
 
-                  <div className="p-3.5 rounded-lg border border-zinc-200/60 dark:border-[#2A2F3D] bg-zinc-50/50 dark:bg-[#1D212C]/40">
-                    <p className="text-[9px] font-bold uppercase tracking-wider text-zinc-400 dark:text-[#6B7184]">Record Version</p>
+                  <div className="p-3.5 rounded-none border border-zinc-200/60 dark:border-[#2A2F3D] bg-zinc-50/50 dark:bg-[#1D212C]/40">
+                    <p className="text-[10px] font-bold uppercase tracking-wider text-zinc-400 dark:text-[#6B7184]">Record Version</p>
                     <p className="text-sm font-semibold text-zinc-900 dark:text-[#E6E8EE] font-mono mt-1">
                       {data.version !== null && data.version !== undefined ? `v${data.version}` : 'v1.0'}
                     </p>
                   </div>
 
-                  <div className="p-3.5 rounded-lg border border-zinc-200/60 dark:border-[#2A2F3D] bg-zinc-50/50 dark:bg-[#1D212C]/40">
-                    <p className="text-[9px] font-bold uppercase tracking-wider text-zinc-400 dark:text-[#6B7184]">Entity Type</p>
+                  <div className="p-3.5 rounded-none border border-zinc-200/60 dark:border-[#2A2F3D] bg-zinc-50/50 dark:bg-[#1D212C]/40">
+                    <p className="text-[10px] font-bold uppercase tracking-wider text-zinc-400 dark:text-[#6B7184]">Entity Type</p>
                     <p className="text-sm font-semibold text-zinc-900 dark:text-[#E6E8EE] mt-1 truncate">
                       {entityName}
                     </p>
@@ -687,7 +697,7 @@ export default function GenericEntityDetails({ endpoint, entityName }) {
 
                 <div className="mt-4 pt-4 border-t border-zinc-100 dark:border-[#2A2F3D] flex items-center justify-between">
                   <div>
-                    <p className="text-[9px] font-bold uppercase tracking-wider text-zinc-400 dark:text-[#6B7184]">Primary Record ID</p>
+                    <p className="text-[10px] font-bold uppercase tracking-wider text-zinc-400 dark:text-[#6B7184]">Primary Record ID</p>
                     <p className="text-xs font-mono text-zinc-700 dark:text-[#A0A6B5] mt-0.5">{data.id}</p>
                   </div>
                   <CopyableIdBadge value={data.id} label="Record ID" />
@@ -696,7 +706,7 @@ export default function GenericEntityDetails({ endpoint, entityName }) {
             </div>
           </div>
         )}
-      </div>
+      </PageContainer>
     </div>
   );
 }

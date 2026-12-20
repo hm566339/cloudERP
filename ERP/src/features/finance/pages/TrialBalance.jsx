@@ -102,7 +102,7 @@ const AccountTransactionsOverview = ({ account, companyId, fromDate, toDate }) =
 
   return (
     <div className="p-4 bg-zinc-50/70 dark:bg-[#161922]/70 border-y border-zinc-200 dark:border-[#2A2F3D] animate-in fade-in duration-200" onClick={(e) => e.stopPropagation()}>
-      <div className="bg-white dark:bg-[#161922] rounded-xl border border-zinc-200 dark:border-[#2A2F3D] p-4 shadow-2xs space-y-3">
+      <div className="bg-white dark:bg-[#161922] rounded-none border border-zinc-200 dark:border-[#2A2F3D] p-4 space-y-3">
         <div className="flex items-center justify-between pb-2 border-b border-zinc-100 dark:border-[#2A2F3D]">
           <div className="flex items-center gap-2">
             <BookMarked size={16} className="text-zinc-600 dark:text-[#A0A6B5]" />
@@ -130,7 +130,7 @@ const AccountTransactionsOverview = ({ account, companyId, fromDate, toDate }) =
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-[11px] text-left">
-              <thead className="bg-zinc-50 dark:bg-[#1D212C] border-b border-zinc-200 dark:border-[#2A2F3D] text-zinc-500 dark:text-[#A0A6B5] font-bold uppercase text-[9px] tracking-wider">
+              <thead className="bg-zinc-50 dark:bg-[#1D212C] border-b border-zinc-200 dark:border-[#2A2F3D] text-zinc-500 dark:text-[#A0A6B5] font-bold uppercase text-[10px] tracking-wider">
                 <tr>
                   <th className="px-3 py-2">Date</th>
                   <th className="px-3 py-2">Voucher No</th>
@@ -511,7 +511,7 @@ export default function TrialBalance() {
   };
 
   return (
-    <div className="flex flex-col h-full bg-zinc-50/50 dark:bg-[#0F1117]">
+    <div className="flex flex-col h-full bg-zinc-50/50 dark:bg-[#0F1117] min-w-0 min-h-0">
       {/* 1. Page Header */}
       <PageHeader
         title="Trial Balance"
@@ -547,7 +547,7 @@ export default function TrialBalance() {
       <ModuleTabs tabs={accountingTabs} />
 
       {/* Main Content Area */}
-      <div className="flex-1 p-6 overflow-y-auto flex flex-col gap-5 min-h-0">
+      <div className="flex-1 p-0 overflow-y-auto flex flex-col gap-0 min-h-0">
         {/* Error Alert */}
         {error && (
           <div className="flex items-center gap-3 bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800/50 text-rose-700 dark:text-rose-400 px-4 py-3 rounded-xl text-sm font-medium">
@@ -603,7 +603,7 @@ export default function TrialBalance() {
                 <button
                   type="button"
                   onClick={() => window.print()}
-                  className="h-9 px-3 text-[10.4px] font-semibold text-zinc-600 dark:text-[#A0A6B5] hover:text-zinc-900 dark:hover:text-[#E6E8EE] bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-lg hover:bg-zinc-50 dark:hover:bg-[#222736] transition-all flex items-center gap-1.5 active:scale-95 shadow-2xs"
+                  className="h-9 px-3 text-xs font-semibold text-zinc-600 dark:text-[#A0A6B5] hover:text-zinc-900 dark:hover:text-[#E6E8EE] bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-lg hover:bg-zinc-50 dark:hover:bg-[#222736] transition-colors flex items-center gap-1.5 active:scale-95 shadow-2xs"
                   title="Print Report"
                 >
                   <Printer size={14} />

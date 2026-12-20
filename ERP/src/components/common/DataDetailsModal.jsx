@@ -14,7 +14,7 @@ export default function DataDetailsModal({ isOpen, onClose, data, title, onEdit,
 
   return (
     <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-zinc-950/60 backdrop-blur-sm px-3 py-6 sm:px-4 sm:py-8">
-      <div className="card my-auto w-full max-w-2xl animate-slide-up flex flex-col max-h-[calc(100vh-3rem)] sm:max-h-[calc(100vh-4rem)] overflow-hidden bg-white dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] shadow-xl dark:shadow-2xl">
+      <div className="card my-auto w-full max-w-2xl animate-slide-up flex flex-col max-h-[calc(100vh-3rem)] sm:max-h-[calc(100vh-4rem)] overflow-hidden bg-white dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] shadow-sm shadow-sm">
         
         {/* Header */}
         <div className="flex justify-between items-center p-6 border-b border-zinc-100 dark:border-[#2A2F3D] shrink-0 bg-zinc-50/50 dark:bg-[#161922]">
@@ -58,6 +58,7 @@ export default function DataDetailsModal({ isOpen, onClose, data, title, onEdit,
             <div className="mt-8 border-t border-zinc-100 dark:border-[#2A2F3D] pt-6">
               <h3 className="text-sm font-bold text-zinc-800 dark:text-[#E6E8EE] mb-4 uppercase tracking-wider">Line Items</h3>
               <div className="bg-zinc-50 dark:bg-[#161922] rounded-lg border border-zinc-100 dark:border-[#2A2F3D] overflow-hidden">
+                <div className="erp-table-container">
                 <table className="w-full text-left text-sm">
                   <thead className="bg-zinc-100 dark:bg-[#161922] text-zinc-500 dark:text-[#A0A6B5] text-xs">
                     <tr>
@@ -78,6 +79,7 @@ export default function DataDetailsModal({ isOpen, onClose, data, title, onEdit,
                     ))}
                   </tbody>
                 </table>
+                </div>
               </div>
             </div>
           )}

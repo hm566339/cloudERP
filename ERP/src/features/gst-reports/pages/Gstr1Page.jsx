@@ -27,28 +27,28 @@ const getStatusBadge = (status) => {
     case 'APPROVED':
     case 'REGULAR':
       return (
-        <span className="px-2 py-0.5 text-[9px] font-semibold rounded-md border bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800">
+        <span className="px-2 py-0.5 text-[10px] font-semibold rounded-md border bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800">
           {status}
         </span>
       );
     case 'CANCELLED':
     case 'REJECTED':
       return (
-        <span className="px-2 py-0.5 text-[9px] font-semibold rounded-md border bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300 border-rose-200 dark:border-rose-800">
+        <span className="px-2 py-0.5 text-[10px] font-semibold rounded-md border bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300 border-rose-200 dark:border-rose-800">
           {status}
         </span>
       );
     case 'DRAFT':
     case 'REVERSED':
       return (
-        <span className="px-2 py-0.5 text-[9px] font-semibold rounded-md border bg-zinc-100 dark:bg-surface-dark text-zinc-600 dark:text-zinc-400 border-zinc-200 dark:border-border-dark">
+        <span className="px-2 py-0.5 text-[10px] font-semibold rounded-md border bg-zinc-100 dark:bg-surface-dark text-zinc-600 dark:text-zinc-400 border-zinc-200 dark:border-border-dark">
           {status}
         </span>
       );
     case 'SUBMITTED':
     default:
       return (
-        <span className="px-2 py-0.5 text-[9px] font-semibold rounded-md border bg-blue-50 dark:bg-blue-950/40 text-blue-700 dark:text-blue-300 border-blue-200 dark:border-blue-800">
+        <span className="px-2 py-0.5 text-[10px] font-semibold rounded-md border bg-blue-50 dark:bg-blue-950/40 text-blue-700 dark:text-blue-300 border-blue-200 dark:border-blue-800">
           {status || '-'}
         </span>
       );
@@ -231,7 +231,7 @@ export default function Gstr1Page() {
 
       <ModuleTabs tabs={gstTabs} />
 
-      <div className="p-6 space-y-6 flex-1">
+      <div className="p-0 space-y-0 flex-1">
         {/* Period & Parameter Filters */}
         <GstPeriodFilter
           period={{ month: filters.month, year: filters.year }}
@@ -247,13 +247,13 @@ export default function Gstr1Page() {
           advancedContent={
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-3 pt-1">
               <div>
-                <label className="text-[8.8px] font-semibold text-zinc-600 dark:text-zinc-400 mb-1 block">
+                <label className="text-[10px] font-semibold text-zinc-600 dark:text-zinc-400 mb-1 block">
                   Invoice Type
                 </label>
                 <CustomSelect
                   value={filters.invoiceType}
                   onChange={(e) => handleFilterChange('invoiceType', e.target.value)}
-                  className="w-full h-9 px-3 bg-white dark:bg-surface-dark border border-zinc-200 dark:border-border-dark rounded-lg text-xs font-medium text-zinc-800 dark:text-[#E6E8EE] focus:border-primary outline-none transition-all cursor-pointer"
+                  className="w-full h-9 px-3 bg-white dark:bg-surface-dark border border-zinc-200 dark:border-border-dark rounded-lg text-xs font-medium text-zinc-800 dark:text-[#E6E8EE] focus:border-primary outline-none transition-colors cursor-pointer"
                 >
                   <option value="">All Types</option>
                   <option value="B2B">B2B (Business to Business)</option>
@@ -263,7 +263,7 @@ export default function Gstr1Page() {
               </div>
 
               <div>
-                <label className="text-[8.8px] font-semibold text-zinc-600 dark:text-zinc-400 mb-1 block">
+                <label className="text-[10px] font-semibold text-zinc-600 dark:text-zinc-400 mb-1 block">
                   State Code
                 </label>
                 <input
@@ -272,12 +272,12 @@ export default function Gstr1Page() {
                   onChange={(e) => handleFilterChange('stateCode', e.target.value)}
                   placeholder="e.g. 27"
                   maxLength={2}
-                  className="w-full h-9 px-3 bg-white dark:bg-surface-dark border border-zinc-200 dark:border-border-dark rounded-lg text-xs font-medium text-zinc-800 dark:text-[#E6E8EE] focus:border-primary outline-none transition-all"
+                  className="w-full h-9 px-3 bg-white dark:bg-surface-dark border border-zinc-200 dark:border-border-dark rounded-lg text-xs font-medium text-zinc-800 dark:text-[#E6E8EE] focus:border-primary outline-none transition-colors"
                 />
               </div>
 
               <div>
-                <label className="text-[8.8px] font-semibold text-zinc-600 dark:text-zinc-400 mb-1 block">
+                <label className="text-[10px] font-semibold text-zinc-600 dark:text-zinc-400 mb-1 block">
                   GST Rate (%)
                 </label>
                 <input
@@ -285,12 +285,12 @@ export default function Gstr1Page() {
                   value={filters.gstRate}
                   onChange={(e) => handleFilterChange('gstRate', e.target.value)}
                   placeholder="e.g. 18"
-                  className="w-full h-9 px-3 bg-white dark:bg-surface-dark border border-zinc-200 dark:border-border-dark rounded-lg text-xs font-medium text-zinc-800 dark:text-[#E6E8EE] focus:border-primary outline-none transition-all"
+                  className="w-full h-9 px-3 bg-white dark:bg-surface-dark border border-zinc-200 dark:border-border-dark rounded-lg text-xs font-medium text-zinc-800 dark:text-[#E6E8EE] focus:border-primary outline-none transition-colors"
                 />
               </div>
 
               <div>
-                <label className="text-[8.8px] font-semibold text-zinc-600 dark:text-zinc-400 mb-1 block">
+                <label className="text-[10px] font-semibold text-zinc-600 dark:text-zinc-400 mb-1 block">
                   HSN/SAC Code
                 </label>
                 <input
@@ -298,12 +298,12 @@ export default function Gstr1Page() {
                   value={filters.hsn}
                   onChange={(e) => handleFilterChange('hsn', e.target.value)}
                   placeholder="e.g. 998311"
-                  className="w-full h-9 px-3 bg-white dark:bg-surface-dark border border-zinc-200 dark:border-border-dark rounded-lg text-xs font-medium text-zinc-800 dark:text-[#E6E8EE] focus:border-primary outline-none transition-all"
+                  className="w-full h-9 px-3 bg-white dark:bg-surface-dark border border-zinc-200 dark:border-border-dark rounded-lg text-xs font-medium text-zinc-800 dark:text-[#E6E8EE] focus:border-primary outline-none transition-colors"
                 />
               </div>
 
               <div>
-                <label className="text-[8.8px] font-semibold text-zinc-600 dark:text-zinc-400 mb-1 block">
+                <label className="text-[10px] font-semibold text-zinc-600 dark:text-zinc-400 mb-1 block">
                   Customer ID
                 </label>
                 <input
@@ -311,7 +311,7 @@ export default function Gstr1Page() {
                   value={filters.customerId}
                   onChange={(e) => handleFilterChange('customerId', e.target.value)}
                   placeholder="Search customer ID"
-                  className="w-full h-9 px-3 bg-white dark:bg-surface-dark border border-zinc-200 dark:border-border-dark rounded-lg text-xs font-medium text-zinc-800 dark:text-[#E6E8EE] focus:border-primary outline-none transition-all"
+                  className="w-full h-9 px-3 bg-white dark:bg-surface-dark border border-zinc-200 dark:border-border-dark rounded-lg text-xs font-medium text-zinc-800 dark:text-[#E6E8EE] focus:border-primary outline-none transition-colors"
                 />
               </div>
             </div>
@@ -322,7 +322,7 @@ export default function Gstr1Page() {
         <GstKpiCards cards={summaryCards} currency={currency} isLoading={isLoading} />
 
         {/* Main Data Table */}
-        <div className="bg-white dark:bg-card-dark rounded-xl border border-zinc-200 dark:border-border-dark shadow-xs flex flex-col overflow-hidden">
+        <div className="bg-white dark:bg-card-dark rounded-none border border-zinc-200 dark:border-border-dark flex flex-col overflow-hidden">
           <div className="flex-1 overflow-x-auto custom-scrollbar">
             <table className="w-full text-left text-sm whitespace-nowrap" aria-label="GSTR-1 Records">
               <thead className="bg-zinc-50 dark:bg-[#161922] border-b border-zinc-200 dark:border-[#2A2F3D] text-zinc-600 dark:text-[#A0A6B5] font-semibold text-xs sticky top-0 z-20">

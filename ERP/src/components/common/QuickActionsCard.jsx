@@ -38,7 +38,7 @@ import RequirePermission from './RequirePermission';
  *     actions={[
  *       { label: "Create Invoice", icon: FileText, iconBg: "bg-blue-50", iconColor: "text-blue-600", trailingIcon: Plus, onClick: ... },
  *       { label: "Record Receipt", icon: Receipt, iconBg: "bg-emerald-50", iconColor: "text-emerald-600", trailingIcon: Plus, onClick: ... },
- *       { label: "View Ledger", icon: BookOpen, iconBg: "bg-purple-50", iconColor: "text-purple-600", trailingIcon: ExternalLink, onClick: ... },
+ *       { label: "View Ledger", icon: BookOpen, iconBg: "bg-[var(--color-primary-light)]", iconColor: "text-[var(--color-primary)]", trailingIcon: ExternalLink, onClick: ... },
  *     ]}
  *   />
  */
@@ -47,11 +47,11 @@ export default function QuickActionsCard({ title = 'Quick Actions', actions = []
 
   return (
     <div
-      className={`bg-white dark:bg-[#161922] rounded-xl shadow-sm border border-zinc-200 dark:border-[#2A2F3D] overflow-hidden ${className}`}
+      className={`bg-[var(--color-surface)] rounded-none border border-[var(--color-border)] overflow-hidden ${className}`}
     >
       {/* Header */}
-      <div className="px-4 py-3.5 border-b border-zinc-100 dark:border-[#2A2F3D] bg-zinc-50/50 dark:bg-[#1D212C]">
-        <h3 className="font-bold text-zinc-800 dark:text-[#E6E8EE] text-[13.5px] tracking-tight">{title}</h3>
+      <div className="px-4 py-2.5 border-b border-[var(--color-border)] bg-[var(--color-surface-2)]/50">
+        <h3 className="font-semibold text-[var(--color-text-secondary)] text-xs uppercase tracking-wider">{title}</h3>
       </div>
 
       {/* Actions list */}

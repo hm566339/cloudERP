@@ -19,7 +19,7 @@ export default function DataTableAdvancedFilters({
       <div className="bg-[var(--color-surface-2)]/80 dark:bg-[#161922] p-4 rounded-xl border border-[var(--color-border)] dark:border-[#2A2F3D] space-y-4">
         {/* Header */}
         <div className="flex items-center justify-between">
-          <span className="text-[9.6px] font-bold text-zinc-700 dark:text-[#E6E8EE] uppercase tracking-wider flex items-center gap-1.5">
+          <span className="text-[11px] font-bold text-zinc-700 dark:text-[#E6E8EE] uppercase tracking-wider flex items-center gap-1.5">
             <Filter size={13} className="text-zinc-500 dark:text-[#A0A6B5]" />
             Extended Search & Filter Options
           </span>
@@ -47,7 +47,7 @@ export default function DataTableAdvancedFilters({
                 }`}
               >
                 {title && (
-                  <h4 className="text-[9.6px] font-bold text-[var(--color-text-primary)] dark:text-[#E6E8EE] border-b border-[var(--color-border)] dark:border-[#2A2F3D] pb-1.5">
+                  <h4 className="text-[11px] font-bold text-[var(--color-text-primary)] dark:text-[#E6E8EE] border-b border-[var(--color-border)] dark:border-[#2A2F3D] pb-1.5">
                     {title}
                   </h4>
                 )}
@@ -75,14 +75,14 @@ export default function DataTableAdvancedFilters({
                     if (field.type === 'select') {
                       return (
                         <div key={fieldKey}>
-                          <label className="text-[8.8px] font-semibold text-zinc-600 dark:text-[#A0A6B5] mb-1 block">
+                          <label className="text-[10px] font-semibold text-zinc-600 dark:text-[#A0A6B5] mb-1 block">
                             {field.label}
                           </label>
                           <CustomSelect
                             value={value !== null && value !== undefined ? String(value) : ''}
                             onChange={handleFieldChange}
                             searchable={field.searchable || false}
-                            buttonClassName="w-full h-8 px-2.5 bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-md text-[10.4px] text-zinc-800 dark:text-[#E6E8EE] focus:border-zinc-400 dark:focus:border-[#4C8DFF] outline-none"
+                            buttonClassName="w-full h-8 px-2.5 bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-md text-xs text-zinc-800 dark:text-[#E6E8EE] focus:border-zinc-400 dark:focus:border-[#4C8DFF] outline-none"
                           >
                             <option value="">{field.placeholder || 'Select...'}</option>
                             {(field.options || []).map((opt) => (
@@ -97,7 +97,7 @@ export default function DataTableAdvancedFilters({
 
                     return (
                       <div key={fieldKey}>
-                        <label className="text-[8.8px] font-semibold text-zinc-600 dark:text-[#A0A6B5] mb-1 block">
+                        <label className="text-[10px] font-semibold text-zinc-600 dark:text-[#A0A6B5] mb-1 block">
                           {field.label}
                         </label>
                         <input
@@ -105,7 +105,7 @@ export default function DataTableAdvancedFilters({
                           placeholder={field.placeholder || field.label}
                           value={value}
                           onChange={handleFieldChange}
-                          className={`w-full h-8 px-2.5 bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-md text-[10.4px] text-zinc-800 dark:text-[#E6E8EE] placeholder-zinc-400 dark:placeholder-[#6B7184] focus:border-zinc-400 dark:focus:border-[#4C8DFF] outline-none ${
+                          className={`w-full h-8 px-2.5 bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-md text-xs text-zinc-800 dark:text-[#E6E8EE] placeholder-zinc-400 dark:placeholder-[#6B7184] focus:border-zinc-400 dark:focus:border-[#4C8DFF] outline-none ${
                             field.uppercase ? 'uppercase' : ''
                           }`}
                         />

@@ -349,11 +349,11 @@ export default function RFQForm() {
   /* ── Shared style tokens (mirror PurchaseRequisitionForm) ── */
   const sidebarCard = 'flex-none border border-zinc-200 dark:border-border-dark rounded-lg p-3 bg-white dark:bg-card-dark shadow-2xs space-y-2';
   const cardHead = 'flex items-center justify-between pb-1.5 border-b border-zinc-100 dark:border-[#2A2F3D]';
-  const cardTitle = 'text-[9.6px] font-bold text-zinc-800 dark:text-zinc-200 uppercase tracking-wider';
-  const label = 'text-[9.6px] font-semibold text-zinc-700 dark:text-zinc-300 block mb-1';
-  const field = (hasErr = false) => `input-field w-full h-8 text-[9.6px] text-zinc-700 dark:text-zinc-200 bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-md px-2 focus:ring-1 focus:ring-zinc-900/10 focus:border-zinc-400 outline-none transition-all ${hasErr ? 'border-rose-300' : ''}`;
-  const tableField = (hasErr = false) => `input-field w-full h-8 text-[9.6px] text-zinc-700 dark:text-zinc-200 bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-md px-1.5 focus:ring-1 focus:ring-zinc-900/10 focus:border-zinc-400 outline-none transition-all ${hasErr ? 'border-rose-300' : ''}`;
-  const errText = 'text-[8.8px] text-rose-600 dark:text-rose-400 mt-0.5 font-medium';
+  const cardTitle = 'text-[11px] font-bold text-zinc-800 dark:text-zinc-200 uppercase tracking-wider';
+  const label = 'text-[11px] font-semibold text-zinc-700 dark:text-zinc-300 block mb-1';
+  const field = (hasErr = false) => `input-field w-full h-8 text-[11px] text-zinc-700 dark:text-zinc-200 bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-md px-2 focus:ring-1 focus:ring-zinc-900/10 focus:border-zinc-400 outline-none transition-colors ${hasErr ? 'border-rose-300' : ''}`;
+  const tableField = (hasErr = false) => `input-field w-full h-8 text-[11px] text-zinc-700 dark:text-zinc-200 bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-md px-1.5 focus:ring-1 focus:ring-zinc-900/10 focus:border-zinc-400 outline-none transition-colors ${hasErr ? 'border-rose-300' : ''}`;
+  const errText = 'text-[10px] text-rose-600 dark:text-rose-400 mt-0.5 font-medium';
   const btnSecondary = 'px-4 py-2 text-xs font-semibold text-zinc-600 dark:text-zinc-300 bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-md hover:bg-zinc-50 dark:hover:bg-[#222736] shadow-xs transition-colors flex items-center gap-2';
   const btnPrimary = 'px-4 py-2 text-xs font-bold text-white bg-primary rounded-md hover:bg-primary/90 shadow-xs disabled:opacity-50 disabled:cursor-not-allowed transition-colors flex items-center gap-2';
   const colTemplate = 'grid-cols-[4%_16%_16%_12%_12%_10%_12%_18%]';
@@ -440,7 +440,7 @@ export default function RFQForm() {
                   />
                 )}
                 {errors.purchaseRequisitionId && <p className={errText}>{errors.purchaseRequisitionId}</p>}
-                {prsLoading && <p className="text-[8.8px] text-zinc-400 mt-0.5">Loading requisitions...</p>}
+                {prsLoading && <p className="text-[10px] text-zinc-400 mt-0.5">Loading requisitions...</p>}
               </div>
 
               <div>
@@ -482,7 +482,7 @@ export default function RFQForm() {
           <div className={sidebarCard}>
             <div className={cardHead}>
               <h3 className={cardTitle}>Suppliers</h3>
-              <span className="text-[9.6px] font-semibold text-zinc-500 dark:text-zinc-400 bg-zinc-100 dark:bg-surface-dark px-1.5 py-0.5 rounded-md">
+              <span className="text-[11px] font-semibold text-zinc-500 dark:text-zinc-400 bg-zinc-100 dark:bg-surface-dark px-1.5 py-0.5 rounded-md">
                 {selectedVendorIds.length} selected
               </span>
             </div>
@@ -500,7 +500,7 @@ export default function RFQForm() {
                     }}
                     onFocus={() => setIsVendorDropdownOpen(true)}
                     placeholder="Add a vendor..."
-                    className={`w-full h-8 pl-8 pr-2 text-[9.6px] text-zinc-700 dark:text-zinc-200 bg-white dark:bg-surface-dark border dark:border-border-dark rounded-md outline-none transition-all ${errors.vendors ? 'border-rose-300 dark:border-rose-500' : 'border-zinc-200 dark:border-border-dark focus:border-zinc-400 dark:focus:border-primary/50 focus:ring-1 focus:ring-zinc-900/10'}`}
+                    className={`w-full h-8 pl-8 pr-2 text-[11px] text-zinc-700 dark:text-zinc-200 bg-white dark:bg-surface-dark border dark:border-border-dark rounded-md outline-none transition-colors ${errors.vendors ? 'border-rose-300 dark:border-rose-500' : 'border-zinc-200 dark:border-border-dark focus:border-zinc-400 dark:focus:border-primary/50 focus:ring-1 focus:ring-zinc-900/10'}`}
                   />
                 </div>
 
@@ -517,8 +517,8 @@ export default function RFQForm() {
                           <div
                             key={vendor.id}
                             onClick={() => toggleVendor(vendor.id)}
-                            className={`px-3 py-1.5 cursor-pointer flex items-center gap-2 hover:bg-zinc-50 dark:hover:bg-[#222736] transition-colors ${isSelected ? 'bg-primary/5' : ''}`}
-                          >
+                            className={`focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40 px-3 py-1.5 cursor-pointer flex items-center gap-2 hover:bg-zinc-50 dark:hover:bg-[#222736] transition-colors ${isSelected ? 'bg-primary/5' : ''}`}
+                           role="button" tabIndex={0} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); (() => toggleVendor(vendor.id))(e); } }}>
                             <input
                               type="checkbox"
                               checked={isSelected}
@@ -528,7 +528,7 @@ export default function RFQForm() {
                             <div className="flex flex-col min-w-0">
                               <span className="text-[10px] font-medium text-zinc-800 dark:text-zinc-200 truncate">{vendor.vendorName || vendor.name}</span>
                               {(vendor.vendorCode || vendor.code) && (
-                                <span className="text-[9px] text-zinc-500 dark:text-zinc-400 truncate">{vendor.vendorCode || vendor.code}</span>
+                                <span className="text-[10px] text-zinc-500 dark:text-zinc-400 truncate">{vendor.vendorCode || vendor.code}</span>
                               )}
                             </div>
                           </div>
@@ -542,7 +542,7 @@ export default function RFQForm() {
 
               <div className="flex flex-col gap-1.5 mt-2">
                 {selectedVendorIds.length === 0 ? (
-                  <div className="text-[9.6px] text-zinc-500 dark:text-zinc-400 text-center py-3 bg-zinc-50 dark:bg-surface-dark rounded-md border border-dashed border-zinc-200 dark:border-border-dark">
+                  <div className="text-[11px] text-zinc-500 dark:text-zinc-400 text-center py-3 bg-zinc-50 dark:bg-surface-dark rounded-md border border-dashed border-zinc-200 dark:border-border-dark">
                     No vendors selected yet.
                   </div>
                 ) : (
@@ -551,9 +551,9 @@ export default function RFQForm() {
                     return (
                       <div key={vid} className="flex items-center justify-between gap-2 p-1.5 bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-md shadow-2xs group">
                         <div className="flex flex-col min-w-0">
-                          <span className="text-[9.6px] font-medium text-zinc-800 dark:text-zinc-200 truncate">{vendor.vendorName || vendor.name}</span>
+                          <span className="text-[11px] font-medium text-zinc-800 dark:text-zinc-200 truncate">{vendor.vendorName || vendor.name}</span>
                           {(vendor.vendorCode || vendor.code) && (
-                            <span className="text-[8.8px] text-zinc-500 dark:text-zinc-400 truncate">{vendor.vendorCode || vendor.code}</span>
+                            <span className="text-[10px] text-zinc-500 dark:text-zinc-400 truncate">{vendor.vendorCode || vendor.code}</span>
                           )}
                         </div>
                         <button
@@ -610,7 +610,7 @@ export default function RFQForm() {
             <div className="flex items-center gap-2">
               <h3 className="text-[11px] font-bold text-zinc-800 dark:text-zinc-200 uppercase tracking-wider">Requested Items</h3>
               {items.length > 0 && (
-                <span className="text-[9.6px] font-semibold text-zinc-500 dark:text-zinc-400 bg-white dark:bg-surface-dark px-2 py-0.5 rounded-full border border-zinc-200 dark:border-border-dark shadow-2xs">
+                <span className="text-[11px] font-semibold text-zinc-500 dark:text-zinc-400 bg-white dark:bg-surface-dark px-2 py-0.5 rounded-full border border-zinc-200 dark:border-border-dark shadow-2xs">
                   {items.length} {items.length === 1 ? 'item' : 'items'} loaded
                 </span>
               )}
@@ -656,7 +656,7 @@ export default function RFQForm() {
                 <div className="w-full bg-white dark:bg-card-dark divide-y divide-zinc-100 dark:divide-border-dark/60 flex-1 overflow-y-auto pb-4">
                   {items.map((item, index) => (
                     <div key={index} className={`grid ${colTemplate} w-full min-w-0 hover:bg-zinc-50/50 dark:hover:bg-hover-dark/40 transition-colors`}>
-                      <div className="p-1.5 flex items-center justify-center text-[10.4px] text-zinc-400 dark:text-zinc-500 font-medium">
+                      <div className="p-1.5 flex items-center justify-center text-xs text-zinc-400 dark:text-zinc-500 font-medium">
                         {index + 1}
                       </div>
                       <div className="p-1.5 flex items-center">
@@ -740,11 +740,11 @@ export default function RFQForm() {
                 <h3 className="text-[10px] font-bold text-zinc-800 dark:text-zinc-200 uppercase tracking-wider">Request Summary</h3>
               </div>
               <div className="space-y-2">
-                <div className="flex justify-between items-center text-[10.4px]">
+                <div className="flex justify-between items-center text-xs">
                   <span className="text-zinc-600 dark:text-zinc-400 font-medium">Total Items</span>
                   <span className="font-semibold text-zinc-800 dark:text-zinc-200">{items.length}</span>
                 </div>
-                <div className="flex justify-between items-center text-[10.4px]">
+                <div className="flex justify-between items-center text-xs">
                   <span className="text-zinc-600 dark:text-zinc-400 font-medium">Selected Vendors</span>
                   <span className="font-semibold text-zinc-800 dark:text-zinc-200">{selectedVendorIds.length}</span>
                 </div>

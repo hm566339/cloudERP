@@ -6,7 +6,7 @@ export default function ReimbursementDetailsModal({ isOpen, onClose, reimburseme
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-zinc-950/60 backdrop-blur-sm p-4 animate-in fade-in duration-150">
-      <div className="bg-white dark:bg-[#161922] rounded-xl shadow-2xl border border-zinc-200 dark:border-[#2A2F3D] w-full max-w-2xl overflow-hidden flex flex-col max-h-[90vh] animate-in zoom-in-95 duration-200">
+      <div className="bg-white dark:bg-[#161922] rounded-xl shadow-sm border border-zinc-200 dark:border-[#2A2F3D] w-full max-w-2xl overflow-hidden flex flex-col max-h-[90vh] animate-in zoom-in-95 duration-200">
         
         {/* Header */}
         <div className="flex items-center justify-between px-6 py-4 border-b border-zinc-200 dark:border-[#2A2F3D] bg-zinc-50 dark:bg-[#1D212C] shrink-0">
@@ -31,19 +31,19 @@ export default function ReimbursementDetailsModal({ isOpen, onClose, reimburseme
             {/* Status & Dates */}
             <div className="space-y-4">
               <div>
-                <span className="block text-[10.4px] font-bold text-zinc-400 dark:text-zinc-500 uppercase tracking-wider mb-1">Status</span>
+                <span className="block text-xs font-bold text-zinc-400 dark:text-zinc-500 uppercase tracking-wider mb-1">Status</span>
                 <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-semibold bg-zinc-100 dark:bg-[#1D212C] text-zinc-700 dark:text-zinc-300 border border-zinc-200 dark:border-[#2A2F3D]">
                   {reimbursement.status}
                 </span>
               </div>
               
               <div>
-                <span className="block text-[10.4px] font-bold text-zinc-400 dark:text-zinc-500 uppercase tracking-wider mb-1">Reimbursement Date</span>
+                <span className="block text-xs font-bold text-zinc-400 dark:text-zinc-500 uppercase tracking-wider mb-1">Reimbursement Date</span>
                 <span className="text-sm font-medium text-zinc-900 dark:text-[#E6E8EE]">{reimbursement.reimbursementDate || '—'}</span>
               </div>
 
               <div>
-                <span className="block text-[10.4px] font-bold text-zinc-400 dark:text-zinc-500 uppercase tracking-wider mb-1">Employee</span>
+                <span className="block text-xs font-bold text-zinc-400 dark:text-zinc-500 uppercase tracking-wider mb-1">Employee</span>
                 <span className="text-sm font-bold text-zinc-900 dark:text-[#E6E8EE]">{reimbursement.employeeName || reimbursement.employeeId || 'Unknown'}</span>
               </div>
             </div>
@@ -51,7 +51,7 @@ export default function ReimbursementDetailsModal({ isOpen, onClose, reimburseme
             {/* Expense Reference & Amounts */}
             <div className="space-y-4">
               <div>
-                <span className="block text-[10.4px] font-bold text-zinc-400 dark:text-zinc-500 uppercase tracking-wider mb-1">Expense Claim Ref</span>
+                <span className="block text-xs font-bold text-zinc-400 dark:text-zinc-500 uppercase tracking-wider mb-1">Expense Claim Ref</span>
                 <span className="text-sm font-mono font-semibold text-zinc-700 dark:text-zinc-300">{reimbursement.expenseClaimNo || '—'}</span>
               </div>
               
@@ -82,15 +82,15 @@ export default function ReimbursementDetailsModal({ isOpen, onClose, reimburseme
             </h3>
             <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
               <div className="p-3 bg-zinc-50 dark:bg-[#1D212C] rounded-lg border border-zinc-100 dark:border-[#2A2F3D]">
-                <span className="block text-[10.4px] font-bold text-zinc-400 dark:text-zinc-500 uppercase tracking-wider mb-1">Method</span>
+                <span className="block text-xs font-bold text-zinc-400 dark:text-zinc-500 uppercase tracking-wider mb-1">Method</span>
                 <span className="text-xs font-semibold text-zinc-800 dark:text-[#E6E8EE]">{reimbursement.paymentMethod?.replace(/_/g, ' ') || '—'}</span>
               </div>
               <div className="p-3 bg-zinc-50 dark:bg-[#1D212C] rounded-lg border border-zinc-100 dark:border-[#2A2F3D]">
-                <span className="block text-[10.4px] font-bold text-zinc-400 dark:text-zinc-500 uppercase tracking-wider mb-1">Payment Date</span>
+                <span className="block text-xs font-bold text-zinc-400 dark:text-zinc-500 uppercase tracking-wider mb-1">Payment Date</span>
                 <span className="text-xs font-semibold text-zinc-800 dark:text-[#E6E8EE]">{reimbursement.paymentDate || '—'}</span>
               </div>
               <div className="p-3 bg-zinc-50 dark:bg-[#1D212C] rounded-lg border border-zinc-100 dark:border-[#2A2F3D]">
-                <span className="block text-[10.4px] font-bold text-zinc-400 dark:text-zinc-500 uppercase tracking-wider mb-1">Reference No.</span>
+                <span className="block text-xs font-bold text-zinc-400 dark:text-zinc-500 uppercase tracking-wider mb-1">Reference No.</span>
                 <span className="text-xs font-mono text-zinc-800 dark:text-[#E6E8EE]">{reimbursement.paymentReference || '—'}</span>
               </div>
             </div>

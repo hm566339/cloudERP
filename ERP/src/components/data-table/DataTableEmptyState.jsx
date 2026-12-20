@@ -13,7 +13,7 @@ export default function DataTableEmptyState({
 }) {
   return (
     <tr>
-      <td colSpan={colSpan} className="p-12 text-center">
+      <td colSpan={colSpan} className="py-6 px-4 text-center">
         <div className="flex flex-col items-center justify-center max-w-sm mx-auto">
           <div className="w-12 h-12 rounded-full bg-zinc-100 dark:bg-[#1D212C] flex items-center justify-center text-zinc-400 dark:text-[#A0A6B5] mb-3 border border-zinc-200 dark:border-[#2A2F3D]">
             <Inbox size={22} strokeWidth={1.5} />
@@ -26,7 +26,7 @@ export default function DataTableEmptyState({
             <button
               type="button"
               onClick={onReset}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-zinc-700 dark:text-[#E6E8EE] bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-lg hover:bg-zinc-50 dark:hover:bg-[#222736] hover:text-zinc-900 dark:hover:text-white transition-all active:scale-95 shadow-2xs"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-zinc-700 dark:text-[#E6E8EE] bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-lg hover:bg-zinc-50 dark:hover:bg-[#222736] hover:text-zinc-900 dark:hover:text-white transition-colors active:scale-95 shadow-2xs"
             >
               <RotateCcw size={13} />
               <span>{resetLabel}</span>

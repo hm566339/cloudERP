@@ -205,7 +205,7 @@ export default function GstReportViewer({ reportType, meta, fetcher }) {
       {/* Cross-report Navigation Tabs */}
       <ModuleTabs tabs={gstTabs} />
 
-      <div className="p-6 space-y-6 flex-1">
+      <div className="p-0 space-y-0 flex-1">
       {error && (
         <div className="bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-800/40 text-rose-700 dark:text-rose-300 p-4 rounded-xl flex items-start gap-3 shadow-xs">
           <AlertCircle size={18} className="text-rose-500 shrink-0 mt-0.5" />
@@ -233,7 +233,7 @@ export default function GstReportViewer({ reportType, meta, fetcher }) {
       <GstKpiCards cards={summaryCards} currency={currency} isLoading={isLoading} />
 
       {/* Report Table */}
-      <div className="bg-white dark:bg-card-dark rounded-xl shadow-xs border border-zinc-200 dark:border-border-dark overflow-hidden">
+      <div className="bg-white dark:bg-card-dark rounded-none border border-zinc-200 dark:border-border-dark overflow-hidden">
         <ServerTable
           columns={meta.columns}
           data={rows}

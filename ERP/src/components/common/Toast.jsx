@@ -43,7 +43,7 @@ export function ToastItem({
   return (
     <div
       role="alert"
-      className={`flex items-start gap-2.5 px-4 py-3 rounded-xl border shadow-lg backdrop-blur-md transition-all duration-200 animate-slide-up text-xs font-medium leading-relaxed ${current.bg}`}
+      className={`flex items-start gap-2.5 px-4 py-3 rounded-xl border shadow-lg transition-colors duration-200 animate-slide-up text-xs font-medium leading-relaxed ${current.bg}`}
     >
       <div className="shrink-0 mt-0.5">{current.icon}</div>
       <div className="flex-1 pr-2 break-words">{message}</div>

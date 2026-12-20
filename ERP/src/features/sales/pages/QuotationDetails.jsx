@@ -200,7 +200,7 @@ export default function QuotationDetails() {
   return (
     <div className="flex flex-col h-full bg-zinc-50/50 dark:bg-[#0F1117]">
       {/* Sticky Header */}
-      <div className="sticky top-0 z-20 flex flex-col md:flex-row md:items-center justify-between gap-4 p-4 sm:p-6 bg-white dark:bg-[#161922] border-b border-zinc-200 dark:border-[#2A2F3D] shadow-sm">
+      <div className="sticky top-0 z-20 flex flex-col md:flex-row md:items-center justify-between gap-4 p-4 sm:p-3 bg-white dark:bg-[#161922] border-b border-zinc-200 dark:border-[#2A2F3D] shadow-sm">
         <div className="flex items-start sm:items-center gap-3 sm:gap-4 min-w-0">
           <button
             onClick={() => navigate(-1)}
@@ -277,9 +277,9 @@ export default function QuotationDetails() {
                 </button>
                 {showMoreActions && (
                   <div
-                    className="absolute right-0 mt-2 w-56 bg-white dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] rounded-xl shadow-lg z-30 py-1.5 text-xs animate-in fade-in slide-in-from-top-2"
+                    className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40 absolute right-0 mt-2 w-56 bg-white dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] rounded-xl shadow-lg z-30 py-1.5 text-xs animate-in fade-in slide-in-from-top-2"
                     onClick={() => setShowMoreActions(false)}
-                  >
+                   role="button" tabIndex={0} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); (() => setShowMoreActions(false))(e); } }}>
                     <button onClick={() => window.print()} className="w-full text-left px-4 py-2 hover:bg-zinc-50 dark:hover:bg-[#222736] flex items-center gap-2 text-zinc-700 dark:text-[#E6E8EE] font-medium">
                       <Printer size={14} className="text-zinc-400 dark:text-[#6B7184]" /> Print Quotation
                     </button>
@@ -319,31 +319,31 @@ export default function QuotationDetails() {
         </div>
 
         {/* Top KPI Cards */}
-        <div className="p-4 sm:p-6 bg-white dark:bg-[#161922] border-b border-zinc-200 dark:border-[#2A2F3D]">
+        <div className="p-4 sm:p-3 bg-white dark:bg-[#161922] border-b border-zinc-200 dark:border-[#2A2F3D]">
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
-            <div className="p-3 sm:p-3.5 rounded-xl border border-zinc-200 dark:border-[#2A2F3D] bg-zinc-50/50 dark:bg-[#1D212C] flex flex-col">
+            <div className="p-3 sm:p-3.5 rounded-none border border-zinc-200 dark:border-[#2A2F3D] bg-zinc-50/50 dark:bg-[#1D212C] flex flex-col">
               <p className="text-[10px] font-bold text-zinc-500 dark:text-[#6B7184] uppercase tracking-wider mb-1">Grand Total</p>
-              <p className="text-sm sm:text-base font-black text-zinc-900 dark:text-[#E6E8EE]">{curr} {fmt(totalAmount)}</p>
+              <p className="text-sm sm:text-base font-bold text-zinc-900 dark:text-[#E6E8EE]">{curr} {fmt(totalAmount)}</p>
             </div>
-            <div className="p-3 sm:p-3.5 rounded-xl border border-zinc-200 dark:border-[#2A2F3D] bg-zinc-50/50 dark:bg-[#1D212C] flex flex-col">
+            <div className="p-3 sm:p-3.5 rounded-none border border-zinc-200 dark:border-[#2A2F3D] bg-zinc-50/50 dark:bg-[#1D212C] flex flex-col">
               <p className="text-[10px] font-bold text-zinc-500 dark:text-[#6B7184] uppercase tracking-wider mb-1">Taxable Amount</p>
-              <p className="text-sm sm:text-base font-black text-zinc-900 dark:text-[#E6E8EE]">{curr} {fmt(taxableAmount)}</p>
+              <p className="text-sm sm:text-base font-bold text-zinc-900 dark:text-[#E6E8EE]">{curr} {fmt(taxableAmount)}</p>
             </div>
-            <div className="p-3 sm:p-3.5 rounded-xl border border-zinc-200 dark:border-[#2A2F3D] bg-zinc-50/50 dark:bg-[#1D212C] flex flex-col">
+            <div className="p-3 sm:p-3.5 rounded-none border border-zinc-200 dark:border-[#2A2F3D] bg-zinc-50/50 dark:bg-[#1D212C] flex flex-col">
               <p className="text-[10px] font-bold text-zinc-500 dark:text-[#6B7184] uppercase tracking-wider mb-1">Total Tax</p>
-              <p className="text-sm sm:text-base font-black text-zinc-900 dark:text-[#E6E8EE]">{curr} {fmt(totalTax)}</p>
+              <p className="text-sm sm:text-base font-bold text-zinc-900 dark:text-[#E6E8EE]">{curr} {fmt(totalTax)}</p>
             </div>
-            <div className="p-3 sm:p-3.5 rounded-xl border border-amber-100 dark:border-amber-900/30 bg-amber-50/30 dark:bg-amber-950/20 flex flex-col">
+            <div className="p-3 sm:p-3.5 rounded-none border border-amber-100 dark:border-amber-900/30 bg-amber-50/30 dark:bg-amber-950/20 flex flex-col">
               <p className="text-[10px] font-bold text-amber-600 dark:text-[#F5B544] uppercase tracking-wider mb-1">Validity</p>
-              <p className="text-sm sm:text-base font-black text-amber-700 dark:text-[#F5B544]">{validityDays} Days</p>
+              <p className="text-sm sm:text-base font-bold text-amber-700 dark:text-[#F5B544]">{validityDays} Days</p>
             </div>
-            <div className="p-3 sm:p-3.5 rounded-xl border border-zinc-200 dark:border-[#2A2F3D] bg-zinc-50/50 dark:bg-[#1D212C] flex flex-col">
+            <div className="p-3 sm:p-3.5 rounded-none border border-zinc-200 dark:border-[#2A2F3D] bg-zinc-50/50 dark:bg-[#1D212C] flex flex-col">
               <p className="text-[10px] font-bold text-zinc-500 dark:text-[#6B7184] uppercase tracking-wider mb-1">Item Count</p>
-              <p className="text-sm sm:text-base font-black text-zinc-900 dark:text-[#E6E8EE]">{stats.itemCount || lineItems.length}</p>
+              <p className="text-sm sm:text-base font-bold text-zinc-900 dark:text-[#E6E8EE]">{stats.itemCount || lineItems.length}</p>
             </div>
-            <div className="p-3 sm:p-3.5 rounded-xl border border-emerald-100 dark:border-emerald-900/30 bg-emerald-50/30 dark:bg-emerald-950/20 flex flex-col">
+            <div className="p-3 sm:p-3.5 rounded-none border border-emerald-100 dark:border-emerald-900/30 bg-emerald-50/30 dark:bg-emerald-950/20 flex flex-col">
               <p className="text-[10px] font-bold text-emerald-600 dark:text-emerald-400 uppercase tracking-wider mb-1">Conversion %</p>
-              <p className="text-sm sm:text-base font-black text-emerald-700 dark:text-emerald-400">{quotation.status === 'ACCEPTED' ? '100%' : '0%'}</p>
+              <p className="text-sm sm:text-base font-bold text-emerald-700 dark:text-emerald-400">{quotation.status === 'ACCEPTED' ? '100%' : '0%'}</p>
             </div>
           </div>
         </div>
@@ -351,7 +351,7 @@ export default function QuotationDetails() {
         <div className="flex-1 flex flex-col lg:flex-row overflow-hidden">
           {/* Left Sidebar */}
           <div className="w-full lg:w-80 flex-shrink-0 border-r border-zinc-200 dark:border-[#2A2F3D] bg-white dark:bg-[#161922] overflow-y-auto hidden lg:block">
-            <div className="p-6 space-y-8">
+            <div className="p-3 space-y-8">
               <div>
                 <h3 className="text-sm font-bold text-zinc-900 dark:text-[#E6E8EE] uppercase tracking-wider mb-4 pb-2 border-b border-zinc-100 dark:border-[#2A2F3D]">Quotation Summary</h3>
                 <dl className="space-y-4">
@@ -398,32 +398,32 @@ export default function QuotationDetails() {
                 </summary>
                 <div className="mt-3 pt-3 border-t border-zinc-100 dark:border-[#2A2F3D] grid grid-cols-2 gap-3 text-xs">
                   <div>
-                    <span className="text-[9px] font-semibold text-zinc-500 dark:text-[#6B7184] uppercase block">Quotation No</span>
+                    <span className="text-[10px] font-semibold text-zinc-500 dark:text-[#6B7184] uppercase block">Quotation No</span>
                     <span className="font-medium text-zinc-900 dark:text-[#E6E8EE]">{quotation.quotationNumber || '-'}</span>
                   </div>
                   <div>
-                    <span className="text-[9px] font-semibold text-zinc-500 dark:text-[#6B7184] uppercase block">Customer</span>
+                    <span className="text-[10px] font-semibold text-zinc-500 dark:text-[#6B7184] uppercase block">Customer</span>
                     <span className="font-medium text-zinc-900 dark:text-[#E6E8EE]">{cust.customerName || cust.companyName || '-'}</span>
                   </div>
                   <div>
-                    <span className="text-[9px] font-semibold text-zinc-500 dark:text-[#6B7184] uppercase block">Currency</span>
+                    <span className="text-[10px] font-semibold text-zinc-500 dark:text-[#6B7184] uppercase block">Currency</span>
                     <span className="font-medium text-zinc-900 dark:text-[#E6E8EE]">{curr}</span>
                   </div>
                   <div>
-                    <span className="text-[9px] font-semibold text-zinc-500 dark:text-[#6B7184] uppercase block">Reference No</span>
+                    <span className="text-[10px] font-semibold text-zinc-500 dark:text-[#6B7184] uppercase block">Reference No</span>
                     <span className="font-medium text-zinc-900 dark:text-[#E6E8EE]">{quotation.referenceNumber || '-'}</span>
                   </div>
                 </div>
               </details>
             </div>
 
-            <div className="sticky top-0 z-10 bg-zinc-50/80 dark:bg-[#161922]/80 backdrop-blur-sm p-1.5 border-b border-zinc-200 dark:border-[#2A2F3D] shadow-sm overflow-x-auto no-scrollbar">
+            <div className="sticky top-0 z-10 bg-zinc-50/80 dark:bg-[#161922]/80 p-1.5 border-b border-zinc-200 dark:border-[#2A2F3D] shadow-sm overflow-x-auto no-scrollbar">
               <div className="flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5 min-w-max">
                 {tabs.map(tab => (
                   <button
                     key={tab.id}
                     onClick={() => setActiveTab(tab.id)}
-                    className={`flex items-center justify-center gap-2 px-3 py-2 text-xs font-bold rounded-md transition-all shrink-0 whitespace-nowrap ${activeTab === tab.id
+                    className={`flex items-center justify-center gap-2 px-3 py-2 text-xs font-bold rounded-md transition-colors shrink-0 whitespace-nowrap ${activeTab === tab.id
                       ? 'bg-white dark:bg-[#1D212C] text-zinc-900 dark:text-[#E6E8EE] shadow-sm border border-zinc-200/50 dark:border-[#2A2F3D]'
                       : 'text-zinc-500 dark:text-[#6B7184] hover:text-zinc-700 dark:hover:text-[#E6E8EE] hover:bg-zinc-100/50 dark:hover:bg-[#222736]'
                       }`}
@@ -437,16 +437,16 @@ export default function QuotationDetails() {
               </div>
             </div>
 
-            <div className="flex-1 overflow-y-auto p-6">
+            <div className="flex-1 overflow-y-auto p-3">
 
               {/* OVERVIEW TAB */}
               {activeTab === 'overview' && (
-                <div className="space-y-6 max-w-4xl animate-in fade-in slide-in-from-bottom-2">
-                  <div className="bg-white dark:bg-[#161922] rounded-xl shadow-sm border border-zinc-200 dark:border-[#2A2F3D] overflow-hidden">
+                <div className="space-y-0 max-w-4xl animate-in fade-in slide-in-from-bottom-2">
+                  <div className="bg-[var(--color-surface)] rounded-none border border-zinc-200 dark:border-[#2A2F3D] overflow-hidden">
                     <div className="px-5 py-4 border-b border-zinc-100 dark:border-[#2A2F3D] bg-zinc-50/50 dark:bg-[#1D212C]">
-                      <h3 className="text-[10.4px] font-bold text-zinc-800 dark:text-[#E6E8EE] uppercase tracking-wider">Quotation Information</h3>
+                      <h3 className="text-xs font-bold text-zinc-800 dark:text-[#E6E8EE] uppercase tracking-wider">Quotation Information</h3>
                     </div>
-                    <div className="p-5 grid grid-cols-1 sm:grid-cols-2 gap-6">
+                    <div className="p-3 grid grid-cols-1 sm:grid-cols-2 gap-6">
                       {[
                         ['Quotation Number', quotation.quotationNumber],
                         ['Quotation Date', formatDate(quotation.quotationDate)],
@@ -458,18 +458,18 @@ export default function QuotationDetails() {
                         ['Reference Number', quotation.referenceNumber],
                       ].map(([label, val]) => (
                         <div key={label} className="flex flex-col gap-1">
-                          <p className="text-[8.8px] font-bold text-zinc-500 dark:text-[#6B7184] uppercase tracking-wider">{label}</p>
+                          <p className="text-[10px] font-bold text-zinc-500 dark:text-[#6B7184] uppercase tracking-wider">{label}</p>
                           <p className="text-sm font-medium text-zinc-900 dark:text-[#E6E8EE]">{val || '-'}</p>
                         </div>
                       ))}
                     </div>
                   </div>
 
-                  <div className="bg-white dark:bg-[#161922] rounded-xl shadow-sm border border-zinc-200 dark:border-[#2A2F3D] overflow-hidden">
+                  <div className="bg-[var(--color-surface)] rounded-none border border-zinc-200 dark:border-[#2A2F3D] overflow-hidden">
                     <div className="px-5 py-4 border-b border-zinc-100 dark:border-[#2A2F3D] bg-zinc-50/50 dark:bg-[#1D212C]">
-                      <h3 className="text-[10.4px] font-bold text-zinc-800 dark:text-[#E6E8EE] uppercase tracking-wider">Company Information</h3>
+                      <h3 className="text-xs font-bold text-zinc-800 dark:text-[#E6E8EE] uppercase tracking-wider">Company Information</h3>
                     </div>
-                    <div className="p-5 grid grid-cols-1 sm:grid-cols-2 gap-6">
+                    <div className="p-3 grid grid-cols-1 sm:grid-cols-2 gap-6">
                       {[
                         ['Company Name', c.companyName],
                         ['Company Code', c.companyCode],
@@ -480,18 +480,18 @@ export default function QuotationDetails() {
                         ['Company Type', c.companyType],
                       ].map(([label, val]) => (
                         <div key={label} className="flex flex-col gap-1">
-                          <p className="text-[8.8px] font-bold text-zinc-500 dark:text-[#6B7184] uppercase tracking-wider">{label}</p>
+                          <p className="text-[10px] font-bold text-zinc-500 dark:text-[#6B7184] uppercase tracking-wider">{label}</p>
                           <p className="text-sm font-medium text-zinc-900 dark:text-[#E6E8EE]">{val || '-'}</p>
                         </div>
                       ))}
                     </div>
                   </div>
 
-                  <div className="bg-white dark:bg-[#161922] rounded-xl shadow-sm border border-zinc-200 dark:border-[#2A2F3D] overflow-hidden">
+                  <div className="bg-[var(--color-surface)] rounded-none border border-zinc-200 dark:border-[#2A2F3D] overflow-hidden">
                     <div className="px-5 py-4 border-b border-zinc-100 dark:border-[#2A2F3D] bg-zinc-50/50 dark:bg-[#1D212C]">
-                      <h3 className="text-[10.4px] font-bold text-zinc-800 dark:text-[#E6E8EE] uppercase tracking-wider">Customer Information</h3>
+                      <h3 className="text-xs font-bold text-zinc-800 dark:text-[#E6E8EE] uppercase tracking-wider">Customer Information</h3>
                     </div>
-                    <div className="p-5 grid grid-cols-1 sm:grid-cols-2 gap-6">
+                    <div className="p-3 grid grid-cols-1 sm:grid-cols-2 gap-6">
                       {[
                         ['Customer Code', cust.customerCode],
                         ['Customer Name', cust.customerName],
@@ -503,7 +503,7 @@ export default function QuotationDetails() {
                         ['Billing Address', cust.billingAddress || cust.addressLine1],
                       ].map(([label, val]) => (
                         <div key={label} className="flex flex-col gap-1">
-                          <p className="text-[8.8px] font-bold text-zinc-500 dark:text-[#6B7184] uppercase tracking-wider">{label}</p>
+                          <p className="text-[10px] font-bold text-zinc-500 dark:text-[#6B7184] uppercase tracking-wider">{label}</p>
                           <p className="text-sm font-medium text-zinc-900 dark:text-[#E6E8EE]">{val || '-'}</p>
                         </div>
                       ))}
@@ -511,40 +511,40 @@ export default function QuotationDetails() {
                   </div>
 
                   {(quotation.paymentTerms || quotation.deliveryTerms || quotation.warrantyTerms || quotation.termsAndConditions || quotation.notes || terms.paymentTerms || terms.deliveryTerms || terms.warrantyTerms || terms.termsAndConditions || terms.notes) && (
-                    <div className="bg-white dark:bg-[#161922] rounded-xl shadow-sm border border-zinc-200 dark:border-[#2A2F3D] overflow-hidden">
+                    <div className="bg-[var(--color-surface)] rounded-none border border-zinc-200 dark:border-[#2A2F3D] overflow-hidden">
                       <div className="px-5 py-4 border-b border-zinc-100 dark:border-[#2A2F3D] bg-zinc-50/50 dark:bg-[#1D212C] flex items-center justify-between">
-                        <h3 className="text-[10.4px] font-bold text-zinc-800 dark:text-[#E6E8EE] uppercase tracking-wider flex items-center gap-2">
+                        <h3 className="text-xs font-bold text-zinc-800 dark:text-[#E6E8EE] uppercase tracking-wider flex items-center gap-2">
                           <FileText size={16} className="text-blue-600 dark:text-[#4C8DFF]" /> Terms & Conditions
                         </h3>
                       </div>
-                      <div className="p-5 grid grid-cols-1 md:grid-cols-2 gap-6">
+                      <div className="p-3 grid grid-cols-1 md:grid-cols-2 gap-6">
                         {(quotation.paymentTerms || terms.paymentTerms) && (
                           <div className="flex flex-col gap-1">
-                            <p className="text-[8.8px] font-bold text-zinc-500 dark:text-[#6B7184] uppercase tracking-wider">Payment Terms</p>
+                            <p className="text-[10px] font-bold text-zinc-500 dark:text-[#6B7184] uppercase tracking-wider">Payment Terms</p>
                             <p className="text-sm font-medium text-zinc-900 dark:text-[#E6E8EE] whitespace-pre-wrap">{renderOptionalText(quotation.paymentTerms || terms.paymentTerms)}</p>
                           </div>
                         )}
                         {(quotation.deliveryTerms || terms.deliveryTerms) && (
                           <div className="flex flex-col gap-1">
-                            <p className="text-[8.8px] font-bold text-zinc-500 dark:text-[#6B7184] uppercase tracking-wider">Delivery Terms</p>
+                            <p className="text-[10px] font-bold text-zinc-500 dark:text-[#6B7184] uppercase tracking-wider">Delivery Terms</p>
                             <p className="text-sm font-medium text-zinc-900 dark:text-[#E6E8EE] whitespace-pre-wrap">{renderOptionalText(quotation.deliveryTerms || terms.deliveryTerms)}</p>
                           </div>
                         )}
                         {(quotation.warrantyTerms || terms.warrantyTerms) && (
                           <div className="flex flex-col gap-1">
-                            <p className="text-[8.8px] font-bold text-zinc-500 dark:text-[#6B7184] uppercase tracking-wider">Warranty Terms</p>
+                            <p className="text-[10px] font-bold text-zinc-500 dark:text-[#6B7184] uppercase tracking-wider">Warranty Terms</p>
                             <p className="text-sm font-medium text-zinc-900 dark:text-[#E6E8EE] whitespace-pre-wrap">{renderOptionalText(quotation.warrantyTerms || terms.warrantyTerms)}</p>
                           </div>
                         )}
                         {(quotation.termsAndConditions || terms.termsAndConditions) && (
                           <div className="flex flex-col gap-1 md:col-span-2">
-                            <p className="text-[8.8px] font-bold text-zinc-500 dark:text-[#6B7184] uppercase tracking-wider">Other Terms</p>
+                            <p className="text-[10px] font-bold text-zinc-500 dark:text-[#6B7184] uppercase tracking-wider">Other Terms</p>
                             <p className="text-sm font-medium text-zinc-900 dark:text-[#E6E8EE] whitespace-pre-wrap">{renderOptionalText(quotation.termsAndConditions || terms.termsAndConditions)}</p>
                           </div>
                         )}
                         {(quotation.notes || terms.notes) && (
-                          <div className="flex flex-col gap-1 md:col-span-2 bg-amber-50 dark:bg-amber-950/20 p-4 rounded-lg border border-transparent dark:border-amber-900/30">
-                            <p className="text-[8.8px] font-bold text-amber-700 dark:text-[#F5B544] uppercase tracking-wider">Notes</p>
+                          <div className="flex flex-col gap-1 md:col-span-2 bg-amber-50 dark:bg-amber-950/20 p-4 rounded-none border border-transparent dark:border-amber-900/30">
+                            <p className="text-[10px] font-bold text-amber-700 dark:text-[#F5B544] uppercase tracking-wider">Notes</p>
                             <p className="text-sm font-medium text-amber-900 dark:text-[#F5B544] whitespace-pre-wrap">{renderOptionalText(quotation.notes || terms.notes)}</p>
                           </div>
                         )}
@@ -556,7 +556,7 @@ export default function QuotationDetails() {
 
               {/* LINE ITEMS TAB */}
               {activeTab === 'items' && (
-                <div className="bg-white dark:bg-[#161922] rounded-xl shadow-sm border border-zinc-200 dark:border-[#2A2F3D] overflow-hidden animate-in fade-in">
+                <div className="bg-[var(--color-surface)] rounded-none border border-zinc-200 dark:border-[#2A2F3D] overflow-hidden animate-in fade-in">
                   {isEmpty(lineItems) ? (
                     <div className="p-10 flex flex-col items-center justify-center text-zinc-400 dark:text-[#6B7184]">
                       <ShoppingCart size={48} className="mb-4 text-zinc-300 dark:text-[#2A2F3D]" />
@@ -564,7 +564,7 @@ export default function QuotationDetails() {
                       <p className="text-sm text-zinc-500 dark:text-[#6B7184]">There are no line items recorded for this quotation.</p>
                     </div>
                   ) : (
-                    <div className="w-full overflow-x-auto min-w-0 custom-scrollbar rounded-lg border border-zinc-200 dark:border-[#2A2F3D]">
+                    <div className="w-full overflow-x-auto min-w-0 custom-scrollbar rounded-none border border-zinc-200 dark:border-[#2A2F3D]">
                       <table className="w-full min-w-[680px] text-left text-sm" aria-label="Quotation Items Table">
                         <thead className="bg-zinc-50 dark:bg-[#1D212C] border-b border-zinc-200 dark:border-[#2A2F3D] text-zinc-600 dark:text-[#A0A6B5] font-semibold uppercase tracking-wider text-xs sticky top-0 z-10">
                           <tr>
@@ -614,40 +614,40 @@ export default function QuotationDetails() {
                                 {isExpanded && (
                                   <tr className="bg-zinc-50/50 dark:bg-[#1D212C]/60">
                                     <td colSpan={9} className="p-0 border-t border-zinc-100 dark:border-[#2A2F3D]">
-                                      <div className="p-6 md:p-8 space-y-8 animate-in fade-in slide-in-from-top-2 duration-200">
-                                        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-                                          <div className="space-y-6">
+                                      <div className="p-3 md:p-8 space-y-8 animate-in fade-in slide-in-from-top-2 duration-200">
+                                        <div className="grid grid-cols-1 lg:grid-cols-2 gap-0">
+                                          <div className="space-y-0">
                                             <div className="space-y-3">
-                                              <h4 className="text-[8px] font-bold text-zinc-400 dark:text-[#6B7184] uppercase tracking-widest border-b border-zinc-200 dark:border-[#2A2F3D] pb-2">Item Details</h4>
+                                              <h4 className="text-[11px] font-bold text-zinc-400 dark:text-[#6B7184] uppercase tracking-widest border-b border-zinc-200 dark:border-[#2A2F3D] pb-2">Item Details</h4>
                                               <dl className="grid grid-cols-2 gap-y-3 gap-x-4">
                                                 <div className="col-span-2">
-                                                  <dt className="text-[8.8px] font-bold text-zinc-500 dark:text-[#6B7184] uppercase tracking-wider mb-1">Item Name</dt>
+                                                  <dt className="text-[10px] font-bold text-zinc-500 dark:text-[#6B7184] uppercase tracking-wider mb-1">Item Name</dt>
                                                   <dd className="text-sm font-medium text-zinc-900 dark:text-[#E6E8EE]">{item.itemName || item.name || '-'}</dd>
                                                 </div>
                                                 <div>
-                                                  <dt className="text-[8.8px] font-bold text-zinc-500 dark:text-[#6B7184] uppercase tracking-wider mb-1">Item Code</dt>
+                                                  <dt className="text-[10px] font-bold text-zinc-500 dark:text-[#6B7184] uppercase tracking-wider mb-1">Item Code</dt>
                                                   <dd className="text-sm font-mono font-medium text-zinc-900 dark:text-[#E6E8EE]">{item.itemCode || item.code || 'N/A'}</dd>
                                                 </div>
                                                 <div>
-                                                  <dt className="text-[8.8px] font-bold text-zinc-500 dark:text-[#6B7184] uppercase tracking-wider mb-1">HSN/SAC</dt>
+                                                  <dt className="text-[10px] font-bold text-zinc-500 dark:text-[#6B7184] uppercase tracking-wider mb-1">HSN/SAC</dt>
                                                   <dd className="text-sm font-mono text-zinc-700 dark:text-[#A0A6B5]">{item.hsnSacMaster?.code || item.hsnSacCode || item.hsnSac || 'N/A'}</dd>
                                                 </div>
                                                 <div className="col-span-2">
-                                                  <dt className="text-[8.8px] font-bold text-zinc-500 dark:text-[#6B7184] uppercase tracking-wider mb-1">Description</dt>
+                                                  <dt className="text-[10px] font-bold text-zinc-500 dark:text-[#6B7184] uppercase tracking-wider mb-1">Description</dt>
                                                   <dd className="text-sm text-zinc-700 dark:text-[#A0A6B5]">{item.description || item.hsnSacDescription || 'N/A'}</dd>
                                                 </div>
                                                 <div>
-                                                  <dt className="text-[8.8px] font-bold text-zinc-500 dark:text-[#6B7184] uppercase tracking-wider mb-1">GST Slab</dt>
+                                                  <dt className="text-[10px] font-bold text-zinc-500 dark:text-[#6B7184] uppercase tracking-wider mb-1">GST Slab</dt>
                                                   <dd className="text-sm font-medium text-zinc-900 dark:text-[#E6E8EE]">{getItemTaxRate(item)}</dd>
                                                 </div>
                                               </dl>
                                             </div>
                                           </div>
 
-                                          <div className="space-y-6">
+                                          <div className="space-y-0">
                                             <div className="space-y-3">
-                                              <h4 className="text-[8px] font-bold text-zinc-400 dark:text-[#6B7184] uppercase tracking-widest border-b border-zinc-200 dark:border-[#2A2F3D] pb-2">Pricing & Tax</h4>
-                                              <div className="bg-white dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] rounded-lg p-4 shadow-sm">
+                                              <h4 className="text-[11px] font-bold text-zinc-400 dark:text-[#6B7184] uppercase tracking-widest border-b border-zinc-200 dark:border-[#2A2F3D] pb-2">Pricing & Tax</h4>
+                                              <div className="bg-white dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] rounded-none p-4 shadow-sm">
                                                 <dl className="space-y-2">
                                                   <div className="flex justify-between items-center text-sm">
                                                     <dt className="text-zinc-500 dark:text-[#6B7184]">Unit Price</dt>
@@ -710,32 +710,32 @@ export default function QuotationDetails() {
 
               {/* TAX SUMMARY TAB */}
               {activeTab === 'tax' && (
-                <div className="bg-white dark:bg-[#161922] rounded-xl shadow-sm border border-zinc-200 dark:border-[#2A2F3D] overflow-hidden animate-in fade-in">
+                <div className="bg-[var(--color-surface)] rounded-none border border-zinc-200 dark:border-[#2A2F3D] overflow-hidden animate-in fade-in">
                   <div className="px-5 py-4 border-b border-zinc-100 dark:border-[#2A2F3D] bg-zinc-50/50 dark:bg-[#1D212C]">
-                    <h3 className="text-[10.4px] font-bold text-zinc-800 dark:text-[#E6E8EE] uppercase tracking-wider">Tax Summary</h3>
+                    <h3 className="text-xs font-bold text-zinc-800 dark:text-[#E6E8EE] uppercase tracking-wider">Tax Summary</h3>
                   </div>
-                  <div className="p-6">
+                  <div className="p-3">
                     <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
-                      <div className="bg-zinc-50 dark:bg-[#1D212C] rounded-lg p-4 border border-zinc-100 dark:border-[#2A2F3D]">
+                      <div className="bg-zinc-50 dark:bg-[#1D212C] rounded-none p-4 border border-zinc-100 dark:border-[#2A2F3D]">
                         <p className="text-xs font-bold text-zinc-500 dark:text-[#6B7184] uppercase">Taxable Amount</p>
                         <p className="text-lg font-bold text-zinc-900 dark:text-[#E6E8EE] mt-1">₹{fmt(taxableAmount)}</p>
                       </div>
-                      <div className="bg-zinc-50 dark:bg-[#1D212C] rounded-lg p-4 border border-zinc-100 dark:border-[#2A2F3D]">
+                      <div className="bg-zinc-50 dark:bg-[#1D212C] rounded-none p-4 border border-zinc-100 dark:border-[#2A2F3D]">
                         <p className="text-xs font-bold text-zinc-500 dark:text-[#6B7184] uppercase">CGST / SGST</p>
                         <p className="text-lg font-bold text-zinc-900 dark:text-[#E6E8EE] mt-1">₹{fmt(cgst)} / ₹{fmt(sgst)}</p>
                       </div>
-                      <div className="bg-zinc-50 dark:bg-[#1D212C] rounded-lg p-4 border border-zinc-100 dark:border-[#2A2F3D]">
+                      <div className="bg-zinc-50 dark:bg-[#1D212C] rounded-none p-4 border border-zinc-100 dark:border-[#2A2F3D]">
                         <p className="text-xs font-bold text-zinc-500 dark:text-[#6B7184] uppercase">IGST</p>
                         <p className="text-lg font-bold text-zinc-900 dark:text-[#E6E8EE] mt-1">₹{fmt(igst)}</p>
                       </div>
-                      <div className="bg-blue-50 dark:bg-blue-950/20 rounded-lg p-4 border border-blue-100 dark:border-blue-900/30">
+                      <div className="bg-blue-50 dark:bg-blue-950/20 rounded-none p-4 border border-blue-100 dark:border-blue-900/30">
                         <p className="text-xs font-bold text-blue-600 dark:text-[#4C8DFF] uppercase">Total Tax</p>
                         <p className="text-lg font-bold text-blue-900 dark:text-[#4C8DFF] mt-1">₹{fmt(totalTax)}</p>
                       </div>
                     </div>
 
-                    <h4 className="text-[8.8px] font-bold text-zinc-500 dark:text-[#6B7184] uppercase tracking-wider mb-3">Amount Summary</h4>
-                    <div className="max-w-sm space-y-2 border border-zinc-200 dark:border-[#2A2F3D] rounded-lg p-4 bg-white dark:bg-[#1D212C]">
+                    <h4 className="text-[10px] font-bold text-zinc-500 dark:text-[#6B7184] uppercase tracking-wider mb-3">Amount Summary</h4>
+                    <div className="max-w-sm space-y-2 border border-zinc-200 dark:border-[#2A2F3D] rounded-none p-4 bg-white dark:bg-[#1D212C]">
                       <div className="flex justify-between text-sm">
                         <span className="text-zinc-500 dark:text-[#6B7184]">Subtotal</span>
                         <span className="font-medium text-zinc-900 dark:text-[#E6E8EE]">₹{fmt(subtotal)}</span>
@@ -797,11 +797,11 @@ export default function QuotationDetails() {
 
               {/* APPROVAL WORKFLOW TAB */}
               {activeTab === 'approval' && (
-                <div className="bg-white dark:bg-[#161922] rounded-xl shadow-sm border border-zinc-200 dark:border-[#2A2F3D] overflow-hidden animate-in fade-in max-w-2xl">
+                <div className="bg-[var(--color-surface)] rounded-none border border-zinc-200 dark:border-[#2A2F3D] overflow-hidden animate-in fade-in max-w-2xl">
                   <div className="px-5 py-4 border-b border-zinc-100 dark:border-[#2A2F3D] bg-zinc-50/50 dark:bg-[#1D212C]">
-                    <h3 className="text-[10.4px] font-bold text-zinc-800 dark:text-[#E6E8EE] uppercase tracking-wider">Approval Status</h3>
+                    <h3 className="text-xs font-bold text-zinc-800 dark:text-[#E6E8EE] uppercase tracking-wider">Approval Status</h3>
                   </div>
-                  <div className="p-6">
+                  <div className="p-3">
                     <dl className="space-y-4">
                       <div>
                         <dt className="text-xs font-semibold text-zinc-500 dark:text-[#6B7184] uppercase">Status</dt>

@@ -19,7 +19,7 @@ export default function WorkflowStepper({
   const isWorkflowRejected = status === 'REJECTED';
 
   return (
-    <div className="bg-white dark:bg-[#161922] rounded-xl border border-zinc-200 dark:border-[#2A2F3D] p-4 sm:p-6 shadow-sm mb-6">
+    <div className="bg-white dark:bg-[#161922] rounded-none border border-zinc-200 dark:border-[#2A2F3D] p-4 sm:p-3 mb-6">
       <div className="flex items-center justify-between mb-4 pb-3 border-b border-zinc-100 dark:border-[#2A2F3D]">
         <div>
           <h3 className="text-sm font-bold text-zinc-900 tracking-tight">Workflow Approval Stages</h3>
@@ -68,7 +68,7 @@ export default function WorkflowStepper({
             return (
               <div
                 key={stage.id || `stage-${seq}`}
-                className={`flex flex-col p-3 rounded-lg border transition-all ${
+                className={`flex flex-col p-3 rounded-lg border transition-colors ${
                   isCurrent
                     ? 'border-blue-300 bg-blue-50/40 shadow-sm'
                     : isCompleted
@@ -106,7 +106,7 @@ export default function WorkflowStepper({
                   )}
 
                   {stage.isMandatory && (
-                    <div className="mt-1 flex items-center gap-1 text-[10px] text-indigo-600 font-medium">
+                    <div className="mt-1 flex items-center gap-1 text-[10px] text-[var(--color-primary)] font-medium">
                       <ShieldCheck size={11} className="shrink-0" />
                       <span>Mandatory Stage</span>
                     </div>

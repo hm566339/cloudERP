@@ -198,7 +198,7 @@ export default function AccountGroups() {
     return (
       <div key={node.id} className="w-full">
         <div
-          className="flex items-center py-2.5 px-4 hover:bg-zinc-50 dark:hover:bg-[#222736] border-b border-zinc-100 dark:border-[#2A2F3D] cursor-pointer group transition-colors"
+          className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40 flex items-center py-2.5 px-4 hover:bg-zinc-50 dark:hover:bg-[#222736] border-b border-zinc-100 dark:border-[#2A2F3D] cursor-pointer group transition-colors"
           style={{ paddingLeft: `${level * 24 + 16}px` }}
           onClick={() => {
             if (hasChildren) {
@@ -207,7 +207,13 @@ export default function AccountGroups() {
               navigate(buildPath(`/accounts/masters/account-groups/${node.id}`));
             }
           }}
-        >
+         role="button" tabIndex={0} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); (() => {
+            if (hasChildren) {
+              toggleNode(node.id);
+            } else {
+              navigate(buildPath(`/accounts/masters/account-groups/${node.id}`));
+            }
+          })(e); } }}>
           <div className="w-6 flex items-center justify-center mr-2">
             {hasChildren ? (
               isExpanded ? (
@@ -270,7 +276,16 @@ export default function AccountGroups() {
       label: 'Group Name',
       sortable: true,
       render: (val, row) => (
-        <span className="font-semibold text-zinc-900 dark:text-[#E6E8EE]">{row.name || '-'}</span>
+        <button
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation();
+            navigate(buildPath(`/accounts/masters/account-groups/${row.id}`));
+          }}
+          className="font-semibold text-zinc-900 dark:text-[#E6E8EE] hover:text-[var(--color-primary)] hover:underline text-left cursor-pointer"
+        >
+          {row.name || '-'}
+        </button>
       )
     },
     {
@@ -372,7 +387,7 @@ export default function AccountGroups() {
       icon: Edit,
       onClick: (row) => handleOpenFormModal(row),
       tooltip: 'Edit',
-      className: 'hover:text-indigo-600 dark:hover:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-indigo-500/10'
+      className: 'hover:text-[var(--color-primary)] dark:hover:text-[var(--color-primary)] hover:bg-[var(--color-primary-light)] dark:hover:bg-[var(--color-primary-light)]'
     },
     {
       key: 'delete',
@@ -386,7 +401,7 @@ export default function AccountGroups() {
 
   // Sub-row drawer renderer
   const renderExpandedRow = (group) => (
-    <div className="p-4 bg-white dark:bg-[#161922] border border-zinc-100 dark:border-[#2A2F3D] rounded-lg shadow-2xs">
+    <div className="p-4 bg-white dark:bg-[#161922] border border-zinc-100 dark:border-[#2A2F3D] rounded-none">
       <div className="flex items-center justify-between mb-4 pb-3 border-b border-zinc-100 dark:border-[#2A2F3D]">
         <div>
           <h3 className="text-base font-bold text-zinc-900 dark:text-[#E6E8EE]">{group.name}</h3>
@@ -438,7 +453,7 @@ export default function AccountGroups() {
   );
 
   return (
-    <div className="flex flex-col h-full bg-zinc-50/50 dark:bg-[#0F1117]">
+    <div className="flex flex-col h-full bg-zinc-50/50 dark:bg-[#0F1117] min-w-0 min-h-0">
       <PageHeader
         title="Account Groups"
         description="Manage account groups"
@@ -455,7 +470,7 @@ export default function AccountGroups() {
       </PageHeader>
 
       {/* Main Content Area */}
-      <div className="flex-1 p-6 overflow-hidden flex flex-col">
+ <div className="flex-1 overflow-hidden flex flex-col min-w-0 min-h-0">
         {viewMode === 'TABLE' ? (
           <DataTable
             selectable
@@ -466,7 +481,6 @@ export default function AccountGroups() {
             rowKey="id"
             loading={isLoading}
             isRefreshing={isFetching}
-            onRowClick={(row) => navigate(buildPath(`/accounts/masters/account-groups/${row.id}`))}
 
             // Search
             searchable
@@ -520,7 +534,7 @@ export default function AccountGroups() {
             emptyDescription="Try adjusting your search keywords or filter criteria to find account groups."
           />
         ) : (
-          <div className="bg-white dark:bg-[#161922] rounded-xl shadow-xs border border-zinc-200 dark:border-[#2A2F3D] flex flex-col h-full overflow-hidden">
+          <div className="bg-white dark:bg-[#161922] rounded-none border border-zinc-200 dark:border-[#2A2F3D] flex flex-col h-full overflow-hidden min-w-0 min-h-0">
             <div className="p-4 border-b border-zinc-200 dark:border-[#2A2F3D] flex items-center justify-between bg-zinc-50/50 dark:bg-[#161922]">
               <div className="flex items-center gap-2">
                 <button

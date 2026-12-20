@@ -58,7 +58,7 @@ const SacReport = () => {
           </Link>
           <div>
             <h1 className="page-title flex items-center gap-2">
-              <Tag size={22} className="text-purple-600 dark:text-purple-400" />
+              <Tag size={22} className="text-[var(--color-primary)] dark:text-[var(--color-primary)]" />
               SAC Report
             </h1>
             <p className="page-subtitle">Services specific report</p>

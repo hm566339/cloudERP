@@ -133,7 +133,7 @@ export default function AddMembersModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs">
-      <div className="bg-white dark:bg-[#161922] w-full max-w-lg rounded-xl border border-zinc-200 dark:border-[#2A2F3D] shadow-xl overflow-hidden animate-in fade-in zoom-in-95 duration-150 flex flex-col max-h-[85vh]">
+      <div className="bg-white dark:bg-[#161922] w-full max-w-lg rounded-xl border border-zinc-200 dark:border-[#2A2F3D] shadow-sm overflow-hidden animate-in fade-in zoom-in-95 duration-150 flex flex-col max-h-[85vh]">
         {/* Modal Header */}
         <div className="flex items-center justify-between px-5 py-3.5 border-b border-zinc-100 dark:border-[#2A2F3D] shrink-0">
           <div>
@@ -226,14 +226,14 @@ export default function AddMembersModal({
                 <div
                   key={uId}
                   onClick={() => !isAlreadyMember && toggleSelectUser(uId)}
-                  className={`flex items-center justify-between p-2.5 rounded-lg border transition-all ${
+                  className={`focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40 flex items-center justify-between p-2.5 rounded-lg border transition-colors ${
                     isAlreadyMember
                       ? 'border-transparent bg-zinc-50/50 dark:bg-zinc-900/30 opacity-50 cursor-not-allowed'
                       : isSelected
                       ? 'border-[#4C8DFF] bg-blue-50/60 dark:bg-blue-950/20 cursor-pointer'
                       : 'border-zinc-200/80 dark:border-zinc-800 hover:bg-zinc-50 dark:hover:bg-zinc-800/40 cursor-pointer'
                   }`}
-                >
+                 role="button" tabIndex={0} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); (() => !isAlreadyMember && toggleSelectUser(uId))(e); } }}>
                   <div className="flex items-center gap-2.5 min-w-0">
                     <div className="w-7 h-7 rounded-full bg-zinc-200 dark:bg-zinc-700 text-zinc-600 dark:text-zinc-300 flex items-center justify-center font-bold text-[11px] shrink-0">
                       {userName.charAt(0).toUpperCase()}

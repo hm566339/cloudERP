@@ -97,27 +97,27 @@ function DeliveryChallanOverview({ challan }) {
       {/* Metadata Grid */}
       <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-4">
         <div className="space-y-1">
-          <span className="text-[8.5px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#6B7184]">Customer</span>
+          <span className="text-[10px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#6B7184]">Customer</span>
           <p className="text-xs font-semibold text-zinc-900 dark:text-[#E6E8EE] truncate">{challan.customerName || '—'}</p>
         </div>
 
         <div className="space-y-1">
-          <span className="text-[8.5px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#6B7184]">Source Sales Order</span>
+          <span className="text-[10px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#6B7184]">Source Sales Order</span>
           <p className="text-xs font-semibold text-zinc-900 dark:text-[#E6E8EE] font-mono">{challan.sourceSalesOrderNumber || '—'}</p>
         </div>
 
         <div className="space-y-1">
-          <span className="text-[8.5px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#6B7184]">Challan Date</span>
+          <span className="text-[10px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#6B7184]">Challan Date</span>
           <p className="text-xs font-semibold text-zinc-900 dark:text-[#E6E8EE]">{fmtDate(challan.dcDate)}</p>
         </div>
 
         <div className="space-y-1">
-          <span className="text-[8.5px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#6B7184]">Dispatch Date</span>
+          <span className="text-[10px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#6B7184]">Dispatch Date</span>
           <p className="text-xs font-semibold text-zinc-900 dark:text-[#E6E8EE]">{fmtDate(challan.dispatchDate)}</p>
         </div>
 
         <div className="space-y-1">
-          <span className="text-[8.5px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#6B7184]">Status</span>
+          <span className="text-[10px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#6B7184]">Status</span>
           <div>
             <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium ${
               challan.status === 'CONFIRMED'
@@ -132,61 +132,61 @@ function DeliveryChallanOverview({ challan }) {
         </div>
 
         <div className="space-y-1">
-          <span className="text-[8.5px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#6B7184]">Billing State</span>
+          <span className="text-[10px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#6B7184]">Billing State</span>
           <p className="text-xs font-semibold text-zinc-900 dark:text-[#E6E8EE]">{challan.billingStateCode || '—'}</p>
         </div>
 
         <div className="space-y-1">
-          <span className="text-[8.5px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#6B7184]">Transporter</span>
+          <span className="text-[10px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#6B7184]">Transporter</span>
           <p className="text-xs font-semibold text-zinc-900 dark:text-[#E6E8EE] truncate">
             {challan.transporterName && !isUuid(challan.transporterName) ? challan.transporterName : '—'}
           </p>
         </div>
 
         <div className="space-y-1">
-          <span className="text-[8.5px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#6B7184]">Vehicle Number</span>
+          <span className="text-[10px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#6B7184]">Vehicle Number</span>
           <p className="text-xs font-semibold text-zinc-900 dark:text-[#E6E8EE] font-mono">{challan.vehicleNumber || '—'}</p>
         </div>
 
         <div className="space-y-1">
-          <span className="text-[8.5px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#6B7184]">LR Number</span>
+          <span className="text-[10px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#6B7184]">LR Number</span>
           <p className="text-xs font-semibold text-zinc-900 dark:text-[#E6E8EE] font-mono">{challan.lrNumber || '—'}</p>
         </div>
 
         <div className="space-y-1">
-          <span className="text-[8.5px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#6B7184]">Reference Number</span>
+          <span className="text-[10px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#6B7184]">Reference Number</span>
           <p className="text-xs font-semibold text-zinc-900 dark:text-[#E6E8EE] font-mono">{challan.referenceNumber || '—'}</p>
         </div>
 
         <div className="space-y-1">
-          <span className="text-[8.5px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#6B7184]">Subtotal</span>
+          <span className="text-[10px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#6B7184]">Subtotal</span>
           <p className="text-xs font-semibold text-zinc-900 dark:text-[#E6E8EE] font-mono">{fmtCurrency(challan.subtotal)}</p>
         </div>
 
         <div className="space-y-1">
-          <span className="text-[8.5px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#6B7184]">Total Amount</span>
-          <p className="text-xs font-bold text-indigo-700 dark:text-indigo-400 font-mono">{fmtCurrency(challan.totalAmount)}</p>
+          <span className="text-[10px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#6B7184]">Total Amount</span>
+          <p className="text-xs font-bold text-[var(--color-primary)] dark:text-[var(--color-primary)] font-mono">{fmtCurrency(challan.totalAmount)}</p>
         </div>
       </div>
 
       {/* Addresses & Notes */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
-        <div className="bg-white dark:bg-[#161922] p-3 rounded-lg border border-zinc-200/80 dark:border-[#2A2F3D] shadow-2xs space-y-1">
-          <span className="text-[8.5px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#6B7184] flex items-center gap-1">
+        <div className="bg-white dark:bg-[#161922] p-3 rounded-none border border-zinc-200/80 dark:border-[#2A2F3D] space-y-1">
+          <span className="text-[10px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#6B7184] flex items-center gap-1">
             <MapPin size={11} /> Billing Address
           </span>
           <p className="text-zinc-700 dark:text-[#A0A6B5] leading-relaxed">{formatAddress(challan.billingAddressSnapshot)}</p>
         </div>
 
-        <div className="bg-white dark:bg-[#161922] p-3 rounded-lg border border-zinc-200/80 dark:border-[#2A2F3D] shadow-2xs space-y-1">
-          <span className="text-[8.5px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#6B7184] flex items-center gap-1">
+        <div className="bg-white dark:bg-[#161922] p-3 rounded-none border border-zinc-200/80 dark:border-[#2A2F3D] space-y-1">
+          <span className="text-[10px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#6B7184] flex items-center gap-1">
             <Truck size={11} /> Delivery Address
           </span>
           <p className="text-zinc-700 dark:text-[#A0A6B5] leading-relaxed">{formatAddress(challan.deliveryAddressSnapshot)}</p>
         </div>
 
-        <div className="bg-white dark:bg-[#161922] p-3 rounded-lg border border-zinc-200/80 dark:border-[#2A2F3D] shadow-2xs space-y-1">
-          <span className="text-[8.5px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#6B7184] flex items-center gap-1">
+        <div className="bg-white dark:bg-[#161922] p-3 rounded-none border border-zinc-200/80 dark:border-[#2A2F3D] space-y-1">
+          <span className="text-[10px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#6B7184] flex items-center gap-1">
             <FileText size={11} /> Notes
           </span>
           <p className="text-zinc-700 dark:text-[#A0A6B5] leading-relaxed">{challan.notes || '—'}</p>
@@ -194,9 +194,9 @@ function DeliveryChallanOverview({ challan }) {
       </div>
 
       {/* Line Items Table */}
-      <div className="bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-lg overflow-hidden shadow-2xs">
+      <div className="bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-none overflow-hidden">
         <div className="px-4 py-2.5 bg-zinc-50 dark:bg-[#1D212C] border-b border-zinc-200 dark:border-[#2A2F3D] flex items-center justify-between">
-          <span className="text-[9px] font-bold text-zinc-700 dark:text-[#E6E8EE] uppercase tracking-wider flex items-center gap-1.5">
+          <span className="text-[10px] font-bold text-zinc-700 dark:text-[#E6E8EE] uppercase tracking-wider flex items-center gap-1.5">
             <Package size={13} className="text-zinc-400 dark:text-[#6B7184]" />
             Line Items ({challan.items?.length || 0})
           </span>
@@ -482,7 +482,7 @@ export default function DeliveryChallansPage() {
       sortKey: 'dcNumber',
       render: (val, row) => (
         <div className="flex items-center gap-2">
-          <Truck size={15} className="text-indigo-600 shrink-0" />
+          <Truck size={15} className="text-[var(--color-primary)] shrink-0" />
           <span className="font-semibold text-zinc-900 font-mono text-xs">
             {row.dcNumber || '—'}
           </span>
@@ -650,7 +650,7 @@ export default function DeliveryChallansPage() {
   };
 
   return (
-    <div className="flex flex-col h-full bg-zinc-50/50 dark:bg-[#0F1117] animate-in fade-in">
+    <div className="flex flex-col h-full bg-zinc-50/50 dark:bg-[#0F1117] animate-in fade-in min-w-0 min-h-0">
       {/* ── 1. Page Header ── */}
       <PageHeader title="Delivery Challans" description="Manage delivery challans" icon={Truck}>
         <button
@@ -667,7 +667,7 @@ export default function DeliveryChallansPage() {
       <ModuleTabs tabs={salesTabs} />
 
       {/* ── 2. MAIN CARD CONTAINER WITH GENERIC DATA TABLE ── */}
-      <div className="flex-1 p-6 overflow-hidden flex flex-col">
+ <div className="flex-1 overflow-hidden flex flex-col min-w-0 min-h-0">
         <DataTable
           columns={columns}
           data={challans}

@@ -735,12 +735,12 @@ export default function UserCompanyAccessModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-zinc-950/60 backdrop-blur-sm p-4">
-      <div className="card max-w-2xl w-full p-6 space-y-6 animate-slide-up max-h-[90vh] overflow-y-auto bg-white dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] shadow-2xl rounded-xl">
+      <div className="card max-w-2xl w-full p-6 space-y-6 animate-slide-up max-h-[90vh] overflow-y-auto bg-white dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] shadow-sm rounded-xl">
 
         {/* Header */}
         <div className="flex justify-between items-start border-b border-zinc-100 dark:border-[#2A2F3D] pb-4">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-indigo-50 dark:bg-indigo-950/40 text-indigo-600 dark:text-indigo-400 flex items-center justify-center font-bold border border-indigo-200/60 dark:border-indigo-800/60">
+            <div className="w-10 h-10 rounded-xl bg-[var(--color-primary-light)] dark:bg-[var(--color-primary-light)] text-[var(--color-primary)] dark:text-[var(--color-primary)] flex items-center justify-center font-bold border border-[var(--color-primary)]/40 dark:border-[var(--color-primary)]/40">
               <Building2 className="w-5 h-5" />
             </div>
             <div>
@@ -857,7 +857,7 @@ export default function UserCompanyAccessModal({
                         rolePairs.map((r, rIdx) => (
                           <span
                             key={r.id || rIdx}
-                            className="inline-flex items-center gap-1.5 font-semibold text-indigo-700 dark:text-indigo-300 text-[11px] px-2.5 py-1 rounded-md bg-indigo-50 dark:bg-indigo-950/50 border border-indigo-200/80 dark:border-indigo-800/80 shadow-xs"
+                            className="inline-flex items-center gap-1.5 font-semibold text-[var(--color-primary)] dark:text-[var(--color-primary)] text-[11px] px-2.5 py-1 rounded-md bg-[var(--color-primary-light)] dark:bg-[var(--color-primary-light)] border border-[var(--color-primary)]/40 dark:border-[var(--color-primary)]/40 shadow-xs"
                           >
                             <span>{r.name}</span>
                             {r.id && (
@@ -869,7 +869,7 @@ export default function UserCompanyAccessModal({
                                 }}
                                 disabled={isRemovingRole}
                                 title={`Remove role ${r.name}`}
-                                className="text-indigo-400 hover:text-rose-600 transition-colors p-0.5 rounded hover:bg-rose-50"
+                                className="text-[var(--color-primary)] hover:text-rose-600 transition-colors p-0.5 rounded hover:bg-rose-50"
                               >
                                 <X className="w-3 h-3" />
                               </button>
@@ -937,7 +937,7 @@ export default function UserCompanyAccessModal({
         {/* Section 2: Assign to Additional Company with Multi-Role */}
         <div className="space-y-3 pt-2 border-t border-zinc-100 dark:border-[#2A2F3D]">
           <h4 className="text-xs font-bold uppercase tracking-wider text-zinc-700 dark:text-[#A0A6B5] flex items-center gap-1.5">
-            <Plus className="w-4 h-4 text-indigo-600" />
+            <Plus className="w-4 h-4 text-[var(--color-primary)]" />
             Assign to Additional Company
           </h4>
 
@@ -1027,11 +1027,11 @@ export default function UserCompanyAccessModal({
                             type="button"
                             onClick={() => handleToggleTargetRole(r.id)}
                             className={`text-xs px-2.5 py-1 rounded-md font-medium border flex items-center gap-1.5 transition-colors ${isSelected
-                                ? 'bg-indigo-50 border-indigo-300 text-indigo-700 dark:bg-indigo-950/60 dark:border-indigo-700 dark:text-indigo-300'
+                                ? 'bg-[var(--color-primary-light)] border-[var(--color-primary)]/40 text-[var(--color-primary)] dark:bg-[var(--color-primary-light)] dark:border-[var(--color-primary)]/40 dark:text-[var(--color-primary)]'
                                 : 'bg-zinc-50 border-zinc-200 text-zinc-600 dark:bg-[#161922] dark:border-[#2A2F3D] dark:text-[#A0A6B5]'
                               }`}
                           >
-                            <span className={`w-3.5 h-3.5 rounded flex items-center justify-center text-[10px] ${isSelected ? 'bg-indigo-600 text-white' : 'border border-zinc-300 dark:border-zinc-600'
+                            <span className={`w-3.5 h-3.5 rounded flex items-center justify-center text-[10px] ${isSelected ? 'bg-[var(--color-primary)] text-white' : 'border border-zinc-300 dark:border-zinc-600'
                               }`}>
                               {isSelected ? <Check className="w-2.5 h-2.5" /> : null}
                             </span>

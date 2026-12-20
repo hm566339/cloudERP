@@ -290,19 +290,19 @@ export default function UpdateModal({
   const hasSections = sections?.length > 0;
 
   return createPortal(
-    <div
+    <div aria-hidden="true"
       className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-zinc-950/60 backdrop-blur-sm p-0 sm:p-4"
       onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}
     >
       <div
-        className="bg-white dark:bg-[#1D212C] w-full max-w-5xl h-[95dvh] sm:h-auto sm:max-h-[90vh] max-h-dvh rounded-t-2xl sm:rounded-xl shadow-2xl flex flex-col overflow-hidden animate-slide-up-mobile sm:animate-slide-up border-t sm:border border-zinc-200 dark:border-[#2A2F3D]"
+        className="bg-white dark:bg-[#1D212C] w-full max-w-5xl h-[95dvh] sm:h-auto sm:max-h-[90vh] max-h-dvh rounded-t-2xl sm:rounded-xl shadow-sm flex flex-col overflow-hidden animate-slide-up-mobile sm:animate-slide-up border-t sm:border border-zinc-200 dark:border-[#2A2F3D]"
         role="dialog"
         aria-modal="true"
         aria-labelledby="modal-title"
       >
         {/* ── Header ── */}
         <div className="flex justify-between items-center px-6 py-4 border-b border-zinc-200 dark:border-[#2A2F3D] bg-zinc-50/80 dark:bg-[#161922] shrink-0">
-          <h2 id="modal-title" className="text-[13.6px] font-bold text-zinc-900 dark:text-[#E6E8EE] tracking-tight">
+          <h2 id="modal-title" className="text-sm font-bold text-zinc-900 dark:text-[#E6E8EE] tracking-tight">
             {title}
           </h2>
           <button
@@ -399,7 +399,7 @@ export default function UpdateModal({
               <button
                 type="button"
                 onClick={onClose}
-                className="w-full sm:w-auto px-5 py-2 text-[10.8px] font-semibold text-zinc-700 dark:text-[#E6E8EE] hover:text-zinc-900 dark:hover:text-white hover:bg-zinc-50 dark:hover:bg-[#222736] bg-white dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] rounded-md transition-all active:scale-95"
+                className="w-full sm:w-auto px-5 py-2 text-xs font-semibold text-zinc-700 dark:text-[#E6E8EE] hover:text-zinc-900 dark:hover:text-white hover:bg-zinc-50 dark:hover:bg-[#222736] bg-white dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] rounded-md transition-colors active:scale-95"
               >
                 {cancelLabel}
               </button>
@@ -407,7 +407,7 @@ export default function UpdateModal({
                 type="submit"
                 form="update-modal-form"
                 disabled={isSubmitting || submitting || !isDirty}
-                className="w-full sm:w-auto flex items-center justify-center gap-2 px-5 py-2 text-[10.8px] font-semibold text-white bg-zinc-900 dark:bg-[#4C8DFF] hover:bg-zinc-800 dark:hover:bg-[#6AA1FF] rounded-md transition-all active:scale-95 disabled:opacity-50 disabled:pointer-events-none"
+                className="w-full sm:w-auto flex items-center justify-center gap-2 px-5 py-2 text-xs font-semibold text-white bg-zinc-900 dark:bg-[#4C8DFF] hover:bg-zinc-800 dark:hover:bg-[#6AA1FF] rounded-md transition-colors active:scale-95 disabled:opacity-50 disabled:pointer-events-none"
               >
                 {isSubmitting || submitting ? (
                   <>
@@ -436,7 +436,7 @@ export default function UpdateModal({
 ────────────────────────────────────────────────────────────────────────── */
 function FieldRenderer({ field, value, onChange, error, legacyLargeForm = false }) {
   const inputClass =
-    'w-full h-9 px-3 bg-zinc-50 dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-md text-[10.4px] font-medium text-zinc-900 dark:text-[#E6E8EE] focus:bg-white dark:focus:bg-[#161922] focus:border-zinc-900 dark:focus:border-[#4C8DFF] focus:ring-0 outline-none transition-all placeholder:text-zinc-400 dark:placeholder:text-[#6B7184] placeholder:font-normal';
+    'w-full h-9 px-3 bg-zinc-50 dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-md text-xs font-medium text-zinc-900 dark:text-[#E6E8EE] focus:bg-white dark:focus:bg-[#161922] focus:border-zinc-900 dark:focus:border-[#4C8DFF] focus:ring-0 outline-none transition-colors placeholder:text-zinc-400 dark:placeholder:text-[#6B7184] placeholder:font-normal';
 
   // Span override: 'full' means md:col-span-2
   const spanClass = field.span === 'full' ? 'md:col-span-2' : '';
@@ -455,12 +455,12 @@ function FieldRenderer({ field, value, onChange, error, legacyLargeForm = false 
               disabled={field.disabled}
               className="w-4 h-4 rounded border-zinc-300 dark:border-[#2A2F3D] dark:bg-[#161922] text-zinc-900 dark:text-[#4C8DFF] focus:ring-0 focus:ring-offset-0 cursor-pointer transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
             />
-            <span className="text-[10.4px] font-bold text-zinc-700 dark:text-[#E6E8EE] select-none group-hover:text-zinc-900 dark:group-hover:text-white transition-colors">
+            <span className="text-xs font-bold text-zinc-700 dark:text-[#E6E8EE] select-none group-hover:text-zinc-900 dark:group-hover:text-white transition-colors">
               {field.label}
               {field.required && <span className="text-rose-500 ml-0.5">*</span>}
             </span>
           </label>
-          {error && <p className="text-[9px] text-rose-600 dark:text-[#F0616D] mt-1">{error}</p>}
+          {error && <p className="text-[10px] text-rose-600 dark:text-[#F0616D] mt-1">{error}</p>}
         </div>
       </div>
     );
@@ -468,13 +468,13 @@ function FieldRenderer({ field, value, onChange, error, legacyLargeForm = false 
 
   return (
     <div className={`space-y-1.5 min-w-0 ${spanClass}`}>
-      <label className="text-[9.6px] font-semibold text-zinc-700 dark:text-[#A0A6B5] block">
+      <label className="text-[11px] font-semibold text-zinc-700 dark:text-[#A0A6B5] block">
         {field.label}
         {field.required && <span className="text-rose-500 ml-0.5">*</span>}
       </label>
 
       {field.type === 'info' ? (
-        <div className="w-full h-9 px-3 py-2 bg-zinc-50 dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-md text-[10.4px] font-medium text-zinc-700 dark:text-[#E6E8EE] flex items-center overflow-hidden text-ellipsis whitespace-nowrap">
+        <div className="w-full h-9 px-3 py-2 bg-zinc-50 dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-md text-xs font-medium text-zinc-700 dark:text-[#E6E8EE] flex items-center overflow-hidden text-ellipsis whitespace-nowrap">
           {value ?? '—'}
         </div>
       ) : field.type === 'select' ? (
@@ -523,7 +523,7 @@ function FieldRenderer({ field, value, onChange, error, legacyLargeForm = false 
           className={`${inputClass} ${field.uppercase ? 'uppercase placeholder:normal-case' : ''} ${field.disabled ? 'opacity-60 cursor-not-allowed bg-zinc-100 dark:bg-[#1D212C]' : ''}`}
         />
       )}
-      {error && <p className="text-[9px] text-rose-600 dark:text-[#F0616D]">{error}</p>}
+      {error && <p className="text-[10px] text-rose-600 dark:text-[#F0616D]">{error}</p>}
     </div>
   );
 }

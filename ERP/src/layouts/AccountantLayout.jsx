@@ -4,7 +4,7 @@ import { Outlet, Link, useNavigate, useLocation, useParams } from 'react-router-
 import {
   LayoutDashboard, Building2, PieChart,
   LogOut, Menu, X, ChevronDown, ChevronRight, User, Bell,
-  ArrowLeftRight, BadgeCheck, Settings, Clock, AlertTriangle, ShieldAlert, Sparkles, CreditCard, ShieldCheck, MessageSquare, Keyboard
+  ArrowLeftRight, BadgeCheck, Settings, Clock, AlertTriangle, ShieldAlert, CreditCard, ShieldCheck, MessageSquare, Keyboard
 } from 'lucide-react'
 import { useAppDispatch, useAppSelector } from '../app/hooks'
 import { clearSelectedCompany, setSelectedCompany } from '../features/company-management/companySlice'
@@ -44,12 +44,15 @@ export default function AccountantLayout() {
   const navigate = useNavigate()
   const location = useLocation()
   const { companyId } = useParams()
+  const isWorkflowSettingsPage = location.pathname.includes('/settings/workflow');
   const isFullHeightPage = location.pathname.includes('create-from-order') ||
     location.pathname.includes('/users') ||
     location.pathname.includes('/roles') ||
     location.pathname.includes('/portal-access') ||
-    location.pathname.includes('/workflows') ||
-    location.pathname.includes('/workflow') ||
+    (!isWorkflowSettingsPage && (
+      location.pathname.includes('/workflows') ||
+      location.pathname.includes('/workflow')
+    )) ||
     location.pathname.includes('/chat');
 
   const reduxUser = useAppSelector((s) => s.auth?.user ?? null)
@@ -263,7 +266,7 @@ export default function AccountantLayout() {
 
       {/* Workspace context footer */}
       {selectedCompany && (
-        <div className="shrink-0 px-3 py-3 border-t border-zinc-100 dark:border-[#2A2F3D] bg-zinc-50/50 dark:bg-[#161922]/50 backdrop-blur-sm">
+        <div className="shrink-0 px-3 py-3 border-t border-zinc-100 dark:border-[#2A2F3D] bg-zinc-50/50 dark:bg-[#161922]/50">
           <div className="relative" ref={workspaceRef}>
             <WorkspaceCard onClick={() => { setSwitchTenantPopupOpen(false); setWorkspacePopupOpen(prev => !prev); }} isOpen={workspacePopupOpen} />
             <CompanyDetailsPopup open={workspacePopupOpen} />
@@ -276,7 +279,7 @@ export default function AccountantLayout() {
             <button
               type="button"
               onClick={() => { setWorkspacePopupOpen(false); setSwitchTenantPopupOpen(prev => !prev); }}
-              className="w-full flex items-center justify-center gap-2 text-[9.6px] font-semibold py-2 rounded-xl border border-zinc-200 dark:border-[#2A2F3D] bg-white dark:bg-[#1D212C] hover:bg-zinc-50 dark:hover:bg-[#222736] hover:border-zinc-300 dark:hover:border-[#3A4154] text-zinc-600 dark:text-[#E6E8EE] transition-all duration-200 shadow-sm active:scale-[0.98] cursor-pointer"
+              className="w-full flex items-center justify-center gap-2 text-[11px] font-semibold py-2 rounded-xl border border-zinc-200 dark:border-[#2A2F3D] bg-white dark:bg-[#1D212C] hover:bg-zinc-50 dark:hover:bg-[#222736] hover:border-zinc-300 dark:hover:border-[#3A4154] text-zinc-600 dark:text-[#E6E8EE] transition-colors duration-200 shadow-sm active:scale-[0.98] cursor-pointer"
             >
               <ArrowLeftRight size={14} />
               Switch Tenant
@@ -310,7 +313,7 @@ export default function AccountantLayout() {
       {/* ── Mobile Sidebar Overlay ── */}
       {mobileSidebarOpen && (
         <>
-          <div
+          <div aria-hidden="true"
             className="fixed inset-0 bg-zinc-900/40 backdrop-blur-sm z-30 lg:hidden"
             onClick={() => closeMobile()}
           />
@@ -337,7 +340,7 @@ export default function AccountantLayout() {
         <div className="flex flex-col flex-1 h-full min-h-0 min-w-0 overflow-hidden">
 
           {/* Top Header */}
-          <header className="h-[56px] flex-none bg-white/80 dark:bg-zinc-900/80 backdrop-blur-md border-b border-zinc-200/80 dark:border-zinc-800/80 flex items-center justify-between px-3 sm:px-6 sticky top-0 z-50 shadow-[0_4px_20px_-10px_rgba(0,0,0,0.05)]">
+          <header className="h-[56px] flex-none bg-white/80 dark:bg-zinc-900/80 border-b border-zinc-200/80 dark:border-zinc-800/80 flex items-center justify-between px-3 sm:px-6 sticky top-0 z-50 shadow-[0_4px_20px_-10px_rgba(0,0,0,0.05)]">
             <div className="flex items-center gap-4">
               <button
                 onClick={handleToggleSidebar}
@@ -347,7 +350,7 @@ export default function AccountantLayout() {
               </button>
 
               {/* Breadcrumbs + Header Company Display & Switcher */}
-              <nav className="hidden sm:flex items-center gap-2 text-[10.4px] text-zinc-500 dark:text-zinc-400 font-medium">
+              <nav className="hidden sm:flex items-center gap-2 text-xs text-zinc-500 dark:text-zinc-400 font-medium">
                 <div className="relative">
                   <button
                     type="button"
@@ -400,7 +403,7 @@ export default function AccountantLayout() {
                 <Link
                   to="/subscription"
                   title="View Subscription Details"
-                  className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10.5px] font-semibold bg-emerald-50 dark:bg-emerald-950/40 hover:bg-emerald-100 dark:hover:bg-emerald-900/40 text-emerald-700 dark:text-emerald-400 border border-emerald-200/80 dark:border-emerald-800/80 transition-colors shrink-0 shadow-sm"
+                  className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 dark:bg-emerald-950/40 hover:bg-emerald-100 dark:hover:bg-emerald-900/40 text-emerald-700 dark:text-emerald-400 border border-emerald-200/80 dark:border-emerald-800/80 transition-colors shrink-0 shadow-sm"
                 >
                   <Clock size={12} className="text-emerald-600 dark:text-emerald-400" />
                   <span className="hidden sm:inline">Trial • {daysRemaining !== null ? `${daysRemaining} days remaining` : 'Active'}</span>
@@ -411,7 +414,7 @@ export default function AccountantLayout() {
                 <Link
                   to="/subscription"
                   title="Trial Expired • Read-Only Mode"
-                  className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10.5px] font-semibold bg-amber-50 dark:bg-amber-950/40 hover:bg-amber-100 dark:hover:bg-amber-900/40 text-amber-800 dark:text-amber-400 border border-amber-200 dark:border-amber-800 transition-colors shrink-0 shadow-sm"
+                  className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-50 dark:bg-amber-950/40 hover:bg-amber-100 dark:hover:bg-amber-900/40 text-amber-800 dark:text-amber-400 border border-amber-200 dark:border-amber-800 transition-colors shrink-0 shadow-sm"
                 >
                   <AlertTriangle size={12} className="text-amber-600 dark:text-amber-400" />
                   <span className="hidden sm:inline">Trial Expired • Read-Only</span>
@@ -421,7 +424,7 @@ export default function AccountantLayout() {
               {isBlocked && (
                 <div
                   title="Account Access Restricted"
-                  className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10.5px] font-semibold bg-rose-50 dark:bg-rose-950/40 text-rose-800 dark:text-rose-400 border border-rose-200 dark:border-rose-800 shrink-0"
+                  className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-rose-50 dark:bg-rose-950/40 text-rose-800 dark:text-rose-400 border border-rose-200 dark:border-rose-800 shrink-0"
                 >
                   <ShieldAlert size={12} className="text-rose-600 dark:text-rose-400" />
                   <span className="hidden sm:inline">Access Restricted</span>
@@ -434,7 +437,6 @@ export default function AccountantLayout() {
                   title="Subscription Active"
                   className="hidden md:inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-700 dark:text-zinc-300 border border-zinc-200/80 dark:border-zinc-700/80 transition-colors shrink-0"
                 >
-                  <Sparkles size={11} className="text-indigo-600 dark:text-indigo-400" />
                   <span>Active</span>
                 </Link>
               )}
@@ -484,13 +486,13 @@ export default function AccountantLayout() {
               <div className="relative">
                 <button
                   onClick={() => setProfileOpen(!profileOpen)}
-                  className="flex shrink-0 items-center gap-2.5 px-1.5 sm:px-2 py-1.5 hover:bg-zinc-50 dark:hover:bg-[#222736] rounded-xl transition-all duration-200 border border-transparent hover:border-zinc-200 dark:hover:border-[#2A2F3D] hover:shadow-sm group"
+                  className="flex shrink-0 items-center gap-2.5 px-1.5 sm:px-2 py-1.5 hover:bg-zinc-50 dark:hover:bg-[#222736] rounded-xl transition-colors duration-200 border border-transparent hover:border-zinc-200 dark:hover:border-[#2A2F3D] hover:shadow-sm group"
                 >
-                  <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-zinc-900 to-zinc-700 dark:from-blue-600 dark:to-indigo-600 text-white font-bold flex items-center justify-center text-[10.4px] shadow-sm group-hover:shadow transition-all">
+                  <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-zinc-900 to-zinc-700 dark:from-blue-600 dark:to-indigo-600 text-white font-bold flex items-center justify-center text-xs shadow-sm group-hover:shadow transition-colors">
                     {currentUser?.fullName?.charAt(0)?.toUpperCase() || currentUser?.username?.charAt(0)?.toUpperCase() || 'U'}
                   </div>
                   <div className="hidden md:block text-left">
-                    <p className="text-[10.4px] font-bold text-zinc-800 dark:text-[#E6E8EE] leading-none">{currentUser?.fullName || currentUser?.username || 'User'}</p>
+                    <p className="text-xs font-bold text-zinc-800 dark:text-[#E6E8EE] leading-none">{currentUser?.fullName || currentUser?.username || 'User'}</p>
                     <p className="text-[10px] font-medium text-zinc-400 dark:text-[#A0A6B5] leading-tight mt-0.5 capitalize">{userRole.replace(/_/g, ' ')}</p>
                   </div>
                   <ChevronDown size={14} className="text-zinc-400 dark:text-[#A0A6B5] hidden md:block ml-1 group-hover:text-zinc-600 dark:group-hover:text-[#E6E8EE] transition-colors" />
@@ -498,33 +500,33 @@ export default function AccountantLayout() {
 
                 {profileOpen && (
                   <>
-                    <div className="fixed inset-0 z-30" onClick={() => setProfileOpen(false)} />
-                    <div className="absolute right-0 top-[110%] w-72 bg-white/90 dark:bg-[#161922]/95 backdrop-blur-xl border border-zinc-200/80 dark:border-[#2A2F3D] rounded-2xl shadow-[0_10px_40px_-10px_rgba(0,0,0,0.1)] py-2 z-40 animate-slide-up origin-top-right">
+                    <div aria-hidden="true" className="fixed inset-0 z-30" onClick={() => setProfileOpen(false)} />
+                    <div className="absolute right-0 top-[110%] w-72 bg-white/90 dark:bg-[#161922]/95 border border-zinc-200/80 dark:border-[#2A2F3D] rounded-2xl shadow-[0_10px_40px_-10px_rgba(0,0,0,0.1)] py-2 z-40 animate-slide-up origin-top-right">
                       <div className="px-4 py-3.5 border-b border-zinc-100/80 dark:border-[#2A2F3D] mb-2 bg-zinc-50/50 dark:bg-[#1D212C] mx-2 rounded-xl space-y-1">
                         <p className="text-sm font-bold text-zinc-900 dark:text-[#E6E8EE] truncate">{currentUser?.fullName || currentUser?.username || 'User'}</p>
-                        <p className="text-[8.8px] font-semibold text-zinc-500 dark:text-[#A0A6B5] capitalize truncate">{userRole.replace(/_/g, ' ')}</p>
-                        <p className="text-[9.6px] font-medium text-zinc-400 dark:text-[#6B7184] truncate">{currentUser?.email}</p>
+                        <p className="text-[10px] font-semibold text-zinc-500 dark:text-[#A0A6B5] capitalize truncate">{userRole.replace(/_/g, ' ')}</p>
+                        <p className="text-[11px] font-medium text-zinc-400 dark:text-[#6B7184] truncate">{currentUser?.email}</p>
                       </div>
 
                       <div className="px-4 py-2.5 mx-2 rounded-xl bg-zinc-50/80 dark:bg-[#1D212C] border border-zinc-100/60 dark:border-[#2A2F3D] space-y-1.5">
                         <div className="flex items-center justify-between">
-                          <span className="text-[8.8px] font-semibold text-zinc-400 dark:text-[#A0A6B5] uppercase">Company Code</span>
-                          <span className="text-[9.6px] font-medium text-zinc-800 dark:text-[#E6E8EE] font-mono">{currentUser?.companyCode || '—'}</span>
+                          <span className="text-[10px] font-semibold text-zinc-400 dark:text-[#A0A6B5] uppercase">Company Code</span>
+                          <span className="text-[11px] font-medium text-zinc-800 dark:text-[#E6E8EE] font-mono">{currentUser?.companyCode || '—'}</span>
                         </div>
                         <div className="flex items-center justify-between">
-                          <span className="text-[8.8px] font-semibold text-zinc-400 dark:text-[#A0A6B5] uppercase">Employee ID</span>
-                          <span className="text-[9.6px] font-medium text-zinc-800 dark:text-[#E6E8EE] font-mono">{currentUser?.empId || '—'}</span>
+                          <span className="text-[10px] font-semibold text-zinc-400 dark:text-[#A0A6B5] uppercase">Employee ID</span>
+                          <span className="text-[11px] font-medium text-zinc-800 dark:text-[#E6E8EE] font-mono">{currentUser?.empId || '—'}</span>
                         </div>
                         <div className="flex items-center justify-between">
-                          <span className="text-[8.8px] font-semibold text-zinc-400 dark:text-[#A0A6B5] uppercase">Status</span>
-                          <span className={`inline-flex items-center gap-1 text-[8.8px] font-semibold px-2 py-0.5 rounded-full ${currentUser?.accountStatus === 'ACTIVE' ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-400' : 'bg-red-50 text-red-700 dark:bg-red-950/40 dark:text-red-400'
+                          <span className="text-[10px] font-semibold text-zinc-400 dark:text-[#A0A6B5] uppercase">Status</span>
+                          <span className={`inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-full ${currentUser?.accountStatus === 'ACTIVE' ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-400' : 'bg-red-50 text-red-700 dark:bg-red-950/40 dark:text-red-400'
                             }`}>
                             {currentUser?.accountStatus === 'ACTIVE' ? 'Active' : (currentUser?.accountStatus || '—')}
                           </span>
                         </div>
                         <div className="flex items-center justify-between">
-                          <span className="text-[8.8px] font-semibold text-zinc-400 dark:text-[#A0A6B5] uppercase">Email</span>
-                          <span className={`inline-flex items-center gap-1 text-[8.8px] font-semibold px-2 py-0.5 rounded-full ${currentUser?.emailStatus === 'VERIFIED' ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-400' : 'bg-amber-50 text-amber-700 dark:bg-amber-950/40 dark:text-amber-400'
+                          <span className="text-[10px] font-semibold text-zinc-400 dark:text-[#A0A6B5] uppercase">Email</span>
+                          <span className={`inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-full ${currentUser?.emailStatus === 'VERIFIED' ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-400' : 'bg-amber-50 text-amber-700 dark:bg-amber-950/40 dark:text-amber-400'
                             }`}>
                             {currentUser?.emailStatus === 'VERIFIED' ? 'Verified' : (currentUser?.emailStatus || '—')}
                           </span>
@@ -534,7 +536,7 @@ export default function AccountantLayout() {
                       <Link
                         to={companySettingsPath}
                         onClick={() => setProfileOpen(false)}
-                        className="flex items-center gap-3 px-4 py-2 text-[10.4px] font-semibold text-zinc-700 dark:text-[#E6E8EE] hover:bg-zinc-50 dark:hover:bg-[#222736] hover:text-primary transition-colors mx-1 rounded-lg"
+                        className="flex items-center gap-3 px-4 py-2 text-xs font-semibold text-zinc-700 dark:text-[#E6E8EE] hover:bg-zinc-50 dark:hover:bg-[#222736] hover:text-primary transition-colors mx-1 rounded-lg"
                       >
                         <Settings size={15} />
                         Settings
@@ -543,7 +545,7 @@ export default function AccountantLayout() {
                       <Link
                         to="/subscription"
                         onClick={() => setProfileOpen(false)}
-                        className="flex items-center gap-3 px-4 py-2 text-[10.4px] font-semibold text-zinc-700 dark:text-[#E6E8EE] hover:bg-zinc-50 dark:hover:bg-[#222736] hover:text-primary transition-colors mx-1 rounded-lg"
+                        className="flex items-center gap-3 px-4 py-2 text-xs font-semibold text-zinc-700 dark:text-[#E6E8EE] hover:bg-zinc-50 dark:hover:bg-[#222736] hover:text-primary transition-colors mx-1 rounded-lg"
                       >
                         <CreditCard size={15} />
                         Subscription & Plan
@@ -553,7 +555,7 @@ export default function AccountantLayout() {
                         <Link
                           to="/owner/dashboard"
                           onClick={() => setProfileOpen(false)}
-                          className="flex items-center gap-3 px-4 py-2 text-[10.4px] font-semibold text-zinc-700 dark:text-[#E6E8EE] hover:bg-zinc-50 dark:hover:bg-[#222736] hover:text-primary transition-colors mx-1 rounded-lg"
+                          className="flex items-center gap-3 px-4 py-2 text-xs font-semibold text-zinc-700 dark:text-[#E6E8EE] hover:bg-zinc-50 dark:hover:bg-[#222736] hover:text-primary transition-colors mx-1 rounded-lg"
                         >
                           <ShieldCheck size={15} className="text-emerald-600 dark:text-emerald-400" />
                           Organization Control Center
@@ -563,7 +565,7 @@ export default function AccountantLayout() {
                       <div className="border-t border-zinc-100 dark:border-[#2A2F3D] mt-2 pt-2 px-1">
                         <button
                           onClick={handleLogout}
-                          className="w-[calc(100%-8px)] flex items-center gap-3 px-3 py-2.5 text-[10.4px] font-semibold text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/30 hover:text-red-700 dark:hover:text-red-300 transition-colors text-left mx-1 rounded-lg"
+                          className="w-[calc(100%-8px)] flex items-center gap-3 px-3 py-2.5 text-xs font-semibold text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/30 hover:text-red-700 dark:hover:text-red-300 transition-colors text-left mx-1 rounded-lg"
                         >
                           <LogOut size={15} />
                           Log Out

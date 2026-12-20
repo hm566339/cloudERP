@@ -135,7 +135,7 @@ export default function ContactsPage() {
         } else if (role === 'TECHNICAL_EVALUATOR' || role === 'EVALUATOR') {
           color = 'bg-amber-500/10 text-amber-600 dark:text-amber-400';
         } else if (role === 'GATEKEEPER') {
-          color = 'bg-purple-500/10 text-purple-600 dark:text-purple-400';
+          color = 'bg-[var(--color-primary-light)] text-[var(--color-primary)] dark:text-[var(--color-primary)]';
         }
 
         return (
@@ -196,7 +196,7 @@ export default function ContactsPage() {
         icon: Edit2,
         onClick: (row) => setEditingContact(row),
         tooltip: 'Edit Contact',
-        className: 'hover:text-indigo-600 hover:bg-indigo-50 dark:hover:bg-indigo-950/40',
+        className: 'hover:text-[var(--color-primary)] hover:bg-[var(--color-primary-light)] dark:hover:bg-[var(--color-primary-light)]',
       });
     }
     if (contactPerms.canDelete) {
@@ -213,7 +213,7 @@ export default function ContactsPage() {
   }, [contactPerms.canUpdate, contactPerms.canDelete, companyId]);
 
   return (
-    <div className="flex flex-col h-full bg-zinc-50/50 dark:bg-[#0F1117]">
+    <div className="flex flex-col h-full bg-zinc-50/50 dark:bg-[#0F1117] min-w-0 min-h-0">
       <PageHeader
         title="Contact Management"
         description={`Central directory of ${totalElements} business stakeholders and decision-makers.`}
@@ -232,7 +232,7 @@ export default function ContactsPage() {
       <ModuleTabs tabs={crmCoreTabs} />
 
       {/* Main Content Area */}
-      <div className="flex-1 p-6 overflow-hidden flex flex-col">
+ <div className="flex-1 overflow-hidden flex flex-col min-w-0 min-h-0">
         <DataTable
           permissionFeature="CRM_ACCOUNTS"
           selectable

@@ -63,10 +63,10 @@ export default function StockMovementForm({
         
         {/* General Details */}
         <div className="space-y-4">
-          <h3 className="text-[10.4px] font-bold text-zinc-800 border-b border-zinc-100 dark:border-[#2A2F3D] pb-2">General Details</h3>
+          <h3 className="text-xs font-bold text-zinc-800 border-b border-zinc-100 dark:border-[#2A2F3D] pb-2">General Details</h3>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="text-[9.6px] font-bold text-zinc-700 mb-1.5 block">
+              <label className="text-[11px] font-bold text-zinc-700 mb-1.5 block">
                 Movement Number <span className="text-rose-500">*</span>
               </label>
               <input
@@ -75,7 +75,7 @@ export default function StockMovementForm({
                 value={formData.movementNo}
                 onChange={handleChange}
                 disabled={!!initialData}
-                className={`w-full h-9 px-3 rounded-md border dark:border-border-dark text-[10.4px] bg-white dark:bg-surface-dark text-zinc-900 dark:text-zinc-100 transition-all outline-none focus:ring-2 focus:ring-primary/20 ${
+                className={`w-full h-9 px-3 rounded-md border dark:border-border-dark text-xs bg-white dark:bg-surface-dark text-zinc-900 dark:text-zinc-100 transition-colors outline-none focus:ring-2 focus:ring-primary/20 ${
                   errors.movementNo ? 'border-rose-300 focus:border-rose-500' : 'border-zinc-200 focus:border-primary'
                 } disabled:bg-zinc-50 disabled:text-zinc-500`}
                 autoFocus={!initialData}
@@ -88,7 +88,7 @@ export default function StockMovementForm({
             </div>
 
             <div>
-              <label className="text-[9.6px] font-bold text-zinc-700 mb-1.5 block">
+              <label className="text-[11px] font-bold text-zinc-700 mb-1.5 block">
                 Movement Date <span className="text-rose-500">*</span>
               </label>
               <input
@@ -96,7 +96,7 @@ export default function StockMovementForm({
                 name="movementDate"
                 value={formData.movementDate}
                 onChange={handleChange}
-                className={`w-full h-9 px-3 rounded-md border dark:border-border-dark text-[10.4px] bg-white dark:bg-surface-dark text-zinc-900 dark:text-zinc-100 transition-all outline-none focus:ring-2 focus:ring-primary/20 ${
+                className={`w-full h-9 px-3 rounded-md border dark:border-border-dark text-xs bg-white dark:bg-surface-dark text-zinc-900 dark:text-zinc-100 transition-colors outline-none focus:ring-2 focus:ring-primary/20 ${
                   errors.movementDate ? 'border-rose-300 focus:border-rose-500' : 'border-zinc-200 focus:border-primary'
                 }`}
               />
@@ -108,14 +108,14 @@ export default function StockMovementForm({
             </div>
 
             <div>
-              <label className="text-[9.6px] font-bold text-zinc-700 mb-1.5 block">
+              <label className="text-[11px] font-bold text-zinc-700 mb-1.5 block">
                 Movement Type <span className="text-rose-500">*</span>
               </label>
               <select
                 name="movementType"
                 value={formData.movementType}
                 onChange={handleChange}
-                className={`w-full h-9 px-3 rounded-md border dark:border-border-dark text-[10.4px] bg-white dark:bg-surface-dark text-zinc-900 dark:text-zinc-100 transition-all outline-none focus:ring-2 focus:ring-primary/20 ${
+                className={`w-full h-9 px-3 rounded-md border dark:border-border-dark text-xs bg-white dark:bg-surface-dark text-zinc-900 dark:text-zinc-100 transition-colors outline-none focus:ring-2 focus:ring-primary/20 ${
                   errors.movementType ? 'border-rose-300 focus:border-rose-500' : 'border-zinc-200 focus:border-primary'
                 }`}
               >
@@ -127,12 +127,12 @@ export default function StockMovementForm({
             </div>
             
             <div>
-              <label className="text-[9.6px] font-bold text-zinc-700 mb-1.5 block">Status</label>
+              <label className="text-[11px] font-bold text-zinc-700 mb-1.5 block">Status</label>
               <select
                 name="status"
                 value={formData.status}
                 onChange={handleChange}
-                className="w-full h-9 px-3 rounded-md border border-zinc-200 dark:border-border-dark text-[10.4px] bg-white dark:bg-surface-dark text-zinc-900 dark:text-zinc-100 outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+                className="w-full h-9 px-3 rounded-md border border-zinc-200 dark:border-border-dark text-xs bg-white dark:bg-surface-dark text-zinc-900 dark:text-zinc-100 outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
               >
                 <option value="DRAFT">Draft</option>
                 <option value="POSTED">Posted</option>
@@ -144,15 +144,15 @@ export default function StockMovementForm({
 
         {/* References */}
         <div className="space-y-4">
-          <h3 className="text-[10.4px] font-bold text-zinc-800 border-b border-zinc-100 dark:border-[#2A2F3D] pb-2">Reference Info</h3>
+          <h3 className="text-xs font-bold text-zinc-800 border-b border-zinc-100 dark:border-[#2A2F3D] pb-2">Reference Info</h3>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 bg-zinc-50/50 p-4 rounded-lg border border-zinc-100">
             <div>
-              <label className="text-[9.6px] font-bold text-zinc-700 mb-1.5 block">Reference Type</label>
+              <label className="text-[11px] font-bold text-zinc-700 mb-1.5 block">Reference Type</label>
               <select
                 name="referenceType"
                 value={formData.referenceType}
                 onChange={handleChange}
-                className="w-full h-9 px-3 rounded-md border border-zinc-200 dark:border-border-dark text-[10.4px] bg-white dark:bg-surface-dark text-zinc-900 dark:text-zinc-100 outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+                className="w-full h-9 px-3 rounded-md border border-zinc-200 dark:border-border-dark text-xs bg-white dark:bg-surface-dark text-zinc-900 dark:text-zinc-100 outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
               >
                 <option value="MANUAL">Manual</option>
                 <option value="PURCHASE_ORDER">Purchase Order</option>
@@ -162,25 +162,25 @@ export default function StockMovementForm({
             </div>
 
             <div>
-              <label className="text-[9.6px] font-bold text-zinc-700 mb-1.5 block">Reference Number</label>
+              <label className="text-[11px] font-bold text-zinc-700 mb-1.5 block">Reference Number</label>
               <input
                 type="text"
                 name="referenceNumber"
                 value={formData.referenceNumber}
                 onChange={handleChange}
                 placeholder="e.g. PO-10294"
-                className="w-full h-9 px-3 rounded-md border border-zinc-200 dark:border-border-dark text-[10.4px] bg-white dark:bg-surface-dark text-zinc-900 dark:text-zinc-100 outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+                className="w-full h-9 px-3 rounded-md border border-zinc-200 dark:border-border-dark text-xs bg-white dark:bg-surface-dark text-zinc-900 dark:text-zinc-100 outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
               />
             </div>
 
             <div className="sm:col-span-2">
-              <label className="text-[9.6px] font-bold text-zinc-700 mb-1.5 block">Reference Document ID (Optional)</label>
+              <label className="text-[11px] font-bold text-zinc-700 mb-1.5 block">Reference Document ID (Optional)</label>
               <input
                 type="text"
                 name="referenceId"
                 value={formData.referenceId}
                 onChange={handleChange}
-                className="w-full h-9 px-3 rounded-md border border-zinc-200 dark:border-border-dark text-[10.4px] bg-white dark:bg-surface-dark text-zinc-900 dark:text-zinc-100 outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+                className="w-full h-9 px-3 rounded-md border border-zinc-200 dark:border-border-dark text-xs bg-white dark:bg-surface-dark text-zinc-900 dark:text-zinc-100 outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
               />
             </div>
           </div>
@@ -188,39 +188,39 @@ export default function StockMovementForm({
 
         {/* Totals & Remarks */}
         <div className="space-y-4">
-          <h3 className="text-[10.4px] font-bold text-zinc-800 border-b border-zinc-100 dark:border-[#2A2F3D] pb-2">Totals & Remarks</h3>
+          <h3 className="text-xs font-bold text-zinc-800 border-b border-zinc-100 dark:border-[#2A2F3D] pb-2">Totals & Remarks</h3>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             
             <div>
-              <label className="text-[9.6px] font-bold text-zinc-700 mb-1.5 block">Total Quantity</label>
+              <label className="text-[11px] font-bold text-zinc-700 mb-1.5 block">Total Quantity</label>
               <input
                 type="number"
                 name="totalQuantity"
                 value={formData.totalQuantity}
                 onChange={handleChange}
-                className="w-full h-9 px-3 rounded-md border border-zinc-200 dark:border-border-dark text-[10.4px] bg-white dark:bg-surface-dark text-zinc-900 dark:text-zinc-100 outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+                className="w-full h-9 px-3 rounded-md border border-zinc-200 dark:border-border-dark text-xs bg-white dark:bg-surface-dark text-zinc-900 dark:text-zinc-100 outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
               />
             </div>
 
             <div>
-              <label className="text-[9.6px] font-bold text-zinc-700 mb-1.5 block">Total Value</label>
+              <label className="text-[11px] font-bold text-zinc-700 mb-1.5 block">Total Value</label>
               <input
                 type="number"
                 name="totalValue"
                 value={formData.totalValue}
                 onChange={handleChange}
-                className="w-full h-9 px-3 rounded-md border border-zinc-200 dark:border-border-dark text-[10.4px] bg-white dark:bg-surface-dark text-zinc-900 dark:text-zinc-100 outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+                className="w-full h-9 px-3 rounded-md border border-zinc-200 dark:border-border-dark text-xs bg-white dark:bg-surface-dark text-zinc-900 dark:text-zinc-100 outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
               />
             </div>
 
             <div className="sm:col-span-2">
-              <label className="text-[9.6px] font-bold text-zinc-700 mb-1.5 block">Remarks</label>
+              <label className="text-[11px] font-bold text-zinc-700 mb-1.5 block">Remarks</label>
               <textarea
                 name="remarks"
                 value={formData.remarks}
                 onChange={handleChange}
                 rows={2}
-                className="w-full p-3 rounded-md border border-zinc-200 dark:border-border-dark text-[10.4px] bg-white dark:bg-surface-dark text-zinc-900 dark:text-zinc-100 outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 resize-none"
+                className="w-full p-3 rounded-md border border-zinc-200 dark:border-border-dark text-xs bg-white dark:bg-surface-dark text-zinc-900 dark:text-zinc-100 outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 resize-none"
               />
             </div>
             
@@ -234,14 +234,14 @@ export default function StockMovementForm({
           type="button"
           onClick={onCancel}
           disabled={isLoading}
-          className="px-4 py-2 text-[10.4px] font-semibold text-zinc-600 bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-md hover:bg-zinc-50 hover:text-zinc-900 transition-colors disabled:opacity-50"
+          className="px-4 py-2 text-xs font-semibold text-zinc-600 bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-md hover:bg-zinc-50 hover:text-zinc-900 transition-colors disabled:opacity-50"
         >
           Cancel
         </button>
         <button
           type="submit"
           disabled={isLoading}
-          className="px-4 py-2 text-[10.4px] font-semibold text-white bg-zinc-900 border border-transparent rounded-md hover:bg-zinc-800 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
+          className="px-4 py-2 text-xs font-semibold text-white bg-zinc-900 border border-transparent rounded-md hover:bg-zinc-800 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
         >
           {isLoading ? (
             <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />

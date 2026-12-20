@@ -15,8 +15,8 @@ export default function StatsCard({
   used,
   activeLabel = 'Active', 
   inactiveLabel = 'Inactive',
-  colorClass = 'text-indigo-500', 
-  bgClass = 'bg-indigo-50' 
+  colorClass = 'text-[var(--color-primary)]', 
+  bgClass = 'bg-[var(--color-primary-light)]' 
 }) {
   return (
     <div className="card p-5 group hover:shadow-md transition-shadow relative overflow-hidden bg-[#F7F7F0] dark:bg-[#161922] border border-[#D5D8CA] dark:border-[#2A2F3D] rounded-xl">

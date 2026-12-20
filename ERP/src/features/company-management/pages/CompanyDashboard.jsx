@@ -38,14 +38,14 @@ export default function CompanyDashboard() {
 
   if (loading && !metrics) {
     return (
-      <div className="space-y-6">
-        <div className="h-24 bg-zinc-200/50 dark:bg-[#1D212C] rounded-2xl animate-pulse"></div>
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {Array.from({ length: 6 }).map((_, i) => <div key={i} className="h-40 bg-zinc-200/50 dark:bg-[#1D212C] rounded-2xl animate-pulse"></div>)}
+      <div className="space-y-0">
+        <div className="h-24 bg-zinc-200/50 dark:bg-[#1D212C] rounded-none animate-pulse"></div>
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-0">
+          {Array.from({ length: 6 }).map((_, i) => <div key={i} className="h-40 bg-zinc-200/50 dark:bg-[#1D212C] rounded-none animate-pulse"></div>)}
         </div>
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <div className="h-80 bg-zinc-200/50 dark:bg-[#1D212C] rounded-2xl animate-pulse"></div>
-          <div className="h-80 bg-zinc-200/50 dark:bg-[#1D212C] rounded-2xl animate-pulse"></div>
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-0">
+          <div className="h-80 bg-zinc-200/50 dark:bg-[#1D212C] rounded-none animate-pulse"></div>
+          <div className="h-80 bg-zinc-200/50 dark:bg-[#1D212C] rounded-none animate-pulse"></div>
         </div>
       </div>
     );
@@ -53,7 +53,7 @@ export default function CompanyDashboard() {
 
   if (error || !metrics) {
     return (
-      <div className="p-12 text-center bg-white dark:bg-[#161922] rounded-xl shadow-sm border border-rose-200 dark:border-rose-900/50 mt-10">
+      <div className="p-12 text-center bg-white dark:bg-[#161922] rounded-none border border-rose-200 dark:border-rose-900/50 mt-10">
         <AlertCircle size={48} className="mx-auto text-rose-400 mb-4" />
         <h2 className="text-xl font-bold text-rose-700 dark:text-rose-400">Failed to Load Dashboard</h2>
         <p className="text-rose-600/80 dark:text-rose-300/80 mt-2 max-w-md mx-auto mb-6">
@@ -77,7 +77,7 @@ export default function CompanyDashboard() {
   } = metrics;
 
   return (
-    <div className="space-y-6 animate-fade-in pb-12">
+    <div className="space-y-0 animate-fade-in pb-12">
       <DashboardHeader 
         companyName={companyName} 
         onRefresh={fetchDashboardData} 
@@ -85,7 +85,7 @@ export default function CompanyDashboard() {
       />
 
       {/* Summary Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-0">
         <StatsCard 
           title="Total Users" 
           icon={Users} 
@@ -123,8 +123,8 @@ export default function CompanyDashboard() {
           active={portalAccess.active} 
           inactive={portalAccess.inactive} 
           activeLabel="Granted"
-          colorClass="text-purple-500" 
-          bgClass="bg-purple-50" 
+          colorClass="text-[var(--color-primary)]" 
+          bgClass="bg-[var(--color-primary-light)]" 
         />
         <StatsCard 
           title="Authorization Codes" 
@@ -147,7 +147,7 @@ export default function CompanyDashboard() {
       </div>
 
       {/* Analytics Charts */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-0">
         <ChartCard 
           title="User Account Status"
           data={[
@@ -178,7 +178,7 @@ export default function CompanyDashboard() {
       </div>
 
       {/* Distribution Tables */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-0">
         <RoleTable roles={roles} />
         <PortalAccessTable portalAccess={portalAccess} />
       </div>

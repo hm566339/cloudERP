@@ -38,8 +38,8 @@ export function ExpenseRequestApproveModal({ isOpen, onClose, request, onConfirm
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-zinc-950/60 backdrop-blur-sm p-4 animate-in fade-in duration-150">
-      <div className="bg-white dark:bg-[#161922] rounded-xl shadow-2xl border border-zinc-200 dark:border-[#2A2F3D] w-full max-w-md overflow-hidden animate-in zoom-in-95 duration-200">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-zinc-950/60 backdrop-blur-[2px] p-4 animate-in fade-in duration-150">
+      <div className="bg-white dark:bg-[#161922] rounded-none shadow-lg border border-zinc-200 dark:border-[#2A2F3D] w-full max-w-md overflow-hidden animate-in zoom-in-95 duration-200">
         <div className="flex items-center justify-between px-5 py-4 border-b border-zinc-200 dark:border-[#2A2F3D] bg-emerald-50/50 dark:bg-emerald-950/20">
           <div className="flex items-center gap-2.5">
             <div className="w-8 h-8 rounded-lg bg-emerald-600 text-white flex items-center justify-center">
@@ -47,7 +47,7 @@ export function ExpenseRequestApproveModal({ isOpen, onClose, request, onConfirm
             </div>
             <div>
               <h2 className="text-sm font-bold text-zinc-900 dark:text-[#E6E8EE]">Approve Request</h2>
-              <p className="text-[8.8px] text-zinc-500 dark:text-[#6B7184] font-mono">{request.requestNumber}</p>
+              <p className="text-[10px] text-zinc-500 dark:text-[#6B7184] font-mono">{request.requestNumber}</p>
             </div>
           </div>
           <button
@@ -73,7 +73,7 @@ export function ExpenseRequestApproveModal({ isOpen, onClose, request, onConfirm
           </div>
 
           <div>
-            <label className="text-[8.8px] font-bold text-zinc-600 dark:text-[#A0A6B5] uppercase tracking-wider mb-1 block">
+            <label className="text-[10px] font-bold text-zinc-600 dark:text-[#A0A6B5] uppercase tracking-wider mb-1 block">
               Approved Amount (₹) <span className="text-rose-500">*</span>
             </label>
             <div className="relative">
@@ -92,11 +92,11 @@ export function ExpenseRequestApproveModal({ isOpen, onClose, request, onConfirm
                 className="w-full h-9 pl-8 pr-3 bg-white dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] rounded-lg text-xs font-bold text-zinc-800 dark:text-[#E6E8EE] focus:border-zinc-400 dark:focus:border-[#4C8DFF] outline-none"
               />
             </div>
-            {error && <p className="text-[8.8px] text-rose-500 mt-1 font-medium">{error}</p>}
+            {error && <p className="text-[10px] text-rose-500 mt-1 font-medium">{error}</p>}
           </div>
 
           <div>
-            <label className="text-[8.8px] font-bold text-zinc-600 dark:text-[#A0A6B5] uppercase tracking-wider mb-1 block">
+            <label className="text-[10px] font-bold text-zinc-600 dark:text-[#A0A6B5] uppercase tracking-wider mb-1 block">
               Approval Remarks
             </label>
             <textarea
@@ -158,8 +158,8 @@ export function ExpenseRequestRejectModal({ isOpen, onClose, request, onConfirm,
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-zinc-950/60 backdrop-blur-sm p-4 animate-in fade-in duration-150">
-      <div className="bg-white dark:bg-[#161922] rounded-xl shadow-2xl border border-zinc-200 dark:border-[#2A2F3D] w-full max-w-md overflow-hidden animate-in zoom-in-95 duration-200">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-zinc-950/60 backdrop-blur-[2px] p-4 animate-in fade-in duration-150">
+      <div className="bg-white dark:bg-[#161922] rounded-none shadow-lg border border-zinc-200 dark:border-[#2A2F3D] w-full max-w-md overflow-hidden animate-in zoom-in-95 duration-200">
         <div className="flex items-center justify-between px-5 py-4 border-b border-zinc-200 dark:border-[#2A2F3D] bg-rose-50/50 dark:bg-rose-950/20">
           <div className="flex items-center gap-2.5">
             <div className="w-8 h-8 rounded-lg bg-rose-600 text-white flex items-center justify-center">
@@ -167,7 +167,7 @@ export function ExpenseRequestRejectModal({ isOpen, onClose, request, onConfirm,
             </div>
             <div>
               <h2 className="text-sm font-bold text-zinc-900 dark:text-[#E6E8EE]">Reject Request</h2>
-              <p className="text-[8.8px] text-zinc-500 dark:text-[#6B7184] font-mono">{request.requestNumber}</p>
+              <p className="text-[10px] text-zinc-500 dark:text-[#6B7184] font-mono">{request.requestNumber}</p>
             </div>
           </div>
           <button
@@ -186,7 +186,7 @@ export function ExpenseRequestRejectModal({ isOpen, onClose, request, onConfirm,
           </p>
 
           <div>
-            <label className="text-[8.8px] font-bold text-zinc-600 dark:text-[#A0A6B5] uppercase tracking-wider mb-1 block">
+            <label className="text-[10px] font-bold text-zinc-600 dark:text-[#A0A6B5] uppercase tracking-wider mb-1 block">
               Rejection Reason <span className="text-rose-500">*</span>
             </label>
             <textarea
@@ -200,7 +200,7 @@ export function ExpenseRequestRejectModal({ isOpen, onClose, request, onConfirm,
               }}
               className="w-full p-2.5 bg-white dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] rounded-lg text-xs text-zinc-800 dark:text-[#E6E8EE] focus:border-zinc-400 dark:focus:border-[#4C8DFF] outline-none"
             />
-            {error && <p className="text-[8.8px] text-rose-500 mt-1 font-medium">{error}</p>}
+            {error && <p className="text-[10px] text-rose-500 mt-1 font-medium">{error}</p>}
           </div>
 
           <div className="flex items-center justify-end gap-2 pt-3 border-t border-zinc-100 dark:border-[#2A2F3D]">
@@ -234,8 +234,8 @@ export function ExpenseRequestCancelModal({ isOpen, onClose, request, onConfirm,
   if (!isOpen || !request) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-zinc-950/60 backdrop-blur-sm p-4 animate-in fade-in duration-150">
-      <div className="bg-white dark:bg-[#161922] rounded-xl shadow-2xl border border-zinc-200 dark:border-[#2A2F3D] w-full max-w-sm overflow-hidden animate-in zoom-in-95 duration-200">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-zinc-950/60 backdrop-blur-[2px] p-4 animate-in fade-in duration-150">
+      <div className="bg-white dark:bg-[#161922] rounded-none shadow-lg border border-zinc-200 dark:border-[#2A2F3D] w-full max-w-sm overflow-hidden animate-in zoom-in-95 duration-200">
         <div className="p-5 space-y-3 text-center">
           <div className="w-10 h-10 rounded-full bg-amber-100 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400 flex items-center justify-center mx-auto">
             <AlertTriangle size={20} />

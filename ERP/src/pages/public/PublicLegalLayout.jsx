@@ -18,10 +18,10 @@ export default function PublicLegalLayout({ title, subtitle, lastUpdated = 'Dece
   return (
     <div className="min-h-screen flex flex-col bg-slate-50 text-slate-900">
       {/* Header */}
-      <header className="sticky top-0 z-20 bg-white/95 backdrop-blur border-b border-slate-200">
+      <header className="sticky top-0 z-20 bg-white/95 border-b border-slate-200">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
           <div className="flex items-center gap-2.5 min-w-0">
-            <div className="w-8 h-8 rounded-lg bg-indigo-600 text-white font-bold text-sm flex items-center justify-center shrink-0">
+            <div className="w-8 h-8 rounded-lg bg-[var(--color-primary)] text-white font-bold text-sm flex items-center justify-center shrink-0">
               M2
             </div>
             <div className="truncate">
@@ -51,7 +51,7 @@ export default function PublicLegalLayout({ title, subtitle, lastUpdated = 'Dece
             })}
             <a
               href="https://www.mark2.in/erp/login"
-              className="ml-1 inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition-colors"
+              className="ml-1 inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] text-white text-xs font-semibold transition-colors"
             >
               <span>Sign In</span>
               <ArrowRight className="w-3.5 h-3.5" />
@@ -64,7 +64,7 @@ export default function PublicLegalLayout({ title, subtitle, lastUpdated = 'Dece
       <main className="flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-12">
         <article className="bg-white border border-slate-200 rounded-2xl shadow-sm p-6 sm:p-10 space-y-6">
           <div className="border-b border-slate-200 pb-5 space-y-2">
-            <p className="text-xs font-semibold uppercase tracking-wider text-indigo-600">
+            <p className="text-xs font-semibold uppercase tracking-wider text-[var(--color-primary)]">
               Mark2 CRM / cloudERP • Last Updated: {lastUpdated}
             </p>
             <h1 className="text-2xl sm:text-3xl font-bold text-slate-900">{title}</h1>
@@ -83,9 +83,9 @@ export default function PublicLegalLayout({ title, subtitle, lastUpdated = 'Dece
               Mark2 (operated by Mohit Kumar) • Patna, Bihar 800008, India
             </p>
             <p>
-              Product: <a href="https://www.mark2.in" className="text-indigo-600 hover:underline">https://www.mark2.in</a>
+              Product: <a href="https://www.mark2.in" className="text-[var(--color-primary)] hover:underline">https://www.mark2.in</a>
               {' • '}
-              Contact &amp; DPO: <a href="mailto:harshokallo@gmail.com" className="text-indigo-600 hover:underline">harshokallo@gmail.com</a>
+              Contact &amp; DPO: <a href="mailto:harshokallo@gmail.com" className="text-[var(--color-primary)] hover:underline">harshokallo@gmail.com</a>
             </p>
           </div>
 
@@ -95,7 +95,7 @@ export default function PublicLegalLayout({ title, subtitle, lastUpdated = 'Dece
                 {item.label}
               </Link>
             ))}
-            <a href="https://www.mark2.in/erp/login" className="text-indigo-600 font-medium hover:underline">
+            <a href="https://www.mark2.in/erp/login" className="text-[var(--color-primary)] font-medium hover:underline">
               ERP Login
             </a>
           </div>

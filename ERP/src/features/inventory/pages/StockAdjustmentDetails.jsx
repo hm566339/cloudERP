@@ -135,7 +135,7 @@ export default function StockAdjustmentDetails() {
   const isSaving = createMutation.isLoading || updateMutation.isLoading;
 
   return (
-    <div className="animate-fade-in pb-12">
+    <div className="animate-fade-in pb-0">
       {/* Header Bar */}
       <div className="flex items-center justify-between mb-6">
         <div className="flex items-center gap-4">
@@ -178,71 +178,71 @@ export default function StockAdjustmentDetails() {
       <div className="flex flex-col xl:flex-row gap-6">
         
         {/* Main Content Area */}
-        <div className="flex-1 space-y-6">
+        <div className="flex-1 space-y-0">
           
           {/* Header Card */}
-          <div className="card p-5">
-            <h2 className="text-[11.2px] font-bold text-zinc-800 mb-4 flex items-center gap-2 border-b border-zinc-100 dark:border-[#2A2F3D] pb-3">
+          <div className="card p-3">
+            <h2 className="text-xs font-bold text-zinc-800 mb-4 flex items-center gap-2 border-b border-zinc-100 dark:border-[#2A2F3D] pb-3">
               <FileText size={16} className="text-zinc-400" /> General Information
             </h2>
             
             <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
               <div>
-                <label className="text-[9.6px] font-bold text-zinc-700 mb-1.5 block">Adjustment Number *</label>
+                <label className="text-[11px] font-bold text-zinc-700 mb-1.5 block">Adjustment Number *</label>
                 <input
                   type="text"
                   name="adjustmentNo"
                   value={header.adjustmentNo}
                   onChange={handleHeaderChange}
                   disabled={header.status === 'COMPLETED'}
-                  className="w-full h-9 px-3 rounded-md border border-zinc-200 dark:border-border-dark text-[10.4px] bg-white dark:bg-surface-dark text-zinc-900 dark:text-zinc-100 outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+                  className="w-full h-9 px-3 rounded-md border border-zinc-200 dark:border-border-dark text-xs bg-white dark:bg-surface-dark text-zinc-900 dark:text-zinc-100 outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
                 />
               </div>
 
               <div>
-                <label className="text-[9.6px] font-bold text-zinc-700 mb-1.5 block">Adjustment Date</label>
+                <label className="text-[11px] font-bold text-zinc-700 mb-1.5 block">Adjustment Date</label>
                 <input
                   type="date"
                   name="adjustmentDate"
                   value={header.adjustmentDate}
                   onChange={handleHeaderChange}
                   disabled={header.status === 'COMPLETED'}
-                  className="w-full h-9 px-3 rounded-md border border-zinc-200 dark:border-border-dark text-[10.4px] bg-white dark:bg-surface-dark text-zinc-900 dark:text-zinc-100 outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+                  className="w-full h-9 px-3 rounded-md border border-zinc-200 dark:border-border-dark text-xs bg-white dark:bg-surface-dark text-zinc-900 dark:text-zinc-100 outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
                 />
               </div>
 
               <div>
-                <label className="text-[9.6px] font-bold text-zinc-700 mb-1.5 block">Warehouse ID *</label>
+                <label className="text-[11px] font-bold text-zinc-700 mb-1.5 block">Warehouse ID *</label>
                 <input
                   type="text"
                   name="warehouseId"
                   value={header.warehouseId}
                   onChange={handleHeaderChange}
                   disabled={header.status === 'COMPLETED'}
-                  className="w-full h-9 px-3 rounded-md border border-zinc-200 dark:border-border-dark text-[10.4px] bg-white dark:bg-surface-dark text-zinc-900 dark:text-zinc-100 outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+                  className="w-full h-9 px-3 rounded-md border border-zinc-200 dark:border-border-dark text-xs bg-white dark:bg-surface-dark text-zinc-900 dark:text-zinc-100 outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
                 />
               </div>
 
               <div>
-                <label className="text-[9.6px] font-bold text-zinc-700 mb-1.5 block">Location ID</label>
+                <label className="text-[11px] font-bold text-zinc-700 mb-1.5 block">Location ID</label>
                 <input
                   type="text"
                   name="locationId"
                   value={header.locationId}
                   onChange={handleHeaderChange}
                   disabled={header.status === 'COMPLETED'}
-                  className="w-full h-9 px-3 rounded-md border border-zinc-200 dark:border-border-dark text-[10.4px] bg-white dark:bg-surface-dark text-zinc-900 dark:text-zinc-100 outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+                  className="w-full h-9 px-3 rounded-md border border-zinc-200 dark:border-border-dark text-xs bg-white dark:bg-surface-dark text-zinc-900 dark:text-zinc-100 outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
                 />
               </div>
 
               <div>
-                <label className="text-[9.6px] font-bold text-zinc-700 mb-1.5 block">Reason</label>
+                <label className="text-[11px] font-bold text-zinc-700 mb-1.5 block">Reason</label>
                 <select
                   name="reason"
                   value={header.reason}
                   onChange={handleHeaderChange}
                   disabled={header.status === 'COMPLETED'}
-                  className="w-full h-9 px-3 rounded-md border border-zinc-200 dark:border-border-dark text-[10.4px] bg-white dark:bg-surface-dark text-zinc-900 dark:text-zinc-100 outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+                  className="w-full h-9 px-3 rounded-md border border-zinc-200 dark:border-border-dark text-xs bg-white dark:bg-surface-dark text-zinc-900 dark:text-zinc-100 outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
                 >
                   <option value="">Select Reason...</option>
                   <option value="DAMAGED">Damaged Goods</option>
@@ -254,14 +254,14 @@ export default function StockAdjustmentDetails() {
               </div>
               
               <div className="md:col-span-2">
-                <label className="text-[9.6px] font-bold text-zinc-700 mb-1.5 block">Remarks</label>
+                <label className="text-[11px] font-bold text-zinc-700 mb-1.5 block">Remarks</label>
                 <textarea
                   name="remarks"
                   value={header.remarks}
                   onChange={handleHeaderChange}
                   disabled={header.status === 'COMPLETED'}
                   rows={2}
-                  className="w-full p-3 rounded-md border border-zinc-200 dark:border-border-dark text-[10.4px] bg-white dark:bg-surface-dark text-zinc-900 dark:text-zinc-100 outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 resize-none"
+                  className="w-full p-3 rounded-md border border-zinc-200 dark:border-border-dark text-xs bg-white dark:bg-surface-dark text-zinc-900 dark:text-zinc-100 outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 resize-none"
                 />
               </div>
 
@@ -271,14 +271,14 @@ export default function StockAdjustmentDetails() {
           {/* Lines Card */}
           <div className="card overflow-hidden">
              <div className="p-4 border-b border-zinc-200 dark:border-border-dark bg-white dark:bg-card-dark flex justify-between items-center">
-               <h2 className="text-[11.2px] font-bold text-zinc-800 flex items-center gap-2">
+               <h2 className="text-xs font-bold text-zinc-800 flex items-center gap-2">
                  <LayoutList size={16} className="text-zinc-400" /> Line Items
                </h2>
                <button 
                   type="button" 
                   onClick={addLine}
                   disabled={header.status === 'COMPLETED'}
-                  className="text-[9.6px] font-bold text-zinc-700 bg-zinc-100 hover:bg-zinc-200 px-3 py-1.5 rounded-md flex items-center gap-1.5 transition-colors disabled:opacity-50"
+                  className="text-[11px] font-bold text-zinc-700 bg-zinc-100 hover:bg-zinc-200 px-3 py-1.5 rounded-md flex items-center gap-1.5 transition-colors disabled:opacity-50"
                 >
                  <Plus size={14}/> Add Line
                </button>
@@ -386,7 +386,7 @@ export default function StockAdjustmentDetails() {
                    )}
                  </tbody>
                  {lines.length > 0 && (
-                   <tfoot className="bg-zinc-50/80 border-t border-zinc-200 font-bold text-[10.4px] text-zinc-800">
+                   <tfoot className="bg-zinc-50/80 border-t border-zinc-200 font-bold text-xs text-zinc-800">
                      <tr>
                        <td colSpan={6} className="text-right py-3 pr-4">Total Adjustment Value:</td>
                        <td className="text-right py-3 pr-4 font-mono">
@@ -402,20 +402,20 @@ export default function StockAdjustmentDetails() {
         </div>
 
         {/* Sidebar Status / Config */}
-        <div className="xl:w-80 space-y-6">
-          <div className="card p-5">
+        <div className="xl:w-80 space-y-0">
+          <div className="card p-3">
             <h3 className="text-xs font-bold text-zinc-400 uppercase tracking-wider mb-4">Document Status</h3>
             <select
                name="status"
                value={header.status}
                onChange={handleHeaderChange}
                disabled={header.status === 'COMPLETED'}
-               className="w-full h-10 px-3 rounded-md border border-zinc-200 text-[10.4px] font-bold bg-zinc-50 outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+               className="w-full h-10 px-3 rounded-md border border-zinc-200 text-xs font-bold bg-zinc-50 outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
             >
                <option value="DRAFT">Draft</option>
                <option value="COMPLETED">Completed</option>
             </select>
-            <p className="text-[8.8px] text-zinc-500 mt-2 leading-relaxed">
+            <p className="text-[10px] text-zinc-500 mt-2 leading-relaxed">
               When marked as <strong>Completed</strong>, the system will apply the stock adjustments and this document will become read-only.
             </p>
           </div>

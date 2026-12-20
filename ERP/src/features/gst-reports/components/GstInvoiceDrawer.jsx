@@ -45,28 +45,28 @@ export default function GstInvoiceDrawer({
       {/* Main Totals Cards */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         <div className="bg-white dark:bg-card-dark p-3 rounded-lg border border-zinc-200/80 dark:border-border-dark shadow-2xs">
-          <p className="text-[9px] font-bold text-zinc-400 dark:text-[#A0A6B5] uppercase tracking-wider">Taxable Value</p>
+          <p className="text-[10px] font-bold text-zinc-400 dark:text-[#A0A6B5] uppercase tracking-wider">Taxable Value</p>
           <p className="text-sm font-bold text-zinc-900 dark:text-[#E6E8EE] font-mono mt-0.5">
             {currency} {formatCurrency(taxableVal)}
           </p>
         </div>
 
         <div className="bg-white dark:bg-card-dark p-3 rounded-lg border border-zinc-200/80 dark:border-border-dark shadow-2xs">
-          <p className="text-[9px] font-bold text-zinc-400 dark:text-[#A0A6B5] uppercase tracking-wider">Total Tax</p>
+          <p className="text-[10px] font-bold text-zinc-400 dark:text-[#A0A6B5] uppercase tracking-wider">Total Tax</p>
           <p className="text-sm font-bold text-rose-600 dark:text-rose-400 font-mono mt-0.5">
             {currency} {formatCurrency(totalTax)}
           </p>
         </div>
 
         <div className="bg-white dark:bg-card-dark p-3 rounded-lg border border-zinc-200/80 dark:border-border-dark shadow-2xs">
-          <p className="text-[9px] font-bold text-zinc-400 dark:text-[#A0A6B5] uppercase tracking-wider">Total Invoice Value</p>
+          <p className="text-[10px] font-bold text-zinc-400 dark:text-[#A0A6B5] uppercase tracking-wider">Total Invoice Value</p>
           <p className="text-sm font-bold text-emerald-600 dark:text-emerald-400 font-mono mt-0.5">
             {currency} {formatCurrency(totalVal)}
           </p>
         </div>
 
         <div className="bg-white dark:bg-card-dark p-3 rounded-lg border border-zinc-200/80 dark:border-border-dark shadow-2xs">
-          <p className="text-[9px] font-bold text-zinc-400 dark:text-[#A0A6B5] uppercase tracking-wider">{partyLabel}</p>
+          <p className="text-[10px] font-bold text-zinc-400 dark:text-[#A0A6B5] uppercase tracking-wider">{partyLabel}</p>
           <p className="text-xs font-semibold text-zinc-800 dark:text-zinc-200 truncate mt-0.5" title={partyName}>
             {partyName}
           </p>
@@ -76,28 +76,28 @@ export default function GstInvoiceDrawer({
       {/* Tax Breakdown Strip */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2">
         <div className="p-2.5 rounded-lg bg-white/60 dark:bg-card-dark/60 border border-zinc-100 dark:border-border-dark">
-          <p className="text-[8.8px] font-bold text-zinc-400 uppercase">CGST</p>
+          <p className="text-[10px] font-bold text-zinc-400 uppercase">CGST</p>
           <p className="text-xs font-semibold font-mono text-zinc-700 dark:text-zinc-300 mt-0.5">
             {currency} {formatCurrency(cgstVal)}
           </p>
         </div>
 
         <div className="p-2.5 rounded-lg bg-white/60 dark:bg-card-dark/60 border border-zinc-100 dark:border-border-dark">
-          <p className="text-[8.8px] font-bold text-zinc-400 uppercase">SGST</p>
+          <p className="text-[10px] font-bold text-zinc-400 uppercase">SGST</p>
           <p className="text-xs font-semibold font-mono text-zinc-700 dark:text-zinc-300 mt-0.5">
             {currency} {formatCurrency(sgstVal)}
           </p>
         </div>
 
         <div className="p-2.5 rounded-lg bg-white/60 dark:bg-card-dark/60 border border-zinc-100 dark:border-border-dark">
-          <p className="text-[8.8px] font-bold text-zinc-400 uppercase">IGST</p>
+          <p className="text-[10px] font-bold text-zinc-400 uppercase">IGST</p>
           <p className="text-xs font-semibold font-mono text-zinc-700 dark:text-zinc-300 mt-0.5">
             {currency} {formatCurrency(igstVal)}
           </p>
         </div>
 
         <div className="p-2.5 rounded-lg bg-white/60 dark:bg-card-dark/60 border border-zinc-100 dark:border-border-dark">
-          <p className="text-[8.8px] font-bold text-zinc-400 uppercase">CESS</p>
+          <p className="text-[10px] font-bold text-zinc-400 uppercase">CESS</p>
           <p className="text-xs font-semibold font-mono text-zinc-700 dark:text-zinc-300 mt-0.5">
             {currency} {formatCurrency(cessVal)}
           </p>

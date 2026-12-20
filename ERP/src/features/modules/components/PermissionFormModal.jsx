@@ -103,7 +103,7 @@ export default function PermissionFormModal({ isOpen, onClose, onSubmit }) {
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-zinc-900/50 dark:bg-black/70 backdrop-blur-sm">
-      <div className="bg-white dark:bg-[#161922] rounded-xl shadow-xl w-full max-w-md overflow-hidden animate-in fade-in zoom-in-95 duration-200 border border-zinc-200 dark:border-[#2A2F3D]">
+      <div className="bg-white dark:bg-[#161922] rounded-xl shadow-sm w-full max-w-md overflow-hidden animate-in fade-in zoom-in-95 duration-200 border border-zinc-200 dark:border-[#2A2F3D]">
         <div className="flex items-center justify-between px-6 py-4 border-b border-zinc-200 dark:border-[#2A2F3D]">
           <h2 className="text-lg font-semibold text-zinc-900 dark:text-[#E6E8EE]">
             Create New Permission
@@ -188,7 +188,7 @@ export default function PermissionFormModal({ isOpen, onClose, onSubmit }) {
               name="active"
               checked={formData.active}
               onChange={handleChange}
-              className="w-4 h-4 text-indigo-600 dark:text-primary border-zinc-300 dark:border-[#2A2F3D] rounded focus:ring-primary/20 bg-white dark:bg-[#1D212C]"
+              className="w-4 h-4 text-[var(--color-primary)] dark:text-primary border-zinc-300 dark:border-[#2A2F3D] rounded focus:ring-primary/20 bg-white dark:bg-[#1D212C]"
             />
             <label htmlFor="active" className="text-sm font-medium text-zinc-700 dark:text-[#E6E8EE]">
               Active Permission

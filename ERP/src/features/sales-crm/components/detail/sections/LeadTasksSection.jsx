@@ -66,7 +66,7 @@ export default function LeadTasksSection({ tasks = [], onNewTask, onToggleTask }
             return (
               <div
                 key={task.id}
-                className={`p-4 rounded-xl border transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
+                className={`p-4 rounded-xl border transition-colors flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
                   isDone
                     ? 'bg-zinc-50/50 dark:bg-[#1D212C]/50 border-zinc-200/50 dark:border-[#2A2F3D]/50 opacity-70'
                     : 'bg-white dark:bg-[#1D212C] border-zinc-200/80 dark:border-[#2A2F3D] shadow-xs hover:border-primary/50'

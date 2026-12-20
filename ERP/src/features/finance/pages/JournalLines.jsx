@@ -72,59 +72,59 @@ const JournalLineOverview = ({ line }) => {
     <div className="p-4 bg-zinc-50/60 dark:bg-[#161922]/60 border-y border-zinc-200 dark:border-[#2A2F3D] animate-in fade-in slide-in-from-top-1 duration-200" onClick={e => e.stopPropagation()}>
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         {/* Column 1: Voucher & Account */}
-        <div className="bg-white dark:bg-[#161922] p-4 rounded-xl border border-zinc-200 dark:border-[#2A2F3D] shadow-2xs space-y-3">
+        <div className="bg-white dark:bg-[#161922] p-4 rounded-none border border-zinc-200 dark:border-[#2A2F3D] space-y-3">
           <div className="flex items-center gap-2 pb-2 border-b border-zinc-100 dark:border-[#2A2F3D]">
             <BookOpen size={16} className="text-zinc-600 dark:text-[#A0A6B5]" />
             <h4 className="text-xs font-bold text-zinc-900 dark:text-[#E6E8EE] uppercase tracking-wider">Line Information</h4>
           </div>
           <div className="grid grid-cols-2 gap-3 text-xs">
             <div>
-              <span className="text-zinc-400 dark:text-[#6B7184] block text-[9px] uppercase font-semibold">Voucher No</span>
+              <span className="text-zinc-400 dark:text-[#6B7184] block text-[10px] uppercase font-semibold">Voucher No</span>
               <span className="font-semibold text-zinc-900 dark:text-[#E6E8EE]">{line.voucherNo || line.id?.substring(0, 8) || '—'}</span>
             </div>
             <div>
-              <span className="text-zinc-400 dark:text-[#6B7184] block text-[9px] uppercase font-semibold">Date</span>
+              <span className="text-zinc-400 dark:text-[#6B7184] block text-[10px] uppercase font-semibold">Date</span>
               <span className="font-semibold text-zinc-900 dark:text-[#E6E8EE]">{line.voucherDate || '—'}</span>
             </div>
             <div className="col-span-2">
-              <span className="text-zinc-400 dark:text-[#6B7184] block text-[9px] uppercase font-semibold">Account</span>
+              <span className="text-zinc-400 dark:text-[#6B7184] block text-[10px] uppercase font-semibold">Account</span>
               <span className="font-mono text-zinc-800 dark:text-[#E6E8EE] font-semibold">{line.accountCode}</span>
               {line.accountName && <span className="text-zinc-700 dark:text-[#A0A6B5] text-[11px] block truncate">{line.accountName}</span>}
             </div>
             <div className="col-span-2">
-              <span className="text-zinc-400 dark:text-[#6B7184] block text-[9px] uppercase font-semibold">Journal Entry ID</span>
+              <span className="text-zinc-400 dark:text-[#6B7184] block text-[10px] uppercase font-semibold">Journal Entry ID</span>
               <span className="font-mono text-zinc-600 dark:text-[#A0A6B5] text-xs truncate block">{line.journalEntryId || line.journalId || '—'}</span>
             </div>
           </div>
         </div>
 
         {/* Column 2: Financial Amounts */}
-        <div className="bg-white dark:bg-[#161922] p-4 rounded-xl border border-zinc-200 dark:border-[#2A2F3D] shadow-2xs space-y-3">
+        <div className="bg-white dark:bg-[#161922] p-4 rounded-none border border-zinc-200 dark:border-[#2A2F3D] space-y-3">
           <div className="flex items-center gap-2 pb-2 border-b border-zinc-100 dark:border-[#2A2F3D]">
             <Coins size={16} className="text-zinc-600 dark:text-[#A0A6B5]" />
             <h4 className="text-xs font-bold text-zinc-900 dark:text-[#E6E8EE] uppercase tracking-wider">Financial Amounts</h4>
           </div>
           <div className="grid grid-cols-2 gap-3 text-xs">
             <div>
-              <span className="text-zinc-400 dark:text-[#6B7184] block text-[9px] uppercase font-semibold">Debit Amount</span>
+              <span className="text-zinc-400 dark:text-[#6B7184] block text-[10px] uppercase font-semibold">Debit Amount</span>
               <span className="font-bold text-emerald-600 dark:text-emerald-400">
                 {debitNum > 0 ? formatCurrency(debitNum, curr) : '—'}
               </span>
             </div>
             <div>
-              <span className="text-zinc-400 dark:text-[#6B7184] block text-[9px] uppercase font-semibold">Credit Amount</span>
+              <span className="text-zinc-400 dark:text-[#6B7184] block text-[10px] uppercase font-semibold">Credit Amount</span>
               <span className="font-bold text-rose-600 dark:text-rose-400">
                 {creditNum > 0 ? formatCurrency(creditNum, curr) : '—'}
               </span>
             </div>
             <div>
-              <span className="text-zinc-400 dark:text-[#6B7184] block text-[9px] uppercase font-semibold">Base Amount</span>
+              <span className="text-zinc-400 dark:text-[#6B7184] block text-[10px] uppercase font-semibold">Base Amount</span>
               <span className="font-semibold text-zinc-800 dark:text-[#E6E8EE]">
                 {line.baseAmount != null ? formatCurrency(line.baseAmount, curr) : '—'}
               </span>
             </div>
             <div>
-              <span className="text-zinc-400 dark:text-[#6B7184] block text-[9px] uppercase font-semibold">Exchange Rate</span>
+              <span className="text-zinc-400 dark:text-[#6B7184] block text-[10px] uppercase font-semibold">Exchange Rate</span>
               <span className="font-semibold text-zinc-800 dark:text-[#E6E8EE]">{line.exchangeRate || '1.0'}</span>
             </div>
             <div className="col-span-2 pt-2 border-t border-zinc-100 dark:border-[#2A2F3D] flex items-center justify-between">
@@ -135,7 +135,7 @@ const JournalLineOverview = ({ line }) => {
         </div>
 
         {/* Column 3: Remarks & Audit */}
-        <div className="bg-white dark:bg-[#161922] p-4 rounded-xl border border-zinc-200 dark:border-[#2A2F3D] shadow-2xs space-y-3">
+        <div className="bg-white dark:bg-[#161922] p-4 rounded-none border border-zinc-200 dark:border-[#2A2F3D] space-y-3">
           <div className="flex items-center gap-2 pb-2 border-b border-zinc-100 dark:border-[#2A2F3D]">
             <FileText size={16} className="text-zinc-600 dark:text-[#A0A6B5]" />
             <h4 className="text-xs font-bold text-zinc-900 dark:text-[#E6E8EE] uppercase tracking-wider">Description & Metadata</h4>
@@ -143,17 +143,17 @@ const JournalLineOverview = ({ line }) => {
           <div className="space-y-2 text-xs">
             {line.lineDescription && (
               <div>
-                <span className="text-zinc-400 dark:text-[#6B7184] block text-[9px] uppercase font-semibold">Description</span>
+                <span className="text-zinc-400 dark:text-[#6B7184] block text-[10px] uppercase font-semibold">Description</span>
                 <p className="text-zinc-800 dark:text-[#E6E8EE] text-[11px] leading-relaxed">{line.lineDescription}</p>
               </div>
             )}
             <div className="grid grid-cols-2 gap-2 pt-2 border-t border-zinc-100 dark:border-[#2A2F3D]">
               <div>
-                <span className="text-zinc-400 dark:text-[#6B7184] block text-[9px] uppercase font-semibold">Status</span>
+                <span className="text-zinc-400 dark:text-[#6B7184] block text-[10px] uppercase font-semibold">Status</span>
                 <div className="mt-0.5">{getStatusBadge(line.status, line.isDeleted)}</div>
               </div>
               <div>
-                <span className="text-zinc-400 dark:text-[#6B7184] block text-[9px] uppercase font-semibold">Created At</span>
+                <span className="text-zinc-400 dark:text-[#6B7184] block text-[10px] uppercase font-semibold">Created At</span>
                 <span className="text-zinc-700 dark:text-[#A0A6B5]">{line.createdAt ? new Date(line.createdAt).toLocaleDateString() : '—'}</span>
               </div>
             </div>
@@ -557,7 +557,7 @@ export default function JournalLines() {
   };
 
   return (
-    <div className="flex flex-col h-full bg-zinc-50/50 dark:bg-[#0F1117]">
+    <div className="flex flex-col h-full bg-zinc-50/50 dark:bg-[#0F1117] min-w-0 min-h-0">
       {/* 1. Common Enterprise Page Header */}
       <PageHeader
         title="GL Journal Lines"
@@ -592,7 +592,7 @@ export default function JournalLines() {
       <ModuleTabs tabs={accountingTabs} />
 
       {/* Main Content Area */}
-      <div className="flex-1 p-6 overflow-y-auto flex flex-col gap-5 min-h-0">
+      <div className="flex-1 p-0 overflow-y-auto flex flex-col gap-0 min-h-0">
         {/* Error Alert */}
         {error && (
           <div className="flex items-center gap-3 bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800/50 text-rose-700 dark:text-rose-400 px-4 py-3 rounded-xl text-sm font-medium">

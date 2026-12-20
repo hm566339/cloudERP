@@ -206,7 +206,7 @@ export default function PurchaseOrders() {
       'aria-label': 'View Details',
       icon: <Eye size={14} />,
       onClick: () => navigate(buildPath('/accounts/transactions/purchase-orders/' + po.id)),
-      className: 'text-zinc-600 hover:text-indigo-600'
+      className: 'text-zinc-600 hover:text-[var(--color-primary)]'
     });
 
     if ((po.status === 'DRAFT' || po.status === 'REJECTED') && canEdit()) {
@@ -280,7 +280,7 @@ export default function PurchaseOrders() {
           'aria-label': 'Require Advance Payment',
           icon: <DollarSign size={14} />,
           onClick: () => setRequireAdvanceModalConfig({ isOpen: true, po }),
-          className: 'text-zinc-600 hover:text-indigo-600'
+          className: 'text-zinc-600 hover:text-[var(--color-primary)]'
         });
       } else if (remainingAdvance > 0) {
         actions.push({
@@ -290,7 +290,7 @@ export default function PurchaseOrders() {
           'aria-label': 'Create Advance Payment',
           icon: <CreditCard size={14} />,
           onClick: () => setSelectedPoForAdvance(po),
-          className: 'text-zinc-600 hover:text-indigo-600'
+          className: 'text-zinc-600 hover:text-[var(--color-primary)]'
         });
       }
     }
@@ -334,15 +334,15 @@ export default function PurchaseOrders() {
       render: (val, row) => (
         <div className="flex items-center gap-2">
           <FileText size={14} className="text-zinc-400 shrink-0" />
-          <span
+          <button type="button"
             onClick={(e) => {
               e.stopPropagation();
               navigate(buildPath('/accounts/transactions/purchase-orders/' + row.id));
             }}
-            className="font-mono text-xs font-semibold text-primary hover:underline cursor-pointer"
+            className="text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40 font-mono text-xs font-semibold text-primary hover:underline cursor-pointer"
           >
             {row.poNumber || '-'}
-          </span>
+          </button>
           {row.audit && <AuditLogHover audit={row.audit} />}
         </div>
       )
@@ -491,7 +491,7 @@ export default function PurchaseOrders() {
   }), [filters]);
 
   return (
-    <div className="flex-1 flex flex-col min-h-[calc(100vh-6.5rem)] h-full bg-zinc-50/50 dark:bg-[#0F1117]">
+    <div className="flex-1 flex flex-col min-h-[calc(100vh-6.5rem)] h-full bg-zinc-50/50 dark:bg-[#0F1117] min-w-0 min-h-0">
       {/* Top Header */}
       <PageHeader
         title="Purchase Orders"
@@ -513,7 +513,7 @@ export default function PurchaseOrders() {
       <ModuleTabs tabs={purchaseTabs} />
 
       {/* Main Content Area */}
-      <div className="flex-1 p-6 overflow-hidden flex flex-col min-h-0">
+ <div className="flex-1 overflow-hidden flex flex-col min-h-0 min-w-0">
         <DataTable
           selectable
           rowKey="id"

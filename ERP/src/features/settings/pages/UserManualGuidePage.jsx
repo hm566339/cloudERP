@@ -116,7 +116,7 @@ export default function UserManualGuidePage() {
         <button
           type="button"
           onClick={() => toggleFolder(folder.id)}
-          className="w-full flex items-center gap-1.5 py-1.5 pr-2 rounded-lg text-left text-xs font-medium text-[var(--color-text-primary)] hover:bg-[var(--color-surface-2)] transition-colors"
+          className="w-full flex items-center gap-1.5 py-1.5 pr-2 rounded-md text-left text-xs font-medium text-[var(--color-text-primary)] hover:bg-[var(--color-surface-2)] transition-colors"
           style={{ paddingLeft: `${depth * 14 + 8}px` }}
         >
           {isExpanded ? <ChevronDown size={13} className="shrink-0" /> : <ChevronRight size={13} className="shrink-0" />}
@@ -157,7 +157,7 @@ export default function UserManualGuidePage() {
   return (
     <SettingsLayout activeTab="guide" showNavbar={false}>
       <div className="md:hidden">
-        <div className="max-w-lg mx-auto rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-5 shadow-sm">
+        <div className="max-w-lg mx-auto rounded-none border border-[var(--color-border)] bg-[var(--color-surface)] p-3">
           <div className="w-10 h-10 mb-3 rounded-xl bg-[var(--color-surface-2)] text-[var(--color-primary)] flex items-center justify-center">
             <BookOpen size={20} />
           </div>
@@ -197,31 +197,31 @@ export default function UserManualGuidePage() {
       </div>
 
       {error && (
-        <div className="hidden md:flex mb-4 p-3 rounded-xl border border-red-500/30 bg-red-500/10 text-red-600 dark:text-red-400 text-xs items-center gap-2">
+        <div className="hidden md:flex px-3 py-2 border-b border-red-500/30 bg-red-500/10 text-red-600 dark:text-red-400 text-xs items-center gap-2">
           <AlertCircle size={15} />
           <span>{error}</span>
         </div>
       )}
 
-      <div className="hidden md:grid grid-cols-1 lg:grid-cols-12 gap-4 min-h-[520px] lg:h-[calc(100vh-15.5rem)] min-w-0">
+      <div className="hidden md:grid grid-cols-1 lg:grid-cols-12 gap-0 divide-y lg:divide-y-0 lg:divide-x divide-[var(--color-border)] border-b border-[var(--color-border)] min-h-[520px] lg:h-[calc(100vh-14.5rem)] min-w-0">
         {/* Read-Only Folder Tree */}
-        <aside className="lg:col-span-4 xl:col-span-3 bg-[var(--color-surface)] border border-[var(--color-border)] rounded-2xl p-3 flex flex-col min-h-0 min-w-0 max-h-[340px] lg:max-h-none lg:h-full overflow-hidden">
-          <div className="relative mb-3 shrink-0">
+        <aside className="lg:col-span-4 xl:col-span-3 bg-[var(--color-surface)] rounded-none p-3 flex flex-col min-h-0 min-w-0 max-h-[340px] lg:max-h-none lg:h-full overflow-hidden">
+          <div className="relative mb-2.5 shrink-0">
             <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--color-text-muted)]" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search guide topics..."
-              className="w-full pl-8 pr-3 py-1.5 text-xs rounded-xl border border-[var(--color-border)] bg-[var(--color-surface-2)] text-[var(--color-text-primary)] focus:outline-none focus:border-[var(--color-primary)]"
+              className="w-full pl-8 pr-3 py-1.5 text-xs rounded-md border border-[var(--color-border)] bg-[var(--color-surface-2)] text-[var(--color-text-primary)] focus:outline-none focus:border-[var(--color-primary)]"
             />
           </div>
 
           <div className="flex-1 min-h-0 overflow-y-auto space-y-1 pr-1">
             {loading ? (
-              <div className="p-4 text-xs text-[var(--color-text-muted)]">Loading guide...</div>
+              <div className="p-3 text-xs text-[var(--color-text-muted)]">Loading guide...</div>
             ) : filteredFolders.length === 0 ? (
-              <div className="p-4 text-xs text-[var(--color-text-muted)]">No matching guide topics found.</div>
+              <div className="p-3 text-xs text-[var(--color-text-muted)]">No matching guide topics found.</div>
             ) : (
               filteredFolders.map((folder) => renderFolderNode(folder, 0))
             )}
@@ -229,18 +229,18 @@ export default function UserManualGuidePage() {
         </aside>
 
         {/* Read-Only Document Viewer */}
-        <article className="lg:col-span-8 xl:col-span-9 bg-[var(--color-surface)] border border-[var(--color-border)] rounded-2xl p-5 sm:p-6 min-h-0 min-w-0 max-w-full lg:h-full overflow-y-auto overflow-x-hidden">
+        <article className="lg:col-span-8 xl:col-span-9 bg-[var(--color-surface)] rounded-none p-4 min-h-0 min-w-0 max-w-full lg:h-full overflow-y-auto overflow-x-hidden">
           {!selectedFile ? (
-            <div className="h-full flex flex-col items-center justify-center text-center p-8 text-[var(--color-text-muted)]">
-              <BookOpen size={36} className="mb-3 opacity-40" />
+            <div className="h-full flex flex-col items-center justify-center text-center p-6 text-[var(--color-text-muted)]">
+              <BookOpen size={32} className="mb-2.5 opacity-40" />
               <p className="text-sm font-semibold text-[var(--color-text-primary)]">Select a Manual Topic</p>
               <p className="text-xs mt-1 max-w-md">
                 Browse any module folder on the left to read step-by-step workflows, system defaults, and troubleshooting tips.
               </p>
             </div>
           ) : (
-            <div className="space-y-4 min-w-0 max-w-full">
-              <div className="pb-4 border-b border-[var(--color-border)]">
+            <div className="space-y-3 min-w-0 max-w-full">
+              <div className="pb-3 border-b border-[var(--color-border)]">
                 <div className="flex flex-wrap items-center gap-2 text-[11px] text-[var(--color-text-muted)] mb-1.5">
                   <span className="font-semibold text-[var(--color-primary)]">
                     {selectedFile.modulePath || selectedFolder?.name || 'User Manual'}

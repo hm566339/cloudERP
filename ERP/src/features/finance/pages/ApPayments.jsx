@@ -107,7 +107,7 @@ export default function ApPayments() {
   };
 
   return (
-    <div className="p-6 max-w-7xl mx-auto space-y-6">
+    <div className="w-full p-3 space-y-3">
       <div className="flex justify-between items-center">
         <div>
           <h1 className="text-2xl font-bold text-zinc-900 dark:text-[#E6E8EE]">AP Payments</h1>
@@ -133,7 +133,7 @@ export default function ApPayments() {
 
       {/* Summary Cards */}
       <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-        <div className="bg-white dark:bg-[#161922] p-4 rounded-xl border border-zinc-200 dark:border-[#2A2F3D] shadow-sm flex items-center justify-between">
+        <div className="bg-white dark:bg-[#161922] p-4 rounded-none border border-zinc-200 dark:border-[#2A2F3D] flex items-center justify-between">
           <div>
             <p className="text-sm font-medium text-zinc-500 dark:text-zinc-400">Page Total Payments</p>
             <p className="text-2xl font-bold text-zinc-900 dark:text-[#E6E8EE] mt-1">{summaries.totalPayments}</p>
@@ -142,7 +142,7 @@ export default function ApPayments() {
             <CreditCard size={20} />
           </div>
         </div>
-        <div className="bg-white dark:bg-[#161922] p-4 rounded-xl border border-zinc-200 dark:border-[#2A2F3D] shadow-sm flex items-center justify-between">
+        <div className="bg-white dark:bg-[#161922] p-4 rounded-none border border-zinc-200 dark:border-[#2A2F3D] flex items-center justify-between">
           <div>
             <p className="text-sm font-medium text-zinc-500 dark:text-zinc-400">Page Payment Amount</p>
             <p className="text-2xl font-bold text-zinc-900 dark:text-[#E6E8EE] mt-1">{formatCurrency(summaries.totalAmount)}</p>
@@ -151,16 +151,16 @@ export default function ApPayments() {
             <CreditCard size={20} />
           </div>
         </div>
-        <div className="bg-white dark:bg-[#161922] p-4 rounded-xl border border-zinc-200 dark:border-[#2A2F3D] shadow-sm flex items-center justify-between">
+        <div className="bg-white dark:bg-[#161922] p-4 rounded-none border border-zinc-200 dark:border-[#2A2F3D] flex items-center justify-between">
           <div>
             <p className="text-sm font-medium text-zinc-500 dark:text-zinc-400">Page Total Allocated</p>
             <p className="text-2xl font-bold text-zinc-900 dark:text-[#E6E8EE] mt-1">{formatCurrency(summaries.totalAllocated)}</p>
           </div>
-          <div className="w-10 h-10 bg-purple-50 dark:bg-purple-950/40 rounded-full flex items-center justify-center text-purple-600 dark:text-purple-400">
+          <div className="w-10 h-10 bg-[var(--color-primary-light)] dark:bg-[var(--color-primary-light)] rounded-full flex items-center justify-center text-[var(--color-primary)] dark:text-[var(--color-primary)]">
             <FileText size={20} />
           </div>
         </div>
-        <div className="bg-white dark:bg-[#161922] p-4 rounded-xl border border-zinc-200 dark:border-[#2A2F3D] shadow-sm flex items-center justify-between">
+        <div className="bg-white dark:bg-[#161922] p-4 rounded-none border border-zinc-200 dark:border-[#2A2F3D] flex items-center justify-between">
           <div>
             <p className="text-sm font-medium text-zinc-500 dark:text-zinc-400">Draft Payments</p>
             <p className="text-2xl font-bold text-zinc-900 dark:text-[#E6E8EE] mt-1">{summaries.pending}</p>
@@ -171,7 +171,7 @@ export default function ApPayments() {
         </div>
       </div>
 
-      <div className="bg-white dark:bg-[#161922] rounded-xl shadow-sm border border-zinc-200 dark:border-[#2A2F3D]">
+      <div className="bg-white dark:bg-[#161922] rounded-none border border-zinc-200 dark:border-[#2A2F3D]">
         
         {/* Toolbar */}
         <div className="p-4 border-b border-zinc-200 dark:border-[#2A2F3D] flex flex-col md:flex-row gap-4 justify-between items-start md:items-center">

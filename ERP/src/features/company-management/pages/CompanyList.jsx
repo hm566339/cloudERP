@@ -370,8 +370,8 @@ export default function CompanyList() {
       label: 'Code',
       sortable: true,
       render: (val, row) => (
-        <span 
-          className="font-mono text-xs bg-zinc-100 hover:bg-zinc-200 px-2 py-1 rounded text-zinc-700 font-medium cursor-pointer transition-colors"
+        <button type="button" 
+          className="text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40 font-mono text-xs bg-zinc-100 hover:bg-zinc-200 px-2 py-1 rounded text-zinc-700 font-medium cursor-pointer transition-colors"
           onClick={() => {
             dispatch(setSelectedCompany(row));
             navigate(`/company/${row.id}/dashboard`);
@@ -379,7 +379,7 @@ export default function CompanyList() {
           title="Open Company Workspace"
         >
           {row.code || '-'}
-        </span>
+        </button>
       )
     },
     {
@@ -387,8 +387,8 @@ export default function CompanyList() {
       label: 'Company Name',
       sortable: true,
       render: (val, row) => (
-        <span 
-          className="font-semibold text-zinc-900 cursor-pointer hover:text-zinc-700 transition-colors"
+        <button type="button" 
+          className="text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40 font-semibold text-zinc-900 cursor-pointer hover:text-zinc-700 transition-colors"
           onClick={() => {
             dispatch(setSelectedCompany(row));
             navigate(`/company/${row.id}/dashboard`);
@@ -396,7 +396,7 @@ export default function CompanyList() {
           title="Open Company Workspace"
         >
           {row.name || '-'}
-        </span>
+        </button>
       )
     },
     {
@@ -480,7 +480,7 @@ export default function CompanyList() {
           navigate(`/company/${row.id}/dashboard`);
         },
         tooltip: 'Open Company Workspace',
-        className: 'hover:text-indigo-600 hover:bg-indigo-50 text-indigo-600'
+        className: 'hover:text-[var(--color-primary)] hover:bg-[var(--color-primary-light)] text-[var(--color-primary)]'
       },
       {
         key: 'view',
@@ -488,7 +488,7 @@ export default function CompanyList() {
         icon: Eye,
         onClick: (row) => navigate(isOwnerPortal ? `/owner/companies/${row.id}` : `/super-admin/companies/${row.id}`),
         tooltip: 'View Details',
-        className: 'hover:text-indigo-600 hover:bg-indigo-50'
+        className: 'hover:text-[var(--color-primary)] hover:bg-[var(--color-primary-light)]'
       },
       {
         key: 'edit',
@@ -496,7 +496,7 @@ export default function CompanyList() {
         icon: Edit,
         onClick: (row) => handleOpenEdit(row),
         tooltip: 'Edit Company',
-        className: 'hover:text-indigo-600 hover:bg-indigo-50'
+        className: 'hover:text-[var(--color-primary)] hover:bg-[var(--color-primary-light)]'
       },
       {
         key: 'manage-users',
@@ -607,7 +607,7 @@ export default function CompanyList() {
   };
 
   return (
-    <div className="flex flex-col h-full bg-zinc-50/50 dark:bg-[#0F1117] dark:bg-[#0F1117]">
+    <div className="flex flex-col h-full bg-zinc-50/50 dark:bg-[#0F1117] dark:bg-[#0F1117] min-w-0 min-h-0">
       <PageHeader
         title="Company Management"
         description="Super Administrator console to monitor and toggle client tenant instances."
@@ -618,7 +618,7 @@ export default function CompanyList() {
         </button>
       </PageHeader>
 
-      <div className="flex-1 p-6 overflow-hidden flex flex-col">
+ <div className="flex-1 overflow-hidden flex flex-col min-w-0 min-h-0">
         <DataTable
           selectable
           selectedRows={selectedRows}

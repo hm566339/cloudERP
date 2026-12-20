@@ -13,7 +13,7 @@ export default function ServerTable({
 
   if (isLoading && (!data || data.length === 0)) {
     return (
-      <div className="bg-white dark:bg-[#161922] rounded-lg shadow overflow-hidden border border-zinc-200 dark:border-[#2A2F3D]">
+      <div className="bg-[var(--color-surface)] rounded-none overflow-hidden border-y border-[var(--color-border)]">
         <div className="animate-pulse">
           <div className="h-12 bg-zinc-100 dark:bg-[#1D212C] border-b border-zinc-200 dark:border-[#2A2F3D]"></div>
           {[1, 2, 3, 4, 5].map((i) => (
@@ -29,7 +29,7 @@ export default function ServerTable({
   }
 
   return (
-    <div className="bg-white dark:bg-[#161922] rounded-xl border border-zinc-200 dark:border-[#2A2F3D] shadow-xs flex flex-col overflow-hidden max-w-full min-w-0">
+    <div className="bg-[var(--color-surface)] rounded-none border-y border-[var(--color-border)] flex flex-col overflow-hidden max-w-full min-w-0">
       <div className="overflow-x-auto min-w-0 max-w-full custom-scrollbar">
         <table className="w-full text-left text-sm border-collapse" aria-label="Report table">
           <thead className="bg-zinc-50 dark:bg-[#161922] border-b border-zinc-200 dark:border-[#2A2F3D] sticky top-0 z-20">

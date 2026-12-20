@@ -88,10 +88,10 @@ export default function ExportReportsPage() {
       {/* Cross-report Navigation Tabs */}
       <ModuleTabs tabs={gstTabs} />
 
-      <div className="p-6 space-y-6 flex-1">
+      <div className="p-0 space-y-0 flex-1 bg-[var(--color-surface)] min-h-full">
       {/* Error Alert */}
       {error && (
-        <div className="bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-800/40 text-rose-700 dark:text-rose-300 p-4 rounded-xl flex items-start gap-3 shadow-xs">
+        <div className="bg-rose-50 dark:bg-rose-950/30 border-b border-rose-200 dark:border-rose-800/40 text-rose-700 dark:text-rose-300 px-4 py-3 rounded-none flex items-start gap-3">
           <AlertCircle size={18} className="text-rose-500 shrink-0 mt-0.5" />
           <div className="text-xs font-medium">{error}</div>
         </div>
@@ -109,25 +109,25 @@ export default function ExportReportsPage() {
       />
 
       {/* Export Options Cards Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-0 divide-y md:divide-y-0 md:divide-x divide-[var(--color-border)] border-b border-[var(--color-border)] bg-[var(--color-surface)]">
         {gstExportOptions.map((option) => (
           <div
             key={option.id}
-            className="bg-white dark:bg-card-dark rounded-xl border border-zinc-200 dark:border-border-dark shadow-xs p-5 flex flex-col justify-between gap-4 hover:border-zinc-300 dark:hover:border-zinc-600 transition-all group"
+            className="bg-[var(--color-surface)] p-4 flex flex-col justify-between gap-3 group"
           >
             <div>
               <div className="flex items-center justify-between gap-2">
                 <h3 className="text-sm font-bold text-zinc-900 dark:text-[#E6E8EE] group-hover:text-primary transition-colors">
                   {option.label}
                 </h3>
-                <span className="text-[9px] font-mono uppercase px-2 py-0.5 rounded bg-zinc-100 dark:bg-surface-dark text-zinc-600 dark:text-zinc-400 border border-zinc-200 dark:border-border-dark">
+                <span className="text-[10px] font-mono uppercase px-2 py-0.5 rounded bg-zinc-100 dark:bg-surface-dark text-zinc-600 dark:text-zinc-400 border border-zinc-200 dark:border-border-dark">
                   JSON
                 </span>
               </div>
               <p className="text-[11px] text-zinc-500 dark:text-zinc-400 mt-2 leading-relaxed">
                 {option.description}
               </p>
-              <div className="mt-4 px-2.5 py-1.5 bg-zinc-50 dark:bg-surface-dark/70 rounded-md text-[9px] font-mono text-zinc-500 dark:text-zinc-400 break-all border border-zinc-100 dark:border-border-dark/50">
+              <div className="mt-4 px-2.5 py-1.5 bg-zinc-50 dark:bg-surface-dark/70 rounded-md text-[10px] font-mono text-zinc-500 dark:text-zinc-400 break-all border border-zinc-100 dark:border-border-dark/50">
                 POST /api/reports/gst/export/{option.type}
               </div>
             </div>

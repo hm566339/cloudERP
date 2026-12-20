@@ -6,13 +6,14 @@ export function RoleTable({ roles = {} }) {
   const total = roles.total || 0;
 
   return (
-    <div className="card overflow-hidden flex flex-col bg-[var(--color-surface)] dark:bg-[#161922] border border-[var(--color-border)] dark:border-[#2A2F3D] rounded-xl shadow-sm">
+    <div className="card overflow-hidden flex flex-col bg-[var(--color-surface)] dark:bg-[#161922] border border-[var(--color-border)] dark:border-[#2A2F3D] rounded-none">
       <div className="p-5 border-b border-[var(--color-border)] dark:border-[#2A2F3D] bg-[var(--color-surface-2)]/50 dark:bg-[#1D212C] flex justify-between items-center">
         <h3 className="font-bold text-[var(--color-text-primary)] dark:text-[#E6E8EE]">Role Distribution</h3>
         <span className="text-xs font-semibold text-zinc-500 dark:text-[#A0A6B5] bg-white dark:bg-[#1D212C] px-2 py-1 rounded-md border border-zinc-200 dark:border-[#2A2F3D] shadow-sm">{total} Total Roles</span>
       </div>
       <div className="overflow-y-auto max-h-[256px]">
         {items.length > 0 ? (
+          <div className="erp-table-container">
           <table className="w-full text-left text-sm">
             <thead className="sticky top-0 bg-[var(--color-table-header)] dark:bg-[#161922] shadow-sm border-b border-[var(--color-border)] dark:border-[#2A2F3D] z-10">
               <tr>
@@ -35,6 +36,7 @@ export function RoleTable({ roles = {} }) {
               ))}
             </tbody>
           </table>
+          </div>
         ) : (
           <div className="flex flex-col items-center justify-center p-10 text-zinc-400 dark:text-[#6B7184]">
             <ShieldCheck size={32} className="opacity-50 mb-3" />
@@ -51,13 +53,14 @@ export function PortalAccessTable({ portalAccess = {} }) {
   const total = portalAccess.total || 0;
 
   return (
-    <div className="card overflow-hidden flex flex-col bg-[var(--color-surface)] dark:bg-[#161922] border border-[var(--color-border)] dark:border-[#2A2F3D] rounded-xl shadow-sm">
+    <div className="card overflow-hidden flex flex-col bg-[var(--color-surface)] dark:bg-[#161922] border border-[var(--color-border)] dark:border-[#2A2F3D] rounded-none">
       <div className="p-5 border-b border-[var(--color-border)] dark:border-[#2A2F3D] bg-[var(--color-surface-2)]/50 dark:bg-[#1D212C] flex justify-between items-center">
         <h3 className="font-bold text-[var(--color-text-primary)] dark:text-[#E6E8EE]">Portal Access Distribution</h3>
         <span className="text-xs font-semibold text-zinc-500 dark:text-[#A0A6B5] bg-white dark:bg-[#1D212C] px-2 py-1 rounded-md border border-zinc-200 dark:border-[#2A2F3D] shadow-sm">{total} Total Accesses</span>
       </div>
       <div className="overflow-y-auto max-h-[256px]">
         {items.length > 0 ? (
+          <div className="erp-table-container">
           <table className="w-full text-left text-sm">
             <thead className="sticky top-0 bg-[var(--color-table-header)] dark:bg-[#161922] shadow-sm border-b border-[var(--color-border)] dark:border-[#2A2F3D] z-10">
               <tr>
@@ -80,6 +83,7 @@ export function PortalAccessTable({ portalAccess = {} }) {
               ))}
             </tbody>
           </table>
+          </div>
         ) : (
           <div className="flex flex-col items-center justify-center p-10 text-zinc-400 dark:text-[#6B7184]">
             <Globe size={32} className="opacity-50 mb-3" />

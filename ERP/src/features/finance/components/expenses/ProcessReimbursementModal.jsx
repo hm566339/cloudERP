@@ -61,7 +61,7 @@ export default function ProcessReimbursementModal({ isOpen, onClose, reimburseme
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-zinc-950/60 backdrop-blur-sm p-4 animate-in fade-in duration-150">
-      <div className="bg-white dark:bg-[#161922] rounded-xl shadow-2xl border border-zinc-200 dark:border-[#2A2F3D] w-full max-w-lg overflow-hidden animate-in zoom-in-95 duration-200">
+      <div className="bg-white dark:bg-[#161922] rounded-xl shadow-sm border border-zinc-200 dark:border-[#2A2F3D] w-full max-w-lg overflow-hidden animate-in zoom-in-95 duration-200">
         <div className="flex items-center justify-between px-6 py-4 border-b border-zinc-200 dark:border-[#2A2F3D] bg-zinc-50/50 dark:bg-[#1D212C]">
           <div className="flex items-center gap-2.5">
             <div className="w-8 h-8 rounded-lg bg-zinc-900 text-white flex items-center justify-center">
@@ -100,7 +100,7 @@ export default function ProcessReimbursementModal({ isOpen, onClose, reimburseme
 
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className="text-[8.8px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1 block">
+              <label className="text-[10px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1 block">
                 Disbursal Amount (₹) <span className="text-rose-500">*</span>
               </label>
               <div className="relative">
@@ -119,7 +119,7 @@ export default function ProcessReimbursementModal({ isOpen, onClose, reimburseme
             </div>
 
             <div>
-              <label className="text-[8.8px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1 block">
+              <label className="text-[10px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1 block">
                 Payment Date <span className="text-rose-500">*</span>
               </label>
               <input
@@ -133,7 +133,7 @@ export default function ProcessReimbursementModal({ isOpen, onClose, reimburseme
           </div>
 
           <div>
-            <label className="text-[8.8px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1 block">
+            <label className="text-[10px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1 block">
               Payment Method <span className="text-rose-500">*</span>
             </label>
             <CustomSelect
@@ -148,7 +148,7 @@ export default function ProcessReimbursementModal({ isOpen, onClose, reimburseme
           </div>
 
           <div>
-            <label className="text-[8.8px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1 block">
+            <label className="text-[10px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1 block">
               Source Bank / Cash Ledger <span className="text-rose-500">*</span>
             </label>
             <CustomSelect
@@ -163,7 +163,7 @@ export default function ProcessReimbursementModal({ isOpen, onClose, reimburseme
           </div>
 
           <div>
-            <label className="text-[8.8px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1 block">
+            <label className="text-[10px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1 block">
               Transaction / UTR Reference
             </label>
             <input

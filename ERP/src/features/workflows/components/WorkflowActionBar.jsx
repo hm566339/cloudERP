@@ -40,11 +40,11 @@ export default function WorkflowActionBar({
 
   return (
     <>
-      <div className="bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-xl p-4 shadow-sm flex flex-wrap items-center justify-between gap-3">
+      <div className="bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-none p-4 flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2">
           <span className="text-xs font-bold text-zinc-700">Permitted Actions:</span>
           {permittedActions.isSystemAdmin && (
-            <span className="text-[10px] bg-purple-50 text-purple-700 border border-purple-200 px-2 py-0.5 rounded-full font-bold">
+            <span className="text-[10px] bg-[var(--color-primary-light)] text-[var(--color-primary)] border border-[var(--color-primary)]/40 px-2 py-0.5 rounded-full font-bold">
               SystemAdmin Override
             </span>
           )}
@@ -128,7 +128,7 @@ export default function WorkflowActionBar({
       {/* Action Dialog Modal */}
       {activeModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
-          <div className="bg-white rounded-xl shadow-xl max-w-md w-full p-5 space-y-4 animate-in fade-in zoom-in-95 duration-150">
+          <div className="bg-white rounded-xl shadow-sm max-w-md w-full p-5 space-y-4 animate-in fade-in zoom-in-95 duration-150">
             <div className="flex items-center justify-between border-b pb-3">
               <h4 className="text-sm font-bold text-zinc-900">
                 Confirm {activeModal.replace('_', ' ')}

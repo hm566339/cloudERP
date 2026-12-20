@@ -1,8 +1,9 @@
 import React, { lazy } from 'react';
 import { Route, Navigate, Outlet, useParams } from 'react-router-dom';
 import ProtectedRoute from './ProtectedRoute';
-import PurchaseModuleLayout from '../components/common/PurchaseModuleLayout';
 import { SharedCrmRoutes } from './SharedCrmRoutes';
+
+const PurchaseModuleLayout = lazy(() => import('../components/common/PurchaseModuleLayout'));
 
 const InventoryWrapper = () => (
   <div className="flex-1 min-h-0 min-w-0 flex flex-col w-full h-full">

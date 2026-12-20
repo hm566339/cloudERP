@@ -23,7 +23,7 @@ export default function RolesTab({ organizationId, buildPath }) {
       desc: 'Executive ownership of linked company workspaces, financial settings, and department modules.',
       scope: 'Workspace Scoped',
       level: 'Tier 2 Managerial',
-      badge: 'bg-purple-50 text-purple-700 border-purple-200',
+      badge: 'bg-[var(--color-primary-light)] text-[var(--color-primary)] border-[var(--color-primary)]/40',
     },
     {
       name: 'FINANCE_MANAGER',
@@ -69,11 +69,11 @@ export default function RolesTab({ organizationId, buildPath }) {
   }, [standardRoles, search, scopeFilter]);
 
   return (
-    <div className="bg-white dark:bg-[#161922] rounded-2xl border border-zinc-200/90 dark:border-[#2A2F3D] shadow-2xs overflow-hidden">
+    <div className="bg-white dark:bg-[#161922] rounded-none border border-zinc-200/90 dark:border-[#2A2F3D] overflow-hidden">
       <div className="p-5 border-b border-zinc-100 dark:border-[#2A2F3D] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <h3 className="text-sm font-bold text-zinc-900 dark:text-[#E6E8EE] tracking-tight flex items-center gap-2">
-            <ShieldCheck size={16} className="text-violet-600 dark:text-violet-400" />
+            <ShieldCheck size={16} className="text-[var(--color-primary)] dark:text-[var(--color-primary)]" />
             Roles & Access Control Policies
             <span className="text-[11px] font-bold text-zinc-600 dark:text-[#A0A6B5] bg-zinc-100 dark:bg-[#1D212C] px-2 py-0.5 rounded-full border border-zinc-200 dark:border-[#2A2F3D]">
               {standardRoles.length} Policies
@@ -118,7 +118,7 @@ export default function RolesTab({ organizationId, buildPath }) {
             {filteredRoles.map((role) => (
               <div
                 key={role.name}
-                className="p-4 rounded-xl border border-zinc-200/80 dark:border-[#2A2F3D] bg-zinc-50/40 dark:bg-[#1D212C]/50 hover:bg-white dark:hover:bg-[#1D212C] hover:shadow-xs transition-all space-y-2.5"
+                className="p-4 rounded-xl border border-zinc-200/80 dark:border-[#2A2F3D] bg-zinc-50/40 dark:bg-[#1D212C]/50 hover:bg-white dark:hover:bg-[#1D212C] hover:shadow-xs transition-colors space-y-2.5"
               >
                 <div className="flex items-center justify-between">
                   <span className={`inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider border ${role.badge}`}>

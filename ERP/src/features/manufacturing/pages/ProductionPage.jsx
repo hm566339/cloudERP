@@ -350,7 +350,7 @@ export default function ProductionPage() {
   };
 
   return (
-    <div className="flex flex-col h-full bg-[var(--color-bg-base)] dark:bg-[var(--color-bg-base)] animate-in fade-in">
+    <div className="flex flex-col h-full bg-[var(--color-bg-base)] dark:bg-[var(--color-bg-base)] animate-in fade-in min-w-0 min-h-0">
       <PageHeader title={viewMeta.title} description={viewMeta.subtitle} icon={viewMeta.icon}>
         <button onClick={() => setIsFormOpen(true)} className="btn-primary flex items-center gap-2">
           <Plus size={16} /> <span>Create Order</span>
@@ -359,7 +359,7 @@ export default function ProductionPage() {
 
       <ModuleTabs tabs={manufacturingTabs} />
 
-      <div className="flex-1 p-6 overflow-hidden flex flex-col">
+ <div className="flex-1 overflow-hidden flex flex-col min-w-0 min-h-0">
         <DataTable
           permissionFeature="MANUFACTURING"
           selectable

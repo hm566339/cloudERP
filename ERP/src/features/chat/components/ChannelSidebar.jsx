@@ -70,7 +70,7 @@ export default function ChannelSidebar({
                     className={`w-1.5 h-1.5 rounded-full ${isConnected ? 'bg-emerald-500 animate-pulse' : 'bg-amber-400'
                       }`}
                   />
-                  <span className="hidden sm:inline font-mono text-[9px]">
+                  <span className="hidden sm:inline font-mono text-[10px]">
                     {isConnected ? 'LIVE' : 'SYNC'}
                   </span>
                 </div>
@@ -118,7 +118,7 @@ export default function ChannelSidebar({
                   key={channel.id}
                   type="button"
                   onClick={() => onSelectChannel(channel.id)}
-                  className={`w-full text-left p-2.5 rounded-lg flex items-start gap-2.5 transition-all ${isActive
+                  className={`w-full text-left p-2.5 rounded-lg flex items-start gap-2.5 transition-colors ${isActive
                       ? 'bg-blue-50/70 dark:bg-[#1E2433] text-zinc-900 dark:text-white shadow-2xs'
                       : 'text-zinc-600 dark:text-zinc-400 hover:bg-zinc-50 dark:hover:bg-zinc-800/40'
                     }`}

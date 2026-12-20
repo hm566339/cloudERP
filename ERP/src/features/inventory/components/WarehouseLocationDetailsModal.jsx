@@ -11,7 +11,7 @@ export default function WarehouseLocationDetailsModal({ isOpen, onClose, locatio
 
   return (
     <div className="fixed inset-0 z-[400] flex items-center justify-center bg-zinc-900/60 backdrop-blur-sm p-4">
-      <div className="bg-white dark:bg-card-dark w-full max-w-lg rounded-md shadow-2xl flex flex-col overflow-hidden animate-slide-up border border-zinc-200 dark:border-border-dark">
+      <div className="bg-white dark:bg-card-dark w-full max-w-lg rounded-md shadow-sm flex flex-col overflow-hidden animate-slide-up border border-zinc-200 dark:border-border-dark">
         
         {/* Header */}
         <div className="flex justify-between items-center px-5 py-3 border-b border-zinc-200 bg-zinc-50/80 shrink-0">
@@ -42,12 +42,12 @@ export default function WarehouseLocationDetailsModal({ isOpen, onClose, locatio
             <div className="space-y-4">
               <div className="grid grid-cols-2 gap-4 pb-4 border-b border-zinc-100 dark:border-[#2A2F3D]">
                 <div>
-                  <p className="text-[8.8px] font-bold text-zinc-500 uppercase tracking-wider mb-1">Location Code</p>
+                  <p className="text-[10px] font-bold text-zinc-500 uppercase tracking-wider mb-1">Location Code</p>
                   <p className="text-sm font-semibold text-zinc-900">{location.locationCode}</p>
                 </div>
                 <div>
-                  <p className="text-[8.8px] font-bold text-zinc-500 uppercase tracking-wider mb-1">Status</p>
-                  <span className={`inline-flex px-2 py-0.5 rounded text-[8px] font-bold uppercase tracking-wider border ${
+                  <p className="text-[10px] font-bold text-zinc-500 uppercase tracking-wider mb-1">Status</p>
+                  <span className={`inline-flex px-2 py-0.5 rounded text-[11px] font-bold uppercase tracking-wider border ${
                     location.isActive ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-rose-50 text-rose-700 border-rose-200'
                   }`}>
                     {location.isActive ? 'Active' : 'Inactive'}
@@ -57,12 +57,12 @@ export default function WarehouseLocationDetailsModal({ isOpen, onClose, locatio
 
               <div className="grid grid-cols-2 gap-4 pb-4 border-b border-zinc-100 dark:border-[#2A2F3D]">
                 <div>
-                  <p className="text-[8.8px] font-bold text-zinc-500 uppercase tracking-wider mb-1">Location Name</p>
+                  <p className="text-[10px] font-bold text-zinc-500 uppercase tracking-wider mb-1">Location Name</p>
                   <p className="text-sm font-semibold text-zinc-900">{location.locationName}</p>
                 </div>
                 <div>
-                  <p className="text-[8.8px] font-bold text-zinc-500 uppercase tracking-wider mb-1">Type</p>
-                  <span className="inline-flex px-2 py-0.5 rounded text-[8px] font-bold uppercase tracking-wider bg-blue-50 text-blue-700 border border-blue-200">
+                  <p className="text-[10px] font-bold text-zinc-500 uppercase tracking-wider mb-1">Type</p>
+                  <span className="inline-flex px-2 py-0.5 rounded text-[11px] font-bold uppercase tracking-wider bg-blue-50 text-blue-700 border border-blue-200">
                     {location.locationType}
                   </span>
                 </div>
@@ -70,7 +70,7 @@ export default function WarehouseLocationDetailsModal({ isOpen, onClose, locatio
 
               <div className="grid grid-cols-1 gap-4 pb-4 border-b border-zinc-100 dark:border-[#2A2F3D]">
                 <div>
-                  <p className="text-[8.8px] font-bold text-zinc-500 uppercase tracking-wider mb-1">Warehouse</p>
+                  <p className="text-[10px] font-bold text-zinc-500 uppercase tracking-wider mb-1">Warehouse</p>
                   <p className="text-sm font-medium text-zinc-800">{location.warehouseName || location.warehouseId}</p>
                 </div>
               </div>
@@ -78,7 +78,7 @@ export default function WarehouseLocationDetailsModal({ isOpen, onClose, locatio
               {location.parentLocationId && (
                 <div className="grid grid-cols-1 gap-4 pb-4 border-b border-zinc-100 dark:border-[#2A2F3D]">
                   <div>
-                    <p className="text-[8.8px] font-bold text-zinc-500 uppercase tracking-wider mb-1">Parent Location</p>
+                    <p className="text-[10px] font-bold text-zinc-500 uppercase tracking-wider mb-1">Parent Location</p>
                     <p className="text-sm font-medium text-zinc-800">{location.parentLocationName || location.parentLocationId}</p>
                   </div>
                 </div>
@@ -91,7 +91,7 @@ export default function WarehouseLocationDetailsModal({ isOpen, onClose, locatio
 
         {/* Footer */}
         <div className="px-5 py-3 bg-zinc-50/80 border-t border-zinc-200 shrink-0 flex items-center justify-end">
-          <button type="button" onClick={onClose} className="px-5 py-2 text-[10.4px] font-bold text-zinc-700 dark:text-zinc-300 bg-white dark:bg-surface-dark border border-zinc-300 dark:border-border-dark hover:bg-zinc-50 dark:hover:bg-hover-dark/40 rounded-md transition-colors shadow-sm">
+          <button type="button" onClick={onClose} className="px-5 py-2 text-xs font-bold text-zinc-700 dark:text-zinc-300 bg-white dark:bg-surface-dark border border-zinc-300 dark:border-border-dark hover:bg-zinc-50 dark:hover:bg-hover-dark/40 rounded-md transition-colors shadow-sm">
             Close
           </button>
         </div>

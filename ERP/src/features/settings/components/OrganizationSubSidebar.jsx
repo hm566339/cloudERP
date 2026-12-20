@@ -94,7 +94,7 @@ export default function OrganizationSubSidebar({
                 if (onSelectSection) onSelectSection(item.id);
                 if (onCloseMobile) onCloseMobile();
               }}
-              className={`group flex items-center justify-between px-3 py-2.5 rounded-xl text-xs transition-all ${active
+              className={`group flex items-center justify-between px-3 py-2.5 rounded-xl text-xs transition-colors ${active
                   ? 'bg-white dark:bg-[#1D212C] text-[#2E3D28] dark:text-[#E6E8EE] font-bold shadow-xs border-l-3 border-[#2E3D28] dark:border-primary pl-2.5'
                   : 'text-[#485942] dark:text-[#A0A6B5] hover:text-[#2E3D28] dark:hover:text-[#E6E8EE] hover:bg-[#EDEEE4]/80 dark:hover:bg-[#222736]/60 font-medium'
                 }`}
@@ -154,7 +154,7 @@ export default function OrganizationSubSidebar({
             onClick={onCloseMobile}
             aria-hidden="true"
           />
-          <div className="relative w-72 max-w-[85vw] h-full shadow-2xl z-10 animate-slide-in-left">
+          <div className="relative w-72 max-w-[85vw] h-full shadow-sm z-10 animate-slide-in-left">
             {navContent}
           </div>
         </div>

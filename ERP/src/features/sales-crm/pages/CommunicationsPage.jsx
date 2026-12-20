@@ -173,7 +173,7 @@ export default function CommunicationsPage() {
   ], []);
 
   return (
-    <div className="flex flex-col h-full bg-zinc-50/50 dark:bg-[#0F1117]">
+    <div className="flex flex-col h-full bg-zinc-50/50 dark:bg-[#0F1117] min-w-0 min-h-0">
       {/* 1. Page Header (Matches Trial Balance specs) */}
       <PageHeader
         title="Customer Communication Hub"
@@ -198,12 +198,12 @@ export default function CommunicationsPage() {
       />
 
       {/* 3. Main Content Area (Matches Trial Balance layout & height) */}
-      <div className="flex-1 p-6 overflow-y-auto flex flex-col gap-5 min-h-0">
+      <div className="flex-1 p-0 overflow-y-auto flex flex-col gap-0 min-h-0">
         {activeTab === 'threads' ? (
           <div className="flex-1 overflow-auto">
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
               {/* Dispatch Panel */}
-              <div className="md:col-span-2 bg-white dark:bg-[#161922] p-6 rounded-xl border border-zinc-200 dark:border-[#2A2F3D] shadow-sm space-y-4">
+              <div className="md:col-span-2 bg-white dark:bg-[#161922] p-3 rounded-none border border-zinc-200 dark:border-[#2A2F3D] space-y-4">
                 <h2 className="text-sm font-bold text-zinc-900 dark:text-white">Compose Outbound Message</h2>
 
                 {statusMsg && (
@@ -276,7 +276,7 @@ export default function CommunicationsPage() {
               </div>
 
               {/* Channels Status Card */}
-              <div className="bg-white dark:bg-[#161922] p-6 rounded-xl border border-zinc-200 dark:border-[#2A2F3D] shadow-sm space-y-4">
+              <div className="bg-white dark:bg-[#161922] p-3 rounded-none border border-zinc-200 dark:border-[#2A2F3D] space-y-4">
                 <h2 className="text-sm font-bold text-zinc-900 dark:text-white">Connected Gateways</h2>
                 <div className="space-y-3 text-xs">
                   <div className="p-3.5 bg-zinc-50 dark:bg-[#1C202B] rounded-lg border border-zinc-200 dark:border-[#2A2F3D] space-y-1">

@@ -22,7 +22,7 @@ export default function SalesAnalytics() {
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
           <h1 className="page-title">
-            <LineChart className="text-indigo-500" />
+            <LineChart className="text-[var(--color-primary)]" />
             Sales Analytics
           </h1>
           <p className="text-xs text-zinc-500 dark:text-[#6B7184]">Deep dive into sales performance, revenue collection, and outstanding amounts.</p>
@@ -111,7 +111,7 @@ export default function SalesAnalytics() {
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             <div className="card p-4 h-[320px] flex flex-col">
               <h3 className="text-sm font-bold text-zinc-800 dark:text-[#E6E8EE] mb-4 flex items-center gap-2">
-                <Target size={16} className="text-indigo-500" /> Collection Performance
+                <Target size={16} className="text-[var(--color-primary)]" /> Collection Performance
               </h3>
               <div className="flex-1 flex flex-col items-center justify-center relative space-y-8">
                 <div className="w-full max-w-sm space-y-2">

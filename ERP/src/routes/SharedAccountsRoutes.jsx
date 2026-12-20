@@ -1,11 +1,9 @@
-import React from 'react';
+import React, { lazy } from 'react';
 import { Route, Navigate } from 'react-router-dom';
 import ProtectedRoute from './ProtectedRoute';
-import PurchaseModuleLayout from '../components/common/PurchaseModuleLayout';
-import SalesOrderDetails from '../features/sales/pages/SalesOrderDetails';
 
-// Lazy loaded components (imported where used, but for shared routes we can import them)
-import { lazy } from 'react';
+const PurchaseModuleLayout = lazy(() => import('../components/common/PurchaseModuleLayout'));
+const SalesOrderDetails = lazy(() => import('../features/sales/pages/SalesOrderDetails'));
 const AccountDashboard = lazy(() => import("../features/account/pages/AccountDashboard"));
 const FiscalYears = lazy(() => import("../features/finance/pages/FiscalYears"));
 const FiscalYearDetails = lazy(() => import("../features/finance/pages/FiscalYearDetails"));

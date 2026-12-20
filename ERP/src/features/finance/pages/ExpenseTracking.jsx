@@ -1021,7 +1021,7 @@ export default function ExpenseTracking({ forcedTab }) {
       <ModuleTabs tabs={expenseTabs} activeKey={activeTab} />
 
       {/* Main Tab Body */}
-      <div className="p-6 flex-1 min-h-0 overflow-y-auto flex flex-col">
+      <div className="p-0 flex-1 min-h-0 overflow-y-auto flex flex-col">
         {activeTab === 'requests' && (
           <ExpenseRequestsTab
             requests={requests}

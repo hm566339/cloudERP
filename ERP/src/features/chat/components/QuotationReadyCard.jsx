@@ -15,7 +15,7 @@ export default function QuotationReadyCard({ message }) {
   const metadata = message.metadata || {};
 
   return (
-    <div className="rounded-xl border border-emerald-200/80 dark:border-emerald-500/20 bg-emerald-50/40 dark:bg-emerald-950/10 p-4 max-w-lg shadow-2xs transition-all">
+    <div className="rounded-xl border border-emerald-200/80 dark:border-emerald-500/20 bg-emerald-50/40 dark:bg-emerald-950/10 p-4 max-w-lg shadow-2xs transition-colors">
       {/* Header */}
       <div className="flex items-center justify-between pb-3 border-b border-emerald-200/60 dark:border-emerald-500/20">
         <div className="flex items-center gap-2">

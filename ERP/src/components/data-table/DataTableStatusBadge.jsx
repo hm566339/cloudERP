@@ -116,10 +116,10 @@ export default function DataTableStatusBadge({
       defaultLabel: 'Sent'
     },
     CONVERTED: {
-      bg: 'bg-indigo-50 dark:bg-indigo-500/15',
-      text: 'text-indigo-700 dark:text-indigo-400',
-      border: 'border-indigo-200 dark:border-indigo-500/30',
-      dot: 'bg-indigo-500 dark:bg-indigo-400',
+      bg: 'bg-[var(--color-primary-light)] dark:bg-[var(--color-primary-light)]',
+      text: 'text-[var(--color-primary)] dark:text-[var(--color-primary)]',
+      border: 'border-[var(--color-primary)]/40 dark:border-[var(--color-primary)]/40',
+      dot: 'bg-[var(--color-primary)] dark:bg-indigo-400',
       icon: CheckCircle,
       defaultLabel: 'Converted'
     },

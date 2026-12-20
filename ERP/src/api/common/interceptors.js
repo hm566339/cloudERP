@@ -34,11 +34,32 @@ import { dispatchLogout, isAuthPage } from './logout.js';
 // ─────────────────────────────────────────────────────────────────────────────
 
 /**
- * Helper to get the most up-to-date access token from cookies or localStorage
+ * Controls whether JS-readable token fallbacks (localStorage / non-HttpOnly cookie reads)
+ * are permitted. Defaults to true in dev and false in production (`import.meta.env.PROD`)
+ * unless `VITE_ALLOW_LOCALSTORAGE_TOKEN="true"` is explicitly set.
+ */
+const isLocalStorageTokenAllowed = () => {
+  const env = typeof import.meta !== 'undefined' && import.meta.env ? import.meta.env : {};
+  if (env.VITE_ALLOW_LOCALSTORAGE_TOKEN !== undefined) {
+    return String(env.VITE_ALLOW_LOCALSTORAGE_TOKEN).toLowerCase() === 'true';
+  }
+  return !env.PROD;
+};
+
+let hasWarnedLocalStorageFallback = false;
+
+/**
+ * Helper to get the most up-to-date access token from cookies or localStorage (gated).
+ * In production cookie-auth mode, HttpOnly cookies are sent automatically via `withCredentials: true`,
+ * so frontend code does not read `ACCESS_TOKEN` from `document.cookie` or `localStorage`.
  */
 const getFreshAccessToken = () => {
+  if (!isLocalStorageTokenAllowed()) {
+    return null;
+  }
+
   if (typeof document !== 'undefined') {
-    // 1. Check canonical ACCESS_TOKEN cookie first
+    // 1. Check canonical ACCESS_TOKEN cookie first (dev proxy mode)
     const canonicalMatch = document.cookie.match(/(^| )ACCESS_TOKEN=([^;]+)/);
     if (canonicalMatch) {
       // Clean up legacy duplicate cookies so they do not linger
@@ -60,14 +81,21 @@ const getFreshAccessToken = () => {
   }
   if (typeof localStorage !== 'undefined') {
     const canonicalStorage = localStorage.getItem('ACCESS_TOKEN');
-    if (canonicalStorage) {
-      try {
-        localStorage.removeItem('auth_token');
-        localStorage.removeItem('access_token');
-      } catch (_) {}
-      return canonicalStorage;
+    const fallbackStorage = localStorage.getItem('auth_token') || localStorage.getItem('token');
+    const tokenFromStorage = canonicalStorage || fallbackStorage;
+    if (tokenFromStorage) {
+      if (!hasWarnedLocalStorageFallback && typeof import.meta !== 'undefined' && import.meta.env?.DEV) {
+        hasWarnedLocalStorageFallback = true;
+        console.warn('[Auth] Using localStorage token fallback (dev/VITE_ALLOW_LOCALSTORAGE_TOKEN). Prefer HttpOnly cookie auth.');
+      }
+      if (canonicalStorage) {
+        try {
+          localStorage.removeItem('auth_token');
+          localStorage.removeItem('access_token');
+        } catch (_) {}
+      }
+      return tokenFromStorage;
     }
-    return localStorage.getItem('auth_token') || localStorage.getItem('token');
   }
   return null;
 };
@@ -557,6 +585,18 @@ export const attachResponseInterceptor = (instance) => {
       // 403 means "you don't have permission" — NOT "your token expired".
       // Only 401 should trigger token refresh.
       if (error.response?.status !== 401) {
+        if (error.response?.status >= 500 && !originalRequest?._skipGlobal5xxAlert) {
+          console.error('Server error. Please try again later.');
+          try {
+            const reduxStore = typeof window !== 'undefined' ? window.__REDUX_STORE__ : null;
+            if (reduxStore?.dispatch) {
+              reduxStore.dispatch({
+                type: 'notifications/addAlert',
+                payload: { type: 'error', message: 'Server error. Please try again later.' },
+              });
+            }
+          } catch (_) {}
+        }
         return Promise.reject(error);
       }
 

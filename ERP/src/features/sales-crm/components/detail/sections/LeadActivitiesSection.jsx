@@ -112,7 +112,7 @@ export default function LeadActivitiesSection({ activities = [], onLogActivity, 
                 </div>
 
                 {/* Activity Box */}
-                <div className="p-4 rounded-xl bg-zinc-50 dark:bg-[#1D212C] border border-zinc-200/70 dark:border-[#2A2F3D] hover:border-zinc-300 dark:hover:border-[#3D4457] transition-all space-y-2">
+                <div className="p-4 rounded-xl bg-zinc-50 dark:bg-[#1D212C] border border-zinc-200/70 dark:border-[#2A2F3D] hover:border-zinc-300 dark:hover:border-[#3D4457] transition-colors space-y-2">
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
                     <div className="flex items-center gap-2 flex-wrap">
                       <span className="text-xs font-bold uppercase tracking-wider text-primary">

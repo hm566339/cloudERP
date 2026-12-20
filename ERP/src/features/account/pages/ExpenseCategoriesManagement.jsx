@@ -35,6 +35,7 @@ export default function ExpenseCategoriesManagement() {
   const [isExportModalOpen, setIsExportModalOpen] = useState(false);
   const [selectedCategory, setSelectedCategory] = useState(null);
   const [selectedRows, setSelectedRows] = useState([]);
+  const [expandedRowId, setExpandedRowId] = useState(null);
   const [visibleColumns, setVisibleColumns] = useState(DEFAULT_COLUMNS);
 
   const {
@@ -177,7 +178,16 @@ export default function ExpenseCategoriesManagement() {
       label: 'Name',
       sortable: true,
       render: (val, row) => (
-        <span className="font-semibold text-zinc-900">{row.categoryName || '-'}</span>
+        <button
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation();
+            navigate(buildPath(`/accounts/masters/expense-categories/${row.id}`));
+          }}
+          className="font-semibold text-zinc-900 dark:text-[#E6E8EE] hover:text-[var(--color-primary)] hover:underline text-left cursor-pointer"
+        >
+          {row.categoryName || '-'}
+        </button>
       )
     },
     {
@@ -270,7 +280,7 @@ export default function ExpenseCategoriesManagement() {
       id: 'edit',
       label: 'Edit',
       icon: <Edit2 size={15} />,
-      className: 'hover:text-indigo-600 hover:bg-indigo-50 text-zinc-400',
+      className: 'hover:text-[var(--color-primary)] hover:bg-[var(--color-primary-light)] text-zinc-400',
       onClick: (row) => handleEdit(row)
     },
     {
@@ -282,8 +292,31 @@ export default function ExpenseCategoriesManagement() {
     }
   ], []);
 
+  const renderExpandedRow = (category) => (
+    <div className="p-4 bg-zinc-50/70 dark:bg-[#161922] border-t border-zinc-100 dark:border-[#2A2F3D] grid grid-cols-2 md:grid-cols-4 gap-4">
+      <div>
+        <span className="text-[10px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5]">Code</span>
+        <p className="text-sm font-mono font-semibold text-zinc-900 dark:text-[#E6E8EE] mt-0.5">{category.categoryCode || '-'}</p>
+      </div>
+      <div>
+        <span className="text-[10px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5]">Name</span>
+        <p className="text-sm font-semibold text-zinc-900 dark:text-[#E6E8EE] mt-0.5">{category.categoryName || '-'}</p>
+      </div>
+      <div>
+        <span className="text-[10px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5]">Status</span>
+        <div className="mt-0.5">
+          <DataTableStatusBadge status={category.isActive ? 'ACTIVE' : 'INACTIVE'} />
+        </div>
+      </div>
+      <div>
+        <span className="text-[10px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5]">Description</span>
+        <p className="text-sm text-zinc-700 dark:text-[#A0A6B5] mt-0.5">{category.description || '-'}</p>
+      </div>
+    </div>
+  );
+
   return (
-    <div className="flex flex-col h-full bg-zinc-50/50 dark:bg-[#0F1117]">
+    <div className="flex flex-col h-full bg-zinc-50/50 dark:bg-[#0F1117] min-w-0 min-h-0">
       <PageHeader
         title="Expense Categories"
         description="Manage expense categories"
@@ -296,7 +329,7 @@ export default function ExpenseCategoriesManagement() {
       </PageHeader>
 
       {/* Main Content Area */}
-      <div className="flex-1 p-6 overflow-hidden flex flex-col">
+ <div className="flex-1 overflow-hidden flex flex-col min-w-0 min-h-0">
         <DataTable
           columns={columns}
           data={categories}
@@ -306,7 +339,9 @@ export default function ExpenseCategoriesManagement() {
           selectable
           selectedRows={selectedRows}
           onSelectionChange={setSelectedRows}
-          onRowClick={(row) => navigate(buildPath(`/accounts/masters/expense-categories/${row.id}`))}
+          expandedRowId={expandedRowId}
+          onToggleExpand={(id) => setExpandedRowId(expandedRowId === id ? null : id)}
+          renderExpandedRow={renderExpandedRow}
 
           // Search
           searchable

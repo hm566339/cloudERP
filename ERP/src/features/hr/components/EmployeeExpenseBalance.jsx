@@ -39,7 +39,7 @@ export default function EmployeeExpenseBalance({ employeeId }) {
   if (loading) {
     return (
       <div className="card p-4 flex items-center justify-center min-h-[200px]">
-        <div className="w-6 h-6 border-2 border-indigo-200 border-t-indigo-600 rounded-full animate-spin"></div>
+        <div className="w-6 h-6 border-2 border-[var(--color-primary)]/40 border-t-indigo-600 rounded-full animate-spin"></div>
       </div>
     );
   }
@@ -76,7 +76,7 @@ export default function EmployeeExpenseBalance({ employeeId }) {
   return (
     <div className="card p-5 space-y-6">
       <div className="flex items-center gap-2 border-b border-zinc-100 dark:border-[#2A2F3D] pb-3">
-        <PieChart size={18} className="text-indigo-600" />
+        <PieChart size={18} className="text-[var(--color-primary)]" />
         <h3 className="text-sm font-bold text-zinc-800">Employee Expense Balance</h3>
       </div>
 
@@ -85,9 +85,9 @@ export default function EmployeeExpenseBalance({ employeeId }) {
           <p className="text-[10px] font-bold text-zinc-500 uppercase tracking-wider mb-1">Total Requested</p>
           <p className="text-lg font-extrabold text-zinc-800">{formatCurrency(totalRequestedAmount)}</p>
         </div>
-        <div className="p-3.5 rounded-xl bg-indigo-50 border border-indigo-100 shadow-sm">
-          <p className="text-[10px] font-bold text-indigo-500 uppercase tracking-wider mb-1">Company Approved</p>
-          <p className="text-lg font-extrabold text-indigo-800">{formatCurrency(totalApprovedAmount)}</p>
+        <div className="p-3.5 rounded-xl bg-[var(--color-primary-light)] border border-[var(--color-primary)]/40 shadow-sm">
+          <p className="text-[10px] font-bold text-[var(--color-primary)] uppercase tracking-wider mb-1">Company Approved</p>
+          <p className="text-lg font-extrabold text-[var(--color-primary)]">{formatCurrency(totalApprovedAmount)}</p>
         </div>
         <div className="p-3.5 rounded-xl bg-amber-50 border border-amber-100 shadow-sm">
           <p className="text-[10px] font-bold text-amber-600 uppercase tracking-wider mb-1">Amount Used</p>
@@ -106,7 +106,7 @@ export default function EmployeeExpenseBalance({ employeeId }) {
         </div>
         <div className="w-full h-2.5 bg-zinc-100 rounded-full overflow-hidden shadow-inner">
           <div 
-            className="h-full bg-gradient-to-r from-indigo-500 to-emerald-500 transition-all duration-700 rounded-full" 
+            className="h-full bg-gradient-to-r from-indigo-500 to-emerald-500 transition-colors duration-700 rounded-full" 
             style={{ width: `${usedPercentage}%` }}
           />
         </div>
@@ -117,9 +117,9 @@ export default function EmployeeExpenseBalance({ employeeId }) {
           <h4 className="text-xs font-bold text-zinc-700 uppercase tracking-wider">Expense Request Breakdown</h4>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
             {requests.map((req, idx) => (
-              <div key={req.id || idx} className="p-3.5 rounded-xl border border-zinc-200 dark:border-border-dark bg-white dark:bg-card-dark shadow-sm text-xs space-y-2">
+              <div key={req.id || idx} className="p-3.5 rounded-none border border-zinc-200 dark:border-border-dark bg-white dark:bg-card-dark text-xs space-y-2">
                 <div className="flex justify-between items-start border-b border-zinc-100 dark:border-[#2A2F3D] pb-2 mb-2">
-                  <span className="font-extrabold text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded text-[10px]">
+                  <span className="font-extrabold text-[var(--color-primary)] bg-[var(--color-primary-light)] px-2 py-0.5 rounded text-[10px]">
                     {req.id || req.requestNumber || req.expenseRequestNo || `REQ-${idx + 1}`}
                   </span>
                   <span className="font-bold text-zinc-500">{req.category || 'General'}</span>

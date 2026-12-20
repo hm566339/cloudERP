@@ -24,8 +24,8 @@ export default function ModulesTab({ organizationId, globalModules, buildPath })
       name: 'Inventory & Warehousing',
       desc: 'Stock movements, multi-location warehouses, Delivery Challans, and item valuations.',
       category: 'Operations',
-      color: 'bg-purple-50 text-purple-700 border-purple-200',
-      iconColor: 'bg-purple-100 text-purple-700',
+      color: 'bg-[var(--color-primary-light)] text-[var(--color-primary)] border-[var(--color-primary)]/40',
+      iconColor: 'bg-[var(--color-primary-light)] text-[var(--color-primary)]',
     },
     {
       code: 'WORKFLOW',
@@ -48,8 +48,8 @@ export default function ModulesTab({ organizationId, globalModules, buildPath })
       name: 'Identity & Access Mesh',
       desc: 'Single sign-on tokens, RBAC roles, tenant isolation schemas, and token refresh.',
       category: 'Platform',
-      color: 'bg-indigo-50 text-indigo-700 border-indigo-200',
-      iconColor: 'bg-indigo-100 text-indigo-700',
+      color: 'bg-[var(--color-primary-light)] text-[var(--color-primary)] border-[var(--color-primary)]/40',
+      iconColor: 'bg-[var(--color-primary-light)] text-[var(--color-primary)]',
     },
     {
       code: 'PURCHASE',
@@ -79,7 +79,7 @@ export default function ModulesTab({ organizationId, globalModules, buildPath })
   }, [standardModules, search, categoryFilter]);
 
   return (
-    <div className="bg-white dark:bg-[#161922] rounded-2xl border border-zinc-200/90 dark:border-[#2A2F3D] shadow-2xs overflow-hidden">
+    <div className="bg-white dark:bg-[#161922] rounded-none border border-zinc-200/90 dark:border-[#2A2F3D] overflow-hidden">
       <div className="p-5 border-b border-zinc-100 dark:border-[#2A2F3D] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <h3 className="text-sm font-bold text-zinc-900 dark:text-[#E6E8EE] tracking-tight flex items-center gap-2">
@@ -138,14 +138,14 @@ export default function ModulesTab({ organizationId, globalModules, buildPath })
             {filteredModules.map((mod) => (
               <div
                 key={mod.code}
-                className="rounded-xl border border-zinc-200/80 dark:border-[#2A2F3D] p-4 bg-zinc-50/40 dark:bg-[#1D212C]/50 hover:bg-white dark:hover:bg-[#1D212C] hover:shadow-xs hover:border-zinc-300 dark:hover:border-zinc-700 transition-all space-y-3 flex flex-col justify-between"
+                className="rounded-xl border border-zinc-200/80 dark:border-[#2A2F3D] p-4 bg-zinc-50/40 dark:bg-[#1D212C]/50 hover:bg-white dark:hover:bg-[#1D212C] hover:shadow-xs hover:border-zinc-300 dark:hover:border-zinc-700 transition-colors space-y-3 flex flex-col justify-between"
               >
                 <div>
                   <div className="flex items-center justify-between mb-2">
                     <span className={`inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider border ${mod.color}`}>
                       {mod.code}
                     </span>
-                    <span className="inline-flex items-center gap-1.5 text-[9.5px] font-bold text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/40 px-2 py-0.5 rounded-full border border-emerald-200 dark:border-emerald-800/60">
+                    <span className="inline-flex items-center gap-1.5 text-[11px] font-bold text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/40 px-2 py-0.5 rounded-full border border-emerald-200 dark:border-emerald-800/60">
                       <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" /> ACTIVE
                     </span>
                   </div>

@@ -12,7 +12,7 @@ export default function AccountWorkflow() {
         </button>
       </div>
 
-      <div className="bg-white dark:bg-card-dark shadow rounded-lg p-6 border border-zinc-200 dark:border-border-dark">
+      <div className="bg-white dark:bg-card-dark shadow rounded-none p-3 border border-zinc-200 dark:border-border-dark">
         <h2 className="text-lg font-semibold mb-4 text-zinc-900 dark:text-zinc-100">Configured Workflows</h2>
         <div className="flex flex-col items-center justify-center p-8 text-center text-zinc-500 dark:text-zinc-400 border border-dashed border-zinc-300 dark:border-border-dark rounded">
           <p>No workflow rules configured yet.</p>

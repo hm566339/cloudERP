@@ -6,7 +6,6 @@ import {
   AlertTriangle,
   Info,
   Building2,
-  Sparkles,
   HelpCircle,
   CheckCircle2,
 } from 'lucide-react';
@@ -228,7 +227,7 @@ export default function PlanFormModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-zinc-900/60 backdrop-blur-xs animate-fade-in overflow-y-auto">
-      <div className="bg-white dark:bg-[#161922] rounded-2xl shadow-2xl border border-zinc-200 dark:border-[#2A2F3D] w-full max-w-4xl max-h-[92vh] flex flex-col overflow-hidden animate-scale-up my-auto">
+      <div className="bg-white dark:bg-[#161922] rounded-2xl shadow-sm border border-zinc-200 dark:border-[#2A2F3D] w-full max-w-4xl max-h-[92vh] flex flex-col overflow-hidden animate-scale-up my-auto">
         {/* Modal Header */}
         <div className="px-6 py-4 border-b border-zinc-100 dark:border-[#2A2F3D] flex items-center justify-between bg-zinc-50/70 dark:bg-[#1D212C]/60">
           <div>
@@ -423,7 +422,7 @@ export default function PlanFormModal({
                     Plan Limits & Quotas
                   </h4>
                 </div>
-                <span className="text-[10.5px] font-medium text-zinc-400 dark:text-[#6B7184]">
+                <span className="text-xs font-medium text-zinc-400 dark:text-[#6B7184]">
                   NULL in backend = Unlimited
                 </span>
               </div>
@@ -617,8 +616,7 @@ export default function PlanFormModal({
           <div className="lg:col-span-5 bg-zinc-50/80 dark:bg-[#1D212C]/60 rounded-2xl p-5 border border-zinc-200/80 dark:border-[#2A2F3D] flex flex-col justify-between space-y-4">
             <div className="space-y-4">
               <div className="flex items-center justify-between pb-2 border-b border-zinc-200/60 dark:border-[#2A2F3D]">
-                <span className="text-[10.5px] font-extrabold text-zinc-400 dark:text-[#6B7184] uppercase tracking-wider flex items-center gap-1.5">
-                  <Sparkles size={12} className="text-zinc-600 dark:text-[#A0A6B5]" />
+                <span className="text-xs font-extrabold text-zinc-400 dark:text-[#6B7184] uppercase tracking-wider flex items-center gap-1.5">
                   <span>LIVE PREVIEW</span>
                 </span>
                 <span className="text-[10px] font-semibold text-zinc-400 dark:text-[#A0A6B5] bg-white dark:bg-[#161922] px-2 py-0.5 rounded-full border border-zinc-200 dark:border-[#2A2F3D]">
@@ -633,12 +631,12 @@ export default function PlanFormModal({
                     <h4 className="text-sm font-bold text-zinc-900 dark:text-[#E6E8EE] tracking-tight">
                       {formData.name || 'Untitled Plan'}
                     </h4>
-                    <span className="font-mono text-[10.5px] font-semibold text-zinc-400 dark:text-[#6B7184] uppercase">
+                    <span className="font-mono text-xs font-semibold text-zinc-400 dark:text-[#6B7184] uppercase">
                       {formData.code || 'PLAN_CODE'}
                     </span>
                   </div>
                   <div className="text-right">
-                    <div className="text-base font-black text-zinc-900 dark:text-[#E6E8EE] font-mono">
+                    <div className="text-base font-bold text-zinc-900 dark:text-[#E6E8EE] font-mono">
                       {formData.price > 0
                         ? `${formData.currency === 'INR' ? '₹' : formData.currency + ' '}${Number(formData.price).toLocaleString('en-IN')}`
                         : 'Free'}
@@ -655,13 +653,13 @@ export default function PlanFormModal({
 
                 <div className="grid grid-cols-2 gap-2 pt-2 border-t border-zinc-100 dark:border-[#2A2F3D] text-xs">
                   <div className="bg-zinc-50 dark:bg-[#1D212C] p-2 rounded-lg border border-zinc-100 dark:border-[#2A2F3D]">
-                    <span className="text-[9.5px] font-bold text-zinc-400 dark:text-[#6B7184] uppercase block">Companies</span>
+                    <span className="text-[11px] font-bold text-zinc-400 dark:text-[#6B7184] uppercase block">Companies</span>
                     <span className="font-bold text-zinc-900 dark:text-[#E6E8EE]">
                       {formData.isUnlimitedCompanies ? 'Unlimited' : `${formData.maxCompanies || 0}`}
                     </span>
                   </div>
                   <div className="bg-zinc-50 dark:bg-[#1D212C] p-2 rounded-lg border border-zinc-100 dark:border-[#2A2F3D]">
-                    <span className="text-[9.5px] font-bold text-zinc-400 dark:text-[#6B7184] uppercase block">Users/Co.</span>
+                    <span className="text-[11px] font-bold text-zinc-400 dark:text-[#6B7184] uppercase block">Users/Co.</span>
                     <span className="font-bold text-zinc-900 dark:text-[#E6E8EE]">
                       {formData.isUnlimitedUsers ? 'Unlimited' : `${formData.maxUsersPerCompany || 0}`}
                     </span>
@@ -676,18 +674,18 @@ export default function PlanFormModal({
                     {formData.moduleIds.slice(0, 6).map((id) => {
                       const m = availableModules.find((mod) => mod.id === id);
                       return (
-                        <span key={id} className="text-[9.5px] px-1.5 py-0.5 rounded bg-zinc-100 dark:bg-[#1D212C] text-zinc-800 dark:text-[#E6E8EE] font-medium border border-zinc-200/60 dark:border-[#2A2F3D]">
+                        <span key={id} className="text-[11px] px-1.5 py-0.5 rounded bg-zinc-100 dark:bg-[#1D212C] text-zinc-800 dark:text-[#E6E8EE] font-medium border border-zinc-200/60 dark:border-[#2A2F3D]">
                           {m?.name || 'MOD'}
                         </span>
                       );
                     })}
                     {formData.moduleIds.length > 6 && (
-                      <span className="text-[9.5px] px-1.5 py-0.5 rounded bg-zinc-100 dark:bg-[#1D212C] text-zinc-600 dark:text-[#A0A6B5] font-semibold">
+                      <span className="text-[11px] px-1.5 py-0.5 rounded bg-zinc-100 dark:bg-[#1D212C] text-zinc-600 dark:text-[#A0A6B5] font-semibold">
                         +{formData.moduleIds.length - 6} more
                       </span>
                     )}
                     {formData.moduleIds.length === 0 && (
-                      <span className="text-[10.5px] text-rose-500 italic">No modules selected</span>
+                      <span className="text-xs text-rose-500 italic">No modules selected</span>
                     )}
                   </div>
                 </div>

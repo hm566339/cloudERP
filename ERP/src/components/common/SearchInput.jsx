@@ -66,7 +66,7 @@ export default function SearchInput({
         onChange={handleTextChange}
         onKeyDown={handleKeyDown}
         placeholder={placeholder}
-        className="w-full h-9 pl-9 pr-14 text-xs bg-white dark:bg-[#1D212C] rounded-xl border border-zinc-200/90 dark:border-[#2A2F3D] shadow-2xs hover:border-zinc-300 dark:hover:border-[#3A4154] focus:border-zinc-400 dark:focus:border-[#4C8DFF] focus:ring-2 focus:ring-zinc-900/5 dark:focus:ring-[#4C8DFF]/20 outline-none transition-all placeholder:text-zinc-400 dark:placeholder:text-[#6B7184] font-medium text-zinc-900 dark:text-[#E6E8EE]"
+        className="w-full h-9 pl-9 pr-14 text-xs bg-white dark:bg-[#1D212C] rounded-xl border border-zinc-200/90 dark:border-[#2A2F3D] shadow-2xs hover:border-zinc-300 dark:hover:border-[#3A4154] focus:border-zinc-400 dark:focus:border-[#4C8DFF] focus:ring-2 focus:ring-zinc-900/5 dark:focus:ring-[#4C8DFF]/20 outline-none transition-colors placeholder:text-zinc-400 dark:placeholder:text-[#6B7184] font-medium text-zinc-900 dark:text-[#E6E8EE]"
       />
 
       <div className="absolute right-2.5 top-1/2 -translate-y-1/2 flex items-center gap-1.5 pointer-events-auto">
@@ -80,7 +80,7 @@ export default function SearchInput({
             <X size={13} />
           </button>
         ) : (
-          <kbd className="hidden sm:inline-flex items-center px-1.5 py-0.5 text-[9px] font-semibold text-zinc-400 dark:text-[#A0A6B5] bg-zinc-100 dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded shadow-2xs pointer-events-none">
+          <kbd className="hidden sm:inline-flex items-center px-1.5 py-0.5 text-[10px] font-semibold text-zinc-400 dark:text-[#A0A6B5] bg-zinc-100 dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded shadow-2xs pointer-events-none">
             ⌘K
           </kbd>
         )}

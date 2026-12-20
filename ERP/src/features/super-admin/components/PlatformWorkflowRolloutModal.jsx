@@ -49,11 +49,11 @@ export default function PlatformWorkflowRolloutModal({ isOpen, onClose, template
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-zinc-900/40 dark:bg-black/70 backdrop-blur-sm animate-fade-in">
-      <div className="bg-white dark:bg-[#161922] rounded-2xl shadow-xl w-full max-w-xl overflow-hidden animate-scale-up border border-zinc-200 dark:border-[#2A2F3D] flex flex-col max-h-[90vh]">
+      <div className="bg-white dark:bg-[#161922] rounded-2xl shadow-sm w-full max-w-xl overflow-hidden animate-scale-up border border-zinc-200 dark:border-[#2A2F3D] flex flex-col max-h-[90vh]">
         {/* Header */}
         <div className="flex justify-between items-center p-6 border-b border-zinc-100 dark:border-[#2A2F3D] bg-zinc-50/50 dark:bg-[#11131a]">
           <div className="flex items-center gap-3">
-            <div className="p-2.5 bg-indigo-50 dark:bg-indigo-950/40 text-indigo-600 dark:text-indigo-400 rounded-xl">
+            <div className="p-2.5 bg-[var(--color-primary-light)] dark:bg-[var(--color-primary-light)] text-[var(--color-primary)] dark:text-[var(--color-primary)] rounded-xl">
               <Play size={20} />
             </div>
             <div>
@@ -115,15 +115,15 @@ export default function PlatformWorkflowRolloutModal({ isOpen, onClose, template
               {/* Option 1: NON_CUSTOMIZED */}
               <div
                 onClick={() => setRolloutMode('NON_CUSTOMIZED')}
-                className={`p-3.5 rounded-xl border cursor-pointer transition-all flex items-start gap-3.5 ${
+                className={`focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40 p-3.5 rounded-xl border cursor-pointer transition-colors flex items-start gap-3.5 ${
                   rolloutMode === 'NON_CUSTOMIZED'
-                    ? 'border-indigo-600 bg-indigo-50/40 dark:bg-indigo-950/20 dark:border-indigo-500'
+                    ? 'border-[var(--color-primary)]/40 bg-[var(--color-primary-light)]/40 dark:bg-[var(--color-primary-light)] dark:border-[var(--color-primary)]/40'
                     : 'border-zinc-200 dark:border-[#2A2F3D] hover:bg-zinc-50 dark:hover:bg-[#1a1e29]'
                 }`}
-              >
+               role="button" tabIndex={0} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); (() => setRolloutMode('NON_CUSTOMIZED'))(e); } }}>
                 <div className={`mt-0.5 p-1.5 rounded-lg ${
                   rolloutMode === 'NON_CUSTOMIZED'
-                    ? 'bg-indigo-600 text-white'
+                    ? 'bg-[var(--color-primary)] text-white'
                     : 'bg-zinc-100 dark:bg-zinc-800 text-zinc-500'
                 }`}>
                   <CheckCircle2 size={16} />
@@ -133,7 +133,7 @@ export default function PlatformWorkflowRolloutModal({ isOpen, onClose, template
                     <span className="text-sm font-bold text-zinc-900 dark:text-[#E6E8EE]">
                       Non-Customized Organizations
                     </span>
-                    <span className="text-[10px] bg-indigo-100 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-400 font-semibold px-2 py-0.5 rounded-full">
+                    <span className="text-[10px] bg-[var(--color-primary-light)] text-[var(--color-primary)] dark:bg-[var(--color-primary-light)] dark:text-[var(--color-primary)] font-semibold px-2 py-0.5 rounded-full">
                       Recommended
                     </span>
                   </div>
@@ -146,15 +146,15 @@ export default function PlatformWorkflowRolloutModal({ isOpen, onClose, template
               {/* Option 2: NEW_ORGS_ONLY */}
               <div
                 onClick={() => setRolloutMode('NEW_ORGS_ONLY')}
-                className={`p-3.5 rounded-xl border cursor-pointer transition-all flex items-start gap-3.5 ${
+                className={`focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40 p-3.5 rounded-xl border cursor-pointer transition-colors flex items-start gap-3.5 ${
                   rolloutMode === 'NEW_ORGS_ONLY'
-                    ? 'border-indigo-600 bg-indigo-50/40 dark:bg-indigo-950/20 dark:border-indigo-500'
+                    ? 'border-[var(--color-primary)]/40 bg-[var(--color-primary-light)]/40 dark:bg-[var(--color-primary-light)] dark:border-[var(--color-primary)]/40'
                     : 'border-zinc-200 dark:border-[#2A2F3D] hover:bg-zinc-50 dark:hover:bg-[#1a1e29]'
                 }`}
-              >
+               role="button" tabIndex={0} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); (() => setRolloutMode('NEW_ORGS_ONLY'))(e); } }}>
                 <div className={`mt-0.5 p-1.5 rounded-lg ${
                   rolloutMode === 'NEW_ORGS_ONLY'
-                    ? 'bg-indigo-600 text-white'
+                    ? 'bg-[var(--color-primary)] text-white'
                     : 'bg-zinc-100 dark:bg-zinc-800 text-zinc-500'
                 }`}>
                   <Building2 size={16} />
@@ -172,12 +172,12 @@ export default function PlatformWorkflowRolloutModal({ isOpen, onClose, template
               {/* Option 3: FORCE_ALL */}
               <div
                 onClick={() => setRolloutMode('FORCE_ALL')}
-                className={`p-3.5 rounded-xl border cursor-pointer transition-all flex items-start gap-3.5 ${
+                className={`focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40 p-3.5 rounded-xl border cursor-pointer transition-colors flex items-start gap-3.5 ${
                   rolloutMode === 'FORCE_ALL'
                     ? 'border-rose-600 bg-rose-50/40 dark:bg-rose-950/20 dark:border-rose-500'
                     : 'border-zinc-200 dark:border-[#2A2F3D] hover:bg-zinc-50 dark:hover:bg-[#1a1e29]'
                 }`}
-              >
+               role="button" tabIndex={0} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); (() => setRolloutMode('FORCE_ALL'))(e); } }}>
                 <div className={`mt-0.5 p-1.5 rounded-lg ${
                   rolloutMode === 'FORCE_ALL'
                     ? 'bg-rose-600 text-white'
@@ -209,7 +209,7 @@ export default function PlatformWorkflowRolloutModal({ isOpen, onClose, template
                 type="checkbox"
                 checked={propagateToCompanies}
                 onChange={(e) => setPropagateToCompanies(e.target.checked)}
-                className="rounded border-zinc-300 text-indigo-600 focus:ring-indigo-500 h-4 w-4"
+                className="rounded border-zinc-300 text-[var(--color-primary)] focus:ring-[var(--color-primary)]/25 h-4 w-4"
               />
               <div>
                 <span className="text-xs font-bold text-zinc-800 dark:text-[#E6E8EE] block uppercase tracking-wider">

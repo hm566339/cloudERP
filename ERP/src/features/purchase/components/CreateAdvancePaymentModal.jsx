@@ -107,7 +107,7 @@ export default function CreateAdvancePaymentModal({ isOpen, onClose, purchaseOrd
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-zinc-900/50 backdrop-blur-sm animate-in fade-in duration-200">
-      <div className="bg-white dark:bg-card-dark rounded-xl shadow-xl w-full max-w-lg overflow-hidden flex flex-col border border-zinc-200 dark:border-border-dark">
+      <div className="bg-white dark:bg-card-dark rounded-xl shadow-sm w-full max-w-lg overflow-hidden flex flex-col border border-zinc-200 dark:border-border-dark">
         {/* Header */}
         <div className="flex items-center justify-between p-5 border-b border-zinc-200 bg-zinc-50/50">
           <div className="flex items-center gap-3">
@@ -134,15 +134,15 @@ export default function CreateAdvancePaymentModal({ isOpen, onClose, purchaseOrd
           {/* PO Context Info */}
           <div className="mb-6 bg-zinc-50 p-4 rounded-lg border border-zinc-200 grid grid-cols-3 gap-4">
             <div>
-              <label className="text-[9px] font-bold text-zinc-500 uppercase tracking-wider block mb-1">Purchase Order</label>
+              <label className="text-[10px] font-bold text-zinc-500 uppercase tracking-wider block mb-1">Purchase Order</label>
               <div className="font-mono text-xs font-semibold text-zinc-900">{purchaseOrder.poNumber || '-'}</div>
             </div>
             <div>
-              <label className="text-[9px] font-bold text-zinc-500 uppercase tracking-wider block mb-1">Supplier</label>
+              <label className="text-[10px] font-bold text-zinc-500 uppercase tracking-wider block mb-1">Supplier</label>
               <div className="text-xs font-semibold text-zinc-900">{purchaseOrder.vendorName || '-'}</div>
             </div>
             <div>
-              <label className="text-[9px] font-bold text-zinc-500 uppercase tracking-wider block mb-1">Grand Total</label>
+              <label className="text-[10px] font-bold text-zinc-500 uppercase tracking-wider block mb-1">Grand Total</label>
               <div className="text-xs font-bold text-primary">{purchaseOrder.currency || 'INR'} {(purchaseOrder.totalAmount || 0).toLocaleString('en-IN', { minimumFractionDigits: 2 })}</div>
             </div>
           </div>
@@ -150,7 +150,7 @@ export default function CreateAdvancePaymentModal({ isOpen, onClose, purchaseOrd
           <form id="advance-payment-form" onSubmit={handleSubmit} className="space-y-4">
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <label className="block text-[10.4px] font-bold text-zinc-700 mb-1.5">Advance Amount *</label>
+                <label className="block text-xs font-bold text-zinc-700 mb-1.5">Advance Amount *</label>
                 <div className="relative">
                   <span className="absolute left-3 top-1/2 -translate-y-1/2 text-zinc-500 text-xs font-medium">{purchaseOrder.currency || '₹'}</span>
                   <input
@@ -162,25 +162,25 @@ export default function CreateAdvancePaymentModal({ isOpen, onClose, purchaseOrd
                     value={formData.amount}
                     onChange={(e) => setFormData(prev => ({ ...prev, amount: e.target.value }))}
                     placeholder="Enter advance amount"
-                    className="w-full h-9 pl-11 pr-3 bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-lg text-[10.4px] text-zinc-800 placeholder-zinc-400 focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 outline-none transition-all disabled:opacity-60 disabled:bg-zinc-50"
+                    className="w-full h-9 pl-11 pr-3 bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-lg text-xs text-zinc-800 placeholder-zinc-400 focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 outline-none transition-colors disabled:opacity-60 disabled:bg-zinc-50"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-[10.4px] font-bold text-zinc-700 mb-1.5">Payment Date *</label>
+                <label className="block text-xs font-bold text-zinc-700 mb-1.5">Payment Date *</label>
                 <input
                   type="date"
                   required
                   disabled={isLoading}
                   value={formData.paymentDate}
                   onChange={(e) => setFormData(prev => ({ ...prev, paymentDate: e.target.value }))}
-                  className="w-full h-9 px-3 bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-lg text-[10.4px] font-medium text-zinc-800 focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 outline-none transition-all disabled:opacity-60 disabled:bg-zinc-50"
+                  className="w-full h-9 px-3 bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-lg text-xs font-medium text-zinc-800 focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 outline-none transition-colors disabled:opacity-60 disabled:bg-zinc-50"
                 />
               </div>
 
               <div>
-                <label className="block text-[10.4px] font-bold text-zinc-700 mb-1.5">Bank Account *</label>
+                <label className="block text-xs font-bold text-zinc-700 mb-1.5">Bank Account *</label>
                 <CustomSelect
                   name="bankAccountId"
                   required
@@ -190,12 +190,12 @@ export default function CreateAdvancePaymentModal({ isOpen, onClose, purchaseOrd
                   options={bankAccounts.map(acc => ({ value: acc.id, label: `${acc.bankName} - ${acc.accountNumber}` }))}
                   placeholder={isLoadingBanks ? 'Loading bank accounts...' : (bankAccounts.length === 0 ? 'No bank accounts found' : 'Select bank account')}
                   isLoading={isLoadingBanks}
-                  buttonClassName="w-full h-9 px-3 bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-lg text-[10.4px] font-medium text-zinc-800 focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 outline-none transition-all cursor-pointer disabled:opacity-60 disabled:bg-zinc-50"
+                  buttonClassName="w-full h-9 px-3 bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-lg text-xs font-medium text-zinc-800 focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 outline-none transition-colors cursor-pointer disabled:opacity-60 disabled:bg-zinc-50"
                 />
               </div>
 
               <div>
-                <label className="block text-[10.4px] font-bold text-zinc-700 mb-1.5">Payable Account *</label>
+                <label className="block text-xs font-bold text-zinc-700 mb-1.5">Payable Account *</label>
                 <CustomSelect
                   name="payableAccountId"
                   required
@@ -205,12 +205,12 @@ export default function CreateAdvancePaymentModal({ isOpen, onClose, purchaseOrd
                   options={liabilityAccounts.map(acc => ({ value: acc.id, label: `${acc.accountCode} - ${acc.accountName}` }))}
                   placeholder={isLoadingAccounts ? 'Loading payable accounts...' : (liabilityAccounts.length === 0 ? 'No payable accounts found' : 'Select payable account')}
                   isLoading={isLoadingAccounts}
-                  buttonClassName="w-full h-9 px-3 bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-lg text-[10.4px] font-medium text-zinc-800 focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 outline-none transition-all cursor-pointer disabled:opacity-60 disabled:bg-zinc-50"
+                  buttonClassName="w-full h-9 px-3 bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-lg text-xs font-medium text-zinc-800 focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 outline-none transition-colors cursor-pointer disabled:opacity-60 disabled:bg-zinc-50"
                 />
               </div>
               
               <div className="col-span-2">
-                <label className="block text-[10.4px] font-bold text-zinc-700 mb-1.5">Payment Mode *</label>
+                <label className="block text-xs font-bold text-zinc-700 mb-1.5">Payment Mode *</label>
                 <CustomSelect
                   name="paymentMode"
                   required
@@ -219,31 +219,31 @@ export default function CreateAdvancePaymentModal({ isOpen, onClose, purchaseOrd
                   onChange={(e) => setFormData(prev => ({ ...prev, paymentMode: e.target.value }))}
                   options={PaymentMode.map(mode => ({ value: mode.value, label: mode.label }))}
                   placeholder="Select payment mode"
-                  buttonClassName="w-full h-9 px-3 bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-lg text-[10.4px] font-medium text-zinc-800 focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 outline-none transition-all cursor-pointer disabled:opacity-60 disabled:bg-zinc-50"
+                  buttonClassName="w-full h-9 px-3 bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-lg text-xs font-medium text-zinc-800 focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 outline-none transition-colors cursor-pointer disabled:opacity-60 disabled:bg-zinc-50"
                 />
               </div>
 
               <div className="col-span-2">
-                <label className="block text-[10.4px] font-bold text-zinc-700 mb-1.5">Reference</label>
+                <label className="block text-xs font-bold text-zinc-700 mb-1.5">Reference</label>
                 <input
                   type="text"
                   disabled={isLoading}
                   value={formData.reference}
                   onChange={(e) => setFormData(prev => ({ ...prev, reference: e.target.value }))}
                   placeholder="Enter payment reference (e.g. UTR number)"
-                  className="w-full h-9 px-3 bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-lg text-[10.4px] text-zinc-800 placeholder-zinc-400 focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 outline-none transition-all disabled:opacity-60 disabled:bg-zinc-50"
+                  className="w-full h-9 px-3 bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-lg text-xs text-zinc-800 placeholder-zinc-400 focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 outline-none transition-colors disabled:opacity-60 disabled:bg-zinc-50"
                 />
               </div>
 
               <div className="col-span-2">
-                <label className="block text-[10.4px] font-bold text-zinc-700 mb-1.5">Remarks</label>
+                <label className="block text-xs font-bold text-zinc-700 mb-1.5">Remarks</label>
                 <textarea
                   disabled={isLoading}
                   value={formData.remarks}
                   onChange={(e) => setFormData(prev => ({ ...prev, remarks: e.target.value }))}
                   placeholder="Enter remarks"
                   rows={3}
-                  className="w-full px-3 py-2 bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-lg text-[10.4px] text-zinc-800 placeholder-zinc-400 focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 outline-none transition-all resize-none disabled:opacity-60 disabled:bg-zinc-50"
+                  className="w-full px-3 py-2 bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-lg text-xs text-zinc-800 placeholder-zinc-400 focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 outline-none transition-colors resize-none disabled:opacity-60 disabled:bg-zinc-50"
                 />
               </div>
             </div>

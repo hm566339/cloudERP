@@ -35,7 +35,7 @@ const APInvoiceLineItemRow = ({ item, products, warehouses, expenseAccountOption
       {/* Type */}
       <div className="min-w-0 max-w-full">
         <CustomSelect
-          className="input-field w-full min-w-0 h-8 text-[8.8px] text-zinc-700 dark:text-zinc-200 bg-white dark:bg-surface-dark box-border"
+          className="input-field w-full min-w-0 h-8 text-[10px] text-zinc-700 dark:text-zinc-200 bg-white dark:bg-surface-dark box-border"
           value={item.itemType}
           onChange={e => onUpdate(item.id, 'itemType', e.target.value)}
         >
@@ -48,7 +48,7 @@ const APInvoiceLineItemRow = ({ item, products, warehouses, expenseAccountOption
       <div className="min-w-0 max-w-full">
         {item.itemType === 'PRODUCT' ? (
           <CustomSelect
-            className="input-field w-full min-w-0 h-8 text-[8.8px] text-zinc-700 dark:text-zinc-200 bg-white dark:bg-surface-dark box-border overflow-hidden text-ellipsis whitespace-nowrap"
+            className="input-field w-full min-w-0 h-8 text-[10px] text-zinc-700 dark:text-zinc-200 bg-white dark:bg-surface-dark box-border overflow-hidden text-ellipsis whitespace-nowrap"
             value={item.itemId || ''}
             onChange={e => onUpdate(item.id, 'itemId', e.target.value)}
             searchable={true}
@@ -64,7 +64,7 @@ const APInvoiceLineItemRow = ({ item, products, warehouses, expenseAccountOption
                       closeDropdown();
                       if (onAddNewItem) onAddNewItem(item.id, searchTerm);
                     }}
-                    className="w-full text-left px-3 py-2 text-[9.6px] text-primary hover:bg-zinc-50 flex items-center gap-1 font-medium"
+                    className="w-full text-left px-3 py-2 text-[11px] text-primary hover:bg-zinc-50 flex items-center gap-1 font-medium"
                   >
                     <Plus size={14} /> Create "{searchTerm}"
                   </button>
@@ -83,7 +83,7 @@ const APInvoiceLineItemRow = ({ item, products, warehouses, expenseAccountOption
           <input
             type="text"
             placeholder="Description"
-            className="input-field w-full min-w-0 h-8 text-[8.8px] text-zinc-700 dark:text-zinc-200 bg-white dark:bg-surface-dark px-2 box-border overflow-hidden text-ellipsis whitespace-nowrap"
+            className="input-field w-full min-w-0 h-8 text-[10px] text-zinc-700 dark:text-zinc-200 bg-white dark:bg-surface-dark px-2 box-border overflow-hidden text-ellipsis whitespace-nowrap"
             title={item.description}
             value={item.description}
             onChange={e => onUpdate(item.id, 'description', e.target.value)}
@@ -98,7 +98,7 @@ const APInvoiceLineItemRow = ({ item, products, warehouses, expenseAccountOption
           value={item.hsnSacId}
           onChange={e => onUpdate(item.id, 'hsnSacId', e.target.value)}
           onAddNew={() => setAddHsnSacTargetRowId(item.id)}
-          buttonClassName="w-full h-8 border border-zinc-200 rounded-md text-[8.8px] hover:border-zinc-300 flex items-center justify-between bg-white dark:bg-surface-dark text-zinc-800 dark:text-zinc-200"
+          buttonClassName="w-full h-8 border border-zinc-200 rounded-md text-[10px] hover:border-zinc-300 flex items-center justify-between bg-white dark:bg-surface-dark text-zinc-800 dark:text-zinc-200"
           placeholder="HSN/SAC"
         />
       </div>
@@ -107,7 +107,7 @@ const APInvoiceLineItemRow = ({ item, products, warehouses, expenseAccountOption
       <div className="min-w-0 max-w-full">
         {item.itemType === 'PRODUCT' ? (
           <CustomSelect
-            className="input-field w-full min-w-0 h-8 text-[8.8px] text-zinc-700 dark:text-zinc-200 bg-white dark:bg-surface-dark box-border"
+            className="input-field w-full min-w-0 h-8 text-[10px] text-zinc-700 dark:text-zinc-200 bg-white dark:bg-surface-dark box-border"
             value={item.warehouseId || ''}
             onChange={e => onUpdate(item.id, 'warehouseId', e.target.value)}
             required
@@ -123,7 +123,7 @@ const APInvoiceLineItemRow = ({ item, products, warehouses, expenseAccountOption
             onChange={val => onUpdate(item.id, 'expenseAccountId', val)}
             options={expenseAccountOptions}
             placeholder="Search A/C..."
-            inputClassName="w-full min-w-0 box-border h-8 pl-8 pr-2 bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-md text-[8.8px] hover:border-zinc-300 focus:border-zinc-400 outline-none"
+            inputClassName="w-full min-w-0 box-border h-8 pl-8 pr-2 bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-md text-[10px] hover:border-zinc-300 focus:border-zinc-400 outline-none"
             required={item.itemType === 'EXPENSE'}
             onCreateClick={(searchTerm) => { setActiveAccountTarget({ type: 'item', id: item.id }); setIsAddAccountOpen(true); }}
             createSubtext="Add as new account"
@@ -135,7 +135,7 @@ const APInvoiceLineItemRow = ({ item, products, warehouses, expenseAccountOption
       <div className="min-w-0 max-w-full">
         {item.itemType === 'PRODUCT' ? (
           <CustomSelect
-            className="input-field w-full min-w-0 h-8 text-[8.8px] text-zinc-700 dark:text-zinc-200 bg-white dark:bg-surface-dark box-border"
+            className="input-field w-full min-w-0 h-8 text-[10px] text-zinc-700 dark:text-zinc-200 bg-white dark:bg-surface-dark box-border"
             value={item.locationId || ''}
             onChange={e => onUpdate(item.id, 'locationId', e.target.value)}
             required
@@ -153,7 +153,7 @@ const APInvoiceLineItemRow = ({ item, products, warehouses, expenseAccountOption
 
       {/* Qty */}
       <div className="min-w-0 max-w-full">
-        <input type="number" min="0.01" step="0.01" className="input-field w-full min-w-0 h-8 text-center text-[8.8px] bg-white dark:bg-surface-dark dark:text-zinc-100 box-border" value={item.quantity} onChange={e => onUpdate(item.id, 'quantity', e.target.value)} required />
+        <input type="number" min="0.01" step="0.01" className="input-field w-full min-w-0 h-8 text-center text-[10px] bg-white dark:bg-surface-dark dark:text-zinc-100 box-border" value={item.quantity} onChange={e => onUpdate(item.id, 'quantity', e.target.value)} required />
       </div>
 
       {/* UOM */}
@@ -161,7 +161,7 @@ const APInvoiceLineItemRow = ({ item, products, warehouses, expenseAccountOption
         <input
           type="text"
           placeholder="UOM"
-          className="input-field w-full min-w-0 h-8 text-center text-[8.8px] uppercase bg-white box-border"
+          className="input-field w-full min-w-0 h-8 text-center text-[10px] uppercase bg-white box-border"
           value={item.unit}
           onChange={e => onUpdate(item.id, 'unit', e.target.value)}
         />
@@ -169,16 +169,16 @@ const APInvoiceLineItemRow = ({ item, products, warehouses, expenseAccountOption
 
       {/* Price */}
       <div className="min-w-0 max-w-full">
-        <input type="number" min="0" step="0.01" className="input-field w-full min-w-0 h-8 text-right text-[8.8px] bg-white dark:bg-surface-dark dark:text-zinc-100 box-border" value={item.unitPrice} onChange={e => onUpdate(item.id, 'unitPrice', e.target.value)} required />
+        <input type="number" min="0" step="0.01" className="input-field w-full min-w-0 h-8 text-right text-[10px] bg-white dark:bg-surface-dark dark:text-zinc-100 box-border" value={item.unitPrice} onChange={e => onUpdate(item.id, 'unitPrice', e.target.value)} required />
       </div>
 
       {/* Tax % */}
       <div className="min-w-0 max-w-full">
-        <input type="number" min="0" step="1" className="input-field w-full min-w-0 h-8 text-center text-[8.8px] bg-white dark:bg-surface-dark dark:text-zinc-100 box-border" value={item.taxSlab} onChange={e => onUpdate(item.id, 'taxSlab', parseFloat(e.target.value) || 0)} />
+        <input type="number" min="0" step="1" className="input-field w-full min-w-0 h-8 text-center text-[10px] bg-white dark:bg-surface-dark dark:text-zinc-100 box-border" value={item.taxSlab} onChange={e => onUpdate(item.id, 'taxSlab', parseFloat(e.target.value) || 0)} />
       </div>
 
       {/* Total */}
-      <div className="text-right font-bold text-zinc-800 text-[8.8px] truncate px-1 min-w-0 max-w-full">
+      <div className="text-right font-bold text-zinc-800 text-[10px] truncate px-1 min-w-0 max-w-full">
         {(((parseFloat(item.quantity) || 0) * (parseFloat(item.unitPrice) || 0)) * (1 + (parseFloat(item.taxSlab) || 0) / 100)).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
       </div>
 
@@ -790,7 +790,7 @@ export default function APInvoiceFormModal({ isOpen, onClose, onSubmit, initialD
   return createPortal(
     <>
       <div className="fixed inset-0 z-[300] flex items-center justify-center bg-zinc-900/50 backdrop-blur-sm">
-        <div className="bg-white dark:bg-card-dark shadow-2xl w-full h-full flex flex-col overflow-hidden">
+        <div className="bg-white dark:bg-card-dark shadow-sm w-full h-full flex flex-col overflow-hidden">
           <div className="flex justify-between items-center p-4 border-b border-zinc-100 dark:border-[#2A2F3D] bg-zinc-50 dark:bg-[#1D212C]/50 flex-none">
             <h2 className="text-base font-bold text-zinc-800">{initialData?.id ? 'Edit Purchase Invoice' : 'Create Purchase Invoice'}</h2>
             <button type="button" onClick={onClose} className="p-1.5 text-zinc-400 hover:text-zinc-600 rounded-full hover:bg-zinc-100 transition-colors">
@@ -813,7 +813,7 @@ export default function APInvoiceFormModal({ isOpen, onClose, onSubmit, initialD
                   <div>
                     <label className="text-[8px] font-semibold text-zinc-700 block mb-1">Link Goods Receipt (GRN)</label>
                     <CustomSelect
-                      className="input-field w-full h-8 text-[8.8px] text-zinc-700 dark:text-zinc-200 bg-white dark:bg-surface-dark"
+                      className="input-field w-full h-8 text-[10px] text-zinc-700 dark:text-zinc-200 bg-white dark:bg-surface-dark"
                       value={formData.goodsReceiptId || ''}
                       onChange={e => handleSelectGRN(e.target.value)}
                     >
@@ -828,7 +828,7 @@ export default function APInvoiceFormModal({ isOpen, onClose, onSubmit, initialD
                   <div>
                     <label className="text-[8px] font-semibold text-zinc-700 block mb-1">Link Purchase Order</label>
                     <CustomSelect
-                      className="input-field w-full h-8 text-[8.8px] text-zinc-700 dark:text-zinc-200 bg-white dark:bg-surface-dark"
+                      className="input-field w-full h-8 text-[10px] text-zinc-700 dark:text-zinc-200 bg-white dark:bg-surface-dark"
                       value={formData.purchaseOrderId || ''}
                       onChange={e => handleSelectPO(e.target.value)}
                     >
@@ -880,7 +880,7 @@ export default function APInvoiceFormModal({ isOpen, onClose, onSubmit, initialD
                           setIsAddVendorOpen(true);
                         }}
                         createSubtext="Add as new vendor"
-                        inputClassName="w-full h-8 pl-8 pr-2 bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-md text-[8.8px] hover:border-zinc-300 focus:border-zinc-400 outline-none"
+                        inputClassName="w-full h-8 pl-8 pr-2 bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-md text-[10px] hover:border-zinc-300 focus:border-zinc-400 outline-none"
                       />
                     </div>
                     
@@ -904,7 +904,7 @@ export default function APInvoiceFormModal({ isOpen, onClose, onSubmit, initialD
                             }));
                           }
                         }}
-                        className="input-field w-full h-8 text-[8.8px]"
+                        className="input-field w-full h-8 text-[10px]"
                         required={!formData.saveNewVendorAddress}
                         disabled={!formData.vendorId}
                       >
@@ -929,7 +929,7 @@ export default function APInvoiceFormModal({ isOpen, onClose, onSubmit, initialD
                         name="placeOfSupplyStateId"
                         value={formData.placeOfSupplyStateId}
                         onChange={handleChange}
-                        className="input-field w-full h-8 text-[8.8px]"
+                        className="input-field w-full h-8 text-[10px]"
                         required
                         searchable={true}
                         comboInput={true}
@@ -944,26 +944,26 @@ export default function APInvoiceFormModal({ isOpen, onClose, onSubmit, initialD
                     {formData.saveNewVendorAddress && (
                       <div className="mt-1.5 p-2 bg-zinc-50 border border-zinc-200 rounded-lg space-y-1.5 animate-in slide-in-from-top-2">
                         <div className="flex justify-between items-center">
-                          <h4 className="font-bold text-zinc-700 text-[7.2px] uppercase tracking-wide">New Vendor Address</h4>
+                          <h4 className="font-bold text-zinc-700 text-[10px] uppercase tracking-wide">New Vendor Address</h4>
                           <button type="button" onClick={() => setFormData(prev => ({ ...prev, saveNewVendorAddress: false, vendorAddressId: vendorAddresses[0]?.id || '' }))} className="text-zinc-400 hover:text-zinc-600">
                             <X size={12} />
                           </button>
                         </div>
                         <div className="grid grid-cols-2 gap-1.5">
                           <div className="col-span-2">
-                            <label className="text-zinc-600 text-[7.2px] font-semibold block mb-0.5">Address Line 1 *</label>
+                            <label className="text-zinc-600 text-[10px] font-semibold block mb-0.5">Address Line 1 *</label>
                             <input type="text" className="input-field w-full h-6 text-[8px]" value={formData.newVendorAddress.addressLine1} onChange={(e) => setFormData(prev => ({ ...prev, newVendorAddress: { ...prev.newVendorAddress, addressLine1: e.target.value } }))} required={formData.saveNewVendorAddress} />
                           </div>
                           <div className="col-span-2">
-                            <label className="text-zinc-600 text-[7.2px] font-semibold block mb-0.5">Address Line 2</label>
+                            <label className="text-zinc-600 text-[10px] font-semibold block mb-0.5">Address Line 2</label>
                             <input type="text" className="input-field w-full h-6 text-[8px]" value={formData.newVendorAddress.addressLine2} onChange={(e) => setFormData(prev => ({ ...prev, newVendorAddress: { ...prev.newVendorAddress, addressLine2: e.target.value } }))} />
                           </div>
                           <div>
-                            <label className="text-zinc-600 text-[7.2px] font-semibold block mb-0.5">City *</label>
+                            <label className="text-zinc-600 text-[10px] font-semibold block mb-0.5">City *</label>
                             <input type="text" className="input-field w-full h-6 text-[8px]" value={formData.newVendorAddress.city} onChange={(e) => setFormData(prev => ({ ...prev, newVendorAddress: { ...prev.newVendorAddress, city: e.target.value } }))} required={formData.saveNewVendorAddress} />
                           </div>
                           <div>
-                            <label className="text-zinc-600 text-[7.2px] font-semibold block mb-0.5">State *</label>
+                            <label className="text-zinc-600 text-[10px] font-semibold block mb-0.5">State *</label>
                             <CustomSelect className="w-full h-6 text-[8px]" value={formData.newVendorAddress.gstStateId} onChange={(e) => setFormData(prev => ({ ...prev, newVendorAddress: { ...prev.newVendorAddress, gstStateId: e.target.value } }))} required={formData.saveNewVendorAddress}>
                               <option value="">Select State...</option>
                               {gstStates.map(s => (
@@ -972,11 +972,11 @@ export default function APInvoiceFormModal({ isOpen, onClose, onSubmit, initialD
                             </CustomSelect>
                           </div>
                           <div>
-                            <label className="text-zinc-600 text-[7.2px] font-semibold block mb-0.5">Postal Code *</label>
+                            <label className="text-zinc-600 text-[10px] font-semibold block mb-0.5">Postal Code *</label>
                             <input type="text" className="input-field w-full h-6 text-[8px]" value={formData.newVendorAddress.postalCode} onChange={(e) => setFormData(prev => ({ ...prev, newVendorAddress: { ...prev.newVendorAddress, postalCode: e.target.value } }))} required={formData.saveNewVendorAddress} />
                           </div>
                           <div>
-                            <label className="text-zinc-600 text-[7.2px] font-semibold block mb-0.5">Country *</label>
+                            <label className="text-zinc-600 text-[10px] font-semibold block mb-0.5">Country *</label>
                             <input type="text" className="input-field w-full h-6 text-[8px]" value={formData.newVendorAddress.country} onChange={(e) => setFormData(prev => ({ ...prev, newVendorAddress: { ...prev.newVendorAddress, country: e.target.value } }))} required={formData.saveNewVendorAddress} />
                           </div>
                         </div>
@@ -992,19 +992,19 @@ export default function APInvoiceFormModal({ isOpen, onClose, onSubmit, initialD
                     <div className="grid grid-cols-2 gap-2 pt-1">
                       <div>
                         <label className="text-[8px] font-semibold text-zinc-700 block mb-1 truncate">Input CGST A/C</label>
-                        <ComboBox name="inputCgstAccountId" value={formData.inputCgstAccountId} onChange={(val) => handleChange({ target: { name: 'inputCgstAccountId', value: val } })} options={cgstAccountOptions} placeholder="Search account..." inputClassName="w-full h-8 pl-8 pr-2 bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-md text-[8.8px] hover:border-zinc-300 focus:border-zinc-400 outline-none" onCreateClick={(searchTerm) => { setAccountSearchTerm(searchTerm); setActiveAccountTarget('cgst'); setIsAddAccountOpen(true); }} createSubtext="Add as new account" />
+                        <ComboBox name="inputCgstAccountId" value={formData.inputCgstAccountId} onChange={(val) => handleChange({ target: { name: 'inputCgstAccountId', value: val } })} options={cgstAccountOptions} placeholder="Search account..." inputClassName="w-full h-8 pl-8 pr-2 bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-md text-[10px] hover:border-zinc-300 focus:border-zinc-400 outline-none" onCreateClick={(searchTerm) => { setAccountSearchTerm(searchTerm); setActiveAccountTarget('cgst'); setIsAddAccountOpen(true); }} createSubtext="Add as new account" />
                       </div>
                       <div>
                         <label className="text-[8px] font-semibold text-zinc-700 block mb-1 truncate">Input SGST A/C</label>
-                        <ComboBox name="inputSgstAccountId" value={formData.inputSgstAccountId} onChange={(val) => handleChange({ target: { name: 'inputSgstAccountId', value: val } })} options={sgstAccountOptions} placeholder="Search account..." inputClassName="w-full h-8 pl-8 pr-2 bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-md text-[8.8px] hover:border-zinc-300 focus:border-zinc-400 outline-none" onCreateClick={(searchTerm) => { setAccountSearchTerm(searchTerm); setActiveAccountTarget('sgst'); setIsAddAccountOpen(true); }} createSubtext="Add as new account" />
+                        <ComboBox name="inputSgstAccountId" value={formData.inputSgstAccountId} onChange={(val) => handleChange({ target: { name: 'inputSgstAccountId', value: val } })} options={sgstAccountOptions} placeholder="Search account..." inputClassName="w-full h-8 pl-8 pr-2 bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-md text-[10px] hover:border-zinc-300 focus:border-zinc-400 outline-none" onCreateClick={(searchTerm) => { setAccountSearchTerm(searchTerm); setActiveAccountTarget('sgst'); setIsAddAccountOpen(true); }} createSubtext="Add as new account" />
                       </div>
                       <div>
                         <label className="text-[8px] font-semibold text-zinc-700 block mb-1 truncate">Input IGST A/C</label>
-                        <ComboBox name="inputIgstAccountId" value={formData.inputIgstAccountId} onChange={(val) => handleChange({ target: { name: 'inputIgstAccountId', value: val } })} options={igstAccountOptions} placeholder="Search account..." inputClassName="w-full h-8 pl-8 pr-2 bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-md text-[8.8px] hover:border-zinc-300 focus:border-zinc-400 outline-none" onCreateClick={(searchTerm) => { setAccountSearchTerm(searchTerm); setActiveAccountTarget('igst'); setIsAddAccountOpen(true); }} createSubtext="Add as new account" />
+                        <ComboBox name="inputIgstAccountId" value={formData.inputIgstAccountId} onChange={(val) => handleChange({ target: { name: 'inputIgstAccountId', value: val } })} options={igstAccountOptions} placeholder="Search account..." inputClassName="w-full h-8 pl-8 pr-2 bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-md text-[10px] hover:border-zinc-300 focus:border-zinc-400 outline-none" onCreateClick={(searchTerm) => { setAccountSearchTerm(searchTerm); setActiveAccountTarget('igst'); setIsAddAccountOpen(true); }} createSubtext="Add as new account" />
                       </div>
                       <div>
                         <label className="text-[8px] font-semibold text-zinc-700 block mb-1 truncate">TDS Amount</label>
-                        <input type="number" step="0.01" name="tdsAmount" value={formData.tdsAmount} onChange={handleChange} className="input-field w-full h-8 text-[8.8px]" />
+                        <input type="number" step="0.01" name="tdsAmount" value={formData.tdsAmount} onChange={handleChange} className="input-field w-full h-8 text-[10px]" />
                       </div>
                     </div>
                   </div>
@@ -1017,26 +1017,26 @@ export default function APInvoiceFormModal({ isOpen, onClose, onSubmit, initialD
                     <div className="space-y-2 pt-1">
                       <div>
                         <label className="text-[8px] font-semibold text-zinc-700 block mb-1">Invoice No</label>
-                        <input type="text" name="invoiceNo" value={formData.invoiceNo} onChange={handleChange} className="input-field w-full h-8 text-[8.8px]" placeholder="Auto-generated if left blank" />
+                        <input type="text" name="invoiceNo" value={formData.invoiceNo} onChange={handleChange} className="input-field w-full h-8 text-[10px]" placeholder="Auto-generated if left blank" />
                       </div>
                       <div className="grid grid-cols-2 gap-2">
                         <div>
                           <label className="text-[8px] font-semibold text-zinc-700 block mb-1">Invoice Date *</label>
-                          <input type="date" name="invoiceDate" value={formData.invoiceDate} onChange={handleChange} className="input-field w-full h-8 text-[8.8px]" required />
+                          <input type="date" name="invoiceDate" value={formData.invoiceDate} onChange={handleChange} className="input-field w-full h-8 text-[10px]" required />
                         </div>
                         <div>
                           <label className="text-[8px] font-semibold text-zinc-700 block mb-1">Due Date *</label>
-                          <input type="date" name="dueDate" value={formData.dueDate} onChange={handleChange} className="input-field w-full h-8 text-[8.8px]" required />
+                          <input type="date" name="dueDate" value={formData.dueDate} onChange={handleChange} className="input-field w-full h-8 text-[10px]" required />
                         </div>
                       </div>
                       <div className="grid grid-cols-2 gap-2">
                         <div>
                           <label className="text-[8px] font-semibold text-zinc-700 block mb-1">Currency *</label>
-                          <input type="text" name="invoiceCurrency" value={formData.invoiceCurrency} onChange={handleChange} className="input-field w-full h-8 text-[8.8px]" required />
+                          <input type="text" name="invoiceCurrency" value={formData.invoiceCurrency} onChange={handleChange} className="input-field w-full h-8 text-[10px]" required />
                         </div>
                         <div>
                           <label className="text-[8px] font-semibold text-zinc-700 block mb-1">Exchange Rate</label>
-                          <input type="number" step="0.000001" min="0.000001" name="exchangeRate" value={formData.exchangeRate} onChange={handleChange} className="input-field w-full h-8 text-[8.8px]" required />
+                          <input type="number" step="0.000001" min="0.000001" name="exchangeRate" value={formData.exchangeRate} onChange={handleChange} className="input-field w-full h-8 text-[10px]" required />
                         </div>
                       </div>
                     </div>
@@ -1049,7 +1049,7 @@ export default function APInvoiceFormModal({ isOpen, onClose, onSubmit, initialD
                     </div>
                     <textarea
                       name="notes"
-                      className="input-field w-full h-[48px] min-h-[48px] max-h-[48px] resize-none text-[8.8px] p-1.5 rounded-md border border-zinc-200 focus:ring-1 focus:ring-zinc-900/10 focus:border-zinc-400 bg-white dark:bg-surface-dark dark:text-zinc-100"
+                      className="input-field w-full h-[48px] min-h-[48px] max-h-[48px] resize-none text-[10px] p-1.5 rounded-md border border-zinc-200 focus:ring-1 focus:ring-zinc-900/10 focus:border-zinc-400 bg-white dark:bg-surface-dark dark:text-zinc-100"
                       value={formData.notes}
                       onChange={handleChange}
                       placeholder="Additional notes or payment terms..."
@@ -1065,7 +1065,7 @@ export default function APInvoiceFormModal({ isOpen, onClose, onSubmit, initialD
                 <div className="px-4 py-2.5 bg-zinc-50/80 border-b border-zinc-200 flex justify-between items-center flex-none sticky top-0 z-20">
                   <div className="flex items-center gap-2">
                     <h3 className="text-xs font-bold text-zinc-800 uppercase tracking-wider">Items</h3>
-                    <span className="text-[8.8px] font-medium text-zinc-500 dark:text-zinc-400 bg-white dark:bg-surface-dark px-2 py-0.5 rounded-full border border-zinc-200 dark:border-border-dark">
+                    <span className="text-[10px] font-medium text-zinc-500 dark:text-zinc-400 bg-white dark:bg-surface-dark px-2 py-0.5 rounded-full border border-zinc-200 dark:border-border-dark">
                       {items.length} {items.length === 1 ? 'item' : 'items'}
                     </span>
                   </div>
@@ -1082,17 +1082,17 @@ export default function APInvoiceFormModal({ isOpen, onClose, onSubmit, initialD
                 {/* Items Table Header */}
                 <div className="w-full text-left bg-zinc-100 text-zinc-600 border-b border-zinc-200 sticky top-[36px] z-10 flex-none pr-1">
                   <div className="w-full min-w-0 p-2" style={gridStyle}>
-                    <div className="font-semibold truncate text-[8.8px] min-w-0 max-w-full">Type *</div>
-                    <div className="font-semibold truncate text-[8.8px] min-w-0 max-w-full">Product / Expense Details *</div>
-                    <div className="font-semibold truncate text-[8.8px] min-w-0 max-w-full">HSN/SAC</div>
-                    <div className="font-semibold truncate text-[8.8px] min-w-0 max-w-full">Account / Warehouse *</div>
-                    <div className="font-semibold truncate text-[8.8px] min-w-0 max-w-full">Location</div>
-                    <div className="font-semibold text-center truncate text-[8.8px] min-w-0 max-w-full">Qty *</div>
-                    <div className="font-semibold text-center truncate text-[8.8px] min-w-0 max-w-full">UOM</div>
-                    <div className="font-semibold text-right truncate text-[8.8px] min-w-0 max-w-full">Price *</div>
-                    <div className="font-semibold text-center truncate text-[8.8px] min-w-0 max-w-full">Tax %</div>
-                    <div className="font-semibold text-right truncate text-[8.8px] min-w-0 max-w-full">Total</div>
-                    <div className="font-semibold text-center truncate text-[8.8px] min-w-0 max-w-full">Action</div>
+                    <div className="font-semibold truncate text-[10px] min-w-0 max-w-full">Type *</div>
+                    <div className="font-semibold truncate text-[10px] min-w-0 max-w-full">Product / Expense Details *</div>
+                    <div className="font-semibold truncate text-[10px] min-w-0 max-w-full">HSN/SAC</div>
+                    <div className="font-semibold truncate text-[10px] min-w-0 max-w-full">Account / Warehouse *</div>
+                    <div className="font-semibold truncate text-[10px] min-w-0 max-w-full">Location</div>
+                    <div className="font-semibold text-center truncate text-[10px] min-w-0 max-w-full">Qty *</div>
+                    <div className="font-semibold text-center truncate text-[10px] min-w-0 max-w-full">UOM</div>
+                    <div className="font-semibold text-right truncate text-[10px] min-w-0 max-w-full">Price *</div>
+                    <div className="font-semibold text-center truncate text-[10px] min-w-0 max-w-full">Tax %</div>
+                    <div className="font-semibold text-right truncate text-[10px] min-w-0 max-w-full">Total</div>
+                    <div className="font-semibold text-center truncate text-[10px] min-w-0 max-w-full">Action</div>
                   </div>
                 </div>
 
@@ -1131,14 +1131,14 @@ export default function APInvoiceFormModal({ isOpen, onClose, onSubmit, initialD
                     </div>
 
                     <div className="space-y-2">
-                      <div className="flex justify-between items-center text-[9.6px]">
+                      <div className="flex justify-between items-center text-[11px]">
                         <span className="text-zinc-600 font-medium">Subtotal</span>
                         <span className="font-semibold text-zinc-800">
                           {new Intl.NumberFormat('en-IN', { style: 'currency', currency: formData.invoiceCurrency || 'INR' }).format(financials.subtotal)}
                         </span>
                       </div>
 
-                      <div className="flex justify-between items-center text-[9.6px]">
+                      <div className="flex justify-between items-center text-[11px]">
                         <span className="text-zinc-600 font-medium">Tax Amount</span>
                         <span className="text-zinc-800 font-semibold">
                           {new Intl.NumberFormat('en-IN', { style: 'currency', currency: formData.invoiceCurrency || 'INR' }).format(financials.taxAmount)}
@@ -1146,7 +1146,7 @@ export default function APInvoiceFormModal({ isOpen, onClose, onSubmit, initialD
                       </div>
 
                       {formData.tdsAmount > 0 && (
-                        <div className="flex justify-between items-center text-[9.6px]">
+                        <div className="flex justify-between items-center text-[11px]">
                           <span className="text-rose-600 font-medium">Less: TDS</span>
                           <span className="text-rose-600 font-semibold">
                             -{new Intl.NumberFormat('en-IN', { style: 'currency', currency: formData.invoiceCurrency || 'INR' }).format(formData.tdsAmount)}
@@ -1156,7 +1156,7 @@ export default function APInvoiceFormModal({ isOpen, onClose, onSubmit, initialD
 
                       <div className="pt-2.5 border-t border-zinc-200 flex justify-between items-center">
                         <span className="text-sm font-bold text-zinc-900">Total Amount</span>
-                        <span className="text-base font-black text-primary">
+                        <span className="text-base font-bold text-primary">
                           {new Intl.NumberFormat('en-IN', { style: 'currency', currency: formData.invoiceCurrency || 'INR' }).format(financials.totalAmount)}
                         </span>
                       </div>
@@ -1172,7 +1172,7 @@ export default function APInvoiceFormModal({ isOpen, onClose, onSubmit, initialD
             <div className="flex items-center gap-6 px-2">
               {!initialData && (
                 <>
-                  <label className="flex items-center gap-2 text-[10.4px] font-semibold text-zinc-700 cursor-pointer hover:text-zinc-900 transition-colors">
+                  <label className="flex items-center gap-2 text-xs font-semibold text-zinc-700 cursor-pointer hover:text-zinc-900 transition-colors">
                     <input
                       type="checkbox"
                       className="w-4 h-4 rounded border-zinc-300 text-primary focus:ring-primary focus:ring-offset-0 transition-colors cursor-pointer"
@@ -1181,7 +1181,7 @@ export default function APInvoiceFormModal({ isOpen, onClose, onSubmit, initialD
                     />
                     Download PDF
                   </label>
-                  <label className="flex items-center gap-2 text-[10.4px] font-semibold text-zinc-700 cursor-pointer hover:text-zinc-900 transition-colors">
+                  <label className="flex items-center gap-2 text-xs font-semibold text-zinc-700 cursor-pointer hover:text-zinc-900 transition-colors">
                     <input
                       type="checkbox"
                       className="w-4 h-4 rounded border-zinc-300 text-primary focus:ring-primary focus:ring-offset-0 transition-colors cursor-pointer"
@@ -1195,7 +1195,7 @@ export default function APInvoiceFormModal({ isOpen, onClose, onSubmit, initialD
               
               <button
                 type="button"
-                className="flex items-center gap-2 text-[10.4px] font-semibold text-zinc-700 cursor-pointer hover:text-zinc-900 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                className="flex items-center gap-2 text-xs font-semibold text-zinc-700 cursor-pointer hover:text-zinc-900 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                 onClick={() => {
                   setDownloadPdfFlag(true);
                   handleSubmitForm({ preventDefault: () => {} });
@@ -1246,7 +1246,7 @@ export default function APInvoiceFormModal({ isOpen, onClose, onSubmit, initialD
       {/* Embedded Item Creation Modal */}
       {isAddItemOpen && (
         <div className="fixed inset-0 z-[400] flex items-center justify-center bg-zinc-900/60 backdrop-blur-sm p-4">
-          <div className="bg-white dark:bg-card-dark w-full max-w-2xl h-[95vh] max-h-[95vh] rounded-xl shadow-2xl flex flex-col overflow-hidden animate-in zoom-in-95 duration-200 border border-zinc-200 dark:border-border-dark">
+          <div className="bg-white dark:bg-card-dark w-full max-w-2xl h-[95vh] max-h-[95vh] rounded-xl shadow-sm flex flex-col overflow-hidden animate-in zoom-in-95 duration-200 border border-zinc-200 dark:border-border-dark">
             <div className="flex justify-between items-center px-5 py-4 border-b border-zinc-200 bg-zinc-50/80 shrink-0">
               <div className="flex items-center gap-2">
                 <div className="w-8 h-8 rounded-lg bg-zinc-100 flex items-center justify-center border border-zinc-200 text-zinc-700">

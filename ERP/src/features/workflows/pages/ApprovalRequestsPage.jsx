@@ -126,7 +126,7 @@ export default function ApprovalRequestsPage() {
   };
 
   return (
-    <div className="animate-fade-in h-full overflow-y-auto p-4 sm:p-6 space-y-4 pb-8">
+    <div className="animate-fade-in h-full overflow-y-auto p-0 space-y-0 pb-0 bg-[var(--color-surface)] flex flex-col">
       <PageHeader
         title="Approval Requests"
         description="Review pending workflow tasks assigned to this company."
@@ -139,8 +139,8 @@ export default function ApprovalRequestsPage() {
         }}
       />
 
-      <div className="rounded-xl border border-zinc-200 dark:border-border-dark bg-white dark:bg-card-dark shadow-sm">
-        <div className="flex flex-col gap-3 border-b border-zinc-200 dark:border-border-dark p-4 sm:flex-row sm:items-center sm:justify-between">
+      <div className="rounded-none border-b border-[var(--color-border)] bg-[var(--color-surface)] flex-1 flex flex-col">
+        <div className="flex flex-col gap-3 border-b border-[var(--color-border)] p-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex flex-1 flex-col sm:flex-row items-stretch sm:items-center gap-2.5 max-w-lg">
             <div className="flex-1 min-w-[200px]">
               <SearchInput
