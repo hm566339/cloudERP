@@ -1,5 +1,6 @@
 package com.erp.crm.modules.lead.service.serviceImpl;
 
+import com.erp.crm.common.exception.BusinessValidationException;
 import com.erp.crm.common.exception.ConflictException;
 import com.erp.crm.common.exception.ResourceNotFoundException;
 import com.erp.crm.common.util.PhoneUtils;
@@ -103,6 +104,12 @@ public class CrmLeadServiceImpl implements CrmLeadService {
 
     @Autowired(required = false)
     private CrmCampaignRepository campaignRepository;
+
+    @Autowired(required = false)
+    private org.springframework.web.client.RestClient restClient;
+
+    @Autowired(required = false)
+    private com.fasterxml.jackson.databind.ObjectMapper objectMapper;
 
     @Override
     public LeadResponse createLead(LeadCreateRequest request, UUID requestCompanyId) {
@@ -491,20 +498,44 @@ public class CrmLeadServiceImpl implements CrmLeadService {
     @Override
     public LeadResponse assignLead(UUID id, LeadAssignRequest request, UUID requestCompanyId) {
         UUID companyId = TenantUtils.resolveCompanyId(requestCompanyId);
+        if (request == null) {
+            throw new BusinessValidationException("Assignment request data is required");
+        }
+
+        UUID effectivePoolId = request.getEffectivePoolId();
+        if (request.getTargetUserId() == null && effectivePoolId == null) {
+            throw new BusinessValidationException("Either Target User ID or Round-Robin Pool ID is required");
+        }
+
         CrmLead lead = leadRepository.findByCompanyIdAndIdAndIsDeletedFalse(companyId, id)
                 .orElseThrow(() -> new ResourceNotFoundException("Lead not found with id: " + id));
 
+        UUID resolvedUserId;
+        String assignmentMethod;
+        if (request.getTargetUserId() != null) {
+            resolvedUserId = request.getTargetUserId();
+            assignmentMethod = "MANUAL";
+        } else {
+            if (roundRobinAssignmentService == null) {
+                throw new BusinessValidationException("Round-Robin assignment service is not available");
+            }
+            resolvedUserId = roundRobinAssignmentService.getNextAssignee(companyId, effectivePoolId)
+                    .orElseThrow(() -> new BusinessValidationException(
+                            "Selected Round-Robin pool has no active available members"));
+            assignmentMethod = "ROUND_ROBIN";
+        }
+
         UUID fromUser = lead.getOwnerUserId();
-        lead.setOwnerUserId(request.getTargetUserId());
+        lead.setOwnerUserId(resolvedUserId);
         lead.setAssignedAt(LocalDateTime.now());
 
         assignmentHistoryRepository.save(CrmLeadAssignmentHistory.builder()
                 .companyId(companyId)
                 .leadId(lead.getId())
                 .fromUserId(fromUser)
-                .toUserId(request.getTargetUserId())
+                .toUserId(resolvedUserId)
                 .assignedByUserId(TenantUtils.getCurrentUserId())
-                .assignmentMethod("MANUAL")
+                .assignmentMethod(assignmentMethod)
                 .reason(request.getReason())
                 .build());
 
@@ -845,6 +876,23 @@ public class CrmLeadServiceImpl implements CrmLeadService {
         if (currentUserDisplay == null || currentUserDisplay.isBlank()) {
             currentUserDisplay = CurrentUserContext.getUsername();
         }
+        final String finalCurrentUserDisplay = currentUserDisplay;
+
+        Set<UUID> ownerIds = new HashSet<>();
+        UUID sampleCompanyId = null;
+        for (CrmLead l : leads) {
+            if (l.getOwnerUserId() != null) {
+                ownerIds.add(l.getOwnerUserId());
+            }
+            if (sampleCompanyId == null && l.getCompanyId() != null) {
+                sampleCompanyId = l.getCompanyId();
+            }
+        }
+        boolean needsExternalOwnerLookup = ownerIds.stream()
+                .anyMatch(uid -> !uid.equals(currentUserId) || finalCurrentUserDisplay == null || finalCurrentUserDisplay.isBlank());
+        Map<UUID, String> ownerNameMap = needsExternalOwnerLookup
+                ? resolveCompanyUserDisplayNames(sampleCompanyId)
+                : Collections.emptyMap();
 
         List<LeadResponse> responses = new ArrayList<>(leads.size());
         for (CrmLead lead : leads) {
@@ -883,9 +931,15 @@ public class CrmLeadServiceImpl implements CrmLeadService {
                 response.setCampaignName(lead.getUtmCampaign());
             }
 
-            if (lead.getOwnerUserId() != null && lead.getOwnerUserId().equals(currentUserId)
-                    && currentUserDisplay != null && !currentUserDisplay.isBlank()) {
-                response.setOwnerUsername(currentUserDisplay);
+            if (lead.getOwnerUserId() != null) {
+                String resolvedOwnerName = ownerNameMap.get(lead.getOwnerUserId());
+                if ((resolvedOwnerName == null || resolvedOwnerName.isBlank())
+                        && lead.getOwnerUserId().equals(currentUserId)) {
+                    resolvedOwnerName = currentUserDisplay;
+                }
+                if (resolvedOwnerName != null && !resolvedOwnerName.isBlank()) {
+                    response.setOwnerUsername(resolvedOwnerName);
+                }
             }
 
             if (lead.getConvertedAccountId() != null && accountMap.containsKey(lead.getConvertedAccountId())) {
@@ -904,6 +958,72 @@ public class CrmLeadServiceImpl implements CrmLeadService {
             responses.add(response);
         }
         return responses;
+    }
+
+    private Map<UUID, String> resolveCompanyUserDisplayNames(UUID companyId) {
+        if (restClient == null || companyId == null) {
+            return Collections.emptyMap();
+        }
+        try {
+            var attrs = org.springframework.web.context.request.RequestContextHolder.getRequestAttributes();
+            if (!(attrs instanceof org.springframework.web.context.request.ServletRequestAttributes servletAttrs)) {
+                return Collections.emptyMap();
+            }
+            jakarta.servlet.http.HttpServletRequest httpReq = servletAttrs.getRequest();
+            String authHeader = httpReq.getHeader("Authorization");
+            String cookieHeader = httpReq.getHeader("Cookie");
+            if ((authHeader == null || authHeader.isBlank()) && (cookieHeader == null || cookieHeader.isBlank())) {
+                return Collections.emptyMap();
+            }
+
+            var reqSpec = restClient.get()
+                    .uri("/api/sso/user/company/{companyId}?page=0&pageSize=200", companyId)
+                    .header("X-Company-Id", companyId.toString());
+            if (authHeader != null && !authHeader.isBlank()) {
+                reqSpec = reqSpec.header("Authorization", authHeader);
+            }
+            if (cookieHeader != null && !cookieHeader.isBlank()) {
+                reqSpec = reqSpec.header("Cookie", cookieHeader);
+            }
+            String body = reqSpec.retrieve().body(String.class);
+            if (body == null || body.isBlank()) {
+                return Collections.emptyMap();
+            }
+            com.fasterxml.jackson.databind.ObjectMapper mapper = objectMapper != null
+                    ? objectMapper
+                    : new com.fasterxml.jackson.databind.ObjectMapper();
+            com.fasterxml.jackson.databind.JsonNode root = mapper.readTree(body);
+            com.fasterxml.jackson.databind.JsonNode dataNode = root.path("data");
+            com.fasterxml.jackson.databind.JsonNode listNode = dataNode.isArray()
+                    ? dataNode
+                    : (dataNode.has("content") ? dataNode.get("content") : dataNode.path("users"));
+            if (!listNode.isArray()) {
+                return Collections.emptyMap();
+            }
+
+            Map<UUID, String> map = new HashMap<>();
+            for (com.fasterxml.jackson.databind.JsonNode u : listNode) {
+                String idStr = u.path("id").asText(null);
+                if (idStr == null || idStr.isBlank()) {
+                    continue;
+                }
+                try {
+                    UUID uid = UUID.fromString(idStr.trim());
+                    String fullName = u.path("fullName").asText("").trim();
+                    String username = u.path("username").asText("").trim();
+                    String email = u.path("email").asText("").trim();
+                    String display = !fullName.isBlank() ? fullName : (!username.isBlank() ? username : email);
+                    if (!display.isBlank()) {
+                        map.put(uid, display);
+                    }
+                } catch (IllegalArgumentException ignored) {
+                }
+            }
+            return map;
+        } catch (Exception e) {
+            log.debug("Non-blocking user display name lookup skipped for company [{}]: {}", companyId, e.getMessage());
+            return Collections.emptyMap();
+        }
     }
 
     private String friendlyProviderName(IntegrationProviderCode code) {

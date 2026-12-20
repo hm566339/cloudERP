@@ -66,10 +66,16 @@ export const crmApiSlice = baseApi.injectEndpoints({
     }),
 
     assignLead: builder.mutation({
-      query: ({ id, targetUserId, reason, companyId }) => ({
+      query: ({ id, targetUserId, poolId, reason, companyId }) => ({
         url: `/api/crm/leads/${id}/assign`,
         method: 'POST',
-        data: { data: { targetUserId, reason } },
+        data: {
+          data: {
+            ...(targetUserId ? { targetUserId } : {}),
+            ...(poolId ? { poolId } : {}),
+            reason,
+          },
+        },
         headers: companyId ? { 'X-Company-Id': companyId } : undefined,
       }),
       invalidatesTags: (result, error, { id }) => [{ type: 'CRM_LEADS', id }, 'CRM_LEADS'],
