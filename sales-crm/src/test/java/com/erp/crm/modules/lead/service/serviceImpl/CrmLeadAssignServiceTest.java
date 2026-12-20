@@ -5,6 +5,7 @@ import com.erp.crm.common.security.CurrentUserContext;
 import com.erp.crm.modules.automation.service.CrmAutomationEvaluatorService;
 import com.erp.crm.modules.automation.service.RoundRobinAssignmentService;
 import com.erp.crm.modules.lead.dto.request.LeadAssignRequest;
+import com.erp.crm.modules.lead.dto.request.LeadCreateRequest;
 import com.erp.crm.modules.lead.dto.response.LeadResponse;
 import com.erp.crm.modules.lead.entity.CrmLead;
 import com.erp.crm.modules.lead.entity.CrmLeadAssignmentHistory;
@@ -13,8 +14,10 @@ import com.erp.crm.modules.lead.repository.*;
 import com.erp.crm.modules.pipeline.repository.CrmOpportunityRepository;
 import com.erp.crm.modules.pipeline.repository.CrmPipelineStageRepository;
 import com.erp.crm.modules.pipeline.repository.CrmSalesPipelineRepository;
+import com.erp.crm.modules.setting.entity.CrmCompanySetting;
 import com.erp.crm.modules.setting.repository.CrmLeadSourceRepository;
 import com.erp.crm.modules.setting.repository.CrmLeadStatusRepository;
+import com.erp.crm.modules.setting.service.CrmSettingService;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -51,6 +54,7 @@ class CrmLeadAssignServiceTest {
     @Mock private LeadMapper leadMapper;
     @Mock private CrmAutomationEvaluatorService automationEvaluatorService;
     @Mock private RoundRobinAssignmentService roundRobinAssignmentService;
+    @Mock private CrmSettingService settingService;
 
     private CrmLeadServiceImpl leadService;
 
@@ -74,6 +78,7 @@ class CrmLeadAssignServiceTest {
                 automationEvaluatorService
         );
         ReflectionTestUtils.setField(leadService, "roundRobinAssignmentService", roundRobinAssignmentService);
+        ReflectionTestUtils.setField(leadService, "settingService", settingService);
     }
 
     @AfterEach
@@ -181,5 +186,49 @@ class CrmLeadAssignServiceTest {
         assertThatThrownBy(() -> leadService.assignLead(leadId, req, companyId))
                 .isInstanceOf(BusinessValidationException.class)
                 .hasMessageContaining("Either Target User ID or Round-Robin Pool ID is required");
+    }
+
+    @Test
+    void createLead_roundRobinEmptyPool_fallsBackToDefaultOwnerAndRecordsDefaultOwnerHistory() {
+        UUID companyId = UUID.randomUUID();
+        CurrentUserContext.setCompanyId(companyId);
+        UUID poolId = UUID.randomUUID();
+        UUID defaultOwner = UUID.randomUUID();
+        UUID leadId = UUID.randomUUID();
+
+        CrmCompanySetting setting = CrmCompanySetting.builder()
+                .autoAssignLeads(true)
+                .defaultRoundRobinPoolId(poolId)
+                .defaultOwnerUserId(defaultOwner)
+                .slaFirstResponseHours(4)
+                .build();
+
+        LeadCreateRequest req = LeadCreateRequest.builder()
+                .firstName("Amit")
+                .lastName("Sharma")
+                .routingPoolId(poolId)
+                .build();
+
+        CrmLead mappedLead = CrmLead.builder().firstName("Amit").lastName("Sharma").build();
+        when(leadMapper.toEntity(req)).thenReturn(mappedLead);
+        when(settingService.getCompanySetting(companyId)).thenReturn(setting);
+        when(roundRobinAssignmentService.getNextAssignee(companyId, poolId)).thenReturn(Optional.empty());
+        when(leadRepository.save(any(CrmLead.class))).thenAnswer(inv -> {
+            CrmLead l = inv.getArgument(0);
+            l.setId(leadId);
+            return l;
+        });
+        when(leadMapper.toResponse(any(CrmLead.class))).thenAnswer(inv -> {
+            CrmLead l = inv.getArgument(0);
+            return LeadResponse.builder().id(l.getId()).ownerUserId(l.getOwnerUserId()).build();
+        });
+
+        LeadResponse res = leadService.createLead(req, companyId);
+
+        assertThat(res.getOwnerUserId()).isEqualTo(defaultOwner);
+        ArgumentCaptor<CrmLeadAssignmentHistory> historyCaptor = ArgumentCaptor.forClass(CrmLeadAssignmentHistory.class);
+        verify(assignmentHistoryRepository).save(historyCaptor.capture());
+        assertThat(historyCaptor.getValue().getAssignmentMethod()).isEqualTo("DEFAULT_OWNER");
+        assertThat(historyCaptor.getValue().getToUserId()).isEqualTo(defaultOwner);
     }
 }

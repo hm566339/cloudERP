@@ -23,6 +23,8 @@ public class RoundRobinPoolResponse {
     private Boolean isSystemDefault;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
+    private Integer activeMemberCount;
+    private Boolean hasActiveMembers;
     private List<RoundRobinMemberResponse> members;
 
     @Getter

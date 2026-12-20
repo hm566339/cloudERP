@@ -179,6 +179,8 @@ public class CrmLeadServiceImpl implements CrmLeadService {
         }
 
         UUID currentUserId = TenantUtils.getCurrentUserId();
+        String initialAssignmentMethod = "CREATION_ASSIGN";
+        String initialAssignmentReason = "Initial assignment on lead creation";
         if (lead.getOwnerUserId() == null) {
             UUID assignedOwner = null;
             UUID targetPoolId = request.getRoutingPoolId() != null
@@ -186,20 +188,44 @@ public class CrmLeadServiceImpl implements CrmLeadService {
                     : (companySetting != null && Boolean.TRUE.equals(companySetting.getAutoAssignLeads())
                             ? companySetting.getDefaultRoundRobinPoolId()
                             : null);
+            boolean attemptedRoundRobin = false;
             if (targetPoolId != null && roundRobinAssignmentService != null) {
+                attemptedRoundRobin = true;
                 try {
                     assignedOwner = roundRobinAssignmentService
                             .getNextAssignee(companyId, targetPoolId)
                             .orElse(null);
+                    if (assignedOwner != null) {
+                        initialAssignmentMethod = "ROUND_ROBIN";
+                        initialAssignmentReason = "Auto-assigned via Round-Robin pool " + targetPoolId;
+                    } else {
+                        log.warn("Round-robin pool [{}] for company [{}] returned no active/available assignee (inactive, empty members, or daily capacity reached); falling back to defaultOwnerUserId/currentUserId.",
+                                targetPoolId, companyId);
+                    }
                 } catch (Exception e) {
-                    log.warn("Round-robin pool [{}] assignment failed for company [{}]: {}",
+                    log.warn("Round-robin pool [{}] assignment failed for company [{}]: {}; falling back to defaultOwnerUserId/currentUserId.",
                             targetPoolId, companyId, e.getMessage());
                 }
             }
-            if (assignedOwner == null && companySetting != null) {
+            if (assignedOwner == null && companySetting != null && companySetting.getDefaultOwnerUserId() != null) {
                 assignedOwner = companySetting.getDefaultOwnerUserId();
+                initialAssignmentMethod = "DEFAULT_OWNER";
+                initialAssignmentReason = attemptedRoundRobin
+                        ? "Fallback to company defaultOwnerUserId after Round-Robin pool returned no assignee"
+                        : "Assigned to company defaultOwnerUserId";
             }
-            lead.setOwnerUserId(assignedOwner != null ? assignedOwner : currentUserId);
+            if (assignedOwner == null && currentUserId != null) {
+                assignedOwner = currentUserId;
+                initialAssignmentReason = attemptedRoundRobin
+                        ? "Fallback to currentUserId after Round-Robin pool returned no assignee"
+                        : "Initial assignment to creator";
+            }
+            if (assignedOwner == null) {
+                log.warn("Lead [{}] for company [{}] created without an owner (targetPoolId={}, autoAssign={}, defaultOwnerUserId=null, currentUserId=null).",
+                        lead.getLeadCode(), companyId, targetPoolId,
+                        companySetting != null ? companySetting.getAutoAssignLeads() : null);
+            }
+            lead.setOwnerUserId(assignedOwner);
         }
 
         sanitizeLead(lead);
@@ -243,8 +269,8 @@ public class CrmLeadServiceImpl implements CrmLeadService {
                     .leadId(savedLead.getId())
                     .toUserId(savedLead.getOwnerUserId())
                     .assignedByUserId(currentUserId)
-                    .assignmentMethod("CREATION_ASSIGN")
-                    .reason("Initial assignment on lead creation")
+                    .assignmentMethod(initialAssignmentMethod)
+                    .reason(initialAssignmentReason)
                     .build());
         }
 

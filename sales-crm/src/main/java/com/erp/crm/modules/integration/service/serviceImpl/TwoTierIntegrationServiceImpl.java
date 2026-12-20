@@ -148,7 +148,7 @@ public class TwoTierIntegrationServiceImpl implements TwoTierIntegrationService 
         }
     }
 
-    private String httpGet(String urlString, int timeoutSeconds) {
+    protected String httpGet(String urlString, int timeoutSeconds) {
         HttpResponseData response = httpGetDetailed(urlString, timeoutSeconds);
         return response.isSuccess() ? response.body() : null;
     }
@@ -1387,6 +1387,17 @@ public class TwoTierIntegrationServiceImpl implements TwoTierIntegrationService 
             return 0;
         }
 
+        Map<String, Object> routingCfg = parseJsonToMap(entity.getRoutingConfigJson());
+        UUID poolId = null;
+        Object rawPoolId = routingCfg.get("poolId") != null ? routingCfg.get("poolId") : routingCfg.get("roundRobinPoolId");
+        if (rawPoolId != null && !String.valueOf(rawPoolId).isBlank()) {
+            try {
+                poolId = UUID.fromString(String.valueOf(rawPoolId).trim());
+            } catch (IllegalArgumentException ignored) {
+            }
+        }
+        Boolean autoQualify = routingCfg.get("autoQualify") instanceof Boolean b ? b : null;
+
         int count = 0;
         CurrentUserContext.setCompanyId(tenantId);
         try {
@@ -1426,6 +1437,8 @@ public class TwoTierIntegrationServiceImpl implements TwoTierIntegrationService 
                             .utmMedium("b2b_marketplace")
                             .tenantIntegrationId(entity.getId())
                             .leadSourceId(sourceId)
+                            .routingPoolId(poolId)
+                            .autoQualify(autoQualify)
                             .build();
 
                     leadService.createLead(leadReq, tenantId);

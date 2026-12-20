@@ -41,6 +41,23 @@ export default function LeadAssignModal({
 
   const { data: poolsData } = useGetCrmRoundRobinPoolsQuery(companyId, { skip: !isOpen });
   const pools = useMemo(() => toArray(poolsData), [poolsData]);
+  const selectedPool = useMemo(
+    () => pools.find((p) => p.id === selectedPoolId) || null,
+    [pools, selectedPoolId]
+  );
+  const selectedPoolActiveCount = useMemo(() => {
+    if (!selectedPool) return null;
+    if (typeof selectedPool.activeMemberCount === 'number') {
+      return selectedPool.activeMemberCount;
+    }
+    if (Array.isArray(selectedPool.members)) {
+      return selectedPool.members.filter((m) => m.isActive !== false).length;
+    }
+    return null;
+  }, [selectedPool]);
+  const selectedPoolHasNoActiveMembers =
+    Boolean(selectedPool) &&
+    (selectedPool.hasActiveMembers === false || selectedPoolActiveCount === 0);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -183,23 +200,43 @@ export default function LeadAssignModal({
             </Select>
           </FormField>
         ) : (
-          <FormField label="Select Routing Pool" required>
-            <Select
-              required
-              value={selectedPoolId}
-              onChange={(e) => {
-                setSelectedPoolId(e.target.value);
-                setErrorMsg(null);
-              }}
-            >
-              <option value="">Select pool...</option>
-              {pools.map((p) => (
-                <option key={p.id} value={p.id}>
-                  {p.poolName} ({p.routingStrategy})
-                </option>
-              ))}
-            </Select>
-          </FormField>
+          <div className="space-y-2">
+            <FormField label="Select Routing Pool" required>
+              <Select
+                required
+                value={selectedPoolId}
+                onChange={(e) => {
+                  setSelectedPoolId(e.target.value);
+                  setErrorMsg(null);
+                }}
+              >
+                <option value="">Select pool...</option>
+                {pools.map((p) => {
+                  const activeCount =
+                    typeof p.activeMemberCount === 'number'
+                      ? p.activeMemberCount
+                      : Array.isArray(p.members)
+                        ? p.members.filter((m) => m.isActive !== false).length
+                        : null;
+                  const countSuffix = activeCount !== null ? ` — ${activeCount} active` : '';
+                  return (
+                    <option key={p.id} value={p.id}>
+                      {p.poolName} ({p.routingStrategy}){countSuffix}
+                    </option>
+                  );
+                })}
+              </Select>
+            </FormField>
+
+            {selectedPoolHasNoActiveMembers && (
+              <div className="flex items-start gap-2 p-2.5 rounded-lg bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/50 text-xs text-amber-800 dark:text-amber-300">
+                <AlertCircle size={15} className="shrink-0 mt-0.5" />
+                <span>
+                  This Round-Robin pool currently has <strong>0 active members</strong>. Add sales reps to the pool in CRM Automation before assigning, or use Direct Assignee.
+                </span>
+              </div>
+            )}
+          </div>
         )}
 
         <FormField label="Reason / Assignment Remarks">

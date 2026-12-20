@@ -284,6 +284,9 @@ public class CrmAutomationServiceImpl implements CrmAutomationService {
                         .build())
                 .toList();
 
+        int activeMemberCount = (int) memberResponses.stream()
+                .filter(m -> Boolean.TRUE.equals(m.getIsActive()))
+                .count();
         return RoundRobinPoolResponse.builder()
                 .id(pool.getId())
                 .companyId(pool.getCompanyId())
@@ -295,6 +298,8 @@ public class CrmAutomationServiceImpl implements CrmAutomationService {
                 .isSystemDefault(pool.getIsSystemDefault())
                 .createdAt(pool.getCreatedAt())
                 .updatedAt(pool.getUpdatedAt())
+                .activeMemberCount(activeMemberCount)
+                .hasActiveMembers(activeMemberCount > 0)
                 .members(memberResponses)
                 .build();
     }
