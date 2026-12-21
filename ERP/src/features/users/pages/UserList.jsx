@@ -342,11 +342,11 @@ export default function UserList() {
   const handleUpdateUser = React.useCallback(async (formData) => {
     try {
       await updateUser(currentUser.id, {
-        empId: formData.empId,
-        username: formData.username,
-        email: formData.email,
-        fullName: formData.fullName,
-      });
+        empId: formData.empId != null ? String(formData.empId).trim() : '',
+        username: formData.username != null ? String(formData.username).trim() : '',
+        email: formData.email != null ? String(formData.email).trim() : '',
+        fullName: formData.fullName != null ? String(formData.fullName).trim() : '',
+      }, activeCompanyId);
 
       if (formData.accountStatus && formData.accountStatus !== currentUser.accountStatus) {
         await updateUserStatus(currentUser.id, formData.accountStatus);
@@ -361,9 +361,16 @@ export default function UserList() {
       fetchUsers();
     } catch (error) {
       console.error("Update user error:", error);
-      dispatch(addAlert({ type: "error", message: "Failed to update user" }));
+      const responseData = error?.response?.data;
+      const fieldErrs = responseData?.data;
+      const fieldMsg = fieldErrs && typeof fieldErrs === 'object'
+        ? Object.values(fieldErrs).join(', ')
+        : null;
+      const errMsg = fieldMsg || responseData?.message || error?.message || "Failed to update user";
+      dispatch(addAlert({ type: "error", message: errMsg }));
+      throw error;
     }
-  }, [currentUser, dispatch, fetchUsers]);
+  }, [currentUser, activeCompanyId, dispatch, fetchUsers]);
 
   const handleDelete = React.useCallback(async (id, userName) => {
     if (await confirmDialog({ message: `Are you sure you want to delete user: ${userName}?` })) {

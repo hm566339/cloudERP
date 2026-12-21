@@ -40,6 +40,12 @@ public interface SalesInvoiceItemRepository extends JpaRepository<SalesInvoiceIt
     List<SalesInvoiceItem> findBySalesInvoiceId(UUID salesInvoiceId);
 
     /**
+     * Batch-fetch active items for a page of sales invoices (avoids N+1 queries on list views)
+     */
+    @Query("SELECT i FROM SalesInvoiceItem i WHERE i.salesInvoice.id IN :invoiceIds AND (i.isDeleted = false OR i.isDeleted IS NULL)")
+    List<SalesInvoiceItem> findActiveBySalesInvoiceIds(@Param("invoiceIds") List<UUID> invoiceIds);
+
+    /**
      * Find items for a sales invoice with pagination
      */
     Page<SalesInvoiceItem> findBySalesInvoiceId(UUID salesInvoiceId, Pageable pageable);

@@ -65,8 +65,8 @@ public class InventoryStockServiceImpl implements InventoryStockService {
     public InventoryStock addStock(UUID productId, UUID warehouseId, UUID locationId, UUID batchId, BigDecimal quantity,
             BigDecimal unitCost, UUID companyId) {
         UUID company = TenantUtils.resolveCompanyId(companyId);
-        log.info("ABOUT TO UPDATE INVENTORY: productId={}, warehouseId={}, locationId={}, batchId={}, quantity={}, unitCost={}, companyId={}",
-                productId, warehouseId, locationId, batchId, quantity, unitCost, company);
+        log.info("Adding inventory stock: productId={}, warehouseId={}, locationId={}, batchId={}, quantity={}, companyId={}",
+                productId, warehouseId, locationId, batchId, quantity, company);
 
         if (quantity == null || quantity.compareTo(BigDecimal.ZERO) <= 0) {
             throw new BusinessValidationException("Quantity to add must be greater than zero");
@@ -74,33 +74,23 @@ public class InventoryStockServiceImpl implements InventoryStockService {
 
         validateEntities(productId, warehouseId, locationId, batchId, company);
 
-        log.info("[INVENTORY STOCK LOOKUP] Searching stock with pessimistic lock for productId: {}, warehouseId: {}, locationId: {}, batchId: {}, companyId: {}",
-                productId, warehouseId, locationId, batchId, company);
-
         var stockOpt = repository.findUniqueStockForUpdate(productId, warehouseId, locationId, batchId, company);
-        log.info("INVENTORY LOOKUP RESULT: present={}, stockId={}",
-                stockOpt.isPresent(), stockOpt.map(InventoryStock::getId).orElse(null));
 
         if (stockOpt.isPresent()) {
             var stock = stockOpt.get();
-            log.info("ABOUT TO UPDATE EXISTING INVENTORY: stockId={}, currentQuantity={}, currentAvailable={}, currentAvgCost={}",
-                    stock.getId(), stock.getQuantity(), stock.getAvailableQuantity(), stock.getAverageCost());
+            log.debug("Updating existing inventory stockId={}, currentQuantity={}, currentAvailable={}",
+                    stock.getId(), stock.getQuantity(), stock.getAvailableQuantity());
 
             applyStockAddition(stock, quantity, unitCost);
 
-            log.info("[INVENTORY STOCK INSERT / UPDATE] Performing UPDATE on inventory_stock id: {}, newQuantity: {}, newAvailable: {}, newAvgCost: {}, newStockValue: {}",
-                    stock.getId(), stock.getQuantity(), stock.getAvailableQuantity(), stock.getAverageCost(), stock.getStockValue());
-
             InventoryStock saved = repository.saveAndFlush(stock);
 
-            log.info("INVENTORY SAVE COMPLETE: updated stockId={}, version={}, resultingQuantity={}",
+            log.info("Inventory stock updated: stockId={}, version={}, resultingQuantity={}",
                     saved.getId(), saved.getVersion(), saved.getQuantity());
-            log.info("[STOCK-IN INVENTORY PROCESS COMPLETE] Stock IN completed for productId: {}, resultingQuantity: {}",
-                    productId, saved.getQuantity());
             return saved;
         } else {
-            log.info("ABOUT TO INSERT INVENTORY: productId={}, warehouseId={}, locationId={}, batchId={}, quantity={}, unitCost={}",
-                    productId, warehouseId, locationId, batchId, quantity, unitCost);
+            log.debug("Inserting new inventory stock: productId={}, warehouseId={}, locationId={}, batchId={}, quantity={}",
+                    productId, warehouseId, locationId, batchId, quantity);
 
             BigDecimal effectiveUnitPrice = (unitCost != null && unitCost.compareTo(BigDecimal.ZERO) >= 0) ? unitCost : BigDecimal.ZERO;
             BigDecimal stockValue = quantity.multiply(effectiveUnitPrice).setScale(4, RoundingMode.HALF_UP);

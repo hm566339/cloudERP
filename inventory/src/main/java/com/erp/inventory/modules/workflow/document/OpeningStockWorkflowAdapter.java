@@ -5,8 +5,10 @@ import com.erp.inventory.modules.openingstock.entity.OpeningStock;
 import com.erp.inventory.modules.openingstock.entity.OpeningStockLine;
 import com.erp.inventory.modules.openingstock.repository.OpeningStockLineRepository;
 import com.erp.inventory.modules.openingstock.repository.OpeningStockRepository;
+import com.erp.inventory.modules.openingstock.service.OpeningStockService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -24,6 +26,8 @@ public class OpeningStockWorkflowAdapter implements WorkflowDocumentAdapter {
 
     private final OpeningStockRepository repository;
     private final OpeningStockLineRepository lineRepository;
+    @Lazy
+    private final OpeningStockService openingStockService;
 
     @Override
     public String getDocumentType() {
@@ -94,42 +98,33 @@ public class OpeningStockWorkflowAdapter implements WorkflowDocumentAdapter {
         @Override
         @Transactional
         public void onWorkflowApproved() {
-            if ("APPROVED".equalsIgnoreCase(openingStock.getStatus())) {
-                log.info("Opening stock {} already approved, skipping duplicate callback", openingStock.getOpeningStockNo());
+            if ("APPROVED".equalsIgnoreCase(openingStock.getStatus()) && openingStock.getStockMovementId() != null) {
+                log.info("Opening stock {} already approved and posted, skipping duplicate callback", openingStock.getOpeningStockNo());
                 return;
             }
             log.info("Opening stock {} approved via workflow callback", openingStock.getOpeningStockNo());
-            openingStock.setStatus("APPROVED");
-            openingStock.setApprovedAt(LocalDateTime.now());
-            UUID currentUserId = CurrentUserContext.getUserId();
-            if (currentUserId != null) {
-                openingStock.setApprovedBy(currentUserId);
-            }
-            repository.save(openingStock);
+            openingStockService.postApprovedOpeningStock(openingStock.getId(), openingStock.getCompanyId());
         }
 
         @Override
         @Transactional
         public void onWorkflowRejected() {
             log.info("Opening stock {} rejected via workflow callback", openingStock.getOpeningStockNo());
-            openingStock.setStatus("REJECTED");
-            repository.save(openingStock);
+            openingStockService.reversePostedOpeningStock(openingStock.getId(), openingStock.getCompanyId(), "REJECTED");
         }
 
         @Override
         @Transactional
         public void onWorkflowCancelled() {
             log.info("Opening stock {} cancelled via workflow callback", openingStock.getOpeningStockNo());
-            openingStock.setStatus("CANCELLED");
-            repository.save(openingStock);
+            openingStockService.reversePostedOpeningStock(openingStock.getId(), openingStock.getCompanyId(), "CANCELLED");
         }
 
         @Override
         @Transactional
         public void onWorkflowReturned() {
             log.info("Opening stock {} returned via workflow callback", openingStock.getOpeningStockNo());
-            openingStock.setStatus("DRAFT");
-            repository.save(openingStock);
+            openingStockService.reversePostedOpeningStock(openingStock.getId(), openingStock.getCompanyId(), "DRAFT");
         }
     }
 }

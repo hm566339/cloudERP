@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 import java.util.UUID;
 import com.erp.inventory.common.dto.request.ApiRequest;
+import jakarta.validation.Valid;
 
 @RestController
 @RequestMapping("/api/inventory/opening-stocks")
@@ -24,7 +25,7 @@ public class OpeningStockController {
 
     @PostMapping
     public ResponseEntity<ApiResponse<OpeningStockResponse>> create(
-            @RequestBody ApiRequest<OpeningStockRequest> apiRequest,
+            @Valid @RequestBody ApiRequest<OpeningStockRequest> apiRequest,
             @RequestParam(required = false) UUID companyId) {
         OpeningStockResponse response = service.create(apiRequest.getData(), companyId);
         return ResponseEntity.ok(ApiResponse.success(response, "OpeningStock created successfully"));

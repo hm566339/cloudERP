@@ -139,9 +139,9 @@ export const adminFilters = {
     updateConfig: {
       fields: [
         { key: 'fullName', label: 'Full Name', type: 'text', required: true, pattern: '^[a-zA-Z\\s\'-]+$', title: 'Letters, spaces, hyphens, and apostrophes only' },
-        { key: 'username', label: 'Username', type: 'text', required: true },
-        { key: 'email', label: 'Email', type: 'text', required: true },
-        { key: 'empId', label: 'Employee ID', type: 'text', required: true },
+        { key: 'username', label: 'Username', type: 'text', required: true, pattern: '^[a-zA-Z0-9._@-]+$', title: 'Letters, numbers, dots, underscores, hyphens, and @' },
+        { key: 'email', label: 'Email', type: 'email', required: true },
+        { key: 'empId', label: 'Employee ID', type: 'text', required: false },
         { key: 'accountStatus', label: 'Account Status', type: 'select', options: [{label: 'ACTIVE', value: 'ACTIVE'}, {label: 'INACTIVE', value: 'INACTIVE'}, {label: 'BLOCKED', value: 'BLOCKED'}] },
         { key: 'emailStatus', label: 'Email Status', type: 'select', options: [{label: 'VERIFIED', value: 'VERIFIED'}, {label: 'UNVERIFIED', value: 'UNVERIFIED'}] },
       ]

@@ -17,6 +17,8 @@ public class OpeningStockFilterRequest {
     private List<UUID> ids;
     private String openingStockNo;
     private LocalDate openingDate;
+    private LocalDate fromDate;
+    private LocalDate toDate;
     private UUID warehouseId;
     private String status;
     private UUID stockMovementId;

@@ -80,8 +80,12 @@ public class UserController {
         @PutMapping("/{id}")
         public ResponseEntity<ResponseWrapper<UserResponse>> updateUser(
                         @PathVariable UUID id,
+                        @RequestParam(required = false) UUID companyId,
+                        @RequestHeader(value = "X-Company-Id", required = false) UUID headerCompanyId,
                         @Valid @RequestBody RequestWrapper<UpdateUserRequest> request) {
-                return ResponseEntity.ok(ResponseWrapper.success(userService.update(id, request.getData())));
+                UUID effectiveCompanyId = companyId != null ? companyId : headerCompanyId;
+                return ResponseEntity.ok(ResponseWrapper.success(
+                                userService.update(id, request.getData(), effectiveCompanyId)));
         }
 
         // DELETE /user/:id

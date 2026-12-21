@@ -988,10 +988,32 @@ public class UserServiceImpl implements UserService {
 
     @Override
     public UserResponse update(UUID userId, UpdateUserRequest request) {
+        return update(userId, request, null);
+    }
+
+    @Override
+    public UserResponse update(UUID userId, UpdateUserRequest request, UUID companyId) {
 
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new ResourceNotFoundException("User not found"));
         assertUserAccess(user);
+
+        if (companyId != null && !PlatformSecurityUtil.isElevatedAdmin()) {
+            boolean matchesPrimary = user.getCompany() != null && companyId.equals(user.getCompany().getId());
+            boolean matchesMemberAccess = false;
+            if (!matchesPrimary && user.getCompany() != null && user.getCompany().getOrganization() != null
+                    && organizationMemberRepository != null && memberCompanyAccessRepository != null) {
+                matchesMemberAccess = organizationMemberRepository
+                        .findByOrganization_IdAndUser_Id(user.getCompany().getOrganization().getId(), userId)
+                        .flatMap(m -> memberCompanyAccessRepository
+                                .findByOrganizationMember_IdAndCompany_Id(m.getId(), companyId))
+                        .map(a -> Boolean.TRUE.equals(a.getActive()))
+                        .orElse(false);
+            }
+            if (!matchesPrimary && !matchesMemberAccess) {
+                throw new ForbiddenException("Access denied: User does not belong to the selected company");
+            }
+        }
 
         if ("SYSTEM".equalsIgnoreCase(
                 user.getCompany().getCompanyCode())) {
@@ -1006,10 +1028,48 @@ public class UserServiceImpl implements UserService {
             return userMapper.toResponse(user);
         }
 
-        user.setEmpId(request.getEmpId());
-        user.setUsername(request.getUsername());
-        user.setFullName(request.getFullName());
-        user.setEmail(request.getEmail());
+        String trimmedUsername = request.getUsername() != null ? request.getUsername().trim() : "";
+        if (trimmedUsername.isBlank()) {
+            throw new BadRequestException("Username is required");
+        }
+        if (!trimmedUsername.equalsIgnoreCase(user.getUsername()) && user.getCompany() != null) {
+            userRepository.findByCompany_IdAndUsernameIgnoreCase(user.getCompany().getId(), trimmedUsername)
+                    .filter(existing -> !existing.getId().equals(userId))
+                    .ifPresent(existing -> {
+                        throw new DuplicateResourceException("Username already in use: " + trimmedUsername);
+                    });
+        }
+
+        String trimmedEmail = request.getEmail() != null ? request.getEmail().trim().toLowerCase() : "";
+        if (trimmedEmail.isBlank()) {
+            throw new BadRequestException("Email is required");
+        }
+        if (!trimmedEmail.equalsIgnoreCase(user.getEmail()) && user.getCompany() != null) {
+            userRepository.findByCompany_IdAndEmailIgnoreCase(user.getCompany().getId(), trimmedEmail)
+                    .filter(existing -> !existing.getId().equals(userId))
+                    .ifPresent(existing -> {
+                        throw new DuplicateResourceException("Email already in use: " + trimmedEmail);
+                    });
+        }
+
+        String trimmedEmpId = request.getEmpId() != null && !request.getEmpId().isBlank()
+                ? request.getEmpId().trim()
+                : null;
+
+        user.setEmpId(trimmedEmpId);
+        user.setUsername(trimmedUsername);
+        user.setFullName(request.getFullName().trim());
+        user.setEmail(trimmedEmail);
+        if (request.getNotes() != null) {
+            String trimmedNotes = request.getNotes().trim();
+            user.setNotes(trimmedNotes.isBlank() ? null : trimmedNotes);
+        }
+        if (request.getAccountStatus() != null && PlatformSecurityUtil.isOwnerOrAdmin()) {
+            user.setAccountStatus(request.getAccountStatus());
+        }
+        if (request.getEmailStatus() != null && PlatformSecurityUtil.isOwnerOrAdmin()) {
+            user.setEmailStatus(request.getEmailStatus());
+        }
 
         userRepository.save(user);
 

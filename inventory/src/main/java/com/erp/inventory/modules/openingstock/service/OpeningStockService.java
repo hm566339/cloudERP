@@ -15,4 +15,8 @@ public interface OpeningStockService {
     OpeningStockResponse getById(UUID id, UUID companyId);
 
     Page<OpeningStockResponse> getAll(OpeningStockFilterRequest filter, Pageable pageable, UUID companyId);
+
+    void postApprovedOpeningStock(UUID openingStockId, UUID companyId);
+
+    void reversePostedOpeningStock(UUID openingStockId, UUID companyId, String targetStatus);
 }

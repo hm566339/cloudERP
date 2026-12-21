@@ -64,9 +64,19 @@ export const createUser = async (companyId, module, payload) => {
   return response.data?.data || response.data;
 };
 
-export const updateUser = async (id, payload) => {
+export const updateUser = async (id, payload, companyId) => {
   validateUserFullName(payload?.fullName || payload?.name);
-  const response = await apiClient.put(`/api/sso/user/${id}`, { data: payload });
+  const sanitizedPayload = {
+    ...payload,
+    ...(payload?.fullName !== undefined ? { fullName: payload.fullName.trim() } : {}),
+    ...(payload?.username !== undefined ? { username: payload.username.trim() } : {}),
+    ...(payload?.email !== undefined ? { email: payload.email.trim() } : {}),
+    ...(payload?.empId !== undefined ? { empId: payload.empId ? String(payload.empId).trim() : '' } : {}),
+  };
+  const response = await apiClient.put(`/api/sso/user/${id}`, { data: sanitizedPayload }, {
+    params: companyId ? { companyId } : undefined,
+    headers: companyId ? { 'X-Company-Id': companyId } : undefined,
+  });
   return response.data?.data || response.data;
 };
 

@@ -104,6 +104,9 @@ public class SalesInvoiceServiceImpl implements SalesInvoiceService {
     @org.springframework.beans.factory.annotation.Autowired(required = false)
     private com.erp.account.modules.quotation.repository.QuotationRepository quotationRepository;
 
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    private com.erp.account.modules.salesinvoice.repository.SalesInvoiceItemRepository salesInvoiceItemRepository;
+
     @Override
     public SalesInvoiceResponse createInvoice(RequestWrapper<SalesInvoiceRequest> requestWrapper, UUID companyId) {
         SalesInvoiceRequest request = requestWrapper.unwrap();
@@ -869,8 +872,39 @@ public class SalesInvoiceServiceImpl implements SalesInvoiceService {
         Specification<SalesInvoice> spec = SalesInvoiceSpecification.getFilterSpecification(filter, resolvedCompanyId);
 
         Page<SalesInvoice> invoices = salesInvoiceRepository.findAll(spec, pageable);
+        List<SalesInvoice> content = invoices.getContent();
+        if (content.isEmpty()) {
+            return invoices.map(invoice -> enrichAndReturnResponse(salesInvoiceMapper.entityToResponse(invoice), invoice));
+        }
 
-        return invoices.map(invoice -> enrichAndReturnResponse(salesInvoiceMapper.entityToResponse(invoice), invoice));
+        List<UUID> invoiceIds = content.stream().map(SalesInvoice::getId).toList();
+        Map<UUID, List<SalesInvoiceItem>> itemsByInvoiceId = salesInvoiceItemRepository != null
+                ? salesInvoiceItemRepository
+                        .findActiveBySalesInvoiceIds(invoiceIds)
+                        .stream()
+                        .collect(Collectors.groupingBy(item -> item.getSalesInvoice().getId()))
+                : content.stream().collect(Collectors.toMap(
+                        SalesInvoice::getId,
+                        inv -> inv.getSalesInvoiceItems() == null ? List.of()
+                                : inv.getSalesInvoiceItems().stream()
+                                        .filter(item -> !Boolean.TRUE.equals(item.getIsDeleted()))
+                                        .toList()));
+
+        List<UUID> stateIds = content.stream()
+                .map(SalesInvoice::getPlaceOfSupplyStateId)
+                .filter(Objects::nonNull)
+                .distinct()
+                .toList();
+        Map<UUID, String> stateNameById = stateIds.isEmpty()
+                ? Map.of()
+                : gstStateCodeRepository.findAllById(stateIds).stream()
+                        .collect(Collectors.toMap(s -> s.getId(), s -> s.getStateName(), (a, b) -> a));
+
+        return invoices.map(invoice -> enrichAndReturnResponse(
+                salesInvoiceMapper.entityToResponse(invoice),
+                invoice,
+                itemsByInvoiceId.getOrDefault(invoice.getId(), List.of()),
+                stateNameById));
     }
 
     @Override
@@ -1654,6 +1688,18 @@ public class SalesInvoiceServiceImpl implements SalesInvoiceService {
      * Enriches response with additional calculated fields
      */
     private SalesInvoiceResponse enrichAndReturnResponse(SalesInvoiceResponse response, SalesInvoice invoice) {
+        List<SalesInvoiceItem> activeItems = invoice.getSalesInvoiceItems() == null ? List.of()
+                : invoice.getSalesInvoiceItems().stream()
+                        .filter(item -> !Boolean.TRUE.equals(item.getIsDeleted()))
+                        .toList();
+        return enrichAndReturnResponse(response, invoice, activeItems, null);
+    }
+
+    private SalesInvoiceResponse enrichAndReturnResponse(
+            SalesInvoiceResponse response,
+            SalesInvoice invoice,
+            List<SalesInvoiceItem> activeItems,
+            Map<UUID, String> stateNameById) {
         BigDecimal received = invoice.getReceivedAmount() != null ? invoice.getReceivedAmount() : BigDecimal.ZERO;
         BigDecimal total = invoice.getTotalAmount() != null ? invoice.getTotalAmount() : BigDecimal.ZERO;
         BigDecimal outstanding = invoice.getOutstandingAmount() != null ? invoice.getOutstandingAmount()
@@ -1680,13 +1726,11 @@ public class SalesInvoiceServiceImpl implements SalesInvoiceService {
             response.setPaymentPercentage(BigDecimal.ZERO);
         }
 
-        response.setItemCount(invoice.getSalesInvoiceItems() == null ? 0
-                : (int) invoice.getSalesInvoiceItems().stream()
-                        .filter(item -> !Boolean.TRUE.equals(item.getIsDeleted()))
-                        .count());
-        response.setCgstAmount(sumTaxComponent(invoice, SalesInvoiceItem::getCgstAmount));
-        response.setSgstAmount(sumTaxComponent(invoice, SalesInvoiceItem::getSgstAmount));
-        response.setIgstAmount(sumTaxComponent(invoice, SalesInvoiceItem::getIgstAmount));
+        List<SalesInvoiceItem> items = activeItems != null ? activeItems : List.of();
+        response.setItemCount(items.size());
+        response.setCgstAmount(sumTaxComponent(items, SalesInvoiceItem::getCgstAmount));
+        response.setSgstAmount(sumTaxComponent(items, SalesInvoiceItem::getSgstAmount));
+        response.setIgstAmount(sumTaxComponent(items, SalesInvoiceItem::getIgstAmount));
 
         // Effective overall tax rate percentage
         if (invoice.getSubtotal() != null && invoice.getSubtotal().compareTo(BigDecimal.ZERO) > 0
@@ -1697,8 +1741,15 @@ public class SalesInvoiceServiceImpl implements SalesInvoiceService {
         }
 
         if (invoice.getPlaceOfSupplyStateId() != null && response.getPlaceOfSupply() == null) {
-            gstStateCodeRepository.findById(invoice.getPlaceOfSupplyStateId())
-                    .ifPresent(state -> response.setPlaceOfSupply(state.getStateName()));
+            if (stateNameById != null) {
+                String stateName = stateNameById.get(invoice.getPlaceOfSupplyStateId());
+                if (stateName != null) {
+                    response.setPlaceOfSupply(stateName);
+                }
+            } else {
+                gstStateCodeRepository.findById(invoice.getPlaceOfSupplyStateId())
+                        .ifPresent(state -> response.setPlaceOfSupply(state.getStateName()));
+            }
         }
 
         return response;
@@ -1876,7 +1927,17 @@ public class SalesInvoiceServiceImpl implements SalesInvoiceService {
         if (invoice.getSalesInvoiceItems() == null) {
             return BigDecimal.ZERO.setScale(4, RoundingMode.HALF_UP);
         }
-        return invoice.getSalesInvoiceItems().stream()
+        return sumTaxComponent(invoice.getSalesInvoiceItems().stream()
+                .filter(item -> !Boolean.TRUE.equals(item.getIsDeleted()))
+                .toList(), extractor);
+    }
+
+    private BigDecimal sumTaxComponent(List<SalesInvoiceItem> items,
+            Function<SalesInvoiceItem, BigDecimal> extractor) {
+        if (items == null || items.isEmpty()) {
+            return BigDecimal.ZERO.setScale(4, RoundingMode.HALF_UP);
+        }
+        return items.stream()
                 .filter(item -> !Boolean.TRUE.equals(item.getIsDeleted()))
                 .map(extractor)
                 .filter(Objects::nonNull)

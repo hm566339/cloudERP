@@ -168,7 +168,7 @@ export default function UserCreateEditModal({
     } else if (!nameRegex.test(name.trim())) {
       errors.fullName = "Full Name should only contain letters, spaces, hyphens, and apostrophes (no special characters allowed)";
     }
-    if (!empId.trim()) errors.empId = "Employee ID is required";
+    if (!currentUser && !empId.trim()) errors.empId = "Employee ID is required";
     if (!username.trim()) errors.username = "Username is required";
     if (!email.trim()) errors.email = "Email address is required";
     if (!currentUser && !companyUUID && !rawCompanyId) errors.company = "Company selection is required";
@@ -189,11 +189,11 @@ export default function UserCreateEditModal({
     try {
       if (currentUser) {
         await updateUserMutation(currentUser.id, {
-          empId,
-          username,
-          email,
+          empId: empId.trim(),
+          username: username.trim(),
+          email: email.trim(),
           fullName: name.trim(),
-        });
+        }, companyUUID || rawCompanyId);
         dispatch(addAlert({ type: "success", message: `User "${name}" updated successfully` }));
       } else {
         // Ensure we have a valid UUID for companyId
@@ -232,7 +232,12 @@ export default function UserCreateEditModal({
         onClose();
       } catch (error) {
         console.error("User save error:", error);
-        const msg = error?.response?.data?.message || error?.message || `Request failed`;
+        const responseData = error?.response?.data;
+        const fieldErrs = responseData?.data;
+        const fieldMsg = fieldErrs && typeof fieldErrs === 'object'
+          ? Object.values(fieldErrs).join(', ')
+          : null;
+        const msg = fieldMsg || responseData?.message || error?.message || `Request failed`;
         setApiError(msg);
         dispatch(addAlert({ type: "error", message: msg }));
       } finally {

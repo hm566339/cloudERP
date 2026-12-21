@@ -1,14 +1,15 @@
 package com.erp.inventory.modules.openingstock.dto.request;
 
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotEmpty;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
 import lombok.Data;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotNull;
-import jakarta.validation.constraints.Size;
-import jakarta.validation.constraints.Min;
 
 @Data
 public class OpeningStockRequest {
@@ -19,11 +20,11 @@ public class OpeningStockRequest {
     @NotNull(message = "warehouseId is required")
     private UUID warehouseId;
     private String status;
+    @Valid
     @NotNull(message = "lines are required")
-    @Size(min = 1, message = "At least one line is required")
+    @NotEmpty(message = "At least one line is required")
     private List<OpeningStockLineRequest> lines;
     private String remarks;
-    @NotNull(message = "approvedBy is required")
     private UUID approvedBy;
     private LocalDateTime approvedAt;
 }

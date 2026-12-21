@@ -30,6 +30,10 @@ public interface UserService {
 
     UserResponse update(UUID userId, UpdateUserRequest request);
 
+    default UserResponse update(UUID userId, UpdateUserRequest request, UUID companyId) {
+        return update(userId, request);
+    }
+
     UserResponse updateStatus(UUID userId, AccountStatus status);
 
     void delete(UUID userId);
