@@ -3,6 +3,7 @@ package com.erp.auth_service.service.impl;
 import com.erp.auth_service.dto.platform.MemberCompanyRoleDto;
 import com.erp.auth_service.dto.platform.PlatformMemberSummaryResponse;
 import com.erp.auth_service.dto.request.InviteMemberRequest;
+import com.erp.auth_service.dto.request.UpdateOrgMemberRequest;
 import com.erp.auth_service.dto.response.AccessibleCompanyResponse;
 import com.erp.auth_service.dto.response.DefaultCompanyResponse;
 import com.erp.auth_service.dto.response.InviteMemberResponse;
@@ -12,6 +13,7 @@ import com.erp.auth_service.exception.ForbiddenException;
 import com.erp.auth_service.exception.ResourceNotFoundException;
 import com.erp.auth_service.model.*;
 import com.erp.auth_service.repository.*;
+import com.erp.auth_service.security.PlatformSecurityUtil;
 import com.erp.auth_service.security.RequestContext;
 import com.erp.auth_service.service.OrganizationAdministrationService;
 import com.erp.auth_service.service.AuthorizationService;
@@ -454,72 +456,76 @@ public class OrganizationAdministrationServiceImpl implements OrganizationAdmini
         List<OrganizationMember> members = memberRepository.findByOrganization_Id(organizationId);
         return members.stream()
                 .filter(m -> m.getDeletedAt() == null && m.getMembershipStatus() != MembershipStatus.REMOVED)
-                .map(m -> {
-                    var activeAccess = accessRepository.findActiveForMember(m.getId(), organizationId);
-                    List<String> companyNames = activeAccess.stream()
-                            .map(a -> a.getCompany().getCompanyName())
-                            .toList();
-                    List<UUID> companyIds = activeAccess.stream()
-                            .map(a -> a.getCompany().getId())
-                            .toList();
-
-                    List<MemberCompanyRoleDto> companyAccessList = activeAccess.stream().map(a -> {
-                        Company comp = a.getCompany();
-                        List<UUID> rIds = new ArrayList<>();
-                        List<String> rNames = new ArrayList<>();
-
-                        if (userRoleRepository != null && m.getUser() != null) {
-                            List<UserRole> uRoles = userRoleRepository
-                                    .findAllByUser_IdAndRole_Company_Id(m.getUser().getId(), comp.getId());
-                            if (uRoles != null && !uRoles.isEmpty()) {
-                                for (UserRole ur : uRoles) {
-                                    if (ur.getRole() != null && ur.getRole().isStatus()) {
-                                        rIds.add(ur.getRole().getId());
-                                        rNames.add(ur.getRole().getName());
-                                    }
-                                }
-                            }
-                        }
-
-                        UUID primaryRoleId = rIds.isEmpty() ? null : rIds.get(0);
-                        String primaryRoleName = rNames.isEmpty() ? null : String.join(", ", rNames);
-
-                        return MemberCompanyRoleDto.builder()
-                                .companyId(comp.getId())
-                                .companyName(comp.getCompanyName())
-                                .companyCode(comp.getCompanyCode())
-                                .roleId(primaryRoleId)
-                                .roleName(primaryRoleName)
-                                .roleIds(rIds)
-                                .roleNames(rNames)
-                                .active(a.getActive())
-                                .build();
-                    }).toList();
-
-                    User u = m.getUser();
-                    Company defaultComp = m.getDefaultCompany();
-                    boolean defaultValid = defaultComp != null
-                            && Boolean.TRUE.equals(defaultComp.getActive())
-                            && defaultComp.getOrganization() != null
-                            && organizationId.equals(defaultComp.getOrganization().getId())
-                            && (m.getMemberType() == MemberType.OWNER || companyIds.contains(defaultComp.getId()));
-                    return PlatformMemberSummaryResponse.builder()
-                            .memberId(m.getId())
-                            .userId(u != null ? u.getId() : null)
-                            .email(u != null ? u.getEmail() : null)
-                            .username(u != null ? u.getUsername() : null)
-                            .fullName(u != null ? u.getFullName() : null)
-                            .memberType(m.getMemberType())
-                            .membershipStatus(m.getMembershipStatus())
-                            .authorizedCompanies(companyNames)
-                            .authorizedCompanyIds(companyIds)
-                            .companyAccess(companyAccessList)
-                            .defaultCompanyId(defaultValid ? defaultComp.getId() : null)
-                            .defaultCompanyName(defaultValid ? defaultComp.getCompanyName() : null)
-                            .createdAt(m.getCreatedAt())
-                            .build();
-                })
+                .map(m -> toMemberSummary(m, organizationId))
                 .toList();
+    }
+
+    private PlatformMemberSummaryResponse toMemberSummary(OrganizationMember m, UUID organizationId) {
+        var activeAccess = accessRepository.findActiveForMember(m.getId(), organizationId);
+        List<String> companyNames = activeAccess.stream()
+                .map(a -> a.getCompany().getCompanyName())
+                .toList();
+        List<UUID> companyIds = activeAccess.stream()
+                .map(a -> a.getCompany().getId())
+                .toList();
+
+        List<MemberCompanyRoleDto> companyAccessList = activeAccess.stream().map(a -> {
+            Company comp = a.getCompany();
+            List<UUID> rIds = new ArrayList<>();
+            List<String> rNames = new ArrayList<>();
+
+            if (userRoleRepository != null && m.getUser() != null) {
+                List<UserRole> uRoles = userRoleRepository
+                        .findAllByUser_IdAndRole_Company_Id(m.getUser().getId(), comp.getId());
+                if (uRoles != null && !uRoles.isEmpty()) {
+                    for (UserRole ur : uRoles) {
+                        if (ur.getRole() != null && ur.getRole().isStatus()) {
+                            rIds.add(ur.getRole().getId());
+                            rNames.add(ur.getRole().getName());
+                        }
+                    }
+                }
+            }
+
+            UUID primaryRoleId = rIds.isEmpty() ? null : rIds.get(0);
+            String primaryRoleName = rNames.isEmpty() ? null : String.join(", ", rNames);
+
+            return MemberCompanyRoleDto.builder()
+                    .companyId(comp.getId())
+                    .companyName(comp.getCompanyName())
+                    .companyCode(comp.getCompanyCode())
+                    .roleId(primaryRoleId)
+                    .roleName(primaryRoleName)
+                    .roleIds(rIds)
+                    .roleNames(rNames)
+                    .active(a.getActive())
+                    .build();
+        }).toList();
+
+        User u = m.getUser();
+        Company defaultComp = m.getDefaultCompany();
+        boolean defaultValid = defaultComp != null
+                && Boolean.TRUE.equals(defaultComp.getActive())
+                && defaultComp.getOrganization() != null
+                && organizationId.equals(defaultComp.getOrganization().getId())
+                && (m.getMemberType() == MemberType.OWNER || companyIds.contains(defaultComp.getId()));
+        return PlatformMemberSummaryResponse.builder()
+                .memberId(m.getId())
+                .userId(u != null ? u.getId() : null)
+                .email(u != null ? u.getEmail() : null)
+                .username(u != null ? u.getUsername() : null)
+                .fullName(u != null ? u.getFullName() : null)
+                .empId(u != null ? u.getEmpId() : null)
+                .notes(u != null ? u.getNotes() : null)
+                .memberType(m.getMemberType())
+                .membershipStatus(m.getMembershipStatus())
+                .authorizedCompanies(companyNames)
+                .authorizedCompanyIds(companyIds)
+                .companyAccess(companyAccessList)
+                .defaultCompanyId(defaultValid ? defaultComp.getId() : null)
+                .defaultCompanyName(defaultValid ? defaultComp.getCompanyName() : null)
+                .createdAt(m.getCreatedAt())
+                .build();
     }
 
     @Override
@@ -897,6 +903,163 @@ public class OrganizationAdministrationServiceImpl implements OrganizationAdmini
                 sessionRepository.deleteByUser_Id(target.getUser().getId());
             }
         }
+    }
+
+    @Override
+    @Transactional
+    public PlatformMemberSummaryResponse updateMemberProfile(UUID memberId, UpdateOrgMemberRequest request) {
+        authorizationService.requireWriteAccess();
+        if (request == null) {
+            throw new BadRequestException("Update payload is required");
+        }
+
+        OrganizationMember actor = actor();
+        UUID orgId = actor.getOrganization().getId();
+        OrganizationMember target = target(memberId, orgId);
+        User targetUser = target.getUser();
+        if (targetUser == null) {
+            throw new ResourceNotFoundException("Linked user account not found");
+        }
+
+        boolean isActorOwner = actor.getMemberType() == MemberType.OWNER
+                || PlatformSecurityUtil.isOwner()
+                || PlatformSecurityUtil.isElevatedAdmin();
+
+        boolean hasRestrictedChanges = request.getUsername() != null
+                || request.getEmail() != null
+                || request.getMemberType() != null
+                || request.getEffectiveStatus() != null
+                || request.getDefaultCompanyId() != null
+                || Boolean.TRUE.equals(request.getClearDefaultCompany());
+
+        if (!isActorOwner) {
+            if (target.getMemberType() == MemberType.OWNER) {
+                throw new ForbiddenException("Only an organization owner can edit an owner profile");
+            }
+            if (hasRestrictedChanges) {
+                throw new ForbiddenException("Only an organization owner can modify restricted member fields");
+            }
+        }
+
+        if (request.getFullName() != null) {
+            String trimmedName = request.getFullName().trim();
+            if (trimmedName.isBlank()) {
+                throw new BadRequestException("Full name is required");
+            }
+            targetUser.setFullName(trimmedName);
+        }
+
+        if (request.hasEmployeeIdUpdate()) {
+            String rawEmpId = request.getEffectiveEmployeeId();
+            targetUser.setEmpId(rawEmpId != null && !rawEmpId.isBlank() ? rawEmpId.trim() : null);
+        }
+
+        if (request.getNotes() != null) {
+            String trimmedNotes = request.getNotes().trim();
+            targetUser.setNotes(trimmedNotes.isBlank() ? null : trimmedNotes);
+        }
+
+        if (request.getUsername() != null) {
+            String nextUsername = request.getUsername().trim();
+            if (nextUsername.isBlank()) {
+                throw new BadRequestException("Username cannot be blank");
+            }
+            if (!nextUsername.equalsIgnoreCase(targetUser.getUsername())
+                    && userRepository != null
+                    && targetUser.getCompany() != null) {
+                userRepository.findByCompany_IdAndUsernameIgnoreCase(targetUser.getCompany().getId(), nextUsername)
+                        .filter(existing -> !existing.getId().equals(targetUser.getId()))
+                        .ifPresent(existing -> {
+                            throw new DuplicateResourceException("Username already in use: " + nextUsername);
+                        });
+            }
+            targetUser.setUsername(nextUsername);
+        }
+
+        if (request.getEmail() != null) {
+            String nextEmail = request.getEmail().trim().toLowerCase(Locale.ROOT);
+            if (nextEmail.isBlank()) {
+                throw new BadRequestException("Email cannot be blank");
+            }
+            if (!nextEmail.equalsIgnoreCase(targetUser.getEmail())
+                    && userRepository != null
+                    && targetUser.getCompany() != null) {
+                userRepository.findByCompany_IdAndEmailIgnoreCase(targetUser.getCompany().getId(), nextEmail)
+                        .filter(existing -> !existing.getId().equals(targetUser.getId()))
+                        .ifPresent(existing -> {
+                            throw new DuplicateResourceException("Email already in use: " + nextEmail);
+                        });
+            }
+            targetUser.setEmail(nextEmail);
+        }
+
+        final UUID targetMemberId = target.getId();
+        if (request.getMemberType() != null && request.getMemberType() != target.getMemberType()) {
+            if (target.getMemberType() == MemberType.OWNER && request.getMemberType() != MemberType.OWNER) {
+                long activeOwners = memberRepository.findByOrganization_Id(orgId).stream()
+                        .filter(m -> m.getDeletedAt() == null
+                                && m.getMembershipStatus() == MembershipStatus.ACTIVE
+                                && m.getMemberType() == MemberType.OWNER
+                                && !m.getId().equals(targetMemberId))
+                        .count();
+                if (activeOwners == 0) {
+                    throw new BadRequestException("Organization must retain at least one active owner");
+                }
+            }
+            target.setMemberType(request.getMemberType());
+        }
+
+        String requestedStatus = request.getEffectiveStatus();
+        if (requestedStatus != null) {
+            MembershipStatus nextStatus;
+            try {
+                if ("INACTIVE".equalsIgnoreCase(requestedStatus)) {
+                    nextStatus = MembershipStatus.SUSPENDED;
+                } else {
+                    nextStatus = MembershipStatus.valueOf(requestedStatus.trim().toUpperCase(Locale.ROOT));
+                }
+            } catch (IllegalArgumentException e) {
+                throw new BadRequestException(
+                        "Invalid status: " + requestedStatus + ". Allowed values: ACTIVE, INACTIVE, SUSPENDED, INVITED");
+            }
+
+            if (nextStatus == MembershipStatus.SUSPENDED || nextStatus == MembershipStatus.REMOVED) {
+                if (target.getId().equals(actor.getId())) {
+                    throw new BadRequestException("You cannot suspend or remove your own active account");
+                }
+                if (target.getMemberType() == MemberType.OWNER) {
+                    long otherActiveOwners = memberRepository.findByOrganization_Id(orgId).stream()
+                            .filter(m -> m.getDeletedAt() == null
+                                    && m.getMembershipStatus() == MembershipStatus.ACTIVE
+                                    && m.getMemberType() == MemberType.OWNER
+                                    && !m.getId().equals(targetMemberId))
+                            .count();
+                    if (otherActiveOwners == 0) {
+                        throw new BadRequestException("Organization must retain at least one active owner");
+                    }
+                }
+                if (sessionRepository != null) {
+                    sessionRepository.deleteByUser_Id(targetUser.getId());
+                }
+            }
+            target.setMembershipStatus(nextStatus);
+        }
+
+        if (userRepository != null) {
+            userRepository.save(targetUser);
+        }
+        memberRepository.save(target);
+
+        OrganizationMember refreshedTarget = target;
+        if (Boolean.TRUE.equals(request.getClearDefaultCompany())) {
+            clearDefaultCompany(memberId);
+            refreshedTarget = target(memberId, orgId);
+        } else if (request.getDefaultCompanyId() != null) {
+            setDefaultCompany(memberId, request.getDefaultCompanyId());
+            refreshedTarget = target(memberId, orgId);
+        }
+
+        return toMemberSummary(refreshedTarget, orgId);
     }
 
     @Override

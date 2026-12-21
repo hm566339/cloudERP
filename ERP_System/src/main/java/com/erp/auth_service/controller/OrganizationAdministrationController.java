@@ -7,6 +7,7 @@ import com.erp.auth_service.dto.request.CompanyAccessRequest;
 import com.erp.auth_service.dto.request.DefaultCompanyRequest;
 import com.erp.auth_service.dto.request.InviteMemberRequest;
 import com.erp.auth_service.dto.request.RequestWrapper;
+import com.erp.auth_service.dto.request.UpdateOrgMemberRequest;
 import com.erp.auth_service.dto.response.AccessibleCompanyResponse;
 import com.erp.auth_service.dto.response.DefaultCompanyResponse;
 import com.erp.auth_service.dto.response.InviteMemberResponse;
@@ -77,6 +78,36 @@ public class OrganizationAdministrationController {
         }
         administrationService.updateMemberStatus(memberId, status);
         return ResponseEntity.ok(ResponseWrapper.success(Map.of("message", "Member status updated successfully")));
+    }
+
+    @PutMapping("/{memberId}")
+    public ResponseEntity<ResponseWrapper<PlatformMemberSummaryResponse>> updateMember(
+            @PathVariable UUID memberId,
+            @Valid @RequestBody UpdateOrgMemberRequest request) {
+        return ResponseEntity.ok(ResponseWrapper.success(administrationService.updateMemberProfile(memberId, request)));
+    }
+
+    @PatchMapping("/{memberId}")
+    public ResponseEntity<ResponseWrapper<PlatformMemberSummaryResponse>> patchMember(
+            @PathVariable UUID memberId,
+            @Valid @RequestBody UpdateOrgMemberRequest request) {
+        return ResponseEntity.ok(ResponseWrapper.success(administrationService.updateMemberProfile(memberId, request)));
+    }
+
+    @PutMapping("/user/{userId}")
+    public ResponseEntity<ResponseWrapper<PlatformMemberSummaryResponse>> updateMemberByUserId(
+            @PathVariable UUID userId,
+            @Valid @RequestBody UpdateOrgMemberRequest request) {
+        UUID memberId = administrationService.resolveMemberIdByUserId(userId);
+        return ResponseEntity.ok(ResponseWrapper.success(administrationService.updateMemberProfile(memberId, request)));
+    }
+
+    @PatchMapping("/user/{userId}")
+    public ResponseEntity<ResponseWrapper<PlatformMemberSummaryResponse>> patchMemberByUserId(
+            @PathVariable UUID userId,
+            @Valid @RequestBody UpdateOrgMemberRequest request) {
+        UUID memberId = administrationService.resolveMemberIdByUserId(userId);
+        return ResponseEntity.ok(ResponseWrapper.success(administrationService.updateMemberProfile(memberId, request)));
     }
 
     @DeleteMapping("/{memberId}")

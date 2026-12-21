@@ -20,6 +20,8 @@ public class PlatformMemberSummaryResponse {
     private String email;
     private String username;
     private String fullName;
+    private String empId;
+    private String notes;
     private MemberType memberType;
     private MembershipStatus membershipStatus;
     private List<String> authorizedCompanies;

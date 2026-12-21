@@ -2,6 +2,7 @@ package com.erp.auth_service.service;
 
 import com.erp.auth_service.dto.platform.MemberCompanyRoleDto;
 import com.erp.auth_service.dto.platform.PlatformMemberSummaryResponse;
+import com.erp.auth_service.dto.request.UpdateOrgMemberRequest;
 import com.erp.auth_service.dto.response.DefaultCompanyResponse;
 import com.erp.auth_service.exception.BadRequestException;
 import com.erp.auth_service.exception.ForbiddenException;
@@ -596,5 +597,84 @@ class OrganizationAdministrationServiceImplTest {
 
                 assertNull(targetMember.getDefaultCompany());
                 verify(memberRepository).save(targetMember);
+        }
+
+        @Test
+        @DisplayName("Owner can update all user profile fields including email, username, role, status, empId, and notes")
+        void testOwnerCanUpdateAllMemberProfileFields() {
+                UserRepository userRepo = mock(UserRepository.class);
+                ReflectionTestUtils.setField(service, "userRepository", userRepo);
+                targetUser.setCompany(companyA);
+                targetMember.setMemberType(MemberType.MEMBER);
+                targetMember.setMembershipStatus(MembershipStatus.ACTIVE);
+
+                RequestContext.set(owner.getUser().getId(), organization.getId(), companyA.getId(), null, AccessMode.FULL);
+                when(memberRepository.findByOrganization_IdAndUser_IdAndMembershipStatus(organization.getId(),
+                                owner.getUser().getId(), MembershipStatus.ACTIVE))
+                                .thenReturn(Optional.of(owner));
+                when(memberRepository.findById(targetMember.getId())).thenReturn(Optional.of(targetMember));
+                when(userRepo.findByCompany_IdAndUsernameIgnoreCase(companyA.getId(), "rahul99"))
+                                .thenReturn(Optional.empty());
+                when(userRepo.findByCompany_IdAndEmailIgnoreCase(companyA.getId(), "rahul.new@example.com"))
+                                .thenReturn(Optional.empty());
+                when(accessRepository.findActiveForMember(targetMember.getId(), organization.getId()))
+                                .thenReturn(List.of());
+
+                UpdateOrgMemberRequest req = UpdateOrgMemberRequest.builder()
+                                .fullName("Rahul Updated")
+                                .empId("EMP-202")
+                                .username("rahul99")
+                                .email("rahul.new@example.com")
+                                .memberType(MemberType.ADMIN)
+                                .membershipStatus("SUSPENDED")
+                                .notes("Promoted and updated by owner")
+                                .build();
+
+                PlatformMemberSummaryResponse result = service.updateMemberProfile(targetMember.getId(), req);
+
+                assertEquals("Rahul Updated", result.getFullName());
+                assertEquals("EMP-202", result.getEmpId());
+                assertEquals("rahul99", result.getUsername());
+                assertEquals("rahul.new@example.com", result.getEmail());
+                assertEquals(MemberType.ADMIN, result.getMemberType());
+                assertEquals(MembershipStatus.SUSPENDED, result.getMembershipStatus());
+                assertEquals("Promoted and updated by owner", result.getNotes());
+                verify(userRepo).save(targetUser);
+                verify(memberRepository).save(targetMember);
+                verify(sessionRepository).deleteByUser_Id(targetUser.getId());
+        }
+
+        @Test
+        @DisplayName("Non-owner admin is blocked from restricted fields and owner profiles")
+        void testNonOwnerCannotModifyRestrictedMemberFields() {
+                OrganizationMember adminActor = OrganizationMember.builder()
+                                .id(UUID.randomUUID())
+                                .organization(organization)
+                                .user(User.builder().id(UUID.randomUUID()).build())
+                                .memberType(MemberType.ADMIN)
+                                .membershipStatus(MembershipStatus.ACTIVE)
+                                .build();
+
+                RequestContext.set(adminActor.getUser().getId(), organization.getId(), companyA.getId(), null, AccessMode.FULL);
+                when(memberRepository.findByOrganization_IdAndUser_IdAndMembershipStatus(organization.getId(),
+                                adminActor.getUser().getId(), MembershipStatus.ACTIVE))
+                                .thenReturn(Optional.of(adminActor));
+                when(memberRepository.findById(targetMember.getId())).thenReturn(Optional.of(targetMember));
+
+                UpdateOrgMemberRequest restrictedReq = UpdateOrgMemberRequest.builder()
+                                .email("blocked@example.com")
+                                .memberType(MemberType.OWNER)
+                                .build();
+
+                assertThrows(ForbiddenException.class,
+                                () -> service.updateMemberProfile(targetMember.getId(), restrictedReq));
+
+                when(memberRepository.findById(owner.getId())).thenReturn(Optional.of(owner));
+                UpdateOrgMemberRequest basicReq = UpdateOrgMemberRequest.builder()
+                                .fullName("Owner Rename")
+                                .build();
+
+                assertThrows(ForbiddenException.class,
+                                () -> service.updateMemberProfile(owner.getId(), basicReq));
         }
 }

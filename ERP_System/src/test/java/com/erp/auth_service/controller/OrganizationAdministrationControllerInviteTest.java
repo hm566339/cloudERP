@@ -3,6 +3,7 @@ package com.erp.auth_service.controller;
 import com.erp.auth_service.dto.platform.MemberCompanyRoleDto;
 import com.erp.auth_service.dto.platform.PlatformMemberSummaryResponse;
 import com.erp.auth_service.dto.request.InviteMemberRequest;
+import com.erp.auth_service.dto.request.UpdateOrgMemberRequest;
 import com.erp.auth_service.dto.response.AccessibleCompanyResponse;
 import com.erp.auth_service.dto.response.DefaultCompanyResponse;
 import com.erp.auth_service.dto.response.InviteMemberResponse;
@@ -289,6 +290,18 @@ class OrganizationAdministrationControllerInviteTest {
         boolean shouldThrowDataIntegrityViolation = false;
         boolean shouldThrowEntityNotFound = false;
         boolean shouldThrowAccessDenied = false;
+
+        @Override
+        public PlatformMemberSummaryResponse updateMemberProfile(UUID memberId, UpdateOrgMemberRequest request) {
+            return PlatformMemberSummaryResponse.builder()
+                    .memberId(memberId)
+                    .fullName(request != null ? request.getFullName() : null)
+                    .empId(request != null ? request.getEffectiveEmployeeId() : null)
+                    .username(request != null ? request.getUsername() : null)
+                    .email(request != null ? request.getEmail() : null)
+                    .notes(request != null ? request.getNotes() : null)
+                    .build();
+        }
 
         @Override
         public InviteMemberResponse resendInvitation(UUID organizationId, UUID memberId) {
