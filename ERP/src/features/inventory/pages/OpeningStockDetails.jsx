@@ -1,3 +1,5 @@
+import { useSelector } from 'react-redux';
+import { businessDate, selectBusinessZone } from '../../../utils/businessDate';
 import React, { useState, useEffect, useMemo } from 'react';
 import ExpandedRowDetails from '../components/ExpandedRowDetails';
 import { 
@@ -9,7 +11,6 @@ import { addAlert } from '../../notifications/notificationSlice';
 import { 
   useOpeningStockDetail, 
   useOpeningStockCreate, 
-  useOpeningStockUpdate,
   useWarehouseList,
   useProductList
 } from '../../../api/inventory';
@@ -18,6 +19,7 @@ import useUrlFilters from '../../../hooks/useUrlFilters';
 import WorkflowActionButtons from '../../workflows/components/WorkflowActionButtons';
 
 export default function OpeningStockDetails() {
+  const zone = useSelector(selectBusinessZone);
   const { id } = useParams();
   const navigate = useNavigate();
   const dispatch = useAppDispatch();
@@ -28,11 +30,10 @@ export default function OpeningStockDetails() {
 
   const { openingStock, isLoading: isFetching } = useOpeningStockDetail(isNew ? null : id);
   const createMutation = useOpeningStockCreate();
-  const updateMutation = useOpeningStockUpdate();
 
   const [formData, setFormData] = useState({
     openingStockNo: '',
-    openingDate: new Date().toISOString().split('T')[0],
+    openingDate: businessDate(zone),
     warehouseId: '',
     status: 'DRAFT',
     remarks: '',
@@ -198,9 +199,6 @@ export default function OpeningStockDetails() {
         await createMutation.mutateAsync(payload);
         dispatch(addAlert({ type: 'success', message: 'Opening Stock created successfully' }));
         navigate(`${prefix}inventory/opening-stocks`);
-      } else {
-        await updateMutation.mutateAsync([id, payload]);
-        dispatch(addAlert({ type: 'success', message: 'Opening Stock updated successfully' }));
       }
     } catch (error) {
       const backendData = error?.response?.data?.data;
@@ -213,7 +211,7 @@ export default function OpeningStockDetails() {
     }
   };
 
-  const isLoading = createMutation.isLoading || updateMutation.isLoading || (isFetching && !isNew);
+  const isLoading = createMutation.isLoading || (isFetching && !isNew);
 
   return (
     <div className="animate-fade-in pb-0 w-full">
@@ -258,7 +256,7 @@ export default function OpeningStockDetails() {
           </button>
           <button
             onClick={handleSubmit}
-            disabled={isLoading}
+            disabled={isLoading || !isNew}
             className="px-4 py-2 text-xs font-semibold text-white bg-zinc-900 border border-transparent rounded-lg hover:bg-zinc-800 transition-colors disabled:opacity-50 flex items-center gap-2 shadow-sm"
           >
             {isLoading ? (
@@ -266,7 +264,7 @@ export default function OpeningStockDetails() {
             ) : (
               <Save size={16} />
             )}
-            {isNew ? 'Create Document' : 'Save Changes'}
+            {isNew ? 'Create Document' : 'Read only'}
           </button>
         </div>
       </div>

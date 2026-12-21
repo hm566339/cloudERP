@@ -74,14 +74,6 @@ export function useOpeningStockCreate(options = {}) {
 }
 
 /**
- * Update an existing opening stock.
- * Call with: mutateAsync([id, payload])
- */
-export function useOpeningStockUpdate(options = {}) {
-  return useApiMutation(openingStocksApi.update, options);
-}
-
-/**
  * Delete an opening stock (soft delete).
  */
 export function useOpeningStockDelete(options = {}) {

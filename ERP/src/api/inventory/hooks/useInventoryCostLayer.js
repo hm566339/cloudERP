@@ -74,14 +74,6 @@ export function useInventoryCostLayerCreate(options = {}) {
 }
 
 /**
- * Update an existing inventory cost layer.
- * Call with: mutateAsync([id, payload])
- */
-export function useInventoryCostLayerUpdate(options = {}) {
-  return useApiMutation(inventoryCostLayersApi.update, options);
-}
-
-/**
  * Delete an inventory cost layer (soft delete).
  */
 export function useInventoryCostLayerDelete(options = {}) {

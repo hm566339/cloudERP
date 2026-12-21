@@ -1,6 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import { 
-  Plus, Edit2, Trash2, Eye, Activity
+  Plus, Edit2, Eye, Activity
 } from 'lucide-react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useAppDispatch, useAppSelector } from '../../../app/hooks';
@@ -8,7 +8,9 @@ import { addAlert } from '../../notifications/notificationSlice';
 import useUrlFilters from '../../../hooks/useUrlFilters';
 import { extractPaginationMeta } from '../../../utils/paginationHelper';
 import RequirePermission from '../../../components/common/RequirePermission';
-import { confirmDialog } from '../../../utils/confirmDialog';
+import StockAdjustmentFormModal from '../components/StockAdjustmentFormModal';
+import { businessDate, selectBusinessZone } from '../../../utils/businessDate';
+import { useRoutePath } from '../../../hooks/useRoutePath';
 import PageHeader from '../../../components/common/PageHeader';
 import DataTable from '../../../components/data-table';
 import ExportModal from '../../../components/common/ExportModal';
@@ -16,9 +18,7 @@ import Modal from '../../../components/common/Modal';
 import InventoryStockForm from '../components/InventoryStockForm';
 import { 
   useInventoryStockList, 
-  useInventoryStockDelete, 
-  useOpeningStockCreate, 
-  useInventoryStockUpdate 
+  useOpeningStockCreate
 } from '../../../api/inventory';
 
 const DEFAULT_COLUMNS = [
@@ -35,6 +35,9 @@ const DEFAULT_COLUMNS = [
 
 export default function StockTracking() {
   const [isExportModalOpen, setIsExportModalOpen] = useState(false);
+  const zone = useAppSelector(selectBusinessZone);
+  const { buildPath } = useRoutePath();
+  const [adjustment, setAdjustment] = useState(null);
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [selectedStock, setSelectedStock] = useState(null);
   const [visibleColumns, setVisibleColumns] = useState(DEFAULT_COLUMNS);
@@ -85,8 +88,6 @@ export default function StockTracking() {
   );
 
   const createMutation = useOpeningStockCreate();
-  const updateMutation = useInventoryStockUpdate();
-  const deleteMutation = useInventoryStockDelete();
 
   const handleReset = () => {
     resetFilters();
@@ -94,62 +95,36 @@ export default function StockTracking() {
     setSelectedRows([]);
   };
 
-  const handleDelete = (id) => {
-    confirmDialog(
-      'Delete Stock Record',
-      'Are you sure you want to delete this live stock record? This is highly destructive.',
-      async () => {
-        try {
-          await deleteMutation.mutateAsync(id);
-          dispatch(addAlert({ type: 'success', message: 'Stock record deleted successfully' }));
-          refetch();
-        } catch (error) {
-          dispatch(addAlert({ type: 'error', message: error?.response?.data?.message || 'Failed to delete stock record' }));
-        }
-      }
-    );
-  };
-
   const handleFormSubmit = async (payload) => {
     try {
-      if (selectedStock?.id) {
-        await updateMutation.mutateAsync([selectedStock.id, payload]);
-        dispatch(addAlert({ type: 'success', message: 'Stock ledger updated successfully' }));
-      } else {
-        const openingStockPayload = {
-          openingStockNo: `OS-${new Date().getFullYear()}-${Math.floor(1000 + Math.random() * 9000)}`,
-          openingDate: new Date().toISOString().split('T')[0],
-          warehouseId: payload.warehouseId,
-          status: 'APPROVED',
-          lines: [
-            {
-              warehouseLocationId: payload.locationId,
-              productId: payload.productId,
-              batchId: payload.batchId || null,
-              serialId: null,
-              quantity: payload.quantity,
-              unitCost: payload.averageCost,
-              totalValue: payload.stockValue,
-              uomId: payload.uomId
-            }
-          ],
-          remarks: 'Initial stock entry via manual addition',
-          approvedBy: currentUser?.id,
-          approvedAt: new Date().toISOString()
-        };
-        await createMutation.mutateAsync(openingStockPayload);
-        dispatch(addAlert({ type: 'success', message: 'Stock initialized successfully' }));
-      }
+      const openingStockPayload = {
+        openingStockNo: `OS-${new Date().getFullYear()}-${Math.floor(1000 + Math.random() * 9000)}`,
+        openingDate: businessDate(zone),
+        warehouseId: payload.warehouseId,
+        status: 'APPROVED',
+        lines: [
+          {
+            warehouseLocationId: payload.locationId,
+            productId: payload.productId,
+            batchId: payload.batchId || null,
+            serialId: null,
+            quantity: payload.quantity,
+            unitCost: payload.averageCost,
+            totalValue: payload.stockValue,
+            uomId: payload.uomId
+          }
+        ],
+        remarks: 'Initial stock entry via manual addition',
+        approvedBy: currentUser?.id,
+        approvedAt: new Date().toISOString()
+      };
+      await createMutation.mutateAsync(openingStockPayload);
+      dispatch(addAlert({ type: 'success', message: 'Stock initialized successfully' }));
       setIsFormOpen(false);
       refetch();
     } catch (error) {
       dispatch(addAlert({ type: 'error', message: error?.response?.data?.message || 'Failed to save stock record' }));
     }
-  };
-
-  const handleEdit = (stock) => {
-    setSelectedStock(stock);
-    setIsFormOpen(true);
   };
 
   const handleCreate = (prefillData = null) => {
@@ -341,19 +316,10 @@ export default function StockTracking() {
       key: 'edit',
       label: 'Stock Adjustment',
       icon: Edit2,
-      permission: { module: 'INVENTORY', action: 'UPDATE' },
-      onClick: (row) => handleEdit(row),
+      permission: { module: 'STOCK_ADJUSTMENTS', action: 'CREATE' },
+      onClick: setAdjustment,
       tooltip: 'Stock Adjustment',
       className: 'hover:text-[var(--color-primary)] hover:bg-[var(--color-primary-light)]'
-    },
-    {
-      key: 'delete',
-      label: 'Delete',
-      icon: Trash2,
-      danger: true,
-      permission: { module: 'INVENTORY', action: 'DELETE' },
-      onClick: (row) => handleDelete(row.id),
-      tooltip: 'Delete'
     }
   ], [expandedRowId]);
 
@@ -483,17 +449,32 @@ export default function StockTracking() {
         />
       </div>
 
+      {adjustment && (
+        <StockAdjustmentFormModal
+          isOpen
+          stock={adjustment}
+          onClose={() => setAdjustment(null)}
+          onSuccess={saved => {
+            setAdjustment(null);
+            const status = saved?.status || 'Awaiting status';
+            dispatch(addAlert({ type: 'success', message: 'Adjustment created · ' + status }));
+            const id = saved?.id || saved?.stockAdjustmentId;
+            navigate(buildPath('/inventory/stock-adjustments' + (id ? '/' + id : '')));
+          }}
+        />
+      )}
+
       <Modal
         isOpen={isFormOpen}
         onClose={() => setIsFormOpen(false)}
-        title={selectedStock ? 'Manual Stock Adjustment' : 'Add Stock'}
+        title="Add Stock"
         maxWidth="max-w-2xl"
       >
         <InventoryStockForm
           initialData={selectedStock}
           onSubmit={handleFormSubmit}
           onCancel={() => setIsFormOpen(false)}
-          isLoading={createMutation.isLoading || updateMutation.isLoading}
+          isLoading={createMutation.isLoading}
         />
       </Modal>
 

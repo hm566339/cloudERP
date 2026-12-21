@@ -74,14 +74,6 @@ export function useStockReservationCreate(options = {}) {
 }
 
 /**
- * Update an existing stock reservation.
- * Call with: mutateAsync([id, payload])
- */
-export function useStockReservationUpdate(options = {}) {
-  return useApiMutation(stockReservationsApi.update, options);
-}
-
-/**
  * Delete a stock reservation (soft delete).
  */
 export function useStockReservationDelete(options = {}) {

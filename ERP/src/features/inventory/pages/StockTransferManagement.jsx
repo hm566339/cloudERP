@@ -218,15 +218,6 @@ export default function StockTransferManagement() {
       component: ({ row }) => <AuditLogHover audit={row.audit} />
     },
     {
-      key: 'edit',
-      label: 'Edit',
-      icon: Edit2,
-      permission: { module: 'STOCK_TRANSFERS', action: 'UPDATE' },
-      onClick: (row) => navigate(buildPath(`/inventory/stock-transfers/${row.id}`)),
-      tooltip: 'Edit',
-      className: 'hover:text-[var(--color-primary)] hover:bg-[var(--color-primary-light)]'
-    },
-    {
       key: 'reverse',
       label: 'Reverse',
       icon: RotateCcw,

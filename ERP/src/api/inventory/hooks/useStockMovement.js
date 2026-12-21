@@ -74,14 +74,6 @@ export function useStockMovementCreate(options = {}) {
 }
 
 /**
- * Update an existing stock movement.
- * Call with: mutateAsync([id, payload])
- */
-export function useStockMovementUpdate(options = {}) {
-  return useApiMutation(stockMovementsApi.update, options);
-}
-
-/**
  * Delete a stock movement (soft delete).
  */
 export function useStockMovementDelete(options = {}) {

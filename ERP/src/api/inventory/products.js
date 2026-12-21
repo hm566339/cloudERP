@@ -1,4 +1,4 @@
-import apiClient from '../common/client';
+import apiClient from '../common/client.js';
 
 /**
  * @fileoverview Products API service — Inventory module.
@@ -101,7 +101,7 @@ export const productsApi = {
    * Update an existing product.
    * PUT /api/inventory/products/{id}
    */
-  update: async ([id, data]) => {
+  update: async ({ id, data }) => {
     const fields = {
       sku: data.sku,
       productName: data.productName,

@@ -103,7 +103,7 @@ export default function WarehouseManagement() {
   const handleFormSubmit = async (payload) => {
     try {
       if (payload.id) {
-        await updateWarehouse.mutateAsync([payload.id, payload]);
+        await updateWarehouse.mutateAsync({ id: payload.id, data: payload });
         dispatch(addAlert({ type: 'success', message: 'Warehouse updated successfully' }));
         setIsFormOpen(false);
         refetch();
@@ -127,10 +127,7 @@ export default function WarehouseManagement() {
       );
 
       if (hasAddressChanged) {
-        await updateWarehouse.mutateAsync([
-          pendingLocationWarehouse.id, 
-          { ...pendingLocationWarehouse, ...addressData }
-        ]);
+        await updateWarehouse.mutateAsync({ id: pendingLocationWarehouse.id, data: { ...pendingLocationWarehouse, ...addressData } });
       }
 
       const locationName = `${pendingLocationWarehouse.warehouseName} - ${addressData.city || 'Location'}`;

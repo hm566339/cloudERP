@@ -46,6 +46,14 @@ The frontend now separates credentials from callback destinations, removes sessi
 | B06 | Medium | Stock operations · I/stock/controller/InventoryStockController.java:19–36, I/openingstock/controller/OpeningStockController.java:19–44, I/adjustment/controller/StockAdjustmentController.java:19–73 | Compared verbs with UI/api/inventory/inventoryStocks.js:67–91, openingStocks.js:89–98 and stockAdjustments.js:109–119 in the same UI directory. Stock is read-only, openings support create/read, adjustments support transitions. These controllers do not offer the direct edits/deletes declared by the clients. | Current Stock and correction actions cannot complete as modeled. | Document supported transitions and make clients use adjustment or cancellation. Keep raw ledger writes unavailable. | M |
 | B07 | Medium | Response shape · A/receiptvoucher/controller/ReceiptVoucherController.java:26–58, A/goodsreceipt/controller/GoodsReceiptController.java:53–73, I/stock/controller/InventoryStockController.java:31–35 | Compared return signatures. Receipt list returns Page, GRN wraps Page in ApiResponse and inventory returns a paginated list. UI/api/common/baseApi.js:175–205 converts page data to arrays with _pageInfo while UI/features/finance/pages/ReceiptVouchers.jsx:167–182 expects content plus page or pagination. | Shared grids and totals require several parsers. Loss of totals depends on Spring page serialization and is Unverified. | Specify a common paged response or explicit adapters with fixtures for empty, first and last pages. | M |
 
+### B06 · Phase 2 stock corrections for F01 and F05
+
+Current Stock no longer sends direct balance writes or offers deletion. The correction action opens a draft adjustment with the selected stock identifiers. Staff enter the difference and review the saved document status. The frontend removed eight unsupported inventory update paths. Separate delete and create controls outside Current Stock remain in the F14 review.
+
+Document the allowed draft, submission, approval, posting and cancellation transitions, including the response ID and status. Verify that posting changes the balance once and cancellation preserves the history. If draft amendments are required, provide a validated operation limited to eligible documents. Keep direct ledger and balance writes unavailable.
+
+**Not fixed - backend untouched.**
+
 ## Performance
 
 | ID | Severity | Area and evidence | Verified behavior | Feature and shop impact | Suggested fix | Effort |
@@ -59,6 +67,14 @@ The frontend now separates credentials from callback destinations, removes sessi
 | B09 | High | Collection · A/salesinvoice/controller/SalesInvoiceController.java:38,297–359, A/receiptvoucher/controller/ReceiptVoucherController.java:20–98 | Enumerated controller mappings. No sales invoice mark-paid or partial-payment mapping for POST or PUT. The similar partial-payment at A/apinvoice/controller/ApInvoiceController.java:384 is payable-side. | Record Payment and Mark Fully Paid on customer sales invoices have no matching handler here. Repeated collection attempts complicate reconciliation. | Agree on receipt allocation as the canonical contract, or add an idempotent adapter to it. Verify partial, final, retry and reversal against ledger and outstanding balance. | L |
 | B10 | Medium | Customer documents · A/creditnote/controller/CreditNoteController.java:32, A/debitnote/controller/DebitNoteController.java:33, A/receiptvoucher/controller/ReceiptVoucherController.java:20–98 | Searched the three mapping sets for individual PDF and email delivery, compared with A/salesinvoice/controller/SalesInvoiceController.java:101,144. No equivalent dedicated actions found. Generic delivery service coverage Unverified. | Credit/debit note and receipt proof actions are placeholders in the UI. | Confirm shared renderer coverage first. Expose permission-checked single-document output and delivery where needed. | M |
 | B11 | Medium | Export registry · A/reporting/service/export/ReportExportManager.java:26–30, UI/components/common/ExportModal.jsx:91–101, UI/features/inventory/pages/StockTracking.jsx:503–504 and ProductManagement.jsx:417 in the same UI directory | Manager selects a supporting fetcher or rejects the name. Case-insensitive search of account service fetchers found neither inventorystock-export nor productcatalog-export. Runtime registration Unverified. | Product and stock exports may fail despite a matching generic URL. | Agree on supported report names or route exports through inventory. Test filtered and selected rows over multiple pages. | M |
+
+### B09 · Phase 2 receipt allocations for F03
+
+Invoice lists and details now offer a receipt for eligible posted balances. The amount can be lowered for a partial payment. The selected customer and invoice stay fixed. Creating the receipt leaves settlement pending until the authorized posting workflow in Receipts. Successful posts notify mounted invoice, customer and ledger views in this tab. Neither client calls a sales mark-paid or partial-payment endpoint.
+
+Confirm receipt allocation as the canonical settlement contract. Enforce current outstanding limits and retry safety transactionally. Verify partial and final collections, concurrent attempts, retries and reversals against both outstanding balances and ledger entries. A direct collection endpoint, if required, must delegate idempotently to this same workflow.
+
+**Not fixed - backend untouched.**
 
 ### Scope of verification
 

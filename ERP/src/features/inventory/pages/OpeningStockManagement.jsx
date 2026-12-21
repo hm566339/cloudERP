@@ -200,15 +200,6 @@ export default function OpeningStockManagement() {
       component: ({ row }) => <AuditLogHover audit={row.audit} />
     },
     {
-      key: 'edit',
-      label: 'Edit',
-      icon: Edit2,
-      permission: { module: 'OPENING_STOCK', action: 'UPDATE' },
-      onClick: (row) => navigate(buildPath(`/inventory/opening-stocks/${row.id}`)),
-      tooltip: 'Edit',
-      className: 'hover:text-[var(--color-primary)] hover:bg-[var(--color-primary-light)]'
-    },
-    {
       key: 'delete',
       label: 'Delete',
       icon: Trash2,

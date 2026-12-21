@@ -154,7 +154,7 @@ export default function ProductPriceManagement() {
   const handleFormSubmit = async (payload) => {
     try {
       if (selectedPrice?.id) {
-        await updateMutation.mutateAsync([selectedPrice.id, payload]);
+        await updateMutation.mutateAsync({ id: selectedPrice.id, data: payload });
         dispatch(addAlert({ type: 'success', message: 'Price record updated successfully' }));
       } else {
         await createMutation.mutateAsync(payload);

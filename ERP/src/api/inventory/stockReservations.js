@@ -73,29 +73,6 @@ export const stockReservationsApi = {
   },
 
   /**
-   * Update an existing stock reservation.
-   * PUT /api/inventory/stock-reservations/{id}
-   */
-  update: async ([id, data]) => {
-    const fields = {
-      reservationNo: data.reservationNo,
-      productId: data.productId,
-      warehouseId: data.warehouseId,
-      locationId: data.locationId,
-      batchId: data.batchId,
-      referenceType: data.referenceType,
-      referenceId: data.referenceId,
-      referenceLineId: data.referenceLineId,
-      reservedQuantity: data.reservedQuantity,
-      releasedQuantity: data.releasedQuantity,
-      status: data.status,
-      expiresAt: data.expiresAt,
-    };
-    const response = await apiClient.put(`/api/inventory/stock-reservations/${id}`, { data: fields });
-    return response.data?.data || response.data;
-  },
-
-  /**
    * Delete a stock reservation (soft delete).
    * DELETE /api/inventory/stock-reservations/{id}
    */

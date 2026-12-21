@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { useApiQuery, useApiMutation } from '../../../hooks/useApi';
+import { useApiQuery, useApiMutation, useInventoryUpdate } from '../../../hooks/useApi';
 import { productsApi } from '../products';
 import { extractPaginationMeta } from '../../../utils/paginationHelper';
 
@@ -75,12 +75,9 @@ export function useProductCreate(options = {}) {
   return useApiMutation(productsApi.create, options);
 }
 
-/**
- * Update an existing product.
- * Call with: mutateAsync([id, payload])
- */
+// Pass one object to preserve the full resource ID and request body.
 export function useProductUpdate(options = {}) {
-  return useApiMutation(productsApi.update, options);
+  return useInventoryUpdate(productsApi.update, options);
 }
 
 /**

@@ -74,14 +74,6 @@ export function useStockTransferCreate(options = {}) {
 }
 
 /**
- * Update an existing stock transfer document.
- * Call with: mutateAsync([id, payload])
- */
-export function useStockTransferUpdate(options = {}) {
-  return useApiMutation(stockTransfersApi.update, options);
-}
-
-/**
  * Delete a stock transfer document (soft delete).
  */
 export function useStockTransferDelete(options = {}) {

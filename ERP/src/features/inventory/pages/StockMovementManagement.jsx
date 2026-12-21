@@ -9,7 +9,6 @@ import {
   useStockMovementList, 
   useStockMovementDelete, 
   useStockMovementCreate, 
-  useStockMovementUpdate 
 } from '../../../api/inventory';
 import { useAppDispatch } from '../../../app/hooks';
 import { addAlert } from '../../notifications/notificationSlice';
@@ -88,7 +87,6 @@ export default function StockMovementManagement() {
   );
 
   const createMutation = useStockMovementCreate();
-  const updateMutation = useStockMovementUpdate();
   const deleteMutation = useStockMovementDelete();
 
   const handleOpenFormModal = (initialData = null) => {
@@ -101,13 +99,9 @@ export default function StockMovementManagement() {
 
   const handleCreateSubmit = async (payload) => {
     try {
-      if (initialFormData?.id) {
-        await updateMutation.mutateAsync([initialFormData.id, payload]);
-        dispatch(addAlert({ type: 'success', message: 'Movement header updated successfully' }));
-      } else {
+      if (initialFormData?.id) return;
         await createMutation.mutateAsync(payload);
         dispatch(addAlert({ type: 'success', message: 'Movement header created successfully' }));
-      }
       setIsFormModalOpen(false);
       refetch();
     } catch (error) {
@@ -251,15 +245,6 @@ export default function StockMovementManagement() {
       onClick: (row) => navigate(buildPath(`/inventory/stock-movements/${row.id}`)),
       tooltip: 'View Details',
       className: 'hover:text-blue-600 hover:bg-blue-50'
-    },
-    {
-      key: 'edit',
-      label: 'Edit',
-      icon: Edit2,
-      permission: { module: 'INVENTORY', action: 'UPDATE' },
-      onClick: (row) => handleOpenFormModal(row),
-      tooltip: 'Edit',
-      className: 'hover:text-[var(--color-primary)] hover:bg-[var(--color-primary-light)]'
     },
     {
       key: 'delete',
@@ -409,7 +394,7 @@ export default function StockMovementManagement() {
           initialData={initialFormData}
           onSubmit={handleCreateSubmit}
           onCancel={() => setIsFormModalOpen(false)}
-          isLoading={createMutation.isLoading || updateMutation.isLoading}
+          isLoading={createMutation.isLoading}
         />
       </Modal>
 

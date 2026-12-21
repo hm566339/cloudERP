@@ -1,3 +1,4 @@
+import { useReceiptRefresh } from '../../../hooks/useReceiptRefresh';
 import React, { useState, useMemo, useEffect } from 'react';
 import useListQuery from '../../../hooks/useListQuery';
 import SearchInput from '../../../components/common/SearchInput';
@@ -20,7 +21,7 @@ import { useApiQuery, useApiMutation } from '../../../hooks/useApi';
 import InvoiceFormModal from '../components/InvoiceFormModal';
 import CustomerFormModal from '../../account/components/CustomerFormModal';
 import InvoiceTaxesModal from '../components/InvoiceTaxesModal';
-import PartialPaymentModal from '../components/PartialPaymentModal';
+import { persistedInvoice, receiptFor } from '../invoiceSale';
 import ConfirmModal from '../../../components/common/ConfirmModal';
 import ReceiptVoucherFormModal from '../../finance/components/ReceiptVoucherFormModal';
 import { FILTER_CONFIGS } from '../../../constants/filterConfigs';
@@ -124,7 +125,7 @@ export default function SalesInvoices() {
   const [isUpdateModalOpen, setIsUpdateModalOpen] = useState(false);
   const [selectedInvoice, setSelectedInvoice] = useState(null);
   const [selectedInvoiceForTaxes, setSelectedInvoiceForTaxes] = useState(null);
-  const [selectedInvoiceForPayment, setSelectedInvoiceForPayment] = useState(null);
+  const receiptDraft = useMemo(() => receiptFor(createdInvoiceContext), [createdInvoiceContext]);
   const [isCustomerFormOpen, setIsCustomerFormOpen] = useState(false);
   const [prefillCustomerName, setPrefillCustomerName] = useState('');
 
@@ -220,6 +221,7 @@ export default function SalesInvoices() {
 
   // Queries
   const { data: apiData = {}, isLoading, isFetching, refetch } = useApiQuery(salesInvoicesApi.getList, { ...apiParams });
+  useReceiptRefresh(() => refetch());
   const pageData = apiData?.data ?? apiData;
   const allInvoices = Array.isArray(pageData) ? pageData : pageData?.content || apiData?.content || [];
   const pageInfo = apiData?._pageInfo || pageData?.page || apiData?.pagination || apiData?.page || {};
@@ -269,15 +271,6 @@ export default function SalesInvoices() {
     ({ invoiceId }) => salesInvoicesApi.cancel(invoiceId),
     { onSuccess: () => refetch() }
   );
-  const { mutateAsync: markPaid } = useApiMutation(
-    ({ invoiceId, paymentAmount }) => salesInvoicesApi.markPaid(invoiceId, paymentAmount),
-    { onSuccess: () => refetch() }
-  );
-  const { mutateAsync: recordPartialPayment } = useApiMutation(
-    ({ invoiceId, paymentAmount }) => salesInvoicesApi.partialPayment(invoiceId, paymentAmount),
-    { onSuccess: () => refetch() }
-  );
-
   const getErrorMessage = (err, defaultMsg) => {
     const msg = err?.response?.data?.message || err?.data?.message || err?.message || defaultMsg;
     if (msg && msg.includes('ClosedPeriodException')) {
@@ -297,7 +290,8 @@ export default function SalesInvoices() {
       const result = await createInvoice(data);
       dispatch(addAlert({ type: 'success', message: 'Invoice generated successfully' }));
 
-      const newInvoiceId = result?.data?.id || result?.id || result?.data?.invoiceId || result?.invoiceId;
+      const saved = await persistedInvoice(result, data.data.customerId, salesInvoicesApi.getById);
+      const newInvoiceId = saved.id;
 
       if (newInvoiceId) {
         if (flags.sendEmail) {
@@ -330,7 +324,7 @@ export default function SalesInvoices() {
           }
         }
       }
-      return newInvoiceId;
+      return saved;
     } catch (err) {
       dispatch(addAlert({ type: 'error', message: getErrorMessage(err, 'Failed to generate invoice') }));
       throw err;
@@ -365,16 +359,6 @@ export default function SalesInvoices() {
       dispatch(addAlert({ type: 'success', message: message }));
     } catch (err) {
       dispatch(addAlert({ type: 'error', message: getErrorMessage(err, 'Action failed') }));
-    }
-  };
-
-  const handlePartialPayment = async (amount) => {
-    try {
-      await recordPartialPayment({ invoiceId: selectedInvoiceForPayment.id, paymentAmount: amount });
-      dispatch(addAlert({ type: 'success', message: 'Payment recorded successfully' }));
-      setSelectedInvoiceForPayment(null);
-    } catch (err) {
-      dispatch(addAlert({ type: 'error', message: getErrorMessage(err, 'Failed to record payment') }));
     }
   };
 
@@ -695,22 +679,15 @@ export default function SalesInvoices() {
           });
         }
 
-        if ((item.status === 'POSTED' || item.status === 'PARTIALLY_PAID') && canEdit() && item.outstandingAmount > 0) {
+        if (canCreate('RECEIPTS') && receiptFor(item)) {
           actions.push({
-            key: 'record-payment',
-            label: 'Record Payment',
-            tooltip: 'Record Payment for Invoice',
-            'aria-label': 'Record Payment for Invoice',
+            key: 'record-receipt',
+            label: 'Record Receipt',
             icon: CheckSquare,
-            onClick: () => setSelectedInvoiceForPayment(item)
-          });
-          actions.push({
-            key: 'mark-paid',
-            label: 'Mark Fully Paid',
-            tooltip: 'Mark Invoice as Fully Paid',
-            'aria-label': 'Mark Invoice as Fully Paid',
-            icon: CheckCircle,
-            onClick: () => handleAction(markPaid, item.id, 'Invoice marked as fully paid')
+            onClick: () => {
+              setCreatedInvoiceContext(item);
+              setIsReceiptFormOpen(true);
+            }
           });
         }
 
@@ -878,23 +855,13 @@ export default function SalesInvoices() {
             isOpen={isFormOpen}
             onClose={() => { setIsFormOpen(false); setSelectedInvoice(null); }}
             initialData={selectedInvoice}
-            onSubmit={async (data, flags, summaryTotals) => {
-              try {
-                const newInvoiceId = await handleCreate(data, flags);
-                if (newInvoiceId && !selectedInvoice?.id) {
-                  setCreatedInvoiceContext({
-                    id: newInvoiceId,
-                    customerId: data.data.customerId,
-                    totalAmount: summaryTotals?.grandTotal || 0,
-                  });
-                  setIsReceiptConfirmOpen(true);
-                  // Do NOT close the InvoiceFormModal here. Wait for user action on the receipt modal.
-                } else {
-                  setIsFormOpen(false);
-                  setSelectedInvoice(null);
-                }
-              } catch (e) {
-                // error is handled inside handleCreate
+            onSubmit={handleCreate}
+            onSaved={saved => {
+              setIsFormOpen(false);
+              setSelectedInvoice(null);
+              if (saved.id && saved.outstandingAmount > 0 && canApprove() && canCreate('RECEIPTS')) {
+                setCreatedInvoiceContext(saved);
+                setIsReceiptConfirmOpen(true);
               }
             }}
             isSubmitting={isCreating}
@@ -916,14 +883,6 @@ export default function SalesInvoices() {
             isSubmitting={isUpdating}
           />
 
-          <PartialPaymentModal
-            isOpen={!!selectedInvoiceForPayment}
-            onClose={() => setSelectedInvoiceForPayment(null)}
-            invoice={selectedInvoiceForPayment}
-            onSubmit={handlePartialPayment}
-            isSubmitting={false}
-          />
-
           <ExportModal
             isOpen={isExportModalOpen}
             onClose={() => setIsExportModalOpen(false)}
@@ -943,7 +902,7 @@ export default function SalesInvoices() {
           <ConfirmModal
             open={isReceiptConfirmOpen}
             title="Receipt Voucher Confirmation"
-            message="Do you want to make a Receipt Voucher for this invoice?"
+            message="Approve and post this invoice to prepare a receipt voucher?"
             confirmLabel="Yes"
             cancelLabel="No"
             isDestructive={false}
@@ -958,8 +917,18 @@ export default function SalesInvoices() {
               }
               setIsProcessingReceipt(true);
               try {
-                await approveInvoice({ invoiceId: createdInvoiceContext.id });
-                await postInvoice({ invoiceId: createdInvoiceContext.id });
+                if (!['APPROVED', 'POSTED'].includes(createdInvoiceContext.status)) {
+                  await approveInvoice({ invoiceId: createdInvoiceContext.id });
+                  setCreatedInvoiceContext(prev => ({ ...prev, status: 'APPROVED' }));
+                }
+                if (createdInvoiceContext.status !== 'POSTED') {
+                  await postInvoice({ invoiceId: createdInvoiceContext.id });
+                  setCreatedInvoiceContext(prev => ({ ...prev, status: 'POSTED' }));
+                }
+                const invoice = await salesInvoicesApi.getById(createdInvoiceContext.id);
+                const posted = invoice?.data ?? invoice;
+                if (!receiptFor(posted)) throw new Error('No confirmed open balance. Check the posted invoice.');
+                setCreatedInvoiceContext(posted);
                 setIsReceiptConfirmOpen(false);
                 setIsFormOpen(false);
                 setSelectedInvoice(null);
@@ -985,17 +954,8 @@ export default function SalesInvoices() {
                 setIsReceiptFormOpen(false);
                 setCreatedInvoiceContext(null);
               }}
-              initialData={
-                createdInvoiceContext ? {
-                  customerId: createdInvoiceContext.customerId,
-                  receiptAmount: createdInvoiceContext.totalAmount,
-                  receiptDate: new Date().toISOString().split('T')[0],
-                  allocations: [{
-                    salesInvoiceId: createdInvoiceContext.id,
-                    allocatedAmount: createdInvoiceContext.totalAmount
-                  }]
-                } : null
-              }
+              initialData={receiptDraft}
+              collection={createdInvoiceContext}
             />
           )}
         </div>

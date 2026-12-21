@@ -87,7 +87,7 @@ export default function ProductUomManagement() {
   const handleCreateSubmit = async (payload) => {
     try {
       if (initialFormData?.id) {
-        await updateMutation.mutateAsync([initialFormData.id, payload]);
+        await updateMutation.mutateAsync({ id: initialFormData.id, data: payload });
         dispatch(addAlert({ type: 'success', message: 'Product UOM updated successfully' }));
       } else {
         await createMutation.mutateAsync(payload);

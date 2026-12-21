@@ -98,7 +98,7 @@ export default function ProductSerialManagement() {
   const handleCreateSubmit = async (payload) => {
     try {
       if (initialFormData?.id) {
-        await updateMutation.mutateAsync([initialFormData.id, payload]);
+        await updateMutation.mutateAsync({ id: initialFormData.id, data: payload });
         dispatch(addAlert({ type: 'success', message: 'Serial record updated successfully' }));
       } else {
         await createMutation.mutateAsync(payload);
