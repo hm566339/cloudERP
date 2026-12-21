@@ -462,8 +462,18 @@ export const attachRequestInterceptor = (instance) => {
 
         // Axios merges common defaults into config.headers before interceptors
         // run. Reapply the current stored token so rotated credentials cannot be
-        // shadowed by a stale inherited Authorization value.
-        const currentAccessToken = getFreshAccessToken();
+        // shadowed by a stale inherited Authorization value, unless this is a
+        // public auth endpoint (login, register, set-password, reset-password, etc.).
+        const reqUrlForAuth = config.url || '';
+        const isPublicAuthRequest =
+          reqUrlForAuth.includes('/login') ||
+          reqUrlForAuth.includes('/register') ||
+          reqUrlForAuth.includes('/verify-email') ||
+          reqUrlForAuth.includes('/reset-password') ||
+          reqUrlForAuth.includes('/set-password') ||
+          reqUrlForAuth.includes('/forgot-password') ||
+          reqUrlForAuth.includes('/signup');
+        const currentAccessToken = !isPublicAuthRequest ? getFreshAccessToken() : null;
         if (currentAccessToken) {
           if (config.headers && typeof config.headers.set === 'function') {
             config.headers.set('Authorization', `Bearer ${currentAccessToken}`);
