@@ -611,7 +611,7 @@ export const attachResponseInterceptor = (instance) => {
 
       // Skip refresh if the failed request was an explicit login, register, or password reset attempt
       const requestUrl = originalRequest?.url || '';
-      const isAuthEndpoint = requestUrl.includes('/login') || requestUrl.includes('/register') || requestUrl.includes('/verify-email') || requestUrl.includes('/reset-password') || requestUrl.includes('/forgot-password') || requestUrl.includes('/signup');
+      const isAuthEndpoint = requestUrl.includes('/login') || requestUrl.includes('/register') || requestUrl.includes('/verify-email') || requestUrl.includes('/reset-password') || requestUrl.includes('/set-password') || requestUrl.includes('/forgot-password') || requestUrl.includes('/signup');
       if (isAuthEndpoint) {
         return Promise.reject(error);
       }

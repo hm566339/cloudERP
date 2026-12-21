@@ -29,6 +29,7 @@ export const isAuthPage = (path) =>
   path.includes('/login') ||
   path.includes('/auth/callback') ||
   path.includes('/reset-password') ||
+  path.includes('/set-password') ||
   path.includes('/forgot-password') ||
   path.includes('/verify-email') ||
   path.includes('/register');
