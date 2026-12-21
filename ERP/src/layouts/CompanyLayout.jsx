@@ -88,7 +88,17 @@ export default function CompanyLayout() {
 
   const { isCollapsed, toggleCollapse, mobileOpen, setMobileOpen, closeMobile } = useSidebar();
   const desktopSidebarOpen = !isCollapsed;
-  const mobileSidebarOpen = mobileOpen;
+  const [desktop, setDesktop] = useState(() => window.innerWidth >= 1024);
+  const mobileSidebarOpen = !desktop && mobileOpen;
+  useEffect(() => {
+    const media = window.matchMedia('(min-width: 1024px)');
+    const sync = () => {
+      setDesktop(media.matches);
+      if (media.matches) closeMobile();
+    };
+    media.addEventListener('change', sync);
+    return () => media.removeEventListener('change', sync);
+  }, [closeMobile]);
 
   const [profileOpen, setProfileOpen] = useState(false)
   const [workspacePopupOpen, setWorkspacePopupOpen] = useState(false)
@@ -419,6 +429,9 @@ export default function CompanyLayout() {
           <header className="h-[56px] flex-none bg-[var(--color-surface)]/95 border-b border-[var(--color-border)] flex items-center justify-between px-3 sm:px-6 sticky top-0 z-50 shadow-[0_4px_20px_-10px_rgba(0,0,0,0.05)]">
             <div className="flex items-center gap-4">
               <button
+                type="button"
+                aria-expanded={desktop ? desktopSidebarOpen : mobileSidebarOpen}
+                aria-controls={desktop ? 'company-sidebar' : mobileSidebarOpen ? 'company-mobile-sidebar' : undefined}
                 onClick={handleToggleSidebar}
                 className="p-1.5 sm:p-2 hover:bg-zinc-100 dark:hover:bg-[#222736] rounded-xl text-zinc-500 dark:text-[#A0A6B5] transition-colors"
                 title="Toggle Sidebar"

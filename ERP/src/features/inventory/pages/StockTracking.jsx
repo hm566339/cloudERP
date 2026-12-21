@@ -1,3 +1,4 @@
+import { formatCurrency, formatAmount } from '../../../utils/formatters.js';
 import { loadedSelection, downloadLoaded } from '../loadedExport.js';
 import React, { useState, useMemo } from 'react';
 import { 
@@ -174,8 +175,8 @@ export default function StockTracking() {
       sortable: true,
       align: 'right',
       render: (val, row) => (
-        <span className="font-medium text-zinc-900 font-mono">
-          {row.quantity?.toLocaleString(undefined, { maximumFractionDigits: 0 }) ?? 0}
+        <span className="font-medium transaction-amount">
+          {formatAmount(row.quantity, 0, 3)}
         </span>
       )
     },
@@ -185,8 +186,8 @@ export default function StockTracking() {
       sortable: true,
       align: 'right',
       render: (val, row) => (
-        <span className="font-medium text-zinc-900 font-mono">
-          {row.reservedQuantity?.toLocaleString(undefined, { maximumFractionDigits: 0 }) ?? 0}
+        <span className="font-medium transaction-amount">
+          {formatAmount(row.reservedQuantity, 0, 3)}
         </span>
       )
     },
@@ -196,8 +197,8 @@ export default function StockTracking() {
       sortable: true,
       align: 'right',
       render: (val, row) => (
-        <span className="font-bold text-emerald-700 font-mono">
-          {row.availableQuantity?.toLocaleString(undefined, { maximumFractionDigits: 0 }) ?? 0}
+        <span className="font-bold transaction-amount">
+          {formatAmount(row.availableQuantity, 0, 3)}
         </span>
       )
     },
@@ -207,8 +208,8 @@ export default function StockTracking() {
       sortable: true,
       align: 'right',
       render: (val, row) => (
-        <span className="font-medium text-zinc-700 font-mono">
-          {new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR' }).format(row.averageCost || 0)}
+        <span className="font-medium transaction-amount">
+          {formatCurrency(row.averageCost)}
         </span>
       )
     },
@@ -218,8 +219,8 @@ export default function StockTracking() {
       sortable: true,
       align: 'right',
       render: (val, row) => (
-        <span className="font-medium text-zinc-900 font-mono">
-          {new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR' }).format(row.stockValue || 0)}
+        <span className="font-medium transaction-amount">
+          {formatCurrency(row.stockValue)}
         </span>
       )
     },
@@ -298,52 +299,52 @@ export default function StockTracking() {
   const renderExpandedRow = (stock) => (
     <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-6">
       <div className="space-y-1">
-        <span className="text-[8px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5]">Product Name</span>
-        <p className="text-sm font-semibold text-zinc-900">{stock.productName || stock.productId || '-'}</p>
+        <span className="transaction-label font-bold uppercase tracking-wide">Product Name</span>
+        <p className="text-sm font-semibold text-[var(--color-text-primary)]">{stock.productName || stock.productId || '-'}</p>
       </div>
       <div className="space-y-1">
-        <span className="text-[8px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5]">Warehouse</span>
-        <p className="text-sm font-semibold text-zinc-900">{stock.warehouseName || stock.warehouseId || '-'}</p>
+        <span className="transaction-label font-bold uppercase tracking-wide">Warehouse</span>
+        <p className="text-sm font-semibold text-[var(--color-text-primary)]">{stock.warehouseName || stock.warehouseId || '-'}</p>
       </div>
       <div className="space-y-1">
-        <span className="text-[8px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5]">Location</span>
-        <p className="text-sm font-medium text-zinc-700">{stock.locationName || stock.locationId || '-'}</p>
+        <span className="transaction-label font-bold uppercase tracking-wide">Location</span>
+        <p className="text-sm font-medium text-[var(--color-text-primary)]">{stock.locationName || stock.locationId || '-'}</p>
       </div>
       <div className="space-y-1">
-        <span className="text-[8px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5]">Available Qty</span>
-        <p className="text-sm font-bold text-emerald-700 font-mono">{stock.availableQuantity?.toLocaleString() ?? 0}</p>
+        <span className="transaction-label font-bold uppercase tracking-wide">Available Qty</span>
+        <p className="text-sm font-bold transaction-amount">{formatAmount(stock.availableQuantity, 0, 3)}</p>
       </div>
       <div className="space-y-1">
-        <span className="text-[8px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5]">Reserved Qty</span>
-        <p className="text-sm font-medium text-zinc-700 font-mono">{stock.reservedQuantity?.toLocaleString() ?? 0}</p>
+        <span className="transaction-label font-bold uppercase tracking-wide">Reserved Qty</span>
+        <p className="text-sm font-medium transaction-amount">{formatAmount(stock.reservedQuantity, 0, 3)}</p>
       </div>
       <div className="space-y-1">
-        <span className="text-[8px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5]">Total Qty</span>
-        <p className="text-sm font-medium text-zinc-900 font-mono">{stock.quantity?.toLocaleString() ?? 0}</p>
+        <span className="transaction-label font-bold uppercase tracking-wide">Total Qty</span>
+        <p className="text-sm font-medium transaction-amount">{formatAmount(stock.quantity, 0, 3)}</p>
       </div>
       <div className="space-y-1">
-        <span className="text-[8px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5]">Avg Cost</span>
-        <p className="text-sm font-medium text-zinc-700 font-mono">{new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR' }).format(stock.averageCost || 0)}</p>
+        <span className="transaction-label font-bold uppercase tracking-wide">Avg Cost</span>
+        <p className="text-sm font-medium transaction-amount">{formatCurrency(stock.averageCost)}</p>
       </div>
       <div className="space-y-1">
-        <span className="text-[8px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5]">Stock Value</span>
-        <p className="text-sm font-bold text-zinc-900 font-mono">{new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR' }).format(stock.stockValue || 0)}</p>
+        <span className="transaction-label font-bold uppercase tracking-wide">Stock Value</span>
+        <p className="text-sm font-bold transaction-amount">{formatCurrency(stock.stockValue)}</p>
       </div>
       {stock.batchNo && (
         <div className="space-y-1">
-          <span className="text-[8px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5]">Batch No</span>
-          <p className="text-sm font-medium text-zinc-700 font-mono">{stock.batchNo}</p>
+          <span className="transaction-label font-bold uppercase tracking-wide">Batch No</span>
+          <p className="text-sm font-medium transaction-amount">{stock.batchNo}</p>
         </div>
       )}
       <div className="space-y-1">
-        <span className="text-[8px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5]">Last Movement</span>
-        <p className="text-sm font-medium text-zinc-700">{stock.lastMovementAt ? new Date(stock.lastMovementAt).toLocaleString() : '-'}</p>
+        <span className="transaction-label font-bold uppercase tracking-wide">Last Movement</span>
+        <p className="text-sm font-medium text-[var(--color-text-primary)]">{stock.lastMovementAt ? new Date(stock.lastMovementAt).toLocaleString() : '-'}</p>
       </div>
     </div>
   );
 
   return (
-    <div className="flex flex-col h-full bg-zinc-50/50 dark:bg-[#0F1117] min-w-0 min-h-0">
+    <div className="transaction-view flex flex-col h-full bg-[var(--color-bg-base)] min-w-0 min-h-0">
       <PageHeader
         title="Current Stock"
         description="Manage products, warehouse locations, quantities, costs, and stock values"
