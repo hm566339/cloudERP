@@ -130,6 +130,8 @@ class TemplateEngineServiceTest {
         assertFalse(rendered.getHtmlContent().contains("<script>alert('xss')</script>"));
         assertTrue(rendered.getHtmlContent().contains("&lt;script&gt;alert"));
         assertTrue(rendered.getHtmlContent().contains("https://mark2.in/set-password?token=invitation_tok_abc123"));
+        assertTrue(rendered.getHtmlContent().contains("target=\"_blank\""));
+        assertTrue(rendered.getHtmlContent().contains("rel=\"noopener noreferrer\""));
         assertTrue(rendered.getHtmlContent().contains("Activate Account &amp; Set Password"));
         assertNotNull(rendered.getPlainTextContent());
     }

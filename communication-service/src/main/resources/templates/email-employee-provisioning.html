@@ -48,12 +48,25 @@
                                 </tr>
                             </table>
 
-                            <!-- CTA BUTTON -->
-                            <div style="text-align:center;margin:32px 0;">
-                                <a th:href="${setupUrl}" style="display:inline-block;background-color:#2563eb;color:#ffffff;font-size:16px;font-weight:600;text-decoration:none;padding:14px 36px;border-radius:8px;box-shadow:0 4px 12px rgba(37,99,235,0.25);">
-                                    Set Your Password &rarr;
-                                </a>
-                            </div>
+                            <!-- CTA BUTTON (Email-safe table layout for Gmail & Outlook) -->
+                            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:32px 0;">
+                                <tr>
+                                    <td align="center">
+                                        <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="border-collapse:separate;">
+                                            <tr>
+                                                <td align="center" bgcolor="#2563eb" style="background-color:#2563eb;border-radius:8px;">
+                                                    <a th:href="${!#strings.isEmpty(setupUrl) ? setupUrl : '#'}"
+                                                       target="_blank"
+                                                       rel="noopener noreferrer"
+                                                       style="display:inline-block;background-color:#2563eb;border:1px solid #2563eb;border-radius:8px;color:#ffffff;font-family:'Segoe UI',Arial,Helvetica,sans-serif;font-size:16px;font-weight:600;line-height:1.2;text-decoration:none;padding:14px 36px;mso-padding-alt:14px 36px;">
+                                                        Set Your Password &rarr;
+                                                    </a>
+                                                </td>
+                                            </tr>
+                                        </table>
+                                    </td>
+                                </tr>
+                            </table>
 
                             <p style="margin:20px 0 0 0;font-size:13px;line-height:1.6;color:#64748b;text-align:center;">
                                 This password-setup link is single-use and will expire in <strong th:text="${validityHours} ? ${validityHours} : 24">24</strong> hours.

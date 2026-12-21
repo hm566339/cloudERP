@@ -46,19 +46,36 @@
                                 </tr>
                             </table>
 
-                            <!-- CTA BUTTON -->
-                            <div style="text-align:center;margin:32px 0;">
-                                <a th:href="${activationLink} ?: (${setupUrl} ?: '#')" style="display:inline-block;background-color:#2563eb;color:#ffffff;font-size:16px;font-weight:600;text-decoration:none;padding:14px 36px;border-radius:8px;box-shadow:0 4px 12px rgba(37,99,235,0.25);">
-                                    Activate Account &amp; Set Password &rarr;
-                                </a>
-                            </div>
+                            <!-- CTA BUTTON (Email-safe table layout for Gmail & Outlook) -->
+                            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:32px 0;">
+                                <tr>
+                                    <td align="center">
+                                        <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="border-collapse:separate;">
+                                            <tr>
+                                                <td align="center" bgcolor="#2563eb" style="background-color:#2563eb;border-radius:8px;">
+                                                    <a th:href="${!#strings.isEmpty(activationLink) ? activationLink : (!#strings.isEmpty(setupUrl) ? setupUrl : '#')}"
+                                                       target="_blank"
+                                                       rel="noopener noreferrer"
+                                                       style="display:inline-block;background-color:#2563eb;border:1px solid #2563eb;border-radius:8px;color:#ffffff;font-family:'Segoe UI',Arial,Helvetica,sans-serif;font-size:16px;font-weight:600;line-height:1.2;text-decoration:none;padding:14px 36px;mso-padding-alt:14px 36px;">
+                                                        Activate Account &amp; Set Password &rarr;
+                                                    </a>
+                                                </td>
+                                            </tr>
+                                        </table>
+                                    </td>
+                                </tr>
+                            </table>
 
                             <p style="margin:20px 0 0 0;font-size:13px;line-height:1.6;color:#64748b;text-align:center;">
                                 This secure invitation link is single-use and will expire in <strong th:text="${validityHours} ? ${validityHours} : 24">24</strong> hours.
                             </p>
                             <p style="margin:8px 0 0 0;font-size:12px;line-height:1.6;color:#94a3b8;text-align:center;word-break:break-all;">
                                 If the button above does not work, copy and paste this URL into your browser:<br>
-                                <span th:text="${activationLink} ?: ${setupUrl}" style="color:#2563eb;">https://www.mark2.in/erp/set-password?token=...</span>
+                                <a th:href="${!#strings.isEmpty(activationLink) ? activationLink : (!#strings.isEmpty(setupUrl) ? setupUrl : '#')}"
+                                   th:text="${!#strings.isEmpty(activationLink) ? activationLink : setupUrl}"
+                                   target="_blank"
+                                   rel="noopener noreferrer"
+                                   style="color:#2563eb;text-decoration:underline;">https://www.mark2.in/erp/set-password?token=...</a>
                             </p>
                         </td>
                     </tr>
