@@ -409,9 +409,9 @@ export default function HrOrganizationPage({ initialTab = 'branches' }) {
         )}
 
         {activeTab === 'settings' && (
-          <div className="flex-1 overflow-y-auto min-h-0">
-            <form onSubmit={handleSaveSettings} className="rounded-xl border border-zinc-200 dark:border-[#2A2F3D] bg-white dark:bg-[#161922] p-5 space-y-4 max-w-3xl">
-            <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex-1 overflow-y-auto min-h-0 flex flex-col bg-white dark:bg-[#161922]">
+            <form onSubmit={handleSaveSettings} className="w-full flex-1 bg-white dark:bg-[#161922] p-5 space-y-5">
+            <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-zinc-200 dark:border-[#2A2F3D]">
               <h2 className="text-sm font-bold text-zinc-900 dark:text-[#E6E8EE]">HR Company Settings</h2>
               {activeCompany && (
                 <span className="text-[11px] font-medium px-2.5 py-1 rounded-full bg-zinc-100 dark:bg-[#1D212C] text-zinc-600 dark:text-[#A0A6B5]">
@@ -485,7 +485,7 @@ export default function HrOrganizationPage({ initialTab = 'branches' }) {
               </div>
             </div>
             {settingsPerms.canUpdate && (
-              <div className="flex justify-end pt-2">
+              <div className="flex justify-end pt-4 border-t border-zinc-200 dark:border-[#2A2F3D]">
                 <Button type="submit" disabled={isSavingSettings}>
                   {isSavingSettings ? 'Saving...' : 'Save Settings'}
                 </Button>

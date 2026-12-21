@@ -69,8 +69,19 @@ export default function HrReportsPage() {
   const payrollReport = payrollRes?.data || payrollRes || {};
   const statReport = statRes?.data || statRes || {};
 
+  const renderKpiStrip = (items, colsClass = 'sm:grid-cols-5') => (
+    <div className={`grid grid-cols-2 ${colsClass} divide-y sm:divide-y-0 sm:divide-x divide-zinc-200 dark:divide-[#2A2F3D] border-b border-zinc-200 dark:border-[#2A2F3D] bg-white dark:bg-[#161922] shrink-0`}>
+      {items.map(([lbl, val, tone]) => (
+        <div key={lbl} className="px-4 py-3">
+          <div className="text-[11px] font-medium text-zinc-500 dark:text-[#A0A6B5]">{lbl}</div>
+          <div className={`text-lg font-bold tabular-nums mt-0.5 ${tone || 'text-zinc-900 dark:text-[#E6E8EE]'}`}>{val}</div>
+        </div>
+      ))}
+    </div>
+  );
+
   return (
-    <div className="flex flex-col h-full bg-[var(--color-bg-base)] dark:bg-[var(--color-bg-base)] animate-in fade-in min-w-0 min-h-0">
+    <div className="flex flex-col h-full bg-white dark:bg-[#161922] animate-in fade-in min-w-0 min-h-0">
       <PageHeader
         title="HR & Payroll Reports"
         description="View attendance summaries, leave registers, payroll registers, and statutory compliance summaries (PF, ESI, PT, TDS, LWF, Gratuity)."
@@ -82,7 +93,7 @@ export default function HrReportsPage() {
       <div className="flex-1 p-0 overflow-hidden flex flex-col gap-0 min-h-0 min-w-0">
 
         {/* Filter Bar */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 p-4 rounded-none border border-zinc-200 dark:border-[#2A2F3D] bg-white dark:bg-[#161922]">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 px-4 py-3 border-b border-zinc-200 dark:border-[#2A2F3D] bg-white dark:bg-[#161922] shrink-0">
           {activeTab === 'attendance' && (
             <>
               <FormField label="From Date"><Input type="date" value={fromDate} onChange={(e) => setFromDate(e.target.value)} /></FormField>
@@ -116,114 +127,99 @@ export default function HrReportsPage() {
         </div>
 
         {activeTab === 'attendance' && (
-          <div className="space-y-4">
-            <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
-              {[
-                ['Present', attReport.presentCount ?? 0],
-                ['Absent', attReport.absentCount ?? 0],
-                ['Half Day', attReport.halfDayCount ?? 0],
-                ['Late', attReport.lateCount ?? 0],
-                ['OT Hours', attReport.totalOvertimeHours ?? 0],
-              ].map(([lbl, val]) => (
-                <div key={lbl} className="p-3 rounded-none border border-zinc-200 dark:border-[#2A2F3D] bg-white dark:bg-[#161922]">
-                  <div className="text-[11px] text-zinc-500">{lbl}</div>
-                  <div className="text-lg font-bold text-zinc-900 dark:text-[#E6E8EE]">{val}</div>
-                </div>
-              ))}
+          <div className="flex-1 flex flex-col min-h-0 min-w-0">
+            {renderKpiStrip([
+              ['Present', attReport.presentCount ?? 0, 'text-emerald-600 dark:text-emerald-400'],
+              ['Absent', attReport.absentCount ?? 0, 'text-rose-600 dark:text-rose-400'],
+              ['Half Day', attReport.halfDayCount ?? 0, 'text-amber-600 dark:text-amber-400'],
+              ['Late', attReport.lateCount ?? 0, 'text-amber-600 dark:text-amber-400'],
+              ['OT Hours', attReport.totalOvertimeHours ?? 0],
+            ])}
+            <div className="flex-1 min-h-0 flex flex-col">
+              <DataTable
+                title="Employee Attendance Breakdown"
+                loading={attLoading}
+                isRefreshing={attFetching}
+                onRefresh={refetchAtt}
+                data={attReport.employees || []}
+                columns={[
+                  { id: 'employeeCode', label: 'Code' },
+                  { id: 'employeeName', label: 'Employee' },
+                  { id: 'presentDays', label: 'Present' },
+                  { id: 'absentDays', label: 'Absent' },
+                  { id: 'halfDays', label: 'Half Days' },
+                  { id: 'lateDays', label: 'Late' },
+                  { id: 'workingHours', label: 'Working Hrs' },
+                  { id: 'overtimeHours', label: 'OT Hrs' },
+                ]}
+              />
             </div>
-            <DataTable
-              title="Employee Attendance Breakdown"
-              loading={attLoading}
-              isRefreshing={attFetching}
-              onRefresh={refetchAtt}
-              data={attReport.employees || []}
-              columns={[
-                { id: 'employeeCode', label: 'Code' },
-                { id: 'employeeName', label: 'Employee' },
-                { id: 'presentDays', label: 'Present' },
-                { id: 'absentDays', label: 'Absent' },
-                { id: 'halfDays', label: 'Half Days' },
-                { id: 'lateDays', label: 'Late' },
-                { id: 'workingHours', label: 'Working Hrs' },
-                { id: 'overtimeHours', label: 'OT Hrs' },
-              ]}
-            />
           </div>
         )}
 
         {activeTab === 'leave' && (
-          <div className="space-y-4">
-            <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
-              {[
-                ['Applications', leaveReport.totalApplications ?? 0],
-                ['Approved', leaveReport.approvedCount ?? 0],
-                ['Pending', leaveReport.pendingCount ?? 0],
-                ['Approved Days', leaveReport.totalApprovedDays ?? 0],
-                ['LWP Days', leaveReport.totalLwpDays ?? 0],
-              ].map(([lbl, val]) => (
-                <div key={lbl} className="p-3 rounded-none border border-zinc-200 dark:border-[#2A2F3D] bg-white dark:bg-[#161922]">
-                  <div className="text-[11px] text-zinc-500">{lbl}</div>
-                  <div className="text-lg font-bold text-zinc-900 dark:text-[#E6E8EE]">{val}</div>
-                </div>
-              ))}
+          <div className="flex-1 flex flex-col min-h-0 min-w-0">
+            {renderKpiStrip([
+              ['Applications', leaveReport.totalApplications ?? 0],
+              ['Approved', leaveReport.approvedCount ?? 0, 'text-emerald-600 dark:text-emerald-400'],
+              ['Pending', leaveReport.pendingCount ?? 0, 'text-amber-600 dark:text-amber-400'],
+              ['Approved Days', leaveReport.totalApprovedDays ?? 0],
+              ['LWP Days', leaveReport.totalLwpDays ?? 0, 'text-rose-600 dark:text-rose-400'],
+            ])}
+            <div className="flex-1 min-h-0 flex flex-col">
+              <DataTable
+                title="Employee Leave Balances"
+                loading={leaveLoading}
+                isRefreshing={leaveFetching}
+                onRefresh={refetchLeave}
+                data={leaveReport.balances || []}
+                columns={[
+                  { id: 'employeeCode', label: 'Code' },
+                  { id: 'employeeName', label: 'Employee' },
+                  { id: 'leaveTypeCode', label: 'Leave Type' },
+                  { id: 'isPaid', label: 'Paid', render: (v) => (v !== false ? 'Yes' : 'LWP') },
+                  { id: 'allocatedDays', label: 'Allocated' },
+                  { id: 'usedDays', label: 'Used' },
+                  { id: 'pendingDays', label: 'Pending' },
+                ]}
+              />
             </div>
-            <DataTable
-              title="Employee Leave Balances"
-              loading={leaveLoading}
-              isRefreshing={leaveFetching}
-              onRefresh={refetchLeave}
-              data={leaveReport.balances || []}
-              columns={[
-                { id: 'employeeCode', label: 'Code' },
-                { id: 'employeeName', label: 'Employee' },
-                { id: 'leaveTypeCode', label: 'Leave Type' },
-                { id: 'isPaid', label: 'Paid', render: (v) => (v !== false ? 'Yes' : 'LWP') },
-                { id: 'allocatedDays', label: 'Allocated' },
-                { id: 'usedDays', label: 'Used' },
-                { id: 'pendingDays', label: 'Pending' },
-              ]}
-            />
           </div>
         )}
 
         {activeTab === 'payroll' && (
-          <div className="space-y-4">
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-              {[
-                ['Employees', payrollReport.employeeCount ?? 0],
-                ['Total Gross', payrollReport.totalGrossEarnings ?? 0],
-                ['Total Deductions', payrollReport.totalDeductions ?? 0],
-                ['Total Net Pay', payrollReport.totalNetPay ?? 0],
-              ].map(([lbl, val]) => (
-                <div key={lbl} className="p-3 rounded-none border border-zinc-200 dark:border-[#2A2F3D] bg-white dark:bg-[#161922]">
-                  <div className="text-[11px] text-zinc-500">{lbl}</div>
-                  <div className="text-lg font-bold text-zinc-900 dark:text-[#E6E8EE]">{val}</div>
-                </div>
-              ))}
+          <div className="flex-1 flex flex-col min-h-0 min-w-0">
+            {renderKpiStrip([
+              ['Employees', payrollReport.employeeCount ?? 0],
+              ['Total Gross', payrollReport.totalGrossEarnings ?? 0],
+              ['Total Deductions', payrollReport.totalDeductions ?? 0, 'text-rose-600 dark:text-rose-400'],
+              ['Total Net Pay', payrollReport.totalNetPay ?? 0, 'text-emerald-600 dark:text-emerald-400'],
+            ], 'sm:grid-cols-4')}
+            <div className="flex-1 min-h-0 flex flex-col">
+              <DataTable
+                title="Payroll Register"
+                loading={payrollLoading}
+                isRefreshing={payrollFetching}
+                onRefresh={refetchPayroll}
+                data={payrollReport.items || []}
+                columns={[
+                  { id: 'employeeCode', label: 'Code' },
+                  { id: 'employeeName', label: 'Employee' },
+                  { id: 'grossEarnings', label: 'Gross' },
+                  { id: 'lwpDeduction', label: 'LWP Ded.' },
+                  { id: 'advanceDeduction', label: 'Advance' },
+                  { id: 'loanDeduction', label: 'Loan EMI' },
+                  { id: 'totalDeductions', label: 'Total Ded.' },
+                  { id: 'netPay', label: 'Net Pay' },
+                  { id: 'paymentStatus', label: 'Status', render: (v) => <HrStatusBadge status={v || 'PENDING'} /> },
+                ]}
+              />
             </div>
-            <DataTable
-              title="Payroll Register"
-              loading={payrollLoading}
-              isRefreshing={payrollFetching}
-              onRefresh={refetchPayroll}
-              data={payrollReport.items || []}
-              columns={[
-                { id: 'employeeCode', label: 'Code' },
-                { id: 'employeeName', label: 'Employee' },
-                { id: 'grossEarnings', label: 'Gross' },
-                { id: 'lwpDeduction', label: 'LWP Ded.' },
-                { id: 'advanceDeduction', label: 'Advance' },
-                { id: 'loanDeduction', label: 'Loan EMI' },
-                { id: 'totalDeductions', label: 'Total Ded.' },
-                { id: 'netPay', label: 'Net Pay' },
-                { id: 'paymentStatus', label: 'Status', render: (v) => <HrStatusBadge status={v || 'PENDING'} /> },
-              ]}
-            />
           </div>
         )}
 
         {activeTab === 'statutory' && (
-          <div className="rounded-none border border-zinc-200 dark:border-[#2A2F3D] bg-white dark:bg-[#161922] p-3 space-y-4">
+          <div className="flex-1 overflow-auto bg-white dark:bg-[#161922] p-4 space-y-4">
             <div className="flex items-center justify-between">
               <h2 className="text-sm font-bold text-zinc-900 dark:text-[#E6E8EE]">
                 Statutory Summary ({statReport.ruleType || statutoryType.toUpperCase()})
@@ -232,7 +228,7 @@ export default function HrReportsPage() {
                 {statFetching ? 'Refreshing...' : 'Refresh'}
               </button>
             </div>
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 divide-y sm:divide-y-0 border border-zinc-200 dark:border-[#2A2F3D] bg-zinc-50/50 dark:bg-[#1D212C]">
               {[
                 ['Employees', statReport.employeeCount ?? 0],
                 ['PF (Employee)', statReport.pfEmployeeTotal ?? 0],
@@ -245,9 +241,9 @@ export default function HrReportsPage() {
                 ['LWF (Employer)', statReport.lwfEmployerTotal ?? 0],
                 ['Gratuity Accrual', statReport.gratuityAccrualTotal ?? 0],
               ].map(([lbl, val]) => (
-                <div key={lbl} className="p-3 rounded-lg border border-zinc-200 dark:border-[#2A2F3D] bg-zinc-50 dark:bg-[#1D212C]">
-                  <div className="text-[11px] text-zinc-500">{lbl}</div>
-                  <div className="text-base font-bold text-zinc-900 dark:text-[#E6E8EE]">{val}</div>
+                <div key={lbl} className="p-3.5 border-r border-b border-zinc-200 dark:border-[#2A2F3D]">
+                  <div className="text-[11px] text-zinc-500 dark:text-[#A0A6B5]">{lbl}</div>
+                  <div className="text-base font-bold tabular-nums text-zinc-900 dark:text-[#E6E8EE] mt-0.5">{val}</div>
                 </div>
               ))}
             </div>
