@@ -1101,7 +1101,9 @@ export const SharedAccountsRoutes = ({ prefix = '' }) => {
       <Route path={`${prefix}settings/sales`} element={<ProtectedRoute module="FINANCE"><SalesSettings /></ProtectedRoute>} />
       <Route path={`${prefix}settings/tax-compliance`} element={<ProtectedRoute module="SETTINGS"><TaxComplianceSettings /></ProtectedRoute>} />
       <Route path={`${prefix}settings/workflow`} element={<ProtectedRoute module="APPROVALS"><ApprovalWorkflow /></ProtectedRoute>} />
-      <Route path={`${prefix}settings/audit-logs`} element={<ProtectedRoute module="AUDIT_LOGS"><AuditLogsPage moduleFilter="Accounts" /></ProtectedRoute>} />
+      {prefix && (
+        <Route path={`${prefix}settings/audit-logs`} element={<ProtectedRoute module="AUDIT_LOGS"><AuditLogsPage moduleFilter="Accounts" /></ProtectedRoute>} />
+      )}
 
     </>
   );
