@@ -277,18 +277,10 @@ export default function UserAssignRoleModal({
     });
   }, [availableRoles]);
 
-  // Eligible roles for assignment:
-  // For standard organization members (non-owners), exclude OWNER from eligible operational roles
+  // Eligible roles for assignment: include all active roles (including OWNER)
   const eligibleRoles = useMemo(() => {
-    return (availableRoles || []).filter((r) => {
-      if (r.status === false) return false;
-      const roleName = (r.name || r.roleName || '').trim().toUpperCase();
-      if (!isTargetUserOwner && roleName === 'OWNER') {
-        return false;
-      }
-      return true;
-    });
-  }, [availableRoles, isTargetUserOwner]);
+    return (availableRoles || []).filter((r) => r.status !== false);
+  }, [availableRoles]);
 
   // Initialize selected roles matching current assignment for the active company
   useEffect(() => {
