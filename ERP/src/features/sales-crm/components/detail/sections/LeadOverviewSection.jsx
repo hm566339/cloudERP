@@ -144,15 +144,19 @@ export default function LeadOverviewSection({ lead, onEditInquiry }) {
               Inquiry / Requirement Notes
             </p>
             <div className="p-4 rounded-none bg-zinc-50 dark:bg-[#1D212C] border border-zinc-200/70 dark:border-[#2A2F3D] text-sm text-zinc-700 dark:text-[#E6E8EE] whitespace-pre-wrap leading-relaxed font-sans">
-              {lead.rawInquiryText ||
+              {(
+                lead.rawInquiryText ||
                 lead.notes ||
                 lead.inquiryDetails ||
-                'No specific inquiry notes recorded yet. Log an activity or edit the lead to record prospect requirements.'}
+                'No specific inquiry notes recorded yet. Log an activity or edit the lead to record prospect requirements.'
+              )
+                .replace(/<br\s*\/?>/gi, '\n')
+                .replace(/<[^>]+>/g, '')}
             </div>
           </div>
 
           {/* Business Demographics */}
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 pt-3">
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mt-4 pt-3.5 border-t border-[var(--color-border)]">
             <InfoField label="Industry Sector" value={lead.industry} />
             <InfoField
               label="Annual Revenue"
@@ -167,8 +171,8 @@ export default function LeadOverviewSection({ lead, onEditInquiry }) {
       {/* 3. Tax & Commercial Profile */}
       <CrmTabCard title="Tax & Commercial Information">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <InfoField label="GSTIN Number" value={lead.gstin} mono highlight />
-          <InfoField label="PAN Number" value={lead.pan} mono highlight />
+          <InfoField label="GSTIN Number" value={lead.gstin} mono highlight={Boolean(lead.gstin)} />
+          <InfoField label="PAN Number" value={lead.pan} mono highlight={Boolean(lead.pan)} />
           <InfoField
             label="Compliance Status"
             value={lead.gstin ? 'GST Registered' : lead.pan ? 'PAN Recorded' : 'Not Provided'}

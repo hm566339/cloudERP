@@ -101,7 +101,7 @@ export default function CrmDetailShell({
 
   /* ── 3. Detail Page Layout ── */
   return (
-    <div className={`animate-fade-in pb-0 bg-[var(--color-bg)] min-h-screen ${className}`}>
+    <div className={`animate-fade-in pb-0 bg-[var(--color-surface)] min-h-full flex flex-col ${className}`}>
       {/* Sticky Header with Identity + Actions + KPI Strip */}
       <EntityHeader
         onBack={handleBack}
@@ -114,8 +114,8 @@ export default function CrmDetailShell({
       />
 
       {/* Page Body Container */}
-      <div className="w-full px-4 lg:px-6 mt-5">
-        <div className="flex flex-col lg:flex-row gap-0">
+      <div className="w-full flex-1 flex flex-col">
+        <div className="flex flex-col lg:flex-row gap-0 flex-1">
           {/* Left Sidebar (30%) */}
           <div className="w-full lg:w-72 xl:w-80 shrink-0 space-y-0 lg:border-r lg:border-[var(--color-border)] bg-[var(--color-surface)]">
             {sidebar}
@@ -123,7 +123,7 @@ export default function CrmDetailShell({
 
           {/* Right Content Area (70%) */}
           <div className="w-full lg:flex-1 min-w-0 space-y-0 bg-[var(--color-surface)] flex flex-col">
-            {/* Sticky Tab Navigation */}
+            {/* Tab Navigation */}
             {tabs.length > 0 && (
               <CrmDetailTabs
                 tabs={tabs}
@@ -133,7 +133,7 @@ export default function CrmDetailShell({
             )}
 
             {/* Tab Content Panels */}
-            <div className="min-h-[400px] space-y-0">
+            <div className="flex-1 space-y-0">
               {children}
             </div>
           </div>
