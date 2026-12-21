@@ -18,6 +18,7 @@ const IntegrationSyncModal = ({
   const [preset, setPreset] = useState('today');
   const [fromDate, setFromDate] = useState(() => formatLocalDate());
   const [toDate, setToDate] = useState(() => formatLocalDate());
+  const [localError, setLocalError] = useState(null);
 
   useEffect(() => {
     if (isOpen) {
@@ -25,8 +26,9 @@ const IntegrationSyncModal = ({
       setPreset('today');
       setFromDate(range.fromDate);
       setToDate(range.toDate);
+      setLocalError(null);
     }
-  }, [isOpen, integration?.id]);
+  }, [isOpen, integration?.id, integration?.integrationId]);
 
   const providerCode = String(
     integration?.providerCode || integration?.channelCode || 'INTEGRATION'
@@ -40,9 +42,10 @@ const IntegrationSyncModal = ({
     [fromDate, toDate]
   );
 
-  const todayStr = useMemo(() => formatLocalDate(), []);
+  const integrationId = integration?.id || integration?.integrationId || null;
 
   const handleSelectPreset = (nextPreset) => {
+    setLocalError(null);
     setPreset(nextPreset);
     const range = getSyncPresetRange(nextPreset);
     setFromDate(range.fromDate);
@@ -50,6 +53,7 @@ const IntegrationSyncModal = ({
   };
 
   const handleFromChange = (val) => {
+    setLocalError(null);
     setPreset('custom');
     setFromDate(val);
     if (!toDate || val > toDate) {
@@ -58,15 +62,21 @@ const IntegrationSyncModal = ({
   };
 
   const handleToChange = (val) => {
+    setLocalError(null);
     setPreset('custom');
     setToDate(val);
   };
 
   const handleSubmit = (e) => {
     if (e?.preventDefault) e.preventDefault();
-    if (!validation.valid || isSyncing || !integration?.id) return;
+    if (!validation.valid || isSyncing) return;
+    if (!integrationId) {
+      setLocalError('Integration ID is missing. Close and reopen the sync modal from the integration row.');
+      return;
+    }
+    setLocalError(null);
     onConfirmSync?.({
-      integrationId: integration.id,
+      integrationId,
       fromDate,
       toDate,
       date: fromDate === toDate ? fromDate : undefined,
@@ -81,7 +91,7 @@ const IntegrationSyncModal = ({
       title={`Sync ${integrationName}`}
       maxWidth="max-w-lg"
     >
-      <form onSubmit={handleSubmit} className="space-y-4">
+      <form noValidate onSubmit={handleSubmit} className="space-y-4">
         <div className="flex items-start gap-2.5 p-3 rounded-lg bg-amber-50/80 dark:bg-amber-950/20 border border-amber-200/80 dark:border-amber-800/40 text-xs text-amber-800 dark:text-amber-300">
           <Info size={16} className="shrink-0 mt-0.5 text-amber-600 dark:text-amber-400" />
           <div className="space-y-1">
@@ -142,7 +152,6 @@ const IntegrationSyncModal = ({
               id="sync-from-date"
               type="date"
               value={fromDate}
-              max={todayStr}
               onChange={(e) => handleFromChange(e.target.value)}
               className="w-full px-3 py-2 text-xs rounded-lg border border-zinc-200 dark:border-[#2A2F3D] bg-white dark:bg-[#151822] text-zinc-900 dark:text-[#E6E8EE] focus:outline-none focus:ring-2 focus:ring-primary/30"
               required
@@ -160,7 +169,6 @@ const IntegrationSyncModal = ({
               type="date"
               value={toDate}
               min={fromDate || undefined}
-              max={todayStr}
               onChange={(e) => handleToChange(e.target.value)}
               className="w-full px-3 py-2 text-xs rounded-lg border border-zinc-200 dark:border-[#2A2F3D] bg-white dark:bg-[#151822] text-zinc-900 dark:text-[#E6E8EE] focus:outline-none focus:ring-2 focus:ring-primary/30"
               required
@@ -172,6 +180,13 @@ const IntegrationSyncModal = ({
           <div className="flex items-start gap-2 p-2.5 rounded-lg bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-800/50 text-xs text-rose-700 dark:text-rose-300">
             <AlertCircle size={15} className="shrink-0 mt-0.5" />
             <span>{validation.error}</span>
+          </div>
+        )}
+
+        {localError && (
+          <div className="flex items-start gap-2 p-2.5 rounded-lg bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-800/50 text-xs text-rose-700 dark:text-rose-300">
+            <AlertCircle size={15} className="shrink-0 mt-0.5" />
+            <span>{localError}</span>
           </div>
         )}
 
@@ -206,8 +221,9 @@ const IntegrationSyncModal = ({
           </button>
           <button
             type="submit"
+            onClick={handleSubmit}
             disabled={!validation.valid || isSyncing}
-            className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold rounded-lg bg-primary text-white hover:bg-primary/90 disabled:opacity-50 disabled:cursor-not-allowed"
+            className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold rounded-lg bg-primary text-white hover:bg-primary/90 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
           >
             <RotateCw size={14} className={isSyncing ? 'animate-spin' : ''} />
             {isSyncing ? 'Syncing...' : 'Start Sync'}

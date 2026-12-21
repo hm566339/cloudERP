@@ -7,7 +7,7 @@ import { getEntitledModules } from '../../../utils/moduleNormalization.js';
  * Route protection logic matching AppRoutes.jsx
  */
 function resolveRouteProtection(pathname) {
-  const currentPath = (pathname || '').replace(/^\/erp(\/|$)/, '/$1');
+  const currentPath = (pathname || '').replace(/^\/erp(?=\/|$)/, '') || '/';
   const isPublicPage =
     currentPath === '/' ||
     currentPath === '/landing' ||
@@ -19,6 +19,7 @@ function resolveRouteProtection(pathname) {
     currentPath.includes('/callback') ||
     currentPath.startsWith('/forgot-password') ||
     currentPath.startsWith('/reset-password') ||
+    currentPath.startsWith('/set-password') ||
     currentPath.startsWith('/verify-email') ||
     currentPath.startsWith('/register') ||
     currentPath.startsWith('/quotation/accept');
@@ -378,6 +379,8 @@ describe('Phase 12 — Login Flow, Route Protection & Workspace Navigation Tests
         '/auth/callback',
         '/forgot-password',
         '/reset-password',
+        '/set-password',
+        '/erp/set-password',
         '/verify-email',
         '/register',
         '/403'

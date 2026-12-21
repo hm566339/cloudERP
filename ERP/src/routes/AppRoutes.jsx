@@ -312,6 +312,7 @@ export default function AppRoutes() {
     currentPath.includes('/callback') ||
     currentPath.startsWith('/forgot-password') ||
     currentPath.startsWith('/reset-password') ||
+    currentPath.startsWith('/set-password') ||
     currentPath.startsWith('/verify-email') ||
     currentPath.startsWith('/register') ||
     currentPath.startsWith('/quotation/accept');

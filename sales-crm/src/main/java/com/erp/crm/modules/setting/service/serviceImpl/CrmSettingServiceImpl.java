@@ -401,11 +401,21 @@ public class CrmSettingServiceImpl implements CrmSettingService {
                 if (existingMembers.isEmpty()) {
                     Set<UUID> candidateUsers = new LinkedHashSet<>();
                     companySettingRepository.findByCompanyIdAndIsDeletedFalse(companyId)
-                            .map(CrmCompanySetting::getCreatedBy)
-                            .ifPresent(candidateUsers::add);
+                            .ifPresent(cs -> {
+                                if (cs.getDefaultOwnerUserId() != null) {
+                                    candidateUsers.add(cs.getDefaultOwnerUserId());
+                                }
+                                if (cs.getCreatedBy() != null) {
+                                    candidateUsers.add(cs.getCreatedBy());
+                                }
+                            });
                     UUID currentUserId = TenantUtils.getCurrentUserId();
                     if (currentUserId != null) {
                         candidateUsers.add(currentUserId);
+                    }
+                    if (candidateUsers.isEmpty()) {
+                        log.warn("Initialized default Round-Robin pool [{}] for company [{}] with 0 active members (no user context available). Add sales reps in CRM Automation -> Round-Robin Pools.",
+                                pool.getId(), companyId);
                     }
                     for (UUID userId : candidateUsers) {
                         CrmRoundRobinMember member = CrmRoundRobinMember.builder()

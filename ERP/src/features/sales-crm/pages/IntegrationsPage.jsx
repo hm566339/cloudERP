@@ -319,7 +319,8 @@ export default function IntegrationsPage() {
   };
 
   const handleManualSync = async ({ integrationId, fromDate, toDate, date }) => {
-    const matchedIntegration = integrations.find((i) => i.id === integrationId) || syncTarget;
+    const matchedIntegration =
+      rawIntegrations.find((i) => (i.id || i.integrationId) === integrationId) || syncTarget;
     try {
       setSyncModalError(null);
       setSyncErrorBanner(null);
@@ -817,7 +818,7 @@ export default function IntegrationsPage() {
           setSyncModalError(null);
         }}
         integration={syncTarget}
-        isSyncing={Boolean(syncTarget && syncingId === syncTarget.id)}
+        isSyncing={Boolean(syncTarget && syncingId && syncingId === (syncTarget.id || syncTarget.integrationId))}
         apiError={syncModalError}
         onConfirmSync={handleManualSync}
       />

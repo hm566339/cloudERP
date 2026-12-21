@@ -3,7 +3,7 @@ import { Link, useNavigate, useLocation, useSearchParams, useParams } from "reac
 import { useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
 import * as yup from "yup";
-import { KeyRound, Lock, Eye, EyeOff, ArrowRight, ShieldCheck } from "lucide-react";
+import { KeyRound, Lock, Eye, EyeOff, ArrowRight, ShieldCheck, AlertCircle } from "lucide-react";
 import { useAppDispatch } from "../../../app/hooks";
 import { addAlert } from "../../notifications/notificationSlice";
 import { resetPassword } from '../../../api/sso/user';
@@ -32,8 +32,9 @@ export default function ResetPassword() {
   const [showPassword, setShowPassword] = useState(false);
   const { token: paramToken } = useParams();
   const [searchParams] = useSearchParams();
-  const token = paramToken || searchParams.get("token");
+  const token = (paramToken || searchParams.get("token") || "").trim();
   const [loading, setLoading] = useState(false);
+  const [apiError, setApiError] = useState(null);
 
   const isSetPassword = location.pathname.includes("set-password");
 
@@ -46,11 +47,14 @@ export default function ResetPassword() {
   });
 
   const onSubmit = async (data) => {
+    setApiError(null);
     if (!token) {
-      dispatch(addAlert({ type: "error", message: "Invalid or missing setup/reset token." }));
+      const msg = "Invalid or missing setup/reset token. Please open the link from your invitation or reset email.";
+      setApiError(msg);
+      dispatch(addAlert({ type: "error", message: msg }));
       return;
     }
-    
+
     try {
       setLoading(true);
       const res = await resetPassword(token, data.password);
@@ -68,10 +72,12 @@ export default function ResetPassword() {
         navigate(buildPath("/"));
       }
     } catch (error) {
+      const msg = error?.response?.data?.message || "Failed to process password. The link might be expired or already used.";
+      setApiError(msg);
       dispatch(
         addAlert({
           type: "error",
-          message: error?.response?.data?.message || "Failed to process password. The link might be expired or already used.",
+          message: msg,
         })
       );
     } finally {
@@ -94,6 +100,28 @@ export default function ResetPassword() {
             : "Choose a new password for your Mark2 ERP account."}
         </p>
       </div>
+
+      {(!token || apiError) && (
+        <div
+          role="alert"
+          className="mb-4 flex items-start gap-2.5 p-3 rounded-lg bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-800/50 text-xs text-rose-700 dark:text-rose-300"
+        >
+          <AlertCircle size={16} className="shrink-0 mt-0.5" />
+          <div className="space-y-1">
+            <p className="font-semibold">
+              {!token
+                ? "Missing setup/reset token. Please open the full link from your email."
+                : apiError}
+            </p>
+            <Link
+              to={buildPath("/login")}
+              className="inline-block text-[11px] font-semibold underline hover:no-underline"
+            >
+              Return to Login
+            </Link>
+          </div>
+        </div>
+      )}
 
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
         {/* New Password */}
@@ -151,7 +179,7 @@ export default function ResetPassword() {
 
         <button
           type="submit"
-          disabled={loading}
+          disabled={loading || !token}
           className="w-full mt-5 flex justify-center items-center gap-2 px-4 h-11 bg-[#344454] hover:bg-[#283542] dark:bg-[#2D9F78] dark:hover:bg-[#268B68] text-white dark:text-[#0F1714] text-sm font-semibold rounded-lg transition-colors disabled:opacity-70 disabled:cursor-not-allowed group cursor-pointer"
         >
           {loading ? (

@@ -98,6 +98,12 @@ class TradeIndiaSyncServiceTest {
         protected HttpResponseData httpGetDetailed(String urlString, int timeoutSeconds) {
             return httpHandler.apply(urlString);
         }
+
+        @Override
+        protected String httpGet(String urlString, int timeoutSeconds) {
+            HttpResponseData res = httpHandler.apply(urlString);
+            return res != null ? res.body() : null;
+        }
     }
 
     @BeforeEach
@@ -366,5 +372,38 @@ class TradeIndiaSyncServiceTest {
 
         assertThrows(com.erp.crm.common.exception.BusinessValidationException.class,
                 () -> service.triggerSync(integrationId, tenantId, from, to, null));
+    }
+
+    @Test
+    void triggerSync_indiaMart_propagatesRoutingPoolIdFromRoutingConfig() {
+        UUID poolId = UUID.randomUUID();
+        TenantIntegrationEntity indiaMartEntity = TenantIntegrationEntity.builder()
+                .id(integrationId)
+                .tenantId(tenantId)
+                .providerCode(IntegrationProviderCode.INDIAMART)
+                .status(TenantIntegrationStatus.CONNECTED)
+                .credentialsJson("{\"crmKey\":\"live_im_key_123\"}")
+                .routingConfigJson("{\"poolId\":\"" + poolId + "\",\"autoQualify\":true}")
+                .build();
+
+        when(tenantIntegrationRepository.findByIdAndTenantIdAndIsDeletedFalse(integrationId, tenantId))
+                .thenReturn(Optional.of(indiaMartEntity));
+        when(leadSourceRepository.findByCompanyIdAndSourceCodeAndIsDeletedFalse(tenantId, "INDIAMART"))
+                .thenReturn(Optional.of(CrmLeadSource.builder().id(UUID.randomUUID()).sourceCode("INDIAMART").build()));
+        when(leadRepository.existsByCompanyIdAndExternalLeadIdAndIsDeletedFalse(tenantId, "IM-Q-101"))
+                .thenReturn(false);
+
+        service.setHttpHandler(url -> new TwoTierIntegrationServiceImpl.HttpResponseData(
+                200,
+                "{\"RESPONSE\":[{\"QUERY_ID\":\"IM-Q-101\",\"SENDER_NAME\":\"Ravi\",\"SENDER_MOBILE\":\"9876543210\"}]}",
+                null));
+
+        SyncTriggerResponse response = service.triggerSync(integrationId, tenantId, null, null, null);
+
+        assertEquals(1, response.getQueuedRecords());
+        ArgumentCaptor<LeadCreateRequest> reqCaptor = ArgumentCaptor.forClass(LeadCreateRequest.class);
+        verify(leadService).createLead(reqCaptor.capture(), eq(tenantId));
+        assertEquals(poolId, reqCaptor.getValue().getRoutingPoolId());
+        assertEquals(Boolean.TRUE, reqCaptor.getValue().getAutoQualify());
     }
 }
