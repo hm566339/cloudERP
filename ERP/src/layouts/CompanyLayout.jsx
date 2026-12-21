@@ -1,3 +1,4 @@
+import { workspaceCrumbs } from '../routes/workspace.js';
 import React, { useState, useCallback, useMemo, useEffect, useRef, Suspense } from 'react'
 import CompanySidebarShell from "./CompanySidebarShell";
 import { useLogoutApiMutation, authApi } from '../features/auth/services/authApi';
@@ -292,18 +293,7 @@ export default function CompanyLayout() {
   }, [dispatch, navigate])
 
   // Breadcrumbs
-  const segments = location.pathname.split('/').filter(Boolean)
-  const breadcrumbs = segments
-    .map((seg, i) => {
-      if (!isNaN(seg) || seg.length > 24) return null
-      if (seg === 'company') return null
-      if (isSuperAdminGlobal && seg === 'super-admin') return null
-      const url = '/' + segments.slice(0, i + 1).join('/')
-      let label = seg.replace(/-/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase())
-      if (seg === 'requests' && segments.includes('expenses')) label = 'Expense Requests'
-      return { label, url }
-    })
-    .filter(Boolean)
+  const breadcrumbs = workspaceCrumbs(location.pathname)
 
   const currentCompanyRoles = authContext?.currentCompany?.membership?.roles ||
     (authContext?.currentCompany?.membership?.role ? [authContext.currentCompany.membership.role] : []);
@@ -484,9 +474,9 @@ export default function CompanyLayout() {
                   </div>
                 )}
                 {breadcrumbs.map((bc, idx) => (
-                  <React.Fragment key={bc.url}>
+                  <React.Fragment key={bc.key}>
                     <ChevronRight size={14} className="text-zinc-300 dark:text-zinc-600" />
-                    {idx === breadcrumbs.length - 1 ? (
+                    {!bc.url || idx === breadcrumbs.length - 1 ? (
                       <span className="text-[var(--color-text-primary)] dark:text-[#E6E8EE] font-bold bg-[var(--color-surface-2)] dark:bg-[#1D212C] border border-[var(--color-border)] px-2 py-1 rounded-md">{bc.label}</span>
                     ) : (
                       <Link to={bc.url} className="hover:text-primary transition-colors px-2 py-1 rounded-md hover:bg-zinc-50 dark:hover:bg-[#222736] dark:text-[#A0A6B5] dark:hover:text-[#E6E8EE]">

@@ -84,20 +84,18 @@ export default function WarehouseManagement() {
     setSelectedRows([]);
   };
 
-  const handleDelete = (id) => {
-    confirmDialog(
-      'Delete Warehouse',
-      'Are you sure you want to delete this warehouse? This action cannot be undone.',
-      async () => {
-        try {
-          await deleteWarehouse.mutateAsync(id);
-          dispatch(addAlert({ type: 'success', message: 'Warehouse deleted successfully' }));
-          refetch();
-        } catch (error) {
-          dispatch(addAlert({ type: 'error', message: error?.response?.data?.message || 'Failed to delete warehouse' }));
-        }
-      }
-    );
+  const handleDelete = async (id) => {
+    if (!await confirmDialog({
+      title: 'Delete Warehouse',
+      message: 'Are you sure you want to delete this warehouse? This action cannot be undone.'
+    })) return;
+    try {
+      await deleteWarehouse.mutateAsync(id);
+      dispatch(addAlert({ type: 'success', message: 'Warehouse deleted successfully' }));
+      refetch();
+    } catch (error) {
+      dispatch(addAlert({ type: 'error', message: error?.response?.data?.message || 'Failed to delete warehouse' }));
+    }
   };
 
   const handleFormSubmit = async (payload) => {

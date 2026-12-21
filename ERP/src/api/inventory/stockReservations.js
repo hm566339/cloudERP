@@ -72,14 +72,6 @@ export const stockReservationsApi = {
     return response.data?.data || response.data;
   },
 
-  /**
-   * Delete a stock reservation (soft delete).
-   * DELETE /api/inventory/stock-reservations/{id}
-   */
-  delete: async (id) => {
-    const response = await apiClient.delete(`/api/inventory/stock-reservations/${id}`);
-    return response.data?.data || response.data;
-  },
 
   /**
    * Release a stock reservation.

@@ -65,17 +65,3 @@ export function useStockMovementDetail(id, options = {}) {
 // ─────────────────────────────────────────────────────────────────────────────
 // Mutation Hooks
 // ─────────────────────────────────────────────────────────────────────────────
-
-/**
- * Create a new stock movement.
- */
-export function useStockMovementCreate(options = {}) {
-  return useApiMutation(stockMovementsApi.create, options);
-}
-
-/**
- * Delete a stock movement (soft delete).
- */
-export function useStockMovementDelete(options = {}) {
-  return useApiMutation(stockMovementsApi.delete, options);
-}

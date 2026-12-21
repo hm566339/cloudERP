@@ -48,36 +48,5 @@ export const stockMovementsApi = {
     return response.data?.data || response.data;
   },
 
-  /**
-   * Create a new stock movement header.
-   * POST /api/inventory/stock-movements
-   */
-  create: async (data) => {
-    const fields = {
-      movementNo: data.movementNo,
-      movementDate: data.movementDate,
-      movementType: data.movementType,
-      status: data.status,
-      referenceType: data.referenceType,
-      referenceId: data.referenceId,
-      referenceNumber: data.referenceNumber,
-      remarks: data.remarks,
-      totalQuantity: data.totalQuantity,
-      totalValue: data.totalValue,
-      postedAt: data.postedAt,
-      postedBy: data.postedBy,
-      reversedMovementId: data.reversedMovementId,
-    };
-    const response = await apiClient.post('/api/inventory/stock-movements', { data: fields });
-    return response.data?.data || response.data;
-  },
 
-  /**
-   * Delete a stock movement (soft delete).
-   * DELETE /api/inventory/stock-movements/{id}
-   */
-  delete: async (id) => {
-    const response = await apiClient.delete(`/api/inventory/stock-movements/${id}`);
-    return response.data?.data || response.data;
-  }
 };

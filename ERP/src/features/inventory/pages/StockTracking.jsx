@@ -1,3 +1,4 @@
+import { loadedSelection, downloadLoaded } from '../loadedExport.js';
 import React, { useState, useMemo } from 'react';
 import { 
   Plus, Edit2, Eye, Activity
@@ -47,7 +48,6 @@ export default function StockTracking() {
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
   const location = useLocation();
-  const currentUser = useAppSelector((state) => state.auth?.user);
 
   const {
     page, setPage, setPageSize, apiParams,
@@ -86,6 +86,7 @@ export default function StockTracking() {
     pageable,
     { keepPreviousData: true }
   );
+  const exportRows = loadedSelection(stocks || [], selectedRows);
 
   const createMutation = useOpeningStockCreate();
 
@@ -101,13 +102,12 @@ export default function StockTracking() {
         openingStockNo: `OS-${new Date().getFullYear()}-${Math.floor(1000 + Math.random() * 9000)}`,
         openingDate: businessDate(zone),
         warehouseId: payload.warehouseId,
-        status: 'APPROVED',
         lines: [
           {
             warehouseLocationId: payload.locationId,
             productId: payload.productId,
             batchId: payload.batchId || null,
-            serialId: null,
+            serialId: payload.serialId,
             quantity: payload.quantity,
             unitCost: payload.averageCost,
             totalValue: payload.stockValue,
@@ -115,8 +115,6 @@ export default function StockTracking() {
           }
         ],
         remarks: 'Initial stock entry via manual addition',
-        approvedBy: currentUser?.id,
-        approvedAt: new Date().toISOString()
       };
       await createMutation.mutateAsync(openingStockPayload);
       dispatch(addAlert({ type: 'success', message: 'Stock initialized successfully' }));
@@ -141,32 +139,6 @@ export default function StockTracking() {
       navigate('.', { replace: true, state: {} });
     }
   }, [location.state]);
-
-  const handleExport = () => {
-    if (!stocks || stocks.length === 0) {
-      window.print();
-      return;
-    }
-    const headers = ['Product', 'Warehouse', 'Location', 'Quantity', 'Reserved', 'Available', 'Avg Cost', 'Stock Value'];
-    const rows = stocks.map(s => [
-      `"${((s.productName || s.productId) || '').replace(/"/g, '""')}"`,
-      `"${((s.warehouseName || s.warehouseId) || '').replace(/"/g, '""')}"`,
-      `"${((s.locationName || s.locationId) || '').replace(/"/g, '""')}"`,
-      s.quantity || 0,
-      s.reservedQuantity || 0,
-      s.availableQuantity || 0,
-      s.averageCost || 0,
-      s.stockValue || 0
-    ]);
-    const csvContent = 'data:text/csv;charset=utf-8,' + [headers.join(','), ...rows.map(e => e.join(','))].join('\n');
-    const encodedUri = encodeURI(csvContent);
-    const link = document.createElement('a');
-    link.setAttribute('href', encodedUri);
-    link.setAttribute('download', `InventoryStock_${new Date().toISOString().slice(0, 10)}.csv`);
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-  };
 
   const columns = useMemo(() => [
     {
@@ -481,12 +453,11 @@ export default function StockTracking() {
       <ExportModal
         isOpen={isExportModalOpen}
         onClose={() => setIsExportModalOpen(false)}
-        onExport={handleExport}
         reportName="inventorystock-export"
         hideDateRange={true}
-        selectedIds={selectedRows}
+        loadedCount={exportRows.length}
         selectedCount={selectedRows.length}
-        totalItems={pageInfo?.totalElements || stocks?.length || 0}
+        onExportCustom={() => downloadLoaded(exportRows, true)}
       />
     </div>
   );

@@ -1,5 +1,6 @@
+import { workspacePath } from './workspace.js';
 import React, { lazy, Suspense, useState, useEffect } from "react";
-import { Routes, Route, Navigate, useLocation, useOutletContext, useParams, useNavigate } from "react-router-dom";
+import { Routes, Route, Link, Navigate, useLocation, useOutletContext, useParams, useNavigate } from "react-router-dom";
 import ProtectedRoute from "./ProtectedRoute";
 import RoleRoute from "./RoleRoute";
 import AuthLayout from "../layouts/AuthLayout";
@@ -833,7 +834,7 @@ function SessionRoutes() {
             <Route path="gst-reports/*" element={<CompanyGstRedirect />} />
 
             {/* Finance & Accounts Module (Replacing Legacy Finance/Accounting) */}
-            {SharedAccountsRoutes({ prefix: "accounts/" })}
+            {SharedAccountsRoutes({ prefix: "accounts/", company: true })}
 
             {/* Accounts Masters */}
             {/* Accounts Reports */}
@@ -922,7 +923,7 @@ function SessionRoutes() {
             <Route path="settings/organization/:section" element={<OrganizationSettingsPage />} />
             <Route path="settings/my-account" element={<CompanyProfileRedirect />} />
             <Route path="profile" element={<ProfilePage />} />
-            <Route path="*" element={<CompanyEntryRedirect />} />
+            <Route path="*" element={<CompanyNotFound />} />
           </Route>
 
           {/* 🏢 SUPER ADMIN ROUTES 🏢 */}
@@ -984,4 +985,17 @@ function SessionRoutes() {
       </SidebarProvider>
     </Suspense>
   );
+}
+
+function CompanyNotFound() {
+  const { companyId } = useParams();
+  return <main className="p-8 space-y-4">
+    <h1 className="text-xl font-semibold">404 · Page not found</h1>
+    <p>This link does not match a page in your company.</p>
+    <nav className="flex gap-5 underline">
+      <Link to={workspacePath(companyId, 'dashboard')}>Company dashboard</Link>
+      <Link to={workspacePath(companyId, 'accounts/dashboard')}>Accounts</Link>
+      <Link to={workspacePath(companyId, 'inventory/dashboard')}>Inventory</Link>
+    </nav>
+  </main>;
 }

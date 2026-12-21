@@ -18,7 +18,7 @@ export const productsApi = {
    * @param {Object} filter   - Filter fields
    * @param {Object} pageable - { page (0-indexed), size, sort[] }
    */
-  getList: async (filter = {}, pageable = {}) => {
+  getList: async (filter = {}, pageable = {}, config = {}) => {
     const params = new URLSearchParams();
 
     // Filter fields
@@ -38,7 +38,7 @@ export const productsApi = {
       sorts.forEach(s => params.append('pageable.sort', s));
     }
 
-    const response = await apiClient.get(`/api/inventory/products?${params.toString()}`);
+    const response = await apiClient.get(`/api/inventory/products?${params.toString()}`, config);
     return response.data;
   },
 

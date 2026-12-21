@@ -29,7 +29,7 @@ export function useProductList(filter = {}, pageable = {}, options = {}) {
   const { data: responseData, isLoading, error, refetch, isFetching } = useApiQuery(
     productsApi.getList,
     params,
-    options
+    { ...options, withSignal: true }
   );
 
   // getList returns full response.data: { success, data[], pagination }
