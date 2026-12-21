@@ -700,7 +700,7 @@ return (
 
                       {/* 3. WEBHOOK SPECIFIC SETTINGS */ }
               {formData.authType === 'WEBHOOK' && (
-                      <div className="p-5 rounded-xl border border-amber-200/80 dark:border-amber-900/50 bg-amber-50/30 dark:bg-amber-950/10 space-y-4">
+                      <div className="p-5 rounded-none border border-amber-200/80 dark:border-amber-900/50 bg-amber-50/30 dark:bg-amber-950/10 space-y-4">
                         <div className="flex items-center gap-2 text-xs font-bold text-amber-900 dark:text-amber-300 pb-3 border-b border-amber-200/60 dark:border-amber-900/40">
                           <Layers className="w-4 h-4 text-amber-600 dark:text-amber-400" />
                           <span>Webhook Receiver &amp; Pull API Settings</span>

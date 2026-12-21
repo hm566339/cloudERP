@@ -111,7 +111,7 @@ export default function CrmSettingsPage() {
 
       <div className="flex-1 p-0 overflow-auto flex flex-col">
         {activeTab === 'general' && (
-          <form onSubmit={handleSaveSettings} className="bg-white dark:bg-[#161922] p-6 rounded-xl border border-zinc-200 dark:border-[#2A2F3D] shadow-sm space-y-6">
+          <form onSubmit={handleSaveSettings} className="bg-white dark:bg-[#161922] p-4 sm:p-6 rounded-none border-b border-zinc-200 dark:border-[#2A2F3D] space-y-6">
             {savedSuccess && (
               <div className="p-3 bg-emerald-50 dark:bg-emerald-950/20 text-emerald-700 border border-emerald-200 rounded-lg text-xs flex items-center gap-2">
                 <CheckCircle2 size={15} />
@@ -128,7 +128,7 @@ export default function CrmSettingsPage() {
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               {/* 1. Quotation & Deal Rules */}
-              <div className="p-5 bg-zinc-50 dark:bg-[#1C202B] rounded-xl border border-zinc-200 dark:border-[#2A2F3D] space-y-4">
+              <div className="p-5 bg-zinc-50 dark:bg-[#1C202B] rounded-none border border-zinc-200 dark:border-[#2A2F3D] space-y-4">
                 <h2 className="text-xs font-bold uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5] flex items-center gap-1.5">
                   <Sliders size={13} /> Quotation &amp; Deal Rules
                 </h2>
@@ -229,7 +229,7 @@ export default function CrmSettingsPage() {
               </div>
 
               {/* 2. SLA, Scoring & Lead Deduplication */}
-              <div className="p-5 bg-zinc-50 dark:bg-[#1C202B] rounded-xl border border-zinc-200 dark:border-[#2A2F3D] space-y-4">
+              <div className="p-5 bg-zinc-50 dark:bg-[#1C202B] rounded-none border border-zinc-200 dark:border-[#2A2F3D] space-y-4">
                 <h2 className="text-xs font-bold uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5] flex items-center gap-1.5">
                   <Shield size={13} /> SLA, Scoring &amp; Lead Deduplication
                 </h2>
@@ -309,7 +309,7 @@ export default function CrmSettingsPage() {
               </div>
 
               {/* 3. Lead Routing, Automation & SLA Working Hours */}
-              <div className="p-5 bg-zinc-50 dark:bg-[#1C202B] rounded-xl border border-zinc-200 dark:border-[#2A2F3D] space-y-4">
+              <div className="p-5 bg-zinc-50 dark:bg-[#1C202B] rounded-none border border-zinc-200 dark:border-[#2A2F3D] space-y-4">
                 <h2 className="text-xs font-bold uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5] flex items-center gap-1.5">
                   <Users size={13} /> Lead Routing, Automation &amp; SLA Working Hours
                 </h2>
@@ -415,7 +415,7 @@ export default function CrmSettingsPage() {
               </div>
 
               {/* 4. Reminders & Notifications */}
-              <div className="p-5 bg-zinc-50 dark:bg-[#1C202B] rounded-xl border border-zinc-200 dark:border-[#2A2F3D] space-y-4">
+              <div className="p-5 bg-zinc-50 dark:bg-[#1C202B] rounded-none border border-zinc-200 dark:border-[#2A2F3D] space-y-4">
                 <h2 className="text-xs font-bold uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5] flex items-center gap-1.5">
                   <Bell size={13} /> Reminders &amp; Notifications
                 </h2>
@@ -466,13 +466,13 @@ export default function CrmSettingsPage() {
         )}
 
         {activeTab === 'providers' && (
-          <div className="flex-1 -m-6 flex flex-col">
+          <div className="flex-1 flex flex-col min-h-0">
             <GlobalIntegrationProvidersPage />
           </div>
         )}
 
         {activeTab === 'systemDefaults' && (
-          <div className="flex-1 -m-6 flex flex-col">
+          <div className="flex-1 flex flex-col min-h-0">
             <GlobalCrmDefaultsPage />
           </div>
         )}
