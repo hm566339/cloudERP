@@ -1,3 +1,4 @@
+import { formatCurrency } from '../../../utils/formatters.js';
 import { useReceiptRefresh } from '../../../hooks/useReceiptRefresh';
 import React, { useState, useMemo, useEffect } from 'react';
 import useListQuery from '../../../hooks/useListQuery';
@@ -46,7 +47,6 @@ const formatStatusLabel = (status) => String(status || '')
   .replace(/\b\w/g, char => char.toUpperCase());
 
 const SalesInvoiceOverview = ({ inv }) => {
-  const fmt = (n) => (n ?? 0).toLocaleString('en-IN', { minimumFractionDigits: 2 });
   const curr = inv.invoiceCurrency || inv.currency || 'INR';
   return (
     <div className="p-5 bg-white dark:bg-[#1D212C] border border-zinc-100 dark:border-[#2A2F3D] rounded-xl shadow-sm m-4 mb-2 animate-in fade-in slide-in-from-top-2">
@@ -71,31 +71,31 @@ const SalesInvoiceOverview = ({ inv }) => {
       </div>
       <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-7 gap-4 sm:gap-6">
         <div>
-          <p className="text-[8px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#6B7184]">Grand Total</p>
-          <p className="text-sm font-bold text-zinc-900 dark:text-[#E6E8EE] mt-1">{curr} {fmt(inv.totalAmount ?? inv.grandTotal)}</p>
+          <p className="transaction-label font-bold uppercase tracking-wide">Grand Total</p>
+          <p className="text-sm font-bold transaction-amount mt-1">{formatCurrency(inv.totalAmount ?? inv.grandTotal, curr)}</p>
         </div>
         <div>
-          <p className="text-[8px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#6B7184]">Outstanding</p>
-          <p className="text-sm font-bold text-red-600 dark:text-red-400 mt-1">{curr} {fmt(inv.outstandingAmount ?? inv.outstanding)}</p>
+          <p className="transaction-label font-bold uppercase tracking-wide">Outstanding</p>
+          <p className="text-sm font-bold transaction-amount mt-1">{formatCurrency(inv.outstandingAmount ?? inv.outstanding, curr)}</p>
         </div>
         <div>
-          <p className="text-[8px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#6B7184]">Payment %</p>
+          <p className="transaction-label font-bold uppercase tracking-wide">Payment %</p>
           <p className="text-sm font-bold text-emerald-600 dark:text-emerald-400 mt-1">{inv.paymentPercentage ?? 0}%</p>
         </div>
         <div>
-          <p className="text-[8px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#6B7184]">Item Count</p>
+          <p className="transaction-label font-bold uppercase tracking-wide">Item Count</p>
           <p className="text-sm font-medium text-zinc-900 dark:text-[#E6E8EE] mt-1">{inv.itemCount || 0}</p>
         </div>
         <div>
-          <p className="text-[8px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#6B7184]">Days Outstanding</p>
+          <p className="transaction-label font-bold uppercase tracking-wide">Days Outstanding</p>
           <p className="text-sm font-medium text-zinc-900 dark:text-[#E6E8EE] mt-1">{inv.daysOutstanding || 0} days</p>
         </div>
         <div>
-          <p className="text-[8px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#6B7184]">Aging Bucket</p>
+          <p className="transaction-label font-bold uppercase tracking-wide">Aging Bucket</p>
           <p className="text-sm font-medium text-zinc-900 dark:text-[#E6E8EE] mt-1">{inv.agingBucket || 'Current'}</p>
         </div>
         <div>
-          <p className="text-[8px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#6B7184]">Currency</p>
+          <p className="transaction-label font-bold uppercase tracking-wide">Currency</p>
           <p className="text-sm font-medium text-zinc-900 dark:text-[#E6E8EE] mt-1">{curr}</p>
         </div>
       </div>
@@ -415,8 +415,8 @@ export default function SalesInvoices() {
       sortable: true,
       sortKey: 'totalAmount',
       render: (val, row) => (
-        <span className="font-medium text-zinc-800">
-          {row.invoiceCurrency} {(row.totalAmount || 0).toLocaleString()}
+        <span className="transaction-amount font-medium">
+          {formatCurrency(row.totalAmount, row.invoiceCurrency)}
         </span>
       )
     },
@@ -427,8 +427,8 @@ export default function SalesInvoices() {
       sortable: true,
       sortKey: 'outstandingAmount',
       render: (val, row) => (
-        <span className="font-medium text-amber-600">
-          {row.invoiceCurrency} {(row.outstandingAmount || 0).toLocaleString()}
+        <span className="transaction-amount font-medium">
+          {formatCurrency(row.outstandingAmount, row.invoiceCurrency)}
         </span>
       )
     },
@@ -736,7 +736,7 @@ export default function SalesInvoices() {
       };
 
       return (
-        <div className="flex flex-col h-full bg-zinc-50/50 dark:bg-[#0F1117] animate-in fade-in min-w-0 min-h-0">
+        <div className="transaction-view flex flex-col h-full bg-[var(--color-bg-base)] animate-in fade-in min-w-0 min-h-0">
           <PageHeader
             title="Sales Invoices"
             description="Manage sales invoices"

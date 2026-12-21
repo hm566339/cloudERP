@@ -84,6 +84,33 @@ A separate React Router check transpiled SharedAccountsRoutes with stub page com
 
 The static checks still exit nonzero. Cumulative status is 14 Fixed, 10 Fixed-runtime-Unverified, 2 Blocked-by-backend and 3 unstarted.
 
+## Phase 4 follow-up · 21 December 2026
+
+Branch `fix/frontend-audit-phase-4`. All 29 findings have a status. 17 are Fixed, 10 are Fixed-runtime-Unverified, 2 are Blocked-by-backend and 0 are Not-reproducible. F15 needs server-derived approval identity and time under B01. F23 needs the server session changes in the B02 follow-up. No new backend dependencies arose in this phase.
+
+| Finding | Changes under ERP | Evidence |
+|---|---|---|
+| F25 | hooks/useDialogFocus.js, six common dialogs and drawers, ShortcutContext, CompanyLayout, CompanySidebarShell and SidebarNavItem | Chrome checked named nested dialogs, Tab and Shift+Tab wrapping, Escape, return to each opener, hidden desktop navigation and a mobile group expanding at 390 px. |
+| F28 | index.css, StockTracking, SalesInvoices, InvoiceFormModal and InvoiceLineItemRow | Node verified INR and USD formatting and fractional quantities. Chrome rendered ₹12,34,567.50. Sampled label, input and output sizes were 12.25, 14 and 14 px. Minimum contrast was 6.77:1 in light mode and 6.87:1 in dark mode. Sampled controls measured at least 44 × 44 CSS pixels. |
+| F29 | package.json and lockfile, eslint.config.js, jsconfig.check.json, shortcut and tab resolver tests | Four new tests in src/tests/phaseFour.test.js passed. Configured lint verified all three files implicated by the original four application diagnostics. Those defects had already been corrected in earlier phases. Discovery now includes test.js and spec.js files. |
+
+`npm run test:browser` runs src/tests/shop.browser.js with shopFixture.jsx. The isolated Chrome fixture uses the shared React components, compiled CSS and sale session with stubbed writes and printing. A failed PDF retry retained the invoice ID and made only one write. The fixture does not measure every page, physical device, screen reader or live transaction.
+
+| Check | Before Phase 4 | After Phase 4 |
+|---|---|---|
+| Production build with temporary output | Passed in 11.85 s | Passed in 24.36 s |
+| Original npm test selection | 798 passed | 798 passed |
+| Full discovery, now npm test | 1,180 passed and 21 failed | 1,186 passed and 19 failed |
+| Browser fixture | Absent | 1 passed |
+| Standalone ESLint with audit flags | 28 errors | 28 errors |
+| npm run lint | Missing script | 20 errors and 282 warnings |
+| npm run type-check | Missing script | Passed for 12 selected JS files |
+| Full TypeScript with audit flags | 3,607 diagnostics | 3,522 diagnostics |
+
+The two updated tests cover the Phase 3 voucher shortcut and the distinction between AP payment automation and payment vouchers. The remaining failures are listed under N07 and N08. The standalone lint run lacks the hooks plugin and Node globals. Its 28 errors comprise 21 missing rule definitions and 7 test global references. The configured check covers JSX with the plugin and test globals enabled. Full discovery, both lint runs and full TypeScript still exit nonzero.
+
+POS proposals only include hold and resume, split tender, day-end close and import. None were implemented.
+
 ## Executive assessment
 
 The first release gate should be a complete sale and reconciliation. In a stubbed check, editing a product generated an empty update with a one-character ID. Creating an invoice through Print can save it without showing the PDF. Two invoice collection buttons point at unmapped operations. A cashier trying again may create duplicate paperwork. The dedicated receipt workflow deserves its own acceptance test before staff rely on it.
@@ -184,11 +211,11 @@ The following rows describe separate failure mechanisms. A source trace establis
 | F22 | Medium | List reliability · hooks/useApi.js:15–57,59–70, api/inventory/hooks/useProduct.js:29–40, features/inventory/pages/ProductManagement.jsx:85–91,394–395 | The query catches then rethrows and effects invoke it without a rejection handler. AbortSignal suppresses stale updates but never reaches the transport. The product page omits the returned error. | Network loss can resemble an empty catalogue and obsolete calls continue. | Handle effect rejections, pass the signal and separate initial, stale, offline, retry and empty states. | M | Fixed-runtime-Unverified |
 | F23 | Medium | Session storage · features/auth/pages/Login.jsx:223–251, routes/ProtectedRoute.jsx:110–149, routes/RouteRedirects.jsx:25, ERP/vite.config.js:52–64 | Traced token copying into JS-readable cookies and localStorage, query forwarding then cleanup, and Secure and HttpOnly stripping in dev/preview proxy configuration. | Shared tills retain readable credentials. Exposure to script or URL logging is possible, with no compromise demonstrated. | Use a short-lived callback code and server-set HttpOnly session cookies. Preserve cookie attributes in a production-like test environment. | L | Blocked-by-backend |
 | F24 | Medium | Breadcrumbs and errors · layouts/CompanyLayout.jsx:294–306,486–492, routes/AppRoutes.jsx:892,949 | The URL prefix algorithm emits /company/:companyId/accounts/transactions on a sales detail path. No matching parent page exists in the expanded set. Company wildcard goes to entry while the global wildcard shows NotFound. | A breadcrumb click can send staff back to the workspace without explaining why. | Use route metadata, render structural headings as text and show a company-aware 404 with recovery links. | M | Fixed |
-| F25 | Medium | Accessibility · components/common/Modal.jsx:6–34, layouts/CompanySidebarShell.jsx:12–40, layouts/SidebarNavItem.jsx:85–94 | The dialog title is not bound to the dialog. Neither overlay implements focus containment or restoration locally. Desktop navigation is translated offscreen without inert. Expand controls lack aria-expanded. | Keyboard users can lose position or reach hidden controls. Actual tab path Unverified. | Label dialogs, manage focus, make hidden navigation inert and expose expanded state. Test Tab, Shift+Tab and Escape. | M | — |
+| F25 | Medium | Accessibility · components/common/Modal.jsx:6–34, layouts/CompanySidebarShell.jsx:12–40, layouts/SidebarNavItem.jsx:85–94 | The dialog title is not bound to the dialog. Neither overlay implements focus containment or restoration locally. Desktop navigation is translated offscreen without inert. Expand controls lack aria-expanded. | Keyboard users can lose position or reach hidden controls. Actual tab path Unverified. | Label dialogs, manage focus, make hidden navigation inert and expose expanded state. Test Tab, Shift+Tab and Escape. | M | Fixed |
 | F26 | Low | Duplicate definitions · routes/AppRoutes.jsx:672–682,730, routes/SharedAccountsRoutes.jsx:123,424–435, routes/SharedInventoryRoutes.jsx:40, utils/moduleAccess.js:41,62 | Three dashboard targets share /dashboard. The isolated tie check picked AccountDashboard. Invoice detail aliases differ only in parameter name. ESLint confirmed the second vendors key overwrites finance with purchases. | Route order and duplicate keys obscure which module wins. | Keep one canonical route and one vendor mapping. Assert collisions in tests. | S | Fixed |
 | F27 | Low | Client drift · api/sales-crm/sales.api.js:544–586, api/account/salesInvoices.js:70–118, api/account/creditNotes.js:38–42 | Compared alternate PUT workflow declarations with POST mappings at account-main/src/main/java/com/erp/account/modules/salesinvoice/controller/SalesInvoiceController.java:310–340. ESLint also found arguments in an arrow function for positional credit-note updates. Active callers of those branches Unverified. | Reusing these adapters may break approval or return handling. | Remove unused variants after usage checks and test a single typed interface per operation. | M | Fixed |
-| F28 | Low | Readable amounts · features/inventory/pages/StockTracking.jsx:264–275,359–365, features/sales/pages/SalesInvoices.jsx:435, features/sales/components/InvoiceFormModal.jsx:1260–1266 | Compared explicit en-IN INR with locale-default invoice display, 8px address fields and 8px stock labels. Light and dark token use is mixed with literal colors. | Amounts and small labels are harder to compare on a till. Actual contrast Unverified. | Use shared locale-aware currency, spacing, typography and touch target tokens and measure both themes. | S | — |
-| F29 | Low | Tooling · ERP/package.json:5–10, ERP/jsconfig.json:11–13 | Executed the missing scripts and standalone checks above. Explicit test enumeration and disabled JS checking leave gaps despite the passing suite. | A shipping build can miss broken interactions and undefined permission names. | Pin lint and gradual JS type checking, run test discovery and add transaction-level browser tests. | M | — |
+| F28 | Low | Readable amounts · features/inventory/pages/StockTracking.jsx:264–275,359–365, features/sales/pages/SalesInvoices.jsx:435, features/sales/components/InvoiceFormModal.jsx:1260–1266 | Compared explicit en-IN INR with locale-default invoice display, 8px address fields and 8px stock labels. Light and dark token use is mixed with literal colors. | Amounts and small labels are harder to compare on a till. Actual contrast Unverified. | Use shared locale-aware currency, spacing, typography and touch target tokens and measure both themes. | S | Fixed |
+| F29 | Low | Tooling · ERP/package.json:5–10, ERP/jsconfig.json:11–13 | Executed the missing scripts and standalone checks above. Explicit test enumeration and disabled JS checking leave gaps despite the passing suite. | A shipping build can miss broken interactions and undefined permission names. | Pin lint and gradual JS type checking, run test discovery and add transaction-level browser tests. | M | Fixed |
 
 ## New findings
 
@@ -202,6 +229,8 @@ These observations are outside F01–F29. They were logged only and are excluded
 | N04 | Invoice customer defaults | An absent address list created a fresh empty array on every render. The dependent autofill effect could overwrite draft fields. | Stabilized the fallback and preserved the restored customer's fields for F20. Verify the full customer selection flow with real address data. |
 | N05 | GSTR-1 adapter · api/account/reports/gst.js | The request adapter overrode applied page and sort values with a fixed first page and date sort. | Passed applied values through for F07 and verified the outbound request. |
 | N06 | Payment voucher printing · features/purchase/pages/PaymentVouchers.jsx | A print command used a payment detail URL with an extra /print segment that had no matching route. | Removed the invalid action while separating F10 destinations. Verify a supported print route before restoring it. |
+| N07 | Test discovery | 19 failures also occurred before Phase 4. Settings layout width accounts for 6, HR auto-checkout 2, CRM call logs 3, CRM detail 1, organization roles 1, workflow layout 2, footer 2 and GST navigation 2. | Review each contract with the relevant feature owner. All remain enabled. |
+| N08 | Configured ESLint across src | 20 undefined references include PropTypes, reduxSelectedCompany, companyId, Edit2, addwindow, sortBy, sortOrder, fullState, BookOpen, hasExcessError, deliveryChallanId, refetch and fetchDefinitions. Lint also reports 282 warnings. | Triage separately from the four original application diagnostics. Run npm run lint to locate each occurrence. |
 
 ## Additional QA observations
 

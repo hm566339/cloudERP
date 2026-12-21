@@ -1,3 +1,4 @@
+import { useDialogFocus } from '../../hooks/useDialogFocus';
 import React, { useState } from 'react';
 import { X, FileText, Download, FileSpreadsheet, File } from 'lucide-react';
 import API from '../../services/api';
@@ -23,6 +24,7 @@ const ExportModal = ({
 
   const effectiveSelectedCount = selectedCount || (Array.isArray(selectedIds) ? selectedIds.length : 0);
 
+  const { panelProps, titleId } = useDialogFocus(isOpen, onClose);
   if (!isOpen) return null;
 
   const handleExport = async () => {
@@ -149,14 +151,15 @@ const ExportModal = ({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-zinc-900/40 dark:bg-black/60 backdrop-blur-sm p-4 animate-in fade-in duration-200">
-      <div className="bg-white dark:bg-[#1D212C] border border-zinc-200/80 dark:border-[#2A2F3D] rounded-xl shadow-sm shadow-sm w-full max-w-md overflow-hidden animate-in zoom-in-95 duration-200">
+      <div {...panelProps} role="dialog" aria-modal="true" aria-labelledby={titleId}
+        className="bg-white dark:bg-[#1D212C] border border-zinc-200/80 dark:border-[#2A2F3D] rounded-xl shadow-sm shadow-sm w-full max-w-md overflow-hidden animate-in zoom-in-95 duration-200">
         <div className="flex items-center justify-between p-4 border-b border-zinc-100 dark:border-[#2A2F3D] bg-zinc-50/50 dark:bg-[#161922]">
           <div className="flex items-center gap-2">
             <div className="w-8 h-8 rounded-lg bg-zinc-100 dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] flex items-center justify-center text-zinc-700 dark:text-[#4C8DFF]">
               <Download size={18} />
             </div>
             <div>
-              <h2 className="text-lg font-semibold text-zinc-900 dark:text-[#E6E8EE]">Export Report</h2>
+              <h2 id={titleId} className="text-lg font-semibold text-zinc-900 dark:text-[#E6E8EE]">Export Report</h2>
               {loadedCount === null && effectiveSelectedCount > 0 && (
                 <p className="text-xs text-zinc-500 dark:text-[#A0A6B5] font-medium">
                   {effectiveSelectedCount} record{effectiveSelectedCount > 1 ? 's' : ''} selected
@@ -164,7 +167,7 @@ const ExportModal = ({
               )}
             </div>
           </div>
-          <button onClick={onClose} className="p-2 text-zinc-400 dark:text-[#6B7184] hover:text-zinc-600 dark:hover:text-[#E6E8EE] hover:bg-zinc-100 dark:hover:bg-[#222736] rounded-lg transition-colors">
+          <button aria-label="Close export" onClick={onClose} className="p-2 text-zinc-400 dark:text-[#6B7184] hover:text-zinc-600 dark:hover:text-[#E6E8EE] hover:bg-zinc-100 dark:hover:bg-[#222736] rounded-lg transition-colors">
             <X size={18} />
           </button>
         </div>

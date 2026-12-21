@@ -1,3 +1,4 @@
+import { formatCurrency } from '../../../utils/formatters.js';
 import { businessDate, selectBusinessZone } from '../../../utils/businessDate';
 import { draftKey, invoiceAmounts, saleSession } from '../invoiceSale';
 import React, { useState, useEffect, useMemo, useRef } from 'react';
@@ -1137,7 +1138,7 @@ function InvoiceEditor({ isOpen, onClose, onSaved, onSubmit, initialData: source
         return (
           <div className="flex flex-col gap-1 w-full">
             {field.label && (
-              <label className="block text-[10px] font-semibold text-zinc-700 mb-0.5">
+              <label className="block transaction-label font-semibold mb-0.5">
                 {field.label}{field.required ? ' *' : ''}
               </label>
             )}
@@ -1166,7 +1167,7 @@ function InvoiceEditor({ isOpen, onClose, onSaved, onSubmit, initialData: source
               }}
               disabled={disabled || isLoading}
               className="w-full"
-              buttonClassName="w-full h-8 px-2.5 border border-zinc-200 dark:border-[#2A2F3D] rounded-md bg-white dark:bg-[#1D212C] text-[10px] text-zinc-800 dark:text-[#E6E8EE] flex items-center justify-between outline-none focus:border-zinc-400 focus:ring-1 focus:ring-zinc-900/10"
+              buttonClassName="transaction-field w-full flex items-center justify-between rounded-md border px-2.5"
             />
             {currentVal === 'CUSTOM' && customKey && (
               <div className="flex flex-col gap-1 mt-1">
@@ -1178,12 +1179,12 @@ function InvoiceEditor({ isOpen, onClose, onSaved, onSubmit, initialData: source
                   }}
                   disabled={disabled}
                   placeholder={`Enter custom ${field.label?.toLowerCase() || 'terms'}...`}
-                  className={`w-full h-auto py-2 px-2.5 border rounded-md bg-white dark:bg-[#1D212C] text-[10px] text-zinc-800 dark:text-[#E6E8EE] outline-none focus:ring-1 disabled:bg-zinc-50 dark:disabled:bg-[#161922] disabled:text-zinc-400 dark:disabled:text-[#6B7184] resize-y min-h-[60px] ${customError
+                  className={`w-full h-auto py-2 px-2.5 border rounded-md transaction-field outline-none focus:ring-1 disabled:bg-zinc-50 dark:disabled:bg-[#161922] disabled:text-zinc-400 dark:disabled:text-[#6B7184] resize-y min-h-[60px] ${customError
                     ? 'border-rose-500 focus:border-rose-500 focus:ring-rose-500/20'
                     : 'border-zinc-200 dark:border-[#2A2F3D] focus:border-zinc-400 focus:ring-zinc-900/10'
                     }`}
                 />
-                {customError && <p className="text-[8px] text-rose-500">{customError}</p>}
+                {customError && <p className="transaction-text text-rose-500">{customError}</p>}
               </div>
             )}
           </div>
@@ -1201,7 +1202,7 @@ function InvoiceEditor({ isOpen, onClose, onSaved, onSubmit, initialData: source
           return {
             ...field,
             render: ({ value, setValue, disabled }) => (
-              <input type="date" value={value || ''} onChange={e => setValue(e.target.value)} disabled={disabled} required={field.required} className="input-field w-28 h-7 text-[10px]" />
+              <input type="date" value={value || ''} onChange={e => setValue(e.target.value)} disabled={disabled} required={field.required} className="input-field w-36 transaction-field" />
             )
           };
         }
@@ -1245,10 +1246,10 @@ function InvoiceEditor({ isOpen, onClose, onSaved, onSubmit, initialData: source
                 ...f,
                 render: () => (
                   <div className="space-y-2">
-                    <label className="block text-[8px] font-semibold text-zinc-700 dark:text-[#A0A6B5] mb-1">Delivery Address</label>
+                    <label className="block transaction-label font-semibold mb-1">Delivery Address</label>
                     <CustomSelect
                       className="w-full"
-                      buttonClassName="w-full h-8 px-2.5 border border-zinc-200 dark:border-[#2A2F3D] rounded-md bg-white dark:bg-[#1D212C] text-[10px] text-zinc-800 dark:text-[#E6E8EE] flex items-center justify-between outline-none focus:border-zinc-400 focus:ring-1 focus:ring-zinc-900/10"
+                      buttonClassName="transaction-field w-full flex items-center justify-between rounded-md border px-2.5"
                       value={formData.deliveryAddressId || ''}
                       onChange={(e) => editForm(prev => ({ ...prev, deliveryAddressId: e.target.value }))}
                       disabled={!formData.customerId}
@@ -1262,15 +1263,15 @@ function InvoiceEditor({ isOpen, onClose, onSaved, onSubmit, initialData: source
                       <option value="NEW">+ Add New Delivery Address</option>
                     </CustomSelect>
                     {formData.deliveryAddressId === 'NEW' && (
-                      <div className="mt-2 p-2 border border-zinc-200 dark:border-[#2A2F3D] rounded-lg bg-zinc-50 dark:bg-[#161922] space-y-2">
-                        <input type="text" placeholder="Street Address *" className="input-field w-full h-7 text-[8px]" value={formData.newDeliveryAddress.addressLine1} onChange={e => editForm(prev => ({ ...prev, newDeliveryAddress: { ...prev.newDeliveryAddress, addressLine1: e.target.value } }))} />
-                        <input type="text" placeholder="Apt, Suite, etc. (Optional)" className="input-field w-full h-7 text-[8px]" value={formData.newDeliveryAddress.addressLine2} onChange={e => editForm(prev => ({ ...prev, newDeliveryAddress: { ...prev.newDeliveryAddress, addressLine2: e.target.value } }))} />
-                        <input type="text" placeholder="City *" className="input-field w-full h-7 text-[8px]" value={formData.newDeliveryAddress.city} onChange={e => editForm(prev => ({ ...prev, newDeliveryAddress: { ...prev.newDeliveryAddress, city: e.target.value } }))} />
-                        <CustomSelect className="w-full" buttonClassName="w-full h-7 px-2 border border-zinc-200 dark:border-[#2A2F3D] rounded-md bg-white dark:bg-[#1D212C] text-[8px] text-zinc-800 dark:text-[#E6E8EE] flex items-center justify-between" value={formData.newDeliveryAddress.gstStateId} onChange={e => editForm(prev => ({ ...prev, newDeliveryAddress: { ...prev.newDeliveryAddress, gstStateId: e.target.value } }))}>
+                      <div className="transaction-address">
+                        <input type="text" aria-label="Street Address *" placeholder="Street Address *" className="input-field w-full transaction-field" value={formData.newDeliveryAddress.addressLine1} onChange={e => editForm(prev => ({ ...prev, newDeliveryAddress: { ...prev.newDeliveryAddress, addressLine1: e.target.value } }))} />
+                        <input type="text" aria-label="Apt, Suite, etc. (Optional)" placeholder="Apt, Suite, etc. (Optional)" className="input-field w-full transaction-field" value={formData.newDeliveryAddress.addressLine2} onChange={e => editForm(prev => ({ ...prev, newDeliveryAddress: { ...prev.newDeliveryAddress, addressLine2: e.target.value } }))} />
+                        <input type="text" aria-label="City *" placeholder="City *" className="input-field w-full transaction-field" value={formData.newDeliveryAddress.city} onChange={e => editForm(prev => ({ ...prev, newDeliveryAddress: { ...prev.newDeliveryAddress, city: e.target.value } }))} />
+                        <CustomSelect className="w-full" buttonClassName="transaction-field w-full flex items-center justify-between rounded-md border px-2.5" value={formData.newDeliveryAddress.gstStateId} onChange={e => editForm(prev => ({ ...prev, newDeliveryAddress: { ...prev.newDeliveryAddress, gstStateId: e.target.value } }))}>
                           <option value="">Select State *</option>
                           {gstStates.map(s => <option key={s.id} value={s.id}>{s.displayName || `${s.stateCode} - ${s.stateName}`}</option>)}
                         </CustomSelect>
-                        <input type="text" placeholder="Postal Code *" className="input-field w-full h-7 text-[8px]" value={formData.newDeliveryAddress.postalCode} onChange={e => editForm(prev => ({ ...prev, newDeliveryAddress: { ...prev.newDeliveryAddress, postalCode: e.target.value } }))} />
+                        <input type="text" aria-label="Postal Code *" placeholder="Postal Code *" className="input-field w-full transaction-field" value={formData.newDeliveryAddress.postalCode} onChange={e => editForm(prev => ({ ...prev, newDeliveryAddress: { ...prev.newDeliveryAddress, postalCode: e.target.value } }))} />
                       </div>
                     )}
                   </div>
@@ -1282,10 +1283,10 @@ function InvoiceEditor({ isOpen, onClose, onSaved, onSubmit, initialData: source
                 ...f,
                 render: () => (
                   <div>
-                    <label className="block text-[8px] font-semibold text-zinc-700 dark:text-[#A0A6B5] mb-1">Place of Supply *</label>
+                    <label className="block transaction-label font-semibold mb-1">Place of Supply *</label>
                     <CustomSelect
                       className="w-full"
-                      buttonClassName="w-full h-8 px-2.5 border border-zinc-200 dark:border-[#2A2F3D] rounded-md bg-white dark:bg-[#1D212C] text-[10px] text-zinc-800 dark:text-[#E6E8EE] flex items-center justify-between outline-none focus:border-zinc-400 focus:ring-1 focus:ring-zinc-900/10"
+                      buttonClassName="transaction-field w-full flex items-center justify-between rounded-md border px-2.5"
                       value={formData.placeOfSupplyStateId || ''}
                       onChange={(e) => editForm(prev => ({ ...prev, placeOfSupplyStateId: e.target.value }))}
                       searchable={true}
@@ -1414,9 +1415,10 @@ function InvoiceEditor({ isOpen, onClose, onSaved, onSubmit, initialData: source
     },
     summary: {
       ...invoiceFormConfig.summary,
-      rows: invoiceFormConfig.summary.rows.map(row =>
-        row.key === 'freightCharges' || row.key === 'otherCharges' || row.key === 'receivedAmount' ? { ...row, type: 'currency-input' } : row
-      )
+      rows: invoiceFormConfig.summary.rows.map(row => row.type === 'currency' && row.readOnly ? {
+        ...row,
+        render: ({ value }) => <output className="transaction-amount">{formatCurrency(value, formData.invoiceCurrency)}</output>
+      } : row)
     },
     footer: invoiceFormConfig.footer
   };
@@ -1435,10 +1437,10 @@ function InvoiceEditor({ isOpen, onClose, onSaved, onSubmit, initialData: source
 
   return createPortal(
     <>
-      <div className={source && !source.id ? 'relative z-[410]' : 'contents'}>
+      <div className={source && !source.id ? 'transaction-view relative z-[410]' : 'transaction-view contents'}>
       {saved ? (
         <div className="fixed inset-0 z-[450] grid place-items-center bg-black/50">
-          <section role="dialog" aria-label="Saved invoice" className="rounded-lg bg-white p-6 text-zinc-900">
+          <section role="dialog" aria-label="Saved invoice" className="rounded-lg bg-[var(--color-surface)] p-6 text-[var(--color-text-primary)]">
             <h2 className="font-semibold">Invoice saved {saved.invoiceNumber || saved.id}</h2>
             <p role="status">{saved.id ? printStatus : 'ID unavailable. Check the invoice list before continuing.'}</p>
             <div className="mt-4 flex gap-4">
