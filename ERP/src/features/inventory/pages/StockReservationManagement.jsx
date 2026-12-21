@@ -7,7 +7,6 @@ import {
   useStockReservationList, 
   useStockReservationDelete, 
   useStockReservationCreate, 
-  useStockReservationUpdate,
   useStockReservationRelease,
   useStockReservationConsume,
   useProductList,
@@ -94,7 +93,6 @@ export default function StockReservationManagement() {
   );
 
   const createMutation = useStockReservationCreate();
-  const updateMutation = useStockReservationUpdate();
   const deleteMutation = useStockReservationDelete();
   const releaseMutation = useStockReservationRelease();
   const consumeMutation = useStockReservationConsume();
@@ -115,13 +113,9 @@ export default function StockReservationManagement() {
 
   const handleCreateSubmit = async (payload) => {
     try {
-      if (initialFormData?.id) {
-        await updateMutation.mutateAsync([initialFormData.id, payload]);
-        dispatch(addAlert({ type: 'success', message: 'Reservation updated successfully' }));
-      } else {
+      if (initialFormData?.id) return;
         await createMutation.mutateAsync(payload);
         dispatch(addAlert({ type: 'success', message: 'Reservation created successfully' }));
-      }
       setIsFormModalOpen(false);
       refetch();
     } catch (error) {
@@ -331,15 +325,6 @@ export default function StockReservationManagement() {
       className: 'hover:text-emerald-600 hover:bg-emerald-50'
     },
     {
-      key: 'edit',
-      label: 'Edit',
-      icon: Edit2,
-      permission: { module: 'STOCK_RESERVATIONS', action: 'UPDATE' },
-      onClick: (row) => handleOpenFormModal(row),
-      tooltip: 'Edit',
-      className: 'hover:text-[var(--color-primary)] hover:bg-[var(--color-primary-light)]'
-    },
-    {
       key: 'delete',
       label: 'Delete',
       icon: Trash2,
@@ -445,7 +430,7 @@ export default function StockReservationManagement() {
           initialData={initialFormData}
           onSubmit={handleCreateSubmit}
           onCancel={() => setIsFormModalOpen(false)}
-          isLoading={createMutation.isLoading || updateMutation.isLoading}
+          isLoading={createMutation.isLoading}
         />
       </Modal>
 

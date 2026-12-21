@@ -73,30 +73,6 @@ export const stockMovementsApi = {
   },
 
   /**
-   * Update an existing stock movement header.
-   * PUT /api/inventory/stock-movements/{id}
-   */
-  update: async ([id, data]) => {
-    const fields = {
-      movementNo: data.movementNo,
-      movementDate: data.movementDate,
-      movementType: data.movementType,
-      status: data.status,
-      referenceType: data.referenceType,
-      referenceId: data.referenceId,
-      referenceNumber: data.referenceNumber,
-      remarks: data.remarks,
-      totalQuantity: data.totalQuantity,
-      totalValue: data.totalValue,
-      postedAt: data.postedAt,
-      postedBy: data.postedBy,
-      reversedMovementId: data.reversedMovementId,
-    };
-    const response = await apiClient.put(`/api/inventory/stock-movements/${id}`, { data: fields });
-    return response.data?.data || response.data;
-  },
-
-  /**
    * Delete a stock movement (soft delete).
    * DELETE /api/inventory/stock-movements/{id}
    */

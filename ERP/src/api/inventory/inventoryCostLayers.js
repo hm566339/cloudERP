@@ -70,21 +70,6 @@ export const inventoryCostLayersApi = {
   },
 
   /**
-   * Update an existing inventory cost layer.
-   * PUT /api/inventory/inventory-cost-layers/{id}
-   */
-  update: async ([id, data]) => {
-    const {
-      companyId: _c, id: _id,
-      createdAt: _ca, updatedAt: _ua, createdBy: _cb, updatedBy: _ub,
-      isDeleted: _del, version: _ver,
-      ...fields
-    } = data;
-    const response = await apiClient.put(`/api/inventory/inventory-cost-layers/${id}`, { data: fields });
-    return response.data?.data || response.data;
-  },
-
-  /**
    * Delete an inventory cost layer (soft delete).
    * DELETE /api/inventory/inventory-cost-layers/{id}
    */

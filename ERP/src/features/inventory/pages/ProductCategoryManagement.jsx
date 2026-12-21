@@ -94,7 +94,7 @@ export default function ProductCategoryManagement() {
         payload.companyId = companyId;
       }
       if (initialFormData?.id) {
-        await updateMutation.mutateAsync([initialFormData.id, payload]);
+        await updateMutation.mutateAsync({ id: initialFormData.id, data: payload });
         dispatch(addAlert({ type: 'success', message: 'Category updated successfully' }));
       } else {
         await createMutation.mutateAsync(payload);

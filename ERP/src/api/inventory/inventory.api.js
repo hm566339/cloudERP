@@ -26,14 +26,6 @@ export const inventoryApiSlice = baseApi.injectEndpoints({
       },
       providesTags: ['Inventory'],
     }),
-    createStockItem: builder.mutation({
-      query: (data) => ({
-        url: '/api/inventory/inventory-stocks',
-        method: 'POST',
-        data,
-      }),
-      invalidatesTags: ['Inventory'],
-    }),
     // GET /api/inventory/warehouses?companyId=<uuid>
     getWarehouses: builder.query({
       query: (companyIdArg) => {
@@ -149,7 +141,6 @@ export const inventoryApiSlice = baseApi.injectEndpoints({
 
 export const {
   useGetStocksQuery,
-  useCreateStockItemMutation,
   useGetWarehousesQuery,
   useCreateWarehouseMutation,
   useGetTransfersQuery,

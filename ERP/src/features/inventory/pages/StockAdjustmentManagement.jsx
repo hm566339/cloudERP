@@ -185,15 +185,6 @@ export default function StockAdjustmentManagement() {
       className: 'hover:text-blue-600 hover:bg-blue-50'
     },
     {
-      key: 'edit',
-      label: 'Edit',
-      icon: Edit2,
-      permission: { module: 'STOCK_ADJUSTMENTS', action: 'UPDATE' },
-      onClick: (row) => handleEdit(row.id),
-      tooltip: 'Edit',
-      className: 'hover:text-[var(--color-primary)] hover:bg-[var(--color-primary-light)]'
-    },
-    {
       key: 'delete',
       label: 'Delete',
       icon: Trash2,

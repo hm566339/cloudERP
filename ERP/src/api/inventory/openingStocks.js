@@ -74,23 +74,6 @@ export const openingStocksApi = {
   },
 
   /**
-   * Update an existing opening stock document.
-   * PUT /api/inventory/opening-stocks/{id}
-   */
-  update: async ([id, data]) => {
-    const fields = {
-      openingStockNo: data.openingStockNo,
-      openingDate: data.openingDate,
-      warehouseId: data.warehouseId,
-      status: data.status,
-      remarks: data.remarks,
-      lines: data.lines || []
-    };
-    const response = await apiClient.put(`/api/inventory/opening-stocks/${id}`, { data: fields });
-    return response.data?.data || response.data;
-  },
-
-  /**
    * Delete an opening stock document (soft delete).
    * DELETE /api/inventory/opening-stocks/{id}
    */

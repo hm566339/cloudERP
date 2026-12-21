@@ -113,7 +113,7 @@ export default function WarehouseLocationManagementPage() {
     try {
       const finalPayload = companyId ? { ...payload, companyId } : payload;
       if (selectedLocationForEdit?.id) {
-        await updateLocation.mutateAsync([selectedLocationForEdit.id, finalPayload]);
+        await updateLocation.mutateAsync({ id: selectedLocationForEdit.id, data: finalPayload });
         dispatch(addAlert({ type: 'success', message: 'Location updated successfully' }));
       } else {
         await createLocation.mutateAsync(finalPayload);

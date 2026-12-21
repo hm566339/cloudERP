@@ -74,14 +74,6 @@ export function useStockAdjustmentCreate(options = {}) {
 }
 
 /**
- * Update an existing stock adjustment.
- * Call with: mutateAsync([id, payload])
- */
-export function useStockAdjustmentUpdate(options = {}) {
-  return useApiMutation(stockAdjustmentsApi.update, options);
-}
-
-/**
  * Delete a stock adjustment (soft delete).
  */
 export function useStockAdjustmentDelete(options = {}) {

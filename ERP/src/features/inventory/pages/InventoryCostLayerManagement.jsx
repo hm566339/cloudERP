@@ -7,7 +7,6 @@ import {
   useInventoryCostLayerList, 
   useInventoryCostLayerDelete, 
   useInventoryCostLayerCreate, 
-  useInventoryCostLayerUpdate,
   useProductList,
   useWarehouseList
 } from '../../../api/inventory';
@@ -90,7 +89,6 @@ export default function InventoryCostLayerManagement() {
   );
 
   const createMutation = useInventoryCostLayerCreate();
-  const updateMutation = useInventoryCostLayerUpdate();
   const deleteMutation = useInventoryCostLayerDelete();
 
   const handleOpenFormModal = (initialData = null) => {
@@ -109,13 +107,9 @@ export default function InventoryCostLayerManagement() {
 
   const handleCreateSubmit = async (payload) => {
     try {
-      if (initialFormData?.id) {
-        await updateMutation.mutateAsync([initialFormData.id, payload]);
-        dispatch(addAlert({ type: 'success', message: 'Cost layer updated successfully' }));
-      } else {
+      if (initialFormData?.id) return;
         await createMutation.mutateAsync(payload);
         dispatch(addAlert({ type: 'success', message: 'Cost layer created successfully' }));
-      }
       setIsFormModalOpen(false);
       refetch();
     } catch (error) {
@@ -257,15 +251,6 @@ export default function InventoryCostLayerManagement() {
       component: ({ row }) => <AuditLogHover audit={row.audit} />
     },
     {
-      key: 'edit',
-      label: 'Edit',
-      icon: Edit2,
-      permission: { module: 'INVENTORY', action: 'UPDATE' },
-      onClick: (row) => handleOpenFormModal(row),
-      tooltip: 'Edit',
-      className: 'hover:text-[var(--color-primary)] hover:bg-[var(--color-primary-light)]'
-    },
-    {
       key: 'delete',
       label: 'Delete',
       icon: Trash2,
@@ -363,7 +348,7 @@ export default function InventoryCostLayerManagement() {
           initialData={initialFormData}
           onSubmit={handleCreateSubmit}
           onCancel={() => setIsFormModalOpen(false)}
-          isLoading={createMutation.isLoading || updateMutation.isLoading}
+          isLoading={createMutation.isLoading}
         />
       </Modal>
 

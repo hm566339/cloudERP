@@ -129,7 +129,7 @@ export default function ProductManagement() {
   const handleFormSubmit = async (payload) => {
     try {
       if (selectedProduct?.id) {
-        await updateMutation.mutateAsync([selectedProduct.id, payload]);
+        await updateMutation.mutateAsync({ id: selectedProduct.id, data: payload });
         dispatch(addAlert({ type: 'success', message: 'Product updated successfully' }));
       } else {
         await createMutation.mutateAsync(payload);

@@ -99,7 +99,7 @@ const InvoiceLineItemRow = ({ item, products, productsLoading, companyId, isSyst
           min="0.01"
           step="0.01"
           className="input-field w-full h-8 text-center text-[10px]"
-          value={item.quantity % 1 === 0 ? parseInt(item.quantity) : item.quantity}
+          value={item.quantity ?? ''}
           onChange={e => onUpdate(item.id, 'quantity', e.target.value)}
           required
         />
@@ -132,7 +132,7 @@ const InvoiceLineItemRow = ({ item, products, productsLoading, companyId, isSyst
           step="0.01"
           placeholder="0"
           className="input-field w-full h-8 text-center text-[10px]"
-          value={item.discountPercentage || 0}
+          value={item.discountPercentage ?? ''}
           onChange={e => onUpdate(item.id, 'discountPercentage', e.target.value)}
         />
       </div>

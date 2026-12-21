@@ -1,3 +1,4 @@
+import { runMutation, inventoryUpdate } from './mutation.js';
 import { useState, useEffect, useCallback, useRef } from 'react';
 
 export function useApiQuery(apiFunction, params = null, options = { skip: false }) {
@@ -72,17 +73,20 @@ export function useApiQuery(apiFunction, params = null, options = { skip: false 
   return { data, isLoading, isFetching: isLoading, error, refetch: fetchData, mutateLocal: setData };
 }
 
-export function useApiMutation(apiFunction) {
+export function useInventoryUpdate(update, options = {}) {
+  return useApiMutation(inventoryUpdate(update), options);
+}
+
+export function useApiMutation(apiFunction, options = {}) {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState(null);
 
-  const mutateAsync = (params) => {
+  const mutateAsync = (params, callbacks = {}) => {
     const promise = (async () => {
       setIsLoading(true);
       setError(null);
       try {
-        const result = Array.isArray(params) ? await apiFunction(...params) : await apiFunction(params);
-        return result;
+        return await runMutation(apiFunction, params, options, callbacks);
       } catch (err) {
         setError(err);
         throw err;
@@ -91,34 +95,20 @@ export function useApiMutation(apiFunction) {
       }
     })();
     // Attach unwrap method so .unwrap() works
-    promise.unwrap = () => promise;
-    return promise;
+    return Object.assign(promise, { unwrap: () => promise });
   };
 
-  const mutate = (params, options = {}) => {
-    mutateAsync(params)
-      .then(res => {
-        if (options.onSuccess) options.onSuccess(res);
-      })
-      .catch(err => {
-        if (options.onError) options.onError(err);
-      });
+  const mutate = (params, callbacks = {}) => {
+    // Fire-and-forget callers receive errors through callbacks and hook state.
+    mutateAsync(params, callbacks).catch(() => {});
   };
 
   const unwrap = (params) => mutateAsync(params);
 
   // Return a hybrid array/object so both RTK Query and React Query styles work
-  const tuple = [
-    mutateAsync,
-    { isLoading, error, unwrap }
-  ];
-
-  tuple.mutateAsync = mutateAsync;
-  tuple.mutate = mutate;
-  tuple.isLoading = isLoading;
-  tuple.isPending = isLoading;
-  tuple.error = error;
-  tuple.unwrap = unwrap;
-
+  const tuple = Object.assign(
+    [mutateAsync, { isLoading, error, unwrap }],
+    { mutateAsync, mutate, isLoading, isPending: isLoading, error, unwrap }
+  );
   return tuple;
 }

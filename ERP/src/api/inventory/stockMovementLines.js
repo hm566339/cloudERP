@@ -75,32 +75,6 @@ export const stockMovementLinesApi = {
   },
 
   /**
-   * Update an existing stock movement line.
-   * PUT /api/inventory/stock-movement-lines/{id}
-   */
-  update: async ([id, data]) => {
-    const fields = {
-      stockMovementId: data.stockMovementId,
-      productId: data.productId,
-      sourceWarehouseId: data.sourceWarehouseId,
-      sourceLocationId: data.sourceLocationId,
-      destinationWarehouseId: data.destinationWarehouseId,
-      destinationLocationId: data.destinationLocationId,
-      batchId: data.batchId,
-      serialId: data.serialId,
-      uomId: data.uomId,
-      quantity: data.quantity,
-      unitCost: data.unitCost,
-      totalCost: data.totalCost,
-      quantityBefore: data.quantityBefore,
-      quantityAfter: data.quantityAfter,
-      referenceLineId: data.referenceLineId,
-    };
-    const response = await apiClient.put(`/api/inventory/stock-movement-lines/${id}`, { data: fields });
-    return response.data?.data || response.data;
-  },
-
-  /**
    * Delete a stock movement line (soft delete).
    * DELETE /api/inventory/stock-movement-lines/{id}
    */
