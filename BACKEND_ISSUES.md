@@ -17,6 +17,12 @@ Paths below are relative to these source roots.
 | B01 | High | Approval attribution · I/openingstock/dto/request/OpeningStockRequest.java:21–28, I/openingstock/service/serviceImpl/OpeningStockServiceImpl.java:92–98,237–242, I/openingstock/mapper/OpeningStockMapper.java:17–21 | Followed request mapping into the saved entity. Status is retained when supplied and otherwise defaults to APPROVED. The service checks approval dates but does not derive the approver from the current actor here. UI/api/inventory/openingStocks.js:64–72 even drops the approver fields. | Opening stock history cannot reliably explain who approved a count from this path. External enforcement and actual saved identities are Unverified. | Derive identity and time server-side on an authorized transition, test the stored audit record and reject contradictory status input. | M |
 | B02 | Medium | Operational logs · I/stock/service/serviceImpl/InventoryStockServiceImpl.java:65–82 | Read the INFO statements for each stock addition. They include company, location, batch, quantity and unit cost. | Receiving and stock initialization copy commercially sensitive costs into operational logs. Log access and retention are Unverified. | Use a correlation ID and outcome at INFO. Restrict any necessary detail to a controlled audit trail. | S |
 
+### B01 · Phase 3 serial entry and approval identity for F15
+
+Quick entry and the document form now send selected serial IDs and omit client approver identity and time. Quick entry also omits the approval status. The existing service may still default to APPROVED. The UI cannot establish who actually approved a balance. Derive the authenticated actor and timestamp on an authorized server transition, reject conflicting inputs and verify persisted attribution. Confirm the posting boundary described in B03 before relying on approval status.
+
+**Not fixed - backend untouched.**
+
 ### B02 · Phase 1 session follow-up for F23
 
 The original B02 stock logging finding remains open. This additional session note tracks the backend dependency requested for F23.
@@ -54,6 +60,20 @@ Document the allowed draft, submission, approval, posting and cancellation trans
 
 **Not fixed - backend untouched.**
 
+### B05 · Phase 3 opening-stock search for F16
+
+The list uses openingStockNo in both search controls and sends filter.openingStockNo. Until predicates are applied by the service, the frontend verifies the number, status and warehouse across the returned company pages before displaying a page of matches. Apply the same predicates before pagination on the server and return filtered counts. This will allow a single request per page.
+
+### B06 · Phase 3 unsupported actions for F14
+
+Removed seven unsupported delete actions and their adapters. Cost layers, stock movements and movement lines also lost unsupported create actions. Keep immutable records read-only and document correction, cancellation or reversal operations for eligible records. Supported reservation releases and transfer reversals now await confirmation.
+
+### B07 · Phase 3 paging for F06 and F09
+
+The frontend preserves the original page envelope on register reads. It collects receipt pages for local transporter and delivery-note matching and sorting, and stock pages for company totals, warehouse choices and low-stock fallback. The registry itself requests one warehouse page. Publish consistent total counts, page numbers and stable ordering. Server-side receipt predicates, sorting, warehouse choices and complete reorder aggregates would avoid fetching entire result sets. Confirm warehouse scoping and page parameters with deployed services.
+
+**Not fixed - backend untouched.**
+
 ## Performance
 
 | ID | Severity | Area and evidence | Verified behavior | Feature and shop impact | Suggested fix | Effort |
@@ -73,6 +93,16 @@ Document the allowed draft, submission, approval, posting and cancellation trans
 Invoice lists and details now offer a receipt for eligible posted balances. The amount can be lowered for a partial payment. The selected customer and invoice stay fixed. Creating the receipt leaves settlement pending until the authorized posting workflow in Receipts. Successful posts notify mounted invoice, customer and ledger views in this tab. Neither client calls a sales mark-paid or partial-payment endpoint.
 
 Confirm receipt allocation as the canonical settlement contract. Enforce current outstanding limits and retry safety transactionally. Verify partial and final collections, concurrent attempts, retries and reversals against both outstanding balances and ledger entries. A direct collection endpoint, if required, must delegate idempotently to this same workflow.
+
+**Not fixed - backend untouched.**
+
+### B10 · Phase 3 document delivery for F21
+
+Credit note, debit note and receipt pages hide unavailable document delivery actions and identify browser printing explicitly. Verify existing renderer coverage or supply permission-checked single-document PDF, email and share operations with observable failure states before offering delivery.
+
+### B11 · Phase 3 stock and product downloads for F17
+
+Stock and catalogue downloads produce CSV from loaded rows in the browser. Selection is restricted to that page and the dialog displays the row count. No generic account export request is used. For all filtered rows, register inventory exports with company scoping, selection and filter parity, and verify the file count across multiple pages.
 
 **Not fixed - backend untouched.**
 

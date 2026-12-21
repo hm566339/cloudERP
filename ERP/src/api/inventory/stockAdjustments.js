@@ -79,12 +79,4 @@ export const stockAdjustmentsApi = {
     return response.data?.data || response.data;
   },
 
-  /**
-   * Delete a stock adjustment (soft delete).
-   * DELETE /api/inventory/stock-adjustments/{id}
-   */
-  delete: async (id) => {
-    const response = await apiClient.delete(`/api/inventory/stock-adjustments/${id}`);
-    return response.data?.data || response.data;
-  }
 };

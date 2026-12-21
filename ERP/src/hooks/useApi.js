@@ -1,9 +1,9 @@
 import { runMutation, inventoryUpdate } from './mutation.js';
 import { useState, useEffect, useCallback, useRef } from 'react';
 
-export function useApiQuery(apiFunction, params = null, options = { skip: false }) {
+export function useApiQuery(apiFunction, params = null, options = {}) {
   const [data, setData] = useState(null);
-  const [isLoading, setIsLoading] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState(null);
 
   const apiFunctionRef = useRef(apiFunction);
@@ -14,8 +14,11 @@ export function useApiQuery(apiFunction, params = null, options = { skip: false 
   const abortControllerRef = useRef(null);
 
   const fetchData = useCallback(async () => {
-    const safeOptions = options || {};
-    if (safeOptions.skip || safeOptions.enabled === false) return;
+    const safeOptions = { skip: false, enabled: true, withSignal: false, ...options };
+    if (safeOptions.skip || safeOptions.enabled === false) {
+      setIsLoading(false);
+      return;
+    }
 
     if (abortControllerRef.current) {
       abortControllerRef.current.abort();
@@ -27,7 +30,10 @@ export function useApiQuery(apiFunction, params = null, options = { skip: false 
     setError(null);
     try {
       const fn = apiFunctionRef.current;
-      const result = Array.isArray(params) ? await fn(...params) : await fn(params);
+      const args = Array.isArray(params) ? [...params] : [params];
+      // Only opt in clients accepting a trailing transport config.
+      if (safeOptions.withSignal) args.push({ signal });
+      const result = await fn(...args);
       if (!signal.aborted) {
         setData(result);
       }
@@ -54,7 +60,8 @@ export function useApiQuery(apiFunction, params = null, options = { skip: false 
   }, []);
 
   useEffect(() => {
-    fetchData();
+    fetchData().catch(() => {}); // Errors are exposed through query state.
+    return () => abortControllerRef.current?.abort();
   }, [fetchData]);
 
   // When company context changes, invalidate previous company data and refetch
@@ -62,7 +69,7 @@ export function useApiQuery(apiFunction, params = null, options = { skip: false 
     if (typeof window === 'undefined') return;
     const handleCompanyChange = () => {
       setData(null);
-      fetchData();
+      fetchData().catch(() => {});
     };
     window.addEventListener('app:company-changed', handleCompanyChange);
     return () => {

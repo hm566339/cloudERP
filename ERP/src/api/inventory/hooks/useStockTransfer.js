@@ -73,12 +73,6 @@ export function useStockTransferCreate(options = {}) {
   return useApiMutation(stockTransfersApi.create, options);
 }
 
-/**
- * Delete a stock transfer document (soft delete).
- */
-export function useStockTransferDelete(options = {}) {
-  return useApiMutation(stockTransfersApi.delete, options);
-}
 
 /**
  * Reverse a stock transfer document.

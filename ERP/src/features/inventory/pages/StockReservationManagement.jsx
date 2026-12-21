@@ -5,7 +5,6 @@ import {
 } from 'lucide-react';
 import { 
   useStockReservationList, 
-  useStockReservationDelete, 
   useStockReservationCreate, 
   useStockReservationRelease,
   useStockReservationConsume,
@@ -93,7 +92,6 @@ export default function StockReservationManagement() {
   );
 
   const createMutation = useStockReservationCreate();
-  const deleteMutation = useStockReservationDelete();
   const releaseMutation = useStockReservationRelease();
   const consumeMutation = useStockReservationConsume();
 
@@ -124,37 +122,19 @@ export default function StockReservationManagement() {
     }
   };
 
-  const handleDelete = (id, e) => {
-    if (e && e.stopPropagation) e.stopPropagation();
-    confirmDialog(
-      'Delete Reservation',
-      'Are you sure you want to delete this reservation? The reserved stock will not be automatically released.',
-      async () => {
-        try {
-          await deleteMutation.mutateAsync(id);
-          dispatch(addAlert({ type: 'success', message: 'Reservation deleted' }));
-          refetch();
-        } catch (error) {
-          dispatch(addAlert({ type: 'error', message: error?.response?.data?.message || 'Failed to delete' }));
-        }
-      }
-    );
-  };
 
-  const handleRelease = (id) => {
-    confirmDialog(
-      'Release Reservation',
-      'Are you sure you want to release the reserved stock back into available inventory?',
-      async () => {
-        try {
-          await releaseMutation.mutateAsync(id);
-          dispatch(addAlert({ type: 'success', message: 'Stock released successfully' }));
-          refetch();
-        } catch (error) {
-          dispatch(addAlert({ type: 'error', message: error?.response?.data?.message || 'Failed to release stock' }));
-        }
-      }
-    );
+  const handleRelease = async (id) => {
+    if (!await confirmDialog({
+      title: 'Release Reservation',
+      message: 'Are you sure you want to release the reserved stock back into available inventory?'
+    })) return;
+    try {
+      await releaseMutation.mutateAsync(id);
+      dispatch(addAlert({ type: 'success', message: 'Stock released successfully' }));
+      refetch();
+    } catch (error) {
+      dispatch(addAlert({ type: 'error', message: error?.response?.data?.message || 'Failed to release stock' }));
+    }
   };
 
   const openConsumeModal = (id) => {
@@ -324,15 +304,6 @@ export default function StockReservationManagement() {
       tooltip: 'Consume Stock',
       className: 'hover:text-emerald-600 hover:bg-emerald-50'
     },
-    {
-      key: 'delete',
-      label: 'Delete',
-      icon: Trash2,
-      danger: true,
-      permission: { module: 'STOCK_RESERVATIONS', action: 'DELETE' },
-      onClick: (row) => handleDelete(row.id),
-      tooltip: 'Delete'
-    }
   ], [navigate, buildPath]);
 
   const renderExpandedRow = (res) => (

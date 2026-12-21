@@ -72,10 +72,3 @@ export function useStockAdjustmentDetail(id, options = {}) {
 export function useStockAdjustmentCreate(options = {}) {
   return useApiMutation(stockAdjustmentsApi.create, options);
 }
-
-/**
- * Delete a stock adjustment (soft delete).
- */
-export function useStockAdjustmentDelete(options = {}) {
-  return useApiMutation(stockAdjustmentsApi.delete, options);
-}

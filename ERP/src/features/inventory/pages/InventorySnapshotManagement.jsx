@@ -235,19 +235,17 @@ export default function InventorySnapshotManagement() {
   };
 
   const handleDelete = async (id) => {
-    confirmDialog(
-      'Delete Snapshot Line',
-      'Are you sure you want to delete this snapshot line?',
-      async () => {
-        try {
-          await deleteMutation.mutateAsync(id);
-          dispatch(addAlert({ type: 'success', message: 'Snapshot line deleted successfully' }));
-          refetch();
-        } catch (err) {
-          dispatch(addAlert({ type: 'error', message: err.response?.data?.message || 'Failed to delete snapshot line' }));
-        }
-      }
-    );
+    if (!await confirmDialog({
+      title: 'Delete Snapshot Line',
+      message: 'Are you sure you want to delete this snapshot line?'
+    })) return;
+    try {
+      await deleteMutation.mutateAsync(id);
+      dispatch(addAlert({ type: 'success', message: 'Snapshot line deleted successfully' }));
+      refetch();
+    } catch (err) {
+      dispatch(addAlert({ type: 'error', message: err.response?.data?.message || 'Failed to delete snapshot line' }));
+    }
   };
 
   const handleReset = () => {

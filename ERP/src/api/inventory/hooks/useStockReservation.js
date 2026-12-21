@@ -73,12 +73,6 @@ export function useStockReservationCreate(options = {}) {
   return useApiMutation(stockReservationsApi.create, options);
 }
 
-/**
- * Delete a stock reservation (soft delete).
- */
-export function useStockReservationDelete(options = {}) {
-  return useApiMutation(stockReservationsApi.delete, options);
-}
 
 /**
  * Release a stock reservation.

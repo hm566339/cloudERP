@@ -73,14 +73,6 @@ export const stockTransfersApi = {
     return response.data?.data || response.data;
   },
 
-  /**
-   * Delete a stock transfer document (soft delete).
-   * DELETE /api/inventory/stock-transfers/{id}
-   */
-  delete: async (id) => {
-    const response = await apiClient.delete(`/api/inventory/stock-transfers/${id}`);
-    return response.data?.data || response.data;
-  },
 
   /**
    * Reverse a stock transfer document.

@@ -1,3 +1,4 @@
+import { completeQuery, unpackPage } from '../../utils/reportPages.js';
 import { baseApi } from '../common/baseApi'
 import {
   isOwnerOrSystemAdminUser,
@@ -16,14 +17,23 @@ export const inventoryApiSlice = baseApi.injectEndpoints({
   overrideExisting: true,
   endpoints: (builder) => ({
     // GET /api/inventory/stocks?companyId=<uuid>
+    getStockOverview: builder.query({
+      queryFn: (companyId, api, extra, query) =>
+        completeQuery(page => query({
+          url: '/api/inventory/inventory-stocks', preservePage: true,
+          params: buildRoleBasedCompanyParams({ 'pageable.page': page, 'pageable.size': 100 }, { companyId })
+        }), api.signal),
+      providesTags: ['Inventory'],
+    }),
     getStocks: builder.query({
-      query: (companyIdArg) => {
-        const compId = extractId(companyIdArg) || getActiveCompanyId();
-        return {
-          url: '/api/inventory/inventory-stocks',
-          params: buildRoleBasedCompanyParams({}, { companyId: compId }),
-        };
-      },
+      query: ({ companyId, page, size, warehouseId }) => ({
+        url: '/api/inventory/inventory-stocks', preservePage: true,
+        params: buildRoleBasedCompanyParams({
+          'pageable.page': page, 'pageable.size': size,
+          ...(warehouseId && { 'filter.warehouseId': warehouseId })
+        }, { companyId })
+      }),
+      transformResponse: unpackPage,
       providesTags: ['Inventory'],
     }),
     // GET /api/inventory/warehouses?companyId=<uuid>
@@ -99,7 +109,7 @@ export const inventoryApiSlice = baseApi.injectEndpoints({
         const { companyId, productId, ...rest } = params || {};
         const compId = companyId || getActiveCompanyId();
         return {
-          url: '/api/inventory/inventory-stocks',
+          url: '/api/inventory/inventory-stocks', preservePage: true,
           params: buildRoleBasedCompanyParams({ productId, ...rest }, { companyId: compId }),
           headers: compId ? { 'X-Company-Id': compId } : undefined
         };
@@ -140,6 +150,7 @@ export const inventoryApiSlice = baseApi.injectEndpoints({
 })
 
 export const {
+  useGetStockOverviewQuery,
   useGetStocksQuery,
   useGetWarehousesQuery,
   useCreateWarehouseMutation,
