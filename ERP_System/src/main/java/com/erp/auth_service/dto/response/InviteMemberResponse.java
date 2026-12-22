@@ -21,6 +21,8 @@ public class InviteMemberResponse {
     private String email;
     private String username;
     private String fullName;
+    private String empId;
+    private String employeeId;
     private MemberType memberType;
     private MembershipStatus membershipStatus;
     private UUID companyId;

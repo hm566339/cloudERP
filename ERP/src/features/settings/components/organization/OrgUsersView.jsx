@@ -15,6 +15,7 @@ import {
   UserPlus,
   Mail,
   RotateCcw,
+  RefreshCw,
   Star,
 } from 'lucide-react';
 import { useAppDispatch, useAppSelector } from '../../../../app/hooks';
@@ -85,6 +86,9 @@ export default function OrgUsersView({
   const [inviteEmail, setInviteEmail] = useState('');
   const [inviteFullName, setInviteFullName] = useState('');
   const [inviteEmpId, setInviteEmpId] = useState('');
+  const [inviteEmpIdManual, setInviteEmpIdManual] = useState(false);
+  const [isGeneratingEmpId, setIsGeneratingEmpId] = useState(false);
+  const [inviteError, setInviteError] = useState('');
   const [inviteMemberType, setInviteMemberType] = useState('MEMBER');
   const [inviteCompanyId, setInviteCompanyId] = useState('');
   const [isInviting, setIsInviting] = useState(false);
@@ -431,9 +435,65 @@ export default function OrgUsersView({
       }
     };
 
+    const computeFallbackEmployeeId = useCallback((companyId) => {
+      const comp = companies.find((c) => String(c.id) === String(companyId));
+      const rawCode = comp?.code ? String(comp.code).trim().replace(/[^a-zA-Z0-9]/g, '').toUpperCase() : '';
+      const prefix = rawCode ? `${rawCode}-EMP-` : 'EMP-';
+      let maxNum = 100;
+      members.forEach((m) => {
+        const eid = m?.empId && m.empId !== '-' ? String(m.empId).trim().toUpperCase() : '';
+        if (eid.startsWith(prefix)) {
+          const suffix = eid.slice(prefix.length);
+          if (/^\d+$/.test(suffix)) {
+            const parsed = parseInt(suffix, 10);
+            if (parsed > maxNum) maxNum = parsed;
+          }
+        }
+      });
+      const nextNum = maxNum + 1;
+      return prefix === 'EMP-' ? `${prefix}${nextNum}` : `${prefix}${String(nextNum).padStart(3, '0')}`;
+    }, [companies, members]);
+
+    const fetchNextEmployeeId = useCallback(async (companyId, force = false) => {
+      if (!force && inviteEmpIdManual) return;
+      setIsGeneratingEmpId(true);
+      try {
+        const orgId = organization?.id || organization?.organizationId;
+        const res = await apiClient.get('/api/sso/organization/members/next-employee-id', {
+          params: {
+            ...(companyId ? { companyId } : {}),
+            ...(orgId ? { organizationId: orgId } : {}),
+          },
+        });
+        const nextId = res?.data?.data?.employeeId || res?.data?.employeeId;
+        if (nextId) {
+          setInviteEmpId(nextId);
+          return;
+        }
+      } catch (err) {
+        // Fallback offline/client-side generator
+      } finally {
+        setIsGeneratingEmpId(false);
+      }
+      setInviteEmpId(computeFallbackEmployeeId(companyId));
+    }, [inviteEmpIdManual, organization, computeFallbackEmployeeId]);
+
+    const handleOpenInviteModal = () => {
+      setInviteEmail('');
+      setInviteFullName('');
+      setInviteCompanyId('');
+      setInviteMemberType('MEMBER');
+      setInviteEmpIdManual(false);
+      setInviteError('');
+      setIsInviteModalOpen(true);
+      fetchNextEmployeeId('', true);
+    };
+
     const handleInviteSubmit = async (e) => {
       e.preventDefault();
+      setInviteError('');
       if (!inviteEmail.trim()) {
+        setInviteError('Email address is required');
         dispatch(addAlert({ type: 'warning', message: 'Email address is required' }));
         return;
       }
@@ -475,13 +535,17 @@ export default function OrgUsersView({
         setInviteEmail('');
         setInviteFullName('');
         setInviteEmpId('');
+        setInviteEmpIdManual(false);
+        setInviteError('');
         setInviteCompanyId('');
         refetchMembers();
       } catch (err) {
+        const errMsg = err?.response?.data?.message || 'Failed to send user invitation';
+        setInviteError(errMsg);
         dispatch(
           addAlert({
             type: 'error',
-            message: err?.response?.data?.message || 'Failed to send user invitation',
+            message: errMsg,
           })
         );
       } finally {
@@ -829,7 +893,7 @@ export default function OrgUsersView({
         >
           <button
             type="button"
-            onClick={() => setIsInviteModalOpen(true)}
+            onClick={handleOpenInviteModal}
             className="btn-primary flex items-center gap-2"
           >
             <Plus size={16} />
@@ -920,6 +984,12 @@ export default function OrgUsersView({
           size="md"
         >
           <form onSubmit={handleInviteSubmit} className="space-y-4">
+            {inviteError && (
+              <div className="flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 dark:border-red-800/50 dark:bg-red-950/30 px-3 py-2 text-xs text-red-700 dark:text-red-300">
+                <AlertCircle size={15} className="shrink-0 mt-0.5" />
+                <span>{inviteError}</span>
+              </div>
+            )}
             <div>
               <label className="block text-xs font-bold uppercase tracking-wider text-zinc-700 dark:text-zinc-300 mb-1">
                 Email Address <span className="text-red-500">*</span>
@@ -951,13 +1021,31 @@ export default function OrgUsersView({
               <label className="block text-xs font-bold uppercase tracking-wider text-zinc-700 dark:text-zinc-300 mb-1">
                 Employee ID
               </label>
-              <input
-                type="text"
-                value={inviteEmpId}
-                onChange={(e) => setInviteEmpId(e.target.value)}
-                placeholder="e.g. EMP-101"
-                className="w-full px-3 py-2 text-sm border border-zinc-300 dark:border-zinc-700 rounded-lg bg-white dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 focus:ring-2 focus:ring-primary/20"
-              />
+              <div className="flex items-center gap-2">
+                <input
+                  type="text"
+                  value={inviteEmpId}
+                  onChange={(e) => {
+                    setInviteEmpId(e.target.value);
+                    setInviteEmpIdManual(true);
+                  }}
+                  placeholder="e.g. EMP-101"
+                  className="w-full px-3 py-2 text-sm border border-zinc-300 dark:border-zinc-700 rounded-lg bg-white dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 focus:ring-2 focus:ring-primary/20"
+                />
+                <button
+                  type="button"
+                  onClick={() => {
+                    setInviteEmpIdManual(false);
+                    fetchNextEmployeeId(inviteCompanyId, true);
+                  }}
+                  disabled={isGeneratingEmpId}
+                  title="Auto-generate next available Employee ID"
+                  className="shrink-0 inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-lg border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-700 transition-colors disabled:opacity-50"
+                >
+                  <RefreshCw size={13} className={isGeneratingEmpId ? 'animate-spin' : ''} />
+                  <span>Auto</span>
+                </button>
+              </div>
             </div>
 
             <div>
@@ -966,7 +1054,13 @@ export default function OrgUsersView({
               </label>
               <select
                 value={inviteCompanyId}
-                onChange={(e) => setInviteCompanyId(e.target.value)}
+                onChange={(e) => {
+                  const nextCid = e.target.value;
+                  setInviteCompanyId(nextCid);
+                  if (!inviteEmpIdManual) {
+                    fetchNextEmployeeId(nextCid);
+                  }
+                }}
                 className="w-full px-3 py-2 text-sm border border-zinc-300 dark:border-zinc-700 rounded-lg bg-white dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 focus:ring-2 focus:ring-primary/20"
               >
                 <option value="">No initial company (Organization-wide only)</option>

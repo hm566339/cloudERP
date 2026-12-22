@@ -276,6 +276,21 @@ class OrganizationAdministrationControllerInviteTest {
                 .andExpect(jsonPath("$.data.emailSent").value(true));
     }
 
+    @Test
+    @DisplayName("GET /api/sso/organization/members/next-employee-id returns previewed employeeId")
+    void testPreviewNextEmployeeId() throws Exception {
+        UUID orgId = UUID.randomUUID();
+        UUID compId = UUID.randomUUID();
+
+        mockMvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders
+                        .get("/api/sso/organization/members/next-employee-id")
+                        .param("organizationId", orgId.toString())
+                        .param("companyId", compId.toString()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.success").value(true))
+                .andExpect(jsonPath("$.data.employeeId").value("KAS-EMP-101"));
+    }
+
     // Fake Service implementation with zero external dependencies / agents
     static class FakeOrganizationAdministrationService implements OrganizationAdministrationService {
         UUID lastOrganizationId;
@@ -290,6 +305,12 @@ class OrganizationAdministrationControllerInviteTest {
         boolean shouldThrowDataIntegrityViolation = false;
         boolean shouldThrowEntityNotFound = false;
         boolean shouldThrowAccessDenied = false;
+
+        @Override
+        public String previewNextEmployeeId(UUID organizationId, UUID companyId) {
+            this.lastOrganizationId = organizationId;
+            return companyId != null ? "KAS-EMP-101" : "EMP-101";
+        }
 
         @Override
         public PlatformMemberSummaryResponse updateMemberProfile(UUID memberId, UpdateOrgMemberRequest request) {

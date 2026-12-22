@@ -13,6 +13,8 @@ import java.util.UUID;
 public interface OrganizationAdministrationService {
     InviteMemberResponse inviteMember(UUID organizationId, InviteMemberRequest request);
 
+    String previewNextEmployeeId(UUID organizationId, UUID companyId);
+
     InviteMemberResponse resendInvitation(UUID organizationId, UUID memberId);
 
     void updateMemberStatus(UUID memberId, String status);

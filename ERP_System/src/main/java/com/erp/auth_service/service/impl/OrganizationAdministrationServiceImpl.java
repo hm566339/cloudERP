@@ -56,6 +56,9 @@ public class OrganizationAdministrationServiceImpl implements OrganizationAdmini
     private UserRepository userRepository;
 
     @Autowired(required = false)
+    private org.springframework.jdbc.core.JdbcTemplate jdbcTemplate;
+
+    @Autowired(required = false)
     private PasswordEncoder passwordEncoder;
 
     @Autowired(required = false)
@@ -639,6 +642,8 @@ public class OrganizationAdministrationServiceImpl implements OrganizationAdmini
                         .email(email)
                         .username(existing.getUser().getUsername())
                         .fullName(existing.getUser().getFullName())
+                        .empId(existing.getUser().getEmpId())
+                        .employeeId(existing.getUser().getEmpId())
                         .memberType(existing.getMemberType())
                         .membershipStatus(existing.getMembershipStatus())
                         .companyId(request.getCompanyId())
@@ -669,10 +674,30 @@ public class OrganizationAdministrationServiceImpl implements OrganizationAdmini
         // Resolve or create User safely handling multi-tenant duplicate email records
         User targetUser;
         List<User> existingGlobalUsers = userRepository.findAllByEmailIgnoreCase(email);
+        String requestedEmpId = request.getEffectiveEmployeeId();
+
+        if (requestedEmpId != null) {
+            boolean duplicateInCompany = userRepository.existsByCompany_IdAndEmpIdIgnoreCase(primaryCompany.getId(), requestedEmpId);
+            boolean duplicateInOrg = userRepository.existsByCompany_Organization_IdAndEmpIdIgnoreCase(organizationId, requestedEmpId);
+            if (duplicateInCompany || duplicateInOrg) {
+                boolean belongsToSameUser = existingGlobalUsers.stream()
+                        .anyMatch(u -> requestedEmpId.equalsIgnoreCase(u.getEmpId())
+                                && u.getCompany() != null
+                                && u.getCompany().getOrganization() != null
+                                && organizationId.equals(u.getCompany().getOrganization().getId()));
+                if (!belongsToSameUser) {
+                    throw new DuplicateResourceException("Employee ID '" + requestedEmpId + "' is already assigned to another user");
+                }
+            }
+        }
 
         if (existingGlobalUsers.isEmpty()) {
             // Case 1: No user exists anywhere in the database with this email. Create new
             // user under primaryCompany.
+            String resolvedEmpId = requestedEmpId != null
+                    ? requestedEmpId
+                    : generateNextEmployeeId(organizationId, request.getCompanyId() != null ? primaryCompany : null);
+
             String baseUsername = (request.getUsername() != null && !request.getUsername().isBlank())
                     ? request.getUsername().trim()
                     : email.split("@")[0].replaceAll("[^a-zA-Z0-9._]", "");
@@ -699,7 +724,7 @@ public class OrganizationAdministrationServiceImpl implements OrganizationAdmini
                     .email(email)
                     .username(finalUsername)
                     .fullName(fullName)
-                    .empId(request.getEffectiveEmployeeId())
+                    .empId(resolvedEmpId)
                     .password(encodedPassword)
                     .accountStatus(AccountStatus.INACTIVE)
                     .emailStatus(Status.UNVERIFIED)
@@ -714,9 +739,11 @@ public class OrganizationAdministrationServiceImpl implements OrganizationAdmini
                 targetUser.setFullName(request.getFullName().trim());
                 targetUser = userRepository.save(targetUser);
             }
-            if (request.getEffectiveEmployeeId() != null
-                    && (targetUser.getEmpId() == null || targetUser.getEmpId().isBlank())) {
-                targetUser.setEmpId(request.getEffectiveEmployeeId());
+            if (targetUser.getEmpId() == null || targetUser.getEmpId().isBlank()) {
+                String resolvedEmpId = requestedEmpId != null
+                        ? requestedEmpId
+                        : generateNextEmployeeId(organizationId, request.getCompanyId() != null ? primaryCompany : null);
+                targetUser.setEmpId(resolvedEmpId);
                 targetUser = userRepository.save(targetUser);
             }
         } else {
@@ -735,9 +762,11 @@ public class OrganizationAdministrationServiceImpl implements OrganizationAdmini
                     targetUser.setFullName(request.getFullName().trim());
                     targetUser = userRepository.save(targetUser);
                 }
-                if (request.getEffectiveEmployeeId() != null
-                        && (targetUser.getEmpId() == null || targetUser.getEmpId().isBlank())) {
-                    targetUser.setEmpId(request.getEffectiveEmployeeId());
+                if (targetUser.getEmpId() == null || targetUser.getEmpId().isBlank()) {
+                    String resolvedEmpId = requestedEmpId != null
+                            ? requestedEmpId
+                            : generateNextEmployeeId(organizationId, request.getCompanyId() != null ? primaryCompany : null);
+                    targetUser.setEmpId(resolvedEmpId);
                     targetUser = userRepository.save(targetUser);
                 }
             } else if (orgScopedUsers.size() > 1) {
@@ -862,6 +891,8 @@ public class OrganizationAdministrationServiceImpl implements OrganizationAdmini
                 .email(email)
                 .username(targetUser.getUsername())
                 .fullName(targetUser.getFullName())
+                .empId(targetUser.getEmpId())
+                .employeeId(targetUser.getEmpId())
                 .memberType(newMember.getMemberType())
                 .membershipStatus(newMember.getMembershipStatus())
                 .companyId(request.getCompanyId())
@@ -1607,5 +1638,112 @@ public class OrganizationAdministrationServiceImpl implements OrganizationAdmini
                 .defaultCompanyName(valid ? dc.getCompanyName() : null)
                 .defaultCompanyCode(valid ? dc.getCompanyCode() : null)
                 .build();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public String previewNextEmployeeId(UUID organizationId, UUID companyId) {
+        actor();
+        Company company = null;
+        if (companyId != null) {
+            company = companyRepository.findByIdAndOrganization_IdAndActiveTrue(companyId, organizationId)
+                    .orElse(null);
+        }
+        String prefix = resolveEmployeeIdPrefix(company);
+        long nextNumber = computeNextEmployeeSequence(organizationId, prefix);
+        String candidate = formatEmployeeId(prefix, nextNumber);
+        while (userRepository != null && (userRepository.existsByCompany_Organization_IdAndEmpIdIgnoreCase(organizationId, candidate)
+                || (company != null && userRepository.existsByCompany_IdAndEmpIdIgnoreCase(company.getId(), candidate)))) {
+            nextNumber++;
+            candidate = formatEmployeeId(prefix, nextNumber);
+        }
+        return candidate;
+    }
+
+    private String generateNextEmployeeId(UUID organizationId, Company company) {
+        String prefix = resolveEmployeeIdPrefix(company);
+        if (jdbcTemplate != null) {
+            try {
+                jdbcTemplate.queryForObject(
+                        "SELECT pg_advisory_xact_lock(hashtext(?))",
+                        Object.class,
+                        "emp_id:" + organizationId + ":" + prefix);
+            } catch (Exception ex) {
+                log.debug("Advisory lock skipped: {}", ex.getMessage());
+            }
+        }
+        long nextNumber = computeNextEmployeeSequence(organizationId, prefix);
+        String candidate = formatEmployeeId(prefix, nextNumber);
+        while (userRepository != null && (userRepository.existsByCompany_Organization_IdAndEmpIdIgnoreCase(organizationId, candidate)
+                || (company != null && userRepository.existsByCompany_IdAndEmpIdIgnoreCase(company.getId(), candidate)))) {
+            nextNumber++;
+            candidate = formatEmployeeId(prefix, nextNumber);
+        }
+        if (jdbcTemplate != null) {
+            try {
+                jdbcTemplate.update(
+                        "INSERT INTO organization_employee_id_seq (organization_id, prefix, next_val) VALUES (?, ?, ?) "
+                                + "ON CONFLICT (organization_id, prefix) DO UPDATE SET next_val = GREATEST(organization_employee_id_seq.next_val, EXCLUDED.next_val)",
+                        organizationId, prefix, nextNumber + 1);
+            } catch (Exception ex) {
+                log.debug("Sequence table update skipped: {}", ex.getMessage());
+            }
+        }
+        return candidate;
+    }
+
+    private String resolveEmployeeIdPrefix(Company company) {
+        if (company != null && company.getCompanyCode() != null && !company.getCompanyCode().isBlank()) {
+            String cleaned = company.getCompanyCode().trim().replaceAll("[^a-zA-Z0-9]", "").toUpperCase(Locale.ROOT);
+            if (!cleaned.isBlank()) {
+                return cleaned + "-EMP-";
+            }
+        }
+        return "EMP-";
+    }
+
+    private String formatEmployeeId(String prefix, long number) {
+        if ("EMP-".equals(prefix)) {
+            return prefix + number;
+        }
+        return prefix + String.format("%03d", number);
+    }
+
+    private long computeNextEmployeeSequence(UUID organizationId, String prefix) {
+        long maxVal = 100L;
+        if (jdbcTemplate != null) {
+            try {
+                List<Long> seqVals = jdbcTemplate.query(
+                        "SELECT next_val FROM organization_employee_id_seq WHERE organization_id = ? AND prefix = ?",
+                        (rs, rowNum) -> rs.getLong(1),
+                        organizationId, prefix);
+                if (!seqVals.isEmpty() && seqVals.get(0) != null && seqVals.get(0) - 1 >= maxVal) {
+                    maxVal = seqVals.get(0) - 1;
+                }
+            } catch (Exception ex) {
+                log.debug("Sequence table lookup skipped: {}", ex.getMessage());
+            }
+        }
+        if (userRepository != null) {
+            List<String> existingEmpIds = userRepository.findAllEmpIdsByOrganizationId(organizationId);
+            String upperPrefix = prefix.toUpperCase(Locale.ROOT);
+            for (String empId : existingEmpIds) {
+                if (empId == null) continue;
+                String trimmed = empId.trim().toUpperCase(Locale.ROOT);
+                if (trimmed.startsWith(upperPrefix)) {
+                    String suffix = trimmed.substring(upperPrefix.length());
+                    if (suffix.matches("\\d+")) {
+                        try {
+                            long parsed = Long.parseLong(suffix);
+                            if (parsed > maxVal) {
+                                maxVal = parsed;
+                            }
+                        } catch (NumberFormatException ignored) {
+                        }
+                    }
+                }
+            }
+        }
+        return maxVal + 1;
     }
 }

@@ -36,6 +36,16 @@ public class OrganizationAdministrationController {
     @Autowired(required = false)
     private OrganizationMemberRepository organizationMemberRepository;
 
+    @GetMapping("/next-employee-id")
+    public ResponseEntity<ResponseWrapper<Map<String, String>>> previewNextEmployeeId(
+            @RequestParam(required = false) UUID companyId,
+            @RequestParam(required = false) UUID organizationId,
+            @RequestHeader(value = "X-Organization-Id", required = false) UUID headerOrgId) {
+        UUID effectiveOrgId = resolveOrgId(organizationId, headerOrgId, null);
+        String nextId = administrationService.previewNextEmployeeId(effectiveOrgId, companyId);
+        return ResponseEntity.ok(ResponseWrapper.success(Map.of("employeeId", nextId)));
+    }
+
     @PostMapping("/invite")
     public ResponseEntity<ResponseWrapper<InviteMemberResponse>> invite(
             @RequestParam(required = false) UUID organizationId,

@@ -193,4 +193,14 @@ public interface UserRepository extends JpaRepository<User, UUID>, JpaSpecificat
 
         Optional<User> findByCompany_IdAndUsernameIgnoreCase(UUID id, String string);
 
+        boolean existsByCompany_IdAndEmpIdIgnoreCase(UUID companyId, String empId);
+
+        boolean existsByCompany_Organization_IdAndEmpIdIgnoreCase(UUID organizationId, String empId);
+
+        @Query("SELECT u.empId FROM User u WHERE u.company.organization.id = :orgId AND u.empId IS NOT NULL AND TRIM(u.empId) <> ''")
+        List<String> findAllEmpIdsByOrganizationId(@Param("orgId") UUID orgId);
+
+        @Query("SELECT u.empId FROM User u WHERE u.company.id = :companyId AND u.empId IS NOT NULL AND TRIM(u.empId) <> ''")
+        List<String> findAllEmpIdsByCompanyId(@Param("companyId") UUID companyId);
+
 }
