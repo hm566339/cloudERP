@@ -97,7 +97,8 @@ public class OwnerRolePermissionBootstrap implements CommandLineRunner {
             List<Role> hrRoles = roleRepository.findAll().stream()
                     .filter(r -> r.getName() != null && (r.getName().equalsIgnoreCase("ADMIN")
                             || r.getName().equalsIgnoreCase("HR_ADMIN")
-                            || r.getName().equalsIgnoreCase("HR_MANAGER")))
+                            || r.getName().equalsIgnoreCase("HR_MANAGER")
+                            || r.getName().equalsIgnoreCase("SALES_HEAD")))
                     .toList();
             for (Role role : hrRoles) {
                 try {
