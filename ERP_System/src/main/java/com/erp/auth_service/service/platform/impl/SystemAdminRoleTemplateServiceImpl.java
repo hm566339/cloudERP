@@ -128,7 +128,24 @@ public class SystemAdminRoleTemplateServiceImpl implements SystemAdminRoleTempla
                                         Predicate<FeaturePermission> matcher) {
         Optional<SystemRoleTemplate> existing = templateRepository.findByTemplateKeyIgnoreCase(key);
         if (existing.isPresent()) {
-            return existing.get();
+            SystemRoleTemplate tpl = existing.get();
+            if ("OWNER".equalsIgnoreCase(key) || "HR_MANAGER".equalsIgnoreCase(key)) {
+                List<SystemRoleTemplatePermission> existingPerms = templatePermissionRepository
+                        .findBySystemRoleTemplate_Id(tpl.getId());
+                Set<UUID> existingPermIds = existingPerms.stream()
+                        .filter(p -> p.getPermission() != null)
+                        .map(p -> p.getPermission().getId())
+                        .collect(Collectors.toSet());
+                for (FeaturePermission fp : allPerms) {
+                    if (fp != null && fp.isActive() && matcher.test(fp) && !existingPermIds.contains(fp.getId())) {
+                        templatePermissionRepository.save(SystemRoleTemplatePermission.builder()
+                                .systemRoleTemplate(tpl)
+                                .permission(fp)
+                                .build());
+                    }
+                }
+            }
+            return tpl;
         }
         SystemRoleTemplate template = SystemRoleTemplate.builder()
                 .templateKey(key)

@@ -106,8 +106,12 @@ public class OwnerRolePermissionBootstrap implements CommandLineRunner {
                         List<CompanyModule> companyModules = companyModuleRepository
                                 .findByCompany_IdAndActiveTrue(company.getId());
                         boolean hasHrModule = companyModules.stream()
-                                .anyMatch(cm -> cm.getModule() != null
-                                        && "HR".equalsIgnoreCase(cm.getModule().getName()));
+                                .anyMatch(cm -> {
+                                    if (cm.getModule() == null || cm.getModule().getName() == null) return false;
+                                    String m = cm.getModule().getName().trim().toUpperCase(Locale.ROOT);
+                                    return m.equals("HR") || m.startsWith("HRMS") || m.startsWith("HR_")
+                                            || m.contains("HUMAN_RESOURCE");
+                                });
                         if (hasHrModule) {
                             permissionService.assignOwnerRolePermissions(role, List.of("HR"), null);
                         }

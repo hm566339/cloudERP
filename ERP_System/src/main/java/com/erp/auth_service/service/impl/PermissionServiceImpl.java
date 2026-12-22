@@ -761,6 +761,9 @@ public class PermissionServiceImpl implements PermissionService {
                     featureModules.add("INVENTORY");
                 } else if (normalized.startsWith("CRM")) {
                     featureModules.add("CRM");
+                } else if (normalized.equals("HR") || normalized.startsWith("HRMS") || normalized.startsWith("HR_")
+                        || normalized.contains("HUMAN_RESOURCE")) {
+                    featureModules.add("HR");
                 } else {
                     featureModules.add(normalized);
                 }
