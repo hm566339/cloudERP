@@ -27,8 +27,12 @@ public enum PermissionAction {
     CONSUME,
     RESERVE,
     ASSIGN,
+    MERGE,
+    CONVERT,
+    IMPORT,
     ONBOARD,
     CLOSE,
+    CONVERT_ORDER,
     SEND,
     EXECUTE;
 

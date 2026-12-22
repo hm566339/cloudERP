@@ -33,6 +33,7 @@ import { assignRole as assignUserRole, removeRole as removeUserRole } from '../.
 import { getAllFeatures } from '../../../api/sso/feature'
 import { getAllPermissions } from '../../../api/sso/permission'
 import UserFeaturePermissionModal from '../components/UserFeaturePermissionModal'
+import { buildRolePermissionsSyncPayload } from '../utils/permissionSyncHelper'
 import apiClient from '../../../api/common/client'
 import { confirmDialog } from '../../../utils/confirmDialog'
 import useDebounce from '../../../hooks/useDebounce'
@@ -304,14 +305,17 @@ export default function RoleList() {
     if (!selectedRole?.id) return
     setIsSavingPermissions(true)
     try {
-      // Build the full permission sync payload from the catalog without dropping valid HR/ERP actions
-      const permissionsPayload = allPermissions
-        .filter(p => p.featureCode && p.action)
-        .map(p => ({
-          featureCode: String(p.featureCode).toUpperCase().trim(),
-          action: String(p.action).toUpperCase().trim(),
-          enabled: rolePermissions.has(`${p.featureCode}::${p.action}`)
-        }));
+      const { payload: permissionsPayload, skipped } = buildRolePermissionsSyncPayload(allPermissions, rolePermissions);
+      if (skipped.length > 0) {
+        console.warn('[RoleList] Skipped unsupported permission entries during sync:', skipped);
+      }
+      if (permissionsPayload.length === 0) {
+        const detail = skipped.length > 0
+          ? `Unsupported permission actions: ${skipped.map(s => `${s.featureCode}:${s.action}`).join(', ')}`
+          : 'No valid permissions available to sync.';
+        dispatch(addAlert({ type: 'error', message: detail }));
+        return;
+      }
       await syncRolePermissions(selectedRole.id, permissionsPayload)
       setInitialRolePermissions(new Set(rolePermissions))
       dispatch(addAlert({
@@ -320,9 +324,13 @@ export default function RoleList() {
       }))
     } catch (err) {
       console.error('Failed to sync role permissions', err)
+      const fieldErrs = err?.response?.data?.data;
+      const fieldMsg = fieldErrs && typeof fieldErrs === 'object'
+        ? Object.entries(fieldErrs).map(([k, v]) => `${k}: ${v}`).join('; ')
+        : null;
       dispatch(addAlert({
         type: 'error',
-        message: err?.response?.data?.message || 'Failed to sync role permissions'
+        message: fieldMsg || err?.response?.data?.message || 'Failed to sync role permissions'
       }))
     } finally {
       setIsSavingPermissions(false)

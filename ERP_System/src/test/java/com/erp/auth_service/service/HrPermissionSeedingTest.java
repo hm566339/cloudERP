@@ -1,6 +1,10 @@
 package com.erp.auth_service.service;
 
+import com.erp.auth_service.dto.request.SyncPermissionsRequest;
 import com.erp.auth_service.service.impl.PermissionServiceImpl;
+import com.erp.auth_service.utility.PermissionAction;
+import jakarta.validation.Validation;
+import jakarta.validation.Validator;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -42,5 +46,40 @@ class HrPermissionSeedingTest {
         }
         assertTrue(sql.contains("ON CONFLICT (role_id, feature_permission_id) DO NOTHING"));
         assertTrue(sql.contains("ON CONFLICT (system_role_template_id, permission_id) DO NOTHING"));
+    }
+
+    @Test
+    @DisplayName("SyncPermissionsRequest accepts all CRM, HR, and ERP actions and rejects unknown actions")
+    void testSyncPermissionsRequestValidation() {
+        Validator validator = Validation.buildDefaultValidatorFactory().getValidator();
+
+        List<String> validActions = List.of(
+                "READ", "CREATE", "UPDATE", "WRITE", "DELETE", "APPROVE", "REJECT",
+                "RETURN", "DELEGATE", "CANCEL", "ACTIVATE", "DEACTIVATE", "EXPORT",
+                "MANAGE", "SUBMIT_APPROVAL", "SUBMIT", "POST", "REVERSE", "COMPLETE",
+                "CONSUME", "RESERVE", "ASSIGN", "MERGE", "CONVERT", "IMPORT",
+                "ONBOARD", "CLOSE", "CONVERT_ORDER", "SEND", "EXECUTE"
+        );
+
+        for (String action : validActions) {
+            assertTrue(PermissionAction.isValid(action), "PermissionAction must support: " + action);
+            SyncPermissionsRequest req = SyncPermissionsRequest.builder()
+                    .permissions(List.of(SyncPermissionsRequest.PermissionSyncItem.builder()
+                            .featureCode("CRM")
+                            .action(action)
+                            .enabled(true)
+                            .build()))
+                    .build();
+            assertTrue(validator.validate(req).isEmpty(), "Expected no validation errors for action: " + action);
+        }
+
+        SyncPermissionsRequest invalidReq = SyncPermissionsRequest.builder()
+                .permissions(List.of(SyncPermissionsRequest.PermissionSyncItem.builder()
+                        .featureCode("CRM")
+                        .action("INVALID_ACTION")
+                        .enabled(true)
+                        .build()))
+                .build();
+        assertFalse(validator.validate(invalidReq).isEmpty(), "Expected validation failure for INVALID_ACTION");
     }
 }
