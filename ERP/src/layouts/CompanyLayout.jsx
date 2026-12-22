@@ -72,7 +72,10 @@ export default function CompanyLayout() {
 
   const currentUser = useAppSelector((s) => s.auth?.user ?? null)
   const permissions = useAppSelector((s) => s.auth?.permissions) || []
+  const sessionStatus = useAppSelector((s) => s.auth?.sessionStatus)
+  const activeCompanyId = useAppSelector((s) => s.auth?.activeCompanyId)
   const selectedCompany = useAppSelector((s) => s.company.selectedCompany)
+  const [isSyncingCompanyContext, setIsSyncingCompanyContext] = useState(false)
 
   const effectiveUser = currentUser;
 
@@ -209,7 +212,9 @@ export default function CompanyLayout() {
     if (companyId && selectedCompany?.id !== companyId) {
       dispatch(setSelectedCompany({ id: companyId }));
       // Completely refresh the selected company's authorization context
-      dispatch(authApi.endpoints.ssoGetMe.initiate(companyId, { subscribe: false, forceRefetch: true }));
+      setIsSyncingCompanyContext(true);
+      const req = dispatch(authApi.endpoints.ssoGetMe.initiate(companyId, { subscribe: false, forceRefetch: true }));
+      Promise.resolve(req).finally(() => setIsSyncingCompanyContext(false));
     }
   }, [companyId, selectedCompany?.id, dispatch, userRole, location.pathname, navigate]);
 
@@ -221,7 +226,9 @@ export default function CompanyLayout() {
 
   useEffect(() => {
     if (isSuperAdminGlobal || !companyId) return
-    if (accessLoading) return
+    if (accessLoading || isSyncingCompanyContext) return
+    if (sessionStatus === 'idle' || sessionStatus === 'checking') return
+    if (activeCompanyId && String(activeCompanyId) !== String(companyId)) return
 
     // Super admins and organization/company owners bypass company module guard
     if (userRole === 'super_admin' || isOwnerUser) return
@@ -243,7 +250,7 @@ export default function CompanyLayout() {
       console.warn(`[RBAC] Access Denied for module: ${currentModuleKey}. Allowed:`, accessibleModuleKeys)
       navigate('/403', { replace: true })
     }
-  }, [accessLoading, accessibleModuleKeys, companyId, isSuperAdminGlobal, userRole, isOwnerUser, location.pathname, navigate])
+  }, [accessLoading, isSyncingCompanyContext, sessionStatus, activeCompanyId, accessibleModuleKeys, companyId, isSuperAdminGlobal, userRole, isOwnerUser, location.pathname, navigate])
 
   const [logoutApi] = useLogoutApiMutation()
 

@@ -6,7 +6,9 @@ import PATHS from '../paths.js';
 import { CRM_SIDEBAR } from '../../layouts/CrmSidebarConfig.js';
 import { CANONICAL_MODULES, buildAuthContext, canViewModule, hasModule, hasFeature, hasPermission, isOwnerUser } from '../../utils/moduleNormalization.js';
 import { buildDynamicSidebar } from '../../layouts/dynamicSidebarConfig.js';
-import { getAccessibleModuleKeys, normalizeModuleKey } from '../../utils/moduleAccess.js';
+import { getAccessibleModuleKeys, getPermissionModuleKeys, normalizeModuleKey } from '../../utils/moduleAccess.js';
+import fs from 'node:fs';
+import path from 'node:path';
 
 describe('Sales & CRM End-to-End Routing & Dynamic Sidebar Test Suite', () => {
   const companyId = 'comp-101';
@@ -299,6 +301,47 @@ describe('Sales & CRM End-to-End Routing & Dynamic Sidebar Test Suite', () => {
 
     assert.ok(accessibleKeys.includes('crm'), 'accessibleKeys must include crm');
     assert.ok(accessibleKeys.includes('sales'), 'accessibleKeys must include sales');
+  });
+
+  it('9. Harmonizes crm <-> sales in getPermissionModuleKeys & getAccessibleModuleKeys for non-owner CRM users', () => {
+    const crmOnlyPerms = [
+      { featureCode: 'CRM', action: 'READ', moduleName: 'CRM', active: true, allowed: true },
+      { featureCode: 'CRM_LEADS', action: 'READ', moduleName: 'CRM', active: true, allowed: true },
+    ];
+
+    const permKeys = getPermissionModuleKeys(crmOnlyPerms, 'sales_head', 'MEMBER');
+    assert.ok(permKeys.includes('crm'), 'permissionKeys must include crm');
+    assert.ok(permKeys.includes('sales'), 'permissionKeys must harmonize crm -> sales for /sales-crm routes');
+
+    const accessibleKeys = getAccessibleModuleKeys({
+      userRole: 'sales_head',
+      memberType: 'MEMBER',
+      permissions: permKeys,
+      companyModulesData: null,
+      companyId,
+      authModules: [
+        {
+          name: 'CRM',
+          code: 'crm',
+          active: true,
+          features: [{ featureCode: 'CRM_LEADS', active: true, permissions: [{ action: 'READ', active: true, allowed: true }] }],
+        },
+      ],
+      isOwner: false,
+      authContext: { user: { role: 'sales_head' } },
+    });
+
+    assert.equal(normalizeModuleKey('sales-crm'), 'sales');
+    assert.ok(accessibleKeys.includes('sales'), 'Non-owner CRM user must have sales key for /sales-crm/* routes');
+    assert.ok(accessibleKeys.includes('crm'), 'Non-owner CRM user must have crm key');
+  });
+
+  it('10. CompanyLayout waits for ssoGetMe(companyId) to settle before redirecting to /403', () => {
+    const layoutPath = path.resolve(process.cwd(), 'src/layouts/CompanyLayout.jsx');
+    const source = fs.readFileSync(layoutPath, 'utf8');
+    assert.ok(source.includes('isSyncingCompanyContext'), 'CompanyLayout must track ssoGetMe sync state');
+    assert.ok(source.includes("sessionStatus === 'idle' || sessionStatus === 'checking'"), 'CompanyLayout must wait while auth sessionStatus is checking');
+    assert.ok(source.includes('String(activeCompanyId) !== String(companyId)'), 'CompanyLayout must wait until activeCompanyId matches route companyId');
   });
 });
 

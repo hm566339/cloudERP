@@ -138,11 +138,21 @@ export function getPermissionModuleKeys(permissions = [], userRole = 'employee',
     return MODULE_DEFINITIONS.map((module) => module.key)
   }
 
-  return [...new Set(
+  const keys = [...new Set(
     (permissions || [])
       .map((permission) => normalizeModuleKey(permission?.module || permission?.moduleName || permission))
       .filter(Boolean)
-  )]
+  )];
+
+  // Harmonize module alias pairs so CRM permissions grant access to /sales-crm routes and vice versa
+  if (keys.includes('crm') && !keys.includes('sales')) keys.push('sales');
+  if (keys.includes('sales') && !keys.includes('crm')) keys.push('crm');
+  if (keys.includes('finance') && !keys.includes('account')) keys.push('account');
+  if (keys.includes('account') && !keys.includes('finance')) keys.push('finance');
+  if (keys.includes('purchases') && !keys.includes('purchase')) keys.push('purchase');
+  if (keys.includes('purchase') && !keys.includes('purchases')) keys.push('purchases');
+
+  return keys;
 }
 
 export function getCompanyModuleAssignments(companyModulesData, companyId, options = {}) {
