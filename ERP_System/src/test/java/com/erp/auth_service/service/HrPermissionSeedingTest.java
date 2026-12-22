@@ -57,7 +57,7 @@ class HrPermissionSeedingTest {
                 "READ", "CREATE", "UPDATE", "WRITE", "DELETE", "APPROVE", "REJECT",
                 "RETURN", "DELEGATE", "CANCEL", "ACTIVATE", "DEACTIVATE", "EXPORT",
                 "MANAGE", "SUBMIT_APPROVAL", "SUBMIT", "POST", "REVERSE", "COMPLETE",
-                "CONSUME", "RESERVE", "ASSIGN", "MERGE", "CONVERT", "IMPORT",
+                "CONSUME", "RESERVE", "RELEASE", "ASSIGN", "MERGE", "CONVERT", "IMPORT",
                 "ONBOARD", "CLOSE", "CONVERT_ORDER", "SEND", "EXECUTE"
         );
 

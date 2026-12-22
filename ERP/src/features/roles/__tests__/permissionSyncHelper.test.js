@@ -24,12 +24,14 @@ describe('Role Permission Sync Payload Normalization', () => {
       { featureCode: 'PAYROLL', action: 'REVERSE' },
       { featureCode: 'ATTENDANCE', action: 'SUBMIT_APPROVAL' },
       { featureCode: 'CRM_LEADS', action: 'ASSIGN' },
+      { featureCode: 'MANUFACTURING', action: 'RELEASE' },
+      { featureCode: 'MFG_PRODUCTION', action: 'RELEASE' },
     ];
-    const selected = new Set(['CRM::MANAGE', 'PAYROLL::POST']);
+    const selected = new Set(['CRM::MANAGE', 'PAYROLL::POST', 'MANUFACTURING::RELEASE']);
     const { payload, skipped } = buildRolePermissionsSyncPayload(catalog, selected);
 
     assert.equal(skipped.length, 0);
-    assert.equal(payload.length, 6);
+    assert.equal(payload.length, 8);
     assert.deepEqual(payload.find((p) => p.featureCode === 'CRM' && p.action === 'MANAGE'), {
       featureCode: 'CRM',
       action: 'MANAGE',

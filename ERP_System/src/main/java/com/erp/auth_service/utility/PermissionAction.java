@@ -26,6 +26,7 @@ public enum PermissionAction {
     COMPLETE,
     CONSUME,
     RESERVE,
+    RELEASE,
     ASSIGN,
     MERGE,
     CONVERT,

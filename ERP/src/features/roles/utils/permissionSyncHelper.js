@@ -20,6 +20,7 @@ export const ALLOWED_PERMISSION_ACTIONS = new Set([
   'COMPLETE',
   'CONSUME',
   'RESERVE',
+  'RELEASE',
   'ASSIGN',
   'MERGE',
   'CONVERT',
