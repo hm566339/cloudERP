@@ -1,5 +1,5 @@
 import React, { useRef, useState, useEffect, useMemo } from 'react';
-import { Search, Plus, X, Check } from 'lucide-react';
+import { Search, Plus, X, Check, Loader2 } from 'lucide-react';
 import useDebounce from '../../hooks/useDebounce';
 
 export default function ComboBox({
@@ -14,12 +14,18 @@ export default function ComboBox({
   required = false,
   onSearchChange,
   serverSideSearch = false,
+  isLoading = false,
+  disabled = false,
+  error = false,
   inputClassName = "w-full h-9 pl-8 pr-8 bg-white dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] rounded-lg text-xs text-zinc-800 dark:text-[#E6E8EE] placeholder-zinc-400 dark:placeholder-[#6B7184] focus:border-zinc-400 dark:focus:border-[#4C8DFF] focus:ring-1 focus:ring-zinc-900/10 dark:focus:ring-[#4C8DFF]/20 outline-none transition-colors"
 }) {
   const [isFocused, setIsFocused] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
   const [openUpward, setOpenUpward] = useState(false);
+  const [activeIndex, setActiveIndex] = useState(-1);
   const containerRef = useRef(null);
+  const onSearchChangeRef = useRef(onSearchChange);
+  onSearchChangeRef.current = onSearchChange;
 
   useEffect(() => {
     if (isFocused && containerRef.current) {
@@ -68,13 +74,50 @@ export default function ComboBox({
 
   const debouncedSearchTerm = useDebounce(searchTerm, 300);
 
+  useEffect(() => {
+    if (isFocused && onSearchChangeRef.current) {
+      onSearchChangeRef.current(debouncedSearchTerm);
+    }
+  }, [debouncedSearchTerm, isFocused]);
+
   const filteredOptions = useMemo(() => {
     if (!debouncedSearchTerm) return options;
+    const term = debouncedSearchTerm.toLowerCase();
     return options.filter(o => 
-      o.label?.toLowerCase().includes(debouncedSearchTerm.toLowerCase()) || 
-      o.subLabel?.toLowerCase().includes(debouncedSearchTerm.toLowerCase())
+      o.label?.toLowerCase().includes(term) || 
+      o.subLabel?.toLowerCase().includes(term)
     );
   }, [options, debouncedSearchTerm]);
+
+  useEffect(() => {
+    setActiveIndex(-1);
+  }, [debouncedSearchTerm, filteredOptions.length]);
+
+  const handleKeyDown = (e) => {
+    if (disabled) return;
+    if (!isFocused) {
+      if (e.key === 'Enter' || e.key === 'ArrowDown') {
+        e.preventDefault();
+        setIsFocused(true);
+      }
+      return;
+    }
+    if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      setActiveIndex(prev => (prev < filteredOptions.length - 1 ? prev + 1 : prev));
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      setActiveIndex(prev => (prev > 0 ? prev - 1 : 0));
+    } else if (e.key === 'Enter') {
+      e.preventDefault();
+      if (activeIndex >= 0 && activeIndex < filteredOptions.length) {
+        handleSelect(filteredOptions[activeIndex].value);
+      }
+    } else if (e.key === 'Escape') {
+      e.preventDefault();
+      setIsFocused(false);
+    }
+  };
 
   const handleCreate = () => {
     if (onCreateClick) {
@@ -98,34 +141,40 @@ export default function ComboBox({
         </label>
       )}
       <div className="relative">
-        <Search size={15} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-zinc-400 dark:text-[#6B7184]" />
+        <Search size={15} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-zinc-400 dark:text-[#6B7184] pointer-events-none" />
         <input
           type="text"
           placeholder={placeholder}
           value={searchTerm}
+          disabled={disabled}
           onChange={(e) => {
             setSearchTerm(e.target.value);
-            if (onSearchChange) {
-              onSearchChange(e.target.value);
-            }
             if (!isFocused) setIsFocused(true);
             if (e.target.value === '') {
               onChange('');
             }
           }}
-          onFocus={() => setIsFocused(true)}
-          className={inputClassName}
+          onFocus={() => {
+            if (!disabled) setIsFocused(true);
+          }}
+          onKeyDown={handleKeyDown}
+          className={`${inputClassName} ${error ? 'border-rose-300 focus:border-rose-500' : ''} ${disabled ? 'bg-zinc-100 text-zinc-500 cursor-not-allowed opacity-75' : ''}`}
           required={required && !value}
         />
-        {searchTerm && (
+        {isLoading && (
+          <div className="absolute right-8 top-1/2 -translate-y-1/2 pointer-events-none">
+            <Loader2 className="h-3.5 w-3.5 animate-spin text-zinc-400" />
+          </div>
+        )}
+        {searchTerm && !disabled && (
           <button
             type="button"
             onClick={(e) => {
               e.stopPropagation();
               onChange('');
               setSearchTerm('');
-              if (onSearchChange) {
-                onSearchChange('');
+              if (onSearchChangeRef.current) {
+                onSearchChangeRef.current('');
               }
               setIsFocused(true);
             }}
@@ -147,13 +196,15 @@ export default function ComboBox({
                                 No options found
               </div>
             )}
-            {filteredOptions.map((option) => (
+            {filteredOptions.map((option, idx) => (
               <button
                 key={option.value}
                 type="button"
                 onMouseDown={(e) => e.preventDefault()}
                 onClick={() => handleSelect(option.value)}
-                className={`w-full flex items-center gap-3 px-3 py-2 hover:bg-zinc-50 dark:hover:bg-[#222736] text-left transition-colors ${value === option.value ? 'bg-blue-50/50 dark:bg-[#4C8DFF]/15' : ''}`}
+                className={`w-full flex items-center gap-3 px-3 py-2 text-left transition-colors ${
+                  activeIndex === idx ? 'bg-zinc-100 dark:bg-[#222736]' : 'hover:bg-zinc-50 dark:hover:bg-[#222736]'
+                } ${value === option.value ? 'bg-blue-50/50 dark:bg-[#4C8DFF]/15' : ''}`}
               >
                 <div className="min-w-0 flex-1">
                   <div className={`text-xs truncate ${value === option.value ? 'font-semibold text-blue-700 dark:text-[#4C8DFF]' : 'text-zinc-900 dark:text-[#E6E8EE] font-medium'}`}>
