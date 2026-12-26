@@ -36,23 +36,23 @@ export default function EmployeeProfile() {
   const employee = empRes?.data || empRes;
 
   return (
-    <div className="flex flex-col min-h-full bg-[var(--color-bg)]">
+    <div className="flex flex-col h-full bg-[var(--color-bg-base)] dark:bg-[var(--color-bg-base)]">
       <PageHeader
         title={employee?.fullName ? `Employee: ${employee.fullName}` : 'Employee Profiles & Records'}
         description="View masked statutory details and manage personal profiles, emergency contacts, documents, and employment history."
         icon={UserCheck}
         actions={
-          <Button variant="secondary" size="sm" onClick={() => navigate(`${hrBase}/employees`)}>
-            <ArrowLeft size={14} className="mr-1" /> Back to Directory
+          <Button variant="secondary" size="sm" icon={ArrowLeft} onClick={() => navigate(`${hrBase}/employees`)}>
+            Back to Directory
           </Button>
         }
       />
 
       <ModuleTabs tabs={SUB_TABS} module="HR" activeTab={activeTab} onTabChange={setActiveTab} />
 
-      <PageContainer maxWidth="w-full" className="gap-0">
+      <div className="flex-1 flex flex-col min-h-0 overflow-hidden">
         {employee && (
-          <DetailsSection title="Employee Summary" icon={UserCheck}>
+          <DetailsSection title="Employee Summary" icon={UserCheck} className="shrink-0">
             <KeyValueGrid
               items={[
                 { label: 'Employee Code', value: employee.employeeCode, mono: true },
@@ -194,7 +194,7 @@ export default function EmployeeProfile() {
             ]}
           />
         )}
-      </PageContainer>
+      </div>
     </div>
   );
 }
