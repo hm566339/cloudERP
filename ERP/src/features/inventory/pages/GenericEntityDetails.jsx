@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useParams, useNavigate, useLocation } from 'react-router-dom';
 import { 
   ArrowLeft, FileText, LayoutDashboard, AlertCircle, Loader2, Package, Tag, 
   Warehouse, MapPin, IndianRupee, BookOpen, Hash, Copy, Check, Shield, 
@@ -131,6 +131,8 @@ function FieldRow({ label, value, mono = false, highlight = false, isBadge = fal
 export default function GenericEntityDetails({ endpoint, entityName }) {
   const { id, companyId } = useParams();
   const navigate = useNavigate();
+  const location = useLocation();
+  const prefetchedEntity = location.state?.prefetchedEntity || null;
   
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -168,6 +170,34 @@ export default function GenericEntityDetails({ endpoint, entityName }) {
           }
         }
       } catch (err) {
+        // Fallback for products without an inventory stock record yet (backend getProductDetailById returns 404)
+        if (endpoint === '/api/inventory/products') {
+          if (prefetchedEntity && String(prefetchedEntity.id) === String(id)) {
+            if (isMounted) {
+              setData(prefetchedEntity);
+              setLoading(false);
+            }
+            return;
+          }
+          try {
+            const listRes = await apiClient.get(endpoint, {
+              params: {
+                ...(companyId ? { companyId } : {}),
+                page: 0,
+                size: 1000,
+              },
+            });
+            const list = listRes.data?.data || (Array.isArray(listRes.data) ? listRes.data : []);
+            const matched = Array.isArray(list) ? list.find((item) => String(item.id) === String(id)) : null;
+            if (matched && isMounted) {
+              setData(matched);
+              setLoading(false);
+              return;
+            }
+          } catch (_) {
+            // Fall through to standard error state
+          }
+        }
         if (isMounted) {
           setError(err.response?.data?.message || err.message || 'Failed to load details');
           setLoading(false);
