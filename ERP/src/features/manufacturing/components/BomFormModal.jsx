@@ -60,7 +60,9 @@ export default function BomFormModal({ isOpen, onClose, onSubmit, initialBom = n
   } : {}), [isOpen, onClose]);
   useKeyboardShortcuts(bomShortcuts, { priority: 10 });
   useEffect(() => {
-    submitRef.current = handleSubmit;
+    if (isOpen) {
+      submitRef.current = handleSubmit;
+    }
   });
 
   if (!isOpen) return null;
