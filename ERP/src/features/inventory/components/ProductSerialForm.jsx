@@ -1,5 +1,8 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import { Save, AlertCircle } from 'lucide-react';
+import ProductCombobox from './ProductCombobox';
+import ComboBox from '../../../components/common/ComboBox';
+import { useProductBatchList } from '../../../api/inventory/hooks/useProductBatch';
 
 export default function ProductSerialForm({ 
   initialData, 
@@ -18,6 +21,23 @@ export default function ProductSerialForm({
   });
 
   const [errors, setErrors] = useState({});
+  const [batchSearch, setBatchSearch] = useState('');
+
+  const { productBatches = [], isFetching: isFetchingBatches } = useProductBatchList(
+    {
+      productId: formData.productId || undefined,
+      batchNumber: batchSearch.trim() || undefined,
+    },
+    { page: 0, size: 100 }
+  );
+
+  const batchOptions = useMemo(() => {
+    return (productBatches || []).map((b) => ({
+      value: b.id,
+      label: b.batchNumber || b.id,
+      subLabel: b.expiryDate ? `Exp: ${String(b.expiryDate).split('T')[0]}` : b.status || undefined,
+    }));
+  }, [productBatches]);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -55,20 +75,26 @@ export default function ProductSerialForm({
       <div className="flex-1 overflow-y-auto px-5 py-5 space-y-5">
         
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          {/* Product ID */}
+          {/* Product */}
           <div>
-            <label className="text-[11px] font-bold text-zinc-700 mb-1.5 block">
-              Product ID <span className="text-rose-500">*</span>
+            <label className="text-[11px] font-bold text-zinc-700 dark:text-zinc-300 mb-1.5 block">
+              Product <span className="text-rose-500">*</span>
             </label>
-            <input
-              type="text"
-              name="productId"
+            <ProductCombobox
               value={formData.productId}
-              onChange={handleChange}
-              className={`w-full h-9 px-3 rounded-md border dark:border-border-dark text-xs bg-white dark:bg-surface-dark text-zinc-900 dark:text-zinc-100 transition-colors outline-none focus:ring-2 focus:ring-primary/20 ${
-                errors.productId ? 'border-rose-300 focus:border-rose-500' : 'border-zinc-200 focus:border-primary'
-              }`}
-              autoFocus
+              onChange={(val) => {
+                setFormData((prev) => ({
+                  ...prev,
+                  productId: val || '',
+                  batchId: val !== prev.productId ? '' : prev.batchId,
+                }));
+                if (errors.productId) {
+                  setErrors((prev) => ({ ...prev, productId: null }));
+                }
+              }}
+              error={Boolean(errors.productId)}
+              placeholder="Search or select product..."
+              autoFocus={!initialData}
             />
             {errors.productId && (
               <p className="text-xs text-rose-500 mt-1.5 flex items-center gap-1 font-medium">
@@ -77,16 +103,17 @@ export default function ProductSerialForm({
             )}
           </div>
 
-          {/* Batch ID */}
+          {/* Batch */}
           <div>
-            <label className="text-[11px] font-bold text-zinc-700 mb-1.5 block">Batch ID</label>
-            <input
-              type="text"
-              name="batchId"
+            <label className="text-[11px] font-bold text-zinc-700 dark:text-zinc-300 mb-1.5 block">Batch</label>
+            <ComboBox
               value={formData.batchId}
-              onChange={handleChange}
-              placeholder="Optional"
-              className="w-full h-9 px-3 rounded-md border border-zinc-200 dark:border-border-dark text-xs bg-white dark:bg-surface-dark text-zinc-900 dark:text-zinc-100 transition-colors outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+              onChange={(val) => setFormData((prev) => ({ ...prev, batchId: val || '' }))}
+              options={batchOptions}
+              onSearchChange={setBatchSearch}
+              serverSideSearch
+              isLoading={isFetchingBatches}
+              placeholder="Optional — search batch..."
             />
           </div>
 

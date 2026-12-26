@@ -102,30 +102,26 @@ export default function WarehouseFormModal({ isOpen, onClose, onSubmit, initialD
                   />
                 </div>
                 <div className="space-y-1">
-                  <label className="text-[11px] font-semibold text-zinc-700">Warehouse Type <span className="text-red-500">*</span></label>
-                  <select 
+                  <label className="text-[11px] font-semibold text-zinc-700 dark:text-zinc-300">Warehouse Type <span className="text-red-500">*</span></label>
+                  <CustomSelect
                     name="warehouseType"
-                    className="w-full h-8 px-3 bg-zinc-50 dark:bg-surface-dark border border-zinc-200 dark:border-border-dark rounded-md text-xs font-medium text-zinc-900 dark:text-zinc-100 focus:bg-white dark:focus:bg-card-dark focus:border-zinc-900 focus:ring-0 outline-none transition-colors"
                     value={formData.warehouseType}
                     onChange={handleChange}
-                    required
-                  >
-                    {WAREHOUSE_TYPES.map(t => (
-                      <option key={t.value} value={t.value}>{t.label}</option>
-                    ))}
-                  </select>
+                    size="sm"
+                    options={WAREHOUSE_TYPES}
+                  />
                 </div>
                 <div className="space-y-1">
-                  <label className="text-[11px] font-semibold text-zinc-700">Status</label>
-                  <select 
+                  <label className="text-[11px] font-semibold text-zinc-700 dark:text-zinc-300">Status</label>
+                  <CustomSelect
                     name="status"
-                    className="w-full h-8 px-3 bg-zinc-50 dark:bg-surface-dark border border-zinc-200 dark:border-border-dark rounded-md text-xs font-medium text-zinc-900 dark:text-zinc-100 focus:bg-white dark:focus:bg-card-dark focus:border-zinc-900 focus:ring-0 outline-none transition-colors"
                     value={formData.status}
                     onChange={handleChange}
+                    size="sm"
                   >
                     <option value="ACTIVE">Active</option>
                     <option value="INACTIVE">Inactive</option>
-                  </select>
+                  </CustomSelect>
                 </div>
               </div>
             </div>

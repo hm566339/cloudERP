@@ -60,24 +60,24 @@ export default function InventoryStockForm({
   }, [batchSearch]);
 
   // API Queries
-  const { products } = useProductList(
+  const { products, isFetching: isFetchingProducts } = useProductList(
     { searchKey: debouncedProductSearch }, 
-    { size: 20 }
+    { size: 500 }
   );
 
-  const { warehouses } = useWarehouseList(
+  const { warehouses, isFetching: isFetchingWarehouses } = useWarehouseList(
     { searchKey: debouncedWarehouseSearch }, 
-    { size: 20 }
+    { size: 200 }
   );
 
-  const { locations } = useWarehouseLocationList(
+  const { locations, isFetching: isFetchingLocations } = useWarehouseLocationList(
     { searchKey: debouncedLocationSearch, warehouseId: formData.warehouseId || undefined }, 
-    { size: 20 }
+    { size: 200 }
   );
 
-  const { batches } = useProductBatchList(
+  const { batches, isFetching: isFetchingBatches } = useProductBatchList(
     { searchKey: debouncedBatchSearch, productId: formData.productId || undefined }, 
-    { size: 20 }
+    { size: 200 }
   );
 
   // Auto-calculate availableQuantity and stockValue

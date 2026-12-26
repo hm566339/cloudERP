@@ -16,6 +16,9 @@ import {
 import { useWarehouseLocationList } from '../../../api/inventory/hooks/useWarehouseLocation';
 import useUrlFilters from '../../../hooks/useUrlFilters';
 import WorkflowActionButtons from '../../workflows/components/WorkflowActionButtons';
+import ProductCombobox from '../components/ProductCombobox';
+import ComboBox from '../../../components/common/ComboBox';
+import CustomSelect from '../../../components/common/CustomSelect';
 
 export default function OpeningStockDetails() {
   const { id } = useParams();
@@ -39,8 +42,8 @@ export default function OpeningStockDetails() {
     lines: []
   });
 
-  const { warehouses } = useWarehouseList({ status: 'ACTIVE' }, { size: 100 });
-  const { products } = useProductList({ status: 'ACTIVE' }, { size: 200 });
+  const { warehouses } = useWarehouseList({ status: 'ACTIVE' }, { size: 200 });
+  const { products } = useProductList({}, { size: 500 });
   const { locations } = useWarehouseLocationList(
     { warehouseId: formData.warehouseId }, 
     { size: 200 }, 
@@ -114,12 +117,12 @@ export default function OpeningStockDetails() {
     }));
   };
 
-  const handleLineChange = (index, field, value) => {
+  const handleLineChange = (index, field, value, extraObj = null) => {
     setFormData(prev => {
       const newLines = [...prev.lines];
       
       if (field === 'productId') {
-        const prod = products?.find(p => p.id === value);
+        const prod = extraObj || products?.find(p => p.id === value);
         const qty = newLines[index].quantity || 1;
         const cost = prod?.standardCost || 0;
         newLines[index] = {
@@ -298,21 +301,17 @@ export default function OpeningStockDetails() {
               <label className="text-[11px] font-bold text-zinc-700 mb-1.5 block">
                 Warehouse <span className="text-rose-500">*</span>
               </label>
-              <select
-                name="warehouseId"
+              <ComboBox
                 value={formData.warehouseId}
-                onChange={handleChange}
-                className={`w-full h-9 px-3 rounded-md border text-xs outline-none transition-colors focus:ring-2 focus:ring-primary/20 ${
-                  errors.warehouseId ? 'border-rose-300 focus:border-rose-500' : 'border-zinc-200 focus:border-primary'
-                }`}
-              >
-                <option value="">Select Warehouse</option>
-                {warehouses?.map(w => (
-                  <option key={w.id} value={w.id}>
-                    {w.warehouseName || w.name} ({w.warehouseCode || w.code || 'WH'})
-                  </option>
-                ))}
-              </select>
+                onChange={(val) => handleChange({ target: { name: 'warehouseId', value: val || '' } })}
+                options={(warehouses || []).map(w => ({
+                  value: w.id,
+                  label: w.warehouseName || w.name,
+                  subLabel: w.warehouseCode || w.code || 'WH',
+                }))}
+                placeholder="Select Warehouse..."
+                error={Boolean(errors.warehouseId)}
+              />
               {errors.warehouseId && <p className="text-[10px] text-rose-500 mt-1 font-medium">{errors.warehouseId}</p>}
             </div>
 
@@ -332,17 +331,16 @@ export default function OpeningStockDetails() {
             </div>
 
             <div>
-              <label className="text-[11px] font-bold text-zinc-700 mb-1.5 block">Status</label>
-              <select
+              <label className="text-[11px] font-bold text-zinc-700 dark:text-zinc-300 mb-1.5 block">Status</label>
+              <CustomSelect
                 name="status"
                 value={formData.status}
                 onChange={handleChange}
-                className="w-full h-9 px-3 rounded-md border border-zinc-200 text-xs outline-none transition-colors focus:border-primary focus:ring-2 focus:ring-primary/20"
               >
                 <option value="DRAFT">Draft</option>
                 <option value="SUBMITTED">Submitted</option>
                 <option value="APPROVED">Approved</option>
-              </select>
+              </CustomSelect>
             </div>
 
             <div>
@@ -415,37 +413,32 @@ export default function OpeningStockDetails() {
                       <td className="px-3 py-2 text-center text-xs font-medium text-zinc-400">
                           {index + 1}
                         </td>
-                        <td className="px-3 py-2">
-                          <select
+                        <td className="px-3 py-2 min-w-[220px]">
+                          <ProductCombobox
                             value={line.productId}
-                            onChange={(e) => handleLineChange(index, 'productId', e.target.value)}
-                            className={`w-full h-8 px-2 rounded border text-xs outline-none focus:border-primary ${
+                            onChange={(val, prod) => handleLineChange(index, 'productId', val || '', prod)}
+                            error={Boolean(errors[`line_${index}_productId`])}
+                            placeholder="Search product..."
+                            inputClassName={`w-full h-8 pl-8 pr-7 rounded border text-xs outline-none focus:border-primary ${
                               errors[`line_${index}_productId`] ? 'border-rose-300 bg-rose-50' : 'border-zinc-200 dark:border-border-dark bg-white dark:bg-surface-dark text-zinc-900 dark:text-zinc-100'
                             }`}
-                          >
-                            <option value="">Select Product</option>
-                            {products?.map(p => (
-                              <option key={p.id} value={p.id}>
-                                {p.productName} ({p.sku || 'No SKU'})
-                              </option>
-                            ))}
-                          </select>
+                          />
                         </td>
-                        <td className="px-3 py-2">
-                          <select
+                        <td className="px-3 py-2 min-w-[180px]">
+                          <ComboBox
                             value={line.warehouseLocationId}
-                            onChange={(e) => handleLineChange(index, 'warehouseLocationId', e.target.value)}
-                            className={`w-full h-8 px-2 rounded border text-xs outline-none focus:border-primary ${
+                            onChange={(val) => handleLineChange(index, 'warehouseLocationId', val || '')}
+                            options={(validLocations || []).map(l => ({
+                              value: l.id,
+                              label: l.locationName || l.locationCode,
+                              subLabel: l.locationType || 'ZONE',
+                            }))}
+                            placeholder="Select Location..."
+                            error={Boolean(errors[`line_${index}_locationId`])}
+                            inputClassName={`w-full h-8 pl-8 pr-7 rounded border text-xs outline-none focus:border-primary ${
                               errors[`line_${index}_locationId`] ? 'border-rose-300 bg-rose-50' : 'border-zinc-200 dark:border-border-dark bg-white dark:bg-surface-dark text-zinc-900 dark:text-zinc-100'
                             }`}
-                          >
-                            <option value="">Select Location</option>
-                            {validLocations?.map(l => (
-                              <option key={l.id} value={l.id}>
-                                {l.locationName || l.locationCode} ({l.locationType || 'ZONE'})
-                              </option>
-                            ))}
-                          </select>
+                          />
                         </td>
                         <td className="px-3 py-2">
                           <input

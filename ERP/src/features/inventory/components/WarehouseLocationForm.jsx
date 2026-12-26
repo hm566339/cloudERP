@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Save, AlertCircle } from 'lucide-react';
+import CustomSelect from '../../../components/common/CustomSelect';
 
 export default function WarehouseLocationForm({ 
   initialData, 
@@ -80,12 +81,13 @@ export default function WarehouseLocationForm({
 
         {/* Parent Location Field */}
         <div>
-          <label className="text-[11px] font-bold text-zinc-700 mb-1.5 block">Parent Location</label>
-          <select
+          <label className="text-[11px] font-bold text-zinc-700 dark:text-zinc-300 mb-1.5 block">Parent Location</label>
+          <CustomSelect
             name="parentLocationId"
             value={formData.parentLocationId}
             onChange={handleChange}
-            className="w-full h-9 px-3 rounded-md border border-zinc-200 text-xs text-zinc-800 bg-white transition-colors outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+            placeholder="No Parent (Root Location)"
+            searchable
           >
             <option value="">No Parent (Root Location)</option>
             {validParents.map((loc) => (
@@ -93,7 +95,7 @@ export default function WarehouseLocationForm({
                 {loc.locationName} {loc.locationCode ? `(${loc.locationCode})` : ''}
               </option>
             ))}
-          </select>
+          </CustomSelect>
           <p className="text-[10px] text-zinc-500 mt-1">Select a parent location to nest this location within it.</p>
         </div>
 

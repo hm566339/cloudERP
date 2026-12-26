@@ -12,6 +12,7 @@ import {
 import { useAppDispatch } from '../../../app/hooks';
 import { addAlert } from '../../notifications/notificationSlice';
 import WorkflowActionButtons from '../../workflows/components/WorkflowActionButtons';
+import CustomSelect from '../../../components/common/CustomSelect';
 
 export default function StockAdjustmentDetails() {
   const { id } = useParams();
@@ -236,13 +237,13 @@ export default function StockAdjustmentDetails() {
               </div>
 
               <div>
-                <label className="text-[11px] font-bold text-zinc-700 mb-1.5 block">Reason</label>
-                <select
+                <label className="text-[11px] font-bold text-zinc-700 dark:text-zinc-300 mb-1.5 block">Reason</label>
+                <CustomSelect
                   name="reason"
                   value={header.reason}
                   onChange={handleHeaderChange}
                   disabled={header.status === 'COMPLETED'}
-                  className="w-full h-9 px-3 rounded-md border border-zinc-200 dark:border-border-dark text-xs bg-white dark:bg-surface-dark text-zinc-900 dark:text-zinc-100 outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+                  placeholder="Select Reason..."
                 >
                   <option value="">Select Reason...</option>
                   <option value="DAMAGED">Damaged Goods</option>
@@ -250,7 +251,7 @@ export default function StockAdjustmentDetails() {
                   <option value="COUNT_ERROR">Cycle Count Correction</option>
                   <option value="EXPIRY">Expired Stock</option>
                   <option value="OTHER">Other</option>
-                </select>
+                </CustomSelect>
               </div>
               
               <div className="md:col-span-2">
@@ -340,15 +341,15 @@ export default function StockAdjustmentDetails() {
                            </div>
                          </td>
                          <td>
-                           <select
+                           <CustomSelect
                               value={line.adjustmentType}
                               onChange={(e) => handleLineChange(idx, 'adjustmentType', e.target.value)}
                               disabled={header.status === 'COMPLETED'}
-                              className="w-full h-8 px-2 rounded border border-zinc-200 text-xs outline-none focus:border-primary"
+                              size="sm"
                            >
                              <option value="INCREASE">Increase (+)</option>
                              <option value="DECREASE">Decrease (-)</option>
-                           </select>
+                           </CustomSelect>
                          </td>
                          <td>
                            <input
@@ -405,16 +406,15 @@ export default function StockAdjustmentDetails() {
         <div className="xl:w-80 space-y-0">
           <div className="card p-3">
             <h3 className="text-xs font-bold text-zinc-400 uppercase tracking-wider mb-4">Document Status</h3>
-            <select
+            <CustomSelect
                name="status"
                value={header.status}
                onChange={handleHeaderChange}
                disabled={header.status === 'COMPLETED'}
-               className="w-full h-10 px-3 rounded-md border border-zinc-200 text-xs font-bold bg-zinc-50 outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
             >
                <option value="DRAFT">Draft</option>
                <option value="COMPLETED">Completed</option>
-            </select>
+            </CustomSelect>
             <p className="text-[10px] text-zinc-500 mt-2 leading-relaxed">
               When marked as <strong>Completed</strong>, the system will apply the stock adjustments and this document will become read-only.
             </p>
